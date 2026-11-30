@@ -28,6 +28,6 @@ If there are uncommitted changes or a fast-forward fails, preserve the work and 
 Work on the card, update relevant docs, commit selected files, push your task branch and open a PR to main. Follow the included PR template and ask a teammate to review. The initial main commit bootstraps the repository; subsequent work uses task branches.
 
 ## Current setup limits
-This repository starts with documents, not an app scaffold or configured AWS deployment. No automated app checks are claimed. Team review is the working agreement; whether GitHub enforces branch protection must be checked in repository settings. Original Trello/FigJam submission requirements still apply.
+This repository starts with documents, not an app scaffold or configured AWS deployment. No automated app checks are claimed. Squash merging and automatic deletion of merged task branches are enabled. GitHub rejected enforced main-branch protection for this private repository because the account plan requires GitHub Pro for that feature. The repository remains private; no plan was changed. Use pull requests and teammate review as the working agreement, but understand that GitHub is not enforcing the review requirement. Original Trello/FigJam submission requirements still apply.
 
 Keep credentials and real client/beneficiary data out of git. Do not place executable AWS credentials in a file to help another AI deploy. Use the required AWS secret/identity setup when deployment work begins.
