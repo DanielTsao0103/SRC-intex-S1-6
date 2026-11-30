@@ -69,13 +69,13 @@
     },
     {
       "path": "docs/status.md",
-      "bytes": 2293,
-      "sha256": "f1629fe7674c096032892b468b3d0fe671c9152519ef0471e0a08cf80b1d7a87"
+      "bytes": 2587,
+      "sha256": "13fa71948ae3777c5132e30beafbb98d8d5180bbaf790fd2da246e8a2b89cbcf"
     },
     {
       "path": "docs/team-onboarding.md",
-      "bytes": 1909,
-      "sha256": "97f718fc615f5cd0c2b6f48acbeae00a00a58e1b548cab78965a14618ce5c995"
+      "bytes": 2188,
+      "sha256": "fd279b2c88aad0307a58c667a27f87105720e4dd92757587798f6c2584a64e5c"
     },
     {
       "path": "docs/working-agreements.md",

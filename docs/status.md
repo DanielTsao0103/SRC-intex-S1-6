@@ -5,7 +5,9 @@ As of November 30, 2026; repository initialization.
 - Full PRD planning version v8, including source-QA corrections and sections 20–23 covering additions, dollar-to-impact, visual editor and latest meeting notes.
 - Second-brain Page snapshot, sequence 3.
 - Private GitHub repository: https://github.com/DanielTsao0103/srca-intex-f26, owned by DanielTsao0103.
-- Complete planning/collaboration package prepared for the initial main-branch commit.
+- All 18 planning/collaboration files pushed to main in initial commit 10c06b0.
+- Repository privacy/default main branch verified remotely; squash-only merges and automatic deletion of merged branches enabled.
+- Enforced branch protection is unavailable on the current GitHub account plan for this private repository (GitHub API returned 403). PR/review remains a team convention.
 - Teammate roles: Daniel Product Owner; Ivy Scrum Master; Drew and Seth developers; Daniel and Ivy also develop.
 
 ## Not verified
