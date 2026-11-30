@@ -1,0 +1,33 @@
+# Join the shared project
+
+Repository: https://github.com/DanielTsao0103/srca-intex-f26
+
+## Access
+The repository is private. Daniel needs each teammate’s GitHub username before granting access. An ordinary repository link does not grant permission. Accept the repository invitation, then clone with GitHub Desktop or your preferred Git client.
+
+```sh
+git clone https://github.com/DanielTsao0103/srca-intex-f26.git
+cd srca-intex-f26
+```
+
+Open that folder in your coding tool and give the AI the prompt in AI_START_HERE.md. Make it read the actual files, including AGENTS.md. An AI chat that cannot access the private repo needs a local clone or explicit repository access through its own connector.
+
+## Pick up work
+Check Trello and coordinate scope first. Inspect local changes before switching branches. For a clean checkout:
+
+```sh
+git status
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git switch -c yourname/task-name
+```
+
+If there are uncommitted changes or a fast-forward fails, preserve the work and resolve that state before continuing. Do not use reset --hard to get past it.
+
+Work on the card, update relevant docs, commit selected files, push your task branch and open a PR to main. Follow the included PR template and ask a teammate to review. The initial main commit bootstraps the repository; subsequent work uses task branches.
+
+## Current setup limits
+This repository starts with documents, not an app scaffold or configured AWS deployment. No automated app checks are claimed. Team review is the working agreement; whether GitHub enforces branch protection must be checked in repository settings. Original Trello/FigJam submission requirements still apply.
+
+Keep credentials and real client/beneficiary data out of git. Do not place executable AWS credentials in a file to help another AI deploy. Use the required AWS secret/identity setup when deployment work begins.

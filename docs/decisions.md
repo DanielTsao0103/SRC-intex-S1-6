@@ -1,0 +1,15 @@
+# Decision register
+| ID | Date | Decision or question | Origin | Status | Owner / next step |
+| --- | --- | --- | --- | --- | --- |
+| D001 | 2026-11-30 | Daniel Tsao is Product Owner; also develops. | Explicit conversation | Confirmed | Daniel |
+| D002 | 2026-11-30 | Ivy Sanford is Scrum Master; also develops. | Explicit conversation | Confirmed | Ivy |
+| D003 | 2026-11-30 | Modern, warm, personable, real-people visual direction and editable public sections. | Daniel | Requested direction; scope not fully committed | Daniel and developers |
+| D004 | 2026-11-30 | Use GitHub as shared source/docs and AWS as runtime. | Daniel authorized GitHub setup after recommendation | Confirmed repository setup; AWS remains course target | DanielTsao0103 owns srca-intex-f26 |
+| D005 | 2026-11-30 | Third role Viewer versus spoken Reviewer. | Original source versus meeting transcription | Open; keep Admin/Editor/Viewer baseline | Clarify with Daniel/client as appropriate |
+| D006 | 2026-11-30 | Work With Us label for fund page; Home/About Us distinction. | Meeting discussion | Proposed label; structure open | Daniel |
+| D007 | 2026-11-30 | Mentorship, funding-to-impact and runway/jobs visualizations. | Daniel additions | Requested planning; implementation scope open | Team estimates and prioritizes |
+| D008 | 2026-11-30 | Higgsfield-assisted mission video from supplied assets. | Meeting discussion | Planned; asset receipt/output not verified | Assign content owner |
+| D009 | 2026-11-30 | Latest apparent profanity was a voice-to-text error. | Daniel correction | Confirmed wording correction | Do not reproduce as intentional speech |
+| D010 | 2026-11-30 | Use repository docs as canonical team plan once adopted, with ChatGPT Page as capture/reference. | Daniel authorized the proposed shared-brain setup | Adopted for this repository; no claim of every teammate’s review | Merged repo docs are canonical; Page additions must be reconciled |
+
+Add new entries with source links, rationale, consequences and superseded decision IDs. Never convert an assistant proposal into a confirmed decision without evidence.

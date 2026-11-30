@@ -1,0 +1,102 @@
+{
+  "package": "SRCA Team 1-06 handoff",
+  "prepared_date": "2026-11-30",
+  "prd_planning_version": "v8",
+  "prd_library_version": 7,
+  "second_brain_sequence": 3,
+  "second_brain_blocks": 248,
+  "repository_created": true,
+  "files": [
+    {
+      "path": ".github/pull_request_template.md",
+      "bytes": 447,
+      "sha256": "c001532b1a3f5f8358fd8b9722da584a01eb245218f0dab2a55956734ee30480"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 371,
+      "sha256": "5980f421c38e2afa808c8c705ff445b6474e94adb7462b870f40f335f2b56a29"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2862,
+      "sha256": "454080cc21143c3ee9aab9ab0df78abb8425db96fb55cc175334ef332251fc50"
+    },
+    {
+      "path": "AI_START_HERE.md",
+      "bytes": 4691,
+      "sha256": "61a8c4f729ae73a66a60eab8c1963cd950286ebc406a03e11dc01d73bb456c98"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3180,
+      "sha256": "b404a4b7e1375f2f4b65da027fe407efd720b43458926c83245dc431463755b8"
+    },
+    {
+      "path": "docs/INTEX_Team_1-06_PRD.html",
+      "bytes": 185596,
+      "sha256": "58183a511d778b22f1c1b7653aa9b429039773643ffd7721b41c776c046caa19"
+    },
+    {
+      "path": "docs/decisions.md",
+      "bytes": 2122,
+      "sha256": "0fc6769887d9bfba295359a91a028927362e3bf4071d7cdfb910640d5ca6445b"
+    },
+    {
+      "path": "docs/deployment.md",
+      "bytes": 2785,
+      "sha256": "f1b9a854cee945434c2a012cc2e238f25b1a2b79dea66f37d127fbaa38e8d093"
+    },
+    {
+      "path": "docs/handoffs/README.md",
+      "bytes": 226,
+      "sha256": "b511e08b8ff1428e36f08c1e6ab262511954a6f48f8eebc85c2d424a6b94502e"
+    },
+    {
+      "path": "docs/prd-readable.md",
+      "bytes": 147665,
+      "sha256": "b15684a5b65799bc913b9837dd86433728fbdd9b762334154ee1b0622a2e35d5"
+    },
+    {
+      "path": "docs/second-brain.md",
+      "bytes": 62839,
+      "sha256": "1e8890e65664b1c776999a089b73828016137535a9e55c29dc11785c2665e3e9"
+    },
+    {
+      "path": "docs/source-index.md",
+      "bytes": 3389,
+      "sha256": "d519e9615c9a40d3417a80be2c7beb27a2f4a31bbb7b759c9d21be139b5cacf3"
+    },
+    {
+      "path": "docs/status.md",
+      "bytes": 2293,
+      "sha256": "f1629fe7674c096032892b468b3d0fe671c9152519ef0471e0a08cf80b1d7a87"
+    },
+    {
+      "path": "docs/team-onboarding.md",
+      "bytes": 1909,
+      "sha256": "97f718fc615f5cd0c2b6f48acbeae00a00a58e1b548cab78965a14618ce5c995"
+    },
+    {
+      "path": "docs/working-agreements.md",
+      "bytes": 2973,
+      "sha256": "f86a9881163da865abc5cbcbf094898d5c34a787fa6e9c1699e519e2a5007a7a"
+    },
+    {
+      "path": "templates/handoff.md",
+      "bytes": 222,
+      "sha256": "0622897aa5ea8d3f160bc41861e0b8ac934e16c229805b2da5ca4367b8d028cf"
+    },
+    {
+      "path": "templates/requirement-traceability.csv",
+      "bytes": 96,
+      "sha256": "20d9defc8c44f2e23b639c06beacd99f7ed82855389aa23c10712957de096353"
+    }
+  ],
+  "limitations": [
+    "Source websites and course boards are linked, not archived.",
+    "Separate employment report bytes unavailable; owner-access reference supplied.",
+    "No application or deployment included."
+  ],
+  "repository_url": "https://github.com/DanielTsao0103/srca-intex-f26"
+}

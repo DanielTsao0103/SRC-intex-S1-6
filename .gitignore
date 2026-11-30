@@ -1,0 +1,30 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Secrets and local credentials
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+*.pem
+*.key
+
+# Runtime/private data and raw assets (keep out of source history)
+private-data/
+raw-client-assets/
+uploads/
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
