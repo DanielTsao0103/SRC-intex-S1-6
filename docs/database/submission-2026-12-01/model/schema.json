@@ -1,0 +1,6928 @@
+{
+  "title": "SR&C database design and normalization working model",
+  "version": "2026-12-01.1",
+  "schema_name": "src_course",
+  "status": "Synthetic assignment artifact candidate; not deployed and not accounting-compliance certification",
+  "tables": [
+    {
+      "name": "person",
+      "group": "Identity",
+      "purpose": "Person independent of website login",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "person_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Person ref"
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Full name"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": true,
+          "description": "Email"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": true,
+          "description": "Phone"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Country code"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": true,
+          "description": "Region"
+        },
+        {
+          "name": "is_minor",
+          "type": "boolean",
+          "nullable": true,
+          "description": "Is minor"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "person_id"
+      ],
+      "unique_keys": [
+        [
+          "person_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [
+        "email IS NULL OR email = lower(email)"
+      ],
+      "candidate_keys": [
+        [
+          "person_id"
+        ],
+        [
+          "person_ref"
+        ]
+      ],
+      "natural_key": [
+        "person_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "person_id"
+          ],
+          "dependent": [
+            "person_ref",
+            "full_name",
+            "email",
+            "phone",
+            "country_code",
+            "region",
+            "is_minor",
+            "created_at"
+          ],
+          "reason": "One row records one person independent of website login."
+        }
+      ],
+      "normalization_notes": "Names, email and phone are not universally unique; person_ref is a pre-existing source reference in the synthetic source. Shared email is allowed. Do not merge identities on email alone. Unknown age is NULL, not assumed adult."
+    },
+    {
+      "name": "account",
+      "group": "Identity",
+      "purpose": "Verified login identity",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "auth_subject",
+          "type": "text",
+          "nullable": false,
+          "description": "Auth subject"
+        },
+        {
+          "name": "login_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Login email"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "disabled_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Disabled at"
+        }
+      ],
+      "primary_key": [
+        "account_id"
+      ],
+      "unique_keys": [
+        [
+          "person_id"
+        ],
+        [
+          "auth_subject"
+        ],
+        [
+          "login_email"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "login_email = lower(login_email)"
+      ],
+      "candidate_keys": [
+        [
+          "account_id"
+        ],
+        [
+          "person_id"
+        ],
+        [
+          "auth_subject"
+        ],
+        [
+          "login_email"
+        ]
+      ],
+      "natural_key": [
+        "auth_subject"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "account_id"
+          ],
+          "dependent": [
+            "person_id",
+            "auth_subject",
+            "login_email",
+            "created_at",
+            "disabled_at"
+          ],
+          "reason": "One row records one verified login identity."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "session",
+      "group": "Identity",
+      "purpose": "Server session reference without plaintext credentials",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "session_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Session id"
+        },
+        {
+          "name": "session_hash",
+          "type": "text",
+          "nullable": false,
+          "description": "Session hash"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Expires at"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Revoked at"
+        }
+      ],
+      "primary_key": [
+        "session_id"
+      ],
+      "unique_keys": [
+        [
+          "session_hash"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "expires_at > created_at"
+      ],
+      "candidate_keys": [
+        [
+          "session_id"
+        ],
+        [
+          "session_hash"
+        ]
+      ],
+      "natural_key": [
+        "session_hash"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "session_id"
+          ],
+          "dependent": [
+            "session_hash",
+            "account_id",
+            "created_at",
+            "expires_at",
+            "revoked_at"
+          ],
+          "reason": "One row records one server session reference without plaintext credentials."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "access_role",
+      "group": "Identity",
+      "purpose": "Staff authorization role",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ],
+      "primary_key": [
+        "role_code"
+      ],
+      "unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "role_code"
+        ],
+        [
+          "label"
+        ]
+      ],
+      "natural_key": [
+        "role_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "role_code"
+          ],
+          "dependent": [
+            "label"
+          ],
+          "reason": "One row records one staff authorization role."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "account_access_role",
+      "group": "Identity",
+      "purpose": "Role granted to an account",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Granted at"
+        }
+      ],
+      "primary_key": [
+        "account_id",
+        "role_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "role_code"
+          ],
+          "ref_table": "access_role",
+          "ref_columns": [
+            "role_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "account_id",
+          "role_code"
+        ]
+      ],
+      "natural_key": [
+        "account_id",
+        "role_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "account_id",
+            "role_code"
+          ],
+          "dependent": [
+            "granted_at"
+          ],
+          "reason": "One row records one role granted to an account."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "person_role",
+      "group": "Identity",
+      "purpose": "Overlapping public or work role",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "since_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Since on"
+        }
+      ],
+      "primary_key": [
+        "person_id",
+        "role_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "role_code IN ('donor','funder','partner','employee','volunteer','mentor')"
+      ],
+      "candidate_keys": [
+        [
+          "person_id",
+          "role_code"
+        ]
+      ],
+      "natural_key": [
+        "person_id",
+        "role_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "person_id",
+            "role_code"
+          ],
+          "dependent": [
+            "since_on"
+          ],
+          "reason": "One row records one overlapping public or work role."
+        }
+      ],
+      "normalization_notes": "Role code is a controlled atomic category, not a mutually exclusive person subtype. Delegated proposal permits employee and volunteer roles for one person; each work log is classified once."
+    },
+    {
+      "name": "organization",
+      "group": "Identity",
+      "purpose": "Organization independent of representatives",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Organization id"
+        },
+        {
+          "name": "organization_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Organization ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Country code"
+        },
+        {
+          "name": "website",
+          "type": "text",
+          "nullable": true,
+          "description": "Website"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "organization_id"
+      ],
+      "unique_keys": [
+        [
+          "organization_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "organization_id"
+        ],
+        [
+          "organization_ref"
+        ]
+      ],
+      "natural_key": [
+        "organization_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "organization_id"
+          ],
+          "dependent": [
+            "organization_ref",
+            "name",
+            "country_code",
+            "website",
+            "archived_at"
+          ],
+          "reason": "One row records one organization independent of representatives."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "affiliation",
+      "group": "Identity",
+      "purpose": "Dated person and organization position",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "affiliation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Affiliation id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Organization id"
+        },
+        {
+          "name": "position_title",
+          "type": "text",
+          "nullable": false,
+          "description": "Position title"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Started on"
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Ended on"
+        },
+        {
+          "name": "verification_state",
+          "type": "text",
+          "nullable": false,
+          "description": "Verification state"
+        }
+      ],
+      "primary_key": [
+        "affiliation_id"
+      ],
+      "unique_keys": [
+        [
+          "person_id",
+          "organization_id",
+          "position_title",
+          "started_on"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "organization_id"
+          ],
+          "ref_table": "organization",
+          "ref_columns": [
+            "organization_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "verification_state IN ('unverified','verified','revoked')",
+        "ended_on IS NULL OR ended_on >= started_on"
+      ],
+      "candidate_keys": [
+        [
+          "affiliation_id"
+        ],
+        [
+          "person_id",
+          "organization_id",
+          "position_title",
+          "started_on"
+        ]
+      ],
+      "natural_key": [
+        "person_id",
+        "organization_id",
+        "position_title",
+        "started_on"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "affiliation_id"
+          ],
+          "dependent": [
+            "person_id",
+            "organization_id",
+            "position_title",
+            "started_on",
+            "ended_on",
+            "verification_state"
+          ],
+          "reason": "One row records one dated person and organization position."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "currency",
+      "group": "Reporting",
+      "purpose": "Supported currency code",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        },
+        {
+          "name": "decimal_places",
+          "type": "integer",
+          "nullable": false,
+          "description": "Decimal places"
+        }
+      ],
+      "primary_key": [
+        "currency_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [],
+      "checks": [
+        "decimal_places BETWEEN 0 AND 4"
+      ],
+      "candidate_keys": [
+        [
+          "currency_code"
+        ]
+      ],
+      "natural_key": [
+        "currency_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "currency_code"
+          ],
+          "dependent": [
+            "label",
+            "decimal_places"
+          ],
+          "reason": "One row records one supported currency code."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "exchange_rate",
+      "group": "Reporting",
+      "purpose": "Dated sourced display conversion",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "exchange_rate_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Exchange rate id"
+        },
+        {
+          "name": "from_currency",
+          "type": "text",
+          "nullable": false,
+          "description": "From currency"
+        },
+        {
+          "name": "to_currency",
+          "type": "text",
+          "nullable": false,
+          "description": "To currency"
+        },
+        {
+          "name": "effective_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Effective at"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false,
+          "description": "Source"
+        },
+        {
+          "name": "rate_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Rate type"
+        },
+        {
+          "name": "rate",
+          "type": "numeric(20,10)",
+          "nullable": false,
+          "description": "Rate"
+        }
+      ],
+      "primary_key": [
+        "exchange_rate_id"
+      ],
+      "unique_keys": [
+        [
+          "from_currency",
+          "to_currency",
+          "effective_at",
+          "source",
+          "rate_type"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "from_currency"
+          ],
+          "ref_table": "currency",
+          "ref_columns": [
+            "currency_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "to_currency"
+          ],
+          "ref_table": "currency",
+          "ref_columns": [
+            "currency_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "from_currency <> to_currency",
+        "rate > 0"
+      ],
+      "candidate_keys": [
+        [
+          "exchange_rate_id"
+        ],
+        [
+          "from_currency",
+          "to_currency",
+          "effective_at",
+          "source",
+          "rate_type"
+        ]
+      ],
+      "natural_key": [
+        "from_currency",
+        "to_currency",
+        "effective_at",
+        "source",
+        "rate_type"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "exchange_rate_id"
+          ],
+          "dependent": [
+            "from_currency",
+            "to_currency",
+            "effective_at",
+            "source",
+            "rate_type",
+            "rate"
+          ],
+          "reason": "One row records one dated sourced display conversion."
+        }
+      ],
+      "normalization_notes": "Rate is target units per one source unit. Historical displays reference a fixed row. Display conversion is not payment execution or an accounting-policy election."
+    },
+    {
+      "name": "pillar",
+      "group": "Programs",
+      "purpose": "Program pillar",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ],
+      "primary_key": [
+        "pillar_code"
+      ],
+      "unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "pillar_code"
+        ],
+        [
+          "label"
+        ]
+      ],
+      "natural_key": [
+        "pillar_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "pillar_code"
+          ],
+          "dependent": [
+            "label"
+          ],
+          "reason": "One row records one program pillar."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "support_type",
+      "group": "CRM",
+      "purpose": "Kind of support offered",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Support code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ],
+      "primary_key": [
+        "support_code"
+      ],
+      "unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "support_code"
+        ],
+        [
+          "label"
+        ]
+      ],
+      "natural_key": [
+        "support_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "support_code"
+          ],
+          "dependent": [
+            "label"
+          ],
+          "reason": "One row records one kind of support offered."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "inquiry_type",
+      "group": "CRM",
+      "purpose": "Inquiry classification",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry type code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ],
+      "primary_key": [
+        "inquiry_type_code"
+      ],
+      "unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_type_code"
+        ],
+        [
+          "label"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_type_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_type_code"
+          ],
+          "dependent": [
+            "label"
+          ],
+          "reason": "One row records one inquiry classification."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "inquiry",
+      "group": "CRM",
+      "purpose": "Distinct submitted inquiry",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "inquiry_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry ref"
+        },
+        {
+          "name": "submitter_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Submitter person id"
+        },
+        {
+          "name": "submitter_account_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Submitter account id"
+        },
+        {
+          "name": "acting_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Acting organization id"
+        },
+        {
+          "name": "owner_account_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Owner account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "inquiry_id"
+      ],
+      "unique_keys": [
+        [
+          "inquiry_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "submitter_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "submitter_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "acting_organization_id"
+          ],
+          "ref_table": "organization",
+          "ref_columns": [
+            "organization_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "owner_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_id"
+        ],
+        [
+          "inquiry_ref"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_id"
+          ],
+          "dependent": [
+            "inquiry_ref",
+            "submitter_person_id",
+            "submitter_account_id",
+            "acting_organization_id",
+            "owner_account_id",
+            "created_at",
+            "archived_at"
+          ],
+          "reason": "One row records one distinct submitted inquiry."
+        }
+      ],
+      "normalization_notes": "Guest submission allowed. Identity must be verified before linking an account. Owner assignment is current workflow state; original submitted organization/name snapshots live in revisions."
+    },
+    {
+      "name": "inquiry_revision",
+      "group": "CRM",
+      "purpose": "Immutable submitted inquiry version",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry type code"
+        },
+        {
+          "name": "submitted_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Submitted name"
+        },
+        {
+          "name": "submitted_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Submitted email"
+        },
+        {
+          "name": "submitted_phone",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted phone"
+        },
+        {
+          "name": "submitted_organization",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted organization"
+        },
+        {
+          "name": "submitted_position",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted position"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Country code"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": false,
+          "description": "Region"
+        },
+        {
+          "name": "giving_range",
+          "type": "text",
+          "nullable": true,
+          "description": "Giving range"
+        },
+        {
+          "name": "university_name",
+          "type": "text",
+          "nullable": true,
+          "description": "University name"
+        },
+        {
+          "name": "university_program",
+          "type": "text",
+          "nullable": true,
+          "description": "University program"
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false,
+          "description": "Message"
+        },
+        {
+          "name": "source_page",
+          "type": "text",
+          "nullable": false,
+          "description": "Source page"
+        },
+        {
+          "name": "contact_consent_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Contact consent at"
+        },
+        {
+          "name": "newsletter_opt_in_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Newsletter opt in at"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "inquiry_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "inquiry_id",
+          "version_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "inquiry_type_code"
+          ],
+          "ref_table": "inquiry_type",
+          "ref_columns": [
+            "inquiry_type_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "inquiry_type_code NOT IN ('donor','funder') OR giving_range IS NOT NULL",
+        "inquiry_type_code <> 'university' OR (university_name IS NOT NULL AND university_program IS NOT NULL)"
+      ],
+      "candidate_keys": [
+        [
+          "inquiry_revision_id"
+        ],
+        [
+          "inquiry_id",
+          "version_no"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_revision_id"
+          ],
+          "dependent": [
+            "inquiry_id",
+            "version_no",
+            "inquiry_type_code",
+            "submitted_name",
+            "submitted_email",
+            "submitted_phone",
+            "submitted_organization",
+            "submitted_position",
+            "country_code",
+            "region",
+            "giving_range",
+            "university_name",
+            "university_program",
+            "message",
+            "source_page",
+            "contact_consent_at",
+            "newsletter_opt_in_at",
+            "created_at"
+          ],
+          "reason": "One row records one immutable submitted inquiry version."
+        }
+      ],
+      "normalization_notes": "Submitted values are historical facts of the revision, not duplicate mutable current person/organization fields. Contact consent and newsletter opt-in are independent facts."
+    },
+    {
+      "name": "inquiry_pillar",
+      "group": "CRM",
+      "purpose": "Independent inquiry pillar choice",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ],
+      "primary_key": [
+        "inquiry_revision_id",
+        "pillar_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_revision_id"
+          ],
+          "ref_table": "inquiry_revision",
+          "ref_columns": [
+            "inquiry_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_revision_id",
+          "pillar_code"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_revision_id",
+        "pillar_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_revision_id",
+            "pillar_code"
+          ],
+          "dependent": [],
+          "reason": "One row records one independent inquiry pillar choice."
+        }
+      ],
+      "normalization_notes": "Independent multivalued list; no artificial pairing with support choices."
+    },
+    {
+      "name": "inquiry_support",
+      "group": "CRM",
+      "purpose": "Independent inquiry support choice",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Support code"
+        }
+      ],
+      "primary_key": [
+        "inquiry_revision_id",
+        "support_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_revision_id"
+          ],
+          "ref_table": "inquiry_revision",
+          "ref_columns": [
+            "inquiry_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "support_code"
+          ],
+          "ref_table": "support_type",
+          "ref_columns": [
+            "support_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_revision_id",
+          "support_code"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_revision_id",
+        "support_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_revision_id",
+            "support_code"
+          ],
+          "dependent": [],
+          "reason": "One row records one independent inquiry support choice."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "inquiry_contact",
+      "group": "CRM",
+      "purpose": "Additional contact on an inquiry",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "contact_role",
+          "type": "text",
+          "nullable": false,
+          "description": "Contact role"
+        }
+      ],
+      "primary_key": [
+        "inquiry_id",
+        "person_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_id",
+          "person_id"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_id",
+        "person_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_id",
+            "person_id"
+          ],
+          "dependent": [
+            "contact_role"
+          ],
+          "reason": "One row records one additional contact on an inquiry."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "inquiry_note",
+      "group": "CRM",
+      "purpose": "Staff inquiry note",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_note_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry note id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "note_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Note no"
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Author account id"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "description": "Body"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "inquiry_note_id"
+      ],
+      "unique_keys": [
+        [
+          "inquiry_id",
+          "note_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "author_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "note_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "inquiry_note_id"
+        ],
+        [
+          "inquiry_id",
+          "note_no"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_id",
+        "note_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_note_id"
+          ],
+          "dependent": [
+            "inquiry_id",
+            "note_no",
+            "author_account_id",
+            "body",
+            "created_at"
+          ],
+          "reason": "One row records one staff inquiry note."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "inquiry_status_event",
+      "group": "CRM",
+      "purpose": "Append-only inquiry status transition",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_status_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry status event id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Event no"
+        },
+        {
+          "name": "to_status",
+          "type": "text",
+          "nullable": false,
+          "description": "To status"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Changed at"
+        },
+        {
+          "name": "staff_response",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Staff response"
+        }
+      ],
+      "primary_key": [
+        "inquiry_status_event_id"
+      ],
+      "unique_keys": [
+        [
+          "inquiry_id",
+          "event_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "actor_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "to_status IN ('new','contacted','in_conversation','partner_donor','closed')",
+        "event_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "inquiry_status_event_id"
+        ],
+        [
+          "inquiry_id",
+          "event_no"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_id",
+        "event_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_status_event_id"
+          ],
+          "dependent": [
+            "inquiry_id",
+            "event_no",
+            "to_status",
+            "actor_account_id",
+            "changed_at",
+            "staff_response"
+          ],
+          "reason": "One row records one append-only inquiry status transition."
+        }
+      ],
+      "normalization_notes": "Current status is derived from latest event_no; no independently editable current_status duplicate. Auto acknowledgment is not a staff response."
+    },
+    {
+      "name": "project",
+      "group": "Programs",
+      "purpose": "Project master record",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        },
+        {
+          "name": "project_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Project ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "description": "Description"
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true,
+          "description": "Public location"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "project_id"
+      ],
+      "unique_keys": [
+        [
+          "project_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [
+        "status IN ('planned','active','completed','paused')"
+      ],
+      "candidate_keys": [
+        [
+          "project_id"
+        ],
+        [
+          "project_ref"
+        ]
+      ],
+      "natural_key": [
+        "project_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "project_id"
+          ],
+          "dependent": [
+            "project_ref",
+            "name",
+            "description",
+            "public_location",
+            "status",
+            "archived_at"
+          ],
+          "reason": "One row records one project master record."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "business",
+      "group": "Programs",
+      "purpose": "Business master record",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "business_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Business ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "activity",
+          "type": "text",
+          "nullable": false,
+          "description": "Activity"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Started on"
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true,
+          "description": "Public location"
+        },
+        {
+          "name": "self_sustaining_note",
+          "type": "text",
+          "nullable": true,
+          "description": "Self sustaining note"
+        },
+        {
+          "name": "ownership_state",
+          "type": "text",
+          "nullable": false,
+          "description": "Ownership state"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "business_id"
+      ],
+      "unique_keys": [
+        [
+          "business_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [
+        "ownership_state IN ('unknown','src_owned','independent','other')"
+      ],
+      "candidate_keys": [
+        [
+          "business_id"
+        ],
+        [
+          "business_ref"
+        ]
+      ],
+      "natural_key": [
+        "business_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "business_id"
+          ],
+          "dependent": [
+            "business_ref",
+            "name",
+            "activity",
+            "started_on",
+            "public_location",
+            "self_sustaining_note",
+            "ownership_state",
+            "archived_at"
+          ],
+          "reason": "One row records one business master record."
+        }
+      ],
+      "normalization_notes": "Business display names may repeat. Ownership remains unknown unless the client confirms it; supported-business sales are not automatically SR&C consolidated revenue."
+    },
+    {
+      "name": "project_pillar",
+      "group": "Programs",
+      "purpose": "Project membership in a pillar",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ],
+      "primary_key": [
+        "project_id",
+        "pillar_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "project_id"
+          ],
+          "ref_table": "project",
+          "ref_columns": [
+            "project_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "project_id",
+          "pillar_code"
+        ]
+      ],
+      "natural_key": [
+        "project_id",
+        "pillar_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "project_id",
+            "pillar_code"
+          ],
+          "dependent": [],
+          "reason": "One row records one project membership in a pillar."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "business_pillar",
+      "group": "Programs",
+      "purpose": "Business membership in a pillar",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ],
+      "primary_key": [
+        "business_id",
+        "pillar_code"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "business_id",
+          "pillar_code"
+        ]
+      ],
+      "natural_key": [
+        "business_id",
+        "pillar_code"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "business_id",
+            "pillar_code"
+          ],
+          "dependent": [],
+          "reason": "One row records one business membership in a pillar."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "business_project",
+      "group": "Programs",
+      "purpose": "Enduring business and project association",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        }
+      ],
+      "primary_key": [
+        "business_project_id"
+      ],
+      "unique_keys": [
+        [
+          "business_id",
+          "project_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "ref_table": "project",
+          "ref_columns": [
+            "project_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "business_project_id"
+        ],
+        [
+          "business_id",
+          "project_id"
+        ]
+      ],
+      "natural_key": [
+        "business_id",
+        "project_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "business_project_id"
+          ],
+          "dependent": [
+            "business_id",
+            "project_id"
+          ],
+          "reason": "One row records one enduring business and project association."
+        }
+      ],
+      "normalization_notes": "Each parent may have zero or many links. Each link requires exactly one of each parent. Revenue/headcount are not attributes of the association."
+    },
+    {
+      "name": "participation_period",
+      "group": "Programs",
+      "purpose": "One participation episode",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "participation_period_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Participation period id"
+        },
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business project id"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Started on"
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Ended on"
+        }
+      ],
+      "primary_key": [
+        "participation_period_id"
+      ],
+      "unique_keys": [
+        [
+          "business_project_id",
+          "started_on"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_project_id"
+          ],
+          "ref_table": "business_project",
+          "ref_columns": [
+            "business_project_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "ended_on IS NULL OR ended_on > started_on"
+      ],
+      "candidate_keys": [
+        [
+          "participation_period_id"
+        ],
+        [
+          "business_project_id",
+          "started_on"
+        ]
+      ],
+      "natural_key": [
+        "business_project_id",
+        "started_on"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "participation_period_id"
+          ],
+          "dependent": [
+            "business_project_id",
+            "started_on",
+            "ended_on"
+          ],
+          "reason": "One row records one one participation episode."
+        }
+      ],
+      "normalization_notes": "Delegated convention: [start,end), end exclusive. Database exclusion prevents overlapping periods within a relationship; rejoining adds a new episode."
+    },
+    {
+      "name": "field_entry",
+      "group": "Field",
+      "purpose": "Stable offline field submission",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field entry id"
+        },
+        {
+          "name": "client_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client uuid"
+        },
+        {
+          "name": "entry_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Entry ref"
+        },
+        {
+          "name": "entry_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Entry type"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "captured_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Captured at"
+        },
+        {
+          "name": "synced_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Synced at"
+        }
+      ],
+      "primary_key": [
+        "field_entry_id"
+      ],
+      "unique_keys": [
+        [
+          "client_uuid"
+        ],
+        [
+          "entry_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "project_id"
+          ],
+          "ref_table": "project",
+          "ref_columns": [
+            "project_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "entry_type IN ('visit','people_served','business_metrics','story')",
+        "(project_id IS NOT NULL)::integer + (business_id IS NOT NULL)::integer = 1"
+      ],
+      "candidate_keys": [
+        [
+          "field_entry_id"
+        ],
+        [
+          "client_uuid"
+        ],
+        [
+          "entry_ref"
+        ]
+      ],
+      "natural_key": [
+        "client_uuid"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "field_entry_id"
+          ],
+          "dependent": [
+            "client_uuid",
+            "entry_ref",
+            "entry_type",
+            "project_id",
+            "business_id",
+            "pillar_code",
+            "recorded_by",
+            "captured_at",
+            "synced_at"
+          ],
+          "reason": "One row records one stable offline field submission."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "field_revision",
+      "group": "Field",
+      "purpose": "Immutable field observation revision",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field entry id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "base_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Base revision id"
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client operation uuid"
+        },
+        {
+          "name": "occurred_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Occurred on"
+        },
+        {
+          "name": "latitude",
+          "type": "numeric(10,7)",
+          "nullable": true,
+          "description": "Latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "numeric(10,7)",
+          "nullable": true,
+          "description": "Longitude"
+        },
+        {
+          "name": "location_status",
+          "type": "text",
+          "nullable": false,
+          "description": "Location status"
+        },
+        {
+          "name": "people_served_count",
+          "type": "integer",
+          "nullable": true,
+          "description": "People served count"
+        },
+        {
+          "name": "story_text",
+          "type": "text",
+          "nullable": true,
+          "description": "Story text"
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": true,
+          "description": "Note"
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Created by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "field_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "field_entry_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "field_entry_id"
+          ],
+          "ref_table": "field_entry",
+          "ref_columns": [
+            "field_entry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "base_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "created_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "people_served_count IS NULL OR people_served_count >= 0",
+        "location_status IN ('captured','denied','unavailable','needs_review')",
+        "(latitude IS NULL) = (longitude IS NULL)",
+        "latitude IS NULL OR latitude BETWEEN -90 AND 90",
+        "longitude IS NULL OR longitude BETWEEN -180 AND 180",
+        "location_status <> 'captured' OR latitude IS NOT NULL"
+      ],
+      "candidate_keys": [
+        [
+          "field_revision_id"
+        ],
+        [
+          "field_entry_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "natural_key": [
+        "field_entry_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "field_revision_id"
+          ],
+          "dependent": [
+            "field_entry_id",
+            "version_no",
+            "base_revision_id",
+            "client_operation_uuid",
+            "occurred_on",
+            "latitude",
+            "longitude",
+            "location_status",
+            "people_served_count",
+            "story_text",
+            "note",
+            "created_by",
+            "created_at"
+          ],
+          "reason": "One row records one immutable field observation revision."
+        }
+      ],
+      "normalization_notes": "base_revision_id preserves competing edits; parent-entry match enforced by trigger. Pending revisions do not replace previously approved observations. Count is service instances unless identity-based deduplication is proved."
+    },
+    {
+      "name": "field_review",
+      "group": "Field",
+      "purpose": "Decision on a field revision",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "field_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field review id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ],
+      "primary_key": [
+        "field_review_id"
+      ],
+      "unique_keys": [
+        [
+          "field_revision_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewed_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "decision IN ('approved','rejected')"
+      ],
+      "candidate_keys": [
+        [
+          "field_review_id"
+        ],
+        [
+          "field_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "field_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "field_review_id"
+          ],
+          "dependent": [
+            "field_revision_id",
+            "decision",
+            "reviewed_by",
+            "reviewed_at",
+            "reason"
+          ],
+          "reason": "One row records one decision on a field revision."
+        }
+      ],
+      "normalization_notes": "A revision without a review is pending; decision is stored once, not duplicated on parent. Re-review requires a corrected revision."
+    },
+    {
+      "name": "media_asset",
+      "group": "Field",
+      "purpose": "Protected photo asset metadata",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "media_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Media ref"
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Object key"
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false,
+          "description": "Sha256"
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Mime type"
+        },
+        {
+          "name": "byte_size",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Byte size"
+        },
+        {
+          "name": "alt_text",
+          "type": "text",
+          "nullable": false,
+          "description": "Alt text"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Uploaded by"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Uploaded at"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Withdrawn at"
+        }
+      ],
+      "primary_key": [
+        "media_asset_id"
+      ],
+      "unique_keys": [
+        [
+          "media_ref"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "uploaded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "byte_size > 0",
+        "length(sha256) = 64"
+      ],
+      "candidate_keys": [
+        [
+          "media_asset_id"
+        ],
+        [
+          "media_ref"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "natural_key": [
+        "media_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "media_asset_id"
+          ],
+          "dependent": [
+            "media_ref",
+            "object_key",
+            "sha256",
+            "mime_type",
+            "byte_size",
+            "alt_text",
+            "uploaded_by",
+            "uploaded_at",
+            "withdrawn_at"
+          ],
+          "reason": "One row records one protected photo asset metadata."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "consent",
+      "group": "Field",
+      "purpose": "Consent grant for a depicted person",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        },
+        {
+          "name": "consent_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Consent ref"
+        },
+        {
+          "name": "subject_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Subject person id"
+        },
+        {
+          "name": "given_by_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Given by person id"
+        },
+        {
+          "name": "subject_was_minor",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Subject was minor"
+        },
+        {
+          "name": "guardian_relationship",
+          "type": "text",
+          "nullable": true,
+          "description": "Guardian relationship"
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "nullable": false,
+          "description": "Scope"
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Granted at"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Withdrawn at"
+        }
+      ],
+      "primary_key": [
+        "consent_id"
+      ],
+      "unique_keys": [
+        [
+          "consent_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "subject_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "given_by_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "NOT subject_was_minor OR guardian_relationship IS NOT NULL",
+        "withdrawn_at IS NULL OR withdrawn_at >= granted_at"
+      ],
+      "candidate_keys": [
+        [
+          "consent_id"
+        ],
+        [
+          "consent_ref"
+        ]
+      ],
+      "natural_key": [
+        "consent_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "consent_id"
+          ],
+          "dependent": [
+            "consent_ref",
+            "subject_person_id",
+            "given_by_person_id",
+            "subject_was_minor",
+            "guardian_relationship",
+            "scope",
+            "granted_at",
+            "withdrawn_at"
+          ],
+          "reason": "One row records one consent grant for a depicted person."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "media_consent",
+      "group": "Field",
+      "purpose": "Subject consent attached to an asset",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        }
+      ],
+      "primary_key": [
+        "media_asset_id",
+        "consent_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "media_asset_id"
+          ],
+          "ref_table": "media_asset",
+          "ref_columns": [
+            "media_asset_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "consent_id"
+          ],
+          "ref_table": "consent",
+          "ref_columns": [
+            "consent_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "media_asset_id",
+          "consent_id"
+        ]
+      ],
+      "natural_key": [
+        "media_asset_id",
+        "consent_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "media_asset_id",
+            "consent_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one subject consent attached to an asset."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "field_media",
+      "group": "Field",
+      "purpose": "Photo evidence for a field revision",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": true,
+          "description": "Caption"
+        }
+      ],
+      "primary_key": [
+        "field_revision_id",
+        "media_asset_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "media_asset_id"
+          ],
+          "ref_table": "media_asset",
+          "ref_columns": [
+            "media_asset_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "field_revision_id",
+          "media_asset_id"
+        ]
+      ],
+      "natural_key": [
+        "field_revision_id",
+        "media_asset_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "field_revision_id",
+            "media_asset_id"
+          ],
+          "dependent": [
+            "caption"
+          ],
+          "reason": "One row records one photo evidence for a field revision."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "field_consent",
+      "group": "Field",
+      "purpose": "Person consent supporting a story revision",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        }
+      ],
+      "primary_key": [
+        "field_revision_id",
+        "consent_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "consent_id"
+          ],
+          "ref_table": "consent",
+          "ref_columns": [
+            "consent_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "field_revision_id",
+          "consent_id"
+        ]
+      ],
+      "natural_key": [
+        "field_revision_id",
+        "consent_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "field_revision_id",
+            "consent_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one person consent supporting a story revision."
+        }
+      ],
+      "normalization_notes": "Consent applies to story subjects even when no photo exists. Linking every depicted/named subject remains a capture and review obligation."
+    },
+    {
+      "name": "document",
+      "group": "Reporting",
+      "purpose": "Logical supporting document",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document id"
+        },
+        {
+          "name": "document_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Document ref"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "description": "Title"
+        },
+        {
+          "name": "access_class",
+          "type": "text",
+          "nullable": false,
+          "description": "Access class"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "document_id"
+      ],
+      "unique_keys": [
+        [
+          "document_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [
+        "access_class IN ('private','staff','approved_public')"
+      ],
+      "candidate_keys": [
+        [
+          "document_id"
+        ],
+        [
+          "document_ref"
+        ]
+      ],
+      "natural_key": [
+        "document_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "document_id"
+          ],
+          "dependent": [
+            "document_ref",
+            "title",
+            "access_class",
+            "archived_at"
+          ],
+          "reason": "One row records one logical supporting document."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "document_version",
+      "group": "Reporting",
+      "purpose": "Immutable supporting file version",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        },
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Object key"
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false,
+          "description": "Sha256"
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Mime type"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Uploaded by"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Uploaded at"
+        },
+        {
+          "name": "correction_note",
+          "type": "text",
+          "nullable": true,
+          "description": "Correction note"
+        }
+      ],
+      "primary_key": [
+        "document_version_id"
+      ],
+      "unique_keys": [
+        [
+          "document_id",
+          "version_no"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "document_id"
+          ],
+          "ref_table": "document",
+          "ref_columns": [
+            "document_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "uploaded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "length(sha256) = 64"
+      ],
+      "candidate_keys": [
+        [
+          "document_version_id"
+        ],
+        [
+          "document_id",
+          "version_no"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "natural_key": [
+        "document_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "document_version_id"
+          ],
+          "dependent": [
+            "document_id",
+            "version_no",
+            "object_key",
+            "sha256",
+            "mime_type",
+            "uploaded_by",
+            "uploaded_at",
+            "correction_note"
+          ],
+          "reason": "One row records one immutable supporting file version."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "business_report",
+      "group": "Reporting",
+      "purpose": "One official business and month",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business report id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "report_month",
+          "type": "date",
+          "nullable": false,
+          "description": "Report month"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "business_report_id"
+      ],
+      "unique_keys": [
+        [
+          "business_id",
+          "report_month"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "report_month = date_trunc('month',report_month)::date"
+      ],
+      "candidate_keys": [
+        [
+          "business_report_id"
+        ],
+        [
+          "business_id",
+          "report_month"
+        ]
+      ],
+      "natural_key": [
+        "business_id",
+        "report_month"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "business_report_id"
+          ],
+          "dependent": [
+            "business_id",
+            "report_month",
+            "created_at"
+          ],
+          "reason": "One row records one one official business and month."
+        }
+      ],
+      "normalization_notes": "Key is business+report month, independent of when submitted. January\u2013December is a provisional annual grouping, pending client confirmation."
+    },
+    {
+      "name": "report_revision",
+      "group": "Reporting",
+      "purpose": "Business-month metrics as submitted",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business report id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Field revision id"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "sales_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Sales amount"
+        },
+        {
+          "name": "donation_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Donation amount"
+        },
+        {
+          "name": "grant_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Grant amount"
+        },
+        {
+          "name": "paid_minutes",
+          "type": "integer",
+          "nullable": true,
+          "description": "Paid minutes"
+        },
+        {
+          "name": "volunteer_minutes",
+          "type": "integer",
+          "nullable": true,
+          "description": "Volunteer minutes"
+        },
+        {
+          "name": "employee_headcount",
+          "type": "integer",
+          "nullable": true,
+          "description": "Employee headcount"
+        },
+        {
+          "name": "hours_source",
+          "type": "text",
+          "nullable": false,
+          "description": "Hours source"
+        },
+        {
+          "name": "source_reference",
+          "type": "text",
+          "nullable": true,
+          "description": "Source reference"
+        },
+        {
+          "name": "revenue_basis",
+          "type": "text",
+          "nullable": false,
+          "description": "Revenue basis"
+        },
+        {
+          "name": "submitted_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Submitted by"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Submitted at"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "report_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "business_report_id",
+          "version_no"
+        ],
+        [
+          "field_revision_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_report_id"
+          ],
+          "ref_table": "business_report",
+          "ref_columns": [
+            "business_report_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "currency_code"
+          ],
+          "ref_table": "currency",
+          "ref_columns": [
+            "currency_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "submitted_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "hours_source IN ('manual','approved_logs')",
+        "revenue_basis IN ('unconfirmed','cash_collections','recognized_sales')",
+        "sales_amount IS NULL OR sales_amount >= 0",
+        "donation_amount IS NULL OR donation_amount >= 0",
+        "grant_amount IS NULL OR grant_amount >= 0",
+        "paid_minutes IS NULL OR paid_minutes >= 0",
+        "volunteer_minutes IS NULL OR volunteer_minutes >= 0",
+        "employee_headcount IS NULL OR employee_headcount >= 0"
+      ],
+      "candidate_keys": [
+        [
+          "report_revision_id"
+        ],
+        [
+          "business_report_id",
+          "version_no"
+        ]
+      ],
+      "natural_key": [
+        "business_report_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "report_revision_id"
+          ],
+          "dependent": [
+            "business_report_id",
+            "version_no",
+            "field_revision_id",
+            "currency_code",
+            "sales_amount",
+            "donation_amount",
+            "grant_amount",
+            "paid_minutes",
+            "volunteer_minutes",
+            "employee_headcount",
+            "hours_source",
+            "source_reference",
+            "revenue_basis",
+            "submitted_by",
+            "submitted_at",
+            "created_at"
+          ],
+          "reason": "One row records one business-month metrics as submitted."
+        }
+      ],
+      "normalization_notes": "Fixed separate measures depend on business-month revision, not partial keys; separate tables are not needed just because there are several metrics. NULL is unknown draft data; zero is true zero. Approved-log mode is a reconciled snapshot, not a second source added to logs. Headcount means paid employees at month end."
+    },
+    {
+      "name": "report_review",
+      "group": "Reporting",
+      "purpose": "Decision on a monthly report revision",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "report_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report review id"
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ],
+      "primary_key": [
+        "report_review_id"
+      ],
+      "unique_keys": [
+        [
+          "report_revision_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "report_revision_id"
+          ],
+          "ref_table": "report_revision",
+          "ref_columns": [
+            "report_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewed_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "decision IN ('approved','rejected')"
+      ],
+      "candidate_keys": [
+        [
+          "report_review_id"
+        ],
+        [
+          "report_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "report_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "report_review_id"
+          ],
+          "dependent": [
+            "report_revision_id",
+            "decision",
+            "reviewed_by",
+            "reviewed_at",
+            "reason"
+          ],
+          "reason": "One row records one decision on a monthly report revision."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "report_evidence",
+      "group": "Reporting",
+      "purpose": "Exact document version supporting a report revision",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        }
+      ],
+      "primary_key": [
+        "report_revision_id",
+        "document_version_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "report_revision_id"
+          ],
+          "ref_table": "report_revision",
+          "ref_columns": [
+            "report_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "document_version_id"
+          ],
+          "ref_table": "document_version",
+          "ref_columns": [
+            "document_version_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "report_revision_id",
+          "document_version_id"
+        ]
+      ],
+      "natural_key": [
+        "report_revision_id",
+        "document_version_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "report_revision_id",
+            "document_version_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one exact document version supporting a report revision."
+        }
+      ],
+      "normalization_notes": "Shared files are not duplicated. Existing report revisions point to exact evidence versions. Multiple versions may be linked only deliberately as distinct evidence; UI normally selects one."
+    },
+    {
+      "name": "annual_issue",
+      "group": "Reporting",
+      "purpose": "Issued annual report version",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Annual issue id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "Period start"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Period end"
+        },
+        {
+          "name": "issue_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Issue no"
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Issued at"
+        },
+        {
+          "name": "issued_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Issued by"
+        },
+        {
+          "name": "supersedes_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Supersedes id"
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        }
+      ],
+      "primary_key": [
+        "annual_issue_id"
+      ],
+      "unique_keys": [
+        [
+          "business_id",
+          "period_start",
+          "period_end",
+          "issue_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "issued_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "supersedes_id"
+          ],
+          "ref_table": "annual_issue",
+          "ref_columns": [
+            "annual_issue_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "document_version_id"
+          ],
+          "ref_table": "document_version",
+          "ref_columns": [
+            "document_version_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "period_end > period_start",
+        "issue_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "annual_issue_id"
+        ],
+        [
+          "business_id",
+          "period_start",
+          "period_end",
+          "issue_no"
+        ]
+      ],
+      "natural_key": [
+        "business_id",
+        "period_start",
+        "period_end",
+        "issue_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "annual_issue_id"
+          ],
+          "dependent": [
+            "business_id",
+            "period_start",
+            "period_end",
+            "issue_no",
+            "issued_at",
+            "issued_by",
+            "supersedes_id",
+            "document_version_id"
+          ],
+          "reason": "One row records one issued annual report version."
+        }
+      ],
+      "normalization_notes": "Period end is exclusive. Issued documents retain exact input revisions; live annual views are derived separately. Publication is not accounting-compliance certification."
+    },
+    {
+      "name": "annual_issue_month",
+      "group": "Reporting",
+      "purpose": "Approved monthly input pinned to an annual issuance",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Annual issue id"
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        }
+      ],
+      "primary_key": [
+        "annual_issue_id",
+        "report_revision_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "annual_issue_id"
+          ],
+          "ref_table": "annual_issue",
+          "ref_columns": [
+            "annual_issue_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "report_revision_id"
+          ],
+          "ref_table": "report_revision",
+          "ref_columns": [
+            "report_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "annual_issue_id",
+          "report_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "annual_issue_id",
+        "report_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "annual_issue_id",
+            "report_revision_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one approved monthly input pinned to an annual issuance."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "donation",
+      "group": "Contributions",
+      "purpose": "Received-gift identity from an external source",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "donation_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Donation ref"
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider"
+        },
+        {
+          "name": "provider_account_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider account ref"
+        },
+        {
+          "name": "external_transaction_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External transaction ref"
+        },
+        {
+          "name": "recipient_organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recipient organization id"
+        },
+        {
+          "name": "donor_person_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Donor person id"
+        },
+        {
+          "name": "donor_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Donor organization id"
+        },
+        {
+          "name": "acting_person_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Acting person id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "donation_id"
+      ],
+      "unique_keys": [
+        [
+          "donation_ref"
+        ],
+        [
+          "provider",
+          "provider_account_ref",
+          "external_transaction_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "recipient_organization_id"
+          ],
+          "ref_table": "organization",
+          "ref_columns": [
+            "organization_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "donor_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "donor_organization_id"
+          ],
+          "ref_table": "organization",
+          "ref_columns": [
+            "organization_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "acting_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "(donor_person_id IS NOT NULL)::integer + (donor_organization_id IS NOT NULL)::integer = 1"
+      ],
+      "candidate_keys": [
+        [
+          "donation_id"
+        ],
+        [
+          "donation_ref"
+        ],
+        [
+          "provider",
+          "provider_account_ref",
+          "external_transaction_ref"
+        ]
+      ],
+      "natural_key": [
+        "donation_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "donation_id"
+          ],
+          "dependent": [
+            "donation_ref",
+            "provider",
+            "provider_account_ref",
+            "external_transaction_ref",
+            "recipient_organization_id",
+            "donor_person_id",
+            "donor_organization_id",
+            "acting_person_id",
+            "created_at"
+          ],
+          "reason": "One row records one received-gift identity from an external source."
+        }
+      ],
+      "normalization_notes": "Guest giver has a person/organization identity but no required login. Legal giver differs from acting representative and recipient. Recipient identity reference does not assert tax eligibility. Provider+receiving-account+transaction scopes import uniqueness. No card/bank credentials stored."
+    },
+    {
+      "name": "donation_revision",
+      "group": "Contributions",
+      "purpose": "Evidence-backed gift facts and correction",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Received on"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "gross_amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Gross amount"
+        },
+        {
+          "name": "fee_amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Fee amount"
+        },
+        {
+          "name": "restriction_text",
+          "type": "text",
+          "nullable": true,
+          "description": "Restriction text"
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Evidence version id"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "donation_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "donation_id",
+          "version_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "donation_id"
+          ],
+          "ref_table": "donation",
+          "ref_columns": [
+            "donation_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "currency_code"
+          ],
+          "ref_table": "currency",
+          "ref_columns": [
+            "currency_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "evidence_version_id"
+          ],
+          "ref_table": "document_version",
+          "ref_columns": [
+            "document_version_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "gross_amount > 0",
+        "fee_amount >= 0 AND fee_amount <= gross_amount"
+      ],
+      "candidate_keys": [
+        [
+          "donation_revision_id"
+        ],
+        [
+          "donation_id",
+          "version_no"
+        ]
+      ],
+      "natural_key": [
+        "donation_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "donation_revision_id"
+          ],
+          "dependent": [
+            "donation_id",
+            "version_no",
+            "received_on",
+            "currency_code",
+            "gross_amount",
+            "fee_amount",
+            "restriction_text",
+            "evidence_version_id",
+            "recorded_by",
+            "created_at"
+          ],
+          "reason": "One row records one evidence-backed gift facts and correction."
+        }
+      ],
+      "normalization_notes": "Amount is original currency; fees are not another gift. Unallocated does not mean unrestricted. Recipient eligibility and tax issuance are separate proposed extension work, not a tax-deduction claim."
+    },
+    {
+      "name": "donation_review",
+      "group": "Contributions",
+      "purpose": "Staff gift verification decision",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "donation_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation review id"
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ],
+      "primary_key": [
+        "donation_review_id"
+      ],
+      "unique_keys": [
+        [
+          "donation_revision_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "donation_revision_id"
+          ],
+          "ref_table": "donation_revision",
+          "ref_columns": [
+            "donation_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewed_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "decision IN ('approved','rejected')"
+      ],
+      "candidate_keys": [
+        [
+          "donation_review_id"
+        ],
+        [
+          "donation_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "donation_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "donation_review_id"
+          ],
+          "dependent": [
+            "donation_revision_id",
+            "decision",
+            "reviewed_by",
+            "reviewed_at",
+            "reason"
+          ],
+          "reason": "One row records one staff gift verification decision."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "donation_allocation",
+      "group": "Contributions",
+      "purpose": "Part of one gift assigned to one destination",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "donation_allocation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation allocation id"
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Allocation no"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Pillar code"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Amount"
+        }
+      ],
+      "primary_key": [
+        "donation_allocation_id"
+      ],
+      "unique_keys": [
+        [
+          "donation_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "donation_revision_id"
+          ],
+          "ref_table": "donation_revision",
+          "ref_columns": [
+            "donation_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "ref_table": "project",
+          "ref_columns": [
+            "project_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "allocation_no > 0",
+        "amount > 0",
+        "(project_id IS NOT NULL)::integer + (business_id IS NOT NULL)::integer + (pillar_code IS NOT NULL)::integer = 1"
+      ],
+      "candidate_keys": [
+        [
+          "donation_allocation_id"
+        ],
+        [
+          "donation_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "natural_key": [
+        "donation_revision_id",
+        "allocation_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "donation_allocation_id"
+          ],
+          "dependent": [
+            "donation_revision_id",
+            "allocation_no",
+            "project_id",
+            "business_id",
+            "pillar_code",
+            "amount"
+          ],
+          "reason": "One row records one part of one gift assigned to one destination."
+        }
+      ],
+      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Deferred validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review."
+    },
+    {
+      "name": "donation_event",
+      "group": "Contributions",
+      "purpose": "Append-only refund or dispute adjustment",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "donation_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation event id"
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "external_event_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External event ref"
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Event type"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Amount"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Effective on"
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Evidence version id"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        }
+      ],
+      "primary_key": [
+        "donation_event_id"
+      ],
+      "unique_keys": [
+        [
+          "donation_id",
+          "external_event_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "donation_id"
+          ],
+          "ref_table": "donation",
+          "ref_columns": [
+            "donation_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "currency_code"
+          ],
+          "ref_table": "currency",
+          "ref_columns": [
+            "currency_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "evidence_version_id"
+          ],
+          "ref_table": "document_version",
+          "ref_columns": [
+            "document_version_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "event_type IN ('refund','dispute','refund_reversal')",
+        "amount > 0"
+      ],
+      "candidate_keys": [
+        [
+          "donation_event_id"
+        ],
+        [
+          "donation_id",
+          "external_event_ref"
+        ]
+      ],
+      "natural_key": [
+        "donation_id",
+        "external_event_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "donation_event_id"
+          ],
+          "dependent": [
+            "donation_id",
+            "external_event_ref",
+            "event_type",
+            "amount",
+            "currency_code",
+            "effective_on",
+            "evidence_version_id",
+            "recorded_by"
+          ],
+          "reason": "One row records one append-only refund or dispute adjustment."
+        }
+      ],
+      "normalization_notes": "Original receipt is never overwritten by a refund. Event currency must match verified gift; reports subtract verified adjustment evidence. Refund approval workflow remains a release gate outside sample payment execution."
+    },
+    {
+      "name": "work_log",
+      "group": "Contributions",
+      "purpose": "One actual work session",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work log id"
+        },
+        {
+          "name": "work_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Work ref"
+        },
+        {
+          "name": "worker_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Worker person id"
+        },
+        {
+          "name": "sponsoring_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Sponsoring organization id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "work_log_id"
+      ],
+      "unique_keys": [
+        [
+          "work_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "worker_person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "sponsoring_organization_id"
+          ],
+          "ref_table": "organization",
+          "ref_columns": [
+            "organization_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "work_log_id"
+        ],
+        [
+          "work_ref"
+        ]
+      ],
+      "natural_key": [
+        "work_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "work_log_id"
+          ],
+          "dependent": [
+            "work_ref",
+            "worker_person_id",
+            "sponsoring_organization_id",
+            "created_at"
+          ],
+          "reason": "One row records one one actual work session."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "work_revision",
+      "group": "Contributions",
+      "purpose": "Immutable work-session facts",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work log id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client operation uuid"
+        },
+        {
+          "name": "work_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Work date"
+        },
+        {
+          "name": "work_class",
+          "type": "text",
+          "nullable": false,
+          "description": "Work class"
+        },
+        {
+          "name": "actual_minutes",
+          "type": "integer",
+          "nullable": false,
+          "description": "Actual minutes"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "description": "Description"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Submitted at"
+        }
+      ],
+      "primary_key": [
+        "work_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "work_log_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "work_log_id"
+          ],
+          "ref_table": "work_log",
+          "ref_columns": [
+            "work_log_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0",
+        "work_class IN ('paid','volunteer')",
+        "actual_minutes > 0 AND actual_minutes <= 1440"
+      ],
+      "candidate_keys": [
+        [
+          "work_revision_id"
+        ],
+        [
+          "work_log_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "natural_key": [
+        "work_log_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "work_revision_id"
+          ],
+          "dependent": [
+            "work_log_id",
+            "version_no",
+            "client_operation_uuid",
+            "work_date",
+            "work_class",
+            "actual_minutes",
+            "description",
+            "recorded_by",
+            "submitted_at"
+          ],
+          "reason": "One row records one immutable work-session facts."
+        }
+      ],
+      "normalization_notes": "One person may have both roles but one session is classified once. Date-only records cannot prove non-overlap of all work sessions. No wages or tax value inferred from volunteer hours."
+    },
+    {
+      "name": "work_review",
+      "group": "Contributions",
+      "purpose": "Staff work verification decision",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "work_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work review id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ],
+      "primary_key": [
+        "work_review_id"
+      ],
+      "unique_keys": [
+        [
+          "work_revision_id"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "work_revision_id"
+          ],
+          "ref_table": "work_revision",
+          "ref_columns": [
+            "work_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewed_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "decision IN ('approved','rejected')"
+      ],
+      "candidate_keys": [
+        [
+          "work_review_id"
+        ],
+        [
+          "work_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "work_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "work_review_id"
+          ],
+          "dependent": [
+            "work_revision_id",
+            "decision",
+            "reviewed_by",
+            "reviewed_at",
+            "reason"
+          ],
+          "reason": "One row records one staff work verification decision."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "work_allocation",
+      "group": "Contributions",
+      "purpose": "Part of a session assigned to one target",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "work_allocation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work allocation id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Allocation no"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "minutes",
+          "type": "integer",
+          "nullable": false,
+          "description": "Minutes"
+        }
+      ],
+      "primary_key": [
+        "work_allocation_id"
+      ],
+      "unique_keys": [
+        [
+          "work_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "work_revision_id"
+          ],
+          "ref_table": "work_revision",
+          "ref_columns": [
+            "work_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "project_id"
+          ],
+          "ref_table": "project",
+          "ref_columns": [
+            "project_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "business_id"
+          ],
+          "ref_table": "business",
+          "ref_columns": [
+            "business_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "pillar_code"
+          ],
+          "ref_table": "pillar",
+          "ref_columns": [
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "allocation_no > 0",
+        "(project_id IS NOT NULL)::integer + (business_id IS NOT NULL)::integer = 1",
+        "minutes > 0"
+      ],
+      "candidate_keys": [
+        [
+          "work_allocation_id"
+        ],
+        [
+          "work_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "natural_key": [
+        "work_revision_id",
+        "allocation_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "work_allocation_id"
+          ],
+          "dependent": [
+            "work_revision_id",
+            "allocation_no",
+            "project_id",
+            "business_id",
+            "pillar_code",
+            "minutes"
+          ],
+          "reason": "One row records one part of a session assigned to one target."
+        }
+      ],
+      "normalization_notes": "One target per allocation; totals must equal actual session minutes at approval. Partial unique indexes prevent duplicate same-target/pillar rows. No assignment of full duration to every project."
+    },
+    {
+      "name": "employee_profile",
+      "group": "Contributions",
+      "purpose": "Employee classification without pay calculation",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Employee profile id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Employee ref"
+        },
+        {
+          "name": "pay_basis",
+          "type": "text",
+          "nullable": false,
+          "description": "Pay basis"
+        },
+        {
+          "name": "active_from",
+          "type": "date",
+          "nullable": false,
+          "description": "Active from"
+        },
+        {
+          "name": "inactive_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Inactive on"
+        }
+      ],
+      "primary_key": [
+        "employee_profile_id"
+      ],
+      "unique_keys": [
+        [
+          "person_id"
+        ],
+        [
+          "employee_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "person_id"
+          ],
+          "ref_table": "person",
+          "ref_columns": [
+            "person_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "pay_basis IN ('hourly','salaried')",
+        "inactive_on IS NULL OR inactive_on >= active_from"
+      ],
+      "candidate_keys": [
+        [
+          "employee_profile_id"
+        ],
+        [
+          "person_id"
+        ],
+        [
+          "employee_ref"
+        ]
+      ],
+      "natural_key": [
+        "person_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "employee_profile_id"
+          ],
+          "dependent": [
+            "person_id",
+            "employee_ref",
+            "pay_basis",
+            "active_from",
+            "inactive_on"
+          ],
+          "reason": "One row records one employee classification without pay calculation."
+        }
+      ],
+      "normalization_notes": "One current employee profile per person is a scoped assumption; contracts and compensation history stay in external HR. Historic work rows retain paid classification."
+    },
+    {
+      "name": "payroll_provider",
+      "group": "Contributions",
+      "purpose": "External payroll destination",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "provider_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "template_version",
+          "type": "text",
+          "nullable": true,
+          "description": "Template version"
+        },
+        {
+          "name": "mapping_verified_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Mapping verified at"
+        }
+      ],
+      "primary_key": [
+        "payroll_provider_id"
+      ],
+      "unique_keys": [
+        [
+          "provider_ref"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "payroll_provider_id"
+        ],
+        [
+          "provider_ref"
+        ]
+      ],
+      "natural_key": [
+        "provider_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "payroll_provider_id"
+          ],
+          "dependent": [
+            "provider_ref",
+            "name",
+            "template_version",
+            "mapping_verified_at"
+          ],
+          "reason": "One row records one external payroll destination."
+        }
+      ],
+      "normalization_notes": "No provider chosen; sample name is synthetic. Mapping verification is separate from planning an export."
+    },
+    {
+      "name": "payroll_mapping",
+      "group": "Contributions",
+      "purpose": "Employee identity in an external payroll system",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "payroll_mapping_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll mapping id"
+        },
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Employee profile id"
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External employee ref"
+        }
+      ],
+      "primary_key": [
+        "payroll_mapping_id"
+      ],
+      "unique_keys": [
+        [
+          "employee_profile_id",
+          "payroll_provider_id"
+        ],
+        [
+          "payroll_provider_id",
+          "external_employee_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "employee_profile_id"
+          ],
+          "ref_table": "employee_profile",
+          "ref_columns": [
+            "employee_profile_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "payroll_provider_id"
+          ],
+          "ref_table": "payroll_provider",
+          "ref_columns": [
+            "payroll_provider_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "payroll_mapping_id"
+        ],
+        [
+          "employee_profile_id",
+          "payroll_provider_id"
+        ],
+        [
+          "payroll_provider_id",
+          "external_employee_ref"
+        ]
+      ],
+      "natural_key": [
+        "employee_profile_id",
+        "payroll_provider_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "payroll_mapping_id"
+          ],
+          "dependent": [
+            "employee_profile_id",
+            "payroll_provider_id",
+            "external_employee_ref"
+          ],
+          "reason": "One row records one employee identity in an external payroll system."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "payroll_export_batch",
+      "group": "Contributions",
+      "purpose": "Traceable staff-reviewed hours handoff",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll export batch id"
+        },
+        {
+          "name": "batch_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Batch ref"
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "Period start"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Period end"
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Created by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "replaces_batch_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Replaces batch id"
+        }
+      ],
+      "primary_key": [
+        "payroll_export_batch_id"
+      ],
+      "unique_keys": [
+        [
+          "batch_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "payroll_provider_id"
+          ],
+          "ref_table": "payroll_provider",
+          "ref_columns": [
+            "payroll_provider_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "created_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "replaces_batch_id"
+          ],
+          "ref_table": "payroll_export_batch",
+          "ref_columns": [
+            "payroll_export_batch_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "period_end > period_start",
+        "status IN ('draft','handed_off','accepted','superseded')"
+      ],
+      "candidate_keys": [
+        [
+          "payroll_export_batch_id"
+        ],
+        [
+          "batch_ref"
+        ]
+      ],
+      "natural_key": [
+        "batch_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "payroll_export_batch_id"
+          ],
+          "dependent": [
+            "batch_ref",
+            "payroll_provider_id",
+            "period_start",
+            "period_end",
+            "created_by",
+            "created_at",
+            "status",
+            "replaces_batch_id"
+          ],
+          "reason": "One row records one traceable staff-reviewed hours handoff."
+        }
+      ],
+      "normalization_notes": "End-exclusive period. Downloading a batch again is not a new export. CSV alone cannot prevent double import; staff reconciles receiving-system acceptance."
+    },
+    {
+      "name": "payroll_export_item",
+      "group": "Contributions",
+      "purpose": "Exact approved paid-work revision handed off",
+      "source": "Confirmed team extension",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll export batch id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External employee ref"
+        },
+        {
+          "name": "earning_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Earning code"
+        }
+      ],
+      "primary_key": [
+        "payroll_export_batch_id",
+        "work_revision_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "payroll_export_batch_id"
+          ],
+          "ref_table": "payroll_export_batch",
+          "ref_columns": [
+            "payroll_export_batch_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "work_revision_id"
+          ],
+          "ref_table": "work_revision",
+          "ref_columns": [
+            "work_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "payroll_export_batch_id",
+          "work_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "payroll_export_batch_id",
+        "work_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "payroll_export_batch_id",
+            "work_revision_id"
+          ],
+          "dependent": [
+            "external_employee_ref",
+            "earning_code"
+          ],
+          "reason": "One row records one exact approved paid-work revision handed off."
+        }
+      ],
+      "normalization_notes": "Exported external employee reference is an immutable historical instruction snapshot, validated against current provider mapping at insertion. Paid classification and approval checked at insertion. No bank details, wage rates, deductions or payroll execution."
+    },
+    {
+      "name": "content_page",
+      "group": "Publication",
+      "purpose": "Public content identity",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content page id"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "description": "Slug"
+        },
+        {
+          "name": "page_kind",
+          "type": "text",
+          "nullable": false,
+          "description": "Page kind"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ],
+      "primary_key": [
+        "content_page_id"
+      ],
+      "unique_keys": [
+        [
+          "slug"
+        ]
+      ],
+      "foreign_keys": [],
+      "checks": [
+        "page_kind IN ('page','story','business_profile','pillar_page','policy')"
+      ],
+      "candidate_keys": [
+        [
+          "content_page_id"
+        ],
+        [
+          "slug"
+        ]
+      ],
+      "natural_key": [
+        "slug"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "content_page_id"
+          ],
+          "dependent": [
+            "slug",
+            "page_kind",
+            "created_at",
+            "archived_at"
+          ],
+          "reason": "One row records one public content identity."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "content_revision",
+      "group": "Publication",
+      "purpose": "Immutable page draft version",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content page id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "description": "Title"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "description": "Body"
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Author account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "content_revision_id"
+      ],
+      "unique_keys": [
+        [
+          "content_page_id",
+          "version_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "content_page_id"
+          ],
+          "ref_table": "content_page",
+          "ref_columns": [
+            "content_page_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "author_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "version_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "content_revision_id"
+        ],
+        [
+          "content_page_id",
+          "version_no"
+        ]
+      ],
+      "natural_key": [
+        "content_page_id",
+        "version_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "content_revision_id"
+          ],
+          "dependent": [
+            "content_page_id",
+            "version_no",
+            "title",
+            "body",
+            "author_account_id",
+            "created_at"
+          ],
+          "reason": "One row records one immutable page draft version."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "publication",
+      "group": "Publication",
+      "purpose": "Publication or withdrawal event",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "publication_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Publication id"
+        },
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Event no"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "description": "Action"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Occurred at"
+        }
+      ],
+      "primary_key": [
+        "publication_id"
+      ],
+      "unique_keys": [
+        [
+          "content_revision_id",
+          "event_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "content_revision_id"
+          ],
+          "ref_table": "content_revision",
+          "ref_columns": [
+            "content_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "actor_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "action IN ('publish','withdraw')",
+        "event_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "publication_id"
+        ],
+        [
+          "content_revision_id",
+          "event_no"
+        ]
+      ],
+      "natural_key": [
+        "content_revision_id",
+        "event_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "publication_id"
+          ],
+          "dependent": [
+            "content_revision_id",
+            "event_no",
+            "action",
+            "actor_account_id",
+            "occurred_at"
+          ],
+          "reason": "One row records one publication or withdrawal event."
+        }
+      ],
+      "normalization_notes": "Restore is a new event, never erasure of old revisions. Public media still requires consent checks. Content bodies are atomic authored documents, not containers for relational business facts."
+    },
+    {
+      "name": "content_media",
+      "group": "Publication",
+      "purpose": "Media explicitly used by a content revision",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        }
+      ],
+      "primary_key": [
+        "content_revision_id",
+        "media_asset_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "content_revision_id"
+          ],
+          "ref_table": "content_revision",
+          "ref_columns": [
+            "content_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "media_asset_id"
+          ],
+          "ref_table": "media_asset",
+          "ref_columns": [
+            "media_asset_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "content_revision_id",
+          "media_asset_id"
+        ]
+      ],
+      "natural_key": [
+        "content_revision_id",
+        "media_asset_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "content_revision_id",
+            "media_asset_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one media explicitly used by a content revision."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "content_source",
+      "group": "Publication",
+      "purpose": "Approved field revision supporting public content",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        }
+      ],
+      "primary_key": [
+        "content_revision_id",
+        "field_revision_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "content_revision_id"
+          ],
+          "ref_table": "content_revision",
+          "ref_columns": [
+            "content_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "content_revision_id",
+          "field_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "content_revision_id",
+        "field_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "content_revision_id",
+            "field_revision_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one approved field revision supporting public content."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "ai_run",
+      "group": "Operations",
+      "purpose": "AI draft or triage generation with provenance",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "run_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Run ref"
+        },
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false,
+          "description": "Purpose"
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider"
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "nullable": false,
+          "description": "Model"
+        },
+        {
+          "name": "prompt_version",
+          "type": "text",
+          "nullable": false,
+          "description": "Prompt version"
+        },
+        {
+          "name": "input_field_allowlist",
+          "type": "text",
+          "nullable": false,
+          "description": "Input field allowlist"
+        },
+        {
+          "name": "output_text",
+          "type": "text",
+          "nullable": false,
+          "description": "Output text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Reviewed at"
+        }
+      ],
+      "primary_key": [
+        "ai_run_id"
+      ],
+      "unique_keys": [
+        [
+          "run_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_revision_id"
+          ],
+          "ref_table": "inquiry_revision",
+          "ref_columns": [
+            "inquiry_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewed_by"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "purpose IN ('triage','reply_draft','donor_update')",
+        "status IN ('draft','approved','rejected','failed')",
+        "status <> 'approved' OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)"
+      ],
+      "candidate_keys": [
+        [
+          "ai_run_id"
+        ],
+        [
+          "run_ref"
+        ]
+      ],
+      "natural_key": [
+        "run_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "ai_run_id"
+          ],
+          "dependent": [
+            "run_ref",
+            "inquiry_revision_id",
+            "purpose",
+            "provider",
+            "model",
+            "prompt_version",
+            "input_field_allowlist",
+            "output_text",
+            "status",
+            "created_at",
+            "reviewed_by",
+            "reviewed_at"
+          ],
+          "reason": "One row records one ai draft or triage generation with provenance."
+        }
+      ],
+      "normalization_notes": "The allowlist is a serialized policy document, not arbitrary beneficiary data. No automated external sending; approval is separate from generation."
+    },
+    {
+      "name": "ai_source",
+      "group": "Operations",
+      "purpose": "Approved field revision supporting AI output",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        }
+      ],
+      "primary_key": [
+        "ai_run_id",
+        "field_revision_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ai_run_id"
+          ],
+          "ref_table": "ai_run",
+          "ref_columns": [
+            "ai_run_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "field_revision_id"
+          ],
+          "ref_table": "field_revision",
+          "ref_columns": [
+            "field_revision_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "ai_run_id",
+          "field_revision_id"
+        ]
+      ],
+      "natural_key": [
+        "ai_run_id",
+        "field_revision_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "ai_run_id",
+            "field_revision_id"
+          ],
+          "dependent": [],
+          "reason": "One row records one approved field revision supporting ai output."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "ai_override",
+      "group": "Operations",
+      "purpose": "Human override of one AI suggestion",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "ai_override_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai override id"
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "override_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Override no"
+        },
+        {
+          "name": "field_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Field name"
+        },
+        {
+          "name": "old_value",
+          "type": "text",
+          "nullable": true,
+          "description": "Old value"
+        },
+        {
+          "name": "new_value",
+          "type": "text",
+          "nullable": false,
+          "description": "New value"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "description": "Reason"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ],
+      "primary_key": [
+        "ai_override_id"
+      ],
+      "unique_keys": [
+        [
+          "ai_run_id",
+          "override_no"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ai_run_id"
+          ],
+          "ref_table": "ai_run",
+          "ref_columns": [
+            "ai_run_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "actor_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "override_no > 0"
+      ],
+      "candidate_keys": [
+        [
+          "ai_override_id"
+        ],
+        [
+          "ai_run_id",
+          "override_no"
+        ]
+      ],
+      "natural_key": [
+        "ai_run_id",
+        "override_no"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "ai_override_id"
+          ],
+          "dependent": [
+            "ai_run_id",
+            "override_no",
+            "field_name",
+            "old_value",
+            "new_value",
+            "reason",
+            "actor_account_id",
+            "created_at"
+          ],
+          "reason": "One row records one human override of one ai suggestion."
+        }
+      ],
+      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency."
+    },
+    {
+      "name": "email_outbox",
+      "group": "Operations",
+      "purpose": "Retry-safe email queued for delivery",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Email outbox id"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Idempotency key"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Ai run id"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": false,
+          "description": "Kind"
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Recipient email"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "description": "Subject"
+        },
+        {
+          "name": "body_snapshot",
+          "type": "text",
+          "nullable": false,
+          "description": "Body snapshot"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "nullable": false,
+          "description": "Attempt count"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Sent at"
+        }
+      ],
+      "primary_key": [
+        "email_outbox_id"
+      ],
+      "unique_keys": [
+        [
+          "idempotency_key"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "ai_run_id"
+          ],
+          "ref_table": "ai_run",
+          "ref_columns": [
+            "ai_run_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [
+        "kind IN ('acknowledgment','staff_notification','approved_reply','donor_update')",
+        "status IN ('queued','sent','failed')",
+        "attempt_count >= 0"
+      ],
+      "candidate_keys": [
+        [
+          "email_outbox_id"
+        ],
+        [
+          "idempotency_key"
+        ]
+      ],
+      "natural_key": [
+        "idempotency_key"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "email_outbox_id"
+          ],
+          "dependent": [
+            "idempotency_key",
+            "inquiry_id",
+            "ai_run_id",
+            "kind",
+            "recipient_email",
+            "subject",
+            "body_snapshot",
+            "status",
+            "attempt_count",
+            "created_at",
+            "sent_at"
+          ],
+          "reason": "One row records one retry-safe email queued for delivery."
+        }
+      ],
+      "normalization_notes": "Recipient/body are immutable delivery snapshots. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in trigger."
+    },
+    {
+      "name": "audit_event",
+      "group": "Operations",
+      "purpose": "Append-only technical action record",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "audit_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Audit event id"
+        },
+        {
+          "name": "event_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Event ref"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Actor account id"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "description": "Action"
+        },
+        {
+          "name": "object_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Object type"
+        },
+        {
+          "name": "object_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Object ref"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Occurred at"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false,
+          "description": "Summary"
+        }
+      ],
+      "primary_key": [
+        "audit_event_id"
+      ],
+      "unique_keys": [
+        [
+          "event_ref"
+        ]
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "actor_account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "audit_event_id"
+        ],
+        [
+          "event_ref"
+        ]
+      ],
+      "natural_key": [
+        "event_ref"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "audit_event_id"
+          ],
+          "dependent": [
+            "event_ref",
+            "actor_account_id",
+            "action",
+            "object_type",
+            "object_ref",
+            "occurred_at",
+            "summary"
+          ],
+          "reason": "One row records one append-only technical action record."
+        }
+      ],
+      "normalization_notes": "Polymorphic object reference is diagnostic metadata only, never a replacement for domain FKs. Keep sensitive field values out of summary."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D01",
+      "status": "confirmed",
+      "text": "Independent inquiry pillar and support selections."
+    },
+    {
+      "id": "D02",
+      "status": "confirmed",
+      "text": "One official business-month, history retained; paid-only month-end headcount and provisional Jan\u2013Dec year."
+    },
+    {
+      "id": "D03",
+      "status": "confirmed",
+      "text": "Many-to-many business/project participation, optional on both sides; episodes cannot overlap."
+    },
+    {
+      "id": "D04",
+      "status": "confirmed",
+      "text": "Separate original currency facts, sales/donations/grants, and paid/volunteer hours."
+    },
+    {
+      "id": "D05",
+      "status": "confirmed",
+      "text": "Reusable immutable document versions and archived history."
+    },
+    {
+      "id": "D06",
+      "status": "delegated proposal",
+      "text": "One person can be employee and volunteer; each session classified once."
+    },
+    {
+      "id": "D07",
+      "status": "delegated proposal",
+      "text": "Monthly hours use complete approved logs when available, otherwise explicitly manual; never add both."
+    },
+    {
+      "id": "D08",
+      "status": "client confirmation",
+      "text": "Ownership, financial-year, revenue recognition and FX policy remain unverified. Drew reports US nonprofit status; registration/EIN/eligibility evidence remains missing."
+    },
+    {
+      "id": "D09",
+      "status": "delegated proposal",
+      "text": "Participation date ranges use inclusive start and exclusive end."
+    },
+    {
+      "id": "D10",
+      "status": "deferred extension",
+      "text": "Tax acknowledgment/legal-recipient/benefit/noncash/expense tables are proposed in concurrent tax handoff, not core finalized schema. See scope reconciliation."
+    }
+  ]
+}

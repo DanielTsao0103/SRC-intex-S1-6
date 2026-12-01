@@ -1,0 +1,356 @@
+{
+  "schema_sha256": "f3d2be72830417a48862f035f54c5e878265c9a91d9c8c738a3009c70d894d8c",
+  "tables": 66,
+  "fields": 407,
+  "relationships": 120,
+  "pages": 36,
+  "placements": [
+    {
+      "table": "person",
+      "page": 2,
+      "bottom": 459.8897637795277
+    },
+    {
+      "table": "account",
+      "page": 2,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "session",
+      "page": 3,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "access_role",
+      "page": 3,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "account_access_role",
+      "page": 4,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "person_role",
+      "page": 4,
+      "bottom": 555.8897637795277
+    },
+    {
+      "table": "organization",
+      "page": 5,
+      "bottom": 522.8897637795277
+    },
+    {
+      "table": "affiliation",
+      "page": 5,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "currency",
+      "page": 6,
+      "bottom": 570.8897637795277
+    },
+    {
+      "table": "exchange_rate",
+      "page": 6,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "document",
+      "page": 7,
+      "bottom": 523.8897637795277
+    },
+    {
+      "table": "document_version",
+      "page": 7,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "business_report",
+      "page": 8,
+      "bottom": 524.8897637795277
+    },
+    {
+      "table": "report_revision",
+      "page": 8,
+      "bottom": 238.8897637795277
+    },
+    {
+      "table": "report_review",
+      "page": 9,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "report_evidence",
+      "page": 9,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "annual_issue",
+      "page": 10,
+      "bottom": 388.8897637795277
+    },
+    {
+      "table": "annual_issue_month",
+      "page": 10,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "pillar",
+      "page": 11,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "project",
+      "page": 11,
+      "bottom": 491.8897637795277
+    },
+    {
+      "table": "business",
+      "page": 12,
+      "bottom": 459.8897637795277
+    },
+    {
+      "table": "project_pillar",
+      "page": 12,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "business_pillar",
+      "page": 13,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "business_project",
+      "page": 13,
+      "bottom": 519.8897637795277
+    },
+    {
+      "table": "participation_period",
+      "page": 14,
+      "bottom": 524.8897637795277
+    },
+    {
+      "table": "support_type",
+      "page": 15,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "inquiry_type",
+      "page": 15,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "inquiry",
+      "page": 16,
+      "bottom": 403.8897637795277
+    },
+    {
+      "table": "inquiry_revision",
+      "page": 16,
+      "bottom": 258.8897637795277
+    },
+    {
+      "table": "inquiry_pillar",
+      "page": 17,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_support",
+      "page": 17,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_contact",
+      "page": 18,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_note",
+      "page": 18,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "inquiry_status_event",
+      "page": 19,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "field_entry",
+      "page": 20,
+      "bottom": 383.8897637795277
+    },
+    {
+      "table": "field_revision",
+      "page": 20,
+      "bottom": 312.8897637795277
+    },
+    {
+      "table": "field_review",
+      "page": 21,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "media_asset",
+      "page": 21,
+      "bottom": 428.8897637795277
+    },
+    {
+      "table": "consent",
+      "page": 22,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "media_consent",
+      "page": 22,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "field_media",
+      "page": 23,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "field_consent",
+      "page": 23,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "donation",
+      "page": 24,
+      "bottom": 383.8897637795277
+    },
+    {
+      "table": "donation_revision",
+      "page": 24,
+      "bottom": 367.8897637795277
+    },
+    {
+      "table": "donation_review",
+      "page": 25,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "donation_allocation",
+      "page": 25,
+      "bottom": 388.8897637795277
+    },
+    {
+      "table": "donation_event",
+      "page": 26,
+      "bottom": 388.8897637795277
+    },
+    {
+      "table": "work_log",
+      "page": 26,
+      "bottom": 508.8897637795277
+    },
+    {
+      "table": "work_revision",
+      "page": 27,
+      "bottom": 413.8897637795277
+    },
+    {
+      "table": "work_review",
+      "page": 27,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "work_allocation",
+      "page": 28,
+      "bottom": 388.8897637795277
+    },
+    {
+      "table": "employee_profile",
+      "page": 28,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "payroll_provider",
+      "page": 29,
+      "bottom": 538.8897637795277
+    },
+    {
+      "table": "payroll_mapping",
+      "page": 29,
+      "bottom": 519.8897637795277
+    },
+    {
+      "table": "payroll_export_batch",
+      "page": 30,
+      "bottom": 414.8897637795277
+    },
+    {
+      "table": "payroll_export_item",
+      "page": 30,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "content_page",
+      "page": 31,
+      "bottom": 523.8897637795277
+    },
+    {
+      "table": "content_revision",
+      "page": 31,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "publication",
+      "page": 32,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "content_media",
+      "page": 32,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "content_source",
+      "page": 33,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "ai_run",
+      "page": 34,
+      "bottom": 354.8897637795277
+    },
+    {
+      "table": "ai_source",
+      "page": 34,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "ai_override",
+      "page": 35,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "email_outbox",
+      "page": 35,
+      "bottom": 381.8897637795277
+    },
+    {
+      "table": "audit_event",
+      "page": 36,
+      "bottom": 475.8897637795277
+    }
+  ],
+  "checks": [
+    "Every canonical field rendered once in its owning table",
+    "Every canonical FK has a diagram edge and exact cardinality statement",
+    "Every page layout above footer",
+    "Every table name present in saved PDF text"
+  ],
+  "visual_review": "PASS: all36 pages inspected in six contact sheets during preparation; final frozen version fully rerendered, changed overview/page30 checked at full width and pages25-36 checked in fresh contact sheets. No clipping, overlaps or broken glyphs found.",
+  "independent_review": "PASS: scrutinizer independently matched all120 CSV cardinalities to final schema and visually reviewed changed page30.",
+  "schema_freeze": "Confirmed by decision-maker; final hash recorded",
+  "pdf_links": 120,
+  "external_editor_parsing": "Not tested",
+  "final_output_sha256": {
+    "src-erd.pdf": "87d3cae661e4dd1c70d32c17da4a3598559413e15c3ac58f7f80fe856082178a",
+    "src-erd.mmd": "916d2dd124843fda52983f0488d753a4816572eca611e6cf17cbcc8b32e2107b",
+    "src-erd.dbml": "f57a5b04f1c8f12fedba1e99b6122a5be72ae346f704d5dea28abe2c1bf3fc04",
+    "src-erd-relationships.csv": "e6ea7b4895eda86fe55e4e277577e27fa4e76dcd015a8b960dec8ccab5dfcd7c"
+  }
+}

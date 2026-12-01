@@ -1,0 +1,102 @@
+{
+  "scope": "Synthetic sample keys and 1NF-to-3NF natural-join reconstruction; not a universal dependency proof.",
+  "family_count": 8,
+  "checks": [
+    {
+      "family": "F01",
+      "wide_relation": "InquiryPillarWide",
+      "reconstructed_from": [
+        "Inquiry",
+        "Person",
+        "Organization",
+        "InquiryPillar",
+        "Pillar"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F01",
+      "wide_relation": "InquirySupportWide",
+      "reconstructed_from": [
+        "InquirySupport",
+        "SupportType"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F02",
+      "wide_relation": "ReportDocumentWide",
+      "reconstructed_from": [
+        "Business",
+        "BusinessReport",
+        "Currency",
+        "ReportDocument"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F03",
+      "wide_relation": "ParticipationWide",
+      "reconstructed_from": [
+        "Business",
+        "Project",
+        "ParticipationPeriod"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F04",
+      "wide_relation": "PhotoConsentWide",
+      "reconstructed_from": [
+        "FieldEntry",
+        "Media",
+        "Consent",
+        "FieldMedia",
+        "MediaConsent"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F05",
+      "wide_relation": "GiftAllocationWide",
+      "reconstructed_from": [
+        "Gift",
+        "Person",
+        "GiftAllocation"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F06",
+      "wide_relation": "WorkAllocationWide",
+      "reconstructed_from": [
+        "Work",
+        "Person",
+        "WorkAllocation"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F07",
+      "wide_relation": "ExportWide",
+      "reconstructed_from": [
+        "Batch",
+        "Provider",
+        "WorkEmployee",
+        "EmployeeMapping",
+        "ExportItem"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F08",
+      "wide_relation": "ContentSourceWide",
+      "reconstructed_from": [
+        "ContentRevision",
+        "Person",
+        "ContentSource"
+      ],
+      "same_sample_rows": true
+    }
+  ]
+}
