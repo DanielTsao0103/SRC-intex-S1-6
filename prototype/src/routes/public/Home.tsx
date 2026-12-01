@@ -19,7 +19,7 @@ export function Home({ headline }: { headline: string }) {
       <h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1>
       <div className="v2-hero-copy">
         <p className="v2-lead"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p>
-        <div className="v2-actions"><EditableElement id="get-involved-action" as="a" className="v2-btn v2-btn-primary" href="#/work-with-us">Get involved</EditableElement><EditableElement id="learn-more-action" as="a" className="v2-btn v2-btn-quiet" href="#/about">Learn more</EditableElement></div>
+        <div className="v2-actions"><EditableElement id="learn-more-action" as="a" className="v2-btn v2-btn-primary" href="#/about">Learn more</EditableElement></div>
       </div>
       <small className="v2-credit"><MediaCredit fallback="solomon-dock" /></small>
     </section>
@@ -38,6 +38,6 @@ export function Home({ headline }: { headline: string }) {
 
     <section className="v2-account"><Reveal><EditableElement id="accountability-heading" as="h2">Care, with accountability</EditableElement><EditableElement id="accountability-description" as="p">Results, resources and the work behind them will be shared once they are approved.</EditableElement><EditableElement id="accountability-action" as="a" className="v2-link" href="#/impact">Impact &amp; Accountability</EditableElement><small className="v2-note">{resultsMessage}</small></Reveal></section>
 
-    <section className="v2-closing"><div className="v2-closing-photo"><EditableImage fallback="palm-island" /></div><Reveal><h2><EditableText field="title">Be part of what comes next.</EditableText></h2><div className="v2-actions"><a className="v2-btn v2-btn-primary" href="#/work-with-us">Get involved</a></div></Reveal><small><MediaCredit fallback="palm-island" /></small></section>
+    <section className="v2-closing"><div className="v2-closing-photo"><EditableImage fallback="palm-island" /></div><Reveal><h2><EditableText field="title">Be part of what comes next.</EditableText></h2></Reveal><small><MediaCredit fallback="palm-island" /></small></section>
   </PageComposer></div>;
 }
