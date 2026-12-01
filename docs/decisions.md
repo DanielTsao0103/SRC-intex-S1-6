@@ -129,3 +129,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 **Confirmed Daniel direction:** customization is a core app feature for beginners; support comprehensive public-page and device-size editing, optional AI/MCP draft access, happy service photography, and joyful family/community-led mission language. **Implementation choices:** registered React fields/sections, draft/save/publish separation, preserved old published URL aliases, explicit local pairing and bounded commands, JSON backup for session state. No new production architecture approval, executable editing, automatic publication or partnership/outcome claim.
 
 **Supersession:** broadens the prior three-page visual-editor prototype to fourteen original pages plus custom pages and shared navigation/footer editing; protected factual content remains protected. Local-only code instruction remains. Latest request specifically authorizes informational GitHub writeback. [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md) records tests, donor-image proposals and open production work.
+
+
+## KPI empty-state visual preview — 2026-12-01T07:16:59Z
+
+**Confirmed Daniel instruction:** show planned KPI graphics before data exists, using zero values. **Implementation interpretation:** display clearly labeled placeholder zeroes, including uncalculated projections/runway; use a flat funding baseline, empty allocation ring and zero-height impact bars. Retain source definitions and distinguish missing data from measured zero. No reporting currency/financial assumptions or production data integration approved. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md).

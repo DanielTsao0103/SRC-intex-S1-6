@@ -621,3 +621,8 @@ Proposed checks: totals reconcile to the selected ledger period; partial months 
 Use **SR&C** throughout visible branding and project prose. The website celebrates the Solomon Islands' joyful community and family life, supporting locally chosen education, resources and livelihood opportunities. Avoid an outsider-led “advancement” narrative. A beginner-friendly Framer/Wix-inspired editor is central, including page lifecycle, shared elements, responsive design and optional draft-only AI/MCP access. Real international service imagery must be clearly labeled and must never imply SR&C work or partnership.
 
 See [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md) for the exact request, implemented local scope, independently checked behavior, three donor-photo concepts and remaining gaps. The existing Cirro palette/motion remains the reference; code stays local. This documentation sync is not an app release.
+
+
+## KPI dashboard visual follow-up — 2026-12-01T07:16:59Z
+
+Daniel requested simple zero-value KPI cards and actual graph/diagram layouts on the dashboard and admin home before data is available. The local preview now supplies these, while keeping all values visibly marked as placeholders and preserving the prior financial/outcome definitions. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md) records scope and checks; app code remains local.

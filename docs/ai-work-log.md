@@ -334,3 +334,13 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Files affected locally: editor model/actions/renderer/UI/preview/automation, public and shared layout, state/router, public styles/photo choice, scripts/tests and handoffs. No app implementation included in this documentation-only remote update.
 - Publication: latest user instruction authorizes shared-brain information on GitHub. Website code remains local/uncommitted; no PR, app push or deployment. Remote records refreshed and appended rather than replacing them with stale local copies.
 - Next/owner: Daniel reviews local editor and donor photo concepts; team owns durable storage, real authorization/assets and production/device/accessibility/performance acceptance.
+
+
+## 2026-12-01T07:16:59Z — daniel — zero-data-kpi-preview
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
+- Request: make KPI trackers visible as simple graphs and tracking diagrams with zero data on dashboard/admin home.
+- Changes, rationale and affected files: [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md); six cards, funding/impact/allocation/flow graphics, compact home overview, explicit placeholder semantics and preserved definitions. No backend or fabricated nonzero values.
+- Verified: build/typecheck, admin/public DOM regressions, browser desktop/480px sizing and chart range/month selection, whitespace check. Native devices and formal accessibility/performance acceptance unverified.
+- Publication: documentation-only shared-brain update authorized by continuing instruction; app implementation local/uncommitted, no deployment.
+- Next owner: Daniel reviews design; team connects approved records and confirmed financial/metric definitions.

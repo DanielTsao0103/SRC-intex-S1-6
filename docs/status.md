@@ -177,3 +177,8 @@ GitHub reported an externally performed repository rename during publication; cu
 **Confirmed Daniel request / verified local result:** [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md). Fourteen original public pages, custom page lifecycle, granular registered text/links, responsive design controls, shared header/footer drafts, JSON backups and optional local MCP bridge now work in the local prototype. Volunteer backdrop and family/community-centered copy refined; full-main focus outline and SVG click interception fixed. Build, nine application suites, two AI suites and selected real-browser checks passed. Remaining production, unrestricted editing, media, device/accessibility/performance gaps are explicit in the handoff.
 
 **Publication boundary:** this context is authorized for GitHub's shared brain; app code and implementation remain local, uncommitted and undeployed. Earlier three-page editor entries are historical. Existing live GitHub Pages branding deployment is unchanged.
+
+
+## Zero-data KPI visuals — 2026-12-01T07:16:59Z
+
+**Confirmed request / verified local result:** [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md). The admin dashboard now renders six zero cards, funding and impact chart frames, an empty pillar allocation ring and a giving-to-impact flow; staff home has a compact overview. Zeroes are explicitly visual placeholders, not actual results/forecasts. Build, admin/public regression suites and selected desktop/480px browser interactions passed. App changes remain local; this documentation-only sync is not deployment.
