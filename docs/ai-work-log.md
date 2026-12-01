@@ -234,3 +234,16 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Limits / blockers: Browser checks NOT RUN after Chromium launch denial (Permission denied 1100 / TargetClosedError / SIGTRAP), before any page. Prepared browser handoff is unexecuted; sibling r4 and remaining browser suites not rerun. No current rendered geometry, axe/Lighthouse, transfer/timing, real-device or screen-reader pass. All five fixes are implemented but final browser acceptance remains for Claude QA.
 - Next steps / owner: Claude QA re-verifies P1–P5 plus existing scripts; orchestrator reviews exact diff, commits and pushes to PR #5 for teammate review. No merge/deploy/Pages/workflow authority. This writeback is saved locally, not synchronized to remote main.
 - Supersedes / follows up: `2026-12-01T04:12:43Z — daniel — prototype-orchestrated-build` and its five minor issues; previous history remains intact. Missing dated polish handoff now supplied.
+
+## 2026-12-01T04:37:39Z — daniel — prototype-polish-qa5
+
+- **Requester / owner / AI tool:** Daniel Tsao / Daniel / Claude Code (Opus 5.5) orchestrator. OpenAI Codex CLI (`gpt-6-astra`) was the builder, and an independent Claude agent did QA.
+- **Branch / commit or PR:** `daniel/prototype-lofi`, polish commit fc886f4 plus this docs commit, pushed to [PR #5](https://github.com/DanielTsao0103/srca-intex-f26/pull/5). Not merged, not deployed.
+- **Request summary:** Daniel approved a polish round for the five minor issues from QA round 4.
+- **Classification:** verified result, from QA round 5.
+- **Changes or new knowledge:** P1–P5 fixed and verified; QA round 5 gave PASS/GO. Two narrower minor leftovers are recorded in the [QA handoff](handoffs/2026-12-01-daniel-prototype-qa.md): the P1 scroll band, and admin entry from a scrolled public page.
+- **Decision and concise rationale:** Push the passing polish to the open PR. Record the leftovers instead of looping again, since neither obscures keyboard focus or blocks review.
+- **Verification actually performed and limitations:** Headless Chromium, axe and Lighthouse with simulated throttling. Not checked: devices, screen readers, real slow-3G and WCAG conformance.
+- **Open questions / blockers:** Unchanged. D014 still needs confirmation, teammate review is pending, and the PR #3 ID collision remains.
+- **Next steps / owner:** A teammate reviews PR #5. Daniel decides on D014 and whether to fix the two leftovers.
+- **Supersedes / follows up:** 2026-12-01 Codex polish entry (its "uncommitted"/"not run" wording is superseded); follows prototype-orchestrated-build.

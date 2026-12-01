@@ -80,3 +80,23 @@ D014 (prototype defaults) is **Proposed — pending Daniel and team confirmation
 - **Verified result:** Build/typecheck, all five existing DOM suites, targeted polish checks and static checks pass. Artifacts total 294,628 raw / 87,797 gzip bytes. Existing test expectations were updated only for the requested scroll/live-region/label changes; new tests cover timezone boundaries and synthetic geometry. [Exact checks/limits](../../prototype/verification/polish-results.md).
 - **Evidence boundary:** Claude QA round 4 is historical headless Chromium + axe + Lighthouse simulated evidence, not WCAG conformance or production evidence. Current browser checks **not run**: Chromium launch denied before pages. Issues 1–5 above are implemented locally, pending rendered/screen-reader QA; issue 6 is addressed for this round by this dated handoff. Earlier entries remain unchanged.
 - **Next / owner:** Claude QA runs the [polish browser handoff](../../prototype/verification/polish-browser-checks.py), existing regressions, axe/Lighthouse and checks each P1–P5 result; orchestrator reviews diff, commits and pushes PR #5. Teammate review remains required. [Work log](../ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).
+
+## Update — QA round 5 (polish), November 30, 2026 Mountain Time
+
+The polish commit fc886f4 (P1–P5) was verified by Claude QA round 5: **PASS, GO**. It is committed and pushed to PR #5 by the orchestrator. Not merged, not deployed. This QA supersedes the polish entries' earlier "uncommitted/local" and "browser checks not run" wording.
+
+**Evidence:**
+- Build: `npm ci`, typecheck and build pass. First-load transfer is 89,488 bytes.
+- 19 regression scripts re-run with no regressions.
+- axe: 0 violations on all 34 routes at 375 and 1280, including the previous target-size finding.
+- Lighthouse (mobile, simulated): Performance, Accessibility and Best Practices all 100 on 9 routes.
+- P1–P5 verified in a browser:
+  - P3: dates checked in four timezones.
+  - P5: one live-region update per toggle, observed with a MutationObserver.
+  - F1 still holds after mobile admin menu navigation.
+
+These are headless Chromium results only, not WCAG conformance.
+
+**Known minor issues now open (replace items 1–5 above, which are fixed):**
+1. **P1 leftover.** Clicking an inquiry row while the list is scrolled within a ~50 px band (1280×900 at y≈190–230; 767×1024 at y≈380–420) leaves "Back to inquiries" under the sticky banner. The h1 is visible, so no scroll happens. Keyboard focus is not obscured, thanks to scroll-padding. Fix idea: also scroll when the workspace or back link top is above the banner clearance.
+2. **Admin entry from a scrolled public page** keeps the previous scroll position, so the site header is off-screen on /admin and /admin/home. The h1 and notice stay visible. Fix idea: `scrollTo(0, 0)` when entering /admin from a non-admin route.
