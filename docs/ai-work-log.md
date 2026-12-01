@@ -294,3 +294,12 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Checks / limits: 65 unique IDs resolve to source items; fourth independent agent audited ownership mapping and explicit estimated hours. That agent did not independently control Trello. Board badge lazy rendering was not used to infer absent members. Existing subset totals 76 estimated hours and is uneven; the nearly balanced full-inventory totals do not describe this subset. Estimates are not recorded time.
 - Files: this log, [status](status.md), assignment state and QA pass 4. Context-only writeback uses the same-session fast path; the substantive proposed backlog remains on its PR for product review.
 - Remaining scope / next owner: Daniel reviews the proposed full inventory. The earlier remaining-card/description import and complete burndown validation were not completed under this narrowed instruction. No feature implementation, task acceptance or deployment occurred.
+
+
+## 2026-12-01T05:39:28Z — drew — prototype-branding-quick-win
+
+- Requester / owner / AI: Drew / Drew / Codex. Drew asked for one small item the team can fix now to burn down work and supplied the live GitHub Pages prototype.
+- Verified result: Chrome displayed SRCA in the header, About heading, footer, photo placeholder and document title at https://danieltsao0103.github.io/srca-intex-f26/#/. The demo banner explicitly says entries are not sent or saved.
+- Confirmed source: Drew's earlier instruction “It will always be SR&C.” Assistant proposal: an Ivy-owned, 1-point/about-15-minute separate branding correction, conditional on straightforward text references. Keep the full organization name and technical identifiers.
+- Acceptance proposal: consistent SR&C user-facing short name across applicable views, accessible names and document titles; no broken links/mobile layout; reviewed/merged code and deployed verification. Daniel remains final acceptance authority. Do not close PBI-009 or PBI-010 merely for text replacement; their broader acceptance criteria remain.
+- Files / checks: status and this log; read the existing PBI-009/PBI-010 criteria and observed the live homepage in Chrome. Other routes and code references have not been comprehensively audited. Context-only same-session writeback; no implementation, Trello mutation or burndown change. Next owner: Ivy implements if selected; Daniel accepts after evidence.
