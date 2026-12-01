@@ -473,3 +473,7 @@ Final Review inspection (2026-12-01T21:32:20Z): supplied review matches customVP
 ## AWS launch status correction
 
 The latest current AWS state is the green / Ok user-reported sample launch documented at the top of this file. Earlier pending-creation and unsynced notes immediately above remain historical; do not interpret them as the current environment status.
+
+## Payroll handoff design confirmed - 2026-12-01T21:55:11Z
+
+Confirmed team addition: simplest employee/approved-hours handoff to external payroll. [Concrete contract and proposed data relationships](database/normalization-discussion.md) now specify minimum fields, approval/export history, project totals and correction handling. Design only; provider/template unknown, no implemented CSV or tested import. External payroll onboarding remains necessary. This does not complete any normalization workbook stage.

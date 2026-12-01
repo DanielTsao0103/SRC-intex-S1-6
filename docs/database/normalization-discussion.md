@@ -158,3 +158,24 @@ Paid time, pay terms, calculated amounts and actual payment are different facts.
 **Pricing research, checked December 1:** [HeadOffice](https://headoffice.app/solomon-islands/pricing) advertises Solomon Islands Base at USD49/month including payroll processing. This is a research lead, not a selected or verified compatible provider: local statutory calculations, bank disbursement, headcount limits and CSV/API import capability remain unverified. [PaySauce's current information](https://www.paysauce.com/nz/llms-info) says SmoothPay is closed to new customers while existing Pacific customers can continue; old SmoothPay prices do not establish a purchasable option. No cheapest compatible provider can yet be established.
 
 **Next question:** what does SR&C currently use to pay employees? Owner: Daniel/client. Keep the integration as a future option, outside required normalization deliverables unless deliberately scoped in.
+
+## Confirmed simple payroll handoff - 2026-12-01T21:55:11Z
+
+**Confirmed Daniel/team addition:** retain the information needed for an easy handoff to external payroll, using the simplest practical workflow. This supersedes the conditional handoff direction above. Payroll calculation/payment remains external and is not an original course requirement. This confirms design scope, not an implemented export or universal provider compatibility.
+
+**Proposed user flow:** staff selects a date range, reviews eligible approved employee time and downloads a CSV. Shared log details are entered once; project allocations stay within that log and never multiply payable hours. Missing employee mappings or ambiguous time categories block the affected rows with a clear explanation. No provider account creation or API integration is required by this design.
+
+**Minimum operational handoff contract (provider mapping pending):**
+- Employee: stable internal employee ID, name for human reconciliation, provider employee ID scoped to the chosen payroll system, hourly/salaried classification.
+- Approved time: stable log ID, employee ID, work date, approved duration in integer minutes, approval identity/time, and record revision. Project allocation minutes must sum to the log total.
+- Export: stable batch ID, selected period, creation time/user and included approved record revisions. CSV maps IDs, dates, duration units and any required earning codes to the provider's actual template; avoid claiming a generic CSV imports everywhere.
+- Payment category: staff/provider must resolve ordinary versus any special earning categories required by their process. Do not infer overtime or pay amounts from project hours. Salaried activity hours are not automatically additional payable hours.
+- Corrections: retain the previously exported revision and a visible correction/replacement reference. Re-downloading the same batch is clearly labeled as the same export; a CSV alone cannot prevent a recipient from importing it twice. Staff reconciles acceptance and corrections with the provider.
+
+**Information ownership:** our app holds employee identification/mapping and approved work records. The external provider holds verified employment/pay setup, rates or salary, applicable tax/deduction setup, bank/payment details and payroll execution. The overall process still needs that onboarding; saying our app has all payroll data would be inaccurate. Do not copy sensitive payroll setup into this project merely to enable a handoff.
+
+**Normalization implications (proposal, not final ERD):** employee facts belong to Employee; each TimeEntry belongs to one employee; TimeEntryAllocation links one entry to each project with its allocated minutes; provider mapping is unique within provider; ExportBatch and ExportItem identify exactly which approved revisions were handed off. Do not repeat employee names, salary or project lists inside every stored time record. A flattened CSV is an output view and does not require denormalizing the source tables. Determine candidate keys and dependencies before claiming 2NF/3NF completion.
+
+**Acceptance checks for eventual implementation:** pending/rejected/volunteer-only time excluded; multiple project allocations never double count; missing provider IDs flagged; consistent dates/units; prior exports and corrections traceable; provider verifies a synthetic sample import. No working export, provider onboarding or sample import is claimed today.
+
+**Open dependency:** identify the actual payroll provider/bookkeeper and its required fields, supported import and jurisdictions. Until then this is a provider-neutral handoff design, not a guaranteed ready-to-import file.

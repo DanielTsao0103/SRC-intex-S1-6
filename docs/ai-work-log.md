@@ -907,3 +907,13 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Updated files: discussion, decisions, status and this log. Preserve prior scope correction: payroll not an original assignment requirement.
 - Verification: official web sources inspected; publication verifies exact four-file change and remote content. No live payroll data, app/database changes, provider signup, payment or export test.
 - Next: Daniel/client identify existing payroll provider and worker jurisdictions; only then assess its import format/cost. No new sprint deliverable or completed normalization stage asserted. Trello unchanged; no card completion claimed.
+
+## 2026-12-01T21:55:11Z - daniel - confirm-simple-payroll-handoff
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Request: make the handoff simple and retain information that can easily be supplied to external payroll.
+- Confirmed decision: minimal handoff is a team design addition; payroll calculations and payments stay external.
+- Proposed details: minimum employee mapping and approved-time contract, staff CSV flow, explicit information ownership, exported record revisions/corrections, normalized relationships and eventual acceptance checks. See [discussion](database/normalization-discussion.md).
+- Files: discussion, decisions, status, this log. Preserve existing local edits and prior scope history.
+- Verification: append to fresh remote main, verify exact four-file change and remote contents. No implementation, database, provider onboarding, payment or import test.
+- Remaining: Daniel/client identify provider and format. No normalization workbook stage marked complete. Trello follow-up remains unsynced; matching Daniel-owned card has not been identified or updated.
