@@ -182,3 +182,8 @@ GitHub reported an externally performed repository rename during publication; cu
 ## Zero-data KPI visuals — 2026-12-01T07:16:59Z
 
 **Confirmed request / verified local result:** [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md). The admin dashboard now renders six zero cards, funding and impact chart frames, an empty pillar allocation ring and a giving-to-impact flow; staff home has a compact overview. Zeroes are explicitly visual placeholders, not actual results/forecasts. Build, admin/public regression suites and selected desktop/480px browser interactions passed. App changes remain local; this documentation-only sync is not deployment.
+
+
+## Full-tab direct editor — 2026-12-01T07:36:12Z
+
+**Confirmed request / verified local result:** [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md). Registered headings/text/buttons and hero bubbles support drag, corner resize, keyboard nudge and per-breakpoint geometry controls. Editor fills the tab with independently scrolling panels. Build, four regression suites, 15 independent gesture/validation groups and selected desktop/narrow browser interactions passed. App implementation remains local and session-only; documentation sync is not deployment.

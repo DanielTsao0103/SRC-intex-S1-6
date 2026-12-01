@@ -344,3 +344,14 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Verified: build/typecheck, admin/public DOM regressions, browser desktop/480px sizing and chart range/month selection, whitespace check. Native devices and formal accessibility/performance acceptance unverified.
 - Publication: documentation-only shared-brain update authorized by continuing instruction; app implementation local/uncommitted, no deployment.
 - Next owner: Daniel reviews design; team connects approved records and confirmed financial/metric definitions.
+
+
+## 2026-12-01T07:36:12Z — daniel — full-tab-direct-canvas
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop plus independent QA subagent; branch: existing dirty local main preserved.
+- Request: full-tab website editor with direct heading/bubble selection, movement and resizing.
+- Changes/rationale/files: [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md); direct geometry controls with responsive overrides and reversible gesture history, full-tab shell and compact mobile panels.
+- Verified: typecheck/build, editor/builder/admin/public DOM suites, 15 independent lifecycle/validation groups, actual scaled-iframe dragging/resizing/Undo, bubble layers, H2 keyboard controls, desktop/iPhone override separation, local publication and desktop/480px outer-layout sizing.
+- Limits: session-memory prototype and registered elements, not full Framer parity; physical touch devices, rotation corner precision, formal accessibility/performance and production backend unverified.
+- Publication: only this informational shared-brain record goes to GitHub; all application implementation stays local/uncommitted/undeployed.
+- Next owner: Daniel reviews editor; team extends capabilities and production persistence/authorization.

@@ -134,3 +134,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## KPI empty-state visual preview — 2026-12-01T07:16:59Z
 
 **Confirmed Daniel instruction:** show planned KPI graphics before data exists, using zero values. **Implementation interpretation:** display clearly labeled placeholder zeroes, including uncalculated projections/runway; use a flat funding baseline, empty allocation ring and zero-height impact bars. Retain source definitions and distinguish missing data from measured zero. No reporting currency/financial assumptions or production data integration approved. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md).
+
+
+## Direct canvas interaction — 2026-12-01T07:36:12Z
+
+**Confirmed Daniel instruction:** selecting and manipulating H1/H2 text and bubbles must happen directly inside a full-tab editor. **Local implementation:** bounded numeric presentation geometry, one undo step per completed gesture, responsive inheritance/reset, and cancellation on stale drafts or changed canvas state. This extends the prototype without permitting arbitrary scripts or overriding protected evidence. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md).

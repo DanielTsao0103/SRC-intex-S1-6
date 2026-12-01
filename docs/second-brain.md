@@ -626,3 +626,8 @@ See [customization direction and verified local status](handoffs/2026-12-01-dani
 ## KPI dashboard visual follow-up — 2026-12-01T07:16:59Z
 
 Daniel requested simple zero-value KPI cards and actual graph/diagram layouts on the dashboard and admin home before data is available. The local preview now supplies these, while keeping all values visibly marked as placeholders and preserving the prior financial/outcome definitions. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md) records scope and checks; app code remains local.
+
+
+## Full-tab editor follow-up — 2026-12-01T07:36:12Z
+
+Daniel clarified that section inspectors alone do not satisfy customization: individual elements need click selection, dragging and resize handles, and the editor must occupy the full tab. The local prototype now supports these interactions for registered presentation elements with responsive controls and undo. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md) records verified behavior and remaining production/device limitations.
