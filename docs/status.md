@@ -389,3 +389,7 @@ Daniel confirmed one simple form for time split among projects. Session/allocati
 ## Volunteer time allocation rule - 2026-12-01T21:27:42Z
 
 Daniel confirmed no double counting across projects. The [normalization discussion](database/normalization-discussion.md) now records session-versus-allocation facts, proposed validation and unexecuted examples. Next: determine who can enter hours before finalizing actor relationships. Workbook/SQL/ERD implementation remains unfinished.
+
+## Volunteer entry roles clarified - 2026-12-01T21:30:28Z
+
+Both volunteer self-entry and staff-assisted hour entry are confirmed, with staff approval retained. Compact form and offline submission behavior are documented as proposals/retained field requirements, not implemented features. [Normalization discussion](database/normalization-discussion.md). Next: resolve staff approval of their own worked hours; workbook and final ERD/SQL remain unfinished.

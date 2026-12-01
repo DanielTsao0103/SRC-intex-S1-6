@@ -270,3 +270,7 @@ Confirmed Daniel direction: allow multiple projects and split hours through one 
 ## Volunteer time conservation - 2026-12-01T21:27:42Z
 
 Confirmed by Daniel: divide actual worked time among supported projects without double counting. One hour across two projects remains one hour overall. Proposed form/reconciliation rules and source-versus-derived duration distinction are in [normalization discussion](database/normalization-discussion.md). This supersedes the open simultaneous-time question; initial hour-entry permissions remain open. No app or schema implementation claimed.
+
+## Low-data volunteer hour entry - 2026-12-01T21:30:28Z
+
+Confirmed Daniel direction: volunteers and staff may submit hours, with staff approval required and simple low-data forms for both. Proposed implementation defaults volunteer/date, captures recorder metadata automatically and separates worked-by, entered-by and approved-by relationships. The Workday comparison is not explicit approval to build a live timer. [Details and open self-approval question](database/normalization-discussion.md).

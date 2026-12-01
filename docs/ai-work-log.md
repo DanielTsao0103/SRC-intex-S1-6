@@ -759,3 +759,12 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: current Daniel response, latest remote normalization discussion; discussion, decisions, status and this log.
 - Verification: fresh main reads, four documentation paths, non-force publication and exact remote content checks. Example validations are unexecuted. No app/database tests, completed workbook, ERD change, deployment or Trello mutation. Concurrent local edits untouched.
 - Open/next: Daniel confirms volunteers versus staff entering hours; then complete candidate-key and dependency evaluation.
+
+## 2026-12-01T21:30:28Z - daniel - low-data-hour-entry
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed request: volunteer and staff hour submission, staff approval, simple low-data forms; Workday comparison used as analogy rather than assumed timer scope.
+- Proposal/rationale: compact defaults, automatic recorder metadata, distinct worked-by/entered-by/reviewed-by facts, and durable retry-safe submission aligned to existing field requirements.
+- Sources/files: Daniel current answer and existing normalization/field requirements; discussion, decisions, status and this log.
+- Verification: fresh remote main, four Markdown additions, non-force publication and exact remote content checks. Local concurrent edits preserved. No application/database/offline test, workbook completion, Trello mutation or deployment.
+- Open/next: Daniel decides staff self-approval for their own worked time; then continue dependencies and course workbook.
