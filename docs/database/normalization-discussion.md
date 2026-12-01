@@ -44,3 +44,8 @@ This is a design proposal, not a selected provider, live payment setup, fee quot
 ## U.S. donor tax and volunteer expense extension - December 1, 2026
 
 Daniel confirmed most donors are U.S.-based and requested tax-aware tracking with legal-status placeholders for later handoff. See [candidate records and dependencies](donation-tax-records.md) and [sourced tax research](../research/us-donor-international-tax-2026-12-01.md). Add legal recipient/eligibility history, donor-versus-representative identity, donor benefits, acknowledgment snapshots/corrections, noncash items and volunteer expenses/reimbursements to the raw-record discussion. Volunteer hours remain a separate non-deductible service measure. Preserve received gift, transfer, pledge, refund and platform tip distinctions. Do not equate an amount documented by the charity with the donor's final allowed deduction. These are normalization inputs/proposals, not a revised ERD or database migration; coordinate with Drew before applying schema changes.
+
+## Daniel's normalization continuation - 2026-12-01T21:19:35Z
+
+See the [review and requirement evaluation](normalization-review-2026-12-01.md): independent inquiry pillar/support selections; editable profiles and inquiries with version history; staff-reviewed corrections to approved hours and verified donations; and split/unallocated gifts handled by staff while keeping the donor flow short. These directions follow Daniel's December 1 answers. The note distinguishes confirmed behavior from proposed revision keys and allocation implementation. Earlier historical-data/edit-permission questions are answered; no workbook, SQL or new ERD is produced by this discussion.
+

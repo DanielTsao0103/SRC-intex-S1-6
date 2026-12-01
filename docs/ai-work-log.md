@@ -684,3 +684,48 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Files: revised ERD and PDF; normalization discussion, current status, decision register and this log. No app code, production data, payment, SQL or AWS resources changed.
 - Checks: 52 entity declarations and 100 relationships; every endpoint resolves; Mermaid parser accepted the full diagram and all seven subject diagrams. PDF has eight pages, seven bookmarks and all 52 entity names extract; cover and seven subject renders were visually inspected. Git whitespace and local-link checks are recorded after final staging. No 3NF workbook, PostgreSQL execution or application integration test is claimed.
 - Open / next owners: Daniel/team review the schema candidate and approve the course scope; Drew builds original/1NF/2NF/3NF/surrogate-key workbook tabs, then matching PostgreSQL create/seed SQL and app queries. SR&C finance must verify legal recipient, tax status, receipts and evidence rules before real donation acknowledgment. PR review/publication status follows separately.
+
+## 2026-12-01T21:09:46Z - daniel - normalization-review-checkpoint
+
+- Requester / owner / tool: Daniel Tsao / Daniel / Codex; context-only main writeback.
+- Request: Inspect GitHub database design, ERD and normal-form progress, then ask focused questions to continue the evaluations.
+- Verified result: Refreshed canonical repository and inspected main `e847e9247f8bb3e4635adfa12d6325ad5e2d72b6`, open PR #13 at `235f3d8`, complete tree inventories, normalization discussion, donation-record handoff and dated course audit. Revised 52-entity ERD supersedes stale local draft assumptions; neither inspected tree includes a workbook or SQL file.
+- Assistant proposal: Start a bounded inquiry walkthrough, establish actual record keys/dependencies, then document each required normal-form stage; no guessed business answers or final schema approval.
+- Files: [review checkpoint](database/normalization-review-2026-12-01.md), [status](status.md), this log. Decision register unchanged because no new answer or scope decision was made.
+- Verification / limits: Source and inventory inspection, existing-document SHA matching against main tree, and documentation diff scope; no application/database tests or rendered-PDF review. Local checkout remains stale with pre-existing unpublished commits and is preserved. No Trello mutation; exact pending update is in the checkpoint.
+- Open / next: Daniel answers workbook location, first record family and independent versus paired inquiry selections; reconcile Daniel's 2NF card with Drew's stated workbook work. Continue dependencies and workbook after answers. No teammate message, deployment, payment or course submission.
+
+## 2026-12-01T21:12:44Z - daniel - inquiry-selections-and-drew-handoff
+
+- Requester/owner/tool: Daniel / Daniel / Codex; local context pending main publication.
+- Request: choose inquiry selection structure against all applicable assignment requirements and read Drew's supplied shared conversation.
+- Verified: current remote normalization discussion and PRD field contract read; shared conversation accessed in browser and read through final handoff request after web fetch failed. Its confirmed scope matches the revised ERD. No completed workbook shown.
+- Selected design: independent inquiry pillars/support memberships under Daniel's delegated judgment; preserve conditional fields, identity overlap, CRM filtering, consent, and distinct gift/hour facts.
+- Evaluation: documented atomic selection rows, composite candidate keys, partial dependencies removed at 2NF and bounded 3NF reasoning; no fabricated need for a split at every stage. Inquiry entity dependencies still need historical-data semantics and source keys.
+- Files: local database/normalization-review-2026-12-01.md; pending status/decision/log text in output/normalization-review-pending-writeback.md outside repository.
+- Verification: documentation diff and invisible-format-character check; no schema/app/database tests, completed Excel tabs, board changes or deployment. Remote Contents API write returned HTTP 403; no publication occurred.
+- Next owner: Daniel answers whether old inquiries retain submitted identity/organization details and supplies an existing workbook location if any; then build on one canonical workbook.
+
+
+GitHub integration returned HTTP 403 (Resource not accessible by integration) when creating the documentation tree. Nothing was published. Preserve current remote content and append the sections below after refreshing main. Local checkout was not reset or synchronized.
+
+## 2026-12-01T21:14:42Z - daniel - editable-inquiry-history
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed input: preserve prior inquiry details but allow subsequent edits.
+- Proposal/rationale: version inquiry facts and selections so a correction updates the current record without erasing historical evidence; separate profile facts from submitted facts when evaluating dependencies.
+- Source/verification: Daniel's current response; refreshed remote normalization discussion blob 75d940d; inspected local worktree and review note. Documentation checks only.
+- Affected files: docs/database/normalization-review-2026-12-01.md and pending writeback file outside repo. No ERD/app/workbook/database/board changes.
+- Publication: local and unsynced; existing GitHub 403 remains; no repeated remote write attempt.
+- Open/next: Daniel clarifies whether personal editing also applies to submitted hours/donations; preserve verified financial facts and staff approval boundaries until resolved.
+
+## 2026-12-01T21:19:35Z - daniel - correction-rules-and-github-recovery
+
+- Requester/owner/tool: Daniel / Daniel / Codex. Context-only main fast path.
+- Request: confirm staff review for changes to approved hours/verified gifts, ask the next normalization question, and diagnose/unblock GitHub. Follow-up: allow split/unallocated gifts but keep donation steps minimal.
+- Confirmed directions and proposal boundaries: [review checkpoint](database/normalization-review-2026-12-01.md); versioned inquiries and staff allocations are design proposals implementing the confirmed behavior. No final schema approval.
+- Verified access: connector writes returned 403; installation inventory only showed Trinsic. Existing gh auth succeeded with network/keychain access, repo scope and push permission; main was unprotected with no rulesets. No token exposed, permission changed, connector reinstalled or branch rule bypassed.
+- Files: review, normalization discussion, decisions, status and this log. Earlier pending normalization log entries above are preserved and published together; their unsynced statements are historical and superseded by this recovery entry.
+- Verification: fresh committed source reads, exact five-file documentation diff, hidden-character and whitespace checks, non-force fast-forward publication and remote content verification. No application/database tests or deployment.
+- Open/next: complete the canonical workbook with candidate keys/dependencies; identify any external workbook and coordinate Daniel/Drew ownership. No actual Excel stage or 2NF card completion asserted. Trello remains unchanged.
+
