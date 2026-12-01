@@ -5,7 +5,7 @@ As of November 30, 2026; repository initialization.
 - Full PRD planning version v8, including source-QA corrections and sections 20–23 covering additions, dollar-to-impact, visual editor and latest meeting notes.
 - Second-brain Page snapshot, sequence 3.
 - Private GitHub repository: https://github.com/DanielTsao0103/srca-intex-f26, owned by DanielTsao0103.
-- All 18 planning/collaboration files pushed to main in initial commit 10c06b0.
+- All 18 planning/collaboration files pushed to main in initial commit 10c10b0.
 - Repository privacy/default main branch verified remotely; squash-only merges and automatic deletion of merged branches enabled.
 - Enforced branch protection is unavailable on the current GitHub account plan for this private repository (GitHub API returned 403). PR/review remains a team convention.
 - Teammate roles: Daniel Product Owner; Ivy Scrum Master; Drew and Seth developers; Daniel and Ivy also develop.
@@ -30,14 +30,13 @@ Public inquiry → saved contact/inquiry → staff owner/status → acknowledgme
 Each contributor updates only supported status with date and evidence/PR links. Attach large/private evidence in the authorized course or client system, not git. A merge, demo or planned test is not deployment evidence.
 
 ## Shared-brain workflow update — November 30, 2026 (America/Denver)
+Daniel requires every qualifying AI task to persist code changes, planning changes and new project knowledge in the repository. [AGENTS.md](../AGENTS.md) contains the mandatory writeback policy; [ai-work-log.md](ai-work-log.md) is the ongoing chronological record and entry template. README.md and AI_START_HERE.md now direct teammates and tools to this process. See the log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback.
 
-Daniel requires every qualifying AI task to persist code changes, planning changes and new project knowledge in the repository. [AGENTS.md](../AGENTS.md) contains the mandatory writeback policy; [ai-work-log.md](ai-work-log.md) is the ongoing chronological record and entry template. README.md and AI_START_HERE.md now direct teammates and tools to this process. These documentation changes are saved on main; the policy commit is [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6), the log commit is [e6ebb23](https://github.com/DanielTsao0103/srca-intex-f26/commit/e6ebb23fe0a614fdbafd5c3288d7d62538a19233). See the log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback.
+## Paper prototype intake — November 30, 2026 (Mountain Time)
+Daniel supplied two photos of Team 1-06's paper screens. The [prototype brief](prototype/README.md) indexes both originals and maps the public, admin and field flows to the planned frontend-only demo. The [Claude prompt](prototype/claude-orchestrator-prompt.md) prepares Claude to plan and hand off a bounded task to Codex. This records design inputs and scope only. Build authorization is pending; no prototype or preview was built or published.
 
-## Drew conversation update — December 1, 2026 (UTC)
+## Context writeback policy — November 30, 2026 (Mountain Time)
+Daniel adopted the same-session fast path for informational updates and requested Claude receive full repository context. See D013 in [decisions](decisions.md). Implementation review and deployment still follow their existing process.
 
-- Added [Drew’s SR&C product rundown](design-notes/drew-product-rundown.md) on branch drew/product-rundown; [PR #3](https://github.com/DanielTsao0103/srca-intex-f26/pull/3) is open for review and has not been merged.
-- The note captures the conversation’s product goal, admin-page needs, eight-step Crazy 8s flow, concise backlog areas and preliminary MoSCoW priorities. The MoSCoW list and storyboard are explicitly drafts; the full PRD remains authoritative and the team has not confirmed priorities.
-- D012 records Drew’s request to use SR&C consistently as a shorthand. The formal organization name remains intact in original sources.
-- No application, database or deployment change is included or verified.
-
-Verification: GitHub displayed the draft on the new branch and the PR open against main. Documentation-only change; application tests and deployment checks were not run.
+## Drew product rundown — November 30, 2026 (America/Denver)
+Drew requested a concise product goal, admin requirements, Crazy 8s flow, MoSCoW and product backlog based on the assignment rubric and shared project sources. The conversation draft is in [Drew’s product rundown](design-notes/drew-product-rundown.md). It consistently uses SR&C and remains a proposal for team review; it does not change the PRD or establish team-approved priorities. See [PR #3](https://github.com/DanielTsao0103/srca-intex-f26/pull/3).
