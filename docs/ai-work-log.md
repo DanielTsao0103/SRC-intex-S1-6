@@ -469,3 +469,10 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Verified: build/typecheck, all 16 suites, 13 alignment groups/120 geometry cases, 23 manipulation groups and recovery/UI checks; browser drag/resize/undo, spacing, trash/restore, publication guards, cross-section selection, compact navigation and desktop/tablet/phone layout. Diff whitespace clean.
 - Files: editor source/styles, public Layout/menu styles, tests, guide and shared-brain/handoff docs. No dependencies added.
 - Remaining owner/work: engineering production persistence/auth/publication and real-device/accessibility/performance acceptance; Daniel/client approves real content/live use. Publication receipt follows; no Pages/AWS deployment.
+
+
+## 2026-12-01T08:44:12Z — daniel — editor-alignment-publication-receipt
+
+- Owner/tool: Daniel / Codex. Verified [PR #7](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/7) merged at `2fb92a7bc1217b3e299d7e599d03c8325c840977`, with an exact tree match to tested `9532d69`. Used the repository-permitted squash method; no protection bypass.
+- All 16 verification suites, independent review and browser checks are recorded in the [handoff](handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Local main fast-forwarded; no further code changes.
+- Files: publication receipt in status, this log and the handoff. gh-pages is unchanged at `082c629`; no Pages/AWS deployment or production-persistence claim. Engineering retains production/device/accessibility acceptance work.

@@ -254,3 +254,10 @@ The separate gh-pages branch remains `082c62937209ebf10b032ac6533ebe364a746eb3`;
 ## Comprehensive editor refinement — 2026-12-01T08:37:04Z
 
 **Confirmed request / verified result:** alignment snapping, dimensions/gaps, multi-element alignment/distribution, exact spacing and size matching; clearer undo/revert, recoverable deleted pages and page/navigation tools. [Handoff](handoffs/2026-12-01-daniel-editor-alignment-recovery.md) records independent reviews, all 16 passing suites and browser drag/resize/recovery/responsive checks. [Usage guide](../prototype/EDITOR-GUIDE.md). Session-only frontend scope remains; no physical ruler, production persistence or full Framer equivalence claimed. Source publication receipt follows; live demo unchanged.
+
+
+## Source publication verified — 2026-12-01T08:44:12Z
+
+[PR #7](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/7) is merged to main at `2fb92a7bc1217b3e299d7e599d03c8325c840977`. The repository requires squash merging; no repository rule was bypassed. The merged tree exactly matches reviewed/tested commit `9532d69c07f11e4c2b4e12cebb0c7af2b9e60569`. Local main fast-forwarded to the merge. All 16 suites and the browser evidence above apply to that identical source.
+
+The source/guide/shared brain are published; gh-pages remains `082c62937209ebf10b032ac6533ebe364a746eb3`. No live Pages or AWS deployment occurred. Session-only persistence and remaining production acceptance limits still apply.
