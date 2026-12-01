@@ -1033,3 +1033,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Trello: verified Daniel owns [2NF card](https://trello.com/c/LsbeLDtH/34-make-the-2nf-workbook-tab); saved confirmed rules, remaining questions, GitHub evidence and preserved workbook acceptance criteria; verified In progress state. Other teammates' cards untouched.
 - Verification: visible saved card content/list state; documentation checks and exact remote content verification. No app/database/payroll change, normalization tab completion, client acceptance or compliance audit claimed.
 - Next: answer monthly revenue-currency question; obtain client registration/policies and finish actual dependency/workbook evaluations.
+
+## 2026-12-01T22:30:03Z — seth — aws-instance-public-placement
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through dc659f4, preserving concurrent team and existing local work.
+- User evidence: requested instance i-0d590fd3db1b75f14 has subnet-0f94b2ef0809b2ec8 and public IPv4 Present. No address value requested/stored. Matches public2/us-west-1c, resolves actual-instance placement/address presence uncertainty.
+- Rationale/next: reported public sample network path aligns with selected no-NAT design; inspect both reserved DB subnets effective Route table IDs/routes next. Do not infer DB privacy from names alone. Future RDS settings/SGs, IAM, managed updates and actual production package remain open.
+- Files/checks: status, AWS research and log; three-file documentation diff/whitespace check. No independent AWS read, app test, network change, resource provisioning or deployment. Shared-brain fast path; follows 2026-12-01T22:27:25Z healthy target evidence.

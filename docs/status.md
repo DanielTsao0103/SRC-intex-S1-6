@@ -1,5 +1,9 @@
 # Project status
 
+## AWS instance placement confirmed by Seth — 2026-12-01T22:30:03Z
+
+Seth reports instance `i-0d590fd3db1b75f14` is in `subnet-0f94b2ef0809b2ec8` and its **Public IPv4 address** is present; the address value was not requested/recorded. Combined with preceding public route/association/SG/health evidence, the reported sample placement matches the public-app/no-NAT plan. This is user-reported configuration, not an independent complete network audit. Next inspect **Route table** for both reserved private DB subnets, `subnet-0616510e9fc87c6e0` and `subnet-0796b880cb373ec92`, capturing table IDs/routes to ensure no direct IGW route. No DB or AWS configuration changed; IAM/update/runtime/package work remains pending.
+
 ## AWS healthy sample target supplied — 2026-12-01T22:27:25Z
 
 Seth supplied one registered-target row, interpreted despite shifted Markdown columns: instance `i-0d590fd3db1b75f14`, name intex-web, port 80, us-west-1c (usw1-az3), **Healthy**, no active administrative override, anomaly result Normal. This supplies actual target-port/health evidence, not independent cloud verification or a production app/DB test. Target-group name was not supplied. Next inspect this instance's actual **Subnet ID** and whether **Public IPv4 address** is populated; no need to publish the address value. One healthy target in one AZ does not demonstrate multi-instance failover. No AWS changes.

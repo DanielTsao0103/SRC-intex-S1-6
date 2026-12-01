@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Actual instance subnet and public addressing supplied
+
+Date: 2026-12-01T22:30:03Z. Seth answered the exact instance Details check with `subnet-0f94b2ef0809b2ec8` and public IPv4 **Present**. Context identifies instance `i-0d590fd3db1b75f14`; actual address value is unnecessary and was not supplied. This matches public2/us-west-1c and resolves missing actual-instance subnet/public-address evidence. Alongside supplied associations/default route, ALB/instance rule relationship and healthy sample target, this supports the chosen public-app/no-NAT placement. Not an authenticated Codex AWS read or proof of complete IAM/security/availability controls.
+
+Next read-only stage: VPC > Subnets > select each reserved DB subnet (`subnet-0616510e9fc87c6e0`, `subnet-0796b880cb373ec92`) > **Route table**; capture actual table ID and every Destination/Target/Status row for each. Do not infer privacy from names or lack of explicit association on the public table; actual effective tables matter. Intended isolated DB profile should have VPC-local routing and no direct Internet Gateway default route; no NAT purchase/addition needed. Route review alone does not prove future RDS isolation, which also needs nonpublic DB configuration and app-group-only DB ingress. No AWS/app changes or tests this turn. Existing official route-table guidance checked earlier in the session supports the console path.
+
 ## Healthy sample target row supplied
 
 Date: 2026-12-01T22:27:25Z. Seth pasted a registered-target row whose cells are shifted relative to Markdown headers. Interpreted values, supported by instance link and field formats: instance `i-0d590fd3db1b75f14`, name intex-web, port 80, Zone us-west-1c (usw1-az3), health Healthy, health details dash, no override/currently active override, launch December 1, 2026 14:38 UTC-07:00, anomaly Normal. Raw column placement is not authoritative; target-group name/ARN remains uncollected. Source is user-supplied console evidence, not an authenticated Codex AWS read.
