@@ -1,5 +1,9 @@
 # Project status
 
+## Admin PostgreSQL/TLS login verified by Seth; separate app secret next — 2026-12-01T23:23:22Z
+
+Seth supplied read-only `psql` query output: database `intex`, login `intex_admin`, `pg_stat_ssl.ssl=t`. This verifies SQL authentication to the intended database and an encrypted session from the temporary VPC CloudShell environment; it does not establish certificate hostname validation, app identity/privileges, schema or production app connectivity. Next bounded stage is a **separate** Secrets Manager JSON secret (`intex/app/db`) with top-level `username=intex_app` and a strong unique `password`, created in the AWS console with the default AWS-managed key and rotation off until an app refresh procedure exists. Only its name/ARN should be reported; never its value. Then create/test the restricted SQL role, grant schema/table rights only after approved migrations, and wire Beanstalk `DB_USER`/`DB_PASSWORD` references with exact instance-role access. Read-only Antigravity review completed without edits.
+
 ## Private DB TCP path confirmed by Seth — 2026-12-01T23:15:50Z
 
 Seth reports `Database port reachable` from the requested CloudShell VPC session after a five-second Bash TCP5432 test to the private `intex-db` endpoint. This is user-reported network reachability, not PostgreSQL authentication or a query result; the session's exact VPC/subnet/SG attachment was instructed but not independently read back. Next bounded step: check `psql` availability in that same ephemeral VPC session; if installed, retrieve the RDS-managed admin password via console only and enter it at a hidden `psql -W` prompt for a read-only query. Do not paste the password in chat, put it in shell arguments/environment, create a schema, or use the admin secret as the eventual app credential.

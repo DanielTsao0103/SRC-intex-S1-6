@@ -1206,3 +1206,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User reports `Database port reachable` to private RDS endpoint5432. This proves TCP opening from that session, not SQL authentication, TLS verification, schema or app connectivity.
 - Next: check psql in same session; if available, retrieve managed admin secret through AWS console and enter only at hidden psql prompt for a read-only query with TLS required. No plaintext password in chat/commands/env. If absent, stop and plan a client path.
 - Sources/files/checks: user result and official RDS Secrets Manager/psql/SSL docs; status, research and log updated. Context-only writeback; no AWS change by Codex.
+
+## 2026-12-01T23:23:22Z — seth — admin-sql-login-and-app-secret-stage
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; user-operated psql and read-only Antigravity review.
+- User query result: database intex, current_user intex_admin, pg_stat_ssl true. Admin SQL/TLS connected; certificate hostname validation, schema, restricted role and application integration still open.
+- Next: console-created separate intex/app/db JSON secret with username=intex_app and unique password, default managed key, rotation off pending refresh. Report ARN only. Later interactive psql restricted role/password and tested login, then exact Beanstalk secret-property/instance-role setup; no arbitrary schema.
+- Review/sources: Antigravity 2c6c0a91-a8e4-4eeb-ad10-7c36f1ea9db4 report inspected, no edits; official PostgreSQL psql, AWS Secrets Manager and Beanstalk JSON-key docs. Status/research/log context-only writeback; no AWS action by Codex.
