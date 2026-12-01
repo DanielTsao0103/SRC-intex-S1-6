@@ -407,3 +407,11 @@ Confirmed Daniel: stable business IDs with nonunique display names; sales separa
 ## Monthly report population and lifecycle - 2026-12-01T22:54:01Z
 
 Confirmed: paid-employee-only month-end headcount, late submissions with report/submission dates separate, incomplete drafts allowed with missing values distinct from zero and necessary fields required before approval. Deliver question batches directly in chat because the structured form is not visible to Daniel.
+
+## Delegated database design resolutions - 2026-12-01T23:24:41Z
+
+Daniel authorized a scrutinizer, decision-maker and ERD QA agent to resolve routine gaps and create assignment artifacts. Delegated engineering choices: allow employee/volunteer role overlap but classify each work session once; monthly hours use complete approved logs when available or an explicitly manual source, never both added together; participation uses inclusive start/exclusive end; exported employee references are immutable handoff snapshots. These are delegated model resolutions, not newly verified client legal facts.
+
+Keep payroll execution external and proposed tax/noncash/expense/acknowledgment extensions deferred with a full PR13 crosswalk. Preserve legal recipient references without implying eligibility. Keep ownership/control, reporting framework/year/base currency, FX/recognition policies, restrictions and privacy/retention confirmations open. January–December remains provisional.
+
+Reviewed assignment artifacts are available in [PR 16](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/16) and the [exact artifact commit](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/9fe648079de23e3d6348457f3ec690434d78c340/docs/database/submission-2026-12-01). This is a review candidate, not a merged database, deployed application or submitted assignment.

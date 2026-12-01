@@ -633,3 +633,11 @@ Business names need not be unique; distinguish businesses by ID. Sales/funding a
 ## Report lifecycle decisions confirmed - 2026-12-01T22:54:01Z
 
 Paid-only employee headcount, late submission and missing-versus-zero draft rules recorded. Business-month uniqueness remains independent of submission date. Next batches appear directly in chat. Normalization workbook and implementation remain incomplete.
+
+## Database assignment artifacts prepared - 2026-12-01T23:24:41Z
+
+Reviewed assignment artifacts are available in [PR 16](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/16) and the [exact artifact commit](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/9fe648079de23e3d6348457f3ec690434d78c340/docs/database/submission-2026-12-01). This is a review candidate, not a merged database, deployed application or submitted assignment.
+
+Verified locally: nine-tab normalization workbook with eight worked families and full supporting lineage; ERD covering 66 tables, 407 fields and 120 foreign keys; 111 synthetic seed rows; 20 PostgreSQL integrity/reporting checks; successful combined create/populate upload SQL and actual Python read/update/reread demo. Workbook style/formula checks, LibreOffice reopen/recalculation, rendered layout inspection and independent automated scrutiny passed within their documented scope. Temporary PostgreSQL stopped.
+
+Remaining: team schema adoption/review, real frontend database integration, deployment/security/offline acceptance checks, client/accountant facts and actual course submission. AI disclosure is separate and must gain actual team contributions before submission. Daniel’s 2NF Trello task records progress; no Product Owner acceptance is invented.

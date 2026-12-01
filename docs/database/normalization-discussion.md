@@ -307,3 +307,11 @@ The report key remains business_id + reporting month, not submission month. Prop
 **Question delivery correction:** Daniel cannot see the structured-question UI and requests all next question batches directly in chat. This supersedes the earlier preference to rely on the question form. Present numbered questions with short recommendations and accept “all recommendations.”
 
 Next candidate questions concern employee/volunteer role overlap, business ownership/control and the authoritative source of monthly hours. No answers assumed.
+
+## Artifact and normalization checkpoint - 2026-12-01T23:24:41Z
+
+Reviewed assignment artifacts are available in [PR 16](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/16) and the [exact artifact commit](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/9fe648079de23e3d6348457f3ec690434d78c340/docs/database/submission-2026-12-01). This is a review candidate, not a merged database, deployed application or submitted assignment.
+
+Earlier notes saying no workbook/SQL exists are historical. The package now has Original, 1NF, 2NF, 3NF and Surrogate keys tabs plus dictionary, decisions and checks; concrete samples and complete pre-surrogate relation lineage; all-field ERD PDF/editable sources; tested SQL and synthetic data; submission checklist and separate required AI disclosure.
+
+The review corrected redundant source-key components, payroll mapping dependencies, reviewed-child mutation paths, annual input history, public consent filtering and multi-year report grouping. Sample reconstruction and bounded SQL tests pass; this does not prove production security, legal compliance or frontend integration. Drew’s candidate remains preserved and all 52 tables are reconciled in the crosswalk. No further routine interview is required before team review; client-specific facts remain explicit handoff questions.
