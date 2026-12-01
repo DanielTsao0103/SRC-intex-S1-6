@@ -1156,3 +1156,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Recorded dependencies and no-double-counting boundaries; do not invent cash/accrual policy or force separate tables for fixed atomic measures.
 - Files: discussion, decisions, status and log. Exact four-file remote verification; no implementation or workbook completion.
 - Trello: update Daniel's In progress 2NF card with this batch. Next: headcount population, period/submission dates and zero/unknown semantics.
+
+## 2026-12-01T22:53:06Z — seth — cloudshell-identity-and-db-group-step
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through 38bd9fa; other work retained.
+- User-supplied STS evidence: account 754947719325, IAM user student-admin. Effective permissions not inferred from name. This advances suggested CloudShell workflow, not independent cloud access.
+- Next: supplied Bash block creates/reuses intex-db-sg in project VPC, checks identity/source-group VPC, adds TCP5432 from app SG, handles exact duplicate only, prints full ingress/group ID. No deletion or existing-rule overwrite; user output pending. No DB instance/schema created.
+- Sources/files/checks: current output, official AWS CLI SG create/authorize/rule docs; status, research, log. Documentation diff/whitespace checked. Commands not executed/live-tested by Codex; no app test or deployment. Context-only fast path, follows 2026-12-01T22:51:37Z CloudShell option.

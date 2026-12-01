@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## CloudShell identity and next DB group block
+
+Date: 2026-12-01T22:53:06Z. Seth supplied `GetCallerIdentity` output with account `754947719325` and ARN `arn:aws:iam::754947719325:user/student-admin`. This is user-provided STS evidence, not an independent Codex AWS read; user name is not proof of effective admin permissions. User is proceeding with the suggested staged CloudShell workflow; manual/browser guidance remains available.
+
+Next copy/paste Bash block should run in a subshell with stop-on-error behavior, explicit us-west-1, account guard, app-group VPC check, and name+VPC lookup of `intex-db-sg`. Create only if missing; add PostgreSQL TCP5432 source `sg-0b658223c4a7bc03e`, treating only InvalidPermission.Duplicate as already present. Print DB group ID and full IpPermissions for user readback before RDS creation; do not hide permission/network errors or delete/overwrite existing rules. Default outbound remains unchanged. No credentials/secret values, DB instance creation or paid capacity in this stage. CLI create-security-group, authorize-security-group-ingress and rule-description references checked against official AWS docs this turn. Commands are authored advice, not executed or live-tested by Codex. Actual SG creation/output remains pending.
+
 ## CloudShell copy-paste option
 
 Date: 2026-12-01T22:51:37Z. Seth's side question asks whether all setup can use CloudShell copy/paste prompts. Answer: AWS CLI commands/scripts can cover most provisioning/configuration (RDS, SGs, Secrets Manager references, Beanstalk, pipeline), with actual account permissions and external DNS/ownership prerequisites. CloudShell uses existing console identity and includes CLI; do not run aws configure with access keys. Shell expects commands, not ordinary natural-language instructions. Existing resources should be detected/reused, region explicit, and changes split into reviewable stages with outcomes checked before dependent actions. Prefer reproducible scripts/templates where useful, rather than one opaque all-resource command.

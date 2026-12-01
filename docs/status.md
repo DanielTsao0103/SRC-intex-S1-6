@@ -1,5 +1,9 @@
 # Project status
 
+## CloudShell identity supplied; DB group commands next — 2026-12-01T22:53:06Z
+
+Seth supplied STS output showing account `754947719325`, ARN `arn:aws:iam::754947719325:user/student-admin`. Identity verified from user-pasted command output; effective permissions are not inferred from the name. Continue with staged CloudShell commands: create/reuse `intex-db-sg` in project VPC and add TCP5432 from app SG, tolerating only an exact duplicate-rule error and returning all ingress for review. Commands are proposed/unexecuted by Codex; DB group creation and RDS remain unconfirmed.
+
 ## CloudShell setup option discussed — 2026-12-01T22:51:37Z
 
 Seth asks whether copy/paste CloudShell commands can replace console clicking. Verified official AWS guidance: CloudShell includes AWS CLI and uses the current console identity; no access-key setup required, subject to that identity's permissions. Proposed workflow is staged commands with explicit us-west-1, identity/existing-resource checks and no duplicate creation; not yet a confirmed switch or resource execution. DB group `intex-db-sg` creation remains unconfirmed. Standard CloudShell can provision through AWS APIs, but later private PostgreSQL connections need a VPC-connected path.
