@@ -349,3 +349,5 @@ A [processor-hosted donation page](database/normalization-discussion.md#proposed
 ## Zeffy donation link preparation — 2026-12-01T18:41:34Z
 
 Drew confirmed SR&C is a US nonprofit with no provider account. [Zeffy handoff](payments/zeffy.md) records the assistant recommendation to use its organization-owned hosted campaign for card and optional US ACH giving, with donor bank details handled by the provider. The frontend now has a campaign-URL-gated CTA; when unset, the demo still shows the inquiry path. No account, live campaign, completed payment, verified receipt import, database record or published Pages change is claimed. An authorized SR&C representative must create and verify the campaign and give the team its public URL; backend receipt reconciliation and donor-account linking remain open.
+
+[PR #15](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/15) merged this link preparation into `main` as `f7c3368`. The current hosted Pages demo has not been rebuilt with a campaign URL; this merge does not enable donations.
