@@ -274,3 +274,10 @@ Publication receipt — 2026-12-01T08:50:24Z: [PR #8](https://github.com/DanielT
 ## Ten-round persona refinement — 2026-12-01T09:29:01Z
 
 **Verified result:** improved donor choice/hero with credited Solomon Islands teaching imagery; measured responsive navigation, reachable compact CTA, short-screen scrolling, maximum-length branding, keyboard recovery, clearer donor/volunteer paths and editor accessibility. Ten simulated persona/designer rounds completed with separate real-browser sessions; build and all 17 suites passed, 93 route/width observations passed, six sampled axe states have zero violations with incomplete checks retained. [Full evidence and limits](handoffs/2026-12-01-daniel-ten-round-persona-qa.md). Source publication receipt follows; no live Pages/AWS deployment.
+
+
+## Source publication receipt — 2026-12-01T09:31:39Z
+
+[PR #9](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/9) merged to main at `3bf60ebab456018c3ca663168918d5ec3bb1f0d5`. The merged tree exactly matches independently reviewed/tested commit `0acae4179b288e6a90e83fc42d6fbf1d617f6704`; local main fast-forwarded cleanly. Build, all 17 suites and the ten-round QA evidence apply to that identical implementation. No CI checks were configured; the actual local checks are recorded in docs/qa.
+
+Source and shared-brain evidence are published. Remote gh-pages remains `082c62937209ebf10b032ac6533ebe364a746eb3`; no Pages or AWS deployment occurred. Isolated QA browsers and the temporary production-preview server were closed; the existing local development site remains available.

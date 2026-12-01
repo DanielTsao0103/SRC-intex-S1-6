@@ -42,3 +42,10 @@ Final verification completed: build/typecheck; all 17 suites; 93 route/width obs
 The Figma screen-reader reading preference was enabled to inspect the board. A later restoration attempt could not reattach to Chrome; no board content was changed.
 
 Source publication receipt follows after the reviewed PR merges. The separate hosted Pages/AWS environments have not been deployed by this refinement task.
+
+
+## Source publication receipt — 2026-12-01T09:31:39Z
+
+[PR #9](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/9) merged to main at `3bf60ebab456018c3ca663168918d5ec3bb1f0d5`. The merged tree exactly matches independently reviewed/tested commit `0acae4179b288e6a90e83fc42d6fbf1d617f6704`; local main fast-forwarded cleanly. Build, all 17 suites and the ten-round QA evidence apply to that identical implementation. No CI checks were configured; the actual local checks are recorded in docs/qa.
+
+Source and shared-brain evidence are published. Remote gh-pages remains `082c62937209ebf10b032ac6533ebe364a746eb3`; no Pages or AWS deployment occurred. Isolated QA browsers and the temporary production-preview server were closed; the existing local development site remains available.
