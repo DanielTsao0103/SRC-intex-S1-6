@@ -1126,3 +1126,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Proposed BusinessProject/ParticipationPeriod and Document/ReportDocument dependencies; retain uniqueness and financial no-double-counting rules. No finalized period natural key until time/overlap rules checked.
 - Files: discussion, decisions, status, log. Exact remote four-file verification; no application/database/workbook completion.
 - Trello: synchronize interpreted approvals to Daniel's In progress 2NF card. Next batch: overlapping episodes and corrected evidence versions.
+
+## 2026-12-01T22:49:00Z - daniel - overlap-and-document-version-rules
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Confirmed prevent overlapping participation periods and preserve old document versions; requested Trello sync and next question batch.
+- Updated discussion, decisions, status, log. Proposed period integrity and exact-version report evidence; no final physical schema or test completion claimed.
+- Verification: exact four-file remote content publication; Trello update to Daniel's 2NF card follows, preserving In progress and remaining work.
+- Next: business names, revenue categories and paid/volunteer hour definitions through structured questions.

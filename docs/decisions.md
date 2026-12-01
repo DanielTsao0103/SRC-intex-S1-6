@@ -391,3 +391,7 @@ Confirmed Daniel: retain ended business/project connections with end dates; supp
 ## Repeated participation and document reuse - 2026-12-01T22:46:48Z
 
 Daniel's “go ahead” is interpreted as accepting the immediately preceding recommendations: separate periods for leaving/rejoining a project and upload-once evidence shared across reports. Proposed relationship/period separation supersedes a single business/project pair as the sole history-row key. Proposed ReportDocument joins shared evidence to reports. Overlap and corrected-document version rules remain pending.
+
+## Participation overlap and evidence versions - 2026-12-01T22:49:00Z
+
+Confirmed Daniel: prevent overlapping participation periods for a business/project pair; keep old supporting-document versions. Proposed report evidence references an exact immutable document version, not a moving latest-file pointer. Preserve easy data entry and enforce integrity in the future database. Date-boundary convention and final keys remain implementation details to evaluate.

@@ -585,3 +585,7 @@ Confirmed ended-link retention, multiple optional report documents and non-destr
 ## Participation episodes and shared evidence - 2026-12-01T22:46:48Z
 
 Approval interpreted from “go ahead”: preserve rejoining periods and reuse documents across reports. Candidate relationships/keys updated in [discussion](database/normalization-discussion.md). Need overlap and document-version rules; no implemented schema or completed normalization tab.
+
+## Overlap/version rules confirmed - 2026-12-01T22:49:00Z
+
+Confirmed no overlapping participation episodes per relationship and retained document versions for historical evidence. [Normalization discussion](database/normalization-discussion.md) records proposed constraints and revised evidence relationships. Next batch: core business/report field definitions. Workbook, schema implementation and tests remain unfinished.
