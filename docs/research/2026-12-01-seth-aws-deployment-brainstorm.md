@@ -1,5 +1,9 @@
 # AWS deployment brainstorm for SR&C
 
+## ALB inbound HTTP rule supplied
+
+Date: 2026-12-01T22:21:25Z. Seth reports exactly one inbound rule on ALB group `sg-0b0010b96a7da66b5`: ID `sgr-04875558bb1578b23`, IPv4, HTTP, TCP, port 80, source `0.0.0.0/0`, no description. Expected public HTTP ingress for the sample, distinct from app-instance ingress restricted to the ALB group. This group's reported rules have no HTTPS allowance; this is not a complete ALB listener/all-attached-group audit. Custom DNS/ACM443/redirect remain pending. Next read-only check: same group **Outbound rules**, capture all Type/Protocol/Port range/Destination rows; ALB must reach instance/health-check port 80. Broad default outbound, if present, permits that path but is not evidence of strict egress least privilege. Do not edit rules before assessing actual configuration. No AWS/app changes or tests; source is the current user-supplied rule.
+
 ## ALB source security group confirmed
 
 Date: 2026-12-01T22:20:04Z. Seth confirms `sg-0b0010b96a7da66b5` is listed under **Security groups** on `awseb--AWSEB-SFH4vIqjYDXK`. This user-reported membership matches the source of instance group `sg-0b658223c4a7bc03e` rule `sgr-0ebb6d90ded6c7c33` (TCP 80). The intended ALB-group-to-instance-rule relationship is now evidenced by the supplied console reports; no independent AWS API read, source-group exclusivity check or complete instance-rule audit is claimed.

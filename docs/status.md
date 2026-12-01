@@ -1,5 +1,9 @@
 # Project status
 
+## AWS ALB HTTP ingress supplied — 2026-12-01T22:21:25Z
+
+Seth reports one inbound rule on ALB group `sg-0b0010b96a7da66b5`: `sgr-04875558bb1578b23`, IPv4 HTTP/TCP 80 from `0.0.0.0/0`. This is expected public HTTP ingress for the current sample. The supplied group has no reported HTTPS 443 rule; custom DNS/TLS/redirect remain incomplete. Next inspect this group's **Outbound rules** (port/protocol/destination). No AWS change or independent cloud read.
+
 ## AWS ALB source group confirmed by Seth — 2026-12-01T22:20:04Z
 
 Seth confirms `sg-0b0010b96a7da66b5` is listed on the candidate ALB `awseb--AWSEB-SFH4vIqjYDXK` under **Security groups**. Together with the supplied instance rule (TCP 80 from this group), this establishes the intended ALB-group-to-instance-rule relationship from user reports. It does not prove the source group is exclusive to the ALB or that no other instance ingress exists. Next inspect this ALB group's **Inbound rules**; complete rule inventory/outbound, private DB routing, IAM and managed updates remain unverified. No AWS change.

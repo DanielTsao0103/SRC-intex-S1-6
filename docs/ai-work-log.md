@@ -996,3 +996,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User-reported evidence: sg-0b0010b96a7da66b5 appears under Security groups on the previously supplied ALB. It matches the source in the supplied instance TCP 80 ingress rule. This advances the intended group relationship, not source-group exclusivity or a complete ingress audit.
 - Next: inspect that ALB group Inbound rules and paste all rule rows. Current sample HTTP is expected; TLS/redirect remain unfinished. No configuration change, new architecture decision or independent AWS read.
 - Files/checks: status, AWS research and this log; three-file documentation-only diff/whitespace checked. No app tests, resource mutation or deployment. Context-only fast path; follows 2026-12-01T22:16:17Z seth load-balancer candidate entry.
+
+## 2026-12-01T22:21:25Z — seth — aws-alb-http-ingress
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at 6124323, existing work retained.
+- User-supplied result: ALB group sg-0b0010b96a7da66b5 has one inbound rule, sgr-04875558bb1578b23, IPv4 HTTP TCP 80 from 0.0.0.0/0. Expected sample public HTTP access; not complete TLS/listener/all-group verification.
+- Next/rationale: inspect same group Outbound rules for app/health-check forwarding; no edits requested. Custom DNS/TLS/redirect and other remaining deployment checks stay pending.
+- Files/checks: status, AWS research and log; three-file documentation diff/whitespace check. No independent AWS read, app test, configuration mutation or deployment. Context-only main fast path; follows 2026-12-01T22:20:04Z ALB source-group confirmation.
