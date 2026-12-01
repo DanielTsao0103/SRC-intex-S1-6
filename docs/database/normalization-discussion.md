@@ -239,3 +239,13 @@ Next normalization question: can one business be associated with several project
 A project view may show associated business metrics with clear labels; participation alone does not attribute all business revenue or employees to that project. Overall totals must deduplicate the underlying business-report IDs. Summed headcounts across different businesses are positions unless unique people can be established. Project-specific financial allocation is not authorized or assumed by this association decision.
 
 **Open reverse cardinality:** whether one project can include several businesses remains unanswered. Do not yet assert a fully confirmed many-to-many relationship. Next question asks that reverse direction; it determines whether project_id also needs a uniqueness restriction in the association table. The proposed pair key supports a 2NF evaluation but no workbook tab is declared complete.
+
+## Many-to-many business/project participation confirmed - 2026-12-01T22:41:11Z
+
+Daniel confirms that one project may include multiple businesses, while keeping the workflow simple and preventing duplicate counts. Combined with his prior answer allowing several projects per business, this confirms many-to-many maximum cardinality.
+
+Proposed relational design: Business and Project each keep their own facts; BusinessProject stores one association per (business_id, project_id), with foreign keys and pair uniqueness. Do not impose uniqueness on either foreign key alone. Keep pair uniqueness if the assignment's later surrogate-key stage adds a link ID. Any attributes describing the participation must depend on the whole pair; business name and project title belong to their respective parent tables. These are dependency-evaluation notes, not a finished 2NF workbook.
+
+Revenue/headcount remain in the single business-month report, not on the association. Overall filtered totals use each eligible business-month once even if several selected projects link to it. Do not treat associated business totals as allocated project revenue. Separate business headcounts still do not prove unique people across businesses.
+
+Minimum cardinality remains unresolved: may projects and businesses exist before any association is made? Next question asks whether unlinked records are allowed during setup. No start/end dates, repeat participation periods or additional participation attributes have been approved.

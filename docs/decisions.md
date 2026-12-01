@@ -371,3 +371,7 @@ Confirmed Daniel working default: January–December; client confirmation requir
 ## Business-to-project participation - 2026-12-01T22:39:04Z
 
 Confirmed: each business may participate in several projects; no duplicate revenue/headcount in overall reports. Proposed separate participation links, with metrics remaining at business-month level. Reverse project-to-business cardinality still open. Participation is not financial attribution or proof of unique employees across businesses. [Evaluation](database/normalization-discussion.md).
+
+## Many-to-many business/project relationship - 2026-12-01T22:41:11Z
+
+Confirmed Daniel: multiple businesses per project and multiple projects per business, with simple entry and no duplicate overall metrics. Proposed BusinessProject junction has a unique business/project pair, while monthly financial/headcount facts stay with BusinessMonthlyReport. Minimum cardinality remains open. [Evaluation](database/normalization-discussion.md).

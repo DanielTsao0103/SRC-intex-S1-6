@@ -557,3 +557,7 @@ Use January–December provisionally; client confirmation remains open in the ha
 ## Business/project normalization decision - 2026-12-01T22:39:04Z
 
 Confirmed multiple projects per business. Separate association rows proposed; count each business-month once in combined metrics. Next: can a project include multiple businesses? No final many-to-many assumption, schema implementation or workbook completion.
+
+## Business/project maximum cardinality confirmed - 2026-12-01T22:41:11Z
+
+Many-to-many participation confirmed; junction uniqueness and deduplicated business-month reporting documented. Next normalization question: may either record exist before it is linked? No completed workbook/ERD implementation claimed.

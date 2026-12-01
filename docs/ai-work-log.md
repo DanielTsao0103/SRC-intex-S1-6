@@ -1072,3 +1072,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Recorded proposed association uniqueness and report-level aggregation; reverse cardinality remains a question. Do not mistake equal monetary values for duplicate records or association for financial attribution.
 - Updated discussion, decisions, status and log; fresh-main remote content verification. No code/database/workbook changes.
 - Trello: synchronize confirmed decision to Daniel's 2NF card, keeping In progress. Next: reverse project-to-business cardinality.
+
+## 2026-12-01T22:41:11Z - daniel - confirm-business-project-many-to-many
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Confirmed multiple businesses in a project, complementing multiple projects per business. Keep simple UX and no duplicate totals.
+- Proposed junction pair key, parent dependencies and retained business-month metrics; minimum participation still unanswered.
+- Files: discussion, decisions, status, log. Exact four-file remote verification; no code, workbook or database change.
+- Trello: synchronize the confirmed relationship to Daniel's In progress 2NF card; no completion claim. Next: unlinked-record optionality.
