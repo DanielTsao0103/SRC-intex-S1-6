@@ -214,3 +214,7 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## AWS CRUD readiness scope — 2026-12-01T18:21:41Z
 
 **Confirmed Daniel decision:** AWS will provide backend hosting and database; prepare the frontend and plan all backend pieces now, without creating a database/resources. Research must work without signing in. Existing PRD PostgreSQL/Beanstalk constraints remain. **Assistant proposals:** RDS PostgreSQL starting point, same-origin API/session architecture, Cognito identity and endpoint contracts; sizing, exact schema and identity remain team decisions. [Plan](backend/aws-readiness.md) and [contracts](backend/api-contract.md).
+
+## Public identity and institution roles — 2026-12-01T18:24:30Z
+
+**Confirmed by Drew:** One person can be a donor and funder while also representing an institution, including as its president, and may seek to provide volunteers through that institution. Public users need login and separate role/profile treatment, as recorded in the ERD discussion. These are overlapping roles and affiliations, not mutually exclusive user types. **Design implication (assistant proposal):** one account per person; many account-to-role and person-to-organization affiliations, with position and dates where useful. A personal inquiry/contribution must remain distinguishable from an institutional one. The exact contribution and volunteer-tracking scope is still open. [Normalization discussion](database/normalization-discussion.md).

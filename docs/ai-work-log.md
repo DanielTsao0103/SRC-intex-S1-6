@@ -576,3 +576,12 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 ## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
 
 [PR #14](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/14) merged at `b681231b3f34d2adfe65ad5e70dfc531a79688e2`, exact tree match to reviewed/tested `ae82955`. Local main fast-forwarded. Frontend preparation, public-source AWS plan and integration contracts are shared; build/typecheck and 18-suite evidence recorded above. No authenticated AWS resource calls, database, backend activation or cloud provisioning. No new Pages/AWS deployment was performed for this planning change; Pages remains the current visual demo deployed as `68313eb`. Backend connection and remaining UI cutover are explicitly future work. Owner Daniel, tool Codex.
+
+## 2026-12-01T18:24:30Z — drew — normalization-role-overlap
+
+- Requester / owner / AI: Drew / Drew / Codex; context-only update on main.
+- Confirmed input: One public account holder may have donor, funder and institutional-representative roles at once; a president may seek to bring institutional volunteers. Earlier confirmed public login and project/business multi-pillar decisions still apply.
+- Assistant proposal: Model one person/account, account roles, organizations and person–organization affiliations; distinguish individual from institutional action. This corrects an over-restrictive assumption in the unmerged PR #13 ERD draft; the final design awaits normalization evidence.
+- Sources / files: Drew's December 1 statement, PRD §7 and IS 402; [discussion record](database/normalization-discussion.md), [decisions](decisions.md), [status](status.md), this log.
+- Verification / limits: Read main at 7fa2524 and PR #13 draft; inspected diff and markdown references. No workbook, schema migration, SQL, application integration or revised ERD produced.
+- Open question / next: Confirm whether Thursday scope tracks only inquiries or actual donations/volunteer signups and hours; use real source-data examples to walk UNF → 1NF → 2NF → 3NF → surrogate IDs.

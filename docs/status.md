@@ -326,3 +326,7 @@ Build/typecheck and all 18 suites passed. New mocked API tests cover page CRUD, 
 ## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
 
 [PR #14](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/14) merged at `b681231b3f34d2adfe65ad5e70dfc531a79688e2`, exact tree match to reviewed/tested `ae82955`. Local main fast-forwarded. Frontend preparation, public-source AWS plan and integration contracts are shared; build/typecheck and 18-suite evidence recorded above. No authenticated AWS resource calls, database, backend activation or cloud provisioning. No new Pages/AWS deployment was performed for this planning change; Pages remains the current visual demo deployed as `68313eb`. Backend connection and remaining UI cutover are explicitly future work. Owner Daniel, tool Codex.
+
+## IS 402 normalization discussion — 2026-12-01T18:24:30Z
+
+Drew confirmed public identity roles overlap: one logged-in person may donate personally, fund as an institution's representative, and arrange institutional volunteers. The ERD in PR #13 remains a proposal; its single-organization-per-profile simplification needs review during normalization. [Discussion record](database/normalization-discussion.md) captures the proposed raw-data-to-3NF approach and the open question of inquiry-only versus actual gift/volunteer transactions. No Excel workbook, revised ERD, SQL script or database integration has been completed by this discussion.
