@@ -117,7 +117,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - COST-05 | W | PRD §9 | SR&C must own accounts and domains. Define how the student environment transfers to SR&C.
 - SUB-01 | C | PRD §15 | IS401: FigJam URL, Trello URL, Mon–Thu PNGs, matrix on Mon and Thu.
 - SUB-02 | C | PRD §15 | Website: working custom HTTPS hostname in the URL slot.
-- SUB-03 | C | PRD §15 | IS402: Excel workbook; SQL script URL accessible to graders; ERD URL.
+- SUB-03 | C | PRD §15 | IS402: Excel workbook file; create/populate SQL script file; ERD file. Live upload slots verified December 1, 2026.
 - SUB-04 | C | PRD §15 | IS403: zipped code with comments, dependency/setup instructions, example environment variable names and no secret values.
 - SUB-05 | C | PRD §15 | IS404: infrastructure PDF.
 - SUB-06 | C | PRD §15 | AI disclosure: actual tools and uses, human work, review, testing and responsibility.
@@ -636,3 +636,8 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - PROTO-10 | PR | ORCH | Claude reads the whole repo and both images, records the commit, and says if images couldn't be read. Flag Home/About, Donate/Work With Us, Reviewer, and finance/editor depth. Invent no figures.
 - PROTO-11 | PR | ORCH | Codex assignment contains: base SHA/branch, owner, goal, layout, PRD sections, route/state inventory, out of scope, dependencies, observable acceptance, verification, PR/handoff. One owner per task; sequence shared-component work. Codex returns branch/PR, files, checks, deferred items, blockers. Claude reviews the diff first. Manual dispatch only.
 - PROTO-12 | PR | ORCH | Claude's first response: what was verified, sketch-to-screen plan, first Codex assignment marked "ready for Daniel to authorize", and the handoff/blockers.
+
+
+## Source correction — December 1, 2026
+
+SUB-03 now reflects the live SQL/ERD file upload fields. All 402 IDs and implementation statuses are retained. KUDO-01 remains optional: the current form can show named kudos in a class feed before results publish. BOUND-01 remains an Assistant proposal, not an original course prohibition. See the [source audit](../research/course-source-audit-2026-12-01.md).

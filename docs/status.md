@@ -1,5 +1,9 @@
 # Project status
-As of November 30, 2026; repository initialization.
+Latest course-source check: December 1, 2026. Sections below retain dated project history.
+
+**Course submission:** 4/14 required slots received at approximately 11:33 AM MST: service project plus all three Monday slots. Tuesday and Wednesday each have one missing slot; Thursday has eight. SQL and ERD are file uploads. Team presentation remains Friday December 4, 1:15–2 PM MST, TNRB 2325. No rubrics/results published. See the [full source audit](research/course-source-audit-2026-12-01.md) for evidence, coverage and limits.
+
+## Initialization snapshot — November 30, 2026
 
 ## Verified deliverables
 - Full PRD planning version v8, including source-QA corrections and sections 20–23 covering additions, dollar-to-impact, visual editor and latest meeting notes.

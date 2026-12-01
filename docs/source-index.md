@@ -1,10 +1,10 @@
 # Sources and original artifacts
 
-The complete preserved PRD includes its source-coverage and QA findings. Links below are references, not downloaded copies. Instructor updates supersede the dated snapshot when verified. No new complete website QA was performed for this handoff.
+The [December 1 course source audit](research/course-source-audit-2026-12-01.md) rechecked the complete project brief, all authenticated project subpages, schedule, both slide decks and planning templates. It includes coverage mappings, corrections, a submission snapshot and explicit limits. Text snapshots and checksums are in [sources/2026-12-01](sources/2026-12-01/manifest.json); other links below remain references. Instructor updates supersede dated captures. This verifies source coverage, not the built application or completed submissions.
 
 ## Current planning artifacts
 
-- Complete PRD: INTEX_Team_1-06_PRD.html, planning v8; preserved byte-for-byte in this package.
+- Complete PRD: [INTEX_Team_1-06_PRD.html](INTEX_Team_1-06_PRD.html), planning v8 with dated source corrections. It is the authoritative working copy; the original handoff checksums are historical, not current.
 - Second-brain snapshot: second-brain.md, Page sequence 3, all 248 blocks.
 - Original Page: https://chatgpt.com/space/page_1e1897c74bd08191b3cbcbdf9f84bef1 (Daniel’s private Page; a URL does not grant teammates access). The included export is readable without that access.
 

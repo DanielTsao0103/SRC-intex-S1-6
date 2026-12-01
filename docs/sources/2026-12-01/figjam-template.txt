@@ -1,0 +1,416 @@
+Source: https://www.figma.com/board/fo97q2szO85yE9ZJ4fC0yj/2026F-INTEX-Figma-template
+Inspected: 2026-12-01, approximately 18:30–18:50 UTC
+Method: get_figjam root 0:1; complete returned textual nodes; no completed team work claimed.
+
+[section 10433:312]
+Monday and Thursday: Problem/Solution matrix
+
+[table-cell T10435:321;10435:4;10435:6]
+Feature requested by the client
+
+[table-cell T10435:321;10435:4;10435:7]
+Problem the client is actually trying to solve
+
+[table-cell T10435:321;10435:4;10435:8]
+Feature you built to address the problem
+
+[table-cell T10435:321;10435:4;10435:9]
+Are they the same?
+
+[table-cell T10435:321;10435:4;10435:12]
+Reason your selected feature is the best solution for the request
+
+[table-cell T10435:321;10435:5;10435:9]
+Yes
+
+[table-cell T10435:321;10435:10;10435:9]
+No
+
+[table-cell T10435:321;10435:14;10435:6]
+MONDAY
+
+[table-cell T10435:321;10435:14;10435:8]
+THURSDAY
+
+[text 10436:419]
+Monday and Thursday -- Fall in love with the problem, not the solution
+
+[text 10436:420]
+Understand why the client is asking for each feature he’s picturing in his ideal solution, so you can solve the right problems in the solution you build.
+
+[text 8405:282]
+INTEX PROJECT DELIVERABLES SUBMISSION
+
+[section 8405:283]
+Monday — Requirements
+
+[text 8405:284]
+Monday — Requirements
+
+[text 8405:285]
+Focus on understanding the problem and planning your work.
+
+[text 8405:292]
+Customer Personas
+
+[text 8405:293]
+Two realistic personas representing your most important target users
+
+[section 8405:294]
+Persona 1
+
+[text 8405:295]
+Persona 1 name
+
+[shape-with-text 8405:296]
+AI-generated photo here
+
+[sticky 8405:297]
+Demographics
+
+[sticky 8405:298]
+Behaviors
+
+[sticky 8405:299]
+Goals
+
+[sticky 8405:300]
+Frustrations
+
+[sticky 8405:301]
+Pain Points
+
+[sticky 8405:302]
+Quotes
+
+[section 8405:303]
+Persona 2
+
+[text 8405:304]
+Persona 2 name
+
+[shape-with-text 8405:305]
+AI-generated photo here
+
+[sticky 8405:306]
+Demographics
+
+[sticky 8405:307]
+Behaviors
+
+[sticky 8405:308]
+Goals
+
+[sticky 8405:309]
+Frustrations
+
+[sticky 8405:310]
+Pain Points
+
+[sticky 8405:311]
+Quotes
+
+[text 8415:310]
+Explanation of why these are the most important personas: [justification]
+
+[text 8405:287]
+Team
+
+[text 8405:288]
+Team Number: [Section - Team]
+
+[text 8405:289]
+Product Owner: [Name here]
+
+[text 8405:290]
+Scrum Master: [Name here]
+
+[text 10402:368]
+Developer: [Name here]
+
+[text 10402:373]
+Developer: [Name here]
+
+[text 10402:378]
+*Note: everyone is a developer. PO and SM responsibilities are on top of being a developer.
+
+[text 8405:313]
+Pain Points
+
+[text 8405:314]
+Choose one of your personas. Map out the user's journey from start to finish. List out at least 10 steps that your persona currently does. For each step, describe their emotion at that point and any pain points. Your main goal with this is to identify the biggest pain points users face today in this problem space. Go deep with a 5 Why’s or a MECE cause tree for the biggest pain point you identify.
+
+[table-cell T8405:315;1:4;1:7]
+Task
+
+[table-cell T8405:315;1:4;1:22]
+Emotion
+
+[table-cell T8405:315;1:4;1:23]
+Pain points
+
+[section 8405:316]
+Top pain points
+
+[text 8405:337]
+5 Why’s or MECE cause tree for the top pain point
+
+[text 8405:322]
+MoSCoW Table
+
+[text 8405:323]
+Attach your MoSCoW table with all INTEX requirements plus 5+ nice-to-have ideas
+
+[table-cell T8405:324;1:4;1:6]
+Must Have
+
+[table-cell T8405:324;1:4;1:7]
+Should Have
+
+[table-cell T8405:324;1:4;1:8]
+Could Have
+
+[table-cell T8405:324;1:4;1:9]
+Won’t Have
+
+[text 8411:302]
+Explanation of one Won’t Have feature: [justification ]
+
+[text 8405:334]
+Hand-drawn Wireframes
+
+[text 8405:335]
+Each person on your team should use a pen and paper to hand-draw your idea of the website and upload the pictures here.
+
+[text 8405:326]
+Trello Board
+
+[text 8405:327]
+Screenshot: [Take a screenshot after you’ve completed Monday’s sprint planning, before you do the work for Monday. Product Backlog has all the work you think you’ll need to do this sprint. Every card has Scrum Poker points, and each card in the Sprint backlog has one team member assigned.]
+
+[text 8405:328]
+Trello link: [URL]
+
+[text 10410:312]
+Product Goal: [Product goal]
+
+[text 10410:320]
+Burndown chart: [Take this picture after you’ve completed Monday’s sprint planning, before you finish all the work for Monday.]
+
+[text 8405:396]
+OKR Metric
+
+[text 8405:397]
+One meaningful Objective with two different Key Results.
+
+[text 8405:400]
+Justification: [why these are the most important metrics to track]
+
+[text 10401:315]
+Objective: [Objective]
+
+[text 10401:320]
+Key Result 1: [Key Result related to objective]
+
+[text 10401:325]
+Key Result 2: [Key Result related to objective]
+
+[section 8405:338]
+Tuesday — Design
+
+[text 8405:339]
+Tuesday — Design
+
+[text 8405:340]
+Focus on exploring design options and deciding what to build.
+
+[text 8405:342]
+AI-Generated UI Options
+
+[text 8405:343]
+Design 1
+
+[text 8405:347]
+Design 2
+
+[shape-with-text 8405:357]
+Final design choice: [Design 1, 2, or 3]
+
+Justification: [Write a short paragraph justifying why you chose it]
+
+[shape-with-text 10402:401]
+Write comments here
+
+[text 8405:351]
+Design 3
+
+[text 10402:423]
+Evaluation
+
+[text 10402:428]
+Screen 1
+
+[text 10402:433]
+Screen 2
+
+[text 10402:438]
+Screen 3
+
+[shape-with-text 10402:461]
+Write comments here
+
+[shape-with-text 10402:468]
+Write comments here
+
+[text 10401:363]
+ERD
+
+[text 8405:361]
+Sprint “Tuesday” Backlog
+
+[text 8405:362]
+[Sprint Backlog Screenshot. 8+ cards sized 1–8, exactly one owner per card. Include screenshot before starting work.]
+
+[text 8405:363]
+Sprint Goal: [Sprint goal]
+
+[text 10401:355]
+System Architecture Diagram
+
+[text 10402:533]
+Data Flow Diagram
+
+[section 8405:364]
+Wednesday — One Working Page
+
+[text 8405:365]
+Wednesday — One Working Page
+
+[text 8405:366]
+Focus on getting a real feature working end-to-end.
+
+[text 8405:368]
+Working Page Demo
+
+[text 8405:369]
+One deployed page that persists data in database
+
+[text 8405:370]
+URL to working page: [URL]
+
+[text 8405:371]
+Screenshots: [UI of the page + database table with the updated field]
+
+[text 8405:373]
+User Feedback
+
+[text 8405:374]
+5 specific changes planned based on real user testing feedback
+
+[shape-with-text 8405:375]
+Name: [Name]
+
+Justification: [Why they were a good source of user feedback]
+
+Changes you plan to make based on their feedback:
+[change 1]
+[change 2]
+[change 3]
+[change 4]
+[change 5]
+
+[text 8405:377]
+Sprint “Wednesday” Backlog
+
+[text 8405:378]
+[Sprint Backlog Screenshot. 8+ cards sized 1–8, exactly one owner per card. Include screenshot before starting work.]
+
+[text 8405:379]
+Sprint Goal: [Sprint goal]
+
+[text 8405:382]
+Burndown chart
+
+[text 10410:325]
+Screenshot your progress before you start working on Wednesday.
+
+[table-cell T8405:380;2403:4;2403:6]
+Desktop view of your 5 most important pages, with fully functional features circled and non-functional features x-d out
+
+[table-cell T8405:380;2403:4;2403:7]
+Heuristic evaluation notes (design principles broken, impact, suggested fixes)
+
+[table-cell T8405:380;2403:4;2403:8]
+Mobile screenshot
+
+[table-cell T8405:380;2403:4;4458:0]
+Lighthouse Accessibility score
+
+[table-cell T8405:380;2403:4;10402:27]
+Error handling (what’s caught, what’s not)
+
+[section 8405:383]
+Thursday — Iterate
+
+[text 8405:384]
+Thursday — Iterate
+
+[text 8405:385]
+Focus on finalizing your product and adding measurement.
+
+[text 8405:387]
+Review
+
+[table-cell T10402:595;10402:17;10402:19]
+Original wireframe drawing
+
+[table-cell T10402:595;10402:17;10402:20]
+Final screen
+
+[table-cell T10402:595;10402:17;10402:25]
+Scope cuts: what you originally planned from MOSCOW that didn’t make it in, and why
+
+[table-cell T10402:595;10402:17;10402:26]
+Scope additions: what you didn’t originally plan to build in MOSCOW but ended up with, and why
+
+[text 10402:660]
+Future plans
+
+[text 10402:663]
+If you had another INTEX week next week to continue the project, what would you build and why?
+
+[text 10402:667]
+Handoff note to the client: what’s built, what’s not, known issues
+
+[table-cell T10402:544;10402:4;10402:6]
+Name
+
+[table-cell T10402:544;10402:4;10402:7]
+Total Hours completed this week
+
+[table-cell T10402:544;10402:4;10402:8]
+Top 3 contributions this week
+
+[table-cell T10402:544;10402:4;10402:12]
+A blocker you hit and how it got resolved
+
+[text 8405:392]
+Sprint “Thursday” Backlog
+
+[text 8405:393]
+[Sprint Backlog Screenshot. 8+ cards sized 1–8, exactly one owner per card. Include screenshot before starting work.]
+
+[text 8405:394]
+Sprint Goal: [Sprint goal]
+
+[text 8405:402]
+What could your team have done better? Everyone should write 2 sticky notes
+
+[text 8405:404]
+Shoutouts! Everyone should write 2 sticky notes
+
+[text 8405:406]
+Work as a team to write a paragraph explaining how well your solution actually solves the customer problem. Note: This is not about convincing us this is a good solution; it’s about honestly evaluating your work. Your response here will not impact your score on the rest of the project. We’ve evaluating your ability to accurately reflect on the problem and solution.
+
+[text 10402:527]
+Plan for making the presentation stand out

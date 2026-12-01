@@ -5,7 +5,7 @@
 - **Confirmed by Drew:** SR&C is a US nonprofit and has no payment-provider account yet. The database must eventually hold actual donation records.
 - **Assistant recommendation:** use an SR&C-owned Zeffy donation campaign as the first payment route. Zeffy publishes $0 nonprofit platform and transaction fees; donors may optionally contribute to Zeffy. It supports card and US ACH bank payments. This is a provider choice for the team to approve, not a verified SR&C account or live campaign.
 - **Verified implementation in this branch:** the public Work With Us page can link to a configured Zeffy campaign at the beginning and end of the page. The payment links are fixed by build configuration so the visual editor cannot redirect them. Without a valid campaign URL, it keeps the existing honest donor-inquiry path. This is frontend link preparation only; it does not process money or create donation records.
-- **Course boundary:** the PRD recommends no payment-card processing or real bank transfers **inside the student build**. A provider-hosted checkout keeps bank/card collection outside SR&C's app. Confirm with the course team if accepting real gifts before Thursday is intended.
+- **Assistant-proposed boundary (PRD §3 / BOUND-01), not an original course prohibition:** the PRD recommends no payment-card processing or real bank transfers **inside the student build**. A provider-hosted checkout keeps bank/card collection outside SR&C's app. Confirm with the course team if accepting real gifts before Thursday is intended.
 
 ## Activation checklist
 

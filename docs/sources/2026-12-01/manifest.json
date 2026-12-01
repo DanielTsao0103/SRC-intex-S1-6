@@ -1,0 +1,29 @@
+{
+  "inspection_date": "2026-12-01",
+  "inspection_window_utc": "approximately 18:30\u201318:50",
+  "report": "../../research/course-source-audit-2026-12-01.md",
+  "scope": "Text snapshots, not authenticated raw HTML, source slide files, or application tests. Subpage/deck/Trello findings are in the report. Root manifest remains historical.",
+  "snapshots": [
+    {
+      "file": "brief.txt",
+      "source": "https://intex.schuetzler.net/projects/intex-f26",
+      "method": "Public HTTP 200; article-only text and links",
+      "sha256": "6e78b4c74b27a40ece6fd64348b368a5210a36ad0974fcaf6f2fc4308b224705",
+      "bytes": 20044
+    },
+    {
+      "file": "schedule.txt",
+      "source": "https://intex.schuetzler.net/p/intex-f26/schedule",
+      "method": "Public HTTP 200; first schedule table, no duplicate responsive copy",
+      "sha256": "7f8169ad0c4c142e291addab636bf5e4d6860702a97a6e786862ef251c32ff2c",
+      "bytes": 812
+    },
+    {
+      "file": "figjam-template.txt",
+      "source": "https://www.figma.com/board/fo97q2szO85yE9ZJ4fC0yj/2026F-INTEX-Figma-template",
+      "method": "FigJam get_figjam complete root textual content with node IDs",
+      "sha256": "849e08b4f9b42e7be9ac3562717036ebd0f06b9003263093e0e6d3debec5e928",
+      "bytes": 9150
+    }
+  ]
+}
