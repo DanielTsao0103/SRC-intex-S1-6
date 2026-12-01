@@ -359,3 +359,7 @@ Confirmed Daniel direction: research applicable accounting standards and align d
 ## Client compliance handoff - 2026-12-01T22:27:15Z
 
 Confirmed Daniel direction: progress as far as feasible within assignment scope and document remaining compliance work for the client. [Handoff guide](handoffs/client-financial-reporting-compliance.md) separates completed documentation from required client policies, accounting review and implementation/test evidence. No framework assumed or certification claimed. Continue independent normalization questions while entity/currency/policy unknowns stay visible.
+
+## USD/SBD support - 2026-12-01T22:31:28Z
+
+Daniel requests an SBD/USD display toggle. Local SBD payments, predominantly USD funding and USD U.S. payments are his working assumptions, not verified entity policies. Preserve original amount/currency; conversion changes display only. Proposed dated/versioned rate references keep historical outputs reproducible, with missing conversions flagged. Business revenue currency, rate source and accounting policy remain open. [Normalization discussion](database/normalization-discussion.md). No payroll/FX execution added.

@@ -541,3 +541,7 @@ Published [framework applicability, gaps and acceptance gates](research/accounti
 ## Client handoff prepared; Trello normalization update synced - 2026-12-01T22:27:15Z
 
 [Client guide](handoffs/client-financial-reporting-compliance.md) documents roles, policy fields, operating steps, acceptance checks and release evidence. [Daniel's 2NF card](https://trello.com/c/LsbeLDtH/34-make-the-2nf-workbook-tab) ownership verified, description saved and moved to In progress; no workbook completion claimed. This supersedes earlier unsynced notes for the normalization progress captured in that card. Accounting compliance and production controls remain unverified.
+
+## Dual-currency direction recorded - 2026-12-01T22:31:28Z
+
+Confirmed SBD/USD display support; original amount/currency must remain intact. Suggested defaults remain assumptions, including business revenue currency. Dated conversion policy/source and fiscal year still require confirmation. Documentation only, no live rates or implemented toggle. [Discussion](database/normalization-discussion.md).

@@ -1040,3 +1040,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User evidence: requested instance i-0d590fd3db1b75f14 has subnet-0f94b2ef0809b2ec8 and public IPv4 Present. No address value requested/stored. Matches public2/us-west-1c, resolves actual-instance placement/address presence uncertainty.
 - Rationale/next: reported public sample network path aligns with selected no-NAT design; inspect both reserved DB subnets effective Route table IDs/routes next. Do not infer DB privacy from names alone. Future RDS settings/SGs, IAM, managed updates and actual production package remain open.
 - Files/checks: status, AWS research and log; three-file documentation diff/whitespace check. No independent AWS read, app test, network change, resource provisioning or deployment. Shared-brain fast path; follows 2026-12-01T22:27:25Z healthy target evidence.
+
+## 2026-12-01T22:31:28Z - daniel - sbd-usd-display-and-normalization
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Request: generally SBD local pay, USD funding/U.S. pay and a simple currency toggle.
+- Recorded: confirmed dual-currency display direction versus unverified payment defaults. Proposed original-value preservation, dated rate provenance, missing-rate handling and normalized conversion references. Business revenue currency cannot be inferred from wage currency.
+- Files: discussion, decisions, status, log. Remote four-file content verification; no code/database/FX/payroll change or compliance claim.
+- Next: update Daniel-owned 2NF card with this clarification; ask reporting-year question. Workbook/dependency evaluations remain unfinished.
