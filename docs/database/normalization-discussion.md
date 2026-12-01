@@ -249,3 +249,11 @@ Proposed relational design: Business and Project each keep their own facts; Busi
 Revenue/headcount remain in the single business-month report, not on the association. Overall filtered totals use each eligible business-month once even if several selected projects link to it. Do not treat associated business totals as allocated project revenue. Separate business headcounts still do not prove unique people across businesses.
 
 Minimum cardinality remains unresolved: may projects and businesses exist before any association is made? Next question asks whether unlinked records are allowed during setup. No start/end dates, repeat participation periods or additional participation attributes have been approved.
+
+## Optional business/project participation and batched questions - 2026-12-01T22:44:46Z
+
+**Confirmed Daniel:** staff may create businesses and projects independently, then link them later. Both sides therefore have minimum cardinality zero and maximum many. Each actual BusinessProject association still references exactly one existing business and one existing project using required foreign keys; optional participation means zero association rows, not a row with missing foreign keys. Prevent duplicate business/project pairs under the current one-link-per-pair proposal. No changes to monthly report uniqueness or no-double-counting rules.
+
+**Interaction preference:** ask multiple normalization questions together in the structured question interface, rather than requiring a new chat prompt for every question.
+
+**Pending batch, not decisions:** (1) retain ended business/project connections with an end date; (2) allow multiple optional supporting documents per monthly report; (3) archive completed/closed records to preserve history versus permit deletion only for empty/unlinked records. Recommendations are not approvals. If repeated participation periods are needed, revisit the pair key and model history separately before finalizing it.

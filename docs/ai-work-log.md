@@ -1087,3 +1087,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Confirmed direction: move to database setup rather than repeat sample checks. Proposal: first private DB subnet group intex-db-subnets using existing two reserved private subnets, then DB security group/private independent RDS PostgreSQL/secrets and integration. No schema approval or completed creation claimed.
 - Rationale: enough supplied network evidence to begin the next stage; managed updates/effective IAM remain open, deferred to relevant stages. Subnet grouping is separate from purchasing Multi-AZ DB capacity.
 - Sources/files/checks: current user instruction and refreshed official RDS VPC/subnet docs; status, decisions, research, log. Four-file documentation-only diff/whitespace checked; no AWS/app mutation, DB creation or test. Context-only fast path. Next Seth creates/reuses exact group and reports completion or actual screen labels; then continue DB setup in manageable stages.
+
+## 2026-12-01T22:44:46Z - daniel - optional-links-and-question-batches
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Confirmed independent business/project creation with later linking; recorded zero-to-many optionality without nullable junction parents.
+- User preference: multiple structured questions at once. Issued batch on ended associations, supporting documents and archiving; do not treat recommended answers as confirmed.
+- Files: discussion, decisions, status and log. Exact remote four-file verification; no code/database/workbook changes.
+- Trello: synchronize optionality to Daniel's 2NF card, retaining In progress. Next: consume actual batch answers and update keys/relationships as warranted.

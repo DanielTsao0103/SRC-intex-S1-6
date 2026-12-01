@@ -379,3 +379,7 @@ Confirmed: each business may participate in several projects; no duplicate reven
 ## Many-to-many business/project relationship - 2026-12-01T22:41:11Z
 
 Confirmed Daniel: multiple businesses per project and multiple projects per business, with simple entry and no duplicate overall metrics. Proposed BusinessProject junction has a unique business/project pair, while monthly financial/headcount facts stay with BusinessMonthlyReport. Minimum cardinality remains open. [Evaluation](database/normalization-discussion.md).
+
+## Optional participation - 2026-12-01T22:44:46Z
+
+Daniel confirms businesses and projects can be saved independently and linked later. ERD participation is zero-to-many on both sides, with each association referencing exactly one of each parent. Batch future normalization questions using the question interface. Historical links, report evidence multiplicity and archive behavior remain unanswered.

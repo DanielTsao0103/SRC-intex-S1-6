@@ -565,3 +565,7 @@ Confirmed multiple projects per business. Separate association rows proposed; co
 ## Business/project maximum cardinality confirmed - 2026-12-01T22:41:11Z
 
 Many-to-many participation confirmed; junction uniqueness and deduplicated business-month reporting documented. Next normalization question: may either record exist before it is linked? No completed workbook/ERD implementation claimed.
+
+## Business/project optionality confirmed - 2026-12-01T22:44:46Z
+
+Zero-to-many participation on both sides now confirmed. Business/project junction uses required parent references when a link exists. Three follow-up questions issued together; recommendations remain pending. No workbook or implementation completion claimed.
