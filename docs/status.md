@@ -140,6 +140,37 @@ The low-fidelity, frontend-only prototype is on main via [PR #5](https://github.
   - Two minor UI leftovers.
   - PR #3 needs a new decision ID.
 
+## Prototype publicly previewable — November 30, 2026 (Mountain Time)
+
+The prototype is live at **https://danieltsao0103.github.io/srca-intex-f26/**. This is GitHub Pages from the `gh-pages` branch, with demo data only.
+
+- **Public repo:** on Daniel's instruction, the repository is now public ([D015](decisions.md)).
+- **Not the course deployment:** this is not the AWS deployment IS 404 requires.
+- **Manual updates:** updates are pushed by hand to `gh-pages`.
+
+## Existing Trello owner assignments — 2026-12-01T05:20:19Z
+
+Drew narrowed the active request to assigning names to the existing backlog cards. All 65 existing PBI cards on [the team board](https://trello.com/b/3bYfxeUZ/group-1-6-intex) have an assigned actual member: Ivy 19, Seth 11, Daniel 13, Drew 22. Codex verified each member in its card dialog and reopened PBI-007/PBI-054 to confirm persistence. See [the assignment record](backlog/assignment-state.json) and [independent QA pass 4](backlog/qa-pass-4.md).
+
+The proposed full 178-item detailed backlog remains in [PR #4](https://github.com/DanielTsao0103/srca-intex-f26/pull/4), based on fixed source snapshot 7b929e4. Only 65 PBI cards currently exist on Trello; importing the remainder and detailed descriptions was outside the narrowed pass. This subset totals 76 estimated hours and is not equally balanced (Ivy 22.5, Seth 11.5, Daniel 14.5, Drew 27.5). No task completion, Product Owner acceptance, full chart validation or application deployment is claimed. Daniel remains final acceptance authority and Ivy Scrum Master.
+
+
+## Prototype branding finding — 2026-12-01T05:39:28Z
+
+Verified by Codex in Chrome: [the live prototype](https://danieltsao0103.github.io/srca-intex-f26/#/) still uses SR&C in its header link/accessibility name, About heading, footer, photo placeholder and document title. Drew previously required the short name SR&C. Proposed next small fix: consistently replace user-facing SR&C branding with SR&C, including public and demo staff/field views where present, accessible labels and page titles; preserve the full organization name and technical repository identifiers. Suggested owner Ivy, estimate 1 point/about 15 minutes, assuming text references are straightforward. This is a separate small branding correction, not completion of the full logo or brand-guidance cards. Done evidence: inspect routes/header/footer/titles and labels for remaining SR&C branding, verify mobile layout and existing links, merged/reviewed code and deployed version, then Daniel explicitly accepts. No code was changed, card created/moved, acceptance recorded or burndown reduction claimed by this investigation.
+
+
+## Demo branding implementation — 2026-12-01T05:48:31Z
+
+Drew authorized changing the demo and saving it in GitHub. The `drew/demo-src-branding` patch changes rendered SR&C branding to SR&C, including page titles and accessible logo name. Build/typecheck and targeted Chrome checks passed; Home fits at 360px. Source PR and live GitHub Pages publication are pending at this entry; the publication result will follow below. No card has been accepted or burned down.
+
+
+## SR&C branding published — 2026-12-01T05:51:16Z
+
+[PR #6](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/6) merged at source commit `a35be796d80c2f9cab23972240ca00053ca8344d`. GitHub Pages reports build `082c62937209ebf10b032ac6533ebe364a746eb3` **built** with no error. Chrome verified the live [demo](https://danieltsao0103.github.io/SRC-intex-S1-6/#/) loaded `assets/index-Bdavt9rf.js`, showed SR&C in the logo/footer and Home/About titles, and contained no SR&C in those pages' rendered text. Local targeted/public/admin and 360px checks are recorded in the implementation entry.
+
+GitHub reported an externally performed repository rename during publication; current canonical repository is `DanielTsao0103/SRC-intex-S1-6`, with the live URL above. Codex did not rename the repository or change Pages settings. Source and build are pushed, merged and deployed. No Trello card was created/moved and no Product Owner acceptance was recorded; Daniel can review the small branding correction separately. AWS/production completion is not asserted.
+
 
 ## Cirro visual reference assessment — 2026-12-01T05:25:31Z
 

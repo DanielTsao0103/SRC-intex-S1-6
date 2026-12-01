@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const require = createRequire(`${process.env.SRC_QA_MODULES || '/private/tmp/srca-qa/node_modules'}/../package.json`);
+const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const root = new URL('../', import.meta.url);
 const asset = readdirSync(new URL('dist/assets', root)).find(name => name.endsWith('.js'));

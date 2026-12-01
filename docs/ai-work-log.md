@@ -261,6 +261,40 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Next steps / owner: Teammates review the merged prototype. Daniel confirms D014. Drew renumbers the PR #3 decision to the next free ID (D015 or later).
 - Supersedes / follows up: follows prototype-polish-qa5.
 
+## 2026-12-01T04:48:05Z — daniel — prototype-public-pages
+
+- **Requester / owner / AI tool:** Daniel Tsao / Daniel / Claude Code (Opus 5.5).
+- **Branch / commit or PR:** `gh-pages` (built site only) and main (this docs commit). Repository visibility was changed to public, and Pages was enabled.
+- **Request summary:** Daniel asked to deploy the prototype on GitHub so everyone can use it, using Pages in this repo's settings and making the repo public instead of creating a new one.
+- **Classification:** confirmed decision (D015); verified result (live site).
+- **Changes or new knowledge:**
+  - The site is live at https://danieltsao0103.github.io/srca-intex-f26/.
+  - Private-repo Pages is blocked on the current plan (HTTP 422).
+  - The repository is now public.
+- **Decision and concise rationale:** Daniel's explicit instruction, given after he was told the repo and commit author emails, including a teammate's, would become public. See [D015](decisions.md).
+- **Verification actually performed and limitations:**
+  - The built output was scanned before publishing; the only emails were example.com.
+  - Before the visibility change, the history scan found no credentials. Commit metadata contains personal emails.
+  - The Pages build reported "built". index.html and the JS asset return 200.
+  - Home, #/field and #/admin render in a browser.
+  - Not deployed to AWS. No CI/CD.
+- **Open questions / blockers:**
+  - Tell teammates the repo is public and that their commit emails are visible. Drew may want GitHub's noreply email for future commits.
+  - D014 confirmation.
+  - PR #3 should use D016 or later.
+- **Next steps / owner:** Daniel informs the team. Updating the site requires rebuilding and pushing `gh-pages`; a deploy workflow is optional and would need its own approval.
+- **Supersedes / follows up:** prototype-merged-to-main.
+
+## 2026-12-01T05:20:19Z — drew — trello-existing-card-owners
+
+- Requester / owner / AI: Drew / Drew / Codex; active branch `drew/detailed-product-backlog`.
+- Confirmed instruction: After the earlier broad backlog request, Drew said to just assign names to certain backlog items. Applied the saved role-based owners to all 65 PBI cards already present; no more cards or descriptions were added in this narrowed pass.
+- Verified result: Actual Trello members Ivy Sanford, Seth Sherman, Daniel Tsao and drewferg were saved; each card dialog showed its expected owner. Counts: Ivy 19, Seth 11, Daniel 13, Drew 22. Reopened PBI-007 and PBI-054 confirmed persistence.
+- Evidence / rationale: [Team board](https://trello.com/b/3bYfxeUZ/group-1-6-intex), [assignment-state.json](backlog/assignment-state.json), [QA pass 4](backlog/qa-pass-4.md), and proposed [full backlog PR #4](https://github.com/DanielTsao0103/srca-intex-f26/pull/4). Owners follow frontend, deployment/security, backend/database/offline lanes. Source analysis remains pinned to 7b929e4 per Drew; main was refreshed once solely to preserve concurrent writeback.
+- Checks / limits: 65 unique IDs resolve to source items; fourth independent agent audited ownership mapping and explicit estimated hours. That agent did not independently control Trello. Board badge lazy rendering was not used to infer absent members. Existing subset totals 76 estimated hours and is uneven; the nearly balanced full-inventory totals do not describe this subset. Estimates are not recorded time.
+- Files: this log, [status](status.md), assignment state and QA pass 4. Context-only writeback uses the same-session fast path; the substantive proposed backlog remains on its PR for product review.
+- Remaining scope / next owner: Daniel reviews the proposed full inventory. The earlier remaining-card/description import and complete burndown validation were not completed under this narrowed instruction. No feature implementation, task acceptance or deployment occurred.
+
 
 ## 2026-12-01T05:25:31Z — daniel — cirro-theme-feasibility
 
@@ -287,6 +321,35 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Verification actually performed: Build/typecheck and six existing DOM suites passed; browser checks verified desktop/narrow layout, menu/Escape, university prefill, FAQ and scroll reveal/sticky header. Found/fixed tablet image overflow and confirmed document/client widths match. All build artifacts including photos approximately 732 KB. No fresh Lighthouse/axe/real-device/slow-3G or WCAG claim; exact limitations in handoff.
 - Unresolved / next owner: Daniel reviews local design; approved SR&C images and copy still needed. Nothing pushed or deployed, by instruction.
 - Supersedes: prior feasibility-only state; estimates are historical, not an implementation time guarantee.
+
+
+## 2026-12-01T05:39:28Z — drew — prototype-branding-quick-win
+
+- Requester / owner / AI: Drew / Drew / Codex. Drew asked for one small item the team can fix now to burn down work and supplied the live GitHub Pages prototype.
+- Verified result: Chrome displayed SR&C in the header, About heading, footer, photo placeholder and document title at https://danieltsao0103.github.io/srca-intex-f26/#/. The demo banner explicitly says entries are not sent or saved.
+- Confirmed source: Drew's earlier instruction “It will always be SR&C.” Assistant proposal: an Ivy-owned, 1-point/about-15-minute separate branding correction, conditional on straightforward text references. Keep the full organization name and technical identifiers.
+- Acceptance proposal: consistent SR&C user-facing short name across applicable views, accessible names and document titles; no broken links/mobile layout; reviewed/merged code and deployed verification. Daniel remains final acceptance authority. Do not close PBI-009 or PBI-010 merely for text replacement; their broader acceptance criteria remain.
+- Files / checks: status and this log; read the existing PBI-009/PBI-010 criteria and observed the live homepage in Chrome. Other routes and code references have not been comprehensively audited. Context-only same-session writeback; no implementation, Trello mutation or burndown change. Next owner: Ivy implements if selected; Daniel accepts after evidence.
+
+
+## 2026-12-01T05:48:31Z — drew — demo-src-branding
+
+- Requester / owner / AI: Drew / Drew / Codex; branch `drew/demo-src-branding`, based on main f3583e3.
+- Confirmed request: Change the live demo branding to SR&C and save it to GitHub. Changes cover header/footer, Home/About/Work With Us, photo placeholders, giving-range labels, admin metric guidance, initial and route document titles, and the existing logo-focus assertion. Full organization name and technical identifiers retained.
+- Sources / rationale: Drew's explicit short-name instruction, observed live prototype and prior branding finding. Existing Pages config serves `gh-pages` root (legacy build), per D015.
+- Files: prototype index, six application TSX files, existing browser-check expectation, prototype README, status, decisions and this log. No dependencies or schemas changed.
+- Verification: locked npm install succeeded after retrying with network access; TypeScript/Vite build passed; diff whitespace check passed. Chrome verified correct rendered names and titles on Home, About, Work With Us, donor inquiry (all four range options), and admin dashboard. Home at 360px had no horizontal overflow; About had none at normal viewport. Relevant links continued to navigate. Remaining SR&C under application source is a non-rendered historical CSS comment. No new test suite was added for this text-only correction.
+- Publication / limits: Source PR, merge and existing Pages publication pending at this entry; append actual deployed commit and verification below. No database, backend, AWS deployment, broader branding-card completion, independent teammate review or Daniel acceptance is asserted. Next: publish/recheck the existing demo; Daniel reviews acceptance separately.
+
+
+## 2026-12-01T05:51:16Z — drew — demo-src-branding-publication
+
+- Requester / owner / AI: Drew / Drew / Codex; publication follow-up to `demo-src-branding`.
+- Verified source: [PR #6](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/6) merged, `a35be796d80c2f9cab23972240ca00053ca8344d`; exact prototype source/config/package files match the locally verified build.
+- Verified deployment: Existing gh-pages branch fast-forwarded to `082c62937209ebf10b032ac6533ebe364a746eb3`; Pages API status built/error.message null. Files are index.html, one JS, unchanged CSS and .nojekyll. Chrome loaded the new asset `index-Bdavt9rf.js` at [the current demo](https://danieltsao0103.github.io/SRC-intex-S1-6/#/); Home/About logo/footer/heading/title use SR&C with no rendered SR&C.
+- Finding: GitHub reported a team-side repository rename while publishing; canonical repo is now `DanielTsao0103/SRC-intex-S1-6`. Codex neither renamed it nor changed visibility/Pages settings. Prior URLs remain historical evidence; use the current URL for handoff.
+- Checks / limits: TypeScript/Vite build, exact merged-source comparison, diff whitespace check, targeted local Chrome route checks, 360px overflow check and live Home/About confirmation. No new tests for this text-only fix; no independent teammate acceptance, full accessibility audit, backend/DB/AWS check or other feature completion claimed. No Trello mutations.
+- Files / next: publication evidence in this log, status and prototype README. Source and Pages artifacts are published; Daniel reviews the proposed 1-point correction before acceptance/burndown. Rollback artifact: previous Pages tree `e585e7c48ed8b415cc7e383244e9ccf4de648b18`; restore via a new forward commit, no force push.
 
 
 ## 2026-12-01T06:08:37Z — daniel — cirro-source-fidelity-src-naming

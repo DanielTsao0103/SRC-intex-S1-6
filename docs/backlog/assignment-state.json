@@ -1,0 +1,599 @@
+{
+  "board": "https://trello.com/b/3bYfxeUZ/group-1-6-intex",
+  "scope": "Assign owners to the 65 existing PBI cards only, per Drew latest instruction.",
+  "source_snapshot": "7b929e41f81ff5eb4bf592a7f8cce1edae113e3f",
+  "planning_pr": "https://github.com/DanielTsao0103/srca-intex-f26/pull/4",
+  "cards": [
+    {
+      "id": "PBI-001",
+      "title": "Resolve release scope and record explicit alternatives",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-002",
+      "title": "Confirm content, metric and cost input requests",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-003",
+      "title": "Agree runtime and core inquiry API contract",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-004",
+      "title": "Confirm deployment access and operating constraints",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-005",
+      "title": "Confirm target devices and low-bandwidth test profile",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-006",
+      "title": "Create responsive public navigation and page shell",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-007",
+      "title": "Build Home mission, pillars and human story sections",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-008",
+      "title": "Connect Home headline results to approved data",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-009",
+      "title": "Create full and compact logo variants",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-010",
+      "title": "Publish brand tokens and photo guidance",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-011",
+      "title": "Build About with verified people and organization facts",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-012",
+      "title": "Render pillar detail pages from approved collections",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-013",
+      "title": "Render business profiles with dated metrics",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-014",
+      "title": "Build accountability and approved document access",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-015",
+      "title": "Build Work With Us and audience-specific inquiry paths",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-016",
+      "title": "Build lightweight approved impact list and map view",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-017",
+      "title": "Prepare mission-video asset and accessibility plan",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-018",
+      "title": "Add optional click-to-play mission video",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-154",
+      "title": "Draft and publish data-minimization privacy policy",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-155",
+      "title": "Build Solomon Islands context page",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-156",
+      "title": "Publish verified SR&C social links",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-172",
+      "title": "Assemble and review approved mission-video edit",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-019",
+      "title": "Build validated inquiry form and conditional fields",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-020",
+      "title": "Persist inquiry and deduplicate contact safely",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-021",
+      "title": "Connect inquiry submit and durable confirmation",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-022",
+      "title": "Protect inquiry intake from spam and excessive requests",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-023",
+      "title": "Assign inquiry owner with visible fallback queue",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-024",
+      "title": "Edit CRM notes, additional contacts and status history",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-025",
+      "title": "Build CRM inbox, detail and compound filters",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-026",
+      "title": "Flag five-business-day inquiries without staff response",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-027",
+      "title": "Export safe CRM CSV for admins",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-163",
+      "title": "Archive CRM records with reference-safe retention",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-028",
+      "title": "Document original data and normalize through 1NF",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-029",
+      "title": "Normalize from 1NF to 2NF with evidence",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-030",
+      "title": "Document 3NF dependency transformations",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-031",
+      "title": "Create core PostgreSQL migration and seed contract",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-032",
+      "title": "Migrate field, metric, media and consent relations",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-033",
+      "title": "Migrate content revisions and operational relations",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-034",
+      "title": "Inventory all-table CRUD and protected-history exceptions",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 2,
+      "minutes": 30,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-140",
+      "title": "Add surrogate-key tab after 3NF",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-141",
+      "title": "Produce complete schema ERD",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-157",
+      "title": "Create production app and database connection scaffold",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-161",
+      "title": "Manage pillar, project and business records through APIs",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-035",
+      "title": "Select authentication/MFA and session design",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-036",
+      "title": "Implement staff login with enforced MFA",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-037",
+      "title": "Use secure cookies and shared session lifecycle",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-038",
+      "title": "Enforce role checks across staff and public APIs",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-039",
+      "title": "Record protected audit events for privileged actions",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-040",
+      "title": "Show meaningful database-backed staff dashboard",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-041",
+      "title": "Document and verify short threat model",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-159",
+      "title": "Manage staff identity and role lifecycle",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-160",
+      "title": "Build staff-role management screen",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-042",
+      "title": "Define approved impact calculation contracts",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-043",
+      "title": "Calculate approved public result projections",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-044",
+      "title": "Approve or reject a synced entry atomically",
+      "owner": "Daniel",
+      "trello_member": "Daniel Tsao (danieltsao)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-045",
+      "title": "Build review queue and entry decision detail",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-046",
+      "title": "Install and open field PWA offline",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-047",
+      "title": "Build field-entry form with exact type-specific inputs",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-048",
+      "title": "Save local entries durably before confirming",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-049",
+      "title": "Compress and persist field photos with consent metadata",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-050",
+      "title": "Display local queue, storage errors and sync actions",
+      "owner": "Ivy",
+      "trello_member": "Ivy Sanford (ivysanford)",
+      "points": 3,
+      "minutes": 60,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-051",
+      "title": "Accept retry-safe authenticated entry synchronization",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-052",
+      "title": "Reconnect and retry metadata queue without loss",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-053",
+      "title": "Create private resumable media upload sessions",
+      "owner": "Seth",
+      "trello_member": "Seth Sherman (sethsherman7)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    },
+    {
+      "id": "PBI-054",
+      "title": "Resume background photo transfers on target Android",
+      "owner": "Drew",
+      "trello_member": "drewferg (drewferg)",
+      "points": 5,
+      "minutes": 90,
+      "verification": "Member visible in card dialog after assignment"
+    }
+  ],
+  "limits": [
+    "Full 178-item inventory is proposed in PR4; only65 cards exist on board.",
+    "Detailed descriptions and remaining cards were not imported under the narrowed task.",
+    "Counts and hours of this subset are not balanced; full inventory balances estimated hours.",
+    "No task completion, application deployment, or Product Owner acceptance is asserted."
+  ]
+}
