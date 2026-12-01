@@ -8,6 +8,7 @@ import { Landscape } from '../../components/Landscape';
 import { Wordmark } from '../../components/Wordmark';
 import { Reveal } from '../../components/Reveal';
 import { pillars, resultsMessage, type InquiryType } from '../../fixtures/public';
+import { zeffyDonationUrl } from '../../config/donations';
 
 const paths: { id: string; name: string; detail: string; title: string; description: string; items: string[]; type: InquiryType }[] = [
   { id: 'donor', name: 'Donors & funders', detail: 'Make possibility practical', title: 'A little care. A bigger possibility.', description: 'Explore supporting education, basic human needs and job creation with SR&C.', items: ['Choose the pillars you care about', 'Share the kind of support you have in mind', 'Start a conversation with the team'], type: 'donor' },
@@ -20,7 +21,7 @@ const photos = ['palm-island', 'shoreline', 'island-coast'] as const;
 const questions = [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association focuses on three pillars: education, basic human needs and job creation. Organization history and detailed program information are awaiting client approval.'],
   ['involvement', 'How can I get involved?', 'Explore the donor, funder, university, business or volunteer paths. In this local prototype, inquiries demonstrate the journey using fictional inputs only.'],
-  ['donations', 'Can I donate through this website?', 'This prototype has no payment or checkout. The Work With Us page lets you explore a donor or funder inquiry; the actual donation destination is still to be confirmed.'],
+  ['donations', 'Can I donate through this website?', zeffyDonationUrl() ? 'Work With Us links to SR&C’s Zeffy donation form. Zeffy handles card or bank payment; this website does not collect payment details.' : 'This prototype has no payment or checkout. The Work With Us page lets you explore a donor or funder inquiry; the actual donation destination is still to be confirmed.'],
   ['impact', 'Where can I see the impact?', 'Impact & Accountability will contain approved results, their definitions and reporting dates. No unverified impact figures are presented here.'],
   ['photos', 'Are these photos from SR&C?', 'Our landscape photographs show Uepi, Marovo Lagoon and Nggatokae in the Solomon Islands. The donor invitation shows an archival agriculture lesson led by a local teacher in 2013. The volunteer invitation and international gallery use separately labeled archival service photographs from Cambodia and Ecuador. They are not SR&C projects or beneficiaries.'],
 ];
