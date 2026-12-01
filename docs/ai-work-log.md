@@ -1057,3 +1057,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Verification: fresh-main append and exact five-file remote verification. No app/database/workbook change.
 - Trello: synchronize this provisional decision to Daniel's 2NF card; keep In progress and client confirmation open.
 - Next question: can a business be associated with multiple projects? No cardinality answer assumed.
+
+## 2026-12-01T22:37:47Z — seth — aws-private-subnet-routes
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through 18408b4, retaining newer team source/context and existing local work.
+- User evidence: requested DB-subnet route tables private1 rtb-07893cd83fe27066a and private2 rtb-069b15e42413c3efd each show only 10.20.0.0/16 to local. Mapping follows requested order/names; route status not supplied. No independent AWS read.
+- Finding/next: no IGW/NAT route in supplied lists, matching isolated DB routing plan. Future RDS nonpublic configuration/SGs remain necessary. Next inspect Beanstalk managed updates/window, then effective IAM and real runtime/package work. No new architecture decision or route change.
+- Files/checks: status, research and log; three-file documentation diff/whitespace check. No app/runtime test, AWS mutation or deployment. Context-only shared-brain fast path; follows 2026-12-01T22:30:03Z actual instance placement evidence.

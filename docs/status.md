@@ -1,5 +1,9 @@
 # Project status
 
+## AWS private subnet routing supplied — 2026-12-01T22:37:47Z
+
+In response to the two DB-subnet Route table checks, Seth supplied private1 table `rtb-07893cd83fe27066a` and private2 table `rtb-069b15e42413c3efd`, each with only `10.20.0.0/16` to `local`. No IGW/NAT route appears in the supplied route lists; route status fields were not supplied. This supports the isolated-subnet routing plan, not an existing/private RDS deployment. Next inspect actual Beanstalk managed platform update setting/window; effective IAM review and production runtime/package remain open. No AWS change.
+
 ## AWS instance placement confirmed by Seth — 2026-12-01T22:30:03Z
 
 Seth reports instance `i-0d590fd3db1b75f14` is in `subnet-0f94b2ef0809b2ec8` and its **Public IPv4 address** is present; the address value was not requested/recorded. Combined with preceding public route/association/SG/health evidence, the reported sample placement matches the public-app/no-NAT plan. This is user-reported configuration, not an independent complete network audit. Next inspect **Route table** for both reserved private DB subnets, `subnet-0616510e9fc87c6e0` and `subnet-0796b880cb373ec92`, capturing table IDs/routes to ensure no direct IGW route. No DB or AWS configuration changed; IAM/update/runtime/package work remains pending.

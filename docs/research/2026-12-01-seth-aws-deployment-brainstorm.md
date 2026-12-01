@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Private subnet route tables supplied
+
+Date: 2026-12-01T22:37:47Z. Responding in the requested subnet order, Seth supplied `rtb-07893cd83fe27066a / intex-rtb-private1-us-west-1a` for `subnet-0616510e9fc87c6e0`, then `rtb-069b15e42413c3efd / intex-rtb-private2-us-west-1c` for `subnet-0796b880cb373ec92`. Each supplied route list contains only destination `10.20.0.0/16`, target `local`; status omitted. Subnet-to-table mapping follows the prompt order/names, not an independently read association. No direct IGW or NAT route is shown. VPC-local means routing within the VPC, not a firewall or prohibition on all VPC access.
+
+This supports the intended isolated routing for reserved DB subnets; RDS does not yet exist and future nonpublic DB configuration plus app-group-only port5432 rules still need verification. No need to add NAT for this DB-only plan. Next actual Beanstalk managed-platform-update setting/window, still unknown after the pre-launch review; inspect without changing it. Effective IAM, runtime/package and remaining course requirements remain pending. No authenticated AWS read, mutation or tests.
+
 ## Actual instance subnet and public addressing supplied
 
 Date: 2026-12-01T22:30:03Z. Seth answered the exact instance Details check with `subnet-0f94b2ef0809b2ec8` and public IPv4 **Present**. Context identifies instance `i-0d590fd3db1b75f14`; actual address value is unnecessary and was not supplied. This matches public2/us-west-1c and resolves missing actual-instance subnet/public-address evidence. Alongside supplied associations/default route, ALB/instance rule relationship and healthy sample target, this supports the chosen public-app/no-NAT placement. Not an authenticated Codex AWS read or proof of complete IAM/security/availability controls.
