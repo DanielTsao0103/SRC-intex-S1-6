@@ -1110,3 +1110,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Recorded child/link-row implications and remaining key questions; optional uploads do not remove evidence/reconciliation obligations.
 - Files: discussion, decisions, status, log. Exact four-file remote verification. No code/database or workbook completion.
 - Trello: update Daniel's 2NF card with optional participation plus this batch; retain In progress. Next batch asks rejoining and document reuse.
+
+## 2026-12-01T22:45:53Z — seth — aws-browser-connection-preparation
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop. Follows DB subnet-group report. Existing application/team work preserved.
+- Request: connect AWS so Codex can perform remaining setup. Applied Plugin Management and OpenAI Docs skills; live discovery found no suitable available infrastructure plugin or active workspace connection. No credential/permission installation attempted.
+- Verified capability: in-app browser available, regular browser absent from inventory. Opened regional RDS console and observed IAM sign-in. Authentication/MFA pending via user takeover; no cloud resources created or credentials entered. Existing regular-browser login is separate.
+- Files/results: status, research and log; prior subnet-group-report local commit retained. Next user signs in directly and returns browser control; Codex inspects existing group and prepares concrete SG/RDS configuration before consequential submission/required confirmations. No DB SG creation receipt, DB instance, schema or deployment claimed.
+- Checks/limits: tool/plugin inventory and sign-in UI observation, documentation diff/whitespace. No AWS API read or runtime test; context-only shared-brain writeback.

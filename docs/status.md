@@ -1,5 +1,9 @@
 # Project status
 
+## AWS browser assistance offered — 2026-12-01
+
+Seth asks to connect AWS so Codex can perform setup. Live tool discovery found no active workspace connection or suitable available AWS infrastructure plugin; AWS Data Analytics was disabled/unavailable and is not the required RDS/Beanstalk provisioning tool. Browser control is available only through the in-app browser here, with a separate unauthenticated AWS session. Codex opened AWS RDS us-west-1 and observed AWS IAM sign-in; user sign-in/MFA is pending. No credentials requested in chat, no AWS resource created, no DB group/rule creation inferred. After user returns control, inspect existing resources and prepare the concrete DB configuration using the authorized project plan; required consequential-action confirmations remain at action time.
+
 ## AWS DB subnet-group creation reported — 2026-12-01T22:44:26Z
 
 Seth reports creating the requested subnet group(s). Intended group is `intex-db-subnets` covering the two reserved private subnets; actual name/membership/count not independently read. Next guided creation: VPC security group `intex-db-sg` in `vpc-001a1acc3d6928eef`, inbound PostgreSQL TCP5432 from app group `sg-0b658223c4a7bc03e`. Rule/group creation remains pending; future RDS will use this group. No DB instance, schema or connection exists from this report.

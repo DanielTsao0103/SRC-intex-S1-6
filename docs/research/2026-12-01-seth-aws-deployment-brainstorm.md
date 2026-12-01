@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Direct AWS assistance connection check
+
+Date: 2026-12-01. Seth asks whether AWS can be connected for Codex to do setup. Plugin Management discovery returned no active workspace connections and no suitable available AWS infrastructure plugin. AWS Data Analytics is disabled by admin/unavailable and scoped to analytics, not the requested RDS/Beanstalk workflow. No installation, connection, IAM delegation or credential creation attempted. Earlier CLI inventory found no aws command; this turn does not install it.
+
+Computer-use inventory exposes in-app browser and MCP Apps, not the user's normal browser tabs. Codex opened the us-west-1 RDS console in visible in-app browser, reached AWS IAM sign-in and retained the tab for user authentication. This is a separate browser session, not access to the existing regular-browser AWS session. User handles existing IAM sign-in/MFA directly; never paste passwords/keys into chat. Pending manual handoff, then user returns control so Codex can inspect exact existing subnet group and prepare DB SG/RDS choices. Resource creation/access-rule changes must follow actual browser confirmation requirements; prepare reviewable settings/cost first. No cloud resource change or successful authentication claimed. Browser tool documentation and live inventory establish capability; plugin/OpenAI Docs skills consulted.
+
 ## DB subnet group reported created; DB security group next
 
 Date: 2026-12-01T22:44:26Z. Seth reports “Created the subnet groups” after the requested `intex-db-subnets` setup. Record as user-reported creation; exact group name/membership/count still require selection/readback during database creation, not a repeated prerequisite audit now. No RDS instance or SQL schema is inferred.
