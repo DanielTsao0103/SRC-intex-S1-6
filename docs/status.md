@@ -501,3 +501,7 @@ Confirmed monthly report uniqueness, corrections and multi-year retention. Candi
 ## Headcount evaluation answered; accounting framework pending - 2026-12-01T22:06:09Z
 
 Confirmed month-end/year-end headcount definitions in [normalization discussion](database/normalization-discussion.md). Annual headcount requires the final month's approved record. Accounting-alignment requirement recorded with no compliance claim; accountant confirmation of framework/basis/year/currency remains pending. Next normalization question: SBD-only business revenue or other currencies. No workbook stage or application implementation completed.
+
+## Accounting research documented; compliance not established - 2026-12-01T22:08:31Z
+
+Published [framework applicability, gaps and acceptance gates](research/accounting-standards-review-2026-12-01.md) with official sources. New clarity: covered Solomon Islands company retention is current plus seven completed accounting periods; monthly summaries alone do not replace source accounting records; fiscal year/currency/revenue basis and report revisions need explicit treatment. Entity registration/ownership, selected framework, donor terms and actual controls remain unknown. Research and documentation only, no production code/database changes, no completed accounting certification or workbook stage. Client registration question pending; Trello update unsynced.

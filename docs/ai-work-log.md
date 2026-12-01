@@ -965,3 +965,13 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Input/result: user-pasted requested association rows match public subnet IDs `subnet-0f94b2ef0809b2ec8` / 10.20.2.0/24 and `subnet-0e3d74033fcc29c29` / 10.20.1.0/24. Combined with prior active IGW route, public routing evidence advances. No independent AWS read or complete security claim.
 - Rationale/next: inspect running intex-web EC2 instance Security, all attached group IDs and inbound rules; group allow rules aggregate. ALB source ownership, actual instance addressing, private DB routing, IAM and managed updates remain unverified. No new architecture decision or setting change.
 - Files/sources/checks: status, decisions, AWS research and this log; current console rows and official EC2/Beanstalk guidance. Four-file documentation diff/whitespace reviewed; no app/dependency/infrastructure mutation or runtime test. Context-only main writeback; follows `2026-12-01T22:07:50Z — seth — aws-active-public-route-evidence`.
+
+## 2026-12-01T22:08:31Z - daniel - accounting-standards-applicability-review
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Request: research international accounting standards and ensure project documentation follows applicable rules.
+- Findings: no single universal checklist; legal registration/control/framework not established. [Full review](research/accounting-standards-review-2026-12-01.md) documents conditional INPAS, IFRS/SMEs, U.S. nonprofit and IPSAS scopes, local recordkeeping, key standards topics, current design gaps and implementation/verification gates.
+- Evidence: official standards-body summaries and Solomon Islands Companies Act provisions; existing PRD reporting/normalization sections and backend plans. Full INPAS text not downloaded; initial full PRD tool output truncated and relevant sections reread. No real client books/registration or production controls audited.
+- Files: review, normalization discussion, decisions, status, source index and log. Preserve authoritative PRD and existing edits. No application, AWS, database or payroll integration changes.
+- Verification: documentation links/hidden-character checks, fresh remote main, exact six-file publication and content verification. No functional or accounting-compliance test claimed.
+- Open: asked Daniel for legal registration and ownership; accountant must confirm framework/edition, basis/currency/year and legal/donor obligations. Trello matching card update saved locally but unsynced. No complete legal inventory or compliant statements claimed.

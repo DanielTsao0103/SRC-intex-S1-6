@@ -347,3 +347,7 @@ Confirmed by Daniel: one official report per business per month, corrected in pl
 ## Headcount and international accounting alignment - 2026-12-01T22:06:09Z
 
 Confirmed: monthly headcount is at month end; annual headcount is at reporting-year end, never summed across months. Daniel requests applicable international accounting standards for financial reporting. Exact framework and applicability remain unresolved; internal impact reports are not full compliant financial statements. INPAS and IFRS are not interchangeable or assumed mandates. [Evidence, scope and next currency question](database/normalization-discussion.md). No full accounting/payroll subsystem added.
+
+## Applicable accounting standards and scoped controls - 2026-12-01T22:08:31Z
+
+Confirmed Daniel direction: research applicable accounting standards and align documentation. [Review](research/accounting-standards-review-2026-12-01.md) distinguishes international frameworks from local recordkeeping/tax/donor obligations. INPAS, IFRS/SMEs, U.S. nonprofit rules and IPSAS are conditional alternatives by entity, not cumulative mandates. No framework selected pending legal-registration and accountant confirmation. Document source reconciliation, currency/basis/period, retention and report-version requirements without expanding INTEX into a full accounting system. Published-year corrections must preserve prior issued versions. This qualifies earlier “derive annual totals” language: live views may update, issued reports remain reproducible. Compliance and enforcement remain unverified.

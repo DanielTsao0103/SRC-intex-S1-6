@@ -66,3 +66,7 @@ The [December 1 course source audit](research/course-source-audit-2026-12-01.md)
 ## Zeffy integration and design research - December 1, 2026
 
 [Implementation plan and cited official documentation](payments/zeffy-integration-plan-2026-12-01.md) covers native embeds, supported customization, external-checkout limitations, eligibility, optional contributions, API boundaries and iframe thank-you behavior. Sources were checked alongside the live donor page and signed-in campaign Share UI; account-generated embed values were observed without changing settings. The API reference itself was not text-readable through the research tool; exact server implementation remains a later check.
+
+## Accounting standards research - 2026-12-01T22:08:31Z
+
+[Accounting applicability and reporting gap review](research/accounting-standards-review-2026-12-01.md) is a current research supplement, not an original course requirement or legal/compliance certification. It links primary sources from Solomon Islands Attorney General/Business Registry/ISIA, IFRS Foundation, INPRF, FASB, IRS and IPSASB; distinguishes inspected summaries from unreviewed full standards and entity-specific unknowns. Financial-policy adoption remains for the client/accountant. It qualifies earlier planning language about retention, annual corrections and accounting alignment.
