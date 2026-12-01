@@ -30,9 +30,13 @@ Earlier PRD versions are superseded; the latest PRD retains their content and QA
 GitHub stores source, documentation and change history; AWS runs the application. Keep GitHub when deploying to AWS. GitHub Pages is not required. The current INTEX course plan calls for AWS Elastic Beanstalk, PostgreSQL-compatible RDS/Aurora, DNS and HTTPS plus its detailed networking/security/handoff evidence; do not replace these with another host without checking instructor requirements.
 
 ## Current authority and duplication
-Daniel authorized this repository setup on November 30, 2026. Merged repository documents are the shared working plan going forward. The included PRD and second-brain export preserve the pre-repository planning snapshot. Treat the native ChatGPT Page as a reference/capture inbox and reconcile later additions through pull requests, rather than independently editing competing specifications.
+Daniel authorized this repository setup on November 30, 2026. Merged repository documents are the shared working plan going forward. The included PRD and second-brain export preserve the pre-repository planning snapshot. Treat the native ChatGPT Page as a reference/capture inbox and reconcile later additions in GitHub. Land context-only changes on main using the [shared-brain fast path](AGENTS.md#fast-path-for-context-only-shared-brain-updates); keep implementation and changes to requirements in the review workflow.
 docs/INTEX_Team_1-06_PRD.html is the preserved full PRD. docs/prd-readable.md is a generated convenience rendition: edit the authoritative HTML or deliberately migrate it once with a preservation review, then regenerate this rendition. Do not maintain two independent PRDs.
 Original assignment sources remain authoritative for original requirements. New clarifications need their actual source/date.
 
 ## Not included
 No production app, database, deployment, received client photos/documents, completed mission video or course-board export is included. Links to source material are in docs/source-index.md. The separate employment-research report is referenced there; its bytes could not be retrieved for this bundle. Review it separately before treating any finding as current.
+
+## Paper prototype handoff
+
+Review the [original paper sketches and frontend prototype brief](docs/prototype/README.md). Use the [Claude orchestration prompt](docs/prototype/claude-orchestrator-prompt.md) to plan the work before Codex builds. The current step is documentation and coordination only.
