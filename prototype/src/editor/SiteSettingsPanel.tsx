@@ -56,7 +56,7 @@ export function SiteSettingsPanel({ readOnly }: { readOnly: boolean }) {
     {disabled && <p className="editor-hint">Viewer mode: you can inspect settings, but cannot change them.</p>}
     <datalist id={listId}>
       {pageOptions.map(page => <option key={page.href} value={page.href}>{page.label} · {page.status}</option>)}
-      <option value="#/get-involved">Choose donor or volunteer</option><option value="#/about">About SR&amp;C</option><option value="#/contact">Contact</option><option value="#/impact">Accountability</option>
+      <option value="#/about">About SR&amp;C</option><option value="#/contact">Contact</option><option value="#/impact">Accountability</option>
       <option value="#/inquiry?type=donor">Donor inquiry (form)</option><option value="#/inquiry?type=volunteer%2Fmentor">Volunteer inquiry (form)</option>
     </datalist>
     <details><summary>Name and message</summary>
