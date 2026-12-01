@@ -179,3 +179,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Editor alignment and recovery — 2026-12-01T08:37:04Z
 
 **Confirmed Daniel direction:** comprehensive placement, spacing, undo/revert, page lifecycle and navbar editing for beginners. **Implementation choices:** CSS-pixel geometry with labeled CSS mm/cm conversions, six-pixel snapping/Alt bypass, one undo per arrange/drag, separate settings history and recoverable custom-page trash. Saved/published restores change drafts only. Larger menus collapse instead of crowding. Prototype choices, not production architecture approval. [Scope/evidence](handoffs/2026-12-01-daniel-editor-alignment-recovery.md).
+
+
+## Continuous collaborator ribbon — 2026-12-01T08:49:06Z
+
+**Confirmed Daniel correction:** remove the pause option, remove the Provo label while keeping the standard BYU mark, remove/subdue the directory, verify logos and simplify the design. **Implemented choice:** remove the directory entirely, keep one quiet prospective-status line and continuous normal-motion loop; retain system reduced-motion/static editor behavior. Supersedes earlier visible pause/directory presentation. [Evidence](handoffs/2026-12-01-daniel-logo-strip-refinement.md).

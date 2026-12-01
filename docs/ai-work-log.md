@@ -476,3 +476,12 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Owner/tool: Daniel / Codex. Verified [PR #7](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/7) merged at `2fb92a7bc1217b3e299d7e599d03c8325c840977`, with an exact tree match to tested `9532d69`. Used the repository-permitted squash method; no protection bypass.
 - All 16 verification suites, independent review and browser checks are recorded in the [handoff](handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Local main fast-forwarded; no further code changes.
 - Files: publication receipt in status, this log and the handoff. gh-pages is unchanged at `082c629`; no Pages/AWS deployment or production-persistence claim. Engineering retains production/device/accessibility acceptance work.
+
+
+## 2026-12-01T08:49:06Z — daniel — logo-strip-refinement
+
+- Owner/requester/tool: Daniel / Daniel / Codex; branch `daniel/collaborator-strip-polish` from refreshed main `8a35f33`.
+- Confirmed request: continuous animation without pause UI, standard BYU without Provo, accurate logos and a simpler modern area without the directory dropdown.
+- Changes: removed controls/disclosure/captions and hover pause; normalized spacing/sizes, retained edge fade, reduced-motion support and prospective labeling. Asset verification recorded in sources.json; original logo bytes unchanged.
+- Verified: all eight official endpoints 200 with seven byte matches and TalentStorehouse SVG path match; build, site-polish and journey checks; desktop/narrow browser, image loading and running animation on hover. [Handoff](handoffs/2026-12-01-daniel-logo-strip-refinement.md) records evidence and limits.
+- Files: ProspectiveCollaborators.tsx, collaborators.css, asset provenance and shared-brain/handoff docs. No dependency or backend changes. No full WCAG/brand-permission assertion. No Pages/AWS deployment; source receipt follows.
