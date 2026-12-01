@@ -290,3 +290,7 @@ Confirmed by Daniel: hourly and salaried employees are both supported, using one
 ## Scope correction: payroll is not an original requirement - 2026-12-01T21:43:11Z
 
 Daniel explicitly questioned the recent payroll expansion and requested an original-source recheck. Verified live brief: business employee/hour/revenue metrics are requested; individual employee payroll and salary calculations are not. Earlier employee/hourly/salary confirmations are now under scope reconsideration, not automatic launch commitments. Assistant recommendation: stop payroll design, defer compensation/time-clock/payroll modules, prioritize original core normalization plus consciously retained team additions; consider an existing payroll service later if needed. [Evidence and distinctions](database/normalization-discussion.md). No original requirement deleted and no vendor selected.
+
+## Payroll outsourcing boundary - 2026-12-01T21:51:25Z
+
+Daniel conditionally favors outsourcing payroll if feasible. Enough conceptual data exists to discuss a handoff, not to assert operational payroll readiness. Assistant recommends identifying the current provider and its supported import format before choosing a new vendor or building an API. Payroll remains outside the original course requirements. No vendor selected, subscription purchased or integration authorized as a new required deliverable. [Research and unresolved compatibility](database/normalization-discussion.md).

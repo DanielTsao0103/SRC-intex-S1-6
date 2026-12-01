@@ -409,3 +409,7 @@ Daniel approved one database and both hourly/salaried employee tracking. Propose
 ## Payroll scope recheck - 2026-12-01T21:43:11Z
 
 Live original brief reread in full: payroll is not required; business employees/hours/revenue are reporting metrics, not an explicit timesheet/pay system. Daniel has reopened the recently added compensation scope. Payroll design is stopped in this conversation; deferring compensation/timer/payroll modules is recommended while finishing the original database deliverables. Donations/volunteer shifts remain labeled team additions, not course mandates. [Scope review](database/normalization-discussion.md). No schema/workbook/app changes or completed acceptance claims.
+
+## Payroll handoff feasibility - 2026-12-01T21:51:25Z
+
+Research only: conceptual time/employee records could feed an external payroll system, but operational data and compatibility remain unverified. Prefer existing-provider CSV if supported; no implemented export, payment execution or payroll integration. HeadOffice advertises USD49/month but local compliance/import/payout fit is unverified; SmoothPay is closed to new customers. Next dependency is the client's existing payroll process. See [discussion](database/normalization-discussion.md).

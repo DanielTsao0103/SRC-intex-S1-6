@@ -807,3 +807,13 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Files: normalization discussion, decisions, status, AGENTS correction and this log.
 - Checks: fresh main, five documentation-only additions, non-force publication and exact remote content comparison. No workbook, ERD/SQL/app implementation, payroll/vendor setup, deployment or Trello mutation.
 - Next: return to original field metric meanings, raw records and dependency proof; team can consciously decide whether to retain optional additions without labeling them course requirements.
+
+## 2026-12-01T21:51:25Z - daniel - payroll-handoff-feasibility
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main publication.
+- Request: verify whether current information is sufficient for third-party payroll and identify the easiest inexpensive integration.
+- Finding: conceptual readiness does not establish operational readiness. Existing-provider approved-time CSV is an assistant proposal contingent on documented import support, not an implemented or priced integration.
+- Evidence: current official HeadOffice Solomon Islands pricing USD49/month; PaySauce current statement closes SmoothPay to new customers. Links and limits in [normalization discussion](database/normalization-discussion.md).
+- Updated files: discussion, decisions, status and this log. Preserve prior scope correction: payroll not an original assignment requirement.
+- Verification: official web sources inspected; publication verifies exact four-file change and remote content. No live payroll data, app/database changes, provider signup, payment or export test.
+- Next: Daniel/client identify existing payroll provider and worker jurisdictions; only then assess its import format/cost. No new sprint deliverable or completed normalization stage asserted. Trello unchanged; no card completion claimed.
