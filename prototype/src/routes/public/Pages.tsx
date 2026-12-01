@@ -7,15 +7,15 @@ import { pillars, resultsMessage, type InquiryType } from '../../fixtures/public
 export function InquiryLink({ type, children }: { type?: InquiryType; children: ReactNode }) {
   return <a className="cta-link" href={`#/inquiry${type ? `?type=${encodeURIComponent(type)}` : ''}`}>{children} <span aria-hidden="true">→</span></a>;
 }
-function Band({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="band"><h2>{title}</h2>{children}</section>;
+function Band({ title, children, variant = '' }: { title: string; children: ReactNode; variant?: 'involve' | 'about' | '' }) {
+  return <section className={`band${variant ? ` band-${variant}` : ''}`}><h2>{title}</h2>{children}</section>;
 }
 export function Home() {
   return <>
     <section className="hero"><div><p className="eyebrow">Solomon Rise and Care Association</p><h1 tabIndex={-1}>Our mission</h1><p>Education. Basic human needs. Job creation.</p><p>Mission wording awaiting client approval.</p><a className="cta-link" href="#/mission-video">Learn more <span aria-hidden="true">→</span></a></div><PhotoPlaceholder /></section>
     <Band title="What we do"><div className="cards">{pillars.map(p => <article className="card" key={p.slug}><h3>{p.name}</h3><p>Goals and projects awaiting approved content.</p><a href={`#/pillars/${p.slug}`}>Explore {p.name.toLowerCase()}</a></article>)}</div></Band>
-    <Band title="Get involved"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) →</a><a className="card cta-link" href="#/volunteer">Volunteer or mentor →</a></div></Band>
-    <Band title="About SRCA"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
+    <Band title="Get involved" variant="involve"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) →</a><a className="card cta-link" href="#/volunteer">Volunteer or mentor →</a></div></Band>
+    <Band title="About SRCA" variant="about"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
     <Band title="Results"><EmptyState>{resultsMessage}</EmptyState></Band>
   </>;
 }

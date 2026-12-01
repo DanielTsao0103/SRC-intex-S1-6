@@ -41,12 +41,35 @@ for path in [*PROTOTYPE.joinpath("src").rglob("*"), PROTOTYPE / "index.html", *P
         assert not re.search(pattern, path.read_text(), re.I), path
 print("PASS: no network/storage/form-action APIs in app source or built JS.")
 
-pairs = [("242424", "faf9f6"), ("242424", "e7e7e2"), ("242424", "efefeb"), ("16534c", "faf9f6"), ("16534c", "efefeb"), ("ffffff", "16534c")]
-for foreground, background in pairs:
-    dark, light = sorted((luminance(foreground), luminance(background)))
-    ratio = (light + 0.05) / (dark + 0.05)
-    assert ratio >= 4.5
-    print(f"PASS: contrast #{foreground} on #{background}: {ratio:.2f}:1")
+# Read the actual shared palette so a future token edit cannot leave stale contrast tests.
+token_css = (PROTOTYPE / "src/styles/tokens.css").read_text()
+colors = dict(re.findall(r"--color-([\w-]+): #([0-9a-f]{6});", token_css))
+backgrounds = ("paper", "surface", "mist", "sun")
+contrast_rows = []
+for foreground in ("ink", "muted", "primary", "primary-strong", "border", "error"):
+    ratios = []
+    for background in backgrounds:
+        dark, light = sorted((luminance(colors[foreground]), luminance(colors[background])))
+        ratio = (light + 0.05) / (dark + 0.05)
+        threshold = 3 if foreground == "border" else 4.5
+        assert ratio >= threshold, (foreground, background, ratio)
+        ratios.append(f"{ratio:.2f}:1")
+    contrast_rows.append(f"| {foreground} `#{colors[foreground]}` | " + " | ".join(ratios) + " |")
+print("PASS: all 24 palette checks (text >=4.5; control borders >=3).")
+contrast_table = "| Foreground / purpose | paper #f8f6ef | surface #fffdf8 | mist #e6ede7 | sun #f2dfac |\n| --- | ---: | ---: | ---: | ---: |\n" + "\n".join(contrast_rows) + "\n"
+(PROTOTYPE / "verification/design-contrast.md").write_text(
+    "# Design contrast evidence\n\nCalculated from src/styles/tokens.css using WCAG sRGB relative luminance; ratios are symmetric. "
+    "This is a conservative cross-product of all authored text/control colors and all solid surfaces, including unused combinations.\n\n"
+    + contrast_table
+    + "\nPrimary buttons and hero links: surface on primary **9.22:1**, hover/active surface on primary-strong **11.89:1**. "
+    "Focus: primary against every light surface **7.11:1 or higher**, with 3px outline and 4px offset. "
+    "Error text/borders: error on paper/surface **7.39:1 / 7.86:1**. "
+    "Caption text has an opaque surface: muted on surface **6.47:1**. "
+    "Checkbox accent uses primary; native checkmarks and unchecked outlines remain browser-rendered and require QA.\n\n"
+    "The low-contrast rule token is used only for decorative separators/texture, never text, control boundaries or status. "
+    "Transparent colors inherit their listed solid surface. Forced-colors mode uses the user's system palette. "
+    "Browser computed styles, native controls, focus visibility and full WCAG conformance are not established by this table.\n"
+)
 
 sizes = []
 for path in sorted((PROTOTYPE / "dist").rglob("*")):

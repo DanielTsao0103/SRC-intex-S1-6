@@ -31,7 +31,7 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 | Admin placeholder | 01 top row; 02 top row | ADM01, CRM01, CRM02, ROLE-01, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 2; auth/DB/permissions deferred |
 | Field placeholder | 01 lower left; 02 bottom row first three panels | ENT-01, FIN-01–11, FLD01–07, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 3; real offline/sync/upload deferred |
 | Unknown hash / 404 | Shell addition | PROTO-02, NAV-06 | S | Functional return-home link; one focused h1 |
-| Mobile/desktop/zoom/reduced motion | All paper alternatives; PRD §6/§22 | NFR-A11Y-01–03, NFR-BW-01–03, PROTO-08 | R/C | Responsive CSS/no motion implemented; rendered geometry/screenshots/timing not verified |
+| Mobile/desktop/zoom/reduced motion | All paper alternatives; PRD §6/§22 | NFR-A11Y-01–03, NFR-BW-01–03, PROTO-08 | R/C | Tokenized responsive CSS and reduced-motion-aware press feedback implemented; rendered geometry/screenshots/timing not verified |
 | Unlabeled layout panel | 02 lower right | PROTO-07, PROTO-10 | C | No behavior inferred; ask sketch author |
 
 ## Interpretations preserved for FigJam
@@ -41,3 +41,7 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 - “Sanitize” becomes Basic human needs per dispatch, retaining original naming conflicts in OPEN-QUESTIONS.md.
 - Sketch counts, employee figures, money, charts and drawn people are not copied into runtime.
 - Wednesday evidence can circle working links/buttons/local form controls and cross out actual submission, maps, reports, metrics, media, auth, admin and field services. DOM checks are not desktop/mobile screenshots or evidence of persistence. Claude QA must add real browser captures; the team must still produce original course board evidence and a deployed database-backed feature.
+
+## Presentation pass (2026-12-01 UTC)
+
+Assistant proposal, authorized for local review: shared palette/type/spacing tokens, asymmetric hero, editorial pillar/support rows, split involvement links, quiet About strip, CSS-only consent-placeholder frames and persistent demo notice. Content, route order, labels, form fields/validation and all R/S/D/C treatments above are unchanged. No TRACEABILITY.csv status changed. [Design evidence and limits](verification/design-results.md); [audit](verification/design-audit.md). Browser layout, focus and real-device checks remain pending Claude QA.

@@ -26,6 +26,16 @@ npm install --prefix /private/tmp/srca-qa jsdom --cache /private/tmp/srca-npm-ca
 node verification/dom-checks.mjs
 ```
 
+## Design notes
+
+Daniel authorized this presentation pass on November 30, 2026 Mountain Time through Claude. Assistant-proposed visual treatment: warm paper, deep green, a restrained sun accent, system-serif display and system-sans UI. The asymmetric hero, open program rows, split involvement band and quiet About strip retain every route and copy string. This is polished low fidelity, not approved branding or client content. Photos remain labeled CSS-only frames; stories, figures, contacts and reports remain gaps.
+
+`src/styles/tokens.css` owns colors, type, spacing, radii, focus, target sizes and motion. Controls use 8px corners, frames 20px, small status labels 4px. Body measure is 65ch; inputs are 16px. Comments describe later calmer/denser admin and larger-touch field variants without implementing them. Theme stays light; the HTML theme-color mirrors its documented token. Structural grid ratios, zero resets and media-query breakpoints are layout constants, not additional design scales.
+
+Applied **design-taste-frontend** (design variance 4 / motion intensity 2 / visual density 4; editorial rather than repeated card grids), **emil-design-eng** (120ms pointer-press feedback, stable geometry, keyboard immediacy), **web-design-guidelines** (local pinned audit), **mobile-native** (capability-gated hover, intentional tap feedback, 16px inputs, preserved zoom and document scrolling). **playwright-cli** was used for the attempted browser check. User constraints override skill suggestions to install frameworks/icons/motion libraries, fetch references, generate/download imagery or load web fonts. Existing demo copy, em dashes, repeated inquiry actions and form behavior take precedence over skill copy/conversion prescriptions. No dark-theme toggle, app-style scroll lock, safe-area full-bleed mode or new loading states were added to this scrolling document. Reduced motion fully disables motion, stricter than the Emil skill's allowance for fades.
+
+See [design verification](verification/design-results.md), [all palette ratios](verification/design-contrast.md) and [audit findings/fixes/deviations](verification/design-audit.md). Build/typecheck and existing DOM/static checks pass; browser launch aborted, so screenshots, keyboard walkthrough, reflow/zoom, native-control contrast, Lighthouse and slow-3G timing remain **not run**. Claude QA owns these acceptance gates. This design pass is local/uncommitted, not pushed, merged or deployed.
+
 ## Architecture and slice boundaries
 
 `src/app/` owns the small hash router, shared layout, navigation, demo banner/reset and CSS. `src/components/` contains typed form/empty/photo/status/error components. `src/fixtures/public.ts` contains type labels and non-factual public copy; admin.ts and field.ts are empty reserved modules. `src/routes/public/` owns pages and the form; admin/field each have one placeholder module for later slices. Coordinate App.tsx/layout/CSS changes with the next builder.

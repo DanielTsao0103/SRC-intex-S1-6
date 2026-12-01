@@ -53,3 +53,11 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **ID coordination:** Read-only remote main check returned 7b929e4; D014 is free there. No PR opened. Orchestrator must refresh main and allocate the next free ID at PR time. Existing PR #3's D012 collision remains Drew's follow-up, not repaired here.
 - **Open:** Pillar variants, giving ranges, individual qualifier, unlabeled sketch panel, actual assets/contact, no Trello card; see OPEN-QUESTIONS.
 - **Publication:** Local uncommitted work only. Builder cannot create `.git/index.lock`; orchestrator must commit after QA with the required Codex co-author footer.
+
+
+## D003 / D014 implementation note — 2026-12-01T02:09:25Z
+
+- **Confirmed authorization:** Daniel's November 30 Mountain Time dispatch through Claude authorized presentation and micro-interaction changes on the existing `daniel/prototype-lofi` slice only. It explicitly requires uncommitted local work and prohibits push/PR/deployment; this task-specific boundary overrides the context-only main fast path for this implementation-linked documentation.
+- **Assistant proposal:** Warm paper/deep green/sun tokens, system serif/sans typography, editorial rows and split bands, CSS-only labeled photo frames. These implement D003's direction for prototype review; they do not approve branding, replace original content requirements or change D014's unresolved defaults.
+- **Rationale:** A shared CSS foundation adds visual coherence while preserving consent placeholders, frontend-only honesty and the bandwidth budget. Admin density and field target variants are comments for future slices, not new screens.
+- **Verified result / limits:** [Design verification](../prototype/verification/design-results.md) records passing build/typecheck/DOM/static checks and browser checks not run after Chrome abort. Every behavior/trace status is preserved. [Work log](ai-work-log.md#2026-12-01t020925z--daniel--prototype-design). No new decision ID allocated or main reconciliation claimed.

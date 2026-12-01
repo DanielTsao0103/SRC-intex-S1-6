@@ -1,0 +1,6 @@
+PASS: exact 402 unique inventory IDs, exact columns, no blank cells, README has every ID.
+PASS: no hidden Unicode format characters in authored source/prose.
+PASS: no network/storage/form-action APIs in app source or built JS.
+PASS: all 24 palette checks (text >=4.5; control borders >=3).
+PASS: raw total 227801 bytes; gzip total 69908 bytes (Python gzip level 9).
+LIMIT: static colors/bytes do not establish rendered accessibility, transfer timing or device performance.

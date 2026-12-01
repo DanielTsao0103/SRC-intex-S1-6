@@ -29,3 +29,14 @@ git commit -m "Build slice 1 frontend prototype and requirement coverage" -m "Co
 ```
 
 Inspect the exact staged diff before committing; preserve any work from later slices. Update this handoff/log with the actual commit and browser evidence. No reset, rebase, force-push, merge, workflow or deployment steps are included.
+
+
+## Design pass addendum — 2026-12-01T02:09:25Z
+
+Owner: Daniel; OpenAI Codex (CLI), dispatched by Claude orchestrator. The starting checkout was clean on `daniel/prototype-lofi` at **3d683a4f01ae711805d0630a0324bba672588663**, so the earlier slice-1 pending-commit status above is historical. Base = HEAD for this design pass; all new changes are **uncommitted/local only and unsynced**. Do not run the earlier commit instructions blindly; orchestrator reviews the combined current diff and updates the actual handoff after QA. No git metadata write or publishing was attempted here.
+
+Implemented presentation: `src/styles/tokens.css`, global CSS, typed Band variants, photo caption wrapper, theme-color metadata; no inquiry/router/fixture/dependency changes. Public visual tokens remain proposed. Documentation and evidence saved in README/COVERAGE, [design results](../../prototype/verification/design-results.md), [contrast](../../prototype/verification/design-contrast.md), [audit](../../prototype/verification/design-audit.md), status/decisions and [work log](../ai-work-log.md#2026-12-01t020925z--daniel--prototype-design). Ignored exact seven-part return: `prototype/.build-report-design.md`.
+
+Verified: build/typecheck pass, existing DOM suite passes 19 routes/20 destinations and full inquiry flow, static inventory/API/marker checks pass, all 24 authored palette pairs pass. Raw **227,801 bytes**, gzip **69,908 bytes**; no downloaded/runtime fonts or image assets. Chrome launch failed SIGABRT; manual keyboard, screenshots at 375px/1280px, 320px reflow/200% zoom, real-device behavior, native-control contrast, Lighthouse and slow-3G are **not run**. These are acceptance blockers, not known visual failures.
+
+Next action: Claude QA runs the design-results browser checklist, especially sticky notice focus clearance and native checkboxes, then orchestrator reviews and commits in its authorized environment. Slices 2/3 can import the tokens and use the documented admin/field intentions; coordinate shared CSS before modifying it. Existing form/copy audit deviations are listed rather than silently changing the authorized behavior. No push, PR, merge or deployment is authorized by this design dispatch.
