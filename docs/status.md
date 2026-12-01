@@ -1,5 +1,9 @@
 # Project status
 
+## CloudShell setup option discussed — 2026-12-01T22:51:37Z
+
+Seth asks whether copy/paste CloudShell commands can replace console clicking. Verified official AWS guidance: CloudShell includes AWS CLI and uses the current console identity; no access-key setup required, subject to that identity's permissions. Proposed workflow is staged commands with explicit us-west-1, identity/existing-resource checks and no duplicate creation; not yet a confirmed switch or resource execution. DB group `intex-db-sg` creation remains unconfirmed. Standard CloudShell can provision through AWS APIs, but later private PostgreSQL connections need a VPC-connected path.
+
 ## AWS manual guidance resumed — 2026-12-01T22:49:56Z
 
 Seth canceled browser assistance and requested continuing as before. Pending browser work stopped; no sign-in or AWS change by Codex is claimed. Continue user-operated console steps: create/reuse `intex-db-sg` in project VPC with PostgreSQL TCP5432 from app group `sg-0b658223c4a7bc03e`, then private RDS creation. Subnet-group creation is user-reported; DB group/instance creation remains unconfirmed.

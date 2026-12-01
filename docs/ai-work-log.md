@@ -1141,3 +1141,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Confirmed instruction: cancel browser assistance and continue prior manual console workflow. Browser activity closed with no further browser calls; no successful authentication or AWS changes claimed.
 - Next: user creates/reuses intex-db-sg in project VPC with PostgreSQL TCP5432 from app group sg-0b658223c4a7bc03e and reports ID. DB subnet-group creation remains user-reported; no DB instance created.
 - Files/checks: status, research, log; three-file documentation-only diff/whitespace check, no runtime test or cloud mutation. Supersedes pending browser handoff in 2026-12-01T22:45:53Z connection entry. Shared-brain fast path.
+
+## 2026-12-01T22:51:37Z — seth — cloudshell-workflow-option
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at 831cf63, other work retained.
+- Side question: can setup use CloudShell copy/paste? Verified AWS docs: CLI preinstalled, console credentials automatically available. Proposed staged commands/scripts with explicit region, resource reuse, verified outputs and no shared access keys. Not yet a confirmed workflow switch or execution.
+- Next optional first action: read-only sts get-caller-identity account/ARN; expect project account. Current DB security-group creation remains pending. Provisioning APIs work from standard CloudShell; private SQL connections later require VPC access.
+- Sources/files/checks: official CloudShell overview/CLI docs, current question; status, research, log. Three-file documentation diff/whitespace checked. No AWS API execution, app test, infrastructure change or deployment. Context-only shared-brain fast path; manual database setup remains active until steered otherwise.

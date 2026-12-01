@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## CloudShell copy-paste option
+
+Date: 2026-12-01T22:51:37Z. Seth's side question asks whether all setup can use CloudShell copy/paste prompts. Answer: AWS CLI commands/scripts can cover most provisioning/configuration (RDS, SGs, Secrets Manager references, Beanstalk, pipeline), with actual account permissions and external DNS/ownership prerequisites. CloudShell uses existing console identity and includes CLI; do not run aws configure with access keys. Shell expects commands, not ordinary natural-language instructions. Existing resources should be detected/reused, region explicit, and changes split into reviewable stages with outcomes checked before dependent actions. Prefer reproducible scripts/templates where useful, rather than one opaque all-resource command.
+
+Proposed first read-only command is `aws sts get-caller-identity --query '{Account:Account,Arn:Arn}' --output table`; expect account 754947719325 and approved human identity. No keys/secrets displayed. No CloudShell execution or switch in workflow is claimed. Actual DB SG remains unconfirmed. Ordinary CloudShell AWS API provisioning is separate from network access to private SQL; eventual migrations/SQL need a VPC-connected path, not public RDS exposure. [Official CloudShell overview](https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html) and [AWS CLI in CloudShell](https://docs.aws.amazon.com/cloudshell/latest/userguide/working-with-aws-cli.html) refreshed. Creating chargeable resources still incurs their service charges; no cost estimate or new resource creation from this advice.
+
 ## Manual console guidance resumed
 
 Date: 2026-12-01T22:49:56Z. Seth cancels proposed browser assistance: “Never mind let's just continue as we were.” Browser work stopped without further browser calls. This supersedes pending authentication/takeover as the current next action; no sign-in completion or cloud change is claimed. Resume user-operated EC2 > Security Groups > Create security group for `intex-db-sg`, project VPC, one PostgreSQL TCP5432 inbound source app group `sg-0b658223c4a7bc03e`. If already created, use existing group and collect ID rather than duplicate. Then RDS PostgreSQL setup continues. Earlier connection research remains historical; do not request browser authentication or CLI setup absent a new user request.
