@@ -1240,3 +1240,17 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Files: task package model/build/deliverables/review; 75 changed PR paths and Git blob hashes verified after publication. Download ZIP rebuilt and byte-checked against all 86 packaged files; final prose scan found no hidden format markers.
 - Rationale: challenge actual invalid lifecycle changes and preserve dependency/provenance correctness without expanding assignment scope. Five individual review reports and QA-REPORT distinguish findings, fixes, evidence and limits.
 - Context-only main writeback uses the authorized fast path and preserves fresh concurrent main content. Original dirty checkout remains untouched. Next owners: Daniel/team for adoption and integration; client/accountant for outstanding policy decisions.
+
+## 2026-12-01T23:47:40Z - seth - app-password-report-and-handoff-sync
+
+- Requester / owner / AI tool: Seth Sherman / Seth / Codex desktop.
+- Branch: context-only main update based on f6f4de42b49f5734e856f018b8d5e3aa2fd8ed54; dirty local checkout preserved.
+- Request: reports app password entered twice and return to intex prompt; explicitly authorizes ongoing handoff synchronization.
+- Classification: user-reported password step; proposed read-only login check, no independently verified cloud result.
+- Changes / rationale: reconcile previously unsynced app secret ARN, role-bootstrap guidance and curly-quote command fix; record current evidence without claiming authentication succeeded.
+- Sources: current/preceding user messages, existing AWS handoff, PostgreSQL psql documentation checked in this session.
+- Files: status.md, this log, research/2026-12-01-seth-aws-deployment-brainstorm.md.
+- Verification: reviewed additive documentation changes and preservation of current remote content; no secret values accessed or stored, no AWS/SQL commands executed by Codex, no deployment.
+- Open: fresh app login/SSL result, role attributes/effective privileges, secret contents/settings, approved schema grants, verified TLS and Beanstalk integration.
+- Next / owner: Seth exits psql, reconnects as intex_app using the app password, and reports read-only database/user/SSL query output.
+- Follows: 2026-12-01T23:23:22Z admin-sql-login-and-app-secret-stage; incorporates previously local 23:37:58Z handoff. No new architecture decision or Daniel-owned task status change.

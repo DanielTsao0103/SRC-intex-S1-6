@@ -1,5 +1,11 @@
 # Project status
 
+## App password entry reported; fresh app login pending - 2026-12-01T23:47:40Z
+
+Seth supplied app secret ARN `arn:aws:secretsmanager:us-west-1:754947719325:secret:intex/app/db-Zsx50r`, then reported entering the app password twice and returning to `intex=>`. This is user-reported completion of the interactive password step; neither CREATE ROLE/ALTER ROLE output nor a fresh `intex_app` login has been supplied. Returning to the prompt alone does not prove success. A preceding psql connection error came from curly quotes; quote-free connection flags now avoid that parsing issue.
+
+Next: exit psql with `\q`, reconnect from the same VPC CloudShell as `intex_app` using TLS-required settings and the app password, then run a read-only current-database/current-user/SSL query. [Exact commands and evidence limits](research/2026-12-01-seth-aws-deployment-brainstorm.md#app-secret-and-password-entry-reported-fresh-login-next). No schema grants, IAM changes or deployment by Codex. Seth explicitly authorized ongoing handoff synchronization; this update reconciles the earlier locally pending ARN/command correction.
+
 ## Admin PostgreSQL/TLS login verified by Seth; separate app secret next — 2026-12-01T23:23:22Z
 
 Seth supplied read-only `psql` query output: database `intex`, login `intex_admin`, `pg_stat_ssl.ssl=t`. This verifies SQL authentication to the intended database and an encrypted session from the temporary VPC CloudShell environment; it does not establish certificate hostname validation, app identity/privileges, schema or production app connectivity. Next bounded stage is a **separate** Secrets Manager JSON secret (`intex/app/db`) with top-level `username=intex_app` and a strong unique `password`, created in the AWS console with the default AWS-managed key and rotation off until an app refresh procedure exists. Only its name/ARN should be reported; never its value. Then create/test the restricted SQL role, grant schema/table rights only after approved migrations, and wire Beanstalk `DB_USER`/`DB_PASSWORD` references with exact instance-role access. Read-only Antigravity review completed without edits.

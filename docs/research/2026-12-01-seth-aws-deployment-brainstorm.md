@@ -1,5 +1,31 @@
 # AWS deployment brainstorm for SR&C
 
+## App secret and password entry reported; fresh login next
+
+Date: 2026-12-01T23:47:40Z. Requester/owner: Seth Sherman. This reconciles the previously unsynced ARN/role-bootstrap guidance and command correction.
+
+- User supplied separate app secret ARN: `arn:aws:secretsmanager:us-west-1:754947719325:secret:intex/app/db-Zsx50r`. Its prefix matches planned account, region and name. Secret value, JSON contents, rotation settings and effective IAM have not been independently inspected.
+- Prepared role instruction was `CREATE ROLE intex_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;`, followed only on success by `\password intex_app` and the already stored app password at both hidden prompts. No table/schema grants were instructed.
+- Seth's initial admin reconnect failed with ignored arguments and an invalid option beginning with a curly quote. This was command parsing failure, not evidence of a bad password. Replaced the quoted connection string with individual flags and non-secret PGSSLMODE/PGCONNECT_TIMEOUT settings.
+- Seth now reports entering the app password twice and returning to `intex=>`. Record this as user report, not verified role creation/password change: CREATE ROLE/ALTER ROLE responses and a fresh app login have not been supplied.
+- Seth explicitly permits updating and syncing the handoff as work proceeds. Earlier automatic approval rejection left notes local; this authorized synchronization records their substance against fresh main without replacing teammate work.
+
+**Next user-operated check:** at the existing psql prompt run `\q`, then run this single line in the same VPC CloudShell:
+
+```bash
+PGSSLMODE=require PGCONNECT_TIMEOUT=10 psql -X -W -h intex-db.cf4os46uazm8.us-west-1.rds.amazonaws.com -p 5432 -U intex_app -d intex
+```
+
+Enter the app secret password only at the hidden prompt, then run:
+
+```sql
+SELECT current_database(), current_user, ssl
+FROM pg_stat_ssl
+WHERE pid = pg_backend_pid();
+```
+
+Expected: `intex | intex_app | t`. Report nonsensitive output or exact error; stop on failure. This checks fresh SQL login and encrypted transport from VPC CloudShell, not Beanstalk connectivity, production certificate hostname validation or complete effective privileges. Next inspect role attributes/memberships/PUBLIC privileges before calling the login least-privilege; grant only approved schema access later. Production verify-full, secret refresh/rotation design, exact Beanstalk instance-role access/property configuration and runtime integration remain open. No AWS or SQL commands were executed by Codex. Reference: [PostgreSQL psql](https://www.postgresql.org/docs/18/app-psql.html), checked earlier in this session.
+
 ## Admin SQL/TLS authentication passed; app secret first
 
 Date: 2026-12-01T23:23:22Z. Seth pasted query result from VPC CloudShell: `current_database()=intex`, `current_user=intex_admin`, and own-backend `pg_stat_ssl.ssl=t`. This confirms a successful read-only admin SQL connection over TLS, not certificate hostname validation (`sslmode=require`), end-to-end app access, approved schema or restricted runtime credentials. User-provided output only; no Codex AWS connection.
