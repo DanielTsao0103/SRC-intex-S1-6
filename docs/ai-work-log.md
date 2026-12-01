@@ -449,3 +449,12 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Current documents/files: status, decisions, second-brain, source-index, AGENTS, README/prototype README; public/admin/field/editor source and media; verification scripts/package lock. The original PRD changes in this release are the previously requested SR&C naming correction, not a new requirement rewrite.
 - Verified: combined build/typecheck, 11 regression suites; 31 routes at three browser widths; selected KPI/editor/inquiry/FAQ/social interactions. Final merged-source build and reproducible suite run follow before push.
 - Limits / next owners: Daniel/client provides approved organizational facts, profiles, partners, consented stories and financial inputs. Engineering provides real auth/persistence/backend publishing and metrics. No real-device, complete WCAG, Lighthouse or production financial verification. Source publication receipt follows; no deployment claim from a main push alone.
+
+
+## 2026-12-01T08:16:15Z — daniel — reviewed-site-publication-receipt
+
+- Owner / tool / branch: Daniel / Codex / main. Confirmed authorization: push reviewed app and learned research/context after agent loops.
+- Verified result: [source release 419a197](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/419a197196cc06a0ff8c06afed4f694328db15b3) pushed normally; independent remote-ref read matched the full SHA. Prior team history and documentation preserved.
+- Checks: combined TypeScript/Vite build; all 14 site/editor/KPI/automation suites; separately rerun public DOM suite after the last portable-import fix; diff whitespace check. Browser evidence and limits are in the [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md).
+- Files: publication receipt in this log, status and release handoff. [Research](research/solomon-islands-story-context-2026-12-01.md) shipped with the source release.
+- Deployment boundary: gh-pages still `082c62937209ebf10b032ac6533ebe364a746eb3`; no new live demo or AWS deployment. Next owner: Daniel/team reviews this source; production content/data/persistence and course acceptance remain open.
