@@ -13,6 +13,10 @@ Shared repository established November 30, 2026 at https://github.com/DanielTsao
 
 [Open the current SR&C demo](https://danieltsao0103.github.io/SRC-intex-S1-6/). Published from reviewed main source `f369908`; [deployment verification and rollback](docs/handoffs/2026-12-01-daniel-pages-current-site.md). Future source pushes still require a separate Pages build publication.
 
+## AWS backend preparation
+
+The frontend remains a session-only demo. [Refined AWS architecture and team checklist](docs/backend/architecture-review.md), [readiness plan](docs/backend/aws-readiness.md) and [API/integration contracts](docs/backend/api-contract.md) map the future Beanstalk/PostgreSQL backend. Typed HTTP adapters are prepared and tested with mocks, but are deliberately not connected; no database or cloud resources were created.
+
 ## Run the current website
 
 The website running on Daniel’s local machine is committed on `main`. Start with Node 24.15+ (24.x), Node 22.22.2+ (22.x), or Node 26+; this handoff was checked with Node 26.0.0 / npm 11.14.1. No `.env`, API keys or database setup are needed for the prototype.

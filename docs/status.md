@@ -1,5 +1,18 @@
 # Project status
-As of November 30, 2026; repository initialization.
+
+## Donation tracking demo and tax handoff - 2026-12-01T20:29:03Z
+
+Daniel's requested donation, volunteer-hour and expense screens are built and tested **locally** at `#/admin/contributions`; the real database remains deferred. [Current handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records capabilities, legal placeholders, exact local launch location, executed checks and remaining integration work. All 19 automated suites and 21 browser assertions passed. Research was published on main in `26a882c`; this status/handoff is context-only publication. New app source remains local pending the normal implementation review/publication path; the shared Pages site has not been updated. IRS recognition, fiscal sponsorship and official tax receipts remain unverified/inactive.
+
+## U.S. donor tax research and database handoff - 2026-12-01T19:14:29Z
+
+Daniel confirmed a primarily U.S. donor audience and asked to proceed with explicit legal-status placeholders because recognition/sponsor details are unavailable. [Research](research/us-donor-international-tax-2026-12-01.md) covers current 2026 federal rules, volunteer time versus expenses, international control, receipts, special gifts and local-adviser questions. [Database handoff](database/donation-tax-records.md) contains candidate entities, null setup fields, owners, receipt workflows and 20 proposed scenarios. It incorporates Drew's actual-donation/hour scope and the prepared Zeffy link. IRS recognition remains unverified; no official receipt, tax filing, database or provider integration has been created. These are research findings and design proposals, not a final schema or professional tax opinion. Publication/check receipt is in the work log.
+
+Latest course-source check: December 1, 2026. Sections below retain dated project history.
+
+**Course submission:** 4/14 required slots received at approximately 11:33 AM MST: service project plus all three Monday slots. Tuesday and Wednesday each have one missing slot; Thursday has eight. SQL and ERD are file uploads. Team presentation remains Friday December 4, 1:15–2 PM MST, TNRB 2325. No rubrics/results published. See the [full source audit](research/course-source-audit-2026-12-01.md) for evidence, coverage and limits.
+
+## Initialization snapshot — November 30, 2026
 
 ## Verified deliverables
 - Full PRD planning version v8, including source-QA corrections and sections 20–23 covering additions, dollar-to-impact, visual editor and latest meeting notes.
@@ -321,3 +334,40 @@ The public [GitHub Pages demo](https://danieltsao0103.github.io/SRC-intex-S1-6/)
 ## IS 402 ERD draft — 2026-12-01T18:07:36Z
 
 Drew confirmed public login, distinct user profiles, and multiple pillars per project/business. A [35-entity, 48-relationship launch ERD](database/erd.md) now documents proposed PostgreSQL field types, keys, cardinality, optionality, privacy/review rules and scope assumptions. Relationship references were checked mechanically; no SQL/database is implemented. Normalization workbook, seed/create SQL, app integration, and Daniel/team approval are still required for IS 402. The university/finance/AI extensions need an explicit scope decision before inclusion.
+## Frontend prepared for future AWS CRUD — 2026-12-01T18:21:41Z
+
+Build/typecheck and all 18 suites passed. New mocked API tests cover page CRUD, publication/recovery commands, version/idempotency/CSRF headers, safe errors, timeout/cancel, response validation and no eager requests. Typed inquiry submission preserves existing demo workflow. A final empty-response decoder refinement passed its focused suite and typecheck. [AWS plan](backend/aws-readiness.md) covers data/API/network/auth/media/operations and [integration map](backend/api-contract.md) identifies work still required. No backend, database, real authentication or persistent CRUD is implemented. Source publication receipt follows; AWS resources remain uncreated.
+
+
+## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
+
+[PR #14](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/14) merged at `b681231b3f34d2adfe65ad5e70dfc531a79688e2`, exact tree match to reviewed/tested `ae82955`. Local main fast-forwarded. Frontend preparation, public-source AWS plan and integration contracts are shared; build/typecheck and 18-suite evidence recorded above. No authenticated AWS resource calls, database, backend activation or cloud provisioning. No new Pages/AWS deployment was performed for this planning change; Pages remains the current visual demo deployed as `68313eb`. Backend connection and remaining UI cutover are explicitly future work. Owner Daniel, tool Codex.
+
+## IS 402 normalization discussion — 2026-12-01T18:24:30Z
+
+Drew confirmed public identity roles overlap: one logged-in person may donate personally, fund as an institution's representative, and arrange institutional volunteers. The ERD in PR #13 remains a proposal; its single-organization-per-profile simplification needs review during normalization. [Discussion record](database/normalization-discussion.md) captures the proposed raw-data-to-3NF approach and the open question of inquiry-only versus actual gift/volunteer transactions. No Excel workbook, revised ERD, SQL script or database integration has been completed by this discussion.
+
+
+## Donation and volunteer-hour normalization scope — 2026-12-01T18:28:09Z
+
+Drew confirmed that actual donation receipts and volunteer hours belong in the database. The [discussion record](database/normalization-discussion.md) now lists proposed raw records and unresolved payment-source/hour-granularity questions. PR #13's ERD is incomplete for this clarified scope and should be revised after the normalization workbook, not treated as implementation-ready. No workbook, SQL, backend or payment processing exists from this decision.
+
+
+## Donation route research — 2026-12-01T18:31:18Z
+
+A [processor-hosted donation page](database/normalization-discussion.md#proposed-donation-collection-path--2026-12-01t18:31:18z) linked from SR&C is an assistant proposal for the Thursday build. Provider choice, SR&C-owned account, settlement/reconciliation source and whether guests may donate remain undecided. No payments, accounts or bank details were set up.
+
+
+## AWS plan reviewed and reconciled — 2026-12-01T18:31:43Z
+
+[Refined architecture and team checklist](backend/architecture-review.md) is the current recommendation: single modular Beanstalk app, external RDS PostgreSQL, private S3, managed identity, secrets and operations; PostgreSQL sessions/outbox avoid premature cache/queue services. Demo/real-service network and availability profiles are explicit. Drew’s newly merged public-login, overlapping role/affiliation and multi-pillar requirements are incorporated; PR #13 remains unmerged and schema normalization incomplete. API/readiness/deployment docs cross-link the review. Documentation review/link checks only; no code, database, provisioning or deployment changed.
+
+## Zeffy donation link preparation — 2026-12-01T18:41:34Z
+
+Drew confirmed SR&C is a US nonprofit with no provider account. [Zeffy handoff](payments/zeffy.md) records the assistant recommendation to use its organization-owned hosted campaign for card and optional US ACH giving, with donor bank details handled by the provider. The frontend now has a campaign-URL-gated CTA; when unset, the demo still shows the inquiry path. No account, live campaign, completed payment, verified receipt import, database record or published Pages change is claimed. An authorized SR&C representative must create and verify the campaign and give the team its public URL; backend receipt reconciliation and donor-account linking remain open.
+
+[PR #15](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/15) merged this link preparation into `main` as `f7c3368`. The current hosted Pages demo has not been rebuilt with a campaign URL; this merge does not enable donations.
+
+## Zeffy client handoff plan approved for the shared brain — 2026-12-01T19:21:52Z
+
+Drew reports creating a Zeffy account for the Thursday SR&C presentation. His dashboard showed a `Solomon Rise & Care` campaign and a `Link your bank` prompt; SR&C ownership, legal/identity/bank verification, campaign approval and any real payment remain unverified. The [client handoff and launch plan](handoffs/2026-12-01-drew-zeffy-client-handoff.md) separates a prewired but non-collecting presentation link, later client-controlled verification/publication, and future server-side API/webhook donation sync. The current Pages demo has **not** been connected to that campaign or republished; no Zeffy settings, website code, backend or AWS resources were changed by this documentation update. The prior no-account status is historical.

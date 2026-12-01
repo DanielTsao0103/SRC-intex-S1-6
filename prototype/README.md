@@ -2,6 +2,8 @@
 
 The current reviewed website is published on repository `main`, including the public redesign, visual editor and prototype admin/field routes. Earlier dated entries below describe historical implementation stages; their local-only publication statements are superseded. See the [current team setup](../README.md#run-the-current-website). Production integration and hosting remain separate.
 
+The donation link is prepared behind `VITE_ZEFFY_DONATION_URL`. A blank or invalid URL leaves the donor inquiry CTA in place; a valid SR&C-owned Zeffy campaign URL shows a hosted donation action on Work With Us. This site does not accept card or bank details, and its static demo does not store donation records. See the [activation and data handoff](../docs/payments/zeffy.md). The campaign has not been created or activated by this code change.
+
 Read the [prototype brief and sketches](../docs/prototype/README.md), [coverage](COVERAGE.md), [402-row trace](TRACEABILITY.csv), [open questions](OPEN-QUESTIONS.md), [verification](verification/results.md), and [handoff](../docs/handoffs/2026-12-01-daniel-prototype-lofi.md). HTML PRD remains authoritative; neither PRD rendition was edited.
 
 ## Run and build
@@ -22,7 +24,7 @@ npm run build --prefix prototype
 npm run verify --prefix prototype
 ```
 
-`verify` runs all 17 suites using the pinned jsdom dependency. Build output and node_modules are intentionally ignored; teammates recreate them with the commands above. Local images and fonts are tracked. To preview a production build, run `npm run preview --prefix prototype -- --host 127.0.0.1`; rebuilding is required after source changes. Browser session edits and form submissions are not shared persistence.
+`verify` runs all 18 suites using the pinned jsdom dependency. Build output and node_modules are intentionally ignored; teammates recreate them with the commands above. Local images and fonts are tracked. To preview a production build, run `npm run preview --prefix prototype -- --host 127.0.0.1`; rebuilding is required after source changes. Browser session edits and form submissions are not shared persistence.
 
 ## Design notes
 
@@ -640,3 +642,8 @@ Reproduce checks from the repository root with `npm ci --prefix prototype`, `npm
 ## Alignment and recovery controls
 
 The [editor guide](EDITOR-GUIDE.md) covers snapping, distance labels, multi-element alignment/distribution, exact gaps, matching sizes, toolbar Restore, keyboard undo, settings history, recoverable deleted pages and navigation. [Reviewed implementation and evidence](../docs/handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Changes remain session-only; export drafts before reload. The verification command now runs 16 suites including alignment and recovery regressions.
+
+
+## AWS integration preparation — December 1, 2026
+
+Typed inquiry input, HTTP transport and proposed content CRUD/intake adapters are in `src/data`. The app still uses its explicit in-memory demo, with no backend calls. See [AWS readiness](../docs/backend/aws-readiness.md) and [remaining UI integration](../docs/backend/api-contract.md). The mock adapter suite is included in `npm run verify --prefix prototype`; these tests do not establish server permissions or persistence.

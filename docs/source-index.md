@@ -1,10 +1,10 @@
 # Sources and original artifacts
 
-The complete preserved PRD includes its source-coverage and QA findings. Links below are references, not downloaded copies. Instructor updates supersede the dated snapshot when verified. No new complete website QA was performed for this handoff.
+The [December 1 course source audit](research/course-source-audit-2026-12-01.md) rechecked the complete project brief, all authenticated project subpages, schedule, both slide decks and planning templates. It includes coverage mappings, corrections, a submission snapshot and explicit limits. Text snapshots and checksums are in [sources/2026-12-01](sources/2026-12-01/manifest.json); other links below remain references. Instructor updates supersede dated captures. This verifies source coverage, not the built application or completed submissions.
 
 ## Current planning artifacts
 
-- Complete PRD: INTEX_Team_1-06_PRD.html, planning v8; preserved byte-for-byte in this package.
+- Complete PRD: [INTEX_Team_1-06_PRD.html](INTEX_Team_1-06_PRD.html), planning v8 with dated source corrections. It is the authoritative working copy; the original handoff checksums are historical, not current.
 - Second-brain snapshot: second-brain.md, Page sequence 3, all 248 blocks.
 - Original Page: https://chatgpt.com/space/page_1e1897c74bd08191b3cbcbdf9f84bef1 (Daniel’s private Page; a URL does not grant teammates access). The included export is readable without that access.
 
@@ -56,3 +56,8 @@ The complete preserved PRD includes its source-coverage and QA findings. Links b
 ## Additional checked research — December 1, 2026
 
 [Solomon Islands story context](research/solomon-islands-story-context-2026-12-01.md) records Tourism Solomons, UNICEF, MEHRD and IFAD sources, conflicting numeric estimates, editorial use and attribution boundaries. This supplements the preserved planning-source list. The original PRD's short-name references have been updated to SR&C at Daniel's request; the original exported artifact is no longer byte-for-byte identical to its initial checksum.
+
+
+## U.S. donor and international nonprofit tax research - December 1, 2026
+
+[Research with primary-source links](research/us-donor-international-tax-2026-12-01.md): IRS, current U.S. Code section 170 and Solomon Islands IRD. The supplied KPMG page was read and identified as general corporate international-tax context, not proof of charitable deductibility. [Database handoff and empty setup template](database/donation-tax-records.md) translate the research into proposed records, ownership, review rules and 20 synthetic acceptance cases. Current 2026 guidance is distinguished from older publication editions.

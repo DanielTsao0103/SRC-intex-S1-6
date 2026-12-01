@@ -688,3 +688,22 @@ The current website source is on `main`. [README](../README.md#run-the-current-w
 ## Public demo versus source — 2026-12-01T17:39:51Z
 
 The current website must also be published at https://danieltsao0103.github.io/SRC-intex-S1-6/. Main stores source; the configured `gh-pages` branch publishes static build output. Source pushes alone do not refresh the public demo. Daniel requested correcting this mismatch. [Release record](handoffs/2026-12-01-daniel-pages-current-site.md).
+
+
+## AWS integration preparation — 2026-12-01T18:21:41Z
+
+The site remains a frontend simulation, not persistent production CRUD. Daniel now requests readiness/planning only, no database creation, using no-sign-in research. Typed inquiry data now replaces HTML scraping; inactive HTTP/content/intake adapters prepare a future service boundary with version/idempotency/CSRF/error handling. AWS hosting/DB plan maps all workflow families and remaining integration gates. [Readiness](backend/aws-readiness.md), [contracts and cutover map](backend/api-contract.md). No cloud account inventory or resources were accessed/created.
+
+
+## Current AWS team handoff after review — 2026-12-01T18:31:43Z
+
+Start with [architecture review and setup/build checklist](backend/architecture-review.md), then [API contracts](backend/api-contract.md) and [readiness inventory](backend/aws-readiness.md). The review now includes Drew’s public identity/affiliation decisions and coordination with open PR #13; it does not replace the normalization work. Frontend/demo and mocked adapters exist; real server/auth/SQL/offline sync/media/email/metrics and cloud setup remain to build. Core recommendation: one Beanstalk application plus private external RDS, S3, managed identity, Secrets Manager and CloudWatch. Course-demo versus real-service topology, deferred services, costs, recovery and decision gates are explicit. Drew also confirmed actual receipt/hour storage; region/budget/profile/public intake, provider/import source and hour granularity remain unresolved; no named teammate assignment was invented.
+
+
+## U.S. donor tax planning - December 1, 2026
+
+**Confirmed by Daniel:** most donors are expected from the U.S.; legal-recognition/sponsor details are unavailable and should be explicit handoff placeholders. Working tracking demo screens are requested; the real database remains deferred. Read the [current tax research](research/us-donor-international-tax-2026-12-01.md) and [database/receipt handoff](database/donation-tax-records.md) before modeling donations, hours or expenses. They cover 2026 rules, legal recipient and overseas control, factual acknowledgments, special gifts, refunds, reimbursement, evidence and activation checks. These are sourced findings and proposed implementation details; SR&C eligibility and the final donor deduction remain unverified. This addendum supplements the historical snapshot.
+
+## Local contribution tracking verified - 2026-12-01T20:29:03Z
+
+The [current demo handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records working local gift/hour/expense/setup screens, a synthetic export, 19 passing suites and browser verification. Legal details remain placeholders, official tax issuance stays inactive and real database/backend/provider integration remains deferred. Research is on main; new application code is local pending normal review/publication. Drew's newly reported Zeffy account supersedes the no-account assumption but does not establish client ownership, approved fundraising or tax eligibility.

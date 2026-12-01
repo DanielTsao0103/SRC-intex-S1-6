@@ -1,0 +1,78 @@
+// Mock transport only: no database, AWS account, credential, or real HTTP call.
+import assert from 'node:assert/strict';
+import { build } from 'esbuild';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const directory = await mkdtemp(join(tmpdir(), 'src-api-check-'));
+try {
+  const outfile = join(directory, 'contracts.mjs');
+  await build({ stdin: { contents: `export * from './prototype/src/data/http'; export * from './prototype/src/data/contentApi'; export * from './prototype/src/data/inquiryApi'; export { initialEditor } from './prototype/src/editor/model';`, resolveDir: process.cwd() }, bundle: true, platform: 'node', format: 'esm', outfile, logLevel: 'silent' });
+  const { createApiClient, createContentApi, createInquiryApi, initialEditor } = await import(pathToFileURL(outfile));
+  const requests = [];
+  const document = initialEditor().home.draft;
+  const value = { id: 'page-1', version: 1, document, publishedRevisionId: null, deletedAt: null };
+  let response = () => new Response(JSON.stringify({ data: value }), { headers: { 'Content-Type': 'application/json', ETag: '"v1"' } });
+  const client = createApiClient({ origin: 'https://example.test', csrfToken: () => 'csrf-fixture', fetcher: async (url, init) => { requests.push({ url, init }); return response(); } });
+  const pages = createContentApi(client), key = 'test-operation-000001';
+  assert.equal(requests.length, 0, 'Imports and constructors must not contact a backend');
+  assert.equal((await pages.read('page-1')).etag, '"v1"');
+  await pages.create(document, key);
+  await pages.update('page-1', document, '"v1"');
+  assert.equal(requests.at(-1).init.headers.get('If-Match'), '"v1"');
+  assert.equal(requests.at(-1).init.headers.get('X-CSRF-Token'), 'csrf-fixture');
+  assert.equal(requests.at(-1).init.credentials, 'same-origin');
+  assert.equal(requests.at(-1).init.redirect, 'error');
+  response = () => new Response(null, { status: 204 });
+  await pages.trash('page-1', '"v1"');
+  await assert.rejects(pages.read('page-1'), e => e.kind === 'invalid-response', '204 cannot satisfy a record read');
+  response = () => new Response(JSON.stringify({ data: value }), { headers: { 'Content-Type': 'application/json' } });
+  await pages.restore('page-1', '"v1"', key);
+  await pages.publish('page-1', '"v1"', key);
+  assert.equal(requests.at(-1).init.headers.get('Idempotency-Key'), key);
+  response = () => new Response(JSON.stringify({ data: { items: [value], nextCursor: 'next-page' } }), { headers: { 'Content-Type': 'application/json' } });
+  assert.equal((await pages.list('cursor&limit=999')).data.items.length, 1);
+  assert.ok(requests.at(-1).url.includes('cursor=cursor%26limit%3D999&limit=50'));
+  const beforeInvalid = requests.length;
+  assert.throws(() => pages.read('../admin'), /identifier/);
+  assert.throws(() => pages.update('page-1', document, ''), /version/);
+  assert.throws(() => pages.create({ ...document, sections: [] }, key), /document/);
+  await assert.rejects(client.request({ path: '//evil.test', decode: x => x }), /path/);
+  await assert.rejects(client.request({ path: '/api/v1/pages', method: 'POST', idempotencyKey: key, publicInquiry: true, decode: x => x }), /limited/);
+  await assert.rejects(client.request({ path: '/api/v1/pages', method: 'PATCH', decode: x => x }), /version/);
+  await assert.rejects(client.request({ path: '/api/v1/pages', method: 'POST', decode: x => x }), /idempotency/);
+  assert.equal(requests.length, beforeInvalid, 'Invalid mutations never reach transport');
+  for (const origin of ['http://public.test', 'https://user:password@example.test', 'https://example.test/path']) assert.throws(() => createApiClient({ origin }));
+  for (const [status, kind] of [[401,'unauthenticated'],[403,'forbidden'],[404,'not-found'],[409,'conflict'],[412,'conflict'],[422,'validation'],[429,'rate-limited'],[503,'unavailable']]) {
+    response = () => new Response('<html>private stack or proxy error</html>', { status, headers: { 'X-Request-Id': 'request-1', 'Retry-After': '10' } });
+    const before = requests.length;
+    await assert.rejects(pages.read('page-1'), e => e.kind === kind && e.requestId === 'request-1' && !e.message.includes('private stack'));
+    assert.equal(requests.length, before + 1, 'No automatic retries');
+  }
+  for (const body of ['not-json', '{}', JSON.stringify({ data: { ...value, version: -1 } })]) {
+    response = () => new Response(body, { headers: { 'Content-Type': 'application/json' } });
+    await assert.rejects(pages.read('page-1'), e => e.kind === 'invalid-response');
+  }
+  response = () => new Response('<html>Static host fallback</html>', { headers: { 'Content-Type': 'text/html' } });
+  await assert.rejects(pages.read('page-1'), e => e.kind === 'invalid-response');
+  const anonymous = createApiClient({ origin: 'https://example.test', fetcher: async () => { throw Error('Must not send protected mutation'); } });
+  await assert.rejects(anonymous.request({ path: '/api/v1/pages', method: 'POST', idempotencyKey: key, decode: x => x }), /CSRF/);
+  const publicClient = createApiClient({ origin: 'https://example.test', fetcher: async (_url, init) => {
+    assert.equal(init.headers.has('X-CSRF-Token'), false);
+    return new Response(JSON.stringify({ data: { id: 'inquiry-1', receivedAt: '2026-12-01T00:00:00Z', status: 'New', privateField: 'not returned' } }), { headers: { 'Content-Type': 'application/json' } });
+  } });
+  assert.equal((await createInquiryApi(publicClient).submit({ message: 'Fictional contract test' }, key)).data.privateField, undefined);
+  const networkClient = createApiClient({ origin: 'https://example.test', fetcher: async () => { throw Error('network failure'); } });
+  await assert.rejects(networkClient.request({ path: '/api/v1/pages', decode: x => x }), e => e.kind === 'network');
+  const blockedFetch = (_url, init) => new Promise((_resolve, reject) => {
+    if (init.signal.aborted) reject(init.signal.reason);
+    else init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+  });
+  const timeoutClient = createApiClient({ origin: 'https://example.test', timeoutMs: 5, fetcher: blockedFetch });
+  await assert.rejects(timeoutClient.request({ path: '/api/v1/pages', decode: x => x }), e => e.kind === 'timeout');
+  const abort = new AbortController(); abort.abort();
+  await assert.rejects(timeoutClient.request({ path: '/api/v1/pages', decode: x => x, signal: abort.signal }), e => e.name === 'AbortError');
+  console.log('PASS API readiness: CRUD routes, version/idempotency/CSRF headers, public intake scope, pagination, safe errors, malformed responses, no retries, timeout/abort, no calls before use.');
+  console.log('LIMIT: mocked HTTP contract only; no server enforcement, authentication, AWS connectivity or database persistence implemented.');
+} finally { await rm(directory, { recursive: true, force: true }); }

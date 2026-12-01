@@ -77,7 +77,7 @@ When | Required outcome | Observed status or planning note
 
 Mon Nov 30 at 2:00 PM | Separate Anyone Anywhere service project submission | Submission page already contains AnyoneAnywhere_Group1-6.pdf, 59.8 KB. Presence was verified; contents and grading were not evaluated.
 
-Mon Nov 30 at 11:59 PM | Team FigJam URL, Trello URL, Monday PNG deliverables including problem and solution matrix | All three were marked required and not added when inspected. Recheck because another teammate may update them.
+Mon Nov 30 at 11:59 PM | Team FigJam URL, Trello URL, Monday PNG deliverables including problem and solution matrix | Verified December 1, 2026: all three Monday items are present and closed. Two PNG files are uploaded; content quality was not reviewed. See the dated source audit.
 
 Tue Dec 1 at 11:59 PM | Tuesday FigJam PNG deliverables | Design evidence and technical diagrams.
 
@@ -1598,8 +1598,8 @@ Slot or package | Contents and format | Proposed owner
 IS 401 | Team FigJam URL, team Trello URL, Monday/Tuesday/Wednesday/Thursday PNG files; matrix Monday and Thursday. | D coordinates, all contribute
 Finished website | Working custom HTTPS hostname entered into URL slot. | D
 IS 402 normalization | Excel workbook, one step per tab, surrogate-key tab after 3NF. | B
-IS 402 SQL script | URL slot pointing to create/populate SQL, accessible to graders. | B
-IS 402 ERD | URL slot for complete fields/types, relationships, cardinality and optionality. | B
+IS 402 SQL script | Required file upload containing the create/populate SQL; verified on the live submission form December 1, 2026. | B
+IS 402 ERD | Required ERD file upload showing complete fields/types, relationships, cardinality and optionality; verified December 1, 2026. | B
 IS 403 project | Zipped project code with comments, dependency/setup instructions, example variable names but no secret values. | A coordinates
 IS 404 infrastructure handoff | PDF with all required infrastructure evidence listed below. | D
 AI disclosure | File explaining actual tools/uses, human work, review, testing, and responsibility. | A, all verify
@@ -1801,7 +1801,7 @@ The FigJam template asks for an honest team paragraph about how well the solutio
 - Your teammates do not see the ratings. Self-ratings help the instructor compare perspectives but do not count toward grades.
 - Final written comments are optional: what each teammate did best, one improvement, your own contribution and what you would change, and a confidential note to the instructor. Faculty may paraphrase an improvement suggestion as constructive feedback.
 - Saving as you go is not the final completion step. Mark the evaluation complete when finished; otherwise the site counts you as not having responded and sends reminders.
-- Kudos are optional, named and not confidential. You may thank classmates or teams, including several recipients together, with a message up to 500 characters. The recipient sees your name when results are published, and instructors can read the message.
+- Kudos are optional, named and not confidential. You may thank classmates or teams, including several recipients together, with a message up to 500 characters. The December 1 live form has an optional Show in the class feed setting checked by default, and a current feed is visible. Do not assume kudos stay hidden until results publish; instructors can read them.
 - Press Give kudos to save a kudos. You may edit or delete it until Friday December 4 at 11:59 PM MST.
 - Results and feedback are released together when instructors finish grading and judging. Some class rubrics may remain private even if others are later shared.
 
@@ -1838,7 +1838,7 @@ Reviewed November 30, 2026. Assignment pages were read in the signed-in browser.
 
 - S1 Assignment brief: Fall 2026 INTEX (https://intex.schuetzler.net/projects/intex-f26). Read all sections, including client wishlist, class requirements, AWS evidence commands, presentation, AI policy, dates, separate service challenge and resources.
 
-- S2 Team submission: Team 1-06 submission page (https://intex.schuetzler.net/projects/intex-f26/submission). Read every slot and item-specific deadline. Existing service-project upload observed; remaining required items were marked not added at inspection.
+- S2 Team submission: Team 1-06 submission page (https://intex.schuetzler.net/projects/intex-f26/submission). Read every slot and item-specific deadline. Historical November 30 observation: only the service-project upload was present. Superseded December 1: 4 of 14 required items received, including all three Monday items; Tuesday, Wednesday and eight Thursday slots still missing.
 
 - S3 Project subpages: Rubrics (https://intex.schuetzler.net/projects/intex-f26/criteria), My results (https://intex.schuetzler.net/projects/intex-f26/results), Peer evaluation (https://intex.schuetzler.net/projects/intex-f26/peer-evaluation) including all five dimensions and final step, and Kudos (https://intex.schuetzler.net/projects/intex-f26/kudos). Peer dimensions cover contribution, interactions, keeping team on track, quality standards, and relevant knowledge/skills. Kudos are optional and named, while ratings are confidential.
 
@@ -2455,5 +2455,13 @@ Proposed checks: totals reconcile to the selected ledger period; partial months 
 - Split implementation into public navigation/content, CRM/email/roles, ledger/metrics API, and dashboard/integration checks; the four teammates choose actual card owners and estimates. Daniel remains Product Owner and Ivy Scrum Master; technical assignments are not newly confirmed here.
 
 Change log: Captured the November 30 discussion, reconciled CRM restatements with existing requirements, preserved ambiguous wording explicitly, and added proposed dashboard definitions and acceptance checks. No website, video, email or dashboard was built, published or sent by this notes update.
+
+
+
+## 24 December 1 source verification
+
+December 1, 2026 source audit: all project subpages, the complete brief and schedule, 9 client pages, 29 professor slides and planning templates were rechecked. SQL and ERD are file uploads; Monday is submitted; kudos may appear in the current feed. The no-direct-payment-processing boundary in section 3 is an assistant recommendation, not an original instructor prohibition. See the dated coverage report for evidence, remaining slots and limits.
+
+[Dated source coverage report and snapshots](research/course-source-audit-2026-12-01.md)
 
 Team decisions, estimates, vendor selections and test results remain to be filled with actual evidence. Keep this document aligned with changes to the assignment brief, your copied templates and instructor clarifications.

@@ -20,3 +20,8 @@ Record the deployed commit, build/release ID, migration version, environment and
 
 ## Later hosting changes
 A different host usually needs changes to provisioning, runtime/configuration, storage and deployment tooling. Portable app code helps; zero-change migration is not guaranteed. For this course, use the specified AWS target unless an instructor explicitly authorizes an alternative. Staying on GitHub remains compatible.
+
+
+## Refined AWS recommendation — December 1, 2026
+
+Use the [architecture review and setup/build checklist](backend/architecture-review.md) as the current technical recommendation, together with the authoritative PRD. It specifies a modular Beanstalk app, external RDS PostgreSQL, explicit demo versus real-service profiles, public/staff identity separation, required operational controls and deferred services. It also incorporates Drew’s new public-account/affiliation scope. No AWS infrastructure has been provisioned; region, budget, schema and identity choices still need team resolution.

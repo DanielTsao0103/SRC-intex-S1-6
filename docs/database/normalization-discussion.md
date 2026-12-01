@@ -1,0 +1,42 @@
+# IS 402 normalization discussion
+
+This is a working discussion record, not the required Excel workbook or a completed 3NF proof. The [course requirement](../prd-readable.md#2-course-constraints-and-evidence) calls for separate workbook tabs for original/unstructured data, 1NF, 2NF, 3NF, then 3NF with surrogate IDs, followed by an ERD and PostgreSQL create/populate SQL that matches the app.
+
+## Confirmed source decisions
+
+- Drew, December 1: public users need logins and may have distinct donor, funder and partner roles/profiles.
+- Drew, December 1: a project or business may belong to multiple pillars.
+- Drew, December 1: a person may simultaneously be a personal donor, funder and institutional representative (for example, president), and the institution may offer volunteers. Public role categories are **not mutually exclusive**.
+
+## Modeling consequence to test during normalization
+
+Use one identity for a person, separate role/affiliation facts, and a distinct organization record. An affiliation can carry a position such as president and dates. A personal submission and an institutional submission must identify the acting person and, when applicable, the represented organization. The earlier [ERD draft in PR #13](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/13) gives funder and partner profiles a single organization FK; that is a provisional simplification. The normalization exercise should test whether an account–organization affiliation table is needed, especially if a person can represent several institutions or one institution has several representatives. Do not silently change or claim approval of the ERD before the source-data and dependency steps are complete.
+
+## Proposed first teaching example
+
+Begin with one raw inquiry that has submitter name/email, organization and position, multiple pillars, and multiple support interests. Show the repeating values in the original-data tab. In 1NF make values atomic and identify the natural row key. In 2NF remove attributes dependent on only part of a composite key. In 3NF remove transitive dependencies such as organization details and pillar/support labels. Add surrogate IDs only in the final separate tab, so synthetic IDs do not hide the partial-dependency reasoning. Then repeat the process for field observations, media/consent and the remaining launch data before revising the ERD.
+
+## Confirmed transaction scope and next raw-record questions
+
+Drew confirmed on December 1 that the database must hold **actual donations and volunteer hours**, in addition to inquiries. These are separate facts: an inquiry is interest, a donation is money actually received, and a volunteer-hour record is work actually performed. The earlier ERD draft in PR #13 omits the latter two and must be revised after normalization. Do not infer that the website itself processes card payments: PRD §3 recommends no direct card processing or real bank transfers in the student build. That is an assistant proposal (BOUND-01), not an original course/client prohibition; see the [December 1 source audit](../research/course-source-audit-2026-12-01.md). Record verified receipts/imports with an external reference if payment occurs elsewhere.
+
+Proposed raw donation record for the original-data tab: giver account; acting personally or for organization; received date/time; amount; currency; external receipt/reference; campaign/source; restriction or designated purpose; status/verification; and any allocated projects. Distinguish a pledge from a received gift and a refund from a new negative gift. One person may make many gifts; one organization may give through several representatives.
+
+Proposed raw volunteer-work record: person who worked; sponsoring organization if any; project/business and pillar; work date; hours or start/end times; work description; recorded/verified by; and approval status. One person can work many shifts; one shift can be associated with an institution without making every member of that institution a volunteer. Unpaid volunteer hours must not be mixed with paid employment hours.
+
+**Decisions still needed for the rows and keys:** (1) Are received donations recorded from an external payment/ledger service, or does this Thursday app itself collect payment? (2) Are volunteer hours entered shift-by-shift and approved by staff, or entered as a monthly aggregate?
+
+## Proposed donation collection path — 2026-12-01T18:31:18Z
+
+**Assistant recommendation, awaiting SR&C/team confirmation:** Place a Donate action on the SR&C site that opens an organization-owned, processor-hosted donation page. A hosted processor collects payment credentials; the app stores verified receipt metadata rather than card/bank details. An optional bank transfer/ACH route may suit institutional gifts after the organization confirms accounts and reconciliation, but a plain intake form or return-to-site page is not proof of received funds. Preserve separate inquiry, pledge and settled/received donation facts; record external transaction ID, amount, currency, date/status, acting person and optional organization, fee/refund where available, and evidence/source. Use provider events or a reconciled import; do not count a click or redirect as a completed gift.
+
+This is a design proposal, not a selected provider, live payment setup, fee quote, or authorization to collect money. Sources: [Stripe hosted Checkout and post-payment events](https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted), [PayPal Donate SDK](https://developer.paypal.com/sdk/donate/), and [PCI SSC guidance on outsourced payment pages](https://www.pcisecuritystandards.org/faqs/1438/). PRD §3 proposes excluding direct card processing or bank transfers; it does not establish an instructor prohibition or authorize payment activation.
+
+## Provider research update — 2026-12-01T18:41:34Z
+
+**Confirmed by Drew:** SR&C is a US nonprofit with no payment account yet. **Assistant recommendation:** Zeffy is the first hosted donation route because its current published nonprofit price is $0, funded by optional donor contributions, and it offers card and US ACH payments. A direct-debit-style donor form still requires bank verification, processing, failure handling and reconciliation; these remain with the provider rather than SR&C's student app. ACH may remain processing for 5–10 business days, so a donation row cannot become `received` from form submission alone. The provider choice and real fundraising activation still need an authorized SR&C representative and campaign URL. See [payment handoff](../payments/zeffy.md). This updates the earlier open provider question; it does not finish the normalization workbook or revise PR #13.
+
+
+## U.S. donor tax and volunteer expense extension - December 1, 2026
+
+Daniel confirmed most donors are U.S.-based and requested tax-aware tracking with legal-status placeholders for later handoff. See [candidate records and dependencies](donation-tax-records.md) and [sourced tax research](../research/us-donor-international-tax-2026-12-01.md). Add legal recipient/eligibility history, donor-versus-representative identity, donor benefits, acknowledgment snapshots/corrections, noncash items and volunteer expenses/reimbursements to the raw-record discussion. Volunteer hours remain a separate non-deductible service measure. Preserve received gift, transfer, pledge, refund and platform tip distinctions. Do not equate an amount documented by the charity with the donor's final allowed deduction. These are normalization inputs/proposals, not a revised ERD or database migration; coordinate with Drew before applying schema changes.
