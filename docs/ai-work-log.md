@@ -537,3 +537,13 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 ## 2026-12-01T15:38:13Z — daniel — navbar-correction-publication
 
 Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) merged at `e2eafa1f02b66356bec59b4a7b2dedd7a3ebd6bd`, exact tree match to tested `3fb676b`. Local main fast-forwarded; source and shared-brain correction published. Codex performed build/typecheck and desktop/mobile browser checks; no configured CI checks or live hosting deployment.
+
+
+## 2026-12-01T17:25:15Z — daniel — team-run-handoff
+
+- Requester/owner/tool: Daniel / Daniel / Codex; branch `daniel/team-run-handoff`. Request: publish the localhost version so teammates can run the same website.
+- Verified source: clean local main and fetched origin/main both `7197b79cfb6a227829bce2546c39f3c5854f6870`; both localhost listeners have the repository/prototype working directory, and HTTP CSS includes the current restored navbar rule. Process-command inspection was sandbox-restricted; working-directory and HTTP evidence succeeded.
+- Reproduction: clean git archive of origin/main in a temporary folder; Node 26.0.0/npm 11.14.1; npm ci (0 reported vulnerabilities), build/typecheck and dev startup on temporary port 5175 succeeded. Built asset hashes match the current working copy. Temporary server stopped; original 5173 servers left running.
+- Test finding/fix: old DOM test expected a demo banner on every route, conflicting with the user’s intentional Get Involved removal. Assert its absence there and preserve checks elsewhere. All 17 suites passed with that correction; final MCP loopback test initially hit sandbox EPERM and passed with loopback permission separately. No app implementation or dependency changes.
+- Updated README, prototype README and team onboarding remove stale current-state setup claims and document exact clone/install/start/check steps. Updated status/decisions/second-brain with evidence and limits. GitHub repository access is required; teammate machines and membership were not audited. Browser-session state remains separate; no deployment or production persistence claimed.
+- Source publication: handoff/test correction PR follows under existing main authorization.

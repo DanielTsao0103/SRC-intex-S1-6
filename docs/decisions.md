@@ -199,3 +199,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Get Involved navbar correction — 2026-12-01T15:37:24Z
 
 **Confirmed Daniel correction:** preserve the normal navbar pill and its colors; remove only the separate white area behind it. Supersedes the transparent-navbar implementation from PR #10. Keep full-bleed photos and no prototype/reset strip.
+
+
+## Same website for teammates — 2026-12-01T17:25:15Z
+
+**Confirmed Daniel request:** ensure the localhost version is on GitHub so everyone can run it. **Verified:** served source already matches published main; use the committed lockfile, public media/fonts and current `prototype` commands. Browser session editor/form state is separate and not synchronized by source control. No new hosting or persistence decision.
