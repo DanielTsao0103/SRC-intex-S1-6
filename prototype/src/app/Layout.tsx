@@ -31,7 +31,8 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 5 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
+  const forceCompact = mainLinks.length > 5 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.actionLabel.length > 24 || settings.brand.length > 18;
+  const actionVisible = isPublic && visibleLink(settings.actionHref);
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -90,10 +91,12 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     }}>
       <a className="logo" href="#/" title={settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{actionVisible && !mainLinks.some(link => link.href === settings.actionHref) && <a className="compact-action" href={settings.actionHref} onClick={() => setMenuOpen(false)}>{settings.actionLabel} <span aria-hidden="true">↗</span></a>}</nav>
+      {actionVisible && <a className="header-action pill pill-dark" href={settings.actionHref}>{settings.actionLabel} <span aria-hidden="true">↗</span></a>}
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
+        {actionVisible && <span className="header-action pill pill-dark">{settings.actionLabel} <span>↗</span></span>}
       </div>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
