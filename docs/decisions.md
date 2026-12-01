@@ -174,3 +174,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Reviewed site, research and source publication — 2026-12-01T08:06:45Z
 
 **Confirmed Daniel decision:** after agent review loops, push the accumulated website changes and research/context to repository main. This supersedes this task's earlier local-only restriction; preserve team changes and existing history. No general future workflow change or AWS deployment is authorized by this record. **Confirmed clarification:** SR&C social accounts have not been created; use labeled sample platform links, not invented profile handles. **Confirmed direction:** chart-first actual/projected funding, self-sufficiency as a future goal, community-led and family-centered storytelling. **Verified result:** reviewed prototype and responsive browser checks detailed in [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md); research sources and numeric conflicts in [research brief](research/solomon-islands-story-context-2026-12-01.md). Proposed accounting definitions still need approval before real-data use.
+
+
+## Editor alignment and recovery — 2026-12-01T08:37:04Z
+
+**Confirmed Daniel direction:** comprehensive placement, spacing, undo/revert, page lifecycle and navbar editing for beginners. **Implementation choices:** CSS-pixel geometry with labeled CSS mm/cm conversions, six-pixel snapping/Alt bypass, one undo per arrange/drag, separate settings history and recoverable custom-page trash. Saved/published restores change drafts only. Larger menus collapse instead of crowding. Prototype choices, not production architecture approval. [Scope/evidence](handoffs/2026-12-01-daniel-editor-alignment-recovery.md).

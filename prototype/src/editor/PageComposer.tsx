@@ -1,3 +1,4 @@
+import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
 import { elementRules, type ElementLayout } from './elementLayout';
 import { Children, Fragment, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes } from 'react';
@@ -6,7 +7,7 @@ import { media, type PageDocument, type PageId, type SectionData, type Responsiv
 import { Reveal } from '../components/Reveal';
 
 export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'; field?:'title'|'body'; label?:string; width?:number;height?:number;fontSize?:number }
-export interface EditingPreview { page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void }
+export interface EditingPreview { canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void }
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);
 const SectionContext=createContext<SectionData|null>(null);

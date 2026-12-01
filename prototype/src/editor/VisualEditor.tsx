@@ -1,13 +1,15 @@
+import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
+import { alignmentDelta, contentBox, defaultCanvasOptions, distributeBoxes, usableBox, type Box, type AlignAction } from './alignment';
 import { ElementInspector } from './ElementInspector';
-import { breakpointFor, type ElementLayout } from './elementLayout';
+import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { Layout } from '../app/Layout';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDemoState, getDemoState } from '../demo/state';
 import { RenderEditorPage } from './registry';
 import { PageTools, ResponsiveControls, BackupTools, devices } from './BuilderTools';
 import { SiteSettingsPanel } from './SiteSettingsPanel';
 import { AutomationPanel } from './automation/AutomationPanel';
-import { changePage, publishPage, savePage, travelPage, automationSnapshot, applyAutomation, availableSlug } from './actions';
+import { changePage, publishPage, savePage, travelPage, travelSite, automationSnapshot, applyAutomation, availableSlug } from './actions';
 import { destinations, media, sameDocument, validatePage, type PageDocument, type PageId, type SectionData, type SectionKind } from './model';
 import { PreviewContext, type ElementSelection } from './PageComposer';
 import { PreviewFrame } from './PreviewFrame';
@@ -17,12 +19,13 @@ import './editor.css';
 export function VisualEditor() {
   const state=useDemoState();const editable=state.role!=='Viewer';
   const [pageId,setPageId]=useState<PageId>('home');const [selectedId,setSelectedId]=useState('hero');
+  const [canvasOptions,setCanvasOptions]=useState(defaultCanvasOptions);const [revertTarget,setRevertTarget]=useState<'saved'|'published'|null>(null);
   const [toolsOpen,setToolsOpen]=useState(false);const [panel,setPanel]=useState('canvas');
   const [width,setWidth]=useState(1280);const [inspect,setInspect]=useState(true);const [insert,setInsert]=useState(false);const [notice,setNotice]=useState('');
   const [height,setHeight]=useState(900);const [element,setElement]=useState<ElementSelection|null>(null);const [catalog,setCatalog]=useState<ElementSelection[]>([]);
   const pages=Object.values(state.editor).map(p=>({id:p.id,label:(p.draft.meta?.label||p.id)+(p.draft.meta?.archived?' · Archived':p.publishedRevision===0?' · Draft':''),href:'#'+p.draft.meta?.slug}));
   const page=state.editor[pageId]||state.editor.home;const current=pages.find(p=>p.id===pageId)||pages[0];
-  const choosePage=(id:string)=>{setPageId(id);setSelectedId('hero');setElement(null);setNotice('');};
+  const choosePage=(id:string)=>{setPageId(id);setSelectedId('hero');setElement(null);setRevertTarget(null);setNotice('');};
   const selected=page.draft.sections.find(s=>s.id===selectedId)||page.draft.sections[0];
   const index=page.draft.sections.indexOf(selected);const dirty=!sameDocument(page.draft,page.saved);const errors=validatePage(page.draft);if(!availableSlug(page.draft.meta?.slug||'/',pageId))errors.push('Choose a unique page address.');
   const update=(patch:Partial<SectionData>):void=>changePage(pageId,doc=>({...doc,sections:doc.sections.map(s=>s.id===selected.id?{...s,...patch}:s)}));
@@ -31,6 +34,44 @@ export function VisualEditor() {
     const breakpoint=breakpointFor(width);
     changePage(pageId,doc=>({...doc,sections:doc.sections.map(s=>s.id!==sectionId?s:{...s,elements:{...s.elements,[elementId]:{...s.elements?.[elementId],layout:{...s.elements?.[elementId]?.layout,[breakpoint]:{...s.elements?.[elementId]?.layout?.[breakpoint],...patch}}}}})}));
     setNotice('Position and size updated in draft. Undo is available.');
+  }
+  const history=(direction:'undo'|'redo')=>{if(!editable)return;travelPage(pageId,direction);setNotice(direction==='undo'?'Last draft change undone.':'Draft change redone.');};
+  useEffect(()=>{const handler=(event:KeyboardEvent)=>{const target=event.target as HTMLElement;if(target.closest?.('input,textarea,select,[contenteditable=true]'))return;if((event.metaKey||event.ctrlKey)&&['z','y'].includes(event.key.toLowerCase())){event.preventDefault();const direction=event.key.toLowerCase()==='y'||event.shiftKey?'redo':'undo';if(target.closest?.('.site-settings-panel')){travelSite(direction);setNotice(`Website settings ${direction==='undo'?'undone':'redone'}.`);}else history(direction);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[pageId,editable]);
+  useEffect(()=>{if(element&&!catalog.some(item=>item.id===element.id))setElement(null);},[catalog]);
+  function arrangeElements(request:ArrangeRequest):void {
+    if(!editable)return;
+    const doc=document.querySelector<HTMLIFrameElement>('iframe[title="Website preview"]')?.contentDocument;
+    const section=Array.from(doc?.querySelectorAll<HTMLElement>('[data-section-id]')||[]).find(node=>node.dataset.sectionId===selected.id);
+    if(!section){setNotice('Select a visible section before aligning.');return;}
+    const nodes=Array.from(section.querySelectorAll<HTMLElement>('[data-edit-id]'));
+    const chosen=request.ids.map(id=>nodes.find(node=>node.dataset.editId===id)).filter((node):node is HTMLElement=>!!node&&usableBox(node.getBoundingClientRect()));
+    if(chosen.length!==request.ids.length||chosen.some(node=>chosen.some(other=>other!==node&&(node.contains(other)||other.contains(node))))){setNotice('Choose visible, separate elements before arranging. Nested elements cannot be arranged together.');return;}
+    const boxes=chosen.map(node=>node.getBoundingClientRect());
+    let reference:Box;const referenceNode=nodes.find(node=>node.dataset.editId===request.reference);
+    if(request.reference==='parent')reference=contentBox(chosen[0],section);
+    else if(request.reference==='section')reference=section.getBoundingClientRect();
+    else if(request.reference==='selection'){const left=Math.min(...boxes.map(b=>b.left)),top=Math.min(...boxes.map(b=>b.top));reference={left,top,width:Math.max(...boxes.map(b=>b.right))-left,height:Math.max(...boxes.map(b=>b.bottom))-top};}
+    else if(referenceNode)reference=referenceNode.getBoundingClientRect();
+    else {setNotice('Choose an available alignment reference.');return;}
+    if(!usableBox(reference)){setNotice('This layout has no measurable content area. Choose another reference.');return;}
+    const bp=breakpointFor(width),patches:Record<string,ElementLayout>={};
+    const axis=request.action.endsWith('-x')?'x':'y';
+    const spacing=request.action.startsWith('distribute')||request.action.startsWith('gap');
+    const distribution=spacing?distributeBoxes(boxes,axis,request.action.startsWith('gap')?request.gap:undefined):null;
+    if(spacing&&!distribution){setNotice('These elements overlap along that direction. Use an exact gap or choose a different selection.');return;}
+    for(let i=0;i<chosen.length;i++){
+      const id=chosen[i].dataset.editId!,old=effectiveLayout(selected.elements?.[id]?.layout,bp);
+      let patch:ElementLayout;
+      if(spacing)patch={[axis]:(old[axis]||0)+distribution!.offsets[i]};
+      else if(request.action==='match-width'||request.action==='match-height'){
+        if(!referenceNode)return;
+        const key=request.action==='match-width'?'width':'height';patch={[key]:key==='width'?referenceNode.offsetWidth:referenceNode.offsetHeight};
+      }else {const delta=alignmentDelta(boxes[i],reference,request.action as AlignAction);patch={x:(old.x||0)+delta.x,y:(old.y||0)+delta.y};}
+      if(Object.entries(patch).some(([key,value])=>Math.abs(bounded(key as keyof ElementLayout,value)-value)>.02)){setNotice('That arrangement exceeds the canvas limits. Move the selection closer together first.');return;}
+      patches[id]=patch;
+    }
+    changePage(pageId,current=>({...current,sections:current.sections.map(item=>item.id!==selected.id?item:{...item,elements:{...item.elements,...Object.fromEntries(Object.entries(patches).map(([id,patch])=>[id,{...item.elements?.[id],layout:{...item.elements?.[id]?.layout,[bp]:{...item.elements?.[id]?.layout?.[bp],...patch}}}]))}})}));
+    setNotice(`${chosen.length} element${chosen.length===1?'':'s'} arranged for ${bp}. Undo reverses the whole action.`);
   }
   function move(from:number,to:number):void {
     if(from<1||to<1||to>=page.draft.sections.length)return;
@@ -52,13 +93,14 @@ export function VisualEditor() {
     changePage(pageId,doc=>({...doc,sections:doc.sections.filter(s=>s.id!==selected.id)}));setSelectedId(next);setNotice('Section removed from draft. Undo is available.');
   }
   return <div className="visual-editor" data-panel={panel}>
-    <div className="editor-title-row"><div><Title>Website editor</Title></div><div className="editor-header-actions"><a className="editor-site-link" href="#/admin/home">Back to workspace</a><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Website tools</button><a className="editor-site-link" href={current.href}>View public page ↗</a></div></div>
+    <div className="editor-title-row"><div><Title>Website editor</Title></div><div className="editor-header-actions"><a className="editor-site-link" href="#/admin/home">Back to workspace</a><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Website tools</button><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(true)}>Navigation</button><a className="editor-site-link" href={current.href}>View public page ↗</a></div></div>
     <div className="editor-topbar"><div className="editor-save-state"><span className={dirty?'dirty-dot':'saved-dot'} />{dirty?'Unsaved changes':'Saved in session'}<small>Published version {page.publishedRevision}</small></div><div className="editor-toolbar-actions">
-      <button className="button-secondary" disabled={!editable||!page.past.length} onClick={()=>{travelPage(pageId,'undo');setNotice('Last draft change undone.');}}>Undo</button><button className="button-secondary" disabled={!editable||!page.future.length} onClick={()=>{travelPage(pageId,'redo');setNotice('Draft change redone.');}}>Redo</button>
+      <button className="button-secondary" disabled={!editable||!page.past.length} onClick={()=>history('undo')} title="Undo (Ctrl/Cmd+Z)">Undo</button><button className="button-secondary" disabled={!editable||!page.future.length} onClick={()=>history('redo')} title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button>
+      <details className="editor-restore-menu" onKeyDown={event=>{if(event.key==='Escape'){event.currentTarget.removeAttribute('open');event.currentTarget.querySelector('summary')?.focus();}}}><summary>Restore</summary><div className="editor-recovery"><h3>Revert page changes</h3><button className="button-secondary" disabled={!editable||!dirty} onClick={event=>{setRevertTarget('saved');event.currentTarget.closest('details')?.removeAttribute('open');}}>Revert to saved draft</button><button className="button-secondary" disabled={!editable||page.publishedRevision===0||sameDocument(page.draft,page.published)} onClick={event=>{setRevertTarget('published');event.currentTarget.closest('details')?.removeAttribute('open');}}>Restore published version</button><p className="editor-hint">Both restore the draft only and can be undone. Ctrl/Cmd+Z undoes; Shift+Ctrl/Cmd+Z redoes.</p></div></details>
       <button className="button-secondary" disabled={!editable||!!errors.length} onClick={()=>{savePage(pageId);setNotice('Draft saved in memory. Public page unchanged.');}}>Save draft</button>
       <button disabled={!editable||dirty||!!errors.length} onClick={()=>{publishPage(pageId);setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');}}>Publish (demo)</button>
     </div></div>
-    <p className="editor-notice" role="status">{notice}</p>
+    <p className="editor-notice" role="status">{notice}</p>{revertTarget&&<div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore"><p>Replace this draft with the {revertTarget==='saved'?'last saved':'published'} version? You can Undo this restore.</p><button disabled={!editable} onClick={()=>{if(editable){changePage(pageId,()=>page[revertTarget]);setNotice('Draft restored. Public page unchanged; Undo is available.');}setRevertTarget(null);}}>Restore draft</button><button className="button-secondary" disabled={!editable} onClick={()=>setRevertTarget(null)}>Cancel restore</button></div>}
     <div className="editor-panel-tabs" role="group" aria-label="Editor panels">{['pages','canvas','inspector'].map(tab=><button disabled={!editable} key={tab} aria-pressed={panel===tab} onClick={()=>setPanel(tab)}>{tab}</button>)}</div>
     <div className="editor-layout">
       <aside className="editor-outline" aria-label="Pages and sections"><label className="editor-field">Page<select value={pageId} onChange={e=>{choosePage(e.target.value);setInsert(false);}}>{pages.map(p=><option value={p.id} key={p.id}>{p.label}</option>)}</select></label>
@@ -72,12 +114,13 @@ export function VisualEditor() {
       <section className="editor-stage" aria-label="Page canvas"><div className="canvas-toolbar"><div className="device-controls" role="group" aria-label="Preview size">{([[1280,'Desktop'],[768,'Tablet'],[390,'Mobile']] as const).map(([size,label])=><button key={size} disabled={!editable} aria-pressed={width===size} onClick={()=>{setWidth(size);setHeight(size===390?844:size===768?1024:900);}}>{label}</button>)}</div><button className="preview-toggle" disabled={!editable} aria-pressed={!inspect} onClick={()=>setInspect(!inspect)}>{inspect?'Preview mode':'Back to editing'}</button></div>
         <div className="device-preset-row"><label>Device preview<select aria-label="Device preview" value={devices.find(d=>d[1]===width&&d[2]===height)?.[0]||'Custom'} onChange={e=>{const device=devices.find(d=>d[0]===e.target.value);if(device){setWidth(device[1]);setHeight(device[2]);}}}>{devices.map(([label])=><option key={label}>{label}</option>)}<option>Custom</option></select></label><label>Width<input aria-label="Preview width" type="number" min={280} max={1920} value={width} onChange={e=>setWidth(Math.min(1920,Math.max(280,Number(e.target.value)||280)))}/></label><label>Height<input aria-label="Preview height" type="number" min={400} max={1400} value={height} onChange={e=>setHeight(Math.min(1400,Math.max(400,Number(e.target.value)||400)))}/></label></div>
         <div className="canvas-address"><span aria-hidden="true">◇</span> sr-c.local{current.href.slice(1)}<span>{width}px</span></div>
-        <PreviewFrame width={width} height={height} inspect={inspect&&editable}><PreviewContext.Provider value={{page:pageId,document:page.draft,breakpoint:breakpointFor(width),transform:transformElement,selected:selected.id,element:element?.id,catalog:setCatalog,inspect:inspect&&editable,select:id=>{setSelectedId(id);setElement(null);},selectElement:(section,value)=>{setSelectedId(section);setElement(value);}}}><Layout path={page.draft.meta?.slug||'/'} onReset={()=>{}} preview><RenderEditorPage id={pageId} document={page.draft}/></Layout></PreviewContext.Provider></PreviewFrame>
-        <p className="canvas-caption">{inspect?'Click an element, then drag it or its corner handles. Escape cancels.':'Preview only: navigation stays in the editor.'}</p>
+        <div className="canvas-alignment-toolbar" role="group" aria-label="Canvas alignment options"><label><input type="checkbox" checked={canvasOptions.snap} onChange={e=>setCanvasOptions({...canvasOptions,snap:e.target.checked})}/>Snap</label><label><input type="checkbox" checked={canvasOptions.grid} onChange={e=>setCanvasOptions({...canvasOptions,grid:e.target.checked})}/>Grid snap</label><label>Grid size<select aria-label="Snap grid size" value={canvasOptions.gridSize} onChange={e=>setCanvasOptions({...canvasOptions,gridSize:Number(e.target.value)})}>{[4,8,16,24,32].map(size=><option key={size} value={size}>{size}px</option>)}</select></label><label><input type="checkbox" checked={canvasOptions.measurements} onChange={e=>setCanvasOptions({...canvasOptions,measurements:e.target.checked})}/>Distances</label><label>Units<select aria-label="Measurement units" value={canvasOptions.unit} onChange={e=>setCanvasOptions({...canvasOptions,unit:e.target.value as 'px'|'mm'|'cm'})}><option value="px">Pixels</option><option value="mm">CSS mm</option><option value="cm">CSS cm</option></select></label></div>{canvasOptions.unit!=='px'&&<p className="canvas-unit-note">CSS units are screen-layout conversions, not a physical ruler. 96px = 25.4 CSS mm.</p>}
+        <PreviewFrame width={width} height={height} inspect={inspect&&editable}><PreviewContext.Provider value={{canvasOptions,history,page:pageId,document:page.draft,breakpoint:breakpointFor(width),transform:transformElement,selected:selected.id,element:element?.id,catalog:setCatalog,inspect:inspect&&editable,select:id=>{setSelectedId(id);setElement(null);},selectElement:(section,value)=>{setSelectedId(section);setElement(value);}}}><Layout path={page.draft.meta?.slug||'/'} onReset={()=>{}} preview><RenderEditorPage id={pageId} document={page.draft}/></Layout></PreviewContext.Provider></PreviewFrame>
+        <p className="canvas-caption">{inspect?'Drag to align; pink guides show matching edges and centers. Hold Alt to bypass snapping. Escape cancels.':'Preview only: navigation stays in the editor.'}</p>
       </section>
       <aside className="editor-inspector" aria-label="Section inspector"><p className="editor-eyebrow">INSPECTOR</p><h2>{selected.name}</h2><p className="editor-hint">{selected.kind==='builtin'?'Registered page component':'Reusable page section'}</p>
         {!!catalog.length&&<label className="editor-field">Elements<select disabled={!editable} value={element?.id||''} onChange={e=>setElement(catalog.find(item=>item.id===e.target.value)||null)}><option value="">Choose an element, or click it</option>{catalog.map(item=><option key={item.id} value={item.id}>{item.label||item.text.trim().slice(0,65)||item.id}</option>)}</select></label>}
-        {element&&<div className="element-inspector"><h3>{element.kind==='decoration'?'Selected bubble':element.field==='title'?'Selected heading':'Selected element'}</h3><p className="editor-hint">{element.id.replaceAll('-',' ')}</p>{element.kind!=='decoration'&&<label className="editor-field">Element text<textarea readOnly={!editable} maxLength={element.field==='title'?160:1200} value={element.field?selected[element.field]||'':selected.elements?.[element.id]?.text??element.text} onChange={e=>element.field?update({[element.field]:e.target.value}):update({elements:{...selected.elements,[element.id]:{...selected.elements?.[element.id],text:e.target.value}}})}/></label>}{element.href!==undefined&&<label className="editor-field">Link destination<input readOnly={!editable} value={selected.elements?.[element.id]?.href??element.href} onChange={e=>update({elements:{...selected.elements,[element.id]:{...selected.elements?.[element.id],href:e.target.value}}})}/><small>Use #/page-address or a complete https:// link.</small></label>}<ElementInspector element={element} value={selected.elements?.[element.id]} breakpoint={breakpointFor(width)} readOnly={!editable} change={value=>update({elements:{...selected.elements,[element.id]:value}})}/><button className="button-secondary" disabled={!editable||!selected.elements?.[element.id]} onClick={()=>{const elements={...selected.elements};delete elements[element.id];update({elements});setElement(null);}}>Reset this element</button></div>}
+        {element&&<div className="element-inspector"><h3>{element.kind==='decoration'?'Selected bubble':element.field==='title'?'Selected heading':'Selected element'}</h3><p className="editor-hint">{element.id.replaceAll('-',' ')}</p>{element.kind!=='decoration'&&<label className="editor-field">Element text<textarea readOnly={!editable} maxLength={element.field==='title'?160:1200} value={element.field?selected[element.field]||'':selected.elements?.[element.id]?.text??element.text} onChange={e=>element.field?update({[element.field]:e.target.value}):update({elements:{...selected.elements,[element.id]:{...selected.elements?.[element.id],text:e.target.value}}})}/></label>}{element.href!==undefined&&<label className="editor-field">Link destination<input readOnly={!editable} value={selected.elements?.[element.id]?.href??element.href} onChange={e=>update({elements:{...selected.elements,[element.id]:{...selected.elements?.[element.id],href:e.target.value}}})}/><small>Use #/page-address or a complete https:// link.</small></label>}<AlignmentTools key={`${pageId}-${selected.id}-${element.id}`} element={element} catalog={catalog} readOnly={!editable} arrange={arrangeElements}/><ElementInspector element={element} value={selected.elements?.[element.id]} breakpoint={breakpointFor(width)} readOnly={!editable} change={value=>update({elements:{...selected.elements,[element.id]:value}})}/><button className="button-secondary" disabled={!editable||!selected.elements?.[element.id]} onClick={()=>{const elements={...selected.elements};delete elements[element.id];update({elements});setElement(null);}}>Reset this element</button></div>}
         {selected.fields.includes('title')&&<label className="editor-field">{pageId==='home'&&selected.slot==='hero'?'Headline draft':'Heading'}<textarea name="headline" readOnly={!editable} maxLength={160} value={selected.title||''} onChange={e=>update({title:e.target.value})} /><small>{selected.title?.length||0}/160</small></label>}
         {selected.fields.includes('body')&&<label className="editor-field">Supporting text<textarea readOnly={!editable} maxLength={1200} value={selected.body||''} onChange={e=>update({body:e.target.value})}/></label>}
         {selected.kind==='cta'&&<><label className="editor-field">Button label<input readOnly={!editable} maxLength={60} value={selected.button||''} onChange={e=>update({button:e.target.value})}/></label><label className="editor-field">Button destination<select disabled={!editable} value={selected.href} onChange={e=>update({href:e.target.value})}>{destinations.map(([href,label])=><option key={href} value={href}>{label}</option>)}</select></label></>}

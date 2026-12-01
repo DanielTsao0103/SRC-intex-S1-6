@@ -458,3 +458,14 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Checks: combined TypeScript/Vite build; all 14 site/editor/KPI/automation suites; separately rerun public DOM suite after the last portable-import fix; diff whitespace check. Browser evidence and limits are in the [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md).
 - Files: publication receipt in this log, status and release handoff. [Research](research/solomon-islands-story-context-2026-12-01.md) shipped with the source release.
 - Deployment boundary: gh-pages still `082c62937209ebf10b032ac6533ebe364a746eb3`; no new live demo or AWS deployment. Next owner: Daniel/team reviews this source; production content/data/persistence and course acceptance remain open.
+
+
+## 2026-12-01T08:37:04Z — daniel — editor-alignment-recovery
+
+- Requester / owner / tool: Daniel / Daniel / Codex with recovery/navigation and independent alignment-QA subagents. Branch `daniel/editor-alignment-recovery`; base/remote main `fd2b995` refreshed before release.
+- Confirmed request: comprehensive alignment/gap guides, precise placement, revert, page lifecycle and navigation. Continues reviewed editor work under Daniel's push-after-review instruction.
+- Implemented: snapping/measurement geometry, multi-element arrangement, keyboard/page/settings undo and restore, recoverable page trash, create-with-nav, menu picker/ordering, compact large menus and responsive controls. Source/data protections and session-only scope retained.
+- Sources/evidence: [handoff](handoffs/2026-12-01-daniel-editor-alignment-recovery.md), linked reviews, [guide](../prototype/EDITOR-GUIDE.md), W3C absolute CSS length specification. No physical ruler or production durability claim.
+- Verified: build/typecheck, all 16 suites, 13 alignment groups/120 geometry cases, 23 manipulation groups and recovery/UI checks; browser drag/resize/undo, spacing, trash/restore, publication guards, cross-section selection, compact navigation and desktop/tablet/phone layout. Diff whitespace clean.
+- Files: editor source/styles, public Layout/menu styles, tests, guide and shared-brain/handoff docs. No dependencies added.
+- Remaining owner/work: engineering production persistence/auth/publication and real-device/accessibility/performance acceptance; Daniel/client approves real content/live use. Publication receipt follows; no Pages/AWS deployment.

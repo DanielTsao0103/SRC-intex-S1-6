@@ -637,3 +637,8 @@ Open `/#/admin/content`. Choose one of 14 original public pages, create a page, 
 Daniel authorized releasing the accumulated redesign/editor work to main after review. This supersedes earlier local-only publication notes for these changes. [Release handoff](../docs/handoffs/2026-12-01-daniel-reviewed-site-release.md) records scope, research, QA and remaining production gaps. The editor supports 14 built-in public pages, custom pages, direct manipulation, responsive overrides, shared settings and optional paired draft-only MCP; it still stores edits only in the current session. Social links are explicitly platform samples, prospective organizations are not confirmed partners, and KPI zeroes are not actuals/forecasts.
 
 Reproduce checks from the repository root with `npm ci --prefix prototype`, `npm run build --prefix prototype`, and `npm run verify --prefix prototype`. Verification uses pinned development dependencies and does not require a machine-specific temporary directory. All financial, submission, identity and publishing flows remain frontend demonstrations.
+
+
+## Alignment and recovery controls
+
+The [editor guide](EDITOR-GUIDE.md) covers snapping, distance labels, multi-element alignment/distribution, exact gaps, matching sizes, toolbar Restore, keyboard undo, settings history, recoverable deleted pages and navigation. [Reviewed implementation and evidence](../docs/handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Changes remain session-only; export drafts before reload. The verification command now runs 16 suites including alignment and recovery regressions.

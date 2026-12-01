@@ -477,3 +477,12 @@ html:has(.public-site) { scroll-padding-top: 100px; }
   .public-inner form { padding-inline: 16px; }
   .public-inner form fieldset { padding-inline: 12px; }
 }
+/* Custom navigation can grow beyond the original five-link template. */
+.public-site .site-header[data-compact-menu=true]{flex-wrap:wrap;gap:0;justify-content:space-between;padding-right:20px}
+.public-site .site-header[data-compact-menu=true] .menu-toggle{display:flex;align-items:center;gap:16px;min-height:44px;border:0;background:transparent;color:#0a1a33;font-size:14px;padding:4px 8px}
+.public-site .site-header[data-compact-menu=true] .header-action{display:none}
+.public-site .site-header[data-compact-menu=true] nav{display:none;flex-basis:100%;width:100%;margin:10px 0 5px;gap:6px}
+.public-site .site-header[data-compact-menu=true] nav.nav-open{display:flex;flex-direction:column;max-height:65vh;overflow:auto}
+.public-site .site-header[data-compact-menu=true]:has(.nav-open){border-radius:25px}
+.public-site .site-header[data-compact-menu=true] nav a{white-space:normal;text-align:center;justify-content:center;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+.public-site .site-header[data-compact-menu=true] .logo{overflow-wrap:anywhere;white-space:normal;max-width:calc(100% - 110px)}
