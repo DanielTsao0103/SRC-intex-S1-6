@@ -56,3 +56,41 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Change / rationale: Documented the same-session merge path in AGENTS.md and onboarding, added D013, and made the Claude prompt consume full repository context. Application and deployment changes remain in the normal review path.
 - Branch / evidence: Prototype documentation PR [#2](https://github.com/DanielTsao0103/srca-intex-f26/pull/2); [D013](decisions.md#d013--land-informational-writeback-on-main-in-the-same-session). The PR shows its merge status.
 - Verification / handoff: Verified the docs-only diff and merged PR #2. Prepared all 23 tracked files from main at `b6fdfa9a151ad90adb34543cce1f1869d86aef68`. Claude opened that full local snapshot in Plan mode, received the updated instructions, and began reading the repository. Planning results and build authorization are pending. No app code, deployment, or new automated workflow is involved.
+
+## 2026-12-01T01:37:15Z — daniel — prototype-orchestration-plan
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Claude Code (Opus 5.5), orchestrator role. Requirement extraction used a read-only Claude subagent.
+- Branch / commit or PR: main (context-only fast path, D013); see the commit that adds this entry. Planning read the local snapshot at b6fdfa9 and verified live main at 0ad0508 (one docs-only line ahead).
+- Request summary: Following [the Claude orchestrator prompt](prototype/claude-orchestrator-prompt.md), produce a sketch-to-screen plan and one paste-ready, frontend-only Codex assignment, read-only. Daniel then required that no repository requirement be missed, and approved landing the requirement inventory and this entry.
+- Classification:
+  - Assistant proposal: plan, variants, slice order, assignment text.
+  - Verified result: repo/PR state and inventory extraction.
+  - Daniel-approved: this writeback.
+  - No new confirmed product decision.
+- Changes or new knowledge:
+  - Added [requirements-inventory.md](prototype/requirements-inventory.md): 402 assistant-extracted items with origin labels.
+  - Proposed plan:
+    - Home: mission and photo slot, 3 pillar cards, two-path Get involved band, About preview, separate About page.
+    - Work With Us absorbs the sketched Donation page and follows the PRD §22 fundraising sequence, with no amounts or checkout.
+    - Three slices: (1) shell + public journey; (2) admin; (3) field. Slices 2 and 3 run in parallel after 1.
+    - Slice 1 must produce prototype/TRACEABILITY.csv covering every inventory ID, and a README Complete/Not complete behavioral list.
+    - Backend, DB, auth, email, sync and AWS items are marked Deferred to production rather than faked.
+- Decision and concise rationale: A frontend-only prototype (D012) cannot itself satisfy IS 402–404 or the Trello end-to-end/cloud DoD checks. Explicit per-requirement traceability prevents silent omission while keeping the prototype honest.
+- Sources / evidence: both sketch PNGs (visually inspected; some handwriting uncertain), PRD v8 readable rendition (full), AGENTS.md, decisions D005/D006/D012/D013, read-only GitHub queries of main and PR #3.
+- Files / current documents updated: docs/prototype/requirements-inventory.md (new), docs/prototype/README.md (link), docs/status.md, this log.
+- Verification actually performed and limitations:
+  - Docs-only diff reviewed before commit.
+  - The inventory paraphrases prd-readable.md and was not diffed against the authoritative HTML.
+  - No application code, build, tests or deployment.
+  - The Codex assignment text is held in Claude's session plan, not yet in the repo.
+- Open questions / blockers:
+  - Stack for /prototype (Vite + React + TypeScript proposed).
+  - Pillar names: four variants. PRD §1 "basic human needs"; §22 "basic needs"; sketches "Sanitize"; deck water/sanitation and shelter/food.
+  - Home vs About, and the Work With Us label (D006). Viewer vs Reviewer (D005).
+  - Giving-range options are undefined. One sketch panel is unlabeled.
+  - 110 vs ~115 employees.
+  - Editor publish rights vs admin unit-cost approval. Proxy tester (§2) vs SRCA sign-off (§14).
+  - IS 403 "cookies" is undefined. Background sync vs PWA caveat.
+  - Open PR #3 reuses ID D012, which already exists on main.
+- Next steps / owner: Daniel confirms slice-1 decisions and authorizes the Codex build. Codex builds on a task branch with a PR. Claude reviews the PR against the inventory; a missing ID blocks the recommendation. Drew renumbers the PR #3 decision.
+- Supersedes / follows up: follows 2026-12-01T01:13:43Z — daniel — context-writeback-fast-path.

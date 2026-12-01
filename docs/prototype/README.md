@@ -36,3 +36,7 @@ Commit prototype work to the repo when authorized. A static GitHub Pages (`.gith
 - Choose a small frontend approach consistent with the repo. React/TypeScript is a prior preference, not an approved new dependency decision. Show demo data and actions plainly. Prefer plain typography, simple components, relative navigation/assets where practicable, and lightweight placeholders instead of heavy media.
 - Retain the original targets for applicable screens: under 1 MB cold first load and readable within five seconds on slow 3G for in-country screens; WCAG 2.2 AA target and Lighthouse Accessibility at least 90. Check mobile and desktop, keyboard order, focus, labels, errors and contrast. Record checks actually run; a mockup or score alone is not compliance evidence.
 - Any builder handoff must include a route/screen map, links to sketch and PRD coverage, checks and their limits, unresolved decisions, and the chronological update required by [AGENTS.md](../../AGENTS.md).
+
+## Requirement traceability
+
+Use the [requirements inventory](requirements-inventory.md) as the checklist for prototype coverage. Each prototype PR maps every inventory ID to Represented, Simulated, Planned slice, Deferred to production, or Needs clarification. The authoritative PRD still governs.

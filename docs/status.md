@@ -42,3 +42,7 @@ Daniel supplied two photos of Team 1-06's paper screens. The [prototype brief](p
 ## Context writeback policy — November 30, 2026 (Mountain Time)
 
 Daniel adopted the [same-session fast path](../AGENTS.md#fast-path-for-context-only-shared-brain-updates) for informational updates and requested that Claude receive the full repository context. See D013 in the [decision register](decisions.md). This does not change the implementation review or deployment process.
+
+## Prototype orchestration plan — November 30, 2026 (Mountain Time)
+
+Claude reviewed the full repository and both sketch boards, and proposed a three-slice frontend-only prototype: (1) shell and public journey, (2) admin, (3) field. Each slice is one Codex assignment that Daniel authorizes separately. To make sure no requirement is missed, every prototype PR traces against the new [requirements inventory](prototype/requirements-inventory.md). Items a frontend-only prototype cannot meet (database, auth, email, sync, AWS) are recorded as deferred to production, not faked. Nothing has been built yet. Open questions added by this review are listed in the [AI work log](ai-work-log.md) entry "prototype-orchestration-plan". They include four pillar-name variants, undefined giving ranges, and the PR #3 decision-ID collision.
