@@ -1,5 +1,9 @@
 # Project status
 
+## RDS regional options confirmed; launch command prepared — 2026-12-01T22:57:01Z
+
+Seth supplied API output: `intex-db-subnets` Complete with exactly both reserved private subnets; regional default PostgreSQL18.3; db.t4g.micro/gp3 minimum20GiB/encryption supported in 1a and 1c. Proposed launch: independent `intex-db`, database `intex`, private Single-AZ us-west-1c, encrypted20GiB gp3, only DB group `sg-0bf9982f2f48fa271`, seven-day backups, managed admin secret, deletion protection. No RDS creation yet. Antigravity read-only review and official CLI/pricing checks completed; guarded command leaves an existing identifier unchanged. Current baseline approximately $18.49/month at730h for instance+storage+one secret, before credits/tax/usage extras and separate app infrastructure. [Launch settings, cost assumptions and remaining gates](research/2026-12-01-seth-aws-deployment-brainstorm.md#concrete-rds-launch-proposal-and-price-check).
+
 ## AWS DB access group receipt supplied — 2026-12-01T22:55:19Z
 
 Seth supplied successful CloudShell output: `sg-0bf9982f2f48fa271` in project VPC, one inbound TCP5432 permission from app group `sg-0b658223c4a7bc03e`, no IPv4/IPv6 CIDR or prefix-list sources. This is user-supplied API output, not an independent Codex cloud read. DB group creation/rule step is now reported complete; no DB instance exists from this receipt. Next read-only regional discovery obtains actual DB subnet-group membership/name, default available PostgreSQL version and gp3/db.t4g.micro offering before a concrete Single-AZ private RDS launch command/cost review. Exact sizing/version remain proposals.

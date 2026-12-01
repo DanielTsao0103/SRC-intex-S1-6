@@ -1,5 +1,9 @@
 # Decision register
 
+## RDS launch profile prepared — 2026-12-01T22:57:01Z
+
+**Verified from user API output:** default PostgreSQL18.3 and db.t4g.micro/gp3 encrypted minimum20GiB available in both project AZs; private DB subnet group Complete with exact pair. **Assistant launch proposal, not completed creation:** Single-AZ us-west-1c RDS `intex-db`/database `intex`,20GiB encrypted gp3, seven-day backups, managed admin secret, deletion protection; initial same-AZ placement avoids cross-AZ traffic to current single app instance without claiming multi-AZ DB availability. Baseline cost/guarded CLI/review limits in [research](research/2026-12-01-seth-aws-deployment-brainstorm.md#concrete-rds-launch-proposal-and-price-check). Later restricted runtime role/secret/Beanstalk refresh remains separate.
+
 ## Proceed to guided database setup — 2026-12-01T22:41:19Z
 
 **Confirmed Seth request:** proceed to database setup rather than repeat sample checks. **Assistant implementation proposal:** start with named private DB subnet group `intex-db-subnets`, then restricted DB group and independent RDS PostgreSQL, then required secret-backed environment properties and actual integration. Preserve unresolved managed-update/IAM verification for its relevant stage; no need to block subnet-group preparation on it. This advances guided infrastructure work, not approved application schema or a claim of completed provisioning. [Current stage](research/2026-12-01-seth-aws-deployment-brainstorm.md#move-to-database-setup).
