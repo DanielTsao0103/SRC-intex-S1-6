@@ -2,6 +2,8 @@
 
 The current reviewed website is published on repository `main`, including the public redesign, visual editor and prototype admin/field routes. Earlier dated entries below describe historical implementation stages; their local-only publication statements are superseded. See the [current team setup](../README.md#run-the-current-website). Production integration and hosting remain separate.
 
+The donation link is prepared behind `VITE_ZEFFY_DONATION_URL`. A blank or invalid URL leaves the donor inquiry CTA in place; a valid SR&C-owned Zeffy campaign URL shows a hosted donation action on Work With Us. This site does not accept card or bank details, and its static demo does not store donation records. See the [activation and data handoff](../docs/payments/zeffy.md). The campaign has not been created or activated by this code change.
+
 Read the [prototype brief and sketches](../docs/prototype/README.md), [coverage](COVERAGE.md), [402-row trace](TRACEABILITY.csv), [open questions](OPEN-QUESTIONS.md), [verification](verification/results.md), and [handoff](../docs/handoffs/2026-12-01-daniel-prototype-lofi.md). HTML PRD remains authoritative; neither PRD rendition was edited.
 
 ## Run and build

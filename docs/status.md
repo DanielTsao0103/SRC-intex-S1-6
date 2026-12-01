@@ -345,3 +345,7 @@ A [processor-hosted donation page](database/normalization-discussion.md#proposed
 ## AWS plan reviewed and reconciled — 2026-12-01T18:31:43Z
 
 [Refined architecture and team checklist](backend/architecture-review.md) is the current recommendation: single modular Beanstalk app, external RDS PostgreSQL, private S3, managed identity, secrets and operations; PostgreSQL sessions/outbox avoid premature cache/queue services. Demo/real-service network and availability profiles are explicit. Drew’s newly merged public-login, overlapping role/affiliation and multi-pillar requirements are incorporated; PR #13 remains unmerged and schema normalization incomplete. API/readiness/deployment docs cross-link the review. Documentation review/link checks only; no code, database, provisioning or deployment changed.
+
+## Zeffy donation link preparation — 2026-12-01T18:41:34Z
+
+Drew confirmed SR&C is a US nonprofit with no provider account. [Zeffy handoff](payments/zeffy.md) records the assistant recommendation to use its organization-owned hosted campaign for card and optional US ACH giving, with donor bank details handled by the provider. The frontend now has a campaign-URL-gated CTA; when unset, the demo still shows the inquiry path. No account, live campaign, completed payment, verified receipt import, database record or published Pages change is claimed. An authorized SR&C representative must create and verify the campaign and give the team its public URL; backend receipt reconciliation and donor-account linking remain open.
