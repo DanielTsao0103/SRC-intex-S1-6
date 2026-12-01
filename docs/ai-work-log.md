@@ -518,3 +518,9 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Verified: build/typecheck and journey suite; real browser at 1440×900, 820×600, 390×844 and 320×568; image y=0, no banner or horizontal overflow, menu opening/Escape, both choice destinations. White phone-menu controls verified after specificity refinement. An initial repeat check used the wrong script path; corrected to `prototype/verification/journey-checks.mjs`.
 - Files: `prototype/src/app/Layout.tsx`, `prototype/src/styles/cirro.css`, AGENTS and shared-brain documents. [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) records scope and limits.
 - Publication: source PR/main receipt follows under prior authorization; no Pages/AWS deployment. Existing production/manual acceptance limits remain unchanged.
+
+
+## 2026-12-01T15:36:12Z — daniel — immersive-choice-publication-receipt
+
+- Daniel / Codex: PR #10 merged at `ccd9878835d811bdce637ecc0d997cfc7d4efb0a`; exact tree match to tested source `2fa092d`. Local main fast-forwarded. This receipt changes documentation only.
+- [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) contains request, browser checks and limits. No live deployment. Existing local development site remains available.
