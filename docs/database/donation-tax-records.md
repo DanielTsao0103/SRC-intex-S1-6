@@ -72,7 +72,7 @@ For UUID-keyed relational implementation, use explicit FKs with controlled delet
 5. Verify restrictions and approved allocation. For pooled gifts, use documented allocation rules; do not invent one-dollar-to-one-beneficiary tracing.
 6. Review acknowledgment eligibility against recipient evidence applicable on the contribution date. Unknown status produces a factual receipt/readiness task, not a tax claim.
 
-**Zeffy dependency:** use the actual available export or documented API/event interface only after verification. Do not assume a webhook exists because another provider supports one. Current code only configures a hosted link; provider account, imports and backend remain separate work. See [existing activation handoff](../payments/zeffy.md).
+**Zeffy dependency:** use the actual available export or documented API/event interface only after verification. Do not assume a webhook exists because another provider supports one. Current published code only configures a hosted link. Drew now reports a created account/campaign, with client ownership and verification pending; imports and backend remain separate work. See [existing activation handoff](../payments/zeffy.md) and the [current local tracking-demo status](../handoffs/2026-12-01-daniel-contribution-demo.md).
 
 ### Record volunteer service and expenses
 

@@ -703,3 +703,7 @@ Start with [architecture review and setup/build checklist](backend/architecture-
 ## U.S. donor tax planning - December 1, 2026
 
 **Confirmed by Daniel:** most donors are expected from the U.S.; legal-recognition/sponsor details are unavailable and should be explicit handoff placeholders. Working tracking demo screens are requested; the real database remains deferred. Read the [current tax research](research/us-donor-international-tax-2026-12-01.md) and [database/receipt handoff](database/donation-tax-records.md) before modeling donations, hours or expenses. They cover 2026 rules, legal recipient and overseas control, factual acknowledgments, special gifts, refunds, reimbursement, evidence and activation checks. These are sourced findings and proposed implementation details; SR&C eligibility and the final donor deduction remain unverified. This addendum supplements the historical snapshot.
+
+## Local contribution tracking verified - 2026-12-01T20:29:03Z
+
+The [current demo handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records working local gift/hour/expense/setup screens, a synthetic export, 19 passing suites and browser verification. Legal details remain placeholders, official tax issuance stays inactive and real database/backend/provider integration remains deferred. Research is on main; new application code is local pending normal review/publication. Drew's newly reported Zeffy account supersedes the no-account assumption but does not establish client ownership, approved fundraising or tax eligibility.

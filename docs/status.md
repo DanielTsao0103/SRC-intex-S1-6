@@ -1,4 +1,9 @@
 # Project status
+
+## Donation tracking demo and tax handoff - 2026-12-01T20:29:03Z
+
+Daniel's requested donation, volunteer-hour and expense screens are built and tested **locally** at `#/admin/contributions`; the real database remains deferred. [Current handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records capabilities, legal placeholders, exact local launch location, executed checks and remaining integration work. All 19 automated suites and 21 browser assertions passed. Research was published on main in `26a882c`; this status/handoff is context-only publication. New app source remains local pending the normal implementation review/publication path; the shared Pages site has not been updated. IRS recognition, fiscal sponsorship and official tax receipts remain unverified/inactive.
+
 ## U.S. donor tax research and database handoff - 2026-12-01T19:14:29Z
 
 Daniel confirmed a primarily U.S. donor audience and asked to proceed with explicit legal-status placeholders because recognition/sponsor details are unavailable. [Research](research/us-donor-international-tax-2026-12-01.md) covers current 2026 federal rules, volunteer time versus expenses, international control, receipts, special gifts and local-adviser questions. [Database handoff](database/donation-tax-records.md) contains candidate entities, null setup fields, owners, receipt workflows and 20 proposed scenarios. It incorporates Drew's actual-donation/hour scope and the prepared Zeffy link. IRS recognition remains unverified; no official receipt, tax filing, database or provider integration has been created. These are research findings and design proposals, not a final schema or professional tax opinion. Publication/check receipt is in the work log.
