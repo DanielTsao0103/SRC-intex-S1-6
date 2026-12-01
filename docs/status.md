@@ -21,6 +21,7 @@ Teammate invitations/access are pending GitHub usernames. No working application
 5. Agree first-release scope for mentorship, finance/impact ledger, dashboards and editor alongside all original deliverables.
 6. Confirm media/consent/document receipt, email sender and assignment rules, actual donation route, wage/cost/FX definitions and maintenance owner.
 7. Assign and estimate Trello cards and technical ownership; link corresponding branches/PRs.
+8. Review the conversation-draft MoSCoW and storyboard in [PR #3](https://github.com/DanielTsao0103/srca-intex-f26/pull/3); team priority and implementation order remain unconfirmed.
 
 ## Recommended next integration proof
 Public inquiry → saved contact/inquiry → staff owner/status → acknowledgment and notification processing → protected staff view. Develop a deployable slice early, then integrate field approval, CMS and public approved data according to the agreed backlog. This sequence is a proposal, not a Sprint commitment.
@@ -28,9 +29,15 @@ Public inquiry → saved contact/inquiry → staff owner/status → acknowledgme
 ## Update rule
 Each contributor updates only supported status with date and evidence/PR links. Attach large/private evidence in the authorized course or client system, not git. A merge, demo or planned test is not deployment evidence.
 
-
 ## Shared-brain workflow update — November 30, 2026 (America/Denver)
 
 Daniel requires every qualifying AI task to persist code changes, planning changes and new project knowledge in the repository. [AGENTS.md](../AGENTS.md) contains the mandatory writeback policy; [ai-work-log.md](ai-work-log.md) is the ongoing chronological record and entry template. README.md and AI_START_HERE.md now direct teammates and tools to this process. These documentation changes are saved on main; the policy commit is [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6), the log commit is [e6ebb23](https://github.com/DanielTsao0103/srca-intex-f26/commit/e6ebb23fe0a614fdbafd5c3288d7d62538a19233). See the log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback.
 
-Verification: GitHub displayed successful commits on main for the policy, log and both entry points. This is a documentation workflow, not automatic enforcement or an application deployment. Each AI must actually read the instructions and have repository access; otherwise it must report an unsynced handoff. Earlier initialization counts describe the original snapshot, not the current file count.
+## Drew conversation update — December 1, 2026 (UTC)
+
+- Added [Drew’s SR&C product rundown](design-notes/drew-product-rundown.md) on branch drew/product-rundown; [PR #3](https://github.com/DanielTsao0103/srca-intex-f26/pull/3) is open for review and has not been merged.
+- The note captures the conversation’s product goal, admin-page needs, eight-step Crazy 8s flow, concise backlog areas and preliminary MoSCoW priorities. The MoSCoW list and storyboard are explicitly drafts; the full PRD remains authoritative and the team has not confirmed priorities.
+- D012 records Drew’s request to use SR&C consistently as a shorthand. The formal organization name remains intact in original sources.
+- No application, database or deployment change is included or verified.
+
+Verification: GitHub displayed the draft on the new branch and the PR open against main. Documentation-only change; application tests and deployment checks were not run.
