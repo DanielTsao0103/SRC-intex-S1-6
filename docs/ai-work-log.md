@@ -532,3 +532,8 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Change: remove page-specific transparent background, white text and dark expanded-menu overrides; inherit the standard navbar appearance while retaining overlay positioning. Files: `prototype/src/styles/cirro.css`, AGENTS and current shared-brain records.
 - Verified: build/typecheck; real browser desktop 1440 and phone 390: original translucent background, photo top y=0, absent banner, no horizontal overflow; phone menu opens with original dark labels. No additional suite or full accessibility audit claimed for this small CSS correction.
 - Decision: supersede PR #10’s transparent navbar interpretation. No live hosting deployment; reviewed source-to-main authorization remains in effect.
+
+
+## 2026-12-01T15:38:13Z — daniel — navbar-correction-publication
+
+Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) merged at `e2eafa1f02b66356bec59b4a7b2dedd7a3ebd6bd`, exact tree match to tested `3fb676b`. Local main fast-forwarded; source and shared-brain correction published. Codex performed build/typecheck and desktop/mobile browser checks; no configured CI checks or live hosting deployment.

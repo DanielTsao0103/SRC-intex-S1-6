@@ -296,3 +296,8 @@ Source and shared-brain evidence are published. Remote gh-pages remains `082c629
 ## Navbar appearance restored — 2026-12-01T15:37:24Z
 
 Restored the standard navbar background, border, blur and text colors on Get Involved, retaining edge-to-edge photos behind it and no prototype/reset strip. Build/typecheck and desktop/mobile browser checks passed. Source publication follows; live hosting unchanged.
+
+
+## 2026-12-01T15:38:13Z — daniel — navbar-correction-publication
+
+Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) merged at `e2eafa1f02b66356bec59b4a7b2dedd7a3ebd6bd`, exact tree match to tested `3fb676b`. Local main fast-forwarded; source and shared-brain correction published. Codex performed build/typecheck and desktop/mobile browser checks; no configured CI checks or live hosting deployment.
