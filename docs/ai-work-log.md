@@ -1017,3 +1017,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User evidence: target-group HTTP health check path /, Traffic port, healthy 3, unhealthy 5, timeout 5s, interval 15s, success 200. Matches sample plan; actual target port/name and target health not supplied. No independent AWS read.
 - Decision/next: retain sample settings until real readiness implementation/tests; next inspect same group Targets and capture name, instance ID, port, AZ and health/details. No new architecture or configuration change; sample checks do not prove DB readiness.
 - Files/checks: status, AWS research and this log; three-file documentation-only diff/whitespace checked. No app test, AWS mutation or deployment. Shared-brain fast path; follows 2026-12-01T22:22:33Z ALB outbound evidence.
+
+## 2026-12-01T22:27:25Z — seth — aws-healthy-sample-target
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at 43d7f7e; existing work retained.
+- User evidence: shifted target-table paste interpreted by instance link/field formats as i-0d590fd3db1b75f14, intex-web, port80, us-west-1c (usw1-az3), Healthy, no active override, anomaly Normal. Target-group name not supplied. Not an independent AWS read.
+- Finding/next: reported registered port matches inspected TCP80 rules; sample target is reported healthy. Next exact instance Details: Subnet ID and Public IPv4 address present/absent, without requiring the address value. No production readiness or multi-instance failover claim.
+- Files/checks: status, research and log; three-file context-only diff/whitespace check, no runtime test, app/configuration mutation or deployment. Shared-brain fast path; follows 2026-12-01T22:25:52Z sample health settings. Other IAM/update/private-DB/package checks remain open.

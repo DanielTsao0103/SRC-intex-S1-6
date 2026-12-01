@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Healthy sample target row supplied
+
+Date: 2026-12-01T22:27:25Z. Seth pasted a registered-target row whose cells are shifted relative to Markdown headers. Interpreted values, supported by instance link and field formats: instance `i-0d590fd3db1b75f14`, name intex-web, port 80, Zone us-west-1c (usw1-az3), health Healthy, health details dash, no override/currently active override, launch December 1, 2026 14:38 UTC-07:00, anomaly Normal. Raw column placement is not authoritative; target-group name/ARN remains uncollected. Source is user-supplied console evidence, not an authenticated Codex AWS read.
+
+This confirms the reported registered traffic port matches the previously supplied ALB/instance TCP80 rules and supplies sample target-health evidence. It does not prove current frontend deployment, dependency readiness, multiple app instances or failover. Next read-only check: follow this exact EC2 instance link; report actual Subnet ID and whether Public IPv4 address is populated (value unnecessary). Expected public1/public2 subnet pair is already recorded; zone suggests public2 but actual subnet ID must be checked. Remaining private DB isolation, effective IAM, managed-update/platform settings and real runtime/package work stay open. No AWS change or new endpoint test.
+
 ## Sample target-group health settings supplied
 
 Date: 2026-12-01T22:25:52Z. Seth supplied **Health check settings** after the HTTP listener/target-group navigation request: Protocol HTTP; Path `/`; Port **Traffic port**; Healthy threshold 3 consecutive successes; Unhealthy threshold 5 consecutive failures; Timeout 5 seconds; Interval 15 seconds; Success codes 200. Matches the intended sample configuration and resolves previously hidden health-setting values from user evidence. Target-group name/ARN and actual registered target port are not in the supplied excerpt. Traffic port means the port where each registered target receives traffic, not proof that it is port 80.

@@ -1,5 +1,9 @@
 # Project status
 
+## AWS healthy sample target supplied — 2026-12-01T22:27:25Z
+
+Seth supplied one registered-target row, interpreted despite shifted Markdown columns: instance `i-0d590fd3db1b75f14`, name intex-web, port 80, us-west-1c (usw1-az3), **Healthy**, no active administrative override, anomaly result Normal. This supplies actual target-port/health evidence, not independent cloud verification or a production app/DB test. Target-group name was not supplied. Next inspect this instance's actual **Subnet ID** and whether **Public IPv4 address** is populated; no need to publish the address value. One healthy target in one AZ does not demonstrate multi-instance failover. No AWS changes.
+
 ## AWS sample health-check settings supplied — 2026-12-01T22:25:52Z
 
 Seth supplied target-group health settings: HTTP, path `/`, port **Traffic port**, healthy threshold 3, unhealthy threshold 5, timeout 5s, interval 15s, success codes 200. These match the planned sample settings; leave unchanged until actual readiness is implemented/tested. **Traffic port** uses each target's registered receiving port, which still needs capture along with target-group name, instance ID/AZ and target health under **Targets**. No new live/ready endpoint or DB-readiness claim; no AWS change.
