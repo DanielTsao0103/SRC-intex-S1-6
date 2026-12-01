@@ -14,7 +14,6 @@
 
 Add new entries with source links, rationale, consequences and superseded decision IDs. Never convert an assistant proposal into a confirmed decision without evidence.
 
-
 ## D011 — Mandatory AI shared-brain writeback
 
 - Date: November 30, 2026 (America/Denver); December 1 in UTC.
@@ -25,3 +24,13 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - Implementation / evidence: [AGENTS.md](../AGENTS.md), [README.md](../README.md), [AI_START_HERE.md](../AI_START_HERE.md), [status.md](status.md), and log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback. Policy commit [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6); subsequent commits are available in file history.
 - Affected requirements: Team documentation and handoff workflow. No product, course, access-control or deployment requirement changes.
 - Supersession: Extends D004 and D010; does not replace the original PRD or preserve a competing live specification in the baseline snapshot.
+
+## D012 — Use SR&C as Drew’s consistent shorthand
+
+- Date: November 30, 2026 (America/Denver); December 1 in UTC.
+- Origin / owner: Drew Ferguson, explicit instruction: “It will alwasy be SR&C.”
+- Status: Confirmed naming preference for team-facing summaries and conversation.
+- Decision: Use SR&C consistently as the project shorthand. Keep “Solomon Rise & Care Association” or “SRCA” where the original assignment, formal source, or organization name requires it; this preference does not rename the legal organization.
+- Rationale / consequences: Match Drew’s chosen project wording while preserving accurate source terminology. The product rundown records both forms and their use.
+- Sources / evidence: Drew’s conversation in this Codex thread; [product rundown](design-notes/drew-product-rundown.md).
+- Supersession: Not applicable.
