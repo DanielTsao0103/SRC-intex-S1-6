@@ -788,3 +788,12 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Verification: fresh main, four documentation additions, non-force update and exact remote content comparison. Concurrent local edits untouched; no application/database/payroll tests or deployment.
 - Supersession: paid-work tracking is no longer deferred merely because the earlier ERD focused on volunteers; full payroll scope remains unconfirmed.
 - Next owner: Daniel supplies hourly/fixed-salary/both compensation rule, then continue dependencies and workbook.
+
+## 2026-12-01T21:39:25Z - daniel - compensation-types-and-one-database
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed request: support hourly and salaried employees in one database; keep user interaction simple.
+- Proposal/rationale: separate effective-dated employment compensation from people/time rows and expose only relevant configuration fields; preserve earlier pay terms.
+- Sources/files: Daniel's current answer, prior paid/volunteer scope; normalization discussion, decisions, status and this log.
+- Verification: fresh remote main, four Markdown additions, non-force publication and exact remote content checks; local concurrent edits preserved. No application/database/payroll tests, workbook completion, Trello mutation or deployment.
+- Next owner: Daniel confirms whether actual payroll remains external; salary basis/currency and final candidate keys remain to be established.

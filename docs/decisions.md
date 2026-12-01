@@ -282,3 +282,7 @@ Confirmed by Daniel: review and verify worked hours to prevent false or inflated
 ## Paid and volunteer work scope - 2026-12-01T21:35:43Z
 
 Confirmed Daniel requirement: track employees and volunteers separately. Completely separate databases were suggested tentatively, not finalized. Assistant recommendation: distinct workflows/tables with permissions inside one PostgreSQL database and shared person/project identities. [Rationale and next question](database/normalization-discussion.md). Paid-work tracking is now in scope; payroll execution/tax/benefits scope is unconfirmed. Hourly versus salary is the next dependency question.
+
+## Compensation types and database arrangement - 2026-12-01T21:39:25Z
+
+Confirmed by Daniel: hourly and salaried employees are both supported, using one database with simple UX. This approves the prior single-database recommendation while retaining separate employee/volunteer records and permissions. Effective-dated compensation terms and conditional setup fields are assistant proposals; actual payroll calculation/execution and salary-period choices remain open. [Normalization discussion](database/normalization-discussion.md).

@@ -112,3 +112,15 @@ Paid time, pay terms, calculated amounts and actual payment are different facts.
 **Scope supersession:** earlier unpaid-only assumptions and blanket deferral of paid-work tracking are superseded by Daniel's explicit inclusion of employees. This does not automatically include payroll calculation, tax withholding, benefits, bank transfers or a complete payroll product; those have not been requested/defined. Existing ERD and workbook need a paid-work coverage pass before being called complete. No database is being provisioned or implemented by this discussion.
 
 **Next question:** will employees be paid hourly, a fixed salary, or both? This determines whether approved hours drive pay calculations or are primarily attendance/project-cost records. Recommendation: establish actual expected compensation types rather than inventing rates or unnecessary payroll features.
+
+## Hourly and salaried employees in one database - 2026-12-01T21:39:25Z
+
+**Confirmed by Daniel:** support both hourly and salaried employees; use one database as recommended; keep the user experience simple. This resolves the compensation-type and physical-database questions. Distinct employee and volunteer workflows/records and access controls remain required; no separate databases are planned.
+
+**Assistant data proposal:** attach effective-dated compensation terms to an employment record, not to the person's identity or each worked-time allocation. A term records compensation type, amount, currency, pay basis and effective interval. An hourly rate has a per-hour basis; a salary must state its period (for example annual or monthly), not an ambiguous unlabeled amount. Preserve prior terms when a worker changes rate or compensation type. Exact salary periods, currency and effective-date rules need actual team/client input; do not invent values or infer wages from volunteer hours.
+
+**Simple UX proposal:** authorized staff configure compensation terms once, using conditional fields for hourly versus salary; employees submit their work through the compact time form without re-entering pay details. Authorized staff review time separately from setting pay terms. Salary does not mean approved hours automatically multiply by an hourly rate. Employee pay details stay out of public/volunteer views.
+
+**Normalization:** person facts depend on person identity; employment facts on the employment relationship; compensation facts on a particular effective-dated term; worked time and project allocations on their own records. Candidate keys, uniqueness and non-overlapping effective intervals must be evaluated in the workbook. Do not add artificial duplicates of salary/rate to every hour row or equate a proposed decomposition with a completed 3NF proof.
+
+**Next scope question:** should actual payroll/paychecks remain outside this app, with this app supplying approved time records and recorded pay terms? Recommendation: yes for this build. Supporting hourly and salary records does not automatically authorize wage calculation, withholding, payroll filings or payment execution. No payroll integration, database, ERD change or workbook tab was created by this decision.

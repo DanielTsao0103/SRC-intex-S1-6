@@ -401,3 +401,7 @@ Daniel requires verification behind hour approval. Proposed independent review a
 ## Paid-work normalization added - 2026-12-01T21:35:43Z
 
 Daniel confirmed tracking employees as well as volunteers. Existing ERD/workbook coverage must expand to employment and paid-time facts; one database with separated records/access is recommended, not approved physical architecture. Compensation type remains open. [Discussion](database/normalization-discussion.md). No paid-work implementation, payroll processing, workbook completion or database provisioned.
+
+## Employee compensation scope confirmed - 2026-12-01T21:39:25Z
+
+Daniel approved one database and both hourly/salaried employee tracking. Proposed compensation history and simple form implications are recorded in [normalization discussion](database/normalization-discussion.md). Next question bounds actual payroll/paycheck handling; no payroll service, schema implementation or completed normalization workbook is claimed.
