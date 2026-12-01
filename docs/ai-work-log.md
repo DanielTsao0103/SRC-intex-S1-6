@@ -941,3 +941,12 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Files: discussion, decisions, status and log. No app/database/workbook changes. Exact four-file remote publication and contents verified by publication script; local concurrent edits preserved.
 - Next: Daniel defines monthly employee count; annual headcount aggregation follows. Missing historical months require source records and remain visibly incomplete.
 - Trello: update text saved locally; matching Daniel-owned card not identified/updated, so board status remains unsynced. No normalization stage marked done.
+
+## 2026-12-01T22:06:09Z - daniel - headcount-accounting-alignment
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Request: confirm month-end/year-end headcount, continue normalization and require international accounting alignment.
+- Recorded confirmed metric definitions and quality requirement; distinguished operational reporting from complete financial statements and left framework applicability unresolved.
+- Sources: IFRS Foundation IAS 1 overview and INPRF INPAS publication notice, linked in [discussion](database/normalization-discussion.md). Sources verify framework context, not SR&C compliance or local applicability.
+- Files: discussion, decisions, status, work log. Remote four-file contents verified after publication; concurrent local edits preserved. No app, database, workbook, accounting policy implementation or compliance certification.
+- Next: Daniel answers revenue-currency question; client/accountant confirms applicable reporting policies. Trello matching card remains unidentified/unmodified; pending update saved locally. No normalization completion claim.

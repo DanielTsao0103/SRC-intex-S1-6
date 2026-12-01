@@ -489,3 +489,7 @@ Confirmed team addition: simplest employee/approved-hours handoff to external pa
 ## Monthly and yearly reporting evaluation - 2026-12-01T22:03:15Z
 
 Confirmed monthly report uniqueness, corrections and multi-year retention. Candidate business-month key and derived annual reporting recorded in [normalization discussion](database/normalization-discussion.md). Next question: monthly employee-count definition; revenue/hours may be summed with consistent units, headcount cannot be summed as unique employees. No workbook tab, database implementation or historical data import completed.
+
+## Headcount evaluation answered; accounting framework pending - 2026-12-01T22:06:09Z
+
+Confirmed month-end/year-end headcount definitions in [normalization discussion](database/normalization-discussion.md). Annual headcount requires the final month's approved record. Accounting-alignment requirement recorded with no compliance claim; accountant confirmation of framework/basis/year/currency remains pending. Next normalization question: SBD-only business revenue or other currencies. No workbook stage or application implementation completed.

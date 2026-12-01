@@ -335,3 +335,7 @@ Daniel confirms a minimal handoff of employee information and approved hours to 
 ## Monthly business report uniqueness and annual history - 2026-12-01T22:03:15Z
 
 Confirmed by Daniel: one official report per business per month, corrected in place from the user's perspective; retain monthly data over multiple years and compile yearly reports. Proposed key is (business_id, report_month), with a uniqueness constraint retained if using report_id. Annual outputs derive from monthly facts rather than independent editable totals. Preserve revisions and approval rules. Employee-count semantics/annual aggregation remain unresolved; never add monthly headcounts as unique yearly employees. [Evaluation details](database/normalization-discussion.md). This is business impact reporting, not payroll.
+
+## Headcount and international accounting alignment - 2026-12-01T22:06:09Z
+
+Confirmed: monthly headcount is at month end; annual headcount is at reporting-year end, never summed across months. Daniel requests applicable international accounting standards for financial reporting. Exact framework and applicability remain unresolved; internal impact reports are not full compliant financial statements. INPAS and IFRS are not interchangeable or assumed mandates. [Evidence, scope and next currency question](database/normalization-discussion.md). No full accounting/payroll subsystem added.
