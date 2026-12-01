@@ -13,3 +13,15 @@
 | D010 | 2026-11-30 | Use repository docs as canonical team plan once adopted, with ChatGPT Page as capture/reference. | Daniel authorized the proposed shared-brain setup | Adopted for this repository; no claim of every teammate’s review | Merged repo docs are canonical; Page additions must be reconciled |
 
 Add new entries with source links, rationale, consequences and superseded decision IDs. Never convert an assistant proposal into a confirmed decision without evidence.
+
+
+## D011 — Mandatory AI shared-brain writeback
+
+- Date: November 30, 2026 (America/Denver); December 1 in UTC.
+- Origin / owner: Daniel Tsao, explicit instruction to keep all meaningful prompt-driven repository changes and new project information in a consecutive shared repository record.
+- Status: Confirmed by Daniel; documented on main. Individual teammate adoption and cross-tool automatic loading are not verified.
+- Decision: Every participating AI must read current repository instructions and the [AI work log](ai-work-log.md) at session start. Every qualifying task must append a dated log entry, update affected current documents, publish authorized work, and report synchronization status before completion. This includes planning and new understanding with no code diff.
+- Rationale / consequences: Shared project knowledge must survive private chats and remain recoverable across teammates. Record concise conclusions, evidence and rationale, preserve prior history and concurrent entries, and distinguish proposals from confirmed decisions. Secrets, sensitive personal information and private internal reasoning are excluded.
+- Implementation / evidence: [AGENTS.md](../AGENTS.md), [README.md](../README.md), [AI_START_HERE.md](../AI_START_HERE.md), [status.md](status.md), and log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback. Policy commit [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6); subsequent commits are available in file history.
+- Affected requirements: Team documentation and handoff workflow. No product, course, access-control or deployment requirement changes.
+- Supersession: Extends D004 and D010; does not replace the original PRD or preserve a competing live specification in the baseline snapshot.
