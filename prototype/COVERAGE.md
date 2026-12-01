@@ -1,0 +1,43 @@
+# Slice 1 screen and state coverage
+
+R = represented UI/content slot, S = simulated local behavior, D = deferred production behavior/content, C = needs clarification. R and S do not mean the original product requirement is Complete. Planned slice 2/3 entries remain outside this slice. [Full requirement trace](TRACEABILITY.csv) covers every inventory ID, including non-screen obligations.
+
+Sketch references are human-readable panel positions in [01](../docs/prototype/sketches/01-core-screen-sketches.png) and [02](../docs/prototype/sketches/02-screen-layout-variants.png), not runtime assets.
+
+| Screen / state | Sketch panel | Requirement IDs | R/S/D/C | Functional vs non-functional elements |
+| --- | --- | --- | --- | --- |
+| Shared banner, reset, logo, nav, footer, skip link | 01 lower row public headers; 02 middle-row headers | NAV-06, NAV-07, NAV-08, COMP-02, PROTO-02, PROTO-04, SOC-02, NFR-A11Y-01 | R/S | Functional links/reset and semantic controls; non-functional text logo, contact/social gaps |
+| Home mission/photo/Learn more | 01 lower row second panel; 02 middle row first/second panels | PUB01, PUB01a, DES-01, NAV-02, VID-01 | R | Functional video-route link; non-functional photo and mission-copy slots |
+| Home three pillars | Same landing panels | PUB01, PUB02, PUB02a | R | Functional pillar links; approved program details deferred |
+| Home two paths + About preview | 02 middle row third split-entry panel and fourth tall home panel | USR-01, USR-03, FUND-PG-03, NAV-03, NAV-04 | R | Functional get-involved and About links; no duplication of alternative whole-page layouts |
+| Home results empty | PRD extension to landing | PUB03, SM-02, MET-01, MET-02, MET-05 | R/D | Non-functional results slot; real aggregates deferred |
+| About facts + chart gaps | 02 split-entry panel's About area; PRD expansion | PUB01b, NAV-04, DASH-01, PUB05 | R/D | Non-functional fact/chart slots; real content and figures absent |
+| Work With Us hero, CTA, story, repeated CTA, need/response | 01 lower right Donation; 02 middle split-entry donor path | FUND-PG-01, FUND-PG-02, DES-04, PUB06 | R | Functional inquiry links; story/photo/need slots non-functional |
+| Work With Us results and three support categories | 01 Donation “what each $ does”, interpreted via PRD §21 | PUB03, D2I-05, D2I-06, FUND-PG-01 | R/D | Explanatory labels only; no calculator, numbers, allocation or payment |
+| Work With Us Donor/funder, University, Business/NGO paths | 01 Donation inquiry CTA + PRD PUB06 | PUB06, INQ-01, INQ-18, UNI01b | S/D | Functional type-prefilled links; donor default editable to funder; university scoring/milestones deferred |
+| Volunteer activity/photo and join CTA | 01 lower row third panel; 02 middle-row fourth volunteer path | PROTO-06, PUB06, INQ-18 | R/S | Functional volunteer/mentor prefill; role content/photo non-functional |
+| Three pillar pages (education/basic-needs/job-creation) | Landing pillar boxes | PUB02, PUB02a | R/D | Goals/projects/photos/stories/results stubs; no approved records |
+| Businesses | PRD extension, no dedicated paper panel | PUB02, CONT-04 | R/D | Non-functional profile-fields description; no figures |
+| Impact & Accountability | PRD extension | PUB04, PUB04a, PUB05, PUB05a | R/D | Map/list fallback note and report gaps; no working map, list, report or chart |
+| Solomon Islands | Public sketch header “Solomon Is” | NAV-05 | R/C | Proposed introductory stub; locally informed facts pending |
+| Mission video poster | Mission/Learn more interpretation | VID-01, VID-02 | R/D | Non-functional poster; no media or playback controls |
+| Mentorship disabled | 02 middle-right header, PRD §20 | MENT-02, MENT-03, MENT-04 | S/D | Fixed off state; no real admin toggle/permissions/intake |
+| Inquiry pristine / editable prefill | Donation and Volunteer “fill out form”; exact fields from PRD | INQ-01–15, INQ-18, PUB06 | S | Functional local controls, hidden source from referring route; no transmission |
+| Individual vs organization; type-dependent giving/university fields | PRD, not inferred from handwriting | INQ-05, INQ-09, INQ-10 | S/C | Functional conditional rendering/validation; individual heuristic and ranges proposed |
+| Inquiry errors + focused summary + inline error links | PRD accessibility requirement | INQ-01–13, NFR-A11Y-01, T-INTAKE | S | Functional local validation/focus; real keyboard/screen-reader review pending |
+| Fill fictional sample; consent still unchecked | Prototype boundary, no paper equivalent | PROTO-04, INQ-12, INQ-13, INQ-15 | S | Functional sample values; explicit separate optional newsletter and required contact consent |
+| Done with receipt; direct-entry/no receipt; back; reset | PRD inquiry workflow extension | INQ-14, INQ-19, INQ-20, CRM03, PROTO-04 | S/D | Functional local receipt/reset/back; all saving/owner/email services deferred |
+| Contact and Privacy stubs | PRD extension / shared footer | PUB05, NFR-PRIV-01, COMP-02 | R/D | Functional contact-to-inquiry link; named contact and actual policy absent |
+| Admin placeholder | 01 top row; 02 top row | ADM01, CRM01, CRM02, ROLE-01, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 2; auth/DB/permissions deferred |
+| Field placeholder | 01 lower left; 02 bottom row first three panels | ENT-01, FIN-01–11, FLD01–07, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 3; real offline/sync/upload deferred |
+| Unknown hash / 404 | Shell addition | PROTO-02, NAV-06 | S | Functional return-home link; one focused h1 |
+| Mobile/desktop/zoom/reduced motion | All paper alternatives; PRD §6/§22 | NFR-A11Y-01–03, NFR-BW-01–03, PROTO-08 | R/C | Responsive CSS/no motion implemented; rendered geometry/screenshots/timing not verified |
+| Unlabeled layout panel | 02 lower right | PROTO-07, PROTO-10 | C | No behavior inferred; ask sketch author |
+
+## Interpretations preserved for FigJam
+
+- Chose the mission-first landing hierarchy, retained split donor/volunteer entry as a band, and added a separate About page with a Home preview. Alternatives remain in both source PNGs.
+- “Donate” becomes Work With Us and links to inquiry. “What each $ does” becomes three explicitly separate support categories without amounts or calculations.
+- “Sanitize” becomes Basic human needs per dispatch, retaining original naming conflicts in OPEN-QUESTIONS.md.
+- Sketch counts, employee figures, money, charts and drawn people are not copied into runtime.
+- Wednesday evidence can circle working links/buttons/local form controls and cross out actual submission, maps, reports, metrics, media, auth, admin and field services. DOM checks are not desktop/mobile screenshots or evidence of persistence. Claude QA must add real browser captures; the team must still produce original course board evidence and a deployed database-backed feature.

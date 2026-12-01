@@ -46,3 +46,14 @@ Daniel adopted the [same-session fast path](../AGENTS.md#fast-path-for-context-o
 ## Prototype orchestration plan — November 30, 2026 (Mountain Time)
 
 Claude reviewed the full repository and both sketch boards, and proposed a three-slice frontend-only prototype: (1) shell and public journey, (2) admin, (3) field. Each slice is one Codex assignment that Daniel authorizes separately. To make sure no requirement is missed, every prototype PR traces against the new [requirements inventory](prototype/requirements-inventory.md). Items a frontend-only prototype cannot meet (database, auth, email, sync, AWS) are recorded as deferred to production, not faked. Nothing has been built yet. Open questions added by this review are listed in the [AI work log](ai-work-log.md) entry "prototype-orchestration-plan". They include four pillar-name variants, undefined giving ranges, and the PR #3 decision-ID collision.
+
+
+## Prototype slice 1 — November 30, 2026 Mountain Time / December 1 UTC
+
+Daniel authorized the shell + public journey assignment via Claude orchestrator. OpenAI Codex (CLI) implemented the local frontend under [prototype/](../prototype/README.md) on `daniel/prototype-lofi`, base `7b929e4`. Public routes, full conditional inquiry, demo confirmation/reset, and placeholders for slices 2/3 exist; no production services, real submissions, media, figures or deployment. This supersedes the earlier “nothing built / build authorization pending” notes for slice 1 only.
+
+**Verified result:** locked install/build/strict typecheck pass; DOM navigation/validation/focus/reset tests pass; raw build 218,593 bytes (gzip 68,194). The [trace](../prototype/TRACEABILITY.csv) preserves all 402 inventory IDs; README marks original obligations Complete or Not complete. [D014](decisions.md#d014--prototype-slice-1-defaults-provisional-id) records proposed defaults without claiming team adoption.
+
+**Not verified / blockers:** Chrome launch failed and browser host was unavailable. No real keyboard/layout/zoom/screenshots/Lighthouse/slow-3G checks ran. QA is pending; WCAG 2.2 AA and course DoD are not complete. Git staging was denied creating `.git/index.lock`, so all changes are **local, uncommitted and unsynced**; HEAD is still the base. Nothing pushed, merged or deployed.
+
+Next: Claude QA performs the [browser checklist](../prototype/verification/results.md), then the orchestrator commits with the required co-author footer, refreshes decision IDs, and pushes/opens the reviewed implementation PR. No merge or deployment is authorized. Daniel/Ivy supply the Trello card. See [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md) and work-log entry `2026-12-01T01:57:23Z-daniel-prototype-slice1`.

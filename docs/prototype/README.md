@@ -40,3 +40,8 @@ Commit prototype work to the repo when authorized. A static GitHub Pages (`.gith
 ## Requirement traceability
 
 Use the [requirements inventory](requirements-inventory.md) as the checklist for prototype coverage. Each prototype PR maps every inventory ID to Represented, Simulated, Planned slice, Deferred to production, or Needs clarification. The authoritative PRD still governs.
+
+
+## Authorized slice 1 update — December 1, 2026 UTC
+
+Daniel's November 30 Mountain Time dispatch authorized Codex to build the shell/public slice using the supplied defaults. This supersedes the capture-only restriction above for slice 1; defaults remain proposed pending Daniel/team confirmation as recorded in [D014](../decisions.md#d014--prototype-slice-1-defaults-provisional-id). [Local prototype and behavioral checklist](../../prototype/README.md), [screen coverage](../../prototype/COVERAGE.md), and [402-item trace](../../prototype/TRACEABILITY.csv) are available. Build/typecheck/DOM checks pass; browser QA and local commit are blocked in the builder environment. No push, PR, merge or deployment occurred. [Handoff](../handoffs/2026-12-01-daniel-prototype-lofi.md) records exact next steps.

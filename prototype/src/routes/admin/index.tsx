@@ -1,0 +1,1 @@
+export function AdminPlaceholder() { return <><h1 tabIndex={-1}>Staff area (demo)</h1><p>Planned in prototype slice 2.</p><p>Authentication and permissions: Deferred to production.</p><a href="#/field">Field area (demo)</a></>; }

@@ -1,0 +1,11 @@
+PASS: exact 402 unique inventory IDs, exact columns, no blank cells, README has every ID.
+PASS: no hidden Unicode format characters in authored source/prose.
+PASS: no network/storage/form-action APIs in app source or built JS.
+PASS: contrast #242424 on #faf9f6: 14.74:1
+PASS: contrast #242424 on #e7e7e2: 12.51:1
+PASS: contrast #242424 on #efefeb: 13.47:1
+PASS: contrast #16534c on #faf9f6: 8.40:1
+PASS: contrast #16534c on #efefeb: 7.67:1
+PASS: contrast #ffffff on #16534c: 8.84:1
+PASS: raw total 218593 bytes; gzip total 68194 bytes (Python gzip level 9).
+LIMIT: static colors/bytes do not establish rendered accessibility, transfer timing or device performance.

@@ -1,0 +1,115 @@
+// DOM simulation only: this cannot establish layout, browser keyboard behavior or WCAG conformance.
+// Keep jsdom outside the prototype dependency tree: SRCA_QA_MODULES=/tmp/srca-qa/node_modules.
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync, readdirSync } from 'node:fs';
+const require = createRequire(`${process.env.SRCA_QA_MODULES || '/private/tmp/srca-qa/node_modules'}/../package.json`);
+const { JSDOM } = require('jsdom');
+const root = new URL('../', import.meta.url);
+const asset = readdirSync(new URL('dist/assets', root)).find(name => name.endsWith('.js'));
+const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/#/', runScripts: 'outside-only', pretendToBeVisual: true });
+const w = dom.window;
+const d = w.document;
+const calls = [];
+w.scrollTo = () => {};
+w.fetch = (...args) => { calls.push(args); throw new Error('Network forbidden'); };
+w.XMLHttpRequest = class { constructor() { calls.push('XHR'); throw new Error('Network forbidden'); } };
+w.eval(readFileSync(new URL(`dist/assets/${asset}`, root), 'utf8'));
+const settle = () => new Promise(resolve => setTimeout(resolve, 25));
+const text = () => d.body.textContent;
+const button = label => [...d.querySelectorAll('button')].find(el => el.textContent === label);
+async function route(path) { w.location.hash = path; await settle(); }
+async function click(el) { assert.ok(el); el.click(); await settle(); }
+async function set(id, value) {
+  const el = d.getElementById(id); assert.ok(el, id);
+  const proto = el.tagName === 'SELECT' ? w.HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+  el.dispatchEvent(new w.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+  await settle();
+}
+await settle();
+const destinations = new Set();
+const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
+for (const path of routes) {
+  await route(path);
+  assert.equal(d.querySelectorAll('h1').length, 1, path);
+  assert.ok(text().includes('Prototype — demo data only. Nothing you enter is sent or saved.'), path);
+  assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
+  assert.ok(d.title.includes(d.querySelector('h1').textContent), `title: ${path}`);
+  for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));
+  for (const element of ['header', 'nav', 'main', 'footer']) assert.ok(d.querySelector(element));
+  for (const el of d.querySelectorAll('input:not([type="hidden"]),select,textarea')) assert.ok(el.labels.length, el.id);
+}
+assert.ok(text().includes('Page not found'));
+for (const destination of destinations) {
+  await route(destination);
+  assert.ok(!text().includes('Page not found'), destination);
+}
+console.log(`PASS: all ${destinations.size} rendered internal link destinations resolve.`);
+console.log('PASS: 19 routes, shared banner/landmarks, h1/title, control labels, unknown route.');
+await route('/');
+await click(d.querySelector('.skip-link'));
+assert.equal(d.activeElement.id, 'main');
+console.log('PASS: simulated skip-link activation preserves route and focuses main.');
+for (const [path, type] of [['/work-with-us', 'donor'], ['/work-with-us', 'university'], ['/work-with-us', 'business'], ['/volunteer', 'volunteer/mentor']]) {
+  await route(path);
+  await click([...d.querySelectorAll('a')].find(el => el.hash === `#/inquiry?type=${encodeURIComponent(type)}`));
+  assert.equal(d.getElementById('type').value, type);
+  assert.equal(d.querySelector('[name="sourcePage"]').value, `#${path}`);
+  assert.equal(Boolean(d.getElementById('range')), type === 'donor');
+  assert.equal(Boolean(d.getElementById('university')), type === 'university');
+}
+console.log('PASS: donor, university, business and volunteer path prefills and source.');
+await route('/inquiry');
+await click(button('Preview demo confirmation'));
+assert.equal(d.activeElement.className, 'error-summary');
+const links = [...d.querySelectorAll('.error-summary a')];
+assert.equal(links.length, 8);
+for (const link of links) {
+  const id = link.hash.slice(1);
+  assert.ok(d.getElementById(`${id}-error`));
+  await click(link); assert.equal(d.activeElement.id, id);
+  assert.equal(w.location.hash, '#/inquiry');
+}
+console.log('PASS: empty form, focused error summary, all 8 error targets and inline messages.');
+await set('type', 'university');
+assert.ok(d.getElementById('organization')); assert.ok(d.getElementById('university')); assert.ok(!d.getElementById('range'));
+await click(button('Preview demo confirmation'));
+assert.ok(d.getElementById('organization-error')); assert.ok(d.getElementById('university-error'));
+await set('type', 'funder');
+assert.ok(d.getElementById('organization')); assert.ok(d.getElementById('range')); assert.ok(!d.getElementById('university'));
+await click(button('Preview demo confirmation'));
+assert.ok(d.getElementById('range-error'));
+await click([...d.querySelectorAll('label')].find(el => el.textContent.includes('I am inquiring as an individual')).querySelector('input'));
+assert.ok(!d.getElementById('organization'));
+console.log('PASS: type stays editable, organization individual toggle, university/funder conditions.');
+await route('/work-with-us');
+await click([...d.querySelectorAll('a')].find(el => el.hash === '#/inquiry?type=donor'));
+await click(button('Fill with sample data'));
+assert.equal(d.getElementById('email').value, 'demo.person@example.com');
+assert.equal(d.getElementById('newsletter').checked, false);
+await click(button('Preview demo confirmation'));
+assert.ok(d.getElementById('consent-error'));
+await set('email', 'invalid');
+await click(button('Preview demo confirmation'));
+assert.ok(d.getElementById('email-error'));
+await set('email', 'demo.person@example.com');
+await click(d.getElementById('consent'));
+await click(button('Preview demo confirmation'));
+assert.equal(w.location.hash, '#/inquiry/done');
+assert.ok(text().includes('NOT sent or saved.'));
+assert.ok(text().includes('#/work-with-us'));
+assert.ok(text().includes('Donor'));
+assert.equal(calls.length, 0);
+console.log('PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.');
+w.history.back(); await settle(); await settle();
+assert.ok(d.querySelector('form')); assert.equal(d.getElementById('name').value, '');
+await click(button('Fill with sample data')); await click(button('Reset demo'));
+assert.equal(w.location.hash, '#/inquiry');
+for (const id of ['type', 'name', 'email', 'message']) assert.equal(d.getElementById(id).value, '');
+assert.ok(!d.querySelector('.error-summary')); assert.equal(d.getElementById('consent').checked, false);
+await route('/inquiry/done'); assert.ok(text().includes('No demo confirmation is available'));
+console.log('PASS: back does not resubmit; reset strips prefill, clears values/errors/receipt.');
+assert.equal(d.querySelectorAll('input[type="password"],input[type="file"],iframe,video').length, 0);
+console.log('LIMIT: no real browser, CSS layout, manual keyboard, screenshots, Lighthouse or throttle evidence.');
+w.close();

@@ -1,0 +1,17 @@
+[
+  {
+    "asset": "assets/index-CJfOJRUB.js",
+    "raw_bytes": 213681,
+    "gzip_bytes": 66229
+  },
+  {
+    "asset": "assets/index-gkqAqPzb.css",
+    "raw_bytes": 4329,
+    "gzip_bytes": 1609
+  },
+  {
+    "asset": "index.html",
+    "raw_bytes": 583,
+    "gzip_bytes": 356
+  }
+]

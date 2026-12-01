@@ -1,0 +1,4 @@
+.build-report-slice1.md
+verification/screenshots/
+verification/lighthouse/
+.playwright-cli/

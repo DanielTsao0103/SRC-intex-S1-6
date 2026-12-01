@@ -39,3 +39,17 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **Confirmed decision:** Repo context, evidence and status updates do not wait for team review. The agent lands eligible context-only changes on main; if it uses a PR, it merges it after verification when repository rules allow. Implementation and substantive specification changes retain the normal review path.
 - **Claude handoff:** Provide the full repository rather than a PR diff alone, so the orchestrator can recover the authoritative context and sources. Prefer current main with the accompanying commit if delivered as a snapshot.
 - **Follow-up:** Extends D011. See [AGENTS.md](../AGENTS.md#fast-path-for-context-only-shared-brain-updates).
+
+
+## D014 — Prototype slice 1 defaults (provisional ID)
+
+- **Date / owner:** November 30, 2026 Mountain Time (December 1 UTC); Daniel Tsao, PO.
+- **Origin:** Assistant proposal using the Claude orchestrator defaults supplied in Daniel's authorized slice-1 dispatch. The assignment calls defaults (a)–(e) PROPOSED pending Daniel confirmation, but later calls the implementation defaults confirmed. Build authorization is explicit; product/team adoption is conservatively not promoted. See the [exact conflict and proposed grouping](../prototype/OPEN-QUESTIONS.md).
+- **Status:** Proposed — pending team review; defaults (a)–(e) also pending Daniel's confirmation. Implemented for local prototype review only.
+- **Proposal:** Vite + React + strict TypeScript under `/prototype`, minimal pinned dependencies and lockfile, in-repo hash routing and relative assets; Home mission/pillars/two paths/About preview plus separate About; Work With Us label; Education / Basic human needs / Job creation; SRCA text-logo placeholder; frontend-only in-memory demo with reset.
+- **Rationale / consequences:** Review the public journey without claiming backend, data, auth, payments, email, sync or AWS. Reuse app/components/fixtures boundaries for later admin/field slices. Vite 7.3.8 selected after install audit; no extra app dependencies.
+- **Source / affected requirements:** Authorized slice assignment dated November 30, 2026; PRD §5/§6/§22/§23; PUB01–06, NAV-01–08, INQ-01–21, PROTO-01–12. [Coverage](../prototype/COVERAGE.md), [trace](../prototype/TRACEABILITY.csv), [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md).
+- **Supersession:** Extends D006/D012 for this prototype only; preserves historical/source wording and final AWS requirements. Explicit automated dispatch and slice build permission supersede prior manual-dispatch/capture-only wording for this task. No PRD edits.
+- **ID coordination:** Read-only remote main check returned 7b929e4; D014 is free there. No PR opened. Orchestrator must refresh main and allocate the next free ID at PR time. Existing PR #3's D012 collision remains Drew's follow-up, not repaired here.
+- **Open:** Pillar variants, giving ranges, individual qualifier, unlabeled sketch panel, actual assets/contact, no Trello card; see OPEN-QUESTIONS.
+- **Publication:** Local uncommitted work only. Builder cannot create `.git/index.lock`; orchestrator must commit after QA with the required Codex co-author footer.
