@@ -86,3 +86,15 @@ No workbook tab, SQL, ERD revision, live database, app behavior, board completio
 **Next question:** may a staff member approve hours they personally worked, or must another authorized staff member review them? Recommendation: another reviewer for one's own hours. This is an assistant proposal, not a course-mandated separation-of-duties rule. Do not infer the answer merely because the submitter has staff access.
 
 No timer, offline workflow, permission enforcement, normalization workbook, ERD revision or SQL implementation was built by this documentation update.
+
+## Verification of worked hours - 2026-12-01T21:33:03Z
+
+**Confirmed Daniel requirement:** use an approval process with later verification to prevent false or inflated hour logs; trust alone is insufficient. Daniel also expressed concern about losing money through false logs. This does not by itself confirm paid-time or payroll scope: the current records describe unpaid volunteer work, and earlier design explicitly separates paid employment hours.
+
+**Assistant proposal following the prior self-approval question:** another authorized staff member verifies a person's claimed work before approving it; a worker cannot approve their own worked time. Review actual work/date/project and the time split, identify duplicates or implausible totals, and record the reviewer, review time and outcome. A click alone is not evidence that the work occurred. The exact verification source (for example project supervisor confirmation or existing attendance record) remains to be agreed; do not impose photos, GPS surveillance or repeated attachments on the low-data submission form without a demonstrated need.
+
+**Workflow proposal:** submitted records remain pending until verified; accept, reject or request correction, retaining the original submission and review history. Changes to already approved time require re-review and must not silently alter approved totals. Public/internal approved-hour totals include only approved versions. Approval reduces risk but is not proof that all fraud is prevented.
+
+**Database consequence (proposal):** worked-by, entered-by and reviewed-by remain distinct facts. Preserve review events linked to the exact session revision and its allocations so later edits cannot inherit an old approval. Audit history is separate from an editable current-status summary; exact keys and constraints belong in the normalization workbook and revised ERD. Independent-review permissions must be enforced server-side when implemented.
+
+**Next required scope question:** are these records exclusively unpaid volunteer hours, or must the system also track paid staff/contractor hours that affect payments? Do not add payroll, wage calculations, payment authorization or any monetary value for volunteer time without that answer. No hour verification, fraud test, payroll function or database implementation is claimed by this note.

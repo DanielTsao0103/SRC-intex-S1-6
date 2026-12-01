@@ -274,3 +274,7 @@ Confirmed by Daniel: divide actual worked time among supported projects without 
 ## Low-data volunteer hour entry - 2026-12-01T21:30:28Z
 
 Confirmed Daniel direction: volunteers and staff may submit hours, with staff approval required and simple low-data forms for both. Proposed implementation defaults volunteer/date, captures recorder metadata automatically and separates worked-by, entered-by and approved-by relationships. The Workday comparison is not explicit approval to build a live timer. [Details and open self-approval question](database/normalization-discussion.md).
+
+## Verified hour approvals - 2026-12-01T21:33:03Z
+
+Confirmed by Daniel: review and verify worked hours to prevent false or inflated logs; trust alone is insufficient. Assistant proposal: independent reviewer, exact-version review history and re-review after corrections. Verification source and unpaid-versus-paid scope remain open; concern about money does not authorize payroll. [Discussion](database/normalization-discussion.md).

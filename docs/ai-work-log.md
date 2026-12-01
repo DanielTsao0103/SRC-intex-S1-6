@@ -768,3 +768,13 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel current answer and existing normalization/field requirements; discussion, decisions, status and this log.
 - Verification: fresh remote main, four Markdown additions, non-force publication and exact remote content checks. Local concurrent edits preserved. No application/database/offline test, workbook completion, Trello mutation or deployment.
 - Open/next: Daniel decides staff self-approval for their own worked time; then continue dependencies and course workbook.
+
+## 2026-12-01T21:33:03Z - daniel - verify-worked-hours
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed request: approval backed by verification to address false/inflated hours and concern about money.
+- Proposal/rationale: independent review of actual work, exact-revision approval history and re-review after corrections; preserve a simple low-data submission form.
+- Uncertainty: current model is volunteer time; paid-time/payment scope and verification source are unconfirmed. No payroll requirement inferred.
+- Sources/files: Daniel current response, prior approval/no-double-counting decisions; discussion, decisions, status and this log.
+- Verification: fresh remote main, four documentation additions, non-force update and exact remote content checks. Local concurrent edits preserved. No application/database/fraud tests, workbook completion, Trello mutation or deployment.
+- Next owner: Daniel clarifies whether paid staff/contractor hours are also in scope.

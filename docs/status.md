@@ -393,3 +393,7 @@ Daniel confirmed no double counting across projects. The [normalization discussi
 ## Volunteer entry roles clarified - 2026-12-01T21:30:28Z
 
 Both volunteer self-entry and staff-assisted hour entry are confirmed, with staff approval retained. Compact form and offline submission behavior are documented as proposals/retained field requirements, not implemented features. [Normalization discussion](database/normalization-discussion.md). Next: resolve staff approval of their own worked hours; workbook and final ERD/SQL remain unfinished.
+
+## Hour verification requirement - 2026-12-01T21:33:03Z
+
+Daniel requires verification behind hour approval. Proposed independent review and revision-specific evidence are documented in [normalization discussion](database/normalization-discussion.md). No fraud-prevention or payroll functionality is implemented; next question resolves unpaid-only versus paid-time scope.
