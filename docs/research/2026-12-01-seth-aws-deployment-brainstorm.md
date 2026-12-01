@@ -1,5 +1,30 @@
 # AWS deployment brainstorm for SR&C
 
+## App login and TLS passed; permissions check next
+
+Date: 2026-12-01T23:51:22Z. Seth reports exact fresh-login result `intex | intex_app | t`. This resolves app authentication and TLS transport from the user-operated VPC CloudShell session. It does not establish Beanstalk connectivity, certificate hostname verification, secret value consistency through automated retrieval, schema access or least privilege.
+
+Next bounded stage, run as current intex_app in psql (read-only):
+
+```sql
+\x on
+SELECT rolname,
+       rolsuper AS superuser,
+       rolcreatedb AS create_databases,
+       rolcreaterole AS manage_roles,
+       rolreplication AS replication,
+       rolbypassrls AS bypass_row_security,
+       EXISTS (SELECT 1 FROM pg_auth_members WHERE member = r.oid) AS has_role_memberships,
+       has_database_privilege(current_user, current_database(), 'CREATE') AS create_schemas,
+       has_schema_privilege(current_user, 'public', 'CREATE') AS create_in_public
+FROM pg_roles AS r
+WHERE rolname = current_user;
+```
+
+Expected for the intended new login: rolname intex_app and all displayed boolean flags false. If membership or CREATE flags are true, inspect their sources before changing permissions; do not revoke shared PUBLIC grants blindly. This is an initial role/membership/DDL check, not a complete object/function/default-privilege audit. After this result, discover the actual Beanstalk EC2 instance profile/role and platform before granting exact-secret GetSecretValue and configuring environment-secret references. No schema migration or runtime integration is performed here.
+
+Sources checked: PostgreSQL 18 [pg_roles](https://www.postgresql.org/docs/18/view-pg-roles.html), [privilege functions](https://www.postgresql.org/docs/18/functions-info.html), [pg_auth_members](https://www.postgresql.org/docs/18/catalog-pg-auth-members.html). No passwords or secret values accessed/stored. No AWS or SQL command execution by Codex.
+
 ## App secret and password entry reported; fresh login next
 
 Date: 2026-12-01T23:47:40Z. Requester/owner: Seth Sherman. This reconciles the previously unsynced ARN/role-bootstrap guidance and command correction.

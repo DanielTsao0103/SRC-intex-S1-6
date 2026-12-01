@@ -1254,3 +1254,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Open: fresh app login/SSL result, role attributes/effective privileges, secret contents/settings, approved schema grants, verified TLS and Beanstalk integration.
 - Next / owner: Seth exits psql, reconnects as intex_app using the app password, and reports read-only database/user/SSL query output.
 - Follows: 2026-12-01T23:23:22Z admin-sql-login-and-app-secret-stage; incorporates previously local 23:37:58Z handoff. No new architecture decision or Daniel-owned task status change.
+
+## 2026-12-01T23:51:22Z - seth - app-login-tls-passed
+
+- Requester / owner / tool: Seth Sherman / Seth / Codex desktop; continued authorized handoff sync.
+- Branch: context-only main update based on 742a5d4dd3bc480088ad7badbe47ebce8dac46e6; existing local work preserved.
+- Request / result: Seth supplied intex | intex_app | t from the fresh app-login query and asked for the next step.
+- Classification: verified from user-supplied query result, not independent AWS access; read-only permission-check proposal.
+- Changes / rationale: record successful app SQL identity/database/encryption; inspect role flags, memberships and CREATE privileges before Beanstalk integration.
+- Sources / files: user result, PostgreSQL 18 catalog/privilege-function docs; status, AWS research and this log.
+- Checks / limits: reviewed additive documentation, query semantics and preserved remote content; no secret values, AWS changes, SQL execution, schema migration or deployment by Codex.
+- Next / owner: Seth supplies permission-query output; then inspect actual Beanstalk profile/platform and prepare narrowly scoped app-secret integration. Full effective privileges and production TLS validation remain open.
+- Follows: 2026-12-01T23:47:40Z app-password-report-and-handoff-sync. No new architecture decision or Daniel-owned card change.

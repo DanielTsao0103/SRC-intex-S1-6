@@ -1,5 +1,9 @@
 # Project status
 
+## App PostgreSQL login and TLS passed; permissions check next - 2026-12-01T23:51:22Z
+
+Seth supplied `intex | intex_app | t` from the requested fresh-login query. This verifies the reported app SQL identity/database and encrypted transport from VPC CloudShell; no independent Codex connection or Beanstalk test occurred. Next: read-only inspection of elevated role flags, role memberships, database CREATE and public-schema CREATE before preparing Beanstalk secret access. [Query and boundaries](research/2026-12-01-seth-aws-deployment-brainstorm.md#app-login-and-tls-passed-permissions-check-next). Full effective privileges, certificate hostname verification, secret configuration and app integration remain open.
+
 ## App password entry reported; fresh app login pending - 2026-12-01T23:47:40Z
 
 Seth supplied app secret ARN `arn:aws:secretsmanager:us-west-1:754947719325:secret:intex/app/db-Zsx50r`, then reported entering the app password twice and returning to `intex=>`. This is user-reported completion of the interactive password step; neither CREATE ROLE/ALTER ROLE output nor a fresh `intex_app` login has been supplied. Returning to the prompt alone does not prove success. A preceding psql connection error came from curly quotes; quote-free connection flags now avoid that parsing issue.
