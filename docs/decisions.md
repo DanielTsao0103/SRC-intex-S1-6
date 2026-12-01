@@ -25,3 +25,10 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - Implementation / evidence: [AGENTS.md](../AGENTS.md), [README.md](../README.md), [AI_START_HERE.md](../AI_START_HERE.md), [status.md](status.md), and log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback. Policy commit [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6); subsequent commits are available in file history.
 - Affected requirements: Team documentation and handoff workflow. No product, course, access-control or deployment requirement changes.
 - Supersession: Extends D004 and D010; does not replace the original PRD or preserve a competing live specification in the baseline snapshot.
+
+## D012 — Stage the paper prototype before implementation
+
+- **Date / owner:** November 30, 2026 (Mountain Time); Daniel Tsao.
+- **Confirmed direction:** Preserve the team sketches as design input. Claude plans the work and prepares assignments; Codex builds after Daniel authorizes it. The future prototype is low fidelity and frontend only with synthetic interactions. Final system requirements remain in the PRD.
+- **Boundary:** Current task is capture and handoff only. No backend, database, live integrations, or deployment for the prototype stage. A GitHub Pages link is a possible later static preview and has not been authorized or configured here.
+- **Evidence / next step:** [Paper sketches and scope](prototype/README.md), [Claude handoff](prototype/claude-orchestrator-prompt.md). Claude should reconcile mockup alternatives and PRD constraints before recommending the first build slice.

@@ -38,3 +38,13 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Open questions / blockers: Teammates must provide their AI repository access and explicitly load the start instructions if not automatically discovered.
 - Next steps / owner: Each teammate and their AI reads current repo state at session start, logs qualifying work, updates current documents, and reports publishing/access blockers honestly.
 - Supersedes / follows up: Extends the repository-first workflow while preserving original requirements and planning snapshots.
+
+## 2026-12-01T01:09:47Z — daniel — paper-prototype-handoff
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / ChatGPT Codex.
+- Branch / commit or PR: `docs/paper-prototype-handoff`; see the GitHub branch or PR.
+- Request / classification: Save the two Team 1-06 sketch photos and update Claude's orchestrator prompt. Daniel confirmed the next build will be low fidelity and frontend only; build work is deferred until Claude plans and Daniel authorizes it.
+- Changes / rationale: Preserve originals, index the sketch variants and map planned public, admin and field views. Document demo boundaries and give Claude a repeatable handoff to Codex without introducing competing product requirements.
+- Sources / files: Daniel's November 30 instruction and two attached photos; [prototype brief](prototype/README.md), [Claude prompt](prototype/claude-orchestrator-prompt.md), PRD, README, AI start instructions, status and D012.
+- Verification / limits: Both PNGs checked against attachment dimensions and original bytes; documentation links and changed paths checked. No application code, build, tests, integration, or deployment.
+- Open questions / next steps: Claude compares sketch variants and PRD coverage, identifies decisions, and drafts one Codex assignment for Daniel to authorize. Static preview sharing remains a separate decision.

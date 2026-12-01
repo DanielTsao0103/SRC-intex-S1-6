@@ -36,3 +36,7 @@ Original assignment sources remain authoritative for original requirements. New 
 
 ## Not included
 No production app, database, deployment, received client photos/documents, completed mission video or course-board export is included. Links to source material are in docs/source-index.md. The separate employment-research report is referenced there; its bytes could not be retrieved for this bundle. Review it separately before treating any finding as current.
+
+## Paper prototype handoff
+
+Review the [original paper sketches and frontend prototype brief](docs/prototype/README.md). Use the [Claude orchestration prompt](docs/prototype/claude-orchestrator-prompt.md) to plan the work before Codex builds. The current step is documentation and coordination only.
