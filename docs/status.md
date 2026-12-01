@@ -27,3 +27,10 @@ Public inquiry → saved contact/inquiry → staff owner/status → acknowledgme
 
 ## Update rule
 Each contributor updates only supported status with date and evidence/PR links. Attach large/private evidence in the authorized course or client system, not git. A merge, demo or planned test is not deployment evidence.
+
+
+## Shared-brain workflow update — November 30, 2026 (America/Denver)
+
+Daniel requires every qualifying AI task to persist code changes, planning changes and new project knowledge in the repository. [AGENTS.md](../AGENTS.md) contains the mandatory writeback policy; [ai-work-log.md](ai-work-log.md) is the ongoing chronological record and entry template. README.md and AI_START_HERE.md now direct teammates and tools to this process. These documentation changes are saved on main; the policy commit is [34f8524](https://github.com/DanielTsao0103/srca-intex-f26/commit/34f8524c68298230281b14e6522e6d44f9f8f6d6), the log commit is [e6ebb23](https://github.com/DanielTsao0103/srca-intex-f26/commit/e6ebb23fe0a614fdbafd5c3288d7d62538a19233). See the log entry 2026-12-01T00:40:00Z — daniel — shared-brain-writeback.
+
+Verification: GitHub displayed successful commits on main for the policy, log and both entry points. This is a documentation workflow, not automatic enforcement or an application deployment. Each AI must actually read the instructions and have repository access; otherwise it must report an unsynced handoff. Earlier initialization counts describe the original snapshot, not the current file count.
