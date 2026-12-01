@@ -56,6 +56,32 @@ for foreground in ("ink", "muted", "primary", "primary-strong", "border", "error
         ratios.append(f"{ratio:.2f}:1")
     contrast_rows.append(f"| {foreground} `#{colors[foreground]}` | " + " | ".join(ratios) + " |")
 print("PASS: all 24 palette checks (text >=4.5; control borders >=3).")
+
+# Check each authored sync/review treatment, including inverse approved/rejected text.
+styles = (PROTOTYPE / "src/app/styles.css").read_text()
+base_badge = re.search(r"\.status-badge \{([^}]+)\}", styles).group(1)
+signatures = set()
+for state in ("queued", "syncing", "synced", "failed", "approved", "rejected", "pending"):
+    override = re.search(r'\.status-badge\[data-state="' + state + r'"\] \{([^}]+)\}', styles).group(1)
+    declarations = dict(re.findall(r"([\w-]+): ([^;]+);", base_badge + override))
+    def token(property_name: str) -> str:
+        """Resolve the existing color token from a declaration."""
+        return re.search(r"var\(--color-([\w-]+)\)", declarations[property_name]).group(1)
+    foreground, background = token("color"), token("background")
+    boundary = token("border-color") if "border-color" in declarations else token("border")
+    def ratio(first: str, second: str) -> float:
+        dark, light = sorted((luminance(colors[first]), luminance(colors[second])))
+        return (light + 0.05) / (dark + 0.05)
+    assert ratio(foreground, background) >= 4.5, state
+    assert all(ratio(boundary, surface) >= 3 for surface in backgrounds), state
+    signatures.add((foreground, background, boundary, declarations.get("border-style", "solid")))
+assert len(signatures) == 7
+field_css = (PROTOTYPE / "src/routes/field/field.css").read_text()
+assert ".field-app .field-primary {" in field_css
+assert "padding: var(--space-3) var(--space-5)" in field_css
+assert '.field-simulation-content[data-open="false"] { display: none; }' in field_css
+print("PASS: F4 specific padded CTA; F5 seven unique token treatments, text >=4.5 and boundaries >=3; F6 narrow disclosure CSS.")
+
 contrast_table = "| Foreground / purpose | paper #f8f6ef | surface #fffdf8 | mist #e6ede7 | sun #f2dfac |\n| --- | ---: | ---: | ---: | ---: |\n" + "\n".join(contrast_rows) + "\n"
 (PROTOTYPE / "verification/design-contrast.md").write_text(
     "# Design contrast evidence\n\nCalculated from src/styles/tokens.css using WCAG sRGB relative luminance; ratios are symmetric. "

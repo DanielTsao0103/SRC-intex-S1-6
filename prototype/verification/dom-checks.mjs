@@ -12,6 +12,8 @@ const w = dom.window;
 const d = w.document;
 const calls = [];
 w.scrollTo = () => {};
+// jsdom has no layout or native scrolling; rendered checks run separately.
+w.HTMLElement.prototype.scrollIntoView = () => {};
 w.fetch = (...args) => { calls.push(args); throw new Error('Network forbidden'); };
 w.XMLHttpRequest = class { constructor() { calls.push('XHR'); throw new Error('Network forbidden'); } };
 w.eval(readFileSync(new URL(`dist/assets/${asset}`, root), 'utf8'));

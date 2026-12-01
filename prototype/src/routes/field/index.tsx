@@ -1,7 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { StatusBadge } from '../../components/StatusBadge';
 import { sendFieldEntries, updateDemo, useDemoState, type FieldEntry } from '../../demo/state';
-import { unresolvedLocation } from '../../fixtures/field';
+import { formatFieldMetrics, unresolvedLocation } from '../../fixtures/field';
 import { NewEntry } from './NewEntry';
 import './field.css';
 
@@ -9,8 +9,8 @@ const capitalize = (value: string): string => value[0].toUpperCase() + value.sli
 function Record({ entry, retry }: { entry: FieldEntry; retry?: () => void }) {
   return <li className="field-record"><h2>{entry.data.projectOrBusiness}</h2><p className="field-record-id">{entry.id}</p>
     <p>{capitalize(entry.data.entryType)} · <time dateTime={entry.data.date}>{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(`${entry.data.date}T00:00:00Z`))}</time></p>
-    <div className="field-chips"><StatusBadge>{`${capitalize(entry.syncStatus)} (simulated)`}</StatusBadge><StatusBadge>{`Review: ${capitalize(entry.reviewStatus)}`}</StatusBadge></div>
-    <details><summary>Review entry details</summary><dl><dt>Pillar</dt><dd>{entry.data.pillar}</dd><dt>Location</dt><dd>{unresolvedLocation}</dd><dt>Metrics</dt><dd>{Object.entries(entry.data.metrics).map(([key, value]) => `${key}: ${value}`).join(', ') || 'None entered'}</dd>
+    <div className="field-chips"><StatusBadge state={entry.syncStatus}>{`${capitalize(entry.syncStatus)} (simulated)`}</StatusBadge><StatusBadge state={entry.reviewStatus}>{`Review: ${capitalize(entry.reviewStatus)}`}</StatusBadge></div>
+    <details><summary>Review entry details</summary><dl><dt>Pillar</dt><dd>{entry.data.pillar}</dd><dt>Location</dt><dd>{unresolvedLocation}</dd><dt>Metrics</dt><dd>{formatFieldMetrics(entry.data) || 'None entered'}</dd>
       <dt>Currency / reporting period</dt><dd>{entry.data.currency || 'Not applicable'} / {entry.data.reportingPeriod || 'Not applicable'}</dd><dt>Photos</dt><dd>No uploads in this prototype</dd><dt>Consent</dt><dd>{entry.data.consents.map(person => `${person.person}: ${person.consent ? 'consented (simulated)' : 'missing consent'}`).join('; ') || 'No story consent needed for this entry'}</dd><dt>Note</dt><dd>{entry.data.note || 'No note'}</dd><dt>Recorded by</dt><dd>{entry.data.recordedBy}</dd></dl></details>
     {entry.syncStatus === 'failed' && retry && <button className="button-secondary" onClick={retry} aria-label={`Retry ${entry.id} (simulated)`}>Retry</button>}
   </li>;
@@ -18,6 +18,7 @@ function Record({ entry, retry }: { entry: FieldEntry; retry?: () => void }) {
 
 export function FieldApp({ path }: { path: string }) {
   const state = useDemoState(); const { online, failSend, notice } = state.fieldSimulation;
+  const [simulationOpen, setSimulationOpen] = useState(false);
   const status = useRef<HTMLParagraphElement>(null);
   const queue = state.fieldEntries.filter(entry => entry.syncStatus !== 'synced');
   const isNew = path === '/field/new'; const isQueue = path === '/field/queue'; const isKnown = isNew || isQueue || path === '/field';
@@ -28,10 +29,14 @@ export function FieldApp({ path }: { path: string }) {
   }
   return <div className="field-app"><h1 tabIndex={-1}>{isNew ? 'New field entry' : isQueue ? 'Review & send' : isKnown ? 'Records' : 'Field page not found'}</h1>
     <header className="field-header"><p>Signed in as Demo Field Officer (simulated)</p><p>SIMULATED · Nothing is stored on the device, uploaded or synced. Use fictional information only.</p>
+      <p className="field-network-status" role="status" aria-live="polite" aria-atomic="true">Simulated network: {online ? 'Online' : 'Offline'}</p>
+      <button className="field-simulation-toggle button-secondary" aria-expanded={simulationOpen} aria-controls="field-simulation-content" onClick={() => setSimulationOpen(open => !open)}>Simulation controls &amp; phone policy</button>
+      <div id="field-simulation-content" className="field-simulation-content" data-open={simulationOpen}>
       <fieldset className="field-network"><legend>Connection simulation</legend><label className="check-label"><input type="checkbox" name="simulatedOnline" checked={online} onChange={event => updateDemo(old => ({ ...old, fieldSimulation: { ...old.fieldSimulation, online: event.target.checked, notice: `Simulated network: ${event.target.checked ? 'Online. Use Send or Retry; reconnect does not automatically send.' : 'Offline. Records wait in memory for a simulated connection.'}` } }))} />Simulated network: {online ? 'Online' : 'Offline'}</label>
-      <label className="check-label"><input type="checkbox" name="simulatedFailure" checked={failSend} onChange={event => updateDemo(old => ({ ...old, fieldSimulation: { ...old.fieldSimulation, failSend: event.target.checked } }))} />Simulate a failed send</label></fieldset>
+      <label className="check-label"><input type="checkbox" name="simulatedFailure" checked={failSend} onChange={event => updateDemo(old => ({ ...old, fieldSimulation: { ...old.fieldSimulation, failSend: event.target.checked, notice: `Simulated send failure: ${event.target.checked ? 'On' : 'Off'}.` } }))} />Simulate a failed send</label></fieldset>
       <p className="field-policy">Shared-phone notice: in production, drafts are only for the signed-in user; device storage on shared phones can expose private records. This demo has no authentication or device storage.</p>
       <details><summary>Sign-out and offline policy</summary><p>In production, sign-out never silently deletes or exposes unsynced drafts. Cache only minimum operational data; renewed server authorization is required before sync after session expiry. Queued records never bypass revoked access.</p><p>This demo has no sign-out or storage security. Reset and reload deliberately erase all session data. A real offline app needs an initial connected installation and sign-in; this prototype cannot open offline after closing.</p></details>
+      </div>
     </header>
     <nav className="field-nav" aria-label="Field navigation"><a href="#/field" aria-current={path === '/field' ? 'page' : undefined}>Records</a><a href="#/field/queue" aria-current={isQueue ? 'page' : undefined}>Review &amp; send ({queue.length})</a></nav>
     <p className="field-notice" ref={status} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{notice}</p>

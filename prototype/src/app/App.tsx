@@ -19,9 +19,11 @@ export function App() {
     document.title = `${heading?.textContent || 'Page'} | SRCA prototype`;
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
     if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
-      heading?.focus();
-      // On narrow staff screens the sidebar precedes h1; keep the focused heading in view.
-      if (!route.path.startsWith('/admin')) window.scrollTo(0, 0);
+      heading?.focus({ preventScroll: true });
+      // The admin menu is collapsed in this render. Root scroll-padding reserves
+      // the measured banner; instant scrolling also respects reduced motion.
+      if (route.path.startsWith('/admin')) heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      else window.scrollTo(0, 0);
     }
     previousView.current = { key: route.key, resetVersion };
   }, [route.key, resetVersion]);

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 export type FormErrors = Record<string, string>;
-interface FieldProps { id: string; label: string; required?: boolean; error?: string; children: ReactNode }
-export function Field({ id, label, required = true, error, children }: FieldProps) {
-  return <div className="form-field"><label htmlFor={id}>{label} ({required ? 'required' : 'optional'})</label>{children}{error && <p id={`${id}-error`} className="field-error">{error}</p>}</div>;
+interface FieldProps { id: string; label: string; required?: boolean; automatic?: boolean; error?: string; children: ReactNode }
+export function Field({ id, label, required = true, automatic = false, error, children }: FieldProps) {
+  return <div className="form-field"><label htmlFor={id}>{label} ({automatic ? 'automatic' : required ? 'required' : 'optional'})</label>{children}{error && <p id={`${id}-error`} className="field-error">{error}</p>}</div>;
 }
 interface CheckboxGroupProps {
   id: string; label: string; options: readonly string[]; values: string[];

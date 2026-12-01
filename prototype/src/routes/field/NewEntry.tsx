@@ -3,6 +3,7 @@ import { Field, type FormErrors } from '../../components/FormControls';
 import { pillars } from '../../fixtures/public';
 import { fieldOfficer, fieldProjects, fieldTypes, unresolvedLocation, type ConsentInput, type FieldDraft } from '../../fixtures/field';
 import { queueFieldEntry, updateDemo, useDemoState, type FieldEntryData } from '../../demo/state';
+import { createDemoId } from '../../demo/id';
 import { navigate } from '../../app/router';
 
 /** Validate only the active entry type: hidden metrics and consent are never queued. */
@@ -66,7 +67,7 @@ export function NewEntry() {
         <Field id="field-pillar" label="Pillar" error={errors['field-pillar']}><select id="field-pillar" name="pillar" required value={draft.pillar} {...invalid('field-pillar')} onChange={event => update({ pillar: event.target.value })}><option value="">Choose a pillar</option>{pillars.map(pillar => <option key={pillar.slug}>{pillar.name}</option>)}</select></Field>
         <Field id="field-type" label="Entry type" error={errors['field-type']}><select id="field-type" name="entryType" required value={draft.entryType} {...invalid('field-type')} onChange={event => { update({ entryType: event.target.value as FieldDraft['entryType'] }); setErrors({}); }} >{fieldTypes.map(type => <option key={type}>{type}</option>)}</select></Field>
         <Field id="field-date" label="Date" error={errors['field-date']}><input id="field-date" name="date" type="date" required value={draft.date} {...invalid('field-date')} onChange={event => update({ date: event.target.value })} /></Field>
-        <Field id="field-location" label="Location"><textarea id="field-location" name="location" readOnly value={unresolvedLocation} /><p>Automatic GPS capture is a production requirement; this unresolved state does not satisfy it.</p></Field>
+        <Field id="field-location" label="Location" automatic><textarea id="field-location" name="location" readOnly value={unresolvedLocation} /><p>Automatic GPS capture is a production requirement; this unresolved state does not satisfy it.</p></Field>
       </fieldset>
       <fieldset><legend>Type-specific metrics</legend>
         {draft.entryType === 'people served' && metric('peopleServed', 'People served', true, true)}
@@ -86,11 +87,11 @@ export function NewEntry() {
           <label className="check-label"><input name={`minor-${person.id}`} type="checkbox" checked={person.minor} onChange={event => updatePerson(person.id, { minor: event.target.checked, guardianConsent: false })} />This fictional person is a minor</label>
           {person.minor && <><label className="check-label"><input id={`guardian-${person.id}`} name={`guardian-${person.id}`} type="checkbox" required checked={person.guardianConsent} {...invalid(`guardian-${person.id}`)} onChange={event => updatePerson(person.id, { guardianConsent: event.target.checked })} />Guardian consent (required for a minor, simulated)</label>{errors[`guardian-${person.id}`] && <p className="field-error" id={`guardian-${person.id}-error`}>{errors[`guardian-${person.id}`]}</p>}</>}
           {draft.consents.length > 1 && <button className="button-secondary" type="button" onClick={() => { const remaining = draft.consents.filter(item => item.id !== person.id); update({ consents: remaining }); setErrors({}); setFocusTarget(`person-${remaining[Math.min(index, remaining.length - 1)].id}`); }}>Remove person {index + 1}</button>}
-        </fieldset>)}<button className="button-secondary" type="button" onClick={() => { const id = crypto.randomUUID(); update({ consents: [...draft.consents, { id, person: '', consent: false, minor: false, guardianConsent: false }] }); setFocusTarget(`person-${id}`); }}>Add another person</button></>}
+        </fieldset>)}<button className="button-secondary" type="button" onClick={() => { const id = createDemoId(); update({ consents: [...draft.consents, { id, person: '', consent: false, minor: false, guardianConsent: false }] }); setFocusTarget(`person-${id}`); }}>Add another person</button></>}
       </fieldset>
       <Field id="field-note" label="Note" required={false}><textarea id="field-note" name="note" maxLength={1500} value={draft.note} onChange={event => update({ note: event.target.value })} /></Field>
-      <Field id="field-recorder" label="Recorded by"><input id="field-recorder" name="recordedBy" readOnly value={fieldOfficer} /></Field>
-      <Field id="field-review-status" label="Review status"><input id="field-review-status" name="reviewStatus" readOnly value="Pending (automatic)" /></Field>
+      <Field id="field-recorder" label="Recorded by" automatic><input id="field-recorder" name="recordedBy" readOnly value={fieldOfficer} /></Field>
+      <Field id="field-review-status" label="Review status" automatic><input id="field-review-status" name="reviewStatus" readOnly value="Pending (automatic)" /></Field>
       <p>Push to Queue keeps the entry in this session only. Nothing is stored on the phone or sent.</p><button type="submit">Push to Queue</button>
     </form></>;
 }

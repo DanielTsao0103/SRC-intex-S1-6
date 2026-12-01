@@ -1,3 +1,4 @@
+import { createDemoId } from './id';
 import { useSyncExternalStore } from 'react';
 import { fieldOfficer, freshFieldDraft, freshQueuedFieldEntries } from '../fixtures/field';
 import type { FieldEntryData } from '../fixtures/admin';
@@ -43,7 +44,7 @@ export function normalizedEmail(email: string): string { return email.trim().toL
 
 /** Add only to session memory. The wording deliberately distinguishes this from device storage. */
 export function queueFieldEntry(data: FieldEntryData): void {
-  const clientId = crypto.randomUUID();
+  const clientId = createDemoId();
   const entry: FieldEntry = { id: `FIELD-${clientId}`, clientId, data, baseVersion: 1, version: 1, syncStatus: 'queued', reviewStatus: 'pending', history: [{ actor: fieldOfficer, at: new Date().toISOString(), action: 'Pushed to queue (simulated; nothing stored)' }] };
   addFieldEntry(entry);
   updateDemo(old => ({ ...old, fieldDraft: freshFieldDraft(), fieldSimulation: { ...old.fieldSimulation, notice: `${entry.id}: Saved on this phone (simulated — nothing is stored). Queued for review & send.` } }));

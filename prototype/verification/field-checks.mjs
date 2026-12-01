@@ -7,6 +7,8 @@ const { JSDOM } = require('jsdom');
 const asset = readdirSync('prototype/dist/assets').find(n => n.endsWith('.js'));
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url:'http://localhost/#/',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document; const calls=[]; w.scrollTo=()=>{};
+// jsdom has no layout or native scrolling; rendered checks run separately.
+w.HTMLElement.prototype.scrollIntoView = () => {};
 w.fetch=(...args)=>{calls.push(args);throw Error('Forbidden network')};
 w.XMLHttpRequest=class {constructor(){calls.push('XHR');throw Error('Forbidden XHR')}};
 for (const key of ['localStorage','sessionStorage','indexedDB']) Object.defineProperty(w,key,{get(){throw Error(`Forbidden ${key}`)}});

@@ -76,6 +76,15 @@ footer nav { margin: var(--space-5) 0; }
 .band-about a { grid-column: 2; width: fit-content; min-height: var(--target-control); padding-block: var(--space-2); }
 .empty-state { padding: var(--space-5); background: var(--color-mist); border-left: var(--focus-width) solid var(--color-border); border-radius: 0 var(--radius-control) var(--radius-control) 0; color: var(--color-muted); }
 .status-badge { border: var(--line-thin) solid var(--color-border); background: var(--color-sun); color: var(--color-ink); border-radius: var(--radius-tag); padding: var(--space-1) var(--space-3); display: inline-block; font-size: var(--text-small); margin-bottom: var(--space-4); }
+/* Status text and symbols carry meaning even without the token colors. */
+.status-badge[data-state="queued"] { background: var(--color-paper); border-style: dashed; }
+.status-badge[data-state="syncing"] { background: var(--color-sun); color: var(--color-primary); border-color: var(--color-primary); }
+.status-badge[data-state="synced"] { background: var(--color-mist); color: var(--color-primary); border-color: var(--color-primary); }
+.status-badge[data-state="failed"] { background: var(--color-paper); color: var(--color-error); border-color: var(--color-error); }
+.status-badge[data-state="approved"] { background: var(--color-primary); color: var(--color-surface); border-color: var(--color-primary); }
+.status-badge[data-state="rejected"] { background: var(--color-error); color: var(--color-surface); border-color: var(--color-error); }
+.status-badge[data-state="pending"] { background: var(--color-sun); border-style: dotted; }
+
 form { max-width: var(--measure-form); margin-top: var(--space-6); padding-top: var(--space-6); border-top: var(--line-thin) solid var(--color-rule); }
 .form-field { margin-bottom: var(--space-5); }
 .form-field > label { display: block; font-weight: var(--weight-medium); margin-bottom: var(--space-2); }
