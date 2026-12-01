@@ -1266,3 +1266,16 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Checks / limits: reviewed additive documentation, query semantics and preserved remote content; no secret values, AWS changes, SQL execution, schema migration or deployment by Codex.
 - Next / owner: Seth supplies permission-query output; then inspect actual Beanstalk profile/platform and prepare narrowly scoped app-secret integration. Full effective privileges and production TLS validation remain open.
 - Follows: 2026-12-01T23:47:40Z app-password-report-and-handoff-sync. No new architecture decision or Daniel-owned card change.
+
+## 2026-12-01T23:54:08Z - seth - role-baseline-and-beanstalk-discovery
+
+- Requester / owner / tool: Seth Sherman / Seth / Codex desktop; ongoing handoff sync authorized.
+- Branch: main context-only update based on 054d2cefe9a39a4f5a1e805a89e88474f04861b6; dirty local work preserved.
+- Request / result: all app role-query flags false; asks next step connecting Beanstalk to app secret.
+- Classification: verified from user-supplied baseline permission result; proposed read-only metadata discovery.
+- Changes / rationale: record passed attribute/membership/CREATE checks and prepare actual Beanstalk application/platform/instance-profile lookup before exact-role access configuration.
+- Sources: user result, current AWS Beanstalk secret integration and CLI references.
+- Files: status, AWS research, this log; no new architecture decision or Daniel-owned task status change.
+- Verification: Bash syntax passed; reviewed additive documentation and secret-free metadata output selection. No AWS API call by Codex, IAM mutation, Beanstalk update or runtime test.
+- Next / owner: Seth uses ordinary us-west-1 CloudShell and supplies filtered configuration output; then resolve profile role, current policies/KMS and platform support before exact-secret GetSecretValue and DB_USER/DB_PASSWORD references.
+- Follows: 2026-12-01T23:51:22Z app-login-tls-passed.

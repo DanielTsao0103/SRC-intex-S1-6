@@ -1,5 +1,36 @@
 # AWS deployment brainstorm for SR&C
 
+## App role baseline passed; Beanstalk secret preparation
+
+Date: 2026-12-01T23:54:08Z. Seth reports rolname intex_app and every displayed boolean false in the prior permission query. Elevated role attributes, direct membership and database/public CREATE checks pass from user-supplied results; this does not establish a complete object/function/default-privilege audit.
+
+Next bounded step: exit psql with `\q`, switch to ordinary us-west-1 CloudShell, and run the read-only block below. The temporary VPC CloudShell has no public internet in this network; it was for private SQL and should not be used for these public AWS API reads. This block discovers application name and includes deployed/draft status so a pending configuration cannot be silently mistaken for deployed settings. It prints selected metadata only, excluding environment-variable values and secret content.
+
+```bash
+(
+set -e
+intex_application=$(aws elasticbeanstalk describe-environments \
+  --region us-west-1 --environment-names intex-web \
+  --query 'Environments[0].ApplicationName' --output text --no-cli-pager)
+
+if [[ -z "$intex_application" || "$intex_application" == None ]]; then
+  echo "intex-web was not found; stop here."
+  exit 1
+fi
+
+aws elasticbeanstalk describe-configuration-settings \
+  --region us-west-1 --application-name "$intex_application" \
+  --environment-name intex-web --output json --no-cli-pager \
+  --query 'ConfigurationSettings[].{Application:ApplicationName,Deployment:DeploymentStatus,Platform:PlatformArn,Stack:SolutionStackName,InstanceProfile:OptionSettings[?Namespace==`aws:autoscaling:launchconfiguration` && OptionName==`IamInstanceProfile`].Value}'
+)
+```
+
+After readback, resolve the exact EC2 instance-profile role with IAM and inspect relevant current policies before an additive narrowly scoped grant. Runtime secret resource remains `arn:aws:secretsmanager:us-west-1:754947719325:secret:intex/app/db-Zsx50r`; grant GetSecretValue on that base ARN to the EC2 role, not the Beanstalk service role, without substituting the admin secret. KMS requirements depend on the actual secret key and remain to inspect.
+
+AWS's current native Beanstalk syntax uses `:username` and `:password` appended to the secret ARN in `aws:elasticbeanstalk:application:environmentsecrets` for future DB_USER/DB_PASSWORD properties; support requires platform releases on/after January 13, 2026. Do not apply references until actual platform support and role are checked. No password values belong in commands or Git. Existing secret values require explicit refresh after changes; application database use and schema access are separate integration steps.
+
+Verification: Bash syntax check passed locally without executing AWS calls. Official [Beanstalk secret environment variables](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html), [describe-configuration-settings](https://docs.aws.amazon.com/cli/latest/reference/elasticbeanstalk/describe-configuration-settings.html) and [describe-environments](https://docs.aws.amazon.com/cli/latest/reference/elasticbeanstalk/describe-environments.html) inspected. No AWS/SQL actions executed by Codex and no new permission, secret-property configuration, schema or deployment claimed.
+
 ## App login and TLS passed; permissions check next
 
 Date: 2026-12-01T23:51:22Z. Seth reports exact fresh-login result `intex | intex_app | t`. This resolves app authentication and TLS transport from the user-operated VPC CloudShell session. It does not establish Beanstalk connectivity, certificate hostname verification, secret value consistency through automated retrieval, schema access or least privilege.
