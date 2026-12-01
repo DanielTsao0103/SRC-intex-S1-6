@@ -1,5 +1,9 @@
 # Project status
 
+## AWS ALB source group confirmed by Seth — 2026-12-01T22:20:04Z
+
+Seth confirms `sg-0b0010b96a7da66b5` is listed on the candidate ALB `awseb--AWSEB-SFH4vIqjYDXK` under **Security groups**. Together with the supplied instance rule (TCP 80 from this group), this establishes the intended ALB-group-to-instance-rule relationship from user reports. It does not prove the source group is exclusive to the ALB or that no other instance ingress exists. Next inspect this ALB group's **Inbound rules**; complete rule inventory/outbound, private DB routing, IAM and managed updates remain unverified. No AWS change.
+
 ## AWS load balancer candidate supplied — 2026-12-01T22:16:17Z
 
 Seth reports only one load balancer listed: `awseb--AWSEB-SFH4vIqjYDXK`; supplied console link identifies application LB ARN `arn:aws:elasticloadbalancing:us-west-1:754947719325:loadbalancer/app/awseb--AWSEB-SFH4vIqjYDXK/b906ec848dfe53ca`. This is a user-supplied candidate, not yet independent environment ownership or SG-membership verification. Next open its **Security** tab and compare attached groups with source `sg-0b0010b96a7da66b5`. No AWS changes. Repository refreshed through `3ff6081`, preserving new team frontend changes; earlier build/18-suite results apply to inspected source `988db40`, not automatic verification of this newer frontend.
