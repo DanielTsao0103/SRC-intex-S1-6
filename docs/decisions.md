@@ -355,3 +355,7 @@ Confirmed: monthly headcount is at month end; annual headcount is at reporting-y
 ## Applicable accounting standards and scoped controls - 2026-12-01T22:08:31Z
 
 Confirmed Daniel direction: research applicable accounting standards and align documentation. [Review](research/accounting-standards-review-2026-12-01.md) distinguishes international frameworks from local recordkeeping/tax/donor obligations. INPAS, IFRS/SMEs, U.S. nonprofit rules and IPSAS are conditional alternatives by entity, not cumulative mandates. No framework selected pending legal-registration and accountant confirmation. Document source reconciliation, currency/basis/period, retention and report-version requirements without expanding INTEX into a full accounting system. Published-year corrections must preserve prior issued versions. This qualifies earlier “derive annual totals” language: live views may update, issued reports remain reproducible. Compliance and enforcement remain unverified.
+
+## Client compliance handoff - 2026-12-01T22:27:15Z
+
+Confirmed Daniel direction: progress as far as feasible within assignment scope and document remaining compliance work for the client. [Handoff guide](handoffs/client-financial-reporting-compliance.md) separates completed documentation from required client policies, accounting review and implementation/test evidence. No framework assumed or certification claimed. Continue independent normalization questions while entity/currency/policy unknowns stay visible.

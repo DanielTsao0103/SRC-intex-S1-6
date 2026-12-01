@@ -1024,3 +1024,12 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User evidence: shifted target-table paste interpreted by instance link/field formats as i-0d590fd3db1b75f14, intex-web, port80, us-west-1c (usw1-az3), Healthy, no active override, anomaly Normal. Target-group name not supplied. Not an independent AWS read.
 - Finding/next: reported registered port matches inspected TCP80 rules; sample target is reported healthy. Next exact instance Details: Subnet ID and Public IPv4 address present/absent, without requiring the address value. No production readiness or multi-instance failover claim.
 - Files/checks: status, research and log; three-file context-only diff/whitespace check, no runtime test, app/configuration mutation or deployment. Shared-brain fast path; follows 2026-12-01T22:25:52Z sample health settings. Other IAM/update/private-DB/package checks remain open.
+
+## 2026-12-01T22:27:15Z - daniel - client-compliance-handoff-and-trello
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Request: complete feasible compliance preparation, provide a detailed client handoff, update Trello and resume normalization questions.
+- Delivered: [handoff](handoffs/client-financial-reporting-compliance.md) with policy template, named responsibility roles, required evidence, proposed operating procedure and synthetic acceptance checks. Nothing marked compliant/implemented without evidence.
+- Trello: verified Daniel owns [2NF card](https://trello.com/c/LsbeLDtH/34-make-the-2nf-workbook-tab); saved confirmed rules, remaining questions, GitHub evidence and preserved workbook acceptance criteria; verified In progress state. Other teammates' cards untouched.
+- Verification: visible saved card content/list state; documentation checks and exact remote content verification. No app/database/payroll change, normalization tab completion, client acceptance or compliance audit claimed.
+- Next: answer monthly revenue-currency question; obtain client registration/policies and finish actual dependency/workbook evaluations.

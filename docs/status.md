@@ -533,3 +533,7 @@ Confirmed month-end/year-end headcount definitions in [normalization discussion]
 ## Accounting research documented; compliance not established - 2026-12-01T22:08:31Z
 
 Published [framework applicability, gaps and acceptance gates](research/accounting-standards-review-2026-12-01.md) with official sources. New clarity: covered Solomon Islands company retention is current plus seven completed accounting periods; monthly summaries alone do not replace source accounting records; fiscal year/currency/revenue basis and report revisions need explicit treatment. Entity registration/ownership, selected framework, donor terms and actual controls remain unknown. Research and documentation only, no production code/database changes, no completed accounting certification or workbook stage. Client registration question pending; Trello update unsynced.
+
+## Client handoff prepared; Trello normalization update synced - 2026-12-01T22:27:15Z
+
+[Client guide](handoffs/client-financial-reporting-compliance.md) documents roles, policy fields, operating steps, acceptance checks and release evidence. [Daniel's 2NF card](https://trello.com/c/LsbeLDtH/34-make-the-2nf-workbook-tab) ownership verified, description saved and moved to In progress; no workbook completion claimed. This supersedes earlier unsynced notes for the normalization progress captured in that card. Accounting compliance and production controls remain unverified.
