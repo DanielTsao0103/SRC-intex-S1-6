@@ -8,9 +8,13 @@ This is a working discussion record, not the required Excel workbook or a comple
 - Drew, December 1: a project or business may belong to multiple pillars.
 - Drew, December 1: a person may simultaneously be a personal donor, funder and institutional representative (for example, president), and the institution may offer volunteers. Public role categories are **not mutually exclusive**.
 
+## ERD scope answers — December 1, 2026
+
+**Confirmed by Drew:** include the full core app (public accounts, CRM, programs, field review, consent/media and CMS) plus actual donations and volunteer hours. Leave optional university scoring and financial forecasts for later. Zeffy gifts may be made without a website login, and a donor is linked to an account only after identity is confirmed. Staff also record received cash/check/bank gifts outside Zeffy with evidence and approval. Volunteer hours are recorded shift by shift and approved by staff. These answers supersede the open donation-source/hour-granularity questions below. The [revised ERD candidate](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/235f3d8cf88a661fc74dc3ba77cb1cab3fb20468/docs/database/erd.md) incorporates them; normalization tabs and Daniel/team schema review are still required.
+
 ## Modeling consequence to test during normalization
 
-Use one identity for a person, separate role/affiliation facts, and a distinct organization record. An affiliation can carry a position such as president and dates. A personal submission and an institutional submission must identify the acting person and, when applicable, the represented organization. The earlier [ERD draft in PR #13](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/13) gives funder and partner profiles a single organization FK; that is a provisional simplification. The normalization exercise should test whether an account–organization affiliation table is needed, especially if a person can represent several institutions or one institution has several representatives. Do not silently change or claim approval of the ERD before the source-data and dependency steps are complete.
+Use one identity for a person, separate role/affiliation facts, and a distinct organization record. An affiliation can carry a position such as president and dates. A personal submission and an institutional submission must identify the acting person and, when applicable, the represented organization. The original 18:07 [ERD draft in PR #13](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/13) gave funder and partner profiles a single organization FK; the revised candidate replaces that with many person–organization affiliations. The workbook still needs to show the relevant dependencies before the design can be called normalized and approved.
 
 ## Proposed first teaching example
 
@@ -20,11 +24,11 @@ Begin with one raw inquiry that has submitter name/email, organization and posit
 
 Drew confirmed on December 1 that the database must hold **actual donations and volunteer hours**, in addition to inquiries. These are separate facts: an inquiry is interest, a donation is money actually received, and a volunteer-hour record is work actually performed. The earlier ERD draft in PR #13 omits the latter two and must be revised after normalization. Do not infer that the website itself processes card payments: PRD §3 recommends no direct card processing or real bank transfers in the student build. That is an assistant proposal (BOUND-01), not an original course/client prohibition; see the [December 1 source audit](../research/course-source-audit-2026-12-01.md). Record verified receipts/imports with an external reference if payment occurs elsewhere.
 
-Proposed raw donation record for the original-data tab: giver account; acting personally or for organization; received date/time; amount; currency; external receipt/reference; campaign/source; restriction or designated purpose; status/verification; and any allocated projects. Distinguish a pledge from a received gift and a refund from a new negative gift. One person may make many gifts; one organization may give through several representatives.
+Proposed raw donation record for the original-data tab: legal giver person or organization, optional website account and acting representative; received date/time; amount; currency; external receipt/reference; campaign/source; restriction or designated purpose; status/verification; and any allocated projects. Distinguish a pledge from a received gift and a refund from a new negative gift. One person may make many gifts; one organization may give through several representatives.
 
 Proposed raw volunteer-work record: person who worked; sponsoring organization if any; project/business and pillar; work date; hours or start/end times; work description; recorded/verified by; and approval status. One person can work many shifts; one shift can be associated with an institution without making every member of that institution a volunteer. Unpaid volunteer hours must not be mixed with paid employment hours.
 
-**Decisions still needed for the rows and keys:** (1) Are received donations recorded from an external payment/ledger service, or does this Thursday app itself collect payment? (2) Are volunteer hours entered shift-by-shift and approved by staff, or entered as a monthly aggregate?
+**Historical questions, answered above:** (1) Donations may come from Zeffy or staff-verified offline gifts; the site does not need its own card/bank collection for this model. (2) Record each volunteer shift with staff approval.
 
 ## Proposed donation collection path — 2026-12-01T18:31:18Z
 

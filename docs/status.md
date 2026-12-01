@@ -1,5 +1,9 @@
 # Project status
 
+## Revised IS 402 ERD candidate — 2026-12-01T20:45:18Z
+
+Drew answered the remaining structure questions: full core app plus donations/hours, Zeffy guest gifts with verified account linking, staff-approved individual volunteer shifts, and evidence-backed staff-approved offline gifts. [PR #13's revised ERD](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/235f3d8cf88a661fc74dc3ba77cb1cab3fb20468/docs/database/erd.md) and its [readable PDF](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/235f3d8cf88a661fc74dc3ba77cb1cab3fb20468/docs/database/erd-readable.pdf) model these alongside overlapping profiles/organization affiliations, multi-pillar programs, field review, consent, CMS and Daniel's proposed tax-aware records. It has 52 entities and 100 declared relationships; endpoint, Mermaid syntax, PDF extraction/visual and whitespace checks passed. This is a review candidate on Drew's ERD branch, not merged schema approval, a normalization workbook, executable SQL, a database-backed app or a deployment. Daniel/team review and the separate IS 402 artifacts remain.
+
 ## Donation tracking demo and tax handoff - 2026-12-01T20:29:03Z
 
 Daniel's requested donation, volunteer-hour and expense screens are built and tested **locally** at `#/admin/contributions`; the real database remains deferred. [Current handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records capabilities, legal placeholders, exact local launch location, executed checks and remaining integration work. All 19 automated suites and 21 browser assertions passed. Research was published on main in `26a882c`; this status/handoff is context-only publication. New app source remains local pending the normal implementation review/publication path; the shared Pages site has not been updated. IRS recognition, fiscal sponsorship and official tax receipts remain unverified/inactive.
