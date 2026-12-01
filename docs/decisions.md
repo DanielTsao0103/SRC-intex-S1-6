@@ -278,3 +278,7 @@ Confirmed Daniel direction: volunteers and staff may submit hours, with staff ap
 ## Verified hour approvals - 2026-12-01T21:33:03Z
 
 Confirmed by Daniel: review and verify worked hours to prevent false or inflated logs; trust alone is insufficient. Assistant proposal: independent reviewer, exact-version review history and re-review after corrections. Verification source and unpaid-versus-paid scope remain open; concern about money does not authorize payroll. [Discussion](database/normalization-discussion.md).
+
+## Paid and volunteer work scope - 2026-12-01T21:35:43Z
+
+Confirmed Daniel requirement: track employees and volunteers separately. Completely separate databases were suggested tentatively, not finalized. Assistant recommendation: distinct workflows/tables with permissions inside one PostgreSQL database and shared person/project identities. [Rationale and next question](database/normalization-discussion.md). Paid-work tracking is now in scope; payroll execution/tax/benefits scope is unconfirmed. Hourly versus salary is the next dependency question.

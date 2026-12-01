@@ -397,3 +397,7 @@ Both volunteer self-entry and staff-assisted hour entry are confirmed, with staf
 ## Hour verification requirement - 2026-12-01T21:33:03Z
 
 Daniel requires verification behind hour approval. Proposed independent review and revision-specific evidence are documented in [normalization discussion](database/normalization-discussion.md). No fraud-prevention or payroll functionality is implemented; next question resolves unpaid-only versus paid-time scope.
+
+## Paid-work normalization added - 2026-12-01T21:35:43Z
+
+Daniel confirmed tracking employees as well as volunteers. Existing ERD/workbook coverage must expand to employment and paid-time facts; one database with separated records/access is recommended, not approved physical architecture. Compensation type remains open. [Discussion](database/normalization-discussion.md). No paid-work implementation, payroll processing, workbook completion or database provisioned.

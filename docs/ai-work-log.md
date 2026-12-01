@@ -778,3 +778,13 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel current response, prior approval/no-double-counting decisions; discussion, decisions, status and this log.
 - Verification: fresh remote main, four documentation additions, non-force update and exact remote content checks. Local concurrent edits preserved. No application/database/fraud tests, workbook completion, Trello mutation or deployment.
 - Next owner: Daniel clarifies whether paid staff/contractor hours are also in scope.
+
+## 2026-12-01T21:35:43Z - daniel - paid-and-volunteer-tracking
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed request: paid employees and unpaid volunteers both need distinct tracking. Tentative separate-database suggestion preserved as proposal.
+- Recommendation/rationale: separate workflows and protected tables sharing canonical identities/projects in one PostgreSQL database; official PostgreSQL schemas and row-security docs checked. No claim that schemas alone secure data.
+- Sources/files: Daniel current response, prior unpaid-only boundary, official documentation links in normalization discussion; discussion, decisions, status and this log.
+- Verification: fresh main, four documentation additions, non-force update and exact remote content comparison. Concurrent local edits untouched; no application/database/payroll tests or deployment.
+- Supersession: paid-work tracking is no longer deferred merely because the earlier ERD focused on volunteers; full payroll scope remains unconfirmed.
+- Next owner: Daniel supplies hourly/fixed-salary/both compensation rule, then continue dependencies and workbook.
