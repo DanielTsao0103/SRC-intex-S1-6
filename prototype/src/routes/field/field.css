@@ -1,0 +1,41 @@
+/* Token-only field treatment: large targets, readable native inputs and no new assets. */
+.field-app { max-width: var(--measure-form); margin-inline: auto; min-width: 0; }
+.field-app h1, .field-app h2, .field-app legend { font-family: var(--font-body); letter-spacing: normal; }
+.field-app h1 { font-size: var(--text-section); }
+.field-app h2 { font-size: var(--text-title); }
+.field-header { padding-bottom: var(--space-4); border-bottom: var(--line-thin) solid var(--color-rule); }
+.field-header > p:first-child { font-weight: var(--weight-medium); }
+.field-header p, .field-record-id { font-size: var(--text-small); }
+.field-network { background: var(--color-mist); }
+.field-nav { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block: var(--space-4); }
+.field-nav a { padding: var(--space-2) var(--space-3); border: var(--line-thin) solid var(--color-border); border-radius: var(--radius-control); }
+.field-nav [aria-current="page"] { background: var(--color-mist); font-weight: var(--weight-medium); }
+.field-app button, .field-app a, .field-app summary, .field-app .check-label { min-height: var(--target-field); touch-action: manipulation; }
+.field-app a { display: inline-flex; align-items: center; }
+.field-app summary { cursor: pointer; padding-block: var(--space-3); font-weight: var(--weight-medium); }
+.field-app input:not([type="checkbox"]), .field-app select { min-height: var(--target-field); min-width: 0; max-width: 100%; font-size: var(--text-body); }
+.field-app textarea { min-height: calc(var(--target-field) * 2); }
+.field-app input[readonly], .field-app textarea[readonly] { background: var(--color-mist); }
+.field-app button:disabled { background: var(--color-mist); color: var(--color-muted); cursor: not-allowed; transform: none; }
+.field-form, .field-form fieldset { min-width: 0; }
+.field-form fieldset { margin-bottom: var(--space-5); }
+.field-form button { margin-block: var(--space-2); }
+.field-app .check-label input { flex-shrink: 0; }
+.field-notice:not(:empty) { padding: var(--space-4); border: var(--line-strong) solid var(--color-primary); background: var(--color-mist); overflow-wrap: anywhere; }
+.field-records { list-style: none; margin: 0; padding: 0; }
+.field-record { padding-block: var(--space-5); border-bottom: var(--line-thin) solid var(--color-border); overflow-wrap: anywhere; }
+.field-record-id { color: var(--color-muted); }
+.field-record dd { margin-inline-start: 0; }
+.field-record dt { font-weight: var(--weight-medium); }
+.field-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.field-app .field-primary { background: var(--color-primary); color: var(--color-surface); border: var(--line-thin) solid var(--color-primary); padding: var(--space-3) var(--space-5); border-radius: var(--radius-control); }
+@media (hover: hover) and (pointer: fine) {
+  .field-app .field-primary:hover { background: var(--color-primary-strong); color: var(--color-surface); }
+}
+
+.field-network-status { font-weight: var(--weight-medium); }
+.field-simulation-toggle { display: none; }
+@media (max-width: 767px) {
+  .field-simulation-toggle { display: inline-block; }
+  .field-simulation-content[data-open="false"] { display: none; }
+}

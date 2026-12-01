@@ -1,0 +1,9 @@
+PASS: all 20 rendered internal link destinations resolve.
+PASS: 19 routes, shared banner/landmarks, h1/title, control labels, unknown route.
+PASS: simulated skip-link activation preserves route and focuses main.
+PASS: donor, university, business and volunteer path prefills and source.
+PASS: empty form, focused error summary, all 8 error targets and inline messages.
+PASS: type stays editable, organization individual toggle, university/funder conditions.
+PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.
+PASS: back does not resubmit; reset strips prefill, clears values/errors/receipt.
+LIMIT: no real browser, CSS layout, manual keyboard, screenshots, Lighthouse or throttle evidence.

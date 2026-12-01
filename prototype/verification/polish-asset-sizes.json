@@ -1,0 +1,17 @@
+[
+  {
+    "asset": "assets/index-Baw6rg1g.css",
+    "raw_bytes": 20846,
+    "gzip_bytes": 4345
+  },
+  {
+    "asset": "assets/index-CKuE-gTG.js",
+    "raw_bytes": 273018,
+    "gzip_bytes": 83018
+  },
+  {
+    "asset": "index.html",
+    "raw_bytes": 764,
+    "gzip_bytes": 434
+  }
+]

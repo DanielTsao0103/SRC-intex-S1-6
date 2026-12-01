@@ -1,0 +1,15 @@
+.build-report-slice1.md
+verification/screenshots/
+verification/lighthouse/
+.playwright-cli/
+.build-report-design.md
+.build-report-fix1.md
+
+.build-report-slice2.md
+
+.build-report-slice3.md
+.build-report-fix2-slice3.md
+
+.build-report-fix3.md
+
+.build-report-polish.md
