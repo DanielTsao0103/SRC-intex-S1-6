@@ -81,7 +81,7 @@ export function VisualEditor() {
   function add(kind:Exclude<SectionKind,'builtin'>):void {
     const id=`added-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
     const name={text:'Text section',photo:'Photo story',cta:'Call to action'}[kind];
-    const section:SectionData={id,slot:id,name,kind,fields:['title','body',...(kind==='photo'?['image' as const]:[])],title:'A little care. A new possibility.',body:'Write your verified message here. Use fictional content while exploring this prototype.',image:kind==='photo'?'shoreline':undefined,button:kind==='cta'?'Get involved':undefined,href:kind==='cta'?'#/work-with-us':undefined,hidden:false,theme:'light',spacing:'original'};
+    const section:SectionData={id,slot:id,name,kind,fields:['title','body',...(kind==='photo'?['image' as const]:[])],title:'A little care. A new possibility.',body:'Write your verified message here. Use fictional content while exploring this prototype.',image:kind==='photo'?'shoreline':undefined,button:kind==='cta'?'Get involved':undefined,href:kind==='cta'?'#/get-involved':undefined,hidden:false,theme:'light',spacing:'original'};
     changePage(pageId,doc=>({...doc,sections:[...doc.sections.slice(0,index+1),section,...doc.sections.slice(index+1)]}));setSelectedId(id);setInsert(false);setNotice(`${name} added after the selected section.`);
   }
   function duplicate():void {

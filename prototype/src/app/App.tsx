@@ -1,4 +1,5 @@
 import { RenderEditorPage } from '../editor/registry';
+import { PathChoice } from '../components/PathChoice';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
@@ -38,9 +39,9 @@ export function App() {
     if (route.path.startsWith('/inquiry') && route.key !== '/inquiry') { resetNavigation.current = true; navigate('/inquiry'); }
   }
   const activePage=Object.values(demo.editor).find(p=>p.publishedRevision>0&&(p.published.meta?.slug===route.path||p.aliases?.includes(route.path)));
-  const knownOriginal=['/','/about','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
+  const knownOriginal=['/','/about','/get-involved','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
   const content = activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
-    route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
+    route.path === '/get-involved' ? <PathChoice standalone /> : route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
     route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { addInquiry(value); setReceipt({ type: value.type, source: value.source }); navigate('/inquiry/done'); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <Admin key={resetVersion} route={route} /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :

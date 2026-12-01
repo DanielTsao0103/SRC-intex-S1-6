@@ -34,7 +34,7 @@ for (let attempt = 0; attempt < 40 && !d.title; attempt++) await settle();
 assert.equal(d.activeElement, d.body, 'initial load preserves natural tab entry');
 assert.ok(d.title.includes(d.querySelector('h1').textContent));
 assert.equal(d.querySelector('.logo').getAttribute('aria-label'), null);
-assert.equal(d.querySelectorAll('.v2-way-grid a.v2-link').length, 3, 'home offers three clear ways in');
+assert.equal(d.querySelectorAll('.band-involve .cta-link [aria-hidden="true"]').length, 2);
 await click(button('Reset demo'));
 assert.equal(d.activeElement, d.querySelector('h1'), 'reset focuses heading');
 assert.ok(d.querySelector('.reset-notice').textContent.includes('Demo reset'));
@@ -42,11 +42,13 @@ await route('/about');
 assert.equal(d.querySelector('.reset-notice').textContent, '', 'navigation clears reset notice');
 console.log('PASS: initial focus untouched, reset/route heading focus, notice cleared, logo name and decorative arrows.');
 const destinations = new Set();
-const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
+const routes = ['/', '/get-involved', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);
-  assert.ok(text().includes('Prototype — demo data only. Nothing you enter is sent or saved.'), path);
+  // The photo-first choice intentionally omits the top demo strip.
+  if (path === '/get-involved') assert.equal(d.querySelector('.demo-banner'), null, path);
+  else assert.ok(text().includes('Prototype — demo data only. Nothing you enter is sent or saved.'), path);
   assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
   assert.ok(d.title.includes(d.querySelector('h1').textContent), `title: ${path}`);
   for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));

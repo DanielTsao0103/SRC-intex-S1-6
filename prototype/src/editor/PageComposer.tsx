@@ -11,7 +11,7 @@ export interface EditingPreview { canvasOptions?:CanvasOptions; history?:(direct
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);
 const SectionContext=createContext<SectionData|null>(null);
-const slots:Record<string,string[]>={home:['hero','intro','pillars','islands','support','accountability','closing'],donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect']};
+const slots:Record<string,string[]>={home:['hero','intro','collaborators','choice','pillars','islands','support','accountability','gallery','faq','social','closing'],donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect']};
 /** Explicitly registered presentation fields preserve React rendering and escape all text. */
 export function EditableElement({id,as='span',children,kind='text',...props}:HTMLAttributes<HTMLElement>&{id:string;as?:'h1'|'h2'|'h3'|'p'|'a'|'span'|'strong';href?:string;target?:string;rel?:string;children?:ReactNode;kind?:'text'|'decoration'}) {
  const section=useContext(SectionContext),preview=useContext(PreviewContext);const value=section?.elements?.[id];

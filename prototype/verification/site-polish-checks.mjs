@@ -36,7 +36,7 @@ function accessibleName(node) {
 try {
   await settle();
   await check('public, staff, field, conditional inquiry and unknown routes keep semantics and valid ARIA references', async () => {
-    const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/privacy', '/contact', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/admin/home', '/admin/inquiries', '/admin/inquiries?type=donor-funder&status=New', '/admin/field-review', '/admin/field-review?status=pending', '/admin/content', '/admin/consent', '/admin/email', '/admin/employees', '/admin/dashboard', '/admin/settings', '/field', '/field/new', '/field/queue', '/not-a-page', '/admin/not-a-page', '/field/not-a-page', ...['donor', 'funder', 'business', 'university', 'volunteer%2Fmentor', 'other'].map(type => `/inquiry?type=${type}`)];
+    const routes = ['/', '/about', '/work-with-us', '/volunteer', '/get-involved', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/privacy', '/contact', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/admin/home', '/admin/inquiries', '/admin/inquiries?type=donor-funder&status=New', '/admin/field-review', '/admin/field-review?status=pending', '/admin/content', '/admin/consent', '/admin/email', '/admin/employees', '/admin/dashboard', '/admin/settings', '/field', '/field/new', '/field/queue', '/not-a-page', '/admin/not-a-page', '/field/not-a-page', ...['donor', 'funder', 'business', 'university', 'volunteer%2Fmentor', 'other'].map(type => `/inquiry?type=${type}`)];
     for (const path of routes) {
       await route(path);
       assert.equal(d.querySelectorAll('main').length, 1, `${path}: one main landmark`);
@@ -78,14 +78,19 @@ try {
     await route('/admin/content');
     await click([...d.querySelectorAll('.section-outline button')].find(node => node.textContent.includes('Ways to support')));
     await click(button('Duplicate')); await click(button('Save draft')); await click(button('Publish (demo)')); await route('/');
-    assert.equal(d.querySelectorAll('.v2-ways').length, 2);
+    assert.equal(d.querySelectorAll('.support-section').length, 2);
     assertReferences('duplicated support section');
-    for (const section of d.querySelectorAll('.v2-ways')) {
-      assert.equal(section.querySelectorAll('.v2-way').length, 3, 'each duplicated ways section keeps its three entry points');
-      assert.ok(section.querySelector('a[href="#/work-with-us"]') && section.querySelector('a[href="#/volunteer"]'));
+    const panels = [...d.querySelectorAll('.support-section .support-detail')];
+    assert.notEqual(panels[0].id, panels[1].id);
+    const sections = [...d.querySelectorAll('.support-section')];
+    for (const section of sections) {
+      const id = section.querySelector('.support-detail').id;
+      for (const control of section.querySelectorAll('.support-options button')) assert.equal(control.getAttribute('aria-controls'), id);
     }
-    const wayIds = [...d.querySelectorAll('.v2-ways [id]')].map(el => el.id);
-    assert.equal(new Set(wayIds).size, wayIds.length, 'duplicated ways sections have no duplicate element IDs');
+    await click(sections[0].querySelectorAll('.support-options button')[1]);
+    assert.ok(sections[0].querySelector('.support-detail').textContent.includes('Learning that reaches beyond campus'));
+    assert.ok(sections[1].querySelector('.support-detail').textContent.includes('A little care. A bigger possibility.'));
+    assert.equal(sections[1].querySelector('.support-options button').getAttribute('aria-pressed'), 'true');
   });
 } finally { w.close(); }
 console.log('LIMIT: DOM semantics and simulated behavior only; no CSS layout, contrast, screen-reader speech, real-device or WCAG conformance claim.');

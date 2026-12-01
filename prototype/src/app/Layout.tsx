@@ -78,11 +78,12 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
   const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'}` : 'workspace-site'}>
+  const immersiveChoice = path === '/get-involved' || template === 'get-involved';
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${immersiveChoice ? 'public-choice' : ''} ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer', '/get-involved'].includes(path)||['donor','volunteer','get-involved'].includes(template||'') ? 'public-journey' : 'public-inner'}` : 'workspace-site'}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
-    {!preview&&<DemoBanner onReset={onReset} />}
+    {!preview&&!immersiveChoice&&<DemoBanner onReset={onReset} />}
     <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);

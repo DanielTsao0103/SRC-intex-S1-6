@@ -66,12 +66,12 @@ try {
 
   await route('/');
   const nav = d.getElementById('public-navigation');
-  assert.equal(nav.querySelectorAll('a[href="#/work-with-us"]').length, 1, 'Work With Us (also the primary action target) appears once inside the menu');
+  assert.equal(nav.querySelectorAll('a[href="#/get-involved"]').length, 1, 'Primary action appears once inside the menu');
   await click(d.querySelector('.menu-toggle'));
   assert.equal(d.querySelector('.menu-toggle').getAttribute('aria-expanded'), 'true');
-  await click(nav.querySelector('a[href="#/work-with-us"]'));
-  assert.equal(w.location.hash, '#/work-with-us');
+  await click(nav.querySelector('.compact-action'));
+  assert.equal(w.location.hash, '#/get-involved');
   assert.equal(d.querySelector('.menu-toggle').getAttribute('aria-expanded'), 'false');
-  console.log('PASS compact-menu link to Work With Us navigates and closes the menu.');
+  console.log('PASS compact-menu action navigates to the choice page and closes the menu.');
   console.log('LIMIT: DOM simulation verifies handlers and semantics; responsive fit and visibility require real-browser checks.');
 } finally { w.close(); }
