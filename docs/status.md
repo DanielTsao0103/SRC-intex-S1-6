@@ -377,3 +377,6 @@ Drew reports creating a Zeffy account for the Thursday SR&C presentation. His da
 
 Reviewed main and Drew's ERD candidate plus the shared conversation; neither inspected tree contained an Excel normalization workbook or SQL script. Independent inquiry choices, editable versioned inquiries, staff review of approved-hour/verified-gift corrections, and simple donor giving with staff allocation are now recorded in the [normalization review](database/normalization-review-2026-12-01.md). Proposed key/dependency examples remain teaching work, not completed workbook tabs. Existing workbook location and canonical workbook ownership need coordination. GitHub connector writes return 403; existing authenticated CLI access provides the documentation publication path without changing permissions. Earlier unsynced normalization notes are incorporated by this commit. No app/database/ERD/Trello/deployment change.
 
+## Volunteer normalization clarification - 2026-12-01T21:24:48Z
+
+Daniel confirmed one simple form for time split among projects. Session/allocation separation is proposed; the existing ERD single-target shift model needs reconciliation. [Details and next question](database/normalization-discussion.md#multi-project-volunteer-entry---2026-12-01t212448z). Workbook and implementation remain unfinished; no completed card claimed.

@@ -729,3 +729,11 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Verification: fresh committed source reads, exact five-file documentation diff, hidden-character and whitespace checks, non-force fast-forward publication and remote content verification. No application/database tests or deployment.
 - Open/next: complete the canonical workbook with candidate keys/dependencies; identify any external workbook and coordinate Daniel/Drew ownership. No actual Excel stage or 2NF card completion asserted. Trello remains unchanged.
 
+## 2026-12-01T21:24:48Z - daniel - simple-multi-project-volunteer-entry
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed request: split volunteer time across projects in one self-explanatory form, no repetitive entry; recommend one task at a time without forbidding multiple project involvement.
+- Proposal/rationale: shared session facts plus project allocations and one default project row; avoid repeating volunteer/date fields and distinguish session dependencies from allocation dependencies.
+- Sources/files: Daniel current response; latest remote normalization discussion; discussion, decisions, status and this log.
+- Verification: fresh main read, four Markdown files only, non-force publication and exact remote content comparison using existing CLI; no app/database tests. Concurrent local edits observed and left untouched.
+- Open/next: Daniel decides whether one elapsed hour supporting two projects is split rather than double counted; then continue keys and workbook. No Trello, schema implementation or deployment change.

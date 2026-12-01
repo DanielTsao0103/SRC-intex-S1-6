@@ -49,3 +49,14 @@ Daniel confirmed most donors are U.S.-based and requested tax-aware tracking wit
 
 See the [review and requirement evaluation](normalization-review-2026-12-01.md): independent inquiry pillar/support selections; editable profiles and inquiries with version history; staff-reviewed corrections to approved hours and verified donations; and split/unallocated gifts handled by staff while keeping the donor flow short. These directions follow Daniel's December 1 answers. The note distinguishes confirmed behavior from proposed revision keys and allocation implementation. Earlier historical-data/edit-permission questions are answered; no workbook, SQL or new ERD is produced by this discussion.
 
+## Multi-project volunteer entry - 2026-12-01T21:24:48Z
+
+**Confirmed by Daniel:** allow a volunteer to split hours across multiple projects in one simple, self-explanatory form without repetitive entry. Several projects may be available to the volunteer. Working on one thing at a time is recommended, not an enforced single-project restriction; simultaneous project involvement is allowed.
+
+**Assistant UX proposal:** enter volunteer/date and shared session details once; show one project/time row by default and an optional Add project action. Additional rows ask only for the project and its share of time, with a visible total. Project selection alone must not require repeating the whole form. Keep staff review for changes to approved hours as already confirmed. No production interface or acceptance test has been completed.
+
+**Normalization consequence (proposal):** separate a volunteer work session from its project time allocations. Session-level facts depend on the session key; project-specific minutes depend on an allocation key. This supersedes the candidate ERD's exactly-one-target-per-shift simplification for the form/session, but does not modify Drew's branch or approve final table names. A child allocation can retain exactly one valid project/business target and applicable pillar. Decide whether repeated same-project segments need their own identity before choosing a composite candidate key. Derive displayed total from allocation minutes; avoid two independent editable totals.
+
+**Next unresolved business rule:** when one elapsed hour benefits two projects simultaneously, recommend splitting that one hour between them so total volunteer time remains one hour, rather than counting two hours. Multiple project involvement does not itself settle whether overlapping time can be counted more than once. Ask Daniel before asserting this as confirmed. This determines reporting integrity and allocation validation, not an extra required donor/volunteer interaction.
+
+No workbook tab, SQL, ERD revision, live database, app behavior, board completion or deployment is claimed.
