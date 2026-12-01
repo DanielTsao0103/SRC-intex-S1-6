@@ -1,4 +1,5 @@
 import type { InquiryType } from './public';
+import { localFieldDate } from './field';
 
 export const roles = ['Admin', 'Editor', 'Viewer'] as const;
 export type DemoRole = typeof roles[number];
@@ -61,7 +62,7 @@ export function freshInquiries(): DemoInquiry[] {
   return list;
 }
 export function freshFieldEntries(): FieldEntry[] {
-  const data: FieldEntryData = { projectOrBusiness: 'Fictional project A', pillar: 'Education', entryType: 'visit', date: new Date().toISOString().slice(0, 10), location: null, locationStatus: 'unresolved', metrics: {}, currency: null, reportingPeriod: null, photos: [], consents: [], note: 'Synthetic visit note; location unresolved. No metrics approved for public use.', recordedBy: 'Demo Field Officer' };
+  const data: FieldEntryData = { projectOrBusiness: 'Fictional project A', pillar: 'Education', entryType: 'visit', date: localFieldDate(), location: null, locationStatus: 'unresolved', metrics: {}, currency: null, reportingPeriod: null, photos: [], consents: [], note: 'Synthetic visit note; location unresolved. No metrics approved for public use.', recordedBy: 'Demo Field Officer' };
   return ['pending', 'approved', 'rejected'].map((status, index) => ({ id: `FIELD-${String.fromCharCode(65 + index)}`, clientId: `demo-field-${index}`, baseVersion: 1, version: 1, data: { ...data, projectOrBusiness: `Fictional project ${String.fromCharCode(65 + index)}` }, reviewStatus: status as FieldEntry['reviewStatus'], syncStatus: 'synced',
     ...(status === 'approved' ? { approvedVersion: { ...data, projectOrBusiness: `Fictional project ${String.fromCharCode(65 + index)}` } } : {}),
     ...(status === 'pending' ? { conflict: { local: { ...data, note: 'Version on this phone: visit needs follow-up.' }, incoming: { ...data, note: 'Version from staff: follow-up was scheduled.' } } } : {}),

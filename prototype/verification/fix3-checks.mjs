@@ -19,13 +19,16 @@ async function check(timezone, instant, expectedDate, uuidAvailable) {
   let uuidSequence = 0;
   Object.defineProperty(w.crypto, 'randomUUID', { value: uuidAvailable ? () => `12345678-1234-4234-8234-${String(++uuidSequence).padStart(12, '0')}` : undefined });
   let scrollChecks = 0;
-  w.scrollTo = () => {};
-  w.HTMLElement.prototype.scrollIntoView = function(options) {
-    assert.equal(this, d.querySelector('main h1'));
-    assert.equal(d.activeElement, this);
+  // Synthetic geometry forces the off-screen branch; browser tests own real layout.
+  w.HTMLElement.prototype.getBoundingClientRect = function() {
+    return { top: this.matches('h1') ? 900 : 600, bottom: 950, height: 50 };
+  };
+  w.scrollTo = function(options) {
+    if (typeof options !== 'object') return;
+    assert.equal(d.activeElement, d.querySelector('main h1'));
     assert.equal(d.querySelector('.admin-nav-toggle').getAttribute('aria-expanded'), 'false', 'collapse precedes scroll');
     assert.equal(d.querySelector('#admin-nav-content').dataset.open, 'false');
-    assert.equal(options.block, 'start'); assert.equal(options.behavior, 'instant');
+    assert.equal(options.top, 600, 'align workspace rather than h1'); assert.equal(options.behavior, 'instant');
     scrollChecks++;
   };
   const button = text => [...d.querySelectorAll('button')].find(e => e.textContent === text);
@@ -50,6 +53,8 @@ async function check(timezone, instant, expectedDate, uuidAvailable) {
   await click(button('Reset demo')); await click(button('Use staff version (demo)'));
   assert.ok(d.body.textContent.includes('Conflict resolved: staff version chosen'));
   assert.ok(scrollChecks >= 4);
+  await route('/field');
+  assert.ok([...d.querySelectorAll('.field-record time')].every(time => time.dateTime === expectedDate), 'all seeded dates use the local day');
   await route('/field/new');
   assert.equal(d.getElementById('field-date').value, expectedDate);
   for (const id of ['field-location', 'field-recorder', 'field-review-status']) {
@@ -60,7 +65,7 @@ async function check(timezone, instant, expectedDate, uuidAvailable) {
   await click(disclosure); assert.equal(disclosure.getAttribute('aria-expanded'), 'true');
   assert.equal(d.getElementById(disclosure.getAttribute('aria-controls')).dataset.open, 'true');
   await click(d.querySelector('[name="simulatedOnline"]'));
-  assert.equal(d.querySelector('.field-network-status[role="status"]').textContent, 'Simulated network: Offline');
+  assert.equal(d.querySelector('.field-network-status').textContent, 'Simulated network: Offline');
   await click(d.querySelector('[name="simulatedFailure"]'));
   assert.equal(d.querySelector('.field-notice[role="status"]').textContent, 'Simulated send failure: On.');
   await click(disclosure); assert.equal(disclosure.getAttribute('aria-expanded'), 'false');

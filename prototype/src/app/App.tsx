@@ -7,6 +7,7 @@ import { Admin } from '../routes/admin';
 import { addInquiry, resetDemoState, useDemoState } from '../demo/state';
 import { readDemoSubmission } from './demoBridge';
 import { FieldApp } from '../routes/field';
+import { focusAdminHeading } from './focusAdminHeading';
 export function App() {
   const route = useRoute();
   const demo = useDemoState();
@@ -19,11 +20,9 @@ export function App() {
     document.title = `${heading?.textContent || 'Page'} | SRCA prototype`;
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
     if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
-      heading?.focus({ preventScroll: true });
-      // The admin menu is collapsed in this render. Root scroll-padding reserves
-      // the measured banner; instant scrolling also respects reduced motion.
-      if (route.path.startsWith('/admin')) heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      else window.scrollTo(0, 0);
+      // The admin menu is already collapsed in the destination render.
+      if (route.path.startsWith('/admin')) focusAdminHeading();
+      else { heading?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     }
     previousView.current = { key: route.key, resetVersion };
   }, [route.key, resetVersion]);

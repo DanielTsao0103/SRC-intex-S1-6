@@ -7,6 +7,7 @@ import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
 import { Control, Title } from './shared';
 import './admin.css';
+import { focusAdminHeading } from '../../app/focusAdminHeading';
 const links = [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['field-review', 'Field review'], ['content', 'Content (front-end edit)'], ['consent', 'Image consent'], ['email', 'Email'], ['employees', 'Employees & roles'], ['dashboard', 'Dashboard (KPI concept)'], ['settings', 'Settings']];
 function Welcome() {
   const state = useDemoState();
@@ -40,11 +41,7 @@ export function Admin({ route }: { route: Route }) {
   return <div className="admin-shell"><aside className="admin-sidebar" aria-label="Staff tools"><p className="eyebrow">Staff workspace · demo</p><button className="admin-nav-toggle button-secondary" aria-expanded={navOpen} aria-controls="admin-nav-content" onClick={() => setNavOpenKey(navOpen ? null : route.key)}>Staff navigation</button><div id="admin-nav-content" className="admin-nav-content" data-open={navOpen}><nav aria-label="Admin navigation">{links.map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`} onClick={() => {
       setNavOpenKey(null);
       // A same-destination link has no route transition to trigger App's focus effect.
-      if (route.key === `/admin/${slug}`) requestAnimationFrame(() => {
-        const heading = document.querySelector<HTMLHeadingElement>('main h1');
-        heading?.focus({ preventScroll: true });
-        heading?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      });
+      if (route.key === `/admin/${slug}`) requestAnimationFrame(focusAdminHeading);
     }} aria-current={route.path === `/admin/${slug}` || (slug === 'inquiries' && route.path.startsWith('/admin/inquiries/')) ? 'page' : undefined}>{label}</a>)}</nav>
     <Control label="View as"><select value={state.role} onChange={e => updateDemo(old => ({ ...old, role: e.target.value as DemoRole }))}>{roles.map(role => <option key={role}>{role}</option>)}</select></Control>
     <p>Illustration only — not access control. Production enforces roles on the server.</p><p role="status">Viewing as {state.role} (demo).</p><p>Reviewer needs clarification (D005); it is not a role here.</p>

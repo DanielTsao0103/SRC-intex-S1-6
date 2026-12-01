@@ -29,7 +29,7 @@ export function FieldApp({ path }: { path: string }) {
   }
   return <div className="field-app"><h1 tabIndex={-1}>{isNew ? 'New field entry' : isQueue ? 'Review & send' : isKnown ? 'Records' : 'Field page not found'}</h1>
     <header className="field-header"><p>Signed in as Demo Field Officer (simulated)</p><p>SIMULATED · Nothing is stored on the device, uploaded or synced. Use fictional information only.</p>
-      <p className="field-network-status" role="status" aria-live="polite" aria-atomic="true">Simulated network: {online ? 'Online' : 'Offline'}</p>
+      <p className="field-network-status">Simulated network: {online ? 'Online' : 'Offline'}</p>
       <button className="field-simulation-toggle button-secondary" aria-expanded={simulationOpen} aria-controls="field-simulation-content" onClick={() => setSimulationOpen(open => !open)}>Simulation controls &amp; phone policy</button>
       <div id="field-simulation-content" className="field-simulation-content" data-open={simulationOpen}>
       <fieldset className="field-network"><legend>Connection simulation</legend><label className="check-label"><input type="checkbox" name="simulatedOnline" checked={online} onChange={event => updateDemo(old => ({ ...old, fieldSimulation: { ...old.fieldSimulation, online: event.target.checked, notice: `Simulated network: ${event.target.checked ? 'Online. Use Send or Retry; reconnect does not automatically send.' : 'Offline. Records wait in memory for a simulated connection.'}` } }))} />Simulated network: {online ? 'Online' : 'Offline'}</label>

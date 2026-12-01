@@ -119,3 +119,12 @@ Build/typecheck, public/admin/fix/field DOM tests, state and static checks pass.
 **Verified current builder result:** Build/typecheck, all four existing DOM suites, targeted fix-3 DOM regressions and static/contrast/inventory checks pass. Raw artifacts 294,328 bytes; gzip 87,670 bytes, below 1 MB (artifact totals, not current measured transfer). Browser scripts were attempted but Chromium was denied before any page; no rendered fix-3 or fresh axe/Lighthouse/slow-3G result. [Results](../prototype/verification/fix3-results.md), [work log](ai-work-log.md#2026-12-01t035500z--daniel--prototype-fix3).
 
 **Next / owner:** Claude QA re-verifies F1 at 320/375/767 and the full public/admin/field journey, especially disclosure keyboard operation and chips; orchestrator reviews and commits. Real device/manual accessibility, WCAG 2.2 AA, Lighthouse ≥90, first-load <1 MB/readable slow-3G ≤5 s and production/course DoD remain required. Original PRD and all deferred enforcement remain intact. No push, PR, deployment, Pages or workflow changes.
+
+
+## Prototype polish — 2026-12-01T04:17:39Z
+
+**Confirmed authorization:** Daniel via Claude orchestrator, P1–P5 only. Publication baseline: Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. Current polish patch is local/uncommitted/unsynced at `feefb9b`; no remote or git metadata actions by builder.
+
+**Verified result:** Five scoped fixes implemented; build/typecheck, five existing DOM suites, targeted polish suite and static checks pass. Artifacts 294,628 raw / 87,797 gzip bytes, below 1 MB. **Browser checks not run** due to sandbox Chromium launch denial; actual geometry, new first-load transfer, axe/Lighthouse and spoken announcements await Claude QA. Earlier Claude QA is headless Chromium + axe + Lighthouse simulated, not WCAG conformance or production evidence. Original WCAG 2.2 AA, Lighthouse ≥90, <1 MB and ≤5 s slow-3G constraints remain; no production or course acceptance claim.
+
+[Handoff](handoffs/2026-12-01-daniel-prototype-qa.md#polish-round-handoff--2026-12-01t041739z), [checks](../prototype/verification/polish-results.md), [work log](ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish). Next: Claude QA re-verifies; orchestrator commits/pushes for teammate review. This note supersedes stale current publication/pending-polish statements above without changing historical entries.

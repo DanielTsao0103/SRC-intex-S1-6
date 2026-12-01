@@ -588,3 +588,12 @@ Run from repository root: `node prototype/verification/dom-checks.mjs`, `node pr
 Committed locally on daniel/prototype-lofi by the Claude orchestrator after each build round (see git log); not pushed, no PR, not deployed.
 
 Current F1–F9 patch is uncommitted for the orchestrator. [Results](verification/fix3-results.md) and the [append-only work log](../docs/ai-work-log.md#2026-12-01t035500z--daniel--prototype-fix3) distinguish source/DOM checks from supplied Claude QA evidence. No production requirement is promoted to Complete. Build/typecheck and all existing DOM/static suites pass; current browser checks are not run due to denied Chromium launch.
+
+
+## Known minor issues — polish update 2026-12-01T04:17:39Z
+
+P1–P5 from the [round-4 QA handoff](../docs/handoffs/2026-12-01-daniel-prototype-qa.md) are fixed in the local patch: conditional admin workspace alignment (back link retained; visible desktop headings do not scroll), local seeded field dates, capitalized Review: chips, and one field-network live announcement region with the compact status line still visible. Build/typecheck, all five existing DOM suites, targeted polish checks and static checks pass. Browser re-verification is **not run** because Chromium launch is denied; these issues await Claude QA confirmation, especially rendered back-link clearance and screen-reader output. The dated handoff below also addresses the missing polish-round handoff record.
+
+Current artifacts: **294,628 raw / 87,797 gzip bytes**, below 1 MB; see [polish evidence](verification/polish-results.md) and [sizes](verification/polish-asset-sizes.json). Prior Claude QA round 4 remains historical headless Chromium + axe + Lighthouse simulated evidence, not WCAG conformance or production evidence; it does not certify this patch. Original production/course completion statuses remain unchanged.
+
+Publication baseline supplied by the orchestrator: Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. Current polish changes are **uncommitted, local only and unsynced** for the orchestrator to review, commit and push to [PR #5](https://github.com/DanielTsao0103/srca-intex-f26/pull/5); the builder did not perform those actions. This dated update supersedes earlier current-state publication wording without rewriting the historical sections. [Work log](../docs/ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).

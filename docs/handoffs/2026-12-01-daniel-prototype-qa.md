@@ -70,3 +70,13 @@ D014 (prototype defaults) is **Proposed — pending Daniel and team confirmation
 2. Daniel confirms or changes the D014 defaults.
 3. Optional: one polish round for known issues 1–5.
 4. A manual device and screen-reader pass before any demo.
+
+
+## Polish round handoff — 2026-12-01T04:17:39Z
+
+- **Requester / owner / tool:** Daniel Tsao / Daniel / OpenAI Codex CLI via Claude orchestrator; P1–P5 authorized November 30 Mountain Time. No new product/default decisions.
+- **Publication baseline:** Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. This polish patch remains uncommitted/local/unsynced at base `feefb9b`; orchestrator owns its subsequent commit/push. No merge, deployment, Pages or workflow changes.
+- **Implemented:** P1/P2 share a visibility-gated focus helper and align the workspace below banner clearance; P3 reuses `localFieldDate()`; P4 matches field Review: labels including pending revisions; P5 keeps the compact line visible and uses only the persistent notice for live announcements.
+- **Verified result:** Build/typecheck, all five existing DOM suites, targeted polish checks and static checks pass. Artifacts total 294,628 raw / 87,797 gzip bytes. Existing test expectations were updated only for the requested scroll/live-region/label changes; new tests cover timezone boundaries and synthetic geometry. [Exact checks/limits](../../prototype/verification/polish-results.md).
+- **Evidence boundary:** Claude QA round 4 is historical headless Chromium + axe + Lighthouse simulated evidence, not WCAG conformance or production evidence. Current browser checks **not run**: Chromium launch denied before pages. Issues 1–5 above are implemented locally, pending rendered/screen-reader QA; issue 6 is addressed for this round by this dated handoff. Earlier entries remain unchanged.
+- **Next / owner:** Claude QA runs the [polish browser handoff](../../prototype/verification/polish-browser-checks.py), existing regressions, axe/Lighthouse and checks each P1–P5 result; orchestrator reviews diff, commits and pushes PR #5. Teammate review remains required. [Work log](../ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).
