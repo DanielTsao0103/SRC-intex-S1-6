@@ -387,3 +387,7 @@ Daniel confirms businesses and projects can be saved independently and linked la
 ## Preserve participation, evidence and archive history - 2026-12-01T22:45:26Z
 
 Confirmed Daniel: retain ended business/project connections with end dates; support multiple optional evidence documents per monthly report; archive closed businesses/projects and keep history. Recordkeeping and review obligations remain in effect. Rejoining and document reuse are the next unanswered relationship questions.
+
+## Repeated participation and document reuse - 2026-12-01T22:46:48Z
+
+Daniel's “go ahead” is interpreted as accepting the immediately preceding recommendations: separate periods for leaving/rejoining a project and upload-once evidence shared across reports. Proposed relationship/period separation supersedes a single business/project pair as the sole history-row key. Proposed ReportDocument joins shared evidence to reports. Overlap and corrected-document version rules remain pending.

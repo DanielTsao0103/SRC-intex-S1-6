@@ -581,3 +581,7 @@ Zero-to-many participation on both sides now confirmed. Business/project junctio
 ## First batched normalization answers recorded - 2026-12-01T22:45:26Z
 
 Confirmed ended-link retention, multiple optional report documents and non-destructive archive behavior. No workbook/ERD implementation completed. Next: repeated participation periods and reuse of evidence across monthly reports.
+
+## Participation episodes and shared evidence - 2026-12-01T22:46:48Z
+
+Approval interpreted from “go ahead”: preserve rejoining periods and reuse documents across reports. Candidate relationships/keys updated in [discussion](database/normalization-discussion.md). Need overlap and document-version rules; no implemented schema or completed normalization tab.

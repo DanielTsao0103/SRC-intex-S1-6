@@ -1118,3 +1118,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Verified capability: in-app browser available, regular browser absent from inventory. Opened regional RDS console and observed IAM sign-in. Authentication/MFA pending via user takeover; no cloud resources created or credentials entered. Existing regular-browser login is separate.
 - Files/results: status, research and log; prior subnet-group-report local commit retained. Next user signs in directly and returns browser control; Codex inspects existing group and prepares concrete SG/RDS configuration before consequential submission/required confirmations. No DB SG creation receipt, DB instance, schema or deployment claimed.
 - Checks/limits: tool/plugin inventory and sign-in UI observation, documentation diff/whitespace. No AWS API read or runtime test; context-only shared-brain writeback.
+
+## 2026-12-01T22:46:48Z - daniel - rejoining-and-reusable-evidence
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- User said “go ahead” after two recommended options. Explicitly interpreted as approval for participation episodes and reusable documents.
+- Proposed BusinessProject/ParticipationPeriod and Document/ReportDocument dependencies; retain uniqueness and financial no-double-counting rules. No finalized period natural key until time/overlap rules checked.
+- Files: discussion, decisions, status, log. Exact remote four-file verification; no application/database/workbook completion.
+- Trello: synchronize interpreted approvals to Daniel's In progress 2NF card. Next batch: overlapping episodes and corrected evidence versions.
