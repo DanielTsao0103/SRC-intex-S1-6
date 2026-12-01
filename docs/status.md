@@ -321,3 +321,8 @@ The public [GitHub Pages demo](https://danieltsao0103.github.io/SRC-intex-S1-6/)
 ## Frontend prepared for future AWS CRUD — 2026-12-01T18:21:41Z
 
 Build/typecheck and all 18 suites passed. New mocked API tests cover page CRUD, publication/recovery commands, version/idempotency/CSRF headers, safe errors, timeout/cancel, response validation and no eager requests. Typed inquiry submission preserves existing demo workflow. A final empty-response decoder refinement passed its focused suite and typecheck. [AWS plan](backend/aws-readiness.md) covers data/API/network/auth/media/operations and [integration map](backend/api-contract.md) identifies work still required. No backend, database, real authentication or persistent CRUD is implemented. Source publication receipt follows; AWS resources remain uncreated.
+
+
+## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
+
+[PR #14](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/14) merged at `b681231b3f34d2adfe65ad5e70dfc531a79688e2`, exact tree match to reviewed/tested `ae82955`. Local main fast-forwarded. Frontend preparation, public-source AWS plan and integration contracts are shared; build/typecheck and 18-suite evidence recorded above. No authenticated AWS resource calls, database, backend activation or cloud provisioning. No new Pages/AWS deployment was performed for this planning change; Pages remains the current visual demo deployed as `68313eb`. Backend connection and remaining UI cutover are explicitly future work. Owner Daniel, tool Codex.

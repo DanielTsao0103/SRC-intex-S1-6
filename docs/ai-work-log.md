@@ -571,3 +571,8 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Plan: CRUD/entity inventory, proposed API conventions and routes, module-by-module frontend integration, Beanstalk/RDS/VPC/TLS/secrets/session/media/email/recovery gates and open decisions. Central PRD/schema not rewritten; all unapproved architecture choices labeled proposals.
 - Verified: build/typecheck; all 18 suites, including mock API cases and original no-network demo workflows. Final 204 decoder error correction passed focused API suite and typecheck. No actual DB/auth/AWS integration test claimed. No new visual redesign or broad browser re-audit.
 - Affected files: `prototype/src/data`, public Inquiry/App/fixtures, deleted demoBridge, verification suite/runner, README and shared-brain records. Next owners: team backend/database/infrastructure leads coordinate contract/schema/region/budget/identity before implementation and resource provisioning. Source/main receipt follows.
+
+
+## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
+
+[PR #14](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/14) merged at `b681231b3f34d2adfe65ad5e70dfc531a79688e2`, exact tree match to reviewed/tested `ae82955`. Local main fast-forwarded. Frontend preparation, public-source AWS plan and integration contracts are shared; build/typecheck and 18-suite evidence recorded above. No authenticated AWS resource calls, database, backend activation or cloud provisioning. No new Pages/AWS deployment was performed for this planning change; Pages remains the current visual demo deployed as `68313eb`. Backend connection and remaining UI cutover are explicitly future work. Owner Daniel, tool Codex.
