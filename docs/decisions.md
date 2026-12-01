@@ -363,3 +363,7 @@ Confirmed Daniel direction: progress as far as feasible within assignment scope 
 ## USD/SBD support - 2026-12-01T22:31:28Z
 
 Daniel requests an SBD/USD display toggle. Local SBD payments, predominantly USD funding and USD U.S. payments are his working assumptions, not verified entity policies. Preserve original amount/currency; conversion changes display only. Proposed dated/versioned rate references keep historical outputs reproducible, with missing conversions flagged. Business revenue currency, rate source and accounting policy remain open. [Normalization discussion](database/normalization-discussion.md). No payroll/FX execution added.
+
+## Provisional reporting year - 2026-12-01T22:36:17Z
+
+Confirmed Daniel working default: January–December; client confirmation required. Preserve monthly source periods and historical issued-report settings if later changed. December is the provisional annual headcount month. This is a temporary design assumption, not verified statutory/accounting policy.

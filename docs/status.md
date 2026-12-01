@@ -545,3 +545,7 @@ Published [framework applicability, gaps and acceptance gates](research/accounti
 ## Dual-currency direction recorded - 2026-12-01T22:31:28Z
 
 Confirmed SBD/USD display support; original amount/currency must remain intact. Suggested defaults remain assumptions, including business revenue currency. Dated conversion policy/source and fiscal year still require confirmation. Documentation only, no live rates or implemented toggle. [Discussion](database/normalization-discussion.md).
+
+## Reporting-year default recorded - 2026-12-01T22:36:17Z
+
+Use January–December provisionally; client confirmation remains open in the handoff. Next normalization question is business-to-project cardinality. Workbook, database implementation and client accounting-policy approval remain incomplete.

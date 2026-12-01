@@ -223,3 +223,9 @@ Daniel directs the team to complete feasible compliance preparation, document re
 **Normalization evaluation:** original amount and original currency depend on the transaction/report key. Multiple currencies must not be packed into one amount field. A reusable ExchangeRate record could contain from/to currency, effective date/time, source, rate type and decimal rate, with a stable rate ID; its actual candidate key depends on whether the same source issues multiple rates per time/type. Any saved converted snapshot references the precise rate/version and policy used. A conversion is not a second donation or second revenue record. Avoid global business-to-currency dependency unless the client confirms it and how changes are versioned.
 
 **Status:** documented proposal for implementation, not live FX, accounting compliance or a completed normal-form evaluation. Next business-rule question: calendar year January–December versus another reporting/fiscal year.
+
+## Provisional January–December reporting year - 2026-12-01T22:36:17Z
+
+Daniel approves January 1–December 31 as the working reporting year, explicitly pending client confirmation. Keep calendar months as underlying report periods so an eventual fiscal-year change can regroup monthly data without rewriting source facts. For the provisional annual view, use December month-end headcount; missing December remains unavailable rather than silently taking an earlier month. This is not a verified accounting-policy election for SR&C or its businesses. Track client confirmation in the [handoff](../handoffs/client-financial-reporting-compliance.md).
+
+Next normalization question: can one business be associated with several projects, or only one? This determines whether the business-project relationship needs separate association rows. An association must not duplicate the business's monthly revenue or headcount across project totals. No answer or final schema decision assumed.

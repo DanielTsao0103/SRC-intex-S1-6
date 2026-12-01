@@ -1048,3 +1048,12 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Recorded: confirmed dual-currency display direction versus unverified payment defaults. Proposed original-value preservation, dated rate provenance, missing-rate handling and normalized conversion references. Business revenue currency cannot be inferred from wage currency.
 - Files: discussion, decisions, status, log. Remote four-file content verification; no code/database/FX/payroll change or compliance claim.
 - Next: update Daniel-owned 2NF card with this clarification; ask reporting-year question. Workbook/dependency evaluations remain unfinished.
+
+## 2026-12-01T22:36:17Z - daniel - provisional-calendar-year
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Confirmed working assumption: January–December reporting year pending explicit client confirmation.
+- Updated discussion, decisions, status, client handoff and log. Preserve monthly facts and issued-report settings; do not claim a verified financial year.
+- Verification: fresh-main append and exact five-file remote verification. No app/database/workbook change.
+- Trello: synchronize this provisional decision to Daniel's 2NF card; keep In progress and client confirmation open.
+- Next question: can a business be associated with multiple projects? No cardinality answer assumed.

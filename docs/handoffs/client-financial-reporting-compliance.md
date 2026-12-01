@@ -90,3 +90,6 @@ The next normalization decision is whether monthly business revenue is submitted
 
 Project tracking: [Daniel's 2NF card](https://trello.com/c/LsbeLDtH/34-make-the-2nf-workbook-tab). Documented progress is not Product Owner acceptance or client sign-off.
 
+## Working reporting-year assumption - 2026-12-01T22:36:17Z
+
+Daniel approves January–December for the current design only. Client director/accountant must confirm whether this matches each reporting entity's financial year before official reporting. Store underlying month/period dates independently so a changed year grouping does not rewrite source records. For this provisional annual view, headcount comes from the approved December snapshot; missing December is flagged. This clarification updates the open fiscal-year item without marking client confirmation complete.
