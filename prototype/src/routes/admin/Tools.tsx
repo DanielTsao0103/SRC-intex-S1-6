@@ -57,7 +57,7 @@ const metrics = [
   ['Next-month projection', 'Scenario using recurring support, dated commitments and labeled assumptions.', 'Never count projections as cash. Show method, forecast date and low/base/high cases.'],
   ['Runway', 'Unrestricted available cash ÷ monthly net cash burn under constant assumptions.', 'Include wages, delivery, hosting, maintenance, fundraising/admin and fees; exclude unavailable restricted cash. Burn ≤ 0 means no finite runway under these assumptions. Lumpy flows need a dated schedule.'],
   ['Employees sustainable', 'Affordable paid roles or FTE over a stated funding horizon using local employment costs.', 'State horizon, hours/FTE, recurring and non-payroll costs. A one-time donation does not imply permanent jobs.'],
-  ['Local jobs supported', 'Unique paid local people, roles or FTE for a defined period.', 'Separate SRCA/mentor payroll from external placements, new jobs from existing jobs, and current counts from projections. Deduplicate.'],
+  ['Local jobs supported', 'Unique paid local people, roles or FTE for a defined period.', 'Separate SR&C/mentor payroll from external placements, new jobs from existing jobs, and current counts from projections. Deduplicate.'],
   ['People helped', 'Verified unique recipients or service events according to an approved metric.', 'People and visits are different units. Define timeframe and deduplication.'],
   ['Money raised publicly', 'Approved period total with labeled currency and accountability link.', 'Reconcile to the ledger. Never disclose donor identities or restricted internal details.'],
 ];

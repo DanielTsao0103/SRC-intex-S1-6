@@ -117,3 +117,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
   - It does **not** satisfy the IS 404 AWS deployment requirement (D004 stands).
   - There is no deployment workflow: updating the site means rebuilding `prototype/` and pushing a new build to `gh-pages`.
 - **Supersedes / follows up:** Supersedes the "leave Pages and visibility alone" boundary in [docs/prototype/README.md](prototype/README.md) and D012 for the preview only. Open PR #3 must now use D016 or later for its decision.
+
+
+## SR&C short-name clarification — 2026-12-01T05:48:31Z
+
+**Confirmed decision / source:** Drew's earlier “It will always be SR&C” instruction and current “change it on the demo and add it to the git hub.” Apply SR&C as the displayed short name across the existing demo, including accessible labels and document titles. Preserve the full organization name and technical identifiers. This supersedes displayed SRCA shorthand in the prototype, without rewriting historical source evidence. Publishing this bounded correction to the existing GitHub Pages demo is authorized; D015's existing Pages arrangement remains in use.

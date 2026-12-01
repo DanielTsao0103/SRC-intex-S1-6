@@ -9,15 +9,15 @@ export function Layout({ path, onReset, children }: { path: string; onReset: () 
     }}>Skip to main content</a>
     <DemoBanner onReset={onReset} />
     <header className="site-header">
-      <a className="logo" href="#/">SRCA <span>Solomon Rise and Care Association</span></a>
+      <a className="logo" href="#/">SR&C <span>Solomon Rise and Care Association</span></a>
       <nav aria-label="Main navigation">{navigation.map(([href, label]) => <a key={href} href={`#${href}`} aria-current={path === href ? 'page' : undefined}>{label}</a>)}</nav>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
-      <p><strong>Solomon Rise and Care Association (SRCA)</strong></p>
+      <p><strong>Solomon Rise and Care Association (SR&C)</strong></p>
       <p>Named contact: awaiting client confirmation</p>
       <nav aria-label="Footer navigation">{footerLinks.map(([href, label]) => <a key={label} href={`#${href}`} aria-current={path === href ? 'page' : undefined}>{label}</a>)}</nav>
-      <p>Social links appear once SRCA-owned accounts are verified.</p>
+      <p>Social links appear once SR&C-owned accounts are verified.</p>
       <a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>Staff sign-in (demo)</a>
     </footer>
   </>;
