@@ -529,21 +529,3 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site :is(.button-secondary, main form a) { color: #215b91; }
 .public-site .journey-card .text-link { color: #215b91; }
 
-/* Keep the normal navbar pill floating over edge-to-edge choice photography. */
-.public-choice { position: relative; }
-.public-choice .site-header { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); margin: 0; }
-.public-choice main { margin: 0; padding: 0; }
-.public-choice .path-choice::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; z-index: 1; pointer-events: none; background: linear-gradient(#07192db3, #07192d00); }
-.public-choice .choice-heading { top: 110px; padding-inline: 20px; }
-.public-choice .path-half { padding-top: 160px; }
-@media (max-width: 809px) {
-  .public-choice .path-half { min-height: max(65svh, 540px); }
-  .public-choice .path-volunteer { padding-top: 65px; }
-}
-@media (forced-colors: active) {
-  .public-choice .site-header { background: Canvas; }
-  .public-choice .site-header > .logo,
-  .public-choice .site-header > nav > a,
-  .public-site.public-choice .site-header .menu-toggle,
-  .public-site.public-choice .site-header > nav .compact-action { color: CanvasText; text-shadow: none; }
-}

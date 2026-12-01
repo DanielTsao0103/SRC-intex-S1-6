@@ -31,8 +31,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 5 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.actionLabel.length > 24 || settings.brand.length > 18;
-  const actionVisible = isPublic && visibleLink(settings.actionHref);
+  const forceCompact = mainLinks.length > 5 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -78,12 +77,11 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
   const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  const immersiveChoice = path === '/get-involved' || template === 'get-involved';
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${immersiveChoice ? 'public-choice' : ''} ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer', '/get-involved'].includes(path)||['donor','volunteer','get-involved'].includes(template||'') ? 'public-journey' : 'public-inner'}` : 'workspace-site'}>
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'}` : 'workspace-site'}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
-    {!preview&&!immersiveChoice&&<DemoBanner onReset={onReset} />}
+    {!preview&&<DemoBanner onReset={onReset} />}
     <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);
@@ -92,12 +90,10 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     }}>
       <a className="logo" href="#/" title={settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{actionVisible && !mainLinks.some(link => link.href === settings.actionHref) && <a className="compact-action" href={settings.actionHref} onClick={() => setMenuOpen(false)}>{settings.actionLabel} <span aria-hidden="true">↗</span></a>}</nav>
-      {actionVisible && <a className="header-action pill pill-dark" href={settings.actionHref}>{settings.actionLabel} <span aria-hidden="true">↗</span></a>}
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
-        {actionVisible && <span className="header-action pill pill-dark">{settings.actionLabel} <span>↗</span></span>}
       </div>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>

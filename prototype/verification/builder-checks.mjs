@@ -20,7 +20,7 @@ const publish = id => { api.savePage(id); api.publishPage(id); };
 const command = value => api.applyAutomation({ expectedVersion: api.draftVersion(), ...value });
 
 try {
-  assert.equal(Object.keys(api.getDemoState().editor).length, 14);
+  assert.equal(Object.keys(api.getDemoState().editor).length, 13);
   for (const item of Object.values(api.getDemoState().editor)) assert.deepEqual(api.validatePage(item.draft), [], item.id);
   const initial = api.exportDrafts();
   const mutations = [
@@ -177,8 +177,8 @@ async function set(name, value) {
 }
 try {
   w.eval(readFileSync(`prototype/dist/assets/${asset}`, 'utf8')); await settle();
-  assert.equal(field('Page').options.length, 14);
-  for (const address of ['/', '/about', '/work-with-us', '/volunteer', '/get-involved', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/privacy', '/contact']) {
+  assert.equal(field('Page').options.length, 13);
+  for (const address of ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/privacy', '/contact']) {
     await route(address);
     assert.ok(d.querySelector('h1'), `${address} has a page heading`);
     assert.notEqual(d.querySelector('h1').textContent, 'Page not found', address);
@@ -230,13 +230,13 @@ try {
   await route('/admin/content'); await set('Backup JSON', '{"schema":99}'); await click(button('Import into drafts'));
   assert.ok(d.querySelector('.editor-notice').textContent.includes('invalid'));
   await set('View as', 'Viewer'); assert.ok(button('Create page').disabled); assert.ok(button('Import into drafts').disabled); assert.ok(button('Save website settings').disabled);
-  await set('View as', 'Admin'); await click(button('Reset demo')); assert.equal(field('Page').options.length, 14); assert.equal(field('Website name').value, 'SR&C');
+  await set('View as', 'Admin'); await click(button('Reset demo')); assert.equal(field('Page').options.length, 13); assert.equal(field('Website name').value, 'SR&C');
   const elementBackup = api.exportDrafts();
-  elementBackup.pages.home.document.sections[0].elements = { 'get-involved-action': { text: '<img src=x onerror=alert(1)>', href: '#/volunteer' } };
+  elementBackup.pages.home.document.sections[0].elements = { 'learn-more-action': { text: '<img src=x onerror=alert(1)>', href: '#/volunteer' } };
   await set('Backup JSON', JSON.stringify(elementBackup)); await click(button('Import into drafts'));
-  await route('/'); assert.ok(!d.querySelector('[data-edit-id="get-involved-action"]').textContent.includes('<img'));
+  await route('/'); assert.ok(!d.querySelector('[data-edit-id="learn-more-action"]').textContent.includes('<img'));
   await route('/admin/content'); await click(button('Save draft')); await click(button('Publish (demo)')); await route('/');
-  const elementLink = d.querySelector('[data-edit-id="get-involved-action"]');
+  const elementLink = d.querySelector('[data-edit-id="learn-more-action"]');
   assert.equal(elementLink.textContent, '<img src=x onerror=alert(1)>'); assert.equal(elementLink.getAttribute('href'), '#/volunteer'); assert.equal(elementLink.querySelector('img'), null);
   await route('/admin/content'); await click(button('Reset demo'));
   await route('/learning-together'); assert.ok(!d.querySelector('main').textContent.includes('Learning with our community'));
