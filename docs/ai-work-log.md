@@ -194,3 +194,28 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Limits / blockers: All 17 r3 and 9 r2 browser scripts and the two existing plus one new Python browser checks attempted; Chromium denied before pages (bootstrap_check_in Permission denied 1100 / TargetClosedError / SIGTRAP). Current browser checks NOT RUN, including F1 geometry at 320/375/767, native keyboard, fresh axe/Lighthouse, transfer/timing and screen readers. No regression observed in executable DOM/static suites; browser regression absence is unverified. Existing field browser scripts require opening the new disclosure before direct mobile control clicks. No physical LAN phone/Android or WCAG conformance claim. No new production services, enforcement, deployment or course acceptance.
 - Next steps / owner: Claude QA runs the prepared fix-3 browser matrix and full public/admin/field regressions, adapting mobile test setup to open the simulation disclosure. Orchestrator reviews exact local diff and commits; no push/PR/deployment/Pages/workflow authority. Daniel/Ivy own course-card evidence. Shared-brain writeback remains local/unsynced to remote main.
 - Supersedes / follows up: `2026-12-01T03:31:14Z-daniel-prototype-fix2-slice3`; current README/NFR/DOD evidence now attributes round-3 baseline. Historical entries remain records of their original builders' checks, supplemented by dated updates rather than silently rewritten.
+
+## 2026-12-01T04:12:43Z — daniel — prototype-orchestrated-build
+
+- **Requester / owner / AI tool:** Daniel Tsao / Daniel / Claude Code (Opus 5.5) as orchestrator. OpenAI Codex CLI (`gpt-6-astra`) was the builder, and independent Claude agents did QA.
+- **Branch / commit or PR:** `daniel/prototype-lofi`, commits 3d683a4 → 1e7b165 plus this docs commit. PR opened against main for teammate review; see the PR list. Not merged, not deployed.
+- **Request summary:** Daniel asked the orchestrator to have Codex build the low-fidelity website, deploy Claude for QA, and loop until it passes. He also asked for design flair using frontend-design skills.
+- **Classification:**
+  - Verified result: QA evidence.
+  - Assistant proposal: the D014 defaults, still pending confirmation.
+- **Changes or new knowledge:**
+  - Built three slices (public, admin, field) plus a design pass, over 4 QA rounds and 3 fix rounds.
+  - Round 4 passed with no blocker or major defects; summary in [the QA handoff](handoffs/2026-12-01-daniel-prototype-qa.md).
+  - `gpt-6.2-astra` is not available to this ChatGPT-account Codex login.
+  - The Codex sandbox cannot write `.git` or launch Chromium, so the orchestrator commits each round and Claude QA owns browser evidence.
+- **Decision and concise rationale:** Use an independent QA agent rather than builder self-report; every round surfaced issues the builder's own checks missed. List minor issues openly in the PR rather than block review.
+- **Sources / evidence:** QA reports for rounds 1–4. Raw screenshots, Lighthouse JSON and Playwright scripts are kept outside the repo.
+- **Files / current documents updated:** prototype/README.md and TRACEABILITY.csv (round-4 evidence); docs/handoffs/2026-12-01-daniel-prototype-qa.md; this log.
+- **Verification actually performed and limitations:** Headless Chromium, axe and Lighthouse with simulated throttling only. Not checked: devices, screen readers, real slow-3G, WCAG conformance and course acceptance.
+- **Open questions / blockers:**
+  - Daniel to confirm D014 (stack, label, pillar names, Home/About, owner).
+  - Pillar-name variants and giving ranges are still open.
+  - PR #3 decision-ID collision.
+  - Teammate review.
+- **Next steps / owner:** A teammate reviews the PR. Daniel decides on D014 and on an optional polish round for the 5 known UI issues.
+- **Supersedes / follows up:** follows 2026-12-01T01:36:44Z — daniel — prototype-orchestration-plan and the Codex slice entries on this branch.
