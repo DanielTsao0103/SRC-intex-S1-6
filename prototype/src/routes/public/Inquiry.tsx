@@ -1,3 +1,4 @@
+import type { InquirySubmission } from '../../data/inquiries';
 import { StaffDemoNotice } from './Pages';
 import { useState, type FormEvent } from 'react';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
@@ -5,11 +6,7 @@ import { ErrorSummary } from '../../components/ErrorSummary';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
 export interface InquiryReceipt { type: InquiryType; source: string }
-interface InquiryData {
-  type: InquiryType | ''; name: string; email: string; phone: string; individual: boolean;
-  organization: string; country: string; pillars: string[]; support: string[];
-  range: string; university: string; message: string; newsletter: boolean; consent: boolean;
-}
+type InquiryData = Omit<InquirySubmission, 'type' | 'source'> & { type: InquiryType | '' };
 function isType(value: string): value is InquiryType { return inquiryTypes.some(type => type === value); }
 function freshData(type: string): InquiryData {
   return { type: isType(type) ? type : '', name: '', email: '', phone: '', individual: !['university', 'business', 'funder'].includes(type), organization: '', country: '', pillars: [], support: [], range: '', university: '', message: '', newsletter: false, consent: false };
@@ -29,7 +26,7 @@ function validate(data: InquiryData): FormErrors {
   if (!data.consent) errors.consent = 'Consent to be contacted is required for this demo step.';
   return errors;
 }
-export function Inquiry({ initialType, source, onSubmit }: { initialType: string; source: string; onSubmit: (receipt: InquiryReceipt) => void }) {
+export function Inquiry({ initialType, source, onSubmit }: { initialType: string; source: string; onSubmit: (submission: InquirySubmission) => void }) {
   const [data, setData] = useState<InquiryData>(() => freshData(initialType));
   const [errors, setErrors] = useState<FormErrors>({});
   const [attempt, setAttempt] = useState<number>(0);
@@ -49,8 +46,12 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     event.preventDefault();
     const next = validate(data); setErrors(next); setAttempt(value => value + 1);
     if (!Object.keys(next).length && data.type) {
-      // Discard all personal-like inputs; only this non-sensitive receipt stays in memory.
-      onSubmit({ type: data.type, source });
+      // Pass typed state directly; future adapters must repeat validation on the server.
+      onSubmit({ ...data, type: data.type, source,
+        organization: data.individual ? '' : data.organization,
+        range: ['donor', 'funder'].includes(data.type) ? data.range : '',
+        university: data.type === 'university' ? data.university : '',
+        pillars: [...data.pillars], support: [...data.support] });
     }
   }
   const described = (id: string): string | undefined => errors[id] ? `${id}-error` : undefined;

@@ -8,7 +8,6 @@ import { Home, About, WorkWithUs, Volunteer, StaticPage } from '../routes/public
 import { Inquiry, InquiryDone, type InquiryReceipt } from '../routes/public/Inquiry';
 import { Admin } from '../routes/admin';
 import { addInquiry, resetDemoState, useDemoState } from '../demo/state';
-import { readDemoSubmission } from './demoBridge';
 import { FieldApp } from '../routes/field';
 import { focusAdminHeading } from './focusAdminHeading';
 export function App() {
@@ -43,7 +42,7 @@ export function App() {
   const knownOriginal=['/','/about','/get-involved','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
   const content = activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
     route.path === '/get-involved' ? <PathChoice standalone /> : route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
-    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { const submission = readDemoSubmission(value); if (submission) addInquiry(submission); setReceipt(value); navigate('/inquiry/done'); }} /> :
+    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { addInquiry(value); setReceipt({ type: value.type, source: value.source }); navigate('/inquiry/done'); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <Admin key={resetVersion} route={route} /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
     (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
