@@ -1,5 +1,9 @@
 # Project status
 
+## AWS load balancer candidate supplied — 2026-12-01T22:16:17Z
+
+Seth reports only one load balancer listed: `awseb--AWSEB-SFH4vIqjYDXK`; supplied console link identifies application LB ARN `arn:aws:elasticloadbalancing:us-west-1:754947719325:loadbalancer/app/awseb--AWSEB-SFH4vIqjYDXK/b906ec848dfe53ca`. This is a user-supplied candidate, not yet independent environment ownership or SG-membership verification. Next open its **Security** tab and compare attached groups with source `sg-0b0010b96a7da66b5`. No AWS changes. Repository refreshed through `3ff6081`, preserving new team frontend changes; earlier build/18-suite results apply to inspected source `988db40`, not automatic verification of this newer frontend.
+
 ## AWS instance ingress row supplied — 2026-12-01T22:13:29Z
 
 **User-supplied console evidence:** instance security group `sg-0b658223c4a7bc03e`; inbound rule `sgr-0ebb6d90ded6c7c33` allows TCP 80 from source group `sg-0b0010b96a7da66b5`. This matches the intended group-restricted proxy-port pattern, pending confirmation that the source group belongs to the intex-web ALB and that all attached groups/rules were supplied. No public CIDR, SSH or direct Node-port allowance appears in the supplied row; absence of other rules is not independently verified. Next inspect the ALB's Security tab for source-group membership. No AWS changes.

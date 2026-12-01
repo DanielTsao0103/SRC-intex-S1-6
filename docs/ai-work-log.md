@@ -982,3 +982,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User-supplied evidence: instance group sg-0b658223c4a7bc03e; rule sgr-0ebb6d90ded6c7c33 permits TCP 80 from sg-0b0010b96a7da66b5. The row displays the AWSEBSecurityGroup name recorded in the linked research. No independent AWS read.
 - Interpretation/next: expected proxy-port source-group pattern; verify source group belongs to the actual intex-web ALB using its Security tab. Supplied row alone does not prove complete attached-group inventory or absence of other ingress. No new design/permission decision.
 - Files/sources/checks: status, decisions, AWS research and this log; current user row and official AWS ALB security-group guide. Four-file documentation diff and whitespace checked. No AWS/app mutation, runtime test or deployment. Context-only main writeback; follows 2026-12-01T22:09:26Z seth public-subnet-association evidence.
+
+## 2026-12-01T22:16:17Z — seth — aws-load-balancer-candidate
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop. Refreshed clean main through 3ff6081, retaining newer team frontend changes and existing workspace work.
+- Input: user sees only awseb--AWSEB-SFH4vIqjYDXK. Supplied URL identifies application LB ARN ending /b906ec848dfe53ca in the project account/us-west-1. Recorded exact name/ARN in AWS research/status; not independent AWS ownership evidence.
+- Next: open candidate Security tab and compare group IDs with instance ingress source sg-0b0010b96a7da66b5. No architecture decision or AWS change; this continues the existing membership check.
+- Checks/limits: three-file context-only diff and whitespace check. No app edits/tests/deployment. Earlier build/18-suite results apply to 988db40, not newly fetched frontend. Shared-brain fast path; remaining SG/IAM/update/production-package work unchanged.
