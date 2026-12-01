@@ -16,6 +16,12 @@ Use one identity for a person, separate role/affiliation facts, and a distinct o
 
 Begin with one raw inquiry that has submitter name/email, organization and position, multiple pillars, and multiple support interests. Show the repeating values in the original-data tab. In 1NF make values atomic and identify the natural row key. In 2NF remove attributes dependent on only part of a composite key. In 3NF remove transitive dependencies such as organization details and pillar/support labels. Add surrogate IDs only in the final separate tab, so synthetic IDs do not hide the partial-dependency reasoning. Then repeat the process for field observations, media/consent and the remaining launch data before revising the ERD.
 
-## Open scope decision
+## Confirmed transaction scope and next raw-record questions
 
-Does the Thursday system record only interest/inquiries about donations and volunteering, or also actual gifts, volunteer signups, assignments and hours? These require different source records and tables. No real payment or volunteer fulfillment is inferred from an inquiry.
+Drew confirmed on December 1 that the database must hold **actual donations and volunteer hours**, in addition to inquiries. These are separate facts: an inquiry is interest, a donation is money actually received, and a volunteer-hour record is work actually performed. The earlier ERD draft in PR #13 omits the latter two and must be revised after normalization. Do not infer that the website itself processes card payments: the PRD says no card processing or real bank transfers in the student build. Record verified receipts/imports with an external reference if payment occurs elsewhere.
+
+Proposed raw donation record for the original-data tab: giver account; acting personally or for organization; received date/time; amount; currency; external receipt/reference; campaign/source; restriction or designated purpose; status/verification; and any allocated projects. Distinguish a pledge from a received gift and a refund from a new negative gift. One person may make many gifts; one organization may give through several representatives.
+
+Proposed raw volunteer-work record: person who worked; sponsoring organization if any; project/business and pillar; work date; hours or start/end times; work description; recorded/verified by; and approval status. One person can work many shifts; one shift can be associated with an institution without making every member of that institution a volunteer. Unpaid volunteer hours must not be mixed with paid employment hours.
+
+**Decisions still needed for the rows and keys:** (1) Are received donations recorded from an external payment/ledger service, or does this Thursday app itself collect payment? (2) Are volunteer hours entered shift-by-shift and approved by staff, or entered as a monthly aggregate?

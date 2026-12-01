@@ -218,3 +218,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Public identity and institution roles — 2026-12-01T18:24:30Z
 
 **Confirmed by Drew:** One person can be a donor and funder while also representing an institution, including as its president, and may seek to provide volunteers through that institution. Public users need login and separate role/profile treatment, as recorded in the ERD discussion. These are overlapping roles and affiliations, not mutually exclusive user types. **Design implication (assistant proposal):** one account per person; many account-to-role and person-to-organization affiliations, with position and dates where useful. A personal inquiry/contribution must remain distinguishable from an institutional one. The exact contribution and volunteer-tracking scope is still open. [Normalization discussion](database/normalization-discussion.md).
+
+
+## Actual donations and volunteer hours — 2026-12-01T18:28:09Z
+
+**Confirmed by Drew:** The database must store actual donations and volunteer hours, not merely inquiries expressing interest. **Assistant interpretation for normalization:** Donation receipts and volunteer-work entries are distinct source records linked to accounts and, when applicable, organizations/projects. The existing [ERD PR #13](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/13) lacks these entities and remains a draft. The course/client brief rules out real card processing or bank transfers in the student build; whether receipts are imported from an external processor is open. See [normalization discussion](database/normalization-discussion.md).

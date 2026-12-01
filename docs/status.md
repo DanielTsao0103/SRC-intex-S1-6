@@ -330,3 +330,8 @@ Build/typecheck and all 18 suites passed. New mocked API tests cover page CRUD, 
 ## IS 402 normalization discussion — 2026-12-01T18:24:30Z
 
 Drew confirmed public identity roles overlap: one logged-in person may donate personally, fund as an institution's representative, and arrange institutional volunteers. The ERD in PR #13 remains a proposal; its single-organization-per-profile simplification needs review during normalization. [Discussion record](database/normalization-discussion.md) captures the proposed raw-data-to-3NF approach and the open question of inquiry-only versus actual gift/volunteer transactions. No Excel workbook, revised ERD, SQL script or database integration has been completed by this discussion.
+
+
+## Donation and volunteer-hour normalization scope — 2026-12-01T18:28:09Z
+
+Drew confirmed that actual donation receipts and volunteer hours belong in the database. The [discussion record](database/normalization-discussion.md) now lists proposed raw records and unresolved payment-source/hour-granularity questions. PR #13's ERD is incomplete for this clarified scope and should be revised after the normalization workbook, not treated as implementation-ready. No workbook, SQL, backend or payment processing exists from this decision.

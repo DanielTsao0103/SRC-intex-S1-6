@@ -585,3 +585,13 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Sources / files: Drew's December 1 statement, PRD §7 and IS 402; [discussion record](database/normalization-discussion.md), [decisions](decisions.md), [status](status.md), this log.
 - Verification / limits: Read main at 7fa2524 and PR #13 draft; inspected diff and markdown references. No workbook, schema migration, SQL, application integration or revised ERD produced.
 - Open question / next: Confirm whether Thursday scope tracks only inquiries or actual donations/volunteer signups and hours; use real source-data examples to walk UNF → 1NF → 2NF → 3NF → surrogate IDs.
+
+
+## 2026-12-01T18:28:09Z — drew — donations-volunteer-hours-scope
+
+- Requester/owner/tool: Drew / Drew / Codex; context-only shared-brain update on main.
+- Confirmed input: Store actual donations and volunteer hours, not merely donor/volunteer inquiries. Earlier overlapping public roles and institution affiliation still apply.
+- Evidence/rationale: Drew's direct December 1 statement; PRD §§5, 7, 20–21 and second-brain funding detail. A received gift, interest inquiry and worked hour have distinct meanings and cannot be conflated. The PRD's student-build scope excludes real card processing/bank transfers, so an external receipt/import path is a current assumption pending confirmation.
+- Files/current docs: [normalization discussion](database/normalization-discussion.md), [decisions](decisions.md), [status](status.md), this log. The unmerged ERD PR #13 is flagged as incomplete; it was not edited in this discussion.
+- Verification/limits: Checked current main and relevant source sections, reviewed documentation diff. No Excel normalization tabs, revised ERD, SQL or database-backed behavior is claimed.
+- Next owner/questions: Drew decides external receipt import versus in-app payment path, and shift-by-shift versus aggregate volunteer hours. Then construct raw sample rows and functional dependencies before 1NF/2NF/3NF.
