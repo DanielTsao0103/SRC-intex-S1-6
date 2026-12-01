@@ -1010,3 +1010,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User-supplied evidence: outbound sgr-06753c14d998ffc5d on ALB group sg-0b0010b96a7da66b5 allows IPv4 HTTP TCP 80 to 0.0.0.0/0. Permits intended instance-port traffic; destination is broader than the instance group, so no strict egress least-privilege claim.
 - Proposal/next: keep configuration unchanged during inspection; follow ALB HTTP:80 forwarding target group and inspect actual health checks/target status. Sample path stays / with 200 until implemented readiness is tested. Potential egress restriction requires actual port/configuration review first.
 - Sources/files/checks: current user row and refreshed official AWS target-health docs; status, research and this log. Three-file documentation diff/whitespace checked. No independent AWS read, app test, resource mutation or deployment. Context-only writeback; follows 2026-12-01T22:21:25Z ALB HTTP ingress evidence.
+
+## 2026-12-01T22:25:52Z — seth — aws-sample-health-settings
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at 05d7e53, other work preserved.
+- User evidence: target-group HTTP health check path /, Traffic port, healthy 3, unhealthy 5, timeout 5s, interval 15s, success 200. Matches sample plan; actual target port/name and target health not supplied. No independent AWS read.
+- Decision/next: retain sample settings until real readiness implementation/tests; next inspect same group Targets and capture name, instance ID, port, AZ and health/details. No new architecture or configuration change; sample checks do not prove DB readiness.
+- Files/checks: status, AWS research and this log; three-file documentation-only diff/whitespace checked. No app test, AWS mutation or deployment. Shared-brain fast path; follows 2026-12-01T22:22:33Z ALB outbound evidence.

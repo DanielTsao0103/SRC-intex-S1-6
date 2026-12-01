@@ -1,5 +1,9 @@
 # Project status
 
+## AWS sample health-check settings supplied — 2026-12-01T22:25:52Z
+
+Seth supplied target-group health settings: HTTP, path `/`, port **Traffic port**, healthy threshold 3, unhealthy threshold 5, timeout 5s, interval 15s, success codes 200. These match the planned sample settings; leave unchanged until actual readiness is implemented/tested. **Traffic port** uses each target's registered receiving port, which still needs capture along with target-group name, instance ID/AZ and target health under **Targets**. No new live/ready endpoint or DB-readiness claim; no AWS change.
+
 ## AWS ALB HTTP egress supplied — 2026-12-01T22:22:33Z
 
 Seth supplied ALB group `sg-0b0010b96a7da66b5` outbound rule `sgr-06753c14d998ffc5d`: IPv4 HTTP/TCP 80 to `0.0.0.0/0`. This permits the intended instance port-80 path but is broader than destination instance group `sg-0b658223c4a7bc03e`; strict egress least privilege is not established. No change made. Next inspect the ALB listener's forwarding target group and its actual health-check path/success codes/target status; retain sample `/`/200 until real readiness exists and is tested.

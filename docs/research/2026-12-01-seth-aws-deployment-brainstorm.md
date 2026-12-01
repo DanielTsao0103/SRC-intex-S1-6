@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Sample target-group health settings supplied
+
+Date: 2026-12-01T22:25:52Z. Seth supplied **Health check settings** after the HTTP listener/target-group navigation request: Protocol HTTP; Path `/`; Port **Traffic port**; Healthy threshold 3 consecutive successes; Unhealthy threshold 5 consecutive failures; Timeout 5 seconds; Interval 15 seconds; Success codes 200. Matches the intended sample configuration and resolves previously hidden health-setting values from user evidence. Target-group name/ARN and actual registered target port are not in the supplied excerpt. Traffic port means the port where each registered target receives traffic, not proof that it is port 80.
+
+Keep settings unchanged: implemented `/health/live` and `/health/ready` remain absent from the inspected source, and sample `/` health is not dependency readiness. Next same target group's **Targets** tab: capture target-group name plus registered instance ID, Port, Availability Zone, Health status and any Health status details. This verifies reported target health separately from configuration. No authenticated Codex AWS read, endpoint test, app/configuration mutation or deployment this turn. Official target-health documentation was refreshed in the preceding stage.
+
 ## ALB outbound HTTP rule supplied
 
 Date: 2026-12-01T22:22:33Z. Seth supplied outbound rule `sgr-06753c14d998ffc5d` on inspected ALB group `sg-0b0010b96a7da66b5`: IPv4 HTTP/TCP 80, destination `0.0.0.0/0`, no description. This allows ALB-to-instance traffic on 80 but is broader than limiting destination to instance group `sg-0b658223c4a7bc03e`. Record as a later least-privilege refinement candidate after confirming complete listener/health-port configuration; no rule change instructed/performed. Source is user-pasted console evidence, not independent cloud verification.
