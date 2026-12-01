@@ -1,5 +1,9 @@
 # Project status
 
+## Private DB TCP path confirmed by Seth — 2026-12-01T23:15:50Z
+
+Seth reports `Database port reachable` from the requested CloudShell VPC session after a five-second Bash TCP5432 test to the private `intex-db` endpoint. This is user-reported network reachability, not PostgreSQL authentication or a query result; the session's exact VPC/subnet/SG attachment was instructed but not independently read back. Next bounded step: check `psql` availability in that same ephemeral VPC session; if installed, retrieve the RDS-managed admin password via console only and enter it at a hidden `psql -W` prompt for a read-only query. Do not paste the password in chat, put it in shell arguments/environment, create a schema, or use the admin secret as the eventual app credential.
+
 ## Private RDS available; first network connection test next — 2026-12-01T23:11:41Z
 
 Seth supplied `describe-db-instances` output: `intex-db` **available**, endpoint `intex-db.cf4os46uazm8.us-west-1.rds.amazonaws.com:5432`, us-west-1c, `Public=false`, encrypted, subnet group `intex-db-subnets`, attached DB SG `sg-0bf9982f2f48fa271`, managed master secret `active`. This confirms the reported instance and endpoint configuration from user-provided AWS output; SQL authentication, backup/maintenance readback and app connectivity remain untested. Next manageable stage: create temporary CloudShell **VPC environment** in project VPC/public app subnet2 with the app SG, then test TCP5432 without a password. The CloudShell VPC session itself has no public IP and, in this no-NAT VPC, no public internet. No schema, runtime DB role or secret integration yet.

@@ -1199,3 +1199,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Available intex-db receipt: endpoint/port, AZ1c, private, encrypted, correct DB subnet group and SG, active managed master secret. SQL access and app integration unverified.
 - Next bounded stage: temporary CloudShell VPC environment in app public2 subnet with app SG; test TCP5432 without secret, using VPC-local routing. No paid NAT or DB public access; VPC CloudShell has no public internet in this no-NAT subnet. IAM and actual connectivity pending.
 - Sources/checks: user JSON and official CloudShell VPC creation/limitations and RDS private-connection docs. Status and AWS research updated; context-only shared-brain writeback, no AWS change by Codex.
+
+## 2026-12-01T23:15:50Z — seth — private-db-tcp-passed
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; TCP test performed by Seth in VPC CloudShell.
+- User reports `Database port reachable` to private RDS endpoint5432. This proves TCP opening from that session, not SQL authentication, TLS verification, schema or app connectivity.
+- Next: check psql in same session; if available, retrieve managed admin secret through AWS console and enter only at hidden psql prompt for a read-only query with TLS required. No plaintext password in chat/commands/env. If absent, stop and plan a client path.
+- Sources/files/checks: user result and official RDS Secrets Manager/psql/SSL docs; status, research and log updated. Context-only writeback; no AWS change by Codex.
