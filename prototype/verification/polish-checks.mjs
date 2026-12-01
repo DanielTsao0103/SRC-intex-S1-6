@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const { JSDOM } = createRequire('/private/tmp/srca-qa/package.json')('jsdom');
+const { JSDOM } = createRequire(import.meta.url)('jsdom');
 const bundle = readFileSync(`prototype/dist/assets/${readdirSync('prototype/dist/assets').find(name => name.endsWith('.js'))}`, 'utf8');
 const settle = () => new Promise(resolve => setTimeout(resolve, 50));
 for (const width of [320, 375, 767, 1280]) {

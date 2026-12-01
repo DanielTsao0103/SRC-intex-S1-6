@@ -1,4 +1,4 @@
-# SRCA paper sketches and prototype brief
+# SR&C paper sketches and prototype brief
 
 Source: Team 1-06 paper mockups supplied by Daniel on November 30, 2026 (Mountain Time). These are design inputs, with alternatives and illustrative content. The [authoritative PRD](../INTEX_Team_1-06_PRD.html), course sources and [decision register](../decisions.md) still govern requirements and scope. See the [Claude orchestration prompt](claude-orchestrator-prompt.md) for the handoff.
 

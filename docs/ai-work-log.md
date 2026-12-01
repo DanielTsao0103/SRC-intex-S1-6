@@ -89,7 +89,7 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
   - Home vs About, and the Work With Us label (D006). Viewer vs Reviewer (D005).
   - Giving-range options are undefined. One sketch panel is unlabeled.
   - 110 vs ~115 employees.
-  - Editor publish rights vs admin unit-cost approval. Proxy tester (§2) vs SRCA sign-off (§14).
+  - Editor publish rights vs admin unit-cost approval. Proxy tester (§2) vs SR&C sign-off (§14).
   - IS 403 "cookies" is undefined. Background sync vs PWA caveat.
   - Open PR #3 reuses ID D012, which already exists on main.
 - Next steps / owner: Daniel confirms slice-1 decisions and authorizes the Codex build. Codex builds on a task branch with a PR. Claude reviews the PR against the inventory; a missing ID blocks the recommendation. Drew renumbers the PR #3 decision.
@@ -108,7 +108,7 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Sources / evidence: This authorized assignment, repository AGENTS/README/AI_START_HERE/status/decisions/log, complete PRD readable rendition, relevant second-brain sections, prototype inventory/brief, both visually inspected sketch PNGs, templates; remote main read-only check at 7b929e4. [Coverage](../prototype/COVERAGE.md), [trace](../prototype/TRACEABILITY.csv), [verification](../prototype/verification/results.md).
 - Files / current documents updated: prototype source/config/lockfile/README/TRACEABILITY/COVERAGE/OPEN-QUESTIONS/verification; [status](status.md), [decisions](decisions.md), [prototype brief](prototype/README.md), this log and [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md). Authoritative/readable PRD untouched.
 - Verification actually performed: npm ci/build/typecheck; actual built JS in jsdom for 19 routes and 20 internal-link destinations, type/source prefills, conditional/empty/invalid email/consent validation, error focus, sample/confirmation/back/reset; zero fetch/XHR calls in simulation. Static checks prove exact 402 IDs, columns, README coverage, no forbidden app APIs/hidden Unicode; selected text contrast 7.67:1 or better; raw 218,593 bytes, gzip 68,194. Preview HTTP 200.
-- Limitations: Chrome aborted during launch and Computer Use host unavailable; manual keyboard, rendered layout/zoom/long-string checks, screenshots, mobile Lighthouse and slow-3G timing not run. DOM focus is not keyboard/visual conformance. No real data/auth/email/offline/sync/AWS tests; no SRCA staff test. No course DoD completion claimed.
+- Limitations: Chrome aborted during launch and Computer Use host unavailable; manual keyboard, rendered layout/zoom/long-string checks, screenshots, mobile Lighthouse and slow-3G timing not run. DOM focus is not keyboard/visual conformance. No real data/auth/email/offline/sync/AWS tests; no SR&C staff test. No course DoD completion claimed.
 - Open questions / blockers: Git metadata read-only in builder; browser unavailable; no Trello card. Pillar variants, giving ranges, unlabeled panel, individual classification, approved content and role wording retained in [OPEN-QUESTIONS](../prototype/OPEN-QUESTIONS.md). D014 must be rechecked at PR time; PR #3 D012 collision remains.
 - Next steps / owner: Claude QA reviews diff and runs browser checks; orchestrator commits with `Co-Authored-By: OpenAI Codex <noreply@openai.com>`, then pushes/opens PR after QA as authorized separately. Daniel/Ivy assign card and confirm proposed defaults. Do not merge or deploy.
 - Supersedes / follows up: Follows `2026-12-01T01:37:15Z — daniel — prototype-orchestration-plan`; supersedes pending-build status for slice 1 only, preserving all original requirements.
@@ -120,7 +120,7 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Requester / owner / AI tool: Daniel Tsao / Daniel Tsao (PO) / OpenAI Codex (CLI), dispatched by Claude orchestrator; separate Claude QA follows. Trello card remains unassigned in supplied context.
 - Branch / commit or PR: `daniel/prototype-lofi`; clean starting base and unchanged HEAD `3d683a4f01ae711805d0630a0324bba672588663` (orchestrator's slice-1 commit). This design pass is uncommitted/local only, unsynced. No git metadata writes, remote fetch/push, PR, merge or deployment.
 - Request summary: Apply the four named design skills for a polished low-fidelity frontend, retaining all slice-1 copy/behavior and placeholders; verify and report criteria 1–8, leave changes for orchestrator review/commit.
-- Classification: Confirmed decision: Daniel authorized the bounded presentation pass via November 30 Mountain Time dispatch. Assistant proposal: actual token palette, type/radius scale and layout treatment; not approved SRCA branding. Verified result: build, typecheck, DOM/static checks and calculated contrast only.
+- Classification: Confirmed decision: Daniel authorized the bounded presentation pass via November 30 Mountain Time dispatch. Assistant proposal: actual token palette, type/radius scale and layout treatment; not approved SR&C branding. Verified result: build, typecheck, DOM/static checks and calculated contrast only.
 - Changes / rationale: Shared tokens; system-serif headings and sans UI; warm paper/green/sun palette; asymmetric hero, editorial program/support rows, split involvement and quiet About strip; CSS-only clearly labeled photo frames; sticky demo notice; focus/error contrast, mobile hover/tap feedback and reduced-motion rules. Preserve semantic markup/reading order and every inquiry field/validation rule. No new dependency or external runtime resource.
 - Sources / evidence: Current checkout instructions/status/log; PRD readable rendition, especially §6/§22, D003/D014, relevant second-brain design sections, prototype scope/coverage and both visually inspected sketch PNGs; four required local skills plus Playwright CLI. [Design notes](../prototype/README.md#design-notes), [verification](../prototype/verification/design-results.md), [audit](../prototype/verification/design-audit.md), [contrast](../prototype/verification/design-contrast.md).
 - Files / current documents updated: prototype styles/tokens, page variant hooks, photo wrapper, HTML theme color, README/COVERAGE, verification script/evidence, ignored report pattern; this log, [status](status.md), [decisions](decisions.md), [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md). PRD, TRACEABILITY.csv, inquiry/router/fixture implementation and dependencies unchanged.
@@ -260,3 +260,129 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Open questions / blockers: Confirm D014. Two minor UI leftovers (inquiry back-link scroll band; admin entry scroll position). PR #3's D012 collision with main (and D014 now on main).
 - Next steps / owner: Teammates review the merged prototype. Daniel confirms D014. Drew renumbers the PR #3 decision to the next free ID (D015 or later).
 - Supersedes / follows up: follows prototype-polish-qa5.
+
+
+## 2026-12-01T05:25:31Z — daniel — cirro-theme-feasibility
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex desktop.
+- Branch: local main; no implementation or deployment requested.
+- Request: Assess adapting https://cirro-ai.framer.website/ to the existing SR&C website.
+- Verified findings: Reference homepage inspected in browser (desktop screenshot and accessibility tree); image-led hero, oversized wordmark, translucent rounded navigation, pill actions and staged sections. Local prototype uses React/TypeScript, shared CSS tokens, public page components and a shared layout. This is a local source assessment, not verification of a deployed SR&C site.
+- Assistant estimate/proposal: Approximately 4/10 difficulty for adapting the visual direction; 7/10 for a close reproduction including responsive motion/detail. Rough engineering effort with approved assets available: 4–8 hours for a homepage first pass, 1–3 working days for consistent public-page styling and QA; estimates are not commitments. Rebuild the visual treatment in the existing app. Use authentic consented SR&C imagery and mission/pillar/support content. Preserve the existing accessibility and under-1-MB/slow-3G requirements. A homepage concept is the recommended first scope; no redesign decision is confirmed.
+- Evidence: Reference URL; prototype/src/styles/tokens.css, prototype/src/app/Layout.tsx, prototype/src/routes/public/Pages.tsx, prototype/package.json; PRD sections 6/22 and second-brain visual direction.
+- Affected documents: this log and status.md. No application files changed.
+- Checks / limits: Read-only source and reference inspection; no implementation tests needed. Remote refresh failed with github.com DNS resolution failure; writeback remains local, uncommitted and unsynced. Asset availability, mobile reference fidelity and exact animation effort remain unverified.
+- Next owner/action: Daniel chooses whether to authorize a homepage concept; refresh main and publish this context-only record when repository connectivity is available.
+
+
+## 2026-12-01T05:38:26Z — daniel — cirro-local-redesign
+
+- Entry ID: `2026-12-01T05:38:26Z-daniel-cirro-local-redesign`.
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex desktop.
+- Branch / publication: existing main checkout; local uncommitted edits only. Daniel explicitly requested no push; this overrides the informational writeback fast path for this task. No new branch, commit, PR, merge or deployment.
+- Confirmed authorization: Apply the Cirro theme, layout and animations with different imagery to the current local website. Not approval of public copy, stock imagery for launch or broader product scope.
+- Changes / rationale: Recreated the reference's full marketing sequence in existing React components, scoped the public CSS, added reduced-motion-aware reveals and interactive support/FAQ controls, locally optimized three visibly labeled stock landscapes. Preserved inquiry/staff/field behavior and existing production deferrals.
+- Sources / evidence: https://cirro-ai.framer.website/ inspected in browser; current prototype source; PRD visual/performance constraints; photo sources in prototype/public/images/credits.txt.
+- Affected files / current docs: public Home, Layout, Pages, photo/reveal components, public theme, headline fixture, Vite type declaration/import, photo assets/credits, default-headline test assertions; status.md, decisions.md, prototype README and [local handoff](handoffs/2026-12-01-daniel-cirro-local.md).
+- Verification actually performed: Build/typecheck and six existing DOM suites passed; browser checks verified desktop/narrow layout, menu/Escape, university prefill, FAQ and scroll reveal/sticky header. Found/fixed tablet image overflow and confirmed document/client widths match. All build artifacts including photos approximately 732 KB. No fresh Lighthouse/axe/real-device/slow-3G or WCAG claim; exact limitations in handoff.
+- Unresolved / next owner: Daniel reviews local design; approved SR&C images and copy still needed. Nothing pushed or deployed, by instruction.
+- Supersedes: prior feasibility-only state; estimates are historical, not an implementation time guarantee.
+
+
+## 2026-12-01T06:08:37Z — daniel — cirro-source-fidelity-src-naming
+
+- Entry ID: `2026-12-01T06:08:37Z-daniel-cirro-source-fidelity-src-naming`. Requester/owner: Daniel Tsao. Tool: Codex desktop. Branch: local main, uncommitted/unsynced by explicit instruction.
+- Confirmed request: Use the published Cirro source/DOM for a closer replica; retain its original colors for now; use SR&C throughout the site/project context and memory; replace every generic landscape with verified Solomon Islands photos.
+- Changes/rationale: Measured reference fonts, geometry, palette and animation settings; rebuilt the home sections and wordmark accordingly. Corrected all visible/prose naming, recorded provenance in PRD and AGENTS, saved the requested memory correction, and replaced the three photos with credited location-verified images. Technical repo paths remain stable.
+- Evidence, affected files, limitations and local checks: [updated Cirro handoff](handoffs/2026-12-01-daniel-cirro-local.md#source-measured-refinement-and-naming-correction--2026-11-30-mountain). Home, Layout, Wordmark/Landscape components, theme CSS, public assets, titles and project prose; docs/status.md, docs/decisions.md and prototype README.
+- Verified: build/typecheck and six DOM suites pass; desktop and 480px browser checks, menu/Escape, university prefill, FAQ, no overflow/console errors in sampled views. No new formal accessibility/performance acceptance.
+- Next owner: Daniel reviews http://127.0.0.1:5173/#/ . Nothing committed, pushed, merged or deployed.
+
+
+## 2026-12-01T06:23:02Z — daniel — donor-volunteer-journeys
+
+- Requester/owner: Daniel Tsao; AI: OpenAI Codex; branch `main`. Confirmed request: local donor/volunteer split screen, destination pages, real international Latter-day Saint service photos, current shared-brain content, preserved Cirro animations and hover detail.
+- Changes/rationale: source-backed mission and proposed funding model, gated mentorship concept, HXP/former HEFY and JustServe links without partnership claims, local credited public-domain photos clearly separate from SR&C projects. Full-screen links remain keyboard/touch accessible.
+- Verified result: remote mission document matches after branding normalization; main `91f1cbe` and canonical repo rename/publication context reconciled. Build/typecheck, six existing suites, new journey suite and selected 1280/480px browser checks passed. No production or complete accessibility/performance acceptance claimed.
+- Files: Home, Journeys, Pages, PathChoice, ServicePhoto, App, Layout, Cirro CSS, public images/credits, journey/public verification, AGENTS, status, decisions, second-brain addendum and [handoff](handoffs/2026-12-01-daniel-donor-volunteer-journeys.md).
+- Local-only instruction overrides publishing workflow: uncommitted, unpushed, no PR, not deployed. Existing unrelated work preserved.
+- Next/owner: Daniel reviews preview; client facts, program availability, costs, consented project stories and donation destination remain open.
+
+
+## 2026-12-01T06:39:07Z — daniel — visual-editor-local
+
+- Requester/owner: Daniel Tsao; AI: OpenAI Codex; branch: existing main, local uncommitted working tree.
+- Confirmed request: refine admin and build a Framer-like visual editing prototype. Source: current user instruction and existing PRD §22/CMS01, second-brain visual editor direction.
+- Implemented: refined staff shell/dashboard; three-page visual editor with actual component preview, text/media inspector, section insert/order/duplicate/hide/remove, responsive previews, undo/redo, validation, saved revisions and local publish/restore. Original in-memory prototype boundary and illustrative roles retained.
+- Rationale: registered React sections share rendering with public pages, keeping drafts separate and attribution/protected data intact without an external runtime or new dependency. Scope and production gaps remain explicit.
+- Verified: GitHub main still `91f1cbe`; build/typecheck, seven existing suites plus editor suite, selected browser live-edit/publish/image/390px preview and 1280/480px shell checks. Initial blank iframe and newline/title issue fixed. No deployment, full accessibility audit or native drag gesture verification.
+- Files and evidence: [handoff](handoffs/2026-12-01-daniel-visual-editor-local.md), editor directory, public Home/Journeys, staff Tools/index, shared Layout/demo state, editor test, status/decisions/README/traceability notes.
+- Next owner: Daniel reviews; team owns persistent storage/server authorization/consented client media/performance integration. No commit/PR/push/deployment; writeback remains local and unsynced by instruction.
+
+
+## 2026-12-01T07:05:05Z — daniel — comprehensive-editor-and-community-direction
+
+- Entry ID: `2026-12-01T07:05:05Z-daniel-comprehensive-editor-and-community-direction`. Requester/owner: Daniel Tsao; tool: Codex desktop with three explicitly authorized subagents. Branch: dirty local main preserved; remote context commit based on refreshed main `91f1cbef375b3a612fae11cffac6e5fa2d69641e`.
+- Request: comprehensive beginner public-site editor with page/device controls and AI/MCP, independent verification, joyful community/family mission, real volunteer backdrop, donor-image ideas, proportions and blue-outline fix, shared-brain writeback.
+- Confirmed decisions, local changes, rationale, actual test evidence, affected areas and limitations: [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md). Existing source requirements retained; production assumptions remain unapproved.
+- Verified: build/typecheck; nine application/source suites including 35 malformed-backup cases; two MCP/lifecycle suites; selected browser page/edit/responsive/image/outline/click checks; diff whitespace check.
+- Files affected locally: editor model/actions/renderer/UI/preview/automation, public and shared layout, state/router, public styles/photo choice, scripts/tests and handoffs. No app implementation included in this documentation-only remote update.
+- Publication: latest user instruction authorizes shared-brain information on GitHub. Website code remains local/uncommitted; no PR, app push or deployment. Remote records refreshed and appended rather than replacing them with stale local copies.
+- Next/owner: Daniel reviews local editor and donor photo concepts; team owns durable storage, real authorization/assets and production/device/accessibility/performance acceptance.
+
+
+### Shared-brain publication receipt
+
+Verified GitHub main at [9a18d17](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/9a18d17a221e1a86cdd2a29545ecf97e1fca22c3). Exactly five documentation files changed: status, decisions, second-brain, ai-work-log and the customization-direction handoff. No application/dependency/workflow file was included; no Actions run was present for this commit at verification. Local website implementation remains uncommitted and undeployed. Local checkout/history and all unrelated edits were preserved.
+
+
+## 2026-12-01T07:16:59Z — daniel — zero-data-kpi-preview
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
+- Request: make KPI trackers visible as simple graphs and tracking diagrams with zero data on dashboard/admin home.
+- Changes, rationale and affected files: [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md); six cards, funding/impact/allocation/flow graphics, compact home overview, explicit placeholder semantics and preserved definitions. No backend or fabricated nonzero values.
+- Verified: build/typecheck, admin/public DOM regressions, browser desktop/480px sizing and chart range/month selection, whitespace check. Native devices and formal accessibility/performance acceptance unverified.
+- Publication: documentation-only shared-brain update authorized by continuing instruction; app implementation local/uncommitted, no deployment.
+- Next owner: Daniel reviews design; team connects approved records and confirmed financial/metric definitions.
+
+
+Documentation-only GitHub receipt: [7a4f67a](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/7a4f67ae72a3206ae10ef9117ed2b0e32a64b5a0). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## 2026-12-01T07:36:12Z — daniel — full-tab-direct-canvas
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop plus independent QA subagent; branch: existing dirty local main preserved.
+- Request: full-tab website editor with direct heading/bubble selection, movement and resizing.
+- Changes/rationale/files: [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md); direct geometry controls with responsive overrides and reversible gesture history, full-tab shell and compact mobile panels.
+- Verified: typecheck/build, editor/builder/admin/public DOM suites, 15 independent lifecycle/validation groups, actual scaled-iframe dragging/resizing/Undo, bubble layers, H2 keyboard controls, desktop/iPhone override separation, local publication and desktop/480px outer-layout sizing.
+- Limits: session-memory prototype and registered elements, not full Framer parity; physical touch devices, rotation corner precision, formal accessibility/performance and production backend unverified.
+- Publication: only this informational shared-brain record goes to GitHub; all application implementation stays local/uncommitted/undeployed.
+- Next owner: Daniel reviews editor; team extends capabilities and production persistence/authorization.
+
+
+Documentation-only GitHub receipt: [300a865](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/300a86575791e88c1d983c3c361f1fbfcd6170dc). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## 2026-12-01T07:45:22Z — daniel — prospective-collaborator-strip
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
+- Request: inspect Landio design/DOM and adopt scrolling logos for desired future collaborators.
+- Changes, rationale and files: [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md); source-measured loop, local official assets, truthful aspirational labels, directory links, pause/reduced-motion behavior and editor registration.
+- Evidence: official organization sites and Landio rendered DOM/HTML; HXP/HEFY deduplicated; World Vision/UNICEF candidate rationale tied to Solomon Islands activity.
+- Verified: build/typecheck, public/editor/builder suites, whitespace, eight loaded logo assets, motion/pause/resume, nine links, narrow overflow and stable editor fields. Formal accessibility/performance and real devices unverified.
+- Publication: informational docs only to GitHub; app/assets remain local/uncommitted/undeployed. No outreach sent, affiliations or brand permissions confirmed.
+- Next owner: Daniel reviews; team verifies relationships and permitted brand usage before production.
+
+
+Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/b15de92c732f5c12d570b952d7d0ee2a289e7ded). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## 2026-12-01T08:06:45Z — daniel — reviewed-site-research-main
+
+- Requester / owner / AI: Daniel Tsao / Daniel / Codex, with public-refinement, KPI and independent-QA subagents. Branch: main; latest remote main fetched before reconciliation.
+- Confirmed request: refine all pages through QA loops, expand sourced Solomon Islands storytelling, add chart-first funding/sustainability visuals and sample social access points; after reviews, push app and learned context to main. This is the explicit supersession of prior local-only authorization.
+- Changes / rationale: reviewed theme/editor/journeys/logo work plus polished public stories, social samples, funding/impact graphs and field/admin refinements; truthfully separate national context, proposed programs, unconfirmed partners and zero-data visuals. Fixed four independent interaction/accessibility findings and FAQ text rotation. Made verification dependencies reproducible from the repository.
+- Sources / evidence: [research brief](research/solomon-islands-story-context-2026-12-01.md), [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md), [independent review](handoffs/site-polish-independent-qa.md), [KPI review](handoffs/2026-12-01-kpi-chart-refinement-qa.md), existing asset credits and earlier dated implementation handoffs.
+- Current documents/files: status, decisions, second-brain, source-index, AGENTS, README/prototype README; public/admin/field/editor source and media; verification scripts/package lock. The original PRD changes in this release are the previously requested SR&C naming correction, not a new requirement rewrite.
+- Verified: combined build/typecheck, 11 regression suites; 31 routes at three browser widths; selected KPI/editor/inquiry/FAQ/social interactions. Final merged-source build and reproducible suite run follow before push.
+- Limits / next owners: Daniel/client provides approved organizational facts, profiles, partners, consented stories and financial inputs. Engineering provides real auth/persistence/backend publishing and metrics. No real-device, complete WCAG, Lighthouse or production financial verification. Source publication receipt follows; no deployment claim from a main push alone.

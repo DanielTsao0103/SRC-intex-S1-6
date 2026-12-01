@@ -1,5 +1,5 @@
 {
-  "package": "SRCA Team 1-06 handoff",
+  "package": "SR&C Team 1-06 handoff",
   "prepared_date": "2026-11-30",
   "prd_planning_version": "v8",
   "prd_library_version": 7,
@@ -98,5 +98,6 @@
     "Separate employment report bytes unavailable; owner-access reference supplied.",
     "No application or deployment included."
   ],
-  "repository_url": "https://github.com/DanielTsao0103/srca-intex-f26"
+  "repository_url": "https://github.com/DanielTsao0103/srca-intex-f26",
+  "checksum_scope": "Original 2026-11-30 handoff snapshot; historical checksums, not current working-tree checksums. See git history for later edits."
 }

@@ -48,3 +48,19 @@ This writeback is part of the definition of done. Follow it within the user-auth
 For authorized informational updates, land the update on main in the same session without waiting for teammate review. This includes existing decisions recorded with their source, findings, status, handoffs, and team-supplied sketches. First refresh main and verify the exact diff, sources, links, and any applicable checks. Commit directly to main when permitted. If using a PR or one already exists, verify it contains only eligible changes, then merge it yourself when checks and repository rules allow. Do not leave a review-only PR for this work. If a required check, rule, conflict, or missing permission blocks completion, report the blocker and unsynced status. Never circumvent repository protections.
 
 This fast path does not approve new requirements or implementation, or cover app code, dependencies, permissions, secrets, deployment settings or automation changes. Keep those on the normal review path; split the context record into its own change when practical. This instruction does not configure GitHub auto-merge or a workflow.
+
+## Corrections & Lessons Learned
+
+- 2026-11-30 — Daniel confirmed the public name is **SR&C** (Solomon Rise and Care Association). Use this name in UI, project prose and future context. Keep existing repository URLs and technical path names stable.
+- 2026-11-30 — All website photography must depict verified locations in the Solomon Islands; generic tropical scenery is not sufficient. Record photographer, location, source and license.
+- 2026-11-30 — This local redesign should closely reproduce Cirro’s existing layout, typography, palette and motion first. Later color changes are deferred. Inspect its actual DOM/CSS and published source instead of loosely interpreting screenshots. Do not push this work yet.
+
+- 2026-11-30 — Daniel now requests customization of the Cirro replica and real international Latter-day Saint volunteer photos. Keep Solomon Islands place imagery; label international service images with country, date, provenance and their separation from SR&C project evidence. HXP and former HEFY are one organization; do not invent partnerships or active mentorship enrollment. Local-only remains in effect.
+
+- 2026-12-01 — Daniel prioritizes beginner-friendly comprehensive public-site customization and optional AI/MCP draft editing. Preserve community/family agency in copy. The latest request permits GitHub shared-brain information updates; app implementation remains local until separately authorized. Keep source/evidence protections and distinguish viewport previews from physical-device testing.
+- 2026-12-01 — Decorative SVG bounds intercepted hero actions; decorative wordmarks must use pointer-events: none. Whole-page main focus outlines are inappropriate for mouse/programmatic focus; preserve keyboard focus cues on controls and form errors.
+
+- 2026-12-01 — Daniel expects the website editor to fill the browser tab and support selecting, dragging and resizing individual headings and bubbles directly on the canvas, with responsive overrides and undo. Section-only inspectors do not satisfy this interaction.
+
+- 2026-12-01 — Daniel clarified that no official SR&C social accounts exist; provide clearly labeled platform sample links until real profile URLs are supplied.
+- 2026-12-01 — After the requested agent review loops, Daniel explicitly authorized pushing this accumulated website implementation and research/context to main. This supersedes the earlier local-only restrictions above for this task; preserve team history and record actual source/deployment status separately.

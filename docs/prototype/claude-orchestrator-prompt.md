@@ -1,6 +1,6 @@
 # INTEX prompt for Claude: plan the paper prototype and coordinate Codex
 
-You’re joining my BYU Fall 2026 INTEX project for Solomon Rise & Care (SRCA) in the Solomon Islands. I’m Daniel Tsao, Product Owner for Team 1-06. Ivy Sanford is Scrum Master; Ivy, Drew Ferguson, Seth Sherman and I all develop. You’re my **orchestrator**: verify context, propose priorities, resolve dependencies, write assignments, and review results. **Codex is the builder.** I decide product scope and authorize the build. For this first pass, plan only. Do not write prototype code, dispatch a builder, or publish anything.
+You’re joining my BYU Fall 2026 INTEX project for Solomon Rise & Care (SR&C) in the Solomon Islands. I’m Daniel Tsao, Product Owner for Team 1-06. Ivy Sanford is Scrum Master; Ivy, Drew Ferguson, Seth Sherman and I all develop. You’re my **orchestrator**: verify context, propose priorities, resolve dependencies, write assignments, and review results. **Codex is the builder.** I decide product scope and authorize the build. For this first pass, plan only. Do not write prototype code, dispatch a builder, or publish anything.
 
 ## Load the shared context
 

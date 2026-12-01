@@ -1,0 +1,28 @@
+import type { Breakpoint } from './model';
+
+/** Only numeric presentation properties are accepted by imports and the AI bridge. */
+export interface ElementLayout { x?:number; y?:number; width?:number; height?:number; fontSize?:number; rotate?:number; opacity?:number; radius?:number; layer?:number }
+export type ElementLayouts=Partial<Record<Breakpoint,ElementLayout>>;
+export const layoutBounds:Record<keyof ElementLayout,readonly [number,number]>={x:[-2400,2400],y:[-3000,3000],width:[8,2400],height:[8,3000],fontSize:[8,240],rotate:[-180,180],opacity:[0,1],radius:[0,500],layer:[-10,30]};
+export const breakpointFor=(width:number):Breakpoint=>width<=600?'mobile':width<=1024?'tablet':'desktop';
+export function effectiveLayout(value:ElementLayouts|undefined,breakpoint:Breakpoint):ElementLayout {return {...value?.desktop,...(breakpoint!=='desktop'?value?.tablet:{}),...(breakpoint==='mobile'?value?.mobile:{})};}
+export function bounded(key:keyof ElementLayout,value:number):number {const n=Math.max(layoutBounds[key][0],Math.min(layoutBounds[key][1],value));return key==='layer'?Math.round(n):Math.round(n*100)/100;}
+export function validElementLayouts(value:unknown):boolean {
+ if(!value||typeof value!=='object'||Array.isArray(value))return false;
+ return Object.entries(value).every(([breakpoint,style])=>['desktop','tablet','mobile'].includes(breakpoint)&&!!style&&typeof style==='object'&&!Array.isArray(style)&&Object.entries(style).every(([key,n])=>Object.hasOwn(layoutBounds,key)&&typeof n==='number'&&Number.isFinite(n)&&(key!=='layer'||Number.isInteger(n))&&n>=layoutBounds[key as keyof ElementLayout][0]&&n<=layoutBounds[key as keyof ElementLayout][1]));
+}
+/** Independent CSS translate/rotate preserve the site's existing animation transform. */
+export function elementDeclarations(style:ElementLayout):Record<string,string> {
+ const result:Record<string,string>={};
+ if(style.x!==undefined||style.y!==undefined){result['--element-x']=`${style.x??0}px`;result['--element-y']=`${style.y??0}px`;result.translate='var(--element-x,0px) var(--element-y,0px)';}
+ for(const key of ['width','height','fontSize','radius'] as const)if(style[key]!==undefined)result[{width:'width',height:'height',fontSize:'font-size',radius:'border-radius'}[key]]=`${style[key]}px`;
+ if(style.rotate!==undefined)result.rotate=`${style.rotate}deg`;
+ if(style.opacity!==undefined)result.opacity=String(style.opacity);
+ if(style.layer!==undefined){result['z-index']=String(style.layer);result.translate??='var(--element-x,0px) var(--element-y,0px)';}
+ return result;
+}
+export function elementRules(selector:string,layouts:ElementLayouts):string {
+ const rule=(style:ElementLayout|undefined)=>style&&Object.keys(style).length?`${selector}{${Object.entries(elementDeclarations(style)).map(([k,v])=>`${k}:${v}!important`).join(';')};max-width:none!important;box-sizing:border-box}`:'';
+ // Merge inherited values before serialization so changing only x never resets y.
+ return rule(layouts.desktop)+`@media(max-width:1024px){${layouts.tablet?rule(effectiveLayout(layouts,'tablet')):''}}@media(max-width:600px){${layouts.mobile?rule(effectiveLayout(layouts,'mobile')):''}}`;
+}

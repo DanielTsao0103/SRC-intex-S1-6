@@ -139,3 +139,75 @@ The low-fidelity, frontend-only prototype is on main via [PR #5](https://github.
   - D014 defaults need confirmation.
   - Two minor UI leftovers.
   - PR #3 needs a new decision ID.
+
+
+## Cirro visual reference assessment — 2026-12-01T05:25:31Z
+
+Daniel requested a feasibility assessment, not implementation. A Cirro-inspired public redesign is an assistant proposal: roughly 4/10 difficulty, with imagery, mobile layouts and restrained motion the main work. Existing React components and CSS tokens provide a usable base. See the [work-log assessment](ai-work-log.md#2026-12-01t052531z--daniel--cirro-theme-feasibility). No theme was applied or deployed; no brand decision changed. This context record is local/uncommitted/unsynced because GitHub refresh failed (DNS).
+
+
+## Cirro local redesign — 2026-12-01T05:38:26Z
+
+**Confirmed authorization / implemented locally:** Daniel requested the full reference theme/animation treatment with replacement images, explicitly without a GitHub push. The public prototype now has the new homepage sequence, shared public styling and interactions. Stock landscape placeholders are labeled; client imagery/copy approval remains pending.
+
+**Verified:** build/typecheck, six DOM suites, selected browser interactions and desktop/narrow/tablet layouts; tablet overflow found and fixed. Full build approximately 732 KB including images (not transfer timing). [Evidence and limits](handoffs/2026-12-01-daniel-cirro-local.md). **Local/uncommitted only; not pushed, merged or deployed.** This supersedes the feasibility-only note for current local state; production deferrals remain unchanged.
+
+
+### 2026-11-30 — source-measured Cirro refinement (local)
+
+Daniel requested closer fidelity to the published Cirro source, preserving its original palette. The local prototype now uses measured typography/geometry/motion, SR&C naming throughout the site and project prose, and verified Solomon Islands photographs. Memory correction saved. Build/typecheck and six DOM suites pass; sampled desktop/480px browser interactions pass. See [refinement evidence and limits](handoffs/2026-12-01-daniel-cirro-local.md#source-measured-refinement-and-naming-correction--2026-11-30-mountain). Explicitly uncommitted, unpushed and undeployed; production acceptance remains outstanding.
+
+
+## Donor and volunteer journeys — 2026-12-01T06:23:02Z
+
+**Implemented and verified locally:** full-screen choice, donor mission/funding page, volunteer/mentor/program paths, credited real international service gallery and Cirro-style interactions. Build, seven DOM suites and sampled desktop/narrow browser checks pass. [Handoff and limits](handoffs/2026-12-01-daniel-donor-volunteer-journeys.md). **Local/uncommitted/unsynced only.**
+
+**GitHub reconciliation:** remote main `91f1cbe` contains the same shared-brain mission content (branding normalized), newer team status and merged branding PR #6. Canonical repo is `DanielTsao0103/SRC-intex-S1-6`. The older prototype is already on GitHub Pages; earlier statements that no prototype is deployed are superseded for that baseline. The local redesign has not been published.
+
+
+## Visual website editor — 2026-12-01T06:39:07Z
+
+**Implemented locally:** refined staff workspace and a functional visual editor for Home, Work With Us and Volunteer. Includes live section selection/editing, image library, section arrangement/insertion, device previews, undo/redo, validation and saved-revision publish/restore to the local public routes. Build and eight DOM suites pass; sampled browser workflows and desktop/narrow shells verified. [Evidence and limitations](handoffs/2026-12-01-daniel-visual-editor-local.md).
+
+**Boundary:** session memory only; reload/reset clears edits. No real login, database, autosave, uploads, server publication or deployment. This supersedes the old “one Home headline only” editor limitation, not production deferrals. Current GitHub main rechecked at `91f1cbe`; these changes remain uncommitted/unpushed/unsynced.
+
+
+## Comprehensive editor and community direction — 2026-12-01T07:05:05Z
+
+**Confirmed Daniel request / verified local result:** [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md). Fourteen original public pages, custom page lifecycle, granular registered text/links, responsive design controls, shared header/footer drafts, JSON backups and optional local MCP bridge now work in the local prototype. Volunteer backdrop and family/community-centered copy refined; full-main focus outline and SVG click interception fixed. Build, nine application suites, two AI suites and selected real-browser checks passed. Remaining production, unrestricted editing, media, device/accessibility/performance gaps are explicit in the handoff.
+
+**Publication boundary:** this context is authorized for GitHub's shared brain; app code and implementation remain local, uncommitted and undeployed. Earlier three-page editor entries are historical. Existing live GitHub Pages branding deployment is unchanged.
+
+
+### Shared-brain publication receipt
+
+Verified GitHub main at [9a18d17](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/9a18d17a221e1a86cdd2a29545ecf97e1fca22c3). Exactly five documentation files changed: status, decisions, second-brain, ai-work-log and the customization-direction handoff. No application/dependency/workflow file was included; no Actions run was present for this commit at verification. Local website implementation remains uncommitted and undeployed. Local checkout/history and all unrelated edits were preserved.
+
+
+## Zero-data KPI visuals — 2026-12-01T07:16:59Z
+
+**Confirmed request / verified local result:** [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md). The admin dashboard now renders six zero cards, funding and impact chart frames, an empty pillar allocation ring and a giving-to-impact flow; staff home has a compact overview. Zeroes are explicitly visual placeholders, not actual results/forecasts. Build, admin/public regression suites and selected desktop/480px browser interactions passed. App changes remain local; this documentation-only sync is not deployment.
+
+
+Documentation-only GitHub receipt: [7a4f67a](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/7a4f67ae72a3206ae10ef9117ed2b0e32a64b5a0). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## Full-tab direct editor — 2026-12-01T07:36:12Z
+
+**Confirmed request / verified local result:** [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md). Registered headings/text/buttons and hero bubbles support drag, corner resize, keyboard nudge and per-breakpoint geometry controls. Editor fills the tab with independently scrolling panels. Build, four regression suites, 15 independent gesture/validation groups and selected desktop/narrow browser interactions passed. App implementation remains local and session-only; documentation sync is not deployment.
+
+
+Documentation-only GitHub receipt: [300a865](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/300a86575791e88c1d983c3c361f1fbfcd6170dc). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## Prospective collaborator logo strip — 2026-12-01T07:45:22Z
+
+**Confirmed request / verified local result:** [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md). Landio DOM-informed CSS logo loop, eight official-source logos plus a Church name treatment, nine official links, pause/resume and reduced-motion layout; new editor section. Public/editor/builder suites, build and selected desktop/narrow browser checks passed. Partnerships remain explicitly unconfirmed. App remains local; this documentation sync is not deployment.
+
+
+Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/b15de92c732f5c12d570b952d7d0ee2a289e7ded). Five intended documentation files verified on main; no application code pushed or deployed.
+
+
+## Reviewed website release — 2026-12-01T08:06:45Z
+
+**Confirmed direction / verified local result:** Daniel authorized pushing the reviewed app plus research/context to main after QA, superseding the previous local-only boundary. [Release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md) records scope, checks and remaining production gaps. Three subagent reviews completed; combined build and regression suites passed, with actual browser checks across 31 routes at three widths. Chart-first funding/impact visuals, community-led country storytelling and clearly labeled social platform samples are implemented. [Research and sources](research/solomon-islands-story-context-2026-12-01.md) are part of the shared brain. No real social profiles, partnerships, outcomes or forecasts are claimed. Remote reconciliation/push receipt follows separately; source publication is not deployment.

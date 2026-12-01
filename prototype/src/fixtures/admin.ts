@@ -41,7 +41,7 @@ export interface FieldEntry {
   resolvedConflict?: { local: FieldEntryData; incoming: FieldEntryData }; history: HistoryLine[];
 }
 export interface ConsentRecord extends PersonConsent { id: string; item: string; status: 'Active' | 'Withdrawn'; history: HistoryLine[] }
-export const defaultHeadline = 'Our mission';
+export const defaultHeadline = 'Care today. Possibility tomorrow.';
 export function makeInquiry(id: string, original: Submission, received: string): DemoInquiry {
   return { id, original, type: original.type, pillars: [...original.pillars], status: 'New', owner: owners[0], received, spam: false,
     notes: [], contacts: [], history: [{ actor: 'Demo intake', at: received, action: 'Inquiry added in memory; fixed acknowledgment and staff notification concept only.' }],

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-export function DemoBanner({ onReset }: { onReset: () => void }) {
+export function DemoBanner({ onReset, editor=false }: { onReset: () => void; editor?: boolean }) {
   const banner = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     // Text wrapping and zoom change the notice height; measure instead of reserving 11rem.
@@ -13,7 +13,7 @@ export function DemoBanner({ onReset }: { onReset: () => void }) {
     return () => observer.disconnect();
   }, []);
   return <aside ref={banner} className="demo-banner" aria-label="Demo notice">
-    <p>Prototype — demo data only. Nothing you enter is sent or saved.</p>
+    <p>{editor?'Prototype — edits stay in this session. Download a backup to keep your work.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
     <button type="button" onClick={onReset}>Reset demo</button>
   </aside>;
 }

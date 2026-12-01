@@ -68,6 +68,6 @@ Therefore:
 - 320/360/375px horizontal overflow, 1280px layout, 200% zoom, long strings, reduced motion in-browser: **not run**. Responsive CSS is implementation, not measurement.
 - Mobile Lighthouse Accessibility on `#/`, `#/work-with-us`, `#/inquiry?type=donor`: **not run**. Lighthouse CLI not installed; browser unavailable. No scores.
 - Slow-3G “readable within 5s”: **not run**. DevTools unavailable; no throughput/latency/CPU/device claims.
-- No real SRCA staff or human proxy usability session. WCAG 2.2 AA still requires manual review; even a future Lighthouse ≥90 is not conformance.
+- No real SR&C staff or human proxy usability session. WCAG 2.2 AA still requires manual review; even a future Lighthouse ≥90 is not conformance.
 
 Next owner: Claude QA runs the README browser checklist with a permitted browser, records actual settings/results, and fixes any failures before recommending the orchestrator's PR. Production data/auth/email/sync/AWS tests remain deferred, not simulated successes.

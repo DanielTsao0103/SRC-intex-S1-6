@@ -1,8 +1,8 @@
-# SRCA second-brain snapshot
+# SR&C second-brain snapshot
 
 Exported November 30, 2026 from https://chatgpt.com/space/page_1e1897c74bd08191b3cbcbdf9f84bef1; sequence 3. This snapshot includes all 248 returned blocks. Once the team adopts the repository, merged repo docs are the working plan; reconcile later Page edits deliberately.
 
-SRCA’s proposed mentorship hub would connect people from outlying islands to locally led job training before they travel to Honiara on Guadalcanal, then help employers find consenting, prepared candidates. The aim is more paid local work and more income reaching local people, supported by a funding model that covers wages, delivery and maintenance.
+SR&C’s proposed mentorship hub would connect people from outlying islands to locally led job training before they travel to Honiara on Guadalcanal, then help employers find consenting, prepared candidates. The aim is more paid local work and more income reaching local people, supported by a funding model that covers wages, delivery and maintenance.
 
 **Working record begun November 30, 2026.** This page keeps original assignment requirements, Daniel’s additions, team decisions, research and open questions distinct. The program is a proposal; the website does not itself prove jobs will be created.
 
@@ -125,9 +125,9 @@ Do not treat restricted grants as available for unrelated salaries, count a gran
 | University partnerships | Curriculum, technical assistance, evaluation or project support. | Confirm a local delivery partner and who maintains the work after the semester. |
 | HXP and similar service organizations | Potential connections, facilities, tools, volunteer support or fundraising collaboration. | Ask about fit; do not assume professional vocational teaching or ongoing payroll funding. |
 | Existing local programs and public employment services | Referrals, recognized training, employer relationships or co-delivery. | Map current services and avoid building a competing intake process unnecessarily. |
-| SRCA business revenue | An approved surplus contribution toward training. | Show actual surplus after business costs; revenue is not available surplus. |
+| SR&C business revenue | An approved surplus contribution toward training. | Show actual surplus after business costs; revenue is not available surplus. |
 | Employer association or pooled industry fund | Shared training for several businesses. | Test demand and contribution levels with employers. |
-| Social-media campaign | Acquisition channel leading to donation/partner conversion. | Confirm SRCA-owned accounts, approved stories, payment route, tracking and reporting. |
+| Social-media campaign | Acquisition channel leading to donation/partner conversion. | Confirm SR&C-owned accounts, approved stories, payment route, tracking and reporting. |
 
 # Mentorship hub product outline
 
@@ -151,7 +151,7 @@ Do not treat restricted grants as available for unrelated salaries, count a gran
 
 - Low-bandwidth requirements apply to in-country use. A web page alone is not a delivery plan for people without connectivity; record local/offline enrollment and training options.
 
-- Social links are editable and only appear for verified SRCA-owned accounts. Publishing donor stories follows consent rules and human approval.
+- Social links are editable and only appear for verified SR&C-owned accounts. Publishing donor stories follows consent rules and human approval.
 
 **Later phase ideas:** mentor availability, enrollment/cohorts, attendance and assessments, skills profiles, employer verification/vacancies, placement and retention tracking, funding records and mentor payroll integrations. Each needs its own scope decision.
 
@@ -181,7 +181,7 @@ Do not treat restricted grants as available for unrelated salaries, count a gran
 
 - Who owns program delivery, employer relationships and platform maintenance after INTEX?
 
-- What accounts/payment route already belong to SRCA, and who approves fundraising content?
+- What accounts/payment route already belong to SR&C, and who approves fundraising content?
 
 - What would cause us to pause intake, reduce a cohort or stop promising placements?
 
@@ -217,15 +217,15 @@ Do not treat restricted grants as available for unrelated salaries, count a gran
 | Urban primary day student | 1,200 | 146.88 |
 | Non-urban junior-secondary day student | 800 | 97.92 |
 
-Source: [MEHRD 2026 academic-year notice](https://solomons.gov.sb/commencement-date-of-the-2026-academic-year/), January 21, 2026. USD conversions use the November 30 reference above. These are fee ceilings, not actual SRCA invoices, guaranteed prices or the full cost of educating a child. The ministry also allows schools to seek written approval for higher fees; confirm the actual school and arrangement.
+Source: [MEHRD 2026 academic-year notice](https://solomons.gov.sb/commencement-date-of-the-2026-academic-year/), January 21, 2026. USD conversions use the November 30 reference above. These are fee ceilings, not actual SR&C invoices, guaranteed prices or the full cost of educating a child. The ministry also allows schools to seek written approval for higher fees; confirm the actual school and arrangement.
 
 Against a hypothetical bill equal to the SBD 250 ceiling, US$10 would cover about 33% of that fee before transfer/operating costs. It could cover a particular student’s remaining gap if that gap is smaller, but we cannot claim one full student-year from this benchmark.
 
-## Evidence needed from the Lindleys and SRCA
+## Evidence needed from the Lindleys and SR&C
 
-Obtain the current program budget and actual spending ledger, donor/source restrictions, bank/transfer statements, school invoices and unpaid balances by school/grade/year, wage rates and paid hours, supplier quotes/receipts for water and shelter, and counts of independently verified services delivered. Record what is paid by government, another charity, SRCA or the family so the same support is not credited twice.
+Obtain the current program budget and actual spending ledger, donor/source restrictions, bank/transfer statements, school invoices and unpaid balances by school/grade/year, wage rates and paid hours, supplier quotes/receipts for water and shelter, and counts of independently verified services delivered. Record what is paid by government, another charity, SR&C or the family so the same support is not credited twice.
 
-No itemized Lindley/SRCA financial ledger has been supplied or verified in this conversation. The client deck’s program totals cannot establish unit costs without matching expenditure scope and dates. Do not divide all nonprofit spending by 977 students and describe the result as the school-fee cost.
+No itemized Lindley/SR&C financial ledger has been supplied or verified in this conversation. The client deck’s program totals cannot establish unit costs without matching expenditure scope and dates. Do not divide all nonprofit spending by 977 students and describe the result as the school-fee cost.
 
 ## Suggested money to impact workflow
 
@@ -313,7 +313,7 @@ Website-attributed donations are not automatically additional donations caused b
 
 # Daniel design direction and visual website editor
 
-**Origin: Daniel idea and requested design direction, November 30, 2026.** The public website should feel modern, warm, personal and inviting, with the polish Daniel associates with Framer, React and TypeScript. The emotional focus is the Solomon Islanders and their lives, rather than a corporate presentation of SRCA. Daniel wants genuine photos from the organization, some fun and personality, and a fundraising page that encourages people to help.
+**Origin: Daniel idea and requested design direction, November 30, 2026.** The public website should feel modern, warm, personal and inviting, with the polish Daniel associates with Framer, React and TypeScript. The emotional focus is the Solomon Islanders and their lives, rather than a corporate presentation of SR&C. Daniel wants genuine photos from the organization, some fun and personality, and a fundraising page that encourages people to help.
 
 Daniel also wants an admin experience inspired primarily by Framer and Wix: staff can edit the fundraising page, About and other public pages, add elements and arrange React-based sections without programming. He mentioned GoDaddy Airo and Replit as other reference points, with Framer/Wix the main emphasis. This is a design/editor expansion; a full replica of those platforms is not an original assignment requirement.
 
@@ -336,7 +336,7 @@ Daniel also wants an admin experience inspired primarily by Framer and Wix: staf
 
 Avoid a generic corporate/SaaS treatment: repetitive feature-card grids, stock business imagery, invented testimonials, excessive gradients, giant unexplained numbers or animation that delays the story. A playful detail is useful when it supports the content rather than distracting from it.
 
-Use authentic SRCA-supplied photos showing local work, learning, relationships and everyday activity. Choose images with participants’ agency and dignity, supported by consent, captions and context. Do not manufacture beneficiary stories or use synthetic people as evidence of actual impact. Keep donor-facing language clear and inviting; donors/sponsors are not being offered investment returns.
+Use authentic SR&C-supplied photos showing local work, learning, relationships and everyday activity. Choose images with participants’ agency and dignity, supported by consent, captions and context. Do not manufacture beneficiary stories or use synthetic people as evidence of actual impact. Keep donor-facing language clear and inviting; donors/sponsors are not being offered investment returns.
 
 ## Fundraising page story and public page map
 
@@ -532,7 +532,7 @@ Decide: which approved photos and stories are available; final fundraising route
 | Page or element | Direction from the discussion | Planning interpretation |
 | --- | --- | --- |
 | Home / landing page | A visually rich introduction, inspired by the University of Utah site’s welcoming opening view. Show the mission and what the organization does, with attractive UI. | Home is the entry point. About Us content may be incorporated, but whether Home and About Us are one page remains open. Inspiration is not permission to copy branding or assets. |
-| Work With Us | The fundraising/fund page is described as Work With Us. Bring opportunities and the partnership inquiry together so organizations can see what SRCA does in one place. | This is the current proposed public label for the previously named Fund/Give page. Keep clear donor and business/partner paths; potential supporters should immediately understand how to help. |
+| Work With Us | The fundraising/fund page is described as Work With Us. Bring opportunities and the partnership inquiry together so organizations can see what SR&C does in one place. | This is the current proposed public label for the previously named Fund/Give page. Keep clear donor and business/partner paths; potential supporters should immediately understand how to help. |
 | About Us | Explain the organization and present charts: money raised, people helped and jobs created. | Use approved, dated measures with explicit units and definitions. Decide whether this is a separate navigation destination or a homepage section. |
 | Solomon Islands | A page introducing the islands and people, building understanding and an emotional connection alongside the organization’s work. | New proposed page. Use locally informed, accurate stories and geographic context; clarify Honiara is on Guadalcanal. |
 | Header and page actions | Organization logo in the corner; top navigation tabs/links, plus buttons within page sections such as What We Do, Work With Us and Learn More. | Navigation links and section buttons may lead to the same destination. Use links for navigation and buttons for actions; distinguish them visually and accessibly. |
@@ -557,7 +557,7 @@ Filter by **inquiry type, status, pillar and owner**. CSV export is **admin only
 
 ## Who submits the inquiry and what happens next
 
-The discussion clarifies a core journey: another company or organization wants to work with SRCA, opens Work With Us and submits the inquiry form. That person is the **submitter**. This business partnership path does not remove the original form’s donor, funder, university, volunteer/mentor and other inquiry types.
+The discussion clarifies a core journey: another company or organization wants to work with SR&C, opens Work With Us and submits the inquiry form. That person is the **submitter**. This business partnership path does not remove the original form’s donor, funder, university, volunteer/mentor and other inquiry types.
 
 **Assistant-proposed workflow:** validate the submission and contact consent; save the inquiry and contact linkage; set status New; assign staff using a configurable rule or a designated intake owner; send a fixed acknowledgment to the submitter and notify the assigned staff member by email; staff then add notes/contacts and advance the relationship. Provide an unassigned queue and intake fallback notification if assignment cannot be resolved, so a record cannot disappear.
 
@@ -585,7 +585,7 @@ Record approval capabilities as explicit permissions. Naming a person “reviewe
 | Next-month projection | A scenario built from recurring support, dated commitments and separately labeled assumptions. | Never count projected donations as cash received. Show method, forecast date and low/base/high cases where useful. |
 | Runway | Under a constant-burn scenario: unrestricted cash available ÷ monthly net cash burn. | Include wages, program delivery, hosting, maintenance, fundraising/admin and fees; exclude restricted cash unavailable for these costs. If burn is zero/negative, show “no finite runway under these assumptions,” not a misleading month count. A dated cash-flow schedule is needed for lumpy payments or changing income. |
 | Employees sustainable | Affordable paid roles or full-time equivalents over a stated funding horizon, using local wage and employment-cost inputs. | State horizon, hours/FTE basis, recurring costs and non-payroll commitments. Do not infer permanent jobs from a one-time donation. |
-| Local jobs supported | Unique paid local people, roles and/or FTE, each named and counted consistently for the selected period. | Separate SRCA/mentor payroll from external employer placements, jobs created from existing jobs supported, and current counts from projections. Avoid duplicate counting. |
+| Local jobs supported | Unique paid local people, roles and/or FTE, each named and counted consistently for the selected period. | Separate SR&C/mentor payroll from external employer placements, jobs created from existing jobs supported, and current counts from projections. Avoid duplicate counting. |
 | People helped | Verified unique recipients or service events according to the approved metric. | A person and a visit are different units; define timeframe and deduplication. |
 | Money raised publicly | Approved period total and clearly labeled currency, with a link to accountability details. | Reconcile to the ledger; no donor identities or restricted internal details leaked. |
 
@@ -614,3 +614,42 @@ Proposed checks: totals reconcile to the selected ledger period; partial months 
 - Split implementation into public navigation/content, CRM/email/roles, ledger/metrics API, and dashboard/integration checks; the four teammates choose actual card owners and estimates. Daniel remains Product Owner and Ivy Scrum Master; technical assignments are not newly confirmed here.
 
 **Change log:** Captured the November 30 discussion, reconciled CRM restatements with existing requirements, preserved ambiguous wording explicitly, and added proposed dashboard definitions and acceptance checks. No website, video, email or dashboard was built, published or sent by this notes update.
+
+
+## Website journey addendum — 2026-12-01T06:23:02Z
+
+**Confirmed Daniel/team direction:** customize the Cirro-derived local prototype with a full-screen donor/volunteer choice; volunteer options include mentoring, general volunteering and links to independent programs; donor content explains mission and proposed funding needs. Include real international Latter-day Saint service photographs with honest country/date/credit labels. Preserve Solomon Islands place photography and Cirro interaction details. **Not a program approval:** the hub remains proposed/admin-gated; no partners, placements, budgets or outcomes are established by this visual work. [Implementation, sources and verification](handoffs/2026-12-01-daniel-donor-volunteer-journeys.md). Local only; GitHub copy not updated.
+
+
+## Visual editor implementation follow-up — November 30, 2026 (Mountain)
+
+**Confirmed Daniel request / local prototype:** refine admin and build the previously described Framer-like workflow. Home, Work With Us and Volunteer now have actual component previews, registered-section content/media controls, reversible arrangement, saved drafts and local publication/revision restore. This supersedes the planning-only/editor-one-headline state for this prototype, not the full production requirements. No persistent data, real server permissions, global editing or deployment was added. [Evidence, scope and next work](handoffs/2026-12-01-daniel-visual-editor-local.md). Local writeback only; not pushed.
+
+
+## Current direction from Daniel — 2026-12-01T07:05:05Z
+
+Use **SR&C** throughout visible branding and project prose. The website celebrates the Solomon Islands' joyful community and family life, supporting locally chosen education, resources and livelihood opportunities. Avoid an outsider-led “advancement” narrative. A beginner-friendly Framer/Wix-inspired editor is central, including page lifecycle, shared elements, responsive design and optional draft-only AI/MCP access. Real international service imagery must be clearly labeled and must never imply SR&C work or partnership.
+
+See [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md) for the exact request, implemented local scope, independently checked behavior, three donor-photo concepts and remaining gaps. The existing Cirro palette/motion remains the reference; code stays local. This documentation sync is not an app release.
+
+
+## KPI dashboard visual follow-up — 2026-12-01T07:16:59Z
+
+Daniel requested simple zero-value KPI cards and actual graph/diagram layouts on the dashboard and admin home before data is available. The local preview now supplies these, while keeping all values visibly marked as placeholders and preserving the prior financial/outcome definitions. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md) records scope and checks; app code remains local.
+
+
+## Full-tab editor follow-up — 2026-12-01T07:36:12Z
+
+Daniel clarified that section inspectors alone do not satisfy customization: individual elements need click selection, dragging and resize handles, and the editor must occupy the full tab. The local prototype now supports these interactions for registered presentation elements with responsive controls and undo. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md) records verified behavior and remaining production/device limitations.
+
+
+## Collaboration wish list — 2026-12-01T07:45:22Z
+
+Daniel requested a logo display for desired future connections: HXP/HEFY, BYU-Pathway, TalentStorehouse, BYU Provo/Hawaii/Idaho, the Church and relevant humanitarian organizations. The local implementation adds World Vision and UNICEF as candidate organizations and explicitly states that no partnership or endorsement is confirmed. HXP/HEFY are one organization, and universities/employment platforms are not all charities. [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md) records source URLs, measured Landio DOM, logo provenance, checks and release boundaries.
+
+
+## Community story, sustainability and release follow-up — 2026-12-01T08:06:45Z
+
+Daniel wants the site to express the joy, relationships and local knowledge of Solomon Islands communities, supporting their chosen opportunities rather than imposing advancement. National context now comes from Tourism Solomons, UNICEF, MEHRD and IFAD; source conflicts are recorded and unsupported numeric headlines avoided. [Research brief](research/solomon-islands-story-context-2026-12-01.md) contains findings, attribution boundaries and future consented-story ideas.
+
+Official social accounts do not exist yet. Home/footer/contact use clearly labeled sample access points. Actual versus projected funding remains a zero-data visual; operating-cost coverage is uncalculated, and self-sufficiency is a long-term aim. Reviewed public/admin/field/editor refinements are described in the [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md). Daniel now authorizes pushing the accumulated reviewed source and shared-brain updates to main, superseding the dated local-only notes for this work. Production integrations and course acceptance are still outstanding.

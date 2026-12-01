@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const require = createRequire('/private/tmp/srca-qa/package.json');
+const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const bundle = readFileSync(`prototype/dist/assets/${readdirSync('prototype/dist/assets').find(n => n.endsWith('.js'))}`, 'utf8');
 const settle = () => new Promise(resolve => setTimeout(resolve, 40));

@@ -1,9 +1,9 @@
 // DOM simulation only: this cannot establish layout, browser keyboard behavior or WCAG conformance.
-// Keep jsdom outside the prototype dependency tree: SRCA_QA_MODULES=/tmp/srca-qa/node_modules.
+// Keep jsdom outside the prototype dependency tree: SRC_QA_MODULES=/tmp/srca-qa/node_modules.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const require = createRequire(`${process.env.SRCA_QA_MODULES || '/private/tmp/srca-qa/node_modules'}/../package.json`);
+const require = createRequire(`${process.env.SRC_QA_MODULES || '/private/tmp/srca-qa/node_modules'}/../package.json`);
 const { JSDOM } = require('jsdom');
 const root = new URL('../', import.meta.url);
 const asset = readdirSync(new URL('dist/assets', root)).find(name => name.endsWith('.js'));
@@ -29,7 +29,8 @@ async function set(id, value) {
   el.dispatchEvent(new w.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
   await settle();
 }
-await settle();
+// Wait for the first React effect under concurrent suite load; keep the title contract below.
+for (let attempt = 0; attempt < 40 && !d.title; attempt++) await settle();
 assert.equal(d.activeElement, d.body, 'initial load preserves natural tab entry');
 assert.ok(d.title.includes(d.querySelector('h1').textContent));
 assert.equal(d.querySelector('.logo').getAttribute('aria-label'), null);
@@ -41,7 +42,7 @@ await route('/about');
 assert.equal(d.querySelector('.reset-notice').textContent, '', 'navigation clears reset notice');
 console.log('PASS: initial focus untouched, reset/route heading focus, notice cleared, logo name and decorative arrows.');
 const destinations = new Set();
-const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
+const routes = ['/', '/get-involved', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);
@@ -58,7 +59,7 @@ for (const destination of destinations) {
   assert.ok(!text().includes('Page not found'), destination);
 }
 console.log(`PASS: all ${destinations.size} rendered internal link destinations resolve.`);
-console.log('PASS: 19 routes, shared banner/landmarks, h1/title, control labels, unknown route.');
+console.log('PASS: 20 routes, shared banner/landmarks, h1/title, control labels, unknown route.');
 await route('/');
 await click(d.querySelector('.skip-link'));
 assert.equal(d.activeElement.id, 'main');

@@ -51,3 +51,8 @@ The complete preserved PRD includes its source-coverage and QA findings. Links b
 
 - https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories
 - https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/eb3-cli-git.html
+
+
+## Additional checked research — December 1, 2026
+
+[Solomon Islands story context](research/solomon-islands-story-context-2026-12-01.md) records Tourism Solomons, UNICEF, MEHRD and IFAD sources, conflicting numeric estimates, editorial use and attribution boundaries. This supplements the preserved planning-source list. The original PRD's short-name references have been updated to SR&C at Daniel's request; the original exported artifact is no longer byte-for-byte identical to its initial checksum.

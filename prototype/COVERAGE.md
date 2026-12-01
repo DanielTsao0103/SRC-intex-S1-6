@@ -91,3 +91,8 @@ Committed locally on daniel/prototype-lofi by the Claude orchestrator after each
 | Focus, live status and mobile styling | All panels | NFR-A11Y-01–03, NFR-BW-01–03 | R/S/D | DOM focus/live state, token contrast and artifact size checked; physical Android, screen readers, rendered 360/1280 reflow, current Lighthouse/axe and slow-3G NOT RUN |
 
 A1–A9 corrections: retained focus for all removed admin review/consent/revision buttons, filtered-card outcome focus, stable empty status region, inquiry row IDs nowrap, below-h1 public notice/typed Home prop, reset-triggered notice exception, mobile staff disclosure and deliberate status/owner Update. New browser verification remains Claude QA's next step. Scores from Claude QA rounds 1–2 are historical prototype checks, never WCAG conformance or production proof.
+
+
+## Local visual editor update — November 30, 2026 (Mountain)
+
+The earlier one-headline CMS limitation is superseded by a three-page registered-section editor: live preview, text/media controls, insert/reorder/duplicate/hide/remove, constrained theme/spacing, undo/redo, saved drafts, revision history and local publish/restore. Public rendering uses published documents only. Full CMS01/PRD §22 production acceptance remains deferred: in-memory data is erased on reload/reset, roles are illustrative, no server/private preview/upload/concurrency/caching enforcement exists. See the visual-editor handoff and `verification/editor-checks.mjs`; traceability rows record the bounded implementation without marking production requirements complete.

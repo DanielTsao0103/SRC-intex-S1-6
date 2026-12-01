@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const require = createRequire('/private/tmp/srca-qa/package.json');
+const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const asset = readdirSync('prototype/dist/assets').find(n => n.endsWith('.js'));
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url:'http://localhost/#/',runScripts:'outside-only',pretendToBeVisual:true});
@@ -22,7 +22,10 @@ async function set(el,value){assert.ok(el);const proto=el.tagName==='SELECT'?w.H
 const panel=(title)=>[...d.querySelectorAll('.admin-panel')].find(p=>p.querySelector('h2')?.textContent===title);
 await settle();
 await route('/inquiry?type=university');await click(button('Reset demo'));assert.ok(d.querySelector('.reset-notice').textContent.includes('Demo reset'));
-await route('/privacy');assert.equal(d.querySelector('.reset-notice').textContent,'');assert.equal(d.querySelector('h1').nextElementSibling.textContent.startsWith('Staff demo connection:'),true);
+await route('/privacy');assert.equal(d.querySelector('.reset-notice').textContent,'');const privacyDisclosure = [...d.querySelectorAll('main p')].find(p => p.textContent.startsWith('Staff demo connection:'));
+assert.ok(privacyDisclosure, 'Privacy disclosure remains in main content');
+assert.ok(privacyDisclosure.textContent.includes('Use fictional inputs only; nothing is sent or durably saved.'));
+assert.ok(d.querySelector('h1').compareDocumentPosition(privacyDisclosure) & w.Node.DOCUMENT_POSITION_FOLLOWING, 'Disclosure follows page heading');
 await route('/admin/inquiries/INQ-A');
 const historyCount=()=>panel('Status and audit history').querySelectorAll('li').length;
 const before=historyCount();await set(labeled('Status'),'Contacted');await set(labeled('Status'),'Closed');await set(labeled('Owner'),'Demo Editor');assert.equal(historyCount(),before);button('Update status and owner').focus();await click(button('Update status and owner'));assert.equal(historyCount(),before+1);assert.equal(d.activeElement,d.querySelector('.admin-notice'));
@@ -32,5 +35,5 @@ await action('Use phone version (demo)');await action('Approve entry (demo)');aw
 await click(button('Reset demo'));await route('/admin/field-review?status=pending');await action('Use staff version (demo)');await action('Reject entry (demo)');assert.equal(d.activeElement.getAttribute('role'),'status');assert.ok(d.activeElement.textContent.includes('FIELD-A'));
 await route('/admin/consent');await action('Withdraw consent (demo)');await action('Cancel withdrawal');await action('Withdraw consent (demo)');await action('Confirm withdrawal (demo)');
 const nav=button('Staff navigation');assert.equal(nav.getAttribute('aria-expanded'),'false');await click(nav);assert.equal(nav.getAttribute('aria-expanded'),'true');await click(nav);assert.equal(nav.getAttribute('aria-expanded'),'false');
-assert.equal(calls.length,0);console.log('PASS fix2: prefilled Reset notice and ordinary navigation; notice below h1; deliberate Update history; all conflict/review/revision/filtered removal and consent focus; nav disclosure state; zero network.');
+assert.equal(calls.length,0);console.log('PASS fix2: prefilled Reset notice and ordinary navigation; privacy disclosure in main after h1; deliberate Update history; all conflict/review/revision/filtered removal and consent focus; nav disclosure state; zero network.');
 w.close();

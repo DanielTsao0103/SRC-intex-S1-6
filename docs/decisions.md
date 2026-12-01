@@ -46,7 +46,7 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **Date / owner:** November 30, 2026 Mountain Time (December 1 UTC); Daniel Tsao, PO.
 - **Origin:** Assistant proposal using the Claude orchestrator defaults supplied in Daniel's authorized slice-1 dispatch. The assignment calls defaults (a)–(e) PROPOSED pending Daniel confirmation, but later calls the implementation defaults confirmed. Build authorization is explicit; product/team adoption is conservatively not promoted. See the [exact conflict and proposed grouping](../prototype/OPEN-QUESTIONS.md).
 - **Status:** Proposed — pending team review; defaults (a)–(e) also pending Daniel's confirmation. Implemented for local prototype review only.
-- **Proposal:** Vite + React + strict TypeScript under `/prototype`, minimal pinned dependencies and lockfile, in-repo hash routing and relative assets; Home mission/pillars/two paths/About preview plus separate About; Work With Us label; Education / Basic human needs / Job creation; SRCA text-logo placeholder; frontend-only in-memory demo with reset.
+- **Proposal:** Vite + React + strict TypeScript under `/prototype`, minimal pinned dependencies and lockfile, in-repo hash routing and relative assets; Home mission/pillars/two paths/About preview plus separate About; Work With Us label; Education / Basic human needs / Job creation; SR&C text-logo placeholder; frontend-only in-memory demo with reset.
 - **Rationale / consequences:** Review the public journey without claiming backend, data, auth, payments, email, sync or AWS. Reuse app/components/fixtures boundaries for later admin/field slices. Vite 7.3.8 selected after install audit; no extra app dependencies.
 - **Source / affected requirements:** Authorized slice assignment dated November 30, 2026; PRD §5/§6/§22/§23; PUB01–06, NAV-01–08, INQ-01–21, PROTO-01–12. [Coverage](../prototype/COVERAGE.md), [trace](../prototype/TRACEABILITY.csv), [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md).
 - **Supersession:** Extends D006/D012 for this prototype only; preserves historical/source wording and final AWS requirements. Explicit automated dispatch and slice build permission supersede prior manual-dispatch/capture-only wording for this task. No PRD edits.
@@ -101,3 +101,55 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 **Confirmed authorization:** Daniel's November 30 Mountain Time dispatch limits this task to P1–P5, local uncommitted changes and appended handoff/evidence. No new requirement, dependency, role/default approval or decision ID. The assignment overrides the context-only main fast path for these implementation-linked docs; orchestrator owns commit/push to existing PR #5.
 
 **Rationale / verified result:** Share conditional admin focus logic to preserve visible desktop context and include back links when scrolling; reuse local calendar dates; match review chip labels; retain a single live announcer. [Checks and limits](../prototype/verification/polish-results.md). Publication baseline: Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. This patch is still local/uncommitted/unsynced; browser re-verification not run after Chromium denial. Earlier history is preserved. [Work log](ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).
+
+
+## D003 visual direction follow-up — 2026-12-01T05:38:26Z
+
+- Confirmed by Daniel in this chat: apply https://cirro-ai.framer.website/ theme/layout/animations to the existing site locally, replacing the original pictures; do not push to GitHub yet.
+- Implemented for local review: public React presentation and interactions, using labeled stock scenery while consented SR&C media remains unavailable. Proposed public wording is not client-approved.
+- User's local-only instruction supersedes the same-session publication fast path for this change. No new production requirement, deployment choice or approval of all D014 defaults. [Handoff](handoffs/2026-12-01-daniel-cirro-local.md).
+
+
+### 2026-11-30 — SR&C naming and Cirro fidelity
+
+- **Confirmed by Daniel:** Use **SR&C** everywhere in visible UI and project prose; this is the name to retain in future memory. Existing repo identifiers/URLs remain stable.
+- **Confirmed by Daniel:** All site photographs must depict verified Solomon Islands locations. This supersedes generic stock landscape placeholders in the earlier local concept. Photographer/source/license records accompany each asset.
+- **Confirmed by Daniel:** Reproduce Cirro’s current theme and animations as closely as practical before changing colors. Current measured blue/navy palette supersedes the earlier approximate teal adaptation. Work remains local only; no GitHub push.
+- **Implementation detail:** Public HTML/CSS/JS/source maps informed the native React reconstruction. The published Framer runtime and tracking were not incorporated. See the [handoff](handoffs/2026-12-01-daniel-cirro-local.md).
+
+
+## Donor/volunteer journeys and international service imagery — 2026-12-01T06:23:02Z
+
+**Confirmed request:** Daniel authorized local customization beyond the Cirro replica, preserving its motion and interactions, with a full-screen donor/volunteer choice and separate journeys. Real international service photos are an explicit exception to the previous Solomon-Islands-only photography direction when clearly labeled. **Implementation interpretation:** keep the mentorship concept gated, distinguish independent programs from partners, and retain source-backed funding/mission content. HXP/former HEFY is one organization. No change to original production requirements or approval of actual programs, payments, budgets or deployment. [Handoff](handoffs/2026-12-01-daniel-donor-volunteer-journeys.md).
+
+
+## Visual editor prototype scope — 2026-12-01T06:39:07Z
+
+**Confirmed Daniel instruction:** refine admin and build the Framer-like editing prototype locally. **Implementation choice:** use the existing React component renderer with registered sections and constrained fields for three primary public pages, a real iframe responsive preview, reversible structure edits, in-memory revisions and explicit saved-draft publication. No new dependency, arbitrary executable code, role/default approval, database schema or deployment decision. Existing global navigation/footer, source labels and derived impact content remain protected. This is a prototype slice of PRD §22/CMS01, not adoption of the full production design. [Handoff](handoffs/2026-12-01-daniel-visual-editor-local.md).
+
+
+## Editor priority and community-centered presentation — 2026-12-01T07:05:05Z
+
+**Confirmed Daniel direction:** customization is a core app feature for beginners; support comprehensive public-page and device-size editing, optional AI/MCP draft access, happy service photography, and joyful family/community-led mission language. **Implementation choices:** registered React fields/sections, draft/save/publish separation, preserved old published URL aliases, explicit local pairing and bounded commands, JSON backup for session state. No new production architecture approval, executable editing, automatic publication or partnership/outcome claim.
+
+**Supersession:** broadens the prior three-page visual-editor prototype to fourteen original pages plus custom pages and shared navigation/footer editing; protected factual content remains protected. Local-only code instruction remains. Latest request specifically authorizes informational GitHub writeback. [customization direction and verified local status](handoffs/2026-12-01-daniel-customization-direction.md) records tests, donor-image proposals and open production work.
+
+
+## KPI empty-state visual preview — 2026-12-01T07:16:59Z
+
+**Confirmed Daniel instruction:** show planned KPI graphics before data exists, using zero values. **Implementation interpretation:** display clearly labeled placeholder zeroes, including uncalculated projections/runway; use a flat funding baseline, empty allocation ring and zero-height impact bars. Retain source definitions and distinguish missing data from measured zero. No reporting currency/financial assumptions or production data integration approved. [zero-data KPI preview](handoffs/2026-12-01-daniel-kpi-preview.md).
+
+
+## Direct canvas interaction — 2026-12-01T07:36:12Z
+
+**Confirmed Daniel instruction:** selecting and manipulating H1/H2 text and bubbles must happen directly inside a full-tab editor. **Local implementation:** bounded numeric presentation geometry, one undo step per completed gesture, responsive inheritance/reset, and cancellation on stale drafts or changed canvas state. This extends the prototype without permitting arbitrary scripts or overriding protected evidence. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md).
+
+
+## Aspirational organization display — 2026-12-01T07:45:22Z
+
+**Confirmed Daniel direction:** show organizations SR&C hopes to officially partner with using a Landio-inspired scrolling strip. **Truthful implementation:** label all as prospective, not existing partners or endorsers. HXP/former HEFY appear once. World Vision and UNICEF are assistant-suggested additions based on Solomon Islands work; inclusion does not confirm willingness or affiliation. Church uses its written name; brand permissions and actual relationships need confirmation before release. [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md).
+
+
+## Reviewed site, research and source publication — 2026-12-01T08:06:45Z
+
+**Confirmed Daniel decision:** after agent review loops, push the accumulated website changes and research/context to repository main. This supersedes this task's earlier local-only restriction; preserve team changes and existing history. No general future workflow change or AWS deployment is authorized by this record. **Confirmed clarification:** SR&C social accounts have not been created; use labeled sample platform links, not invented profile handles. **Confirmed direction:** chart-first actual/projected funding, self-sufficiency as a future goal, community-led and family-centered storytelling. **Verified result:** reviewed prototype and responsive browser checks detailed in [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md); research sources and numeric conflicts in [research brief](research/solomon-islands-story-context-2026-12-01.md). Proposed accounting definitions still need approval before real-data use.

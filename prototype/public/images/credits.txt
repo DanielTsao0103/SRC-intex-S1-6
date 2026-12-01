@@ -1,0 +1,48 @@
+SR&C website photography — verified Solomon Islands locations
+
+island-coast.webp
+Uepi, Western Province, Solomon Islands (2012)
+Photographer: Yvonne Green / DFAT
+Source: https://commons.wikimedia.org/wiki/File:Uepi,_Western_Province,_Solomon_Islands,_2012.jpg
+License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
+Changes: resized, WebP compression; responsive crops and gradient overlays in the page.
+
+palm-island.webp
+Palm Tree at Marovo Lagoon (16 August 2008), Solomon Islands
+Photographer: Xplore Dive
+Source: https://commons.wikimedia.org/wiki/File:Palm_Tree_at_Marovo_Lagoon_(16_August_2008).jpg
+Original photographer: https://www.flickr.com/photos/xploredive/4950081132/
+License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
+Changes: resized, WebP compression; responsive crops and gradient overlays in the page.
+
+shoreline.webp
+Solomon Shoreline — Nggatokae, Western Province, Solomon Islands (2016)
+Photographer: Alex DeCiccio
+Source: https://commons.wikimedia.org/wiki/File:Solomon_Shoreline.jpg
+License: CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/
+Changes: resized, WebP compression; responsive crops and gradient overlays in the page.
+This adapted photo remains available under CC BY-SA 4.0.
+
+These images show places in the Solomon Islands. They do not represent SR&C projects,
+beneficiaries, partnerships, or endorsement by the photographers. Replaces all generic
+Pexels imagery from the initial local design draft.
+
+service-cambodia.webp
+Sihanoukville, Cambodia — 23 June 2010
+Georgia Ferris of Latter-day Saint Charities playing games with children and adults.
+Photographer: Mass Communication Specialist 2nd Class Eddie Harrison / U.S. Navy
+Source: https://commons.wikimedia.org/wiki/File:US_Navy_100623-N-4044H-075_Georgia_Ferris,_a_member_of_Latter-day_Saint_Charities,_plays_a_game_with_children_and_adults_during_a_community_service_event_at_the_Enfants_du_Cambodge_orphanage_in_Sihanoukville,_Cambodia.jpg
+License: Public domain, official U.S. Navy work (PD-USGov-Military-Navy).
+Changes: resized, WebP compression, responsive CSS crops.
+
+service-ecuador.webp
+Pacoche, Ecuador — 20 May 2011
+Kristen Lee of Latter-day Saint Charities teaching toothbrushing at Escuela Sucre #10.
+Photographer: Mass Communication Specialist 1st Class Brian A. Goyak / U.S. Navy
+Source: https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_Volunteer_shows_students_in_Ecuador_how_to_brush_their_teeth_properly_during_a_Continuing_Promise_2011_community_service_project.jpg
+Original: https://www.flickr.com/photos/56594044@N06/5782170774
+License: Public domain, official U.S. Navy work; original Flickr publication also CC BY 2.0.
+Changes: resized, WebP compression, responsive CSS crops.
+
+International photos are archival illustrations of service, not SR&C project evidence.
+Their appearance does not imply endorsement or a partnership with SR&C.

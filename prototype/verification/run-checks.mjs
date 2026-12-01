@@ -1,0 +1,11 @@
+// Run suites sequentially to avoid timing contention between simulated React apps.
+import { spawnSync } from 'node:child_process';
+const suites = ['dom', 'admin', 'field', 'fix2', 'fix3', 'polish', 'journey', 'editor', 'builder', 'direct-manipulation', 'site-polish', 'kpi'];
+const scripts = [...suites.map(name => `prototype/verification/${name}-checks.mjs`), 'prototype/scripts/editor-automation.test.mjs', 'prototype/scripts/editor-mcp.test.mjs'];
+for (const script of scripts) {
+  console.log(`\nRunning ${script}`);
+  const result = spawnSync(process.execPath, [script], { stdio: 'inherit' });
+  if (result.error) throw result.error;
+  if (result.status !== 0) process.exit(result.status ?? 1);
+}
+console.log(`\nPASS all ${scripts.length} verification suites`);

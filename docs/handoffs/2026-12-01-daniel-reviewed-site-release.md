@@ -1,0 +1,33 @@
+# Reviewed website and shared-brain handoff
+
+Date: December 1, 2026. Requester/owner: Daniel Tsao. Tool: Codex with three scoped subagents (public refinement, KPI refinement, independent QA). Branch: main.
+
+## Authorization and release scope
+
+**Confirmed decision:** Daniel explicitly authorized pushing the reviewed website and learned/researched context to repository main after the agent review loops. This supersedes earlier local-only restrictions for this work. It does not establish a blanket future direct-to-main policy. Preserve existing team commits; do not force-push. GitHub Pages currently uses the separate gh-pages branch; a source push to main is not itself a deployment. No AWS release is part of this change.
+
+The source release includes the accumulated Cirro-inspired theme, verified Solomon Islands landscape assets, labeled international service imagery, donor/volunteer journeys, prospective collaborator logo loop, full-tab visual editor and optional draft-only MCP bridge, responsive element manipulation, chart-first KPI dashboard and this final content/QA pass. All are frontend prototypes; no real authentication, database, durable editor storage, payments, submissions or production financial calculation is added. Browser reload/reset clears session edits; export drafts to preserve them.
+
+## Final refinement
+
+- Stronger home, About, Solomon Islands, pillar, business, impact, contact and mission-video layouts; community agency and family opportunity stay central. Missing organization facts remain visibly pending.
+- Clearly labeled social platform samples on home, footer and contact. No official profiles exist yet.
+- Actual/projected funding graph with matching 6/12-month tables and month selection; uncalculated operating-cost coverage and a labeled reference goal; impact and funding-mix graphics. See [KPI definitions and QA](2026-12-01-kpi-chart-refinement-qa.md).
+- Fixed FAQ question rotation, duplicate support-section IDs/state, conditional guardian-error links, duplicate field-review announcements and phone input attributes. Refined narrow layouts, focus, field navigation and inquiry proportions.
+- Test tooling now pins the jsdom version used during review and resolves it from the repository, replacing machine-specific temporary-folder imports. Run `npm ci --prefix prototype`, `npm run build --prefix prototype`, then `npm run verify --prefix prototype` from the repository root. Requires the Node version supported by the pinned toolchain; jsdom requires Node ^22.22.2, ^24.15.0 or >=26.0.0; this review used Node 26.0.0.
+
+## Verification evidence
+
+- Combined strict TypeScript/Vite build passed after the final public, KPI and field-shell changes: 87 modules, JS about 409 KB raw / 122 KB gzip, CSS about 112 KB raw / 24 KB gzip. These sizes are not a complete first-load network or performance result.
+- All 11 DOM/source regression suites passed in the independent review; final field-shell changes were followed by reruns of public DOM, field, privacy and the 42-state site-polish suite. See [independent QA](site-polish-independent-qa.md).
+- Actual in-app browser checked 31 public/admin/field/editor route destinations at desktop, tablet and narrow widths (93 route-width observations). One page H1 and no horizontal document overflow at the checked widths. Desktop check found no completed-but-broken images.
+- Selected rendered interactions: FAQ open state, KPI 12-month selector/month/table, inquiry validation and linked errors, narrow staff-table scrolling, responsive field shell, editor full-tab layout and section list, social sample destinations, and Solomon Islands source disclosure.
+- No real iPhone/Android device, current Lighthouse score, slow-3G acceptance, full WCAG conformance, screen-reader speech or production integration is certified. Course completion and original acceptance gates remain open.
+
+## Research and remaining owners
+
+[Research context and sources](../research/solomon-islands-story-context-2026-12-01.md) records source boundaries and conflicting population/language statistics. Daniel/client supplies approved history, legal/team/contact facts, real social accounts, locally consented stories, partnership confirmations, media-use approvals and financial definitions. Engineering owns authenticated persistence, backend publishing, real metrics and production accessibility/performance checks. This release does not close those requirements.
+
+## Publication record
+
+Before source reconciliation, the new repository-resolved verification runner passed all 11 site/editor suites and the automation-panel suite; the added KPI suite also passed. The MCP transport suite initially could not bind localhost under the sandbox, then passed unchanged with localhost execution permitted. These 14 suites cover both earlier regression checks and the new funding chart. Source commit and remote-main verification will be recorded after reconciliation and push. Existing dated local-only handoffs remain historical records and are superseded by this explicit source-release authorization.

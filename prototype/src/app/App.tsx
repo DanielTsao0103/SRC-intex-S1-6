@@ -1,3 +1,6 @@
+import { RenderEditorPage } from '../editor/registry';
+import { PathChoice } from '../components/PathChoice';
+import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
 import { navigate, useRoute } from './router';
@@ -17,7 +20,7 @@ export function App() {
   const previousView = useRef({ key: route.key, resetVersion });
   useEffect(() => {
     const heading = document.querySelector<HTMLHeadingElement>('main h1');
-    document.title = `${heading?.textContent || 'Page'} | SRCA prototype`;
+    document.title = `${heading?.textContent || 'Page'} | SR&C prototype`;
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
     if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
       // The admin menu is already collapsed in the destination render.
@@ -36,11 +39,13 @@ export function App() {
     // Strip any prefill as well as typed values so reset really means pristine.
     if (route.path.startsWith('/inquiry') && route.key !== '/inquiry') { resetNavigation.current = true; navigate('/inquiry'); }
   }
-  const content = route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
-    route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
+  const activePage=Object.values(demo.editor).find(p=>p.publishedRevision>0&&(p.published.meta?.slug===route.path||p.aliases?.includes(route.path)));
+  const knownOriginal=['/','/about','/get-involved','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
+  const content = activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
+    route.path === '/get-involved' ? <PathChoice standalone /> : route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
     route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { const submission = readDemoSubmission(value); if (submission) addInquiry(submission); setReceipt(value); navigate('/inquiry/done'); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <Admin key={resetVersion} route={route} /> :
-    route.path === '/mentorship' && demo.mentorship ? <><h1 tabIndex={-1}>Mentorship</h1><p className="status-badge">Proposed hub · concept</p><p>Enabled in this demo only. Enrollment, matching and program delivery are not implemented. No training or jobs are promised.</p></> :
+    route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
     (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
   return <Layout path={route.path} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;
 }

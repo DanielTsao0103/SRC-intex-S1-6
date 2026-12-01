@@ -112,9 +112,9 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - CRM: build a narrow workflow and document the maintenance burden.
   - Site management: compare existing CMS vs a narrow editor on revision support and integration time.
   - Email: approved existing or transactional service; verify sandbox and domain access early.
-- COST-03 | C/AP | PRD §9 | Cost lines, each with low/high monthly USD and an owner: EC2/EBS, ALB/IPv4, RDS/Aurora, NAT/endpoints, S3/transfer, secrets/monitoring, domain/DNS, email auth/map, AI, total vs SRCA budget.
+- COST-03 | C/AP | PRD §9 | Cost lines, each with low/high monthly USD and an owner: EC2/EBS, ALB/IPv4, RDS/Aurora, NAT/endpoints, S3/transfer, secrets/monitoring, domain/DNS, email auth/map, AI, total vs SR&C budget.
 - COST-04 | AP | PRD §9 | Use official prices and the AWS Pricing Calculator. State free-tier/credit assumptions separately. Budget alerts are not caps. The team is collectively responsible for AWS charges.
-- COST-05 | W | PRD §9 | SRCA must own accounts and domains. Define how the student environment transfers to SRCA.
+- COST-05 | W | PRD §9 | SR&C must own accounts and domains. Define how the student environment transfers to SR&C.
 - SUB-01 | C | PRD §15 | IS401: FigJam URL, Trello URL, Mon–Thu PNGs, matrix on Mon and Thu.
 - SUB-02 | C | PRD §15 | Website: working custom HTTPS hostname in the URL slot.
 - SUB-03 | C | PRD §15 | IS402: Excel workbook; SQL script URL accessible to graders; ERD URL.
@@ -146,7 +146,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - Startup.
   - Local fit (connectivity, cost, electricity, language).
   - Break-even sustainability and jobs.
-  - How SRCA helps launch it.
+  - How SR&C helps launch it.
   - Any technology works on cheap phones with unreliable data and power.
   - Submit via the INTEX site; the client deck says "via professor" — conflict, so follow the site.
 
@@ -160,7 +160,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - SM-05 | W/AP | PRD §2 | AI evaluation: at least 30 realistic inquiries, actual accuracy and overrides reported. Use a frozen labeled set, per-field results and failure examples. The 80% type/pillar target is a team hypothesis.
 - SM-06 | AP | PRD §2 | Recovery: daily backup and one restore before launch, into a separate DB, verifying data and app connection.
 - SM-07 | C | PRD §2 | Course completion: all fixed requirements and slots evidenced. Final traceability review by a non-author.
-- OKR-01 | AP | PRD §2 | Objective: make SRCA's impact credible and manageable. KR1: 10-entry offline test with no loss. KR2: staff tester completes 3 handoff tasks unaided.
+- OKR-01 | AP | PRD §2 | Objective: make SR&C's impact credible and manageable. KR1: 10-entry offline test with no loss. KR2: staff tester completes 3 handoff tasks unaided.
 - SCOPE-01 | PR | PRD §3 | Labels: C = fixed; W = wishlist; P0 = core; P1 = next. A W item in P1 is still a client request; defer only with a recorded reason and an honest gap.
 - SCOPE-02 | PR | PRD §3 | C+P0 (all course requirements, deployable integrated app): never silently cut for polish.
 - SCOPE-03 | W/AP | PRD §3 | W+P0 must be real and connected: public mission/impact, inquiry to CRM, staff MFA and roles, field capture and sync, approval gate, consent withdrawal, essential staff editing.
@@ -169,7 +169,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - BOUND-01 | AP | PRD §3 | No card processing or real bank transfers. Milestone funding is tracked as approvals and releases.
 - BOUND-02 | AP | PRD §3 | No native iOS/Android app; the field app is an installable PWA.
 - BOUND-03 | AP | PRD §3 | No in-country video dependence.
-- BOUND-04 | AP | PRD §3 | No automated AI messages sent outside SRCA.
+- BOUND-04 | AP | PRD §3 | No automated AI messages sent outside SR&C.
 - BOUND-05 | AP | PRD §3 | Do not invent governance docs, leadership facts, beneficiary stories or financial results.
 - BOUND-06 | AP | PRD §3 | Clearly label demo data.
 - MAT-01 | C/AP | PRD §3 | Matrix Monday: requested feature plus underlying problem for every wishlist item. Thursday: what was built, whether it matches, and why. Starter rows:
@@ -198,7 +198,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - WF-B | W/AP | PRD §4 | Field capture, local save, queued metadata/photo upload, authenticated sync, admin review, approved data feeds results/pillar pages/map. Withdrawal removes the public story or photo.
 - WF-C | W/AP | PRD §4 | Staff edit, draft revision, editor/admin publish, public update. The previous revision stays recoverable; an audit event records actor and time.
 - WF-D | W | PRD §4 | (If retained) opportunity, application, rubric scores, approval, milestone progress report, staff authorize and record funding release. Disbursement integration is unresolved.
-- PERS-01 | C/AP | PRD §4, §12 | Two personas: prospective institutional donor and SRCA field staff member. Each has an AI-generated picture, demographics only where supported, and evidence-based behaviors, goals, frustrations and pain points. No invented quotes; record missing evidence. Justify the choice.
+- PERS-01 | C/AP | PRD §4, §12 | Two personas: prospective institutional donor and SR&C field staff member. Each has an AI-generated picture, demographics only where supported, and evidence-based behaviors, goals, frustrations and pain points. No invented quotes; record missing evidence. Justify the choice.
 
 ## D. Public site, brand and content (PUB, BR01, §6, §22, §23)
 
@@ -221,15 +221,15 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - PUB05a | W | PRD §6 | Accountability explains where money goes and provides annual reports and governance docs. Unavailable documents are recorded as gaps.
 - PUB06 | W·P0 | PRD §5 | Donor, university and business paths prefill the inquiry type. Conditional fields enforced. Source page captured server-side or validated. Consent required.
 - BR01a | W | PRD §5 | Full logo and compact icon, each in color, black and white. Readable small and on a one-color printer.
-- BR01b | W | PRD §5 | Editable sources plus SVG, PNG and PDF. Accessible palette, free fonts, photo guidance. Ownership handed to SRCA.
-- BR01c | W | PRD §6 | SRCA has no visual identity yet. The brand works across site, field app and print, and reflects the Solomon Islands respectfully.
-- BR01d | W | PRD §6 | Logo is legible as app icon and favicon and prints on low-cost local printers. SRCA owns all rights, not just the files.
+- BR01b | W | PRD §5 | Editable sources plus SVG, PNG and PDF. Accessible palette, free fonts, photo guidance. Ownership handed to SR&C.
+- BR01c | W | PRD §6 | SR&C has no visual identity yet. The brand works across site, field app and print, and reflects the Solomon Islands respectfully.
+- BR01d | W | PRD §6 | Logo is legible as app icon and favicon and prints on low-cost local printers. SR&C owns all rights, not just the files.
 - CONT-01 | BG | PRD §1, §16, §18 | Don't publish 110 or about 115 employees until the date and definition are resolved.
 - CONT-02 | BG | PRD §18 | Deck baseline figures are deck-reported, not app results: 977 students, 105 WASH stations, more than 450 people, 65 widows, 110 employees, more than 600 microloans, 9,000 vs 2,100 jobs. Keep dates and labels.
 - CONT-03 | BG | PRD §18 | BYU Pathway partnership: confirm before publishing.
 - CONT-04 | BG | PRD §18 | Café and farm pilots and the HER project are proposals, not operating businesses.
-- CONT-05 | BG | PRD §18 | SRCA founded 2025; Honiara team; Orchard Charities main funder; serves LDS members and others when Church leaders direct.
-- DES-01 | DI | PRD §22, DEC D003 | Modern, warm, personal, people-first (Solomon Islanders, not corporate). Genuine SRCA photos, some fun and personality, an encouraging fundraising page.
+- CONT-05 | BG | PRD §18 | SR&C founded 2025; Honiara team; Orchard Charities main funder; serves LDS members and others when Church leaders direct.
+- DES-01 | DI | PRD §22, DEC D003 | Modern, warm, personal, people-first (Solomon Islanders, not corporate). Genuine SR&C photos, some fun and personality, an encouraging fundraising page.
 - DES-02 | AP | PRD §22 | Suggested visual direction, not approved tokens: warm off-white, deep green/ocean, restrained sun-warm accent, generous spacing, rounded images/buttons, editorial layouts, subtle motion. One free font family or a budgeted pair.
 - DES-03 | AP | PRD §22 | Avoid repetitive card grids, stock imagery, invented testimonials, excessive gradients, giant unexplained numbers, and animation that delays the story.
 - DES-04 | DI/AP | PRD §22 | Images show agency and dignity, with consent, captions and context. No synthetic people as evidence. Donors are not offered investment returns.
@@ -246,7 +246,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - NAV-07 | AP | PRD §23 | Admin is reached by a discreet sign-in route, not a primary tab. This "won't be a tab" reading is provisional.
 - NAV-08 | PR | PRD §23 | Program/pillar, accountability, contact and mentorship pages remain; nothing silently deleted.
 - SOC-01 | DI | PRD §20, §23 | Instagram, Facebook and Twitter/X presence. URLs and ownership still to be supplied.
-- SOC-02 | AP | PRD §20, SB | Social links appear only for verified SRCA-owned accounts and are editable. Stories follow consent and human approval.
+- SOC-02 | AP | PRD §20, SB | Social links appear only for verified SR&C-owned accounts and are editable. Stories follow consent and human approval.
 - VID-01 | DI/TD | PRD §23, DEC D008 | Mission video made with Higgsfield AI ("Hicksfield" in the transcript) from supplied assets. Learn More leads to or reveals it. Not to be generated now.
 - VID-02 | AP | PRD §23 | Video acceptance:
   - Poster image and click-to-play; no auto-download or autoplay.
@@ -348,7 +348,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - AI01 | W | PRD §5 | Triage suggests type, pillar, likely value, spam flag, owner and rationale. Staff can override; overrides are logged.
 - AI02 | W | PRD §5 | Editable first-reply draft with an explicit approve/send action.
 - AI03 | W | PRD §5 | Donor-update draft from approved entries for a selected period, linking every figure to its source. Deferrals must be recorded. §3 calls this the "AI newsletter workflow".
-- AIA-01 | W/AP | PRD §5 | Human approval before any AI output leaves SRCA.
+- AIA-01 | W/AP | PRD §5 | Human approval before any AI output leaves SR&C.
 - AIA-02 | AP | PRD §5 | Send only fields on an approved list. No beneficiary PII and no unconsented photos. Prefer no photo input at all.
 - AIA-03 | AP | PRD §5 | Record provider/model, input fields, cost assumptions, output provenance and downtime behavior.
 - AIA-04 | AP | PRD §5 | If the provider fails, manual intake and staff editing still work.
@@ -406,7 +406,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - T-PERF | AP | PRD §14 | Payload and timing goals met. Five key pages evaluated. Critical keyboard/form issues fixed. (A+C)
 - T-INFRA | C | PRD §14 | DNS/HTTPS redirect, multi-AZ configuration, private DB, Secrets Manager, saved config, merged PR. (D)
 - T-RECOV | AP | PRD §14 | Backup verified. Separate restore and rollback tested with limits recorded. (D+B)
-- T-HANDOFF | W | PRD §14 | An actual SRCA staff member publishes, approves and exports unaided before sign-off. A proxy does not replace this. (A)
+- T-HANDOFF | W | PRD §14 | An actual SR&C staff member publishes, approves and exports unaided before sign-off. A proxy does not replace this. (A)
 - T-SUBMIT | C | PRD §14 | All files and links open. Code ZIP has setup instructions and no secrets. Checked by a non-author.
 - TLOG-01 | PR | PRD §14 | Test log fields: ID, environment/commit, date/device/network, prerequisites, steps, expected, actual, evidence, pass/fail, defect card, retest. Demo is not test proof; record actual results.
 - GATE-01 | PR | PRD §14 | Release gate:
@@ -472,7 +472,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - OWN-01 | TD | PRD §10 | Daniel is PO and Ivy is SM all week; both develop. Everyone can explain the whole system.
 - OWN-02 | AP | PRD §10 | Proposed lanes: A Daniel (public, inquiry, brand, narrative); B Drew (DB, API, CRM, AI/email); C Ivy (PWA, sync, consent capture); D Seth (AWS, auth with B, PDF). Commit 65–70% of capacity.
 - Q-§16 | W/AP | PRD §16 | Open questions:
-  - SRCA monthly budget.
+  - SR&C monthly budget.
   - Priority wishlist problems.
   - Owner of domain, DNS, email and cloud account.
   - Phones, browsers, carriers and languages.
@@ -481,7 +481,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - Approved legal facts and consent records (110 vs 115).
   - Milestone funding: tracking or execution.
   - Definition of 5 business days.
-  - Whether an SRCA staff member can do sign-off.
+  - Whether an SR&C staff member can do sign-off.
 - RISK-01 | AP | PRD §16 | Risks: offline loss; DNS delay (team hostname with a transfer path); backend bottleneck; email restrictions; late evidence (D checks the template); scope overload (record alternatives); AWS spend (alerts, bounded scaling, post-course ownership/retention decision).
 - DECTPL-01 | PR | PRD §16 | Decision record fields: date/owner, problem/source, options, decision/reason, effect, requirement changed, clarification, evidence/revisit trigger.
 
@@ -514,7 +514,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - Definitions behind 9 and 50.
   - What can be demoed this week.
   - Post-INTEX owners.
-  - SRCA accounts and payment route; who approves fundraising content.
+  - SR&C accounts and payment route; who approves fundraising content.
   - Pause/stop criteria.
   - Employer verification.
 - FUNDM-01 | AP | PRD §20, SB | Formulas:
@@ -524,10 +524,10 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - SB adds: monthly operating cost = payroll + training + participant support + admin + tech + fundraising + reserve.
   - SB adds: required recurring donors = uncovered cost ÷ net average gift.
   - SB: don't use restricted grants for unrelated salaries or double-count grant drawdowns.
-- FUNDM-02 | AP | SB | Ten funding routes to validate: recurring donors, cohort/mentor sponsors, employer training, grants, universities, HXP-type groups, public employment services, SRCA business surplus (surplus, not revenue), pooled industry fund, social campaign. Social media is a channel, not a source.
+- FUNDM-02 | AP | SB | Ten funding routes to validate: recurring donors, cohort/mentor sponsors, employer training, grants, universities, HXP-type groups, public employment services, SR&C business surplus (surplus, not revenue), pooled industry fund, social campaign. Social media is a channel, not a source.
 - D2I-01 | DI | PRD §21 | Track where the Lindleys' funding goes and translate it into local benefits. "US$10 = one student-year" is a question, not a claim.
 - D2I-02 | BG | PRD §21 | CBSI Nov 30, 2026: 0.1224 USD per SBD (about SBD 8.1699 per US$1). Use the actual transaction FX; never re-rate old receipts. FX is not purchasing power.
-- D2I-03 | BG | PRD §21 | Fee ceilings (MEHRD, Jan 21, 2026): non-urban primary SBD 250; urban primary SBD 1,200; non-urban junior secondary SBD 800. These are ceilings, not SRCA bills. SB: schools may get approval for higher fees.
+- D2I-03 | BG | PRD §21 | Fee ceilings (MEHRD, Jan 21, 2026): non-urban primary SBD 250; urban primary SBD 1,200; non-urban junior secondary SBD 800. These are ceilings, not SR&C bills. SB: schools may get approval for higher fees.
 - D2I-04 | AP | PRD §21 | Chain: Receipt, Transfer, Allocation, Expense, Delivery, Outcome, each with listed fields. SB adds anonymous/public preference and account references. A transfer is not a donation; an allocation is not spending; a payment does not prove an outcome. Use pooled allocation rules and reconcile across currencies.
 - D2I-05 | AP | PRD §21 | Three public measures, never summed: Projected, Funded (cash vs pledges, restrictions), Delivered (actual records, as-of date).
 - D2I-06 | AP | PRD §21 | Cost catalog (student, mentor, cohort, water/shelter) with source, date, location, currency, quantity, validity, scope, co-funding and approver. SB: an admin approves unit costs.

@@ -6,7 +6,7 @@
 **Branch:** `daniel/prototype-lofi`; each round's commit is in git log.
 **PR:** opened against main for teammate review (link in the work log). Not merged, not deployed.
 
-**Goal:** Build the low-fidelity, frontend-only SRCA prototype from the team's paper sketches. Every requirement in [requirements-inventory.md](../prototype/requirements-inventory.md) is traced in `prototype/TRACEABILITY.csv`.
+**Goal:** Build the low-fidelity, frontend-only SR&C prototype from the team's paper sketches. Every requirement in [requirements-inventory.md](../prototype/requirements-inventory.md) is traced in `prototype/TRACEABILITY.csv`.
 
 ## How it was built
 

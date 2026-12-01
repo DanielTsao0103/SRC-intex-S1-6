@@ -1,3 +1,5 @@
+import { staticEditorPages } from '../editor/registryData';
+import { initialEditor, initialSite } from '../editor/model';
 import { createDemoId } from './id';
 import { useSyncExternalStore } from 'react';
 import { fieldOfficer, freshFieldDraft, freshQueuedFieldEntries } from '../fixtures/field';
@@ -6,7 +8,7 @@ import { defaultHeadline, freshConsents, freshFieldEntries, freshInquiries, make
 export type { FieldEntry, FieldEntryData } from '../fixtures/admin';
 
 function initialState() {
-  return { role: 'Admin' as DemoRole, inquiries: freshInquiries(), fieldEntries: [...freshFieldEntries(), ...freshQueuedFieldEntries()], fieldDraft: freshFieldDraft(),
+  return { site: initialSite(), editor: {...initialEditor(),...staticEditorPages()}, role: 'Admin' as DemoRole, inquiries: freshInquiries(), fieldEntries: [...freshFieldEntries(), ...freshQueuedFieldEntries()], fieldDraft: freshFieldDraft(),
     fieldSimulation: { online: true, failSend: false, notice: '' }, consents: freshConsents(), mentorship: false,
     content: { draft: defaultHeadline, savedDraft: defaultHeadline, published: defaultHeadline, revisions: [{ text: defaultHeadline, actor: 'Demo fixture', at: new Date().toISOString(), action: 'Initial published headline' }], history: [] as HistoryLine[] } };
 }

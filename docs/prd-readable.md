@@ -15,7 +15,7 @@ Prepared November 30, 2026 · Planning template v8 · All deadlines below are Mo
 
 - Keep the course requirements in your plan.
 - Review the needs behind the client wishlist and decide their priority.
-- The brief permits changing the wishlist when you can explain why your solution serves SRCA better.
+- The brief permits changing the wishlist when you can explain why your solution serves SR&C better.
 - Your team still needs to agree on the proposed priorities, assignments, system design, and internal deadlines below.
 - These are planning suggestions, not extra instructor requirements.
 
@@ -105,9 +105,9 @@ Rubric visibility: The Rubrics page says no rubrics have been shared. Results ar
 
 ## 2 Problem statement and success measures
 
-SRCA needs a credible way to explain its work, attract support, and follow through with potential donors and partners. Staff also need a reliable way to record results where internet access is inconsistent and publish those results without relying on a developer or exposing people’s private information.
+SR&C needs a credible way to explain its work, attract support, and follow through with potential donors and partners. Staff also need a reliable way to record results where internet access is inconsistent and publish those results without relying on a developer or exposing people’s private information.
 
-Proposed Product Goal: A donor can discover credible, dated evidence of SRCA’s work and submit an inquiry; staff can act on it, while field staff can capture results offline and publish approved information through the same system.
+Proposed Product Goal: A donor can discover credible, dated evidence of SR&C’s work and submit an inquiry; staff can act on it, while field staff can capture results offline and publish approved information through the same system.
 
 Each item covers: Measure · Release target · How to prove it
 
@@ -139,7 +139,7 @@ Staff tester publishes an update, approves an entry, and exports CRM without dev
 
 How to prove it
 
-Observed task checklist. If tester is a proxy rather than SRCA staff, label it accordingly.
+Observed task checklist. If tester is a proxy rather than SR&C staff, label it accordingly.
 
 #### In-country performance
 
@@ -181,7 +181,7 @@ How to prove it
 
 Final traceability review by someone other than each artifact’s author.
 
-Proposed OKR for Monday: Objective: Make SRCA’s impact credible and manageable. KR1: Complete the 10-entry offline test without data loss. KR2: Have a staff tester complete the three handoff tasks unaided. These are measurable release outcomes, not claims about real donor conversion.
+Proposed OKR for Monday: Objective: Make SR&C’s impact credible and manageable. KR1: Complete the 10-entry offline test without data loss. KR2: Have a staff tester complete the three handoff tasks unaided. These are measurable release outcomes, not claims about real donor conversion.
 
 ## 3 Scope and decision rules
 
@@ -240,7 +240,7 @@ Only after submission and recovery risks are controlled.
 - No payment-card processing or real bank transfers in the student build; the wishlist’s funding milestones can be tracked as approvals and recorded releases after clarification.
 - No native iOS or Android app; the requested field app is an installable PWA.
 - No video dependence in-country; the brief places video later.
-- No automated AI messages sent outside SRCA.
+- No automated AI messages sent outside SR&C.
 - No invented governance documents, leadership facts, beneficiary stories, or financial results.
 - Clearly label demonstration data.
 
@@ -310,7 +310,7 @@ Thursday result
 
 Problem hypothesis
 
-SRCA cannot depend on student developers for every update.
+SR&C cannot depend on student developers for every update.
 
 Proposed response
 
@@ -384,7 +384,7 @@ Workflow D if retained: University opportunity → application → rubric scores
 
 ### Hypothesis personas for the FigJam board
 
-Use a prospective institutional donor and an SRCA field staff member as two contrasting initial personas.
+Use a prospective institutional donor and an SR&C field staff member as two contrasting initial personas.
 
 Fill demographics only when relevant and supported; use behaviors, goals, frustrations, and pain points from evidence.
 
@@ -461,7 +461,7 @@ BR01 · W
 Acceptance criteria
 
 - Full logo and compact icon each in color, black, and white; readable small and on a one-color printer.
-- Editable sources plus SVG, PNG, PDF; accessible palette, free fonts and photo guidance; ownership handed to SRCA.
+- Editable sources plus SVG, PNG, PDF; accessible palette, free fonts and photo guidance; ownership handed to SR&C.
 
 #### Inquiry form contract:
 
@@ -692,7 +692,7 @@ Keep the original sync expectation visible: The wishlist calls for automatic syn
 
 #### AI acceptance:
 
-- Human approval precedes any AI output sent outside SRCA.
+- Human approval precedes any AI output sent outside SR&C.
 - Send only fields on an explicitly approved list; do not send beneficiary personal information or unconsented photos.
 - Prefer no photo input at all in this version.
 - Record provider/model, input fields, cost assumptions, a record of where the output came from, and downtime behavior.
@@ -814,8 +814,8 @@ Treat this as engineering analysis, not a legal compliance certification.
 
 Where people use it: Individual donors are mostly in the US and use desktop and phone. Institutional funders use desktop and scrutinize governance/reporting. University, NGO and business partners use desktop and phone. US board/staff have reliable desktop internet. Field staff use low-cost Android phones, with slow, expensive or unavailable data outside Honiara.
 
-- SRCA has no established visual identity. The new brand should work across the website, field app and printed materials, and reflect the Solomon Islands respectfully.
-- The logo must remain legible as an app icon and favicon, and print cleanly on low-cost local printers. SRCA owns all rights to the logo and brand, not just the exported files.
+- SR&C has no established visual identity. The new brand should work across the website, field app and printed materials, and reflect the Solomon Islands respectfully.
+- The logo must remain legible as an app icon and favicon, and print cleanly on low-cost local printers. SR&C owns all rights to the logo and brand, not just the exported files.
 - Home needs leading photos as well as mission, pillars and headline results. Video is a later idea.
 - About includes the board as well as leadership, history, legal status and current partners. Partner users include other NGOs, not only universities and businesses.
 - Each pillar page includes goals, projects, photos, success stories and results. The impact map specifically shows the Solomon Islands and its projects and businesses, with photos and details from approved field entries.
@@ -1111,9 +1111,9 @@ CRM | Small SQL-backed workflow integrated with app; more code to maintain. | Ad
 
 Site management | Structured forms for known content types. | Configure headless CMS with draft/revision support. | Hosted CMS with recurring charges and API limits. | Compare existing CMS against a narrow editor; decide based on revision support and integration time.
 
-Email | Operating your own mail server adds delivery and security work. | Configure an existing SRCA mail provider plus templates. | Transactional provider with domain authentication and API. | Use an approved existing or transactional service; verify sandbox restrictions and domain access early.
+Email | Operating your own mail server adds delivery and security work. | Configure an existing SR&C mail provider plus templates. | Transactional provider with domain authentication and API. | Use an approved existing or transactional service; verify sandbox restrictions and domain access early.
 
-For each category, add actual candidate names, dated official pricing links, integration hours, operational owner, export/exit path, and final rationale. SRCA must own accounts and domains. Establish how the student environment would transfer into SRCA ownership.
+For each category, add actual candidate names, dated official pricing links, integration hours, operational owner, export/exit path, and final rationale. SR&C must own accounts and domains. Establish how the student environment would transfer into SR&C ownership.
 
 Cost item | Inputs needed | Monthly low / high USD | Owner
 
@@ -1126,9 +1126,9 @@ Secrets and monitoring | Secret count/API calls, log ingest/retention, alarms | 
 Domain and DNS | Annual registration divided by 12, zone and query charges | [Quote] / [Quote] | A + D
 Email auth and map services | Provider, staff seats, MFA method, messages, API calls and quota | [Quote] / [Quote] | B
 AI | Requests, input/output tokens, chosen model, retry/cap assumptions | [Quote] / [Quote] | B
-Total and budget | Sum all items; budget confirmed by SRCA [amount] | [Total] / [Total] | D reviews with A
+Total and budget | Sum all items; budget confirmed by SR&C [amount] | [Total] / [Total] | D reviews with A
 
-No dollar total is asserted here because region, services, capacity, usage and SRCA’s budget remain undecided.
+No dollar total is asserted here because region, services, capacity, usage and SR&C’s budget remain undecided.
 
 Use official provider prices and AWS Pricing Calculator before submission.
 
@@ -1565,7 +1565,7 @@ D + B
 
 Pass condition
 
-An SRCA staff member independently publishes, approves, and exports without developer help before sign-off. Proxy testing is useful preparation but does not replace that client acceptance requirement; failures become actionable fixes.
+An SR&C staff member independently publishes, approves, and exports without developer help before sign-off. Proxy testing is useful preparation but does not replace that client acceptance requirement; failures become actionable fixes.
 
 Lead
 
@@ -1639,7 +1639,7 @@ Never conceal nonfunctional behavior.
 
 - The brief allows technical questions to classmates, feedback from professionals and opinions from others. No one outside the team may do any part of the project for the team.
 - AI tools are explicitly encouraged. The team owns responsibility for everything it submits: understand the code, explain how it works, test it, and handle edge cases and bad input.
-- Submit an AI disclosure explaining what AI did and what the team did itself. This is separate from the app rule that humans approve AI output before it leaves SRCA.
+- Submit an AI disclosure explaining what AI did and what the team did itself. This is separate from the app rule that humans approve AI output before it leaves SR&C.
 
 ### Submission mechanics from the website
 
@@ -1660,7 +1660,7 @@ AI disclosure starter to complete truthfully: We used [tools] for [specific rese
 
 Each item covers: Question · Why it matters · Owner and timing
 
-#### What monthly operating budget has SRCA set?
+#### What monthly operating budget has SR&C set?
 
 Why it matters
 
@@ -1750,7 +1750,7 @@ Owner and timing
 
 B before overdue logic.
 
-#### Can an SRCA staff member perform sign-off tasks?
+#### Can an SR&C staff member perform sign-off tasks?
 
 Why it matters
 
@@ -1864,11 +1864,11 @@ These details preserve context from the linked materials. They are not additiona
 
 ### Client identity and operating model
 
-- The brief describes SRCA as a charitable nonprofit founded in 2025 by a couple serving a mission in the Solomon Islands. It has no internal or external web presence yet.
+- The brief describes SR&C as a charitable nonprofit founded in 2025 by a couple serving a mission in the Solomon Islands. It has no internal or external web presence yet.
 
 - The client deck describes a mission centered on helping families move from need toward opportunity through dignity, faith and self-reliance.
 
-- The deck says SRCA serves members of The Church of Jesus Christ of Latter-day Saints and others in the community when Church leaders direct. Local Church leaders, Relief Society sisters and ministering visits identify needs.
+- The deck says SR&C serves members of The Church of Jesus Christ of Latter-day Saints and others in the community when Church leaders direct. Local Church leaders, Relief Society sisters and ministering visits identify needs.
 
 - A local team operates from Honiara. Orchard Charities has been its main funder; it plans to broaden support and generate revenue.
 
@@ -1877,19 +1877,19 @@ These details preserve context from the linked materials. They are not additiona
 ### Client deck baseline figures and program details
 
 Program | What the deck reports | Source context
-Education | 977 children/youth kept in school through school fees. Support covers nursery through Form 7 (roughly K–12), uniforms, books, supplies and academic/spiritual mentoring. SRCA is an authorized provider of Church P-13 education funds. | SRCA program data, November 2026. Families pay school fees; inability to pay can prevent attendance.
-Water and sanitation | 105 WASH stations, serving more than 450 people. Stations at members’ homes include a water tank, toilet, shower and sink. | SRCA program data, November 2026.
-Shelter and food | Repairs/rebuilding for widows, elderly people and single parents, including cyclone/disaster resilience. Food support for 65 widows/single mothers who cannot earn and have no family support. Local crews also create jobs. | SRCA program data, November 2026.
+Education | 977 children/youth kept in school through school fees. Support covers nursery through Form 7 (roughly K–12), uniforms, books, supplies and academic/spiritual mentoring. SR&C is an authorized provider of Church P-13 education funds. | SR&C program data, November 2026. Families pay school fees; inability to pay can prevent attendance.
+Water and sanitation | 105 WASH stations, serving more than 450 people. Stations at members’ homes include a water tank, toilet, shower and sink. | SR&C program data, November 2026.
+Shelter and food | Repairs/rebuilding for widows, elderly people and single parents, including cyclone/disaster resilience. Food support for 65 widows/single mothers who cannot earn and have no family support. Local crews also create jobs. | SR&C program data, November 2026.
 Jobs and earlier loans | 110 local employees, described as Church members, including local priesthood leaders. More than 600 microloans were provided. Most businesses did not succeed despite borrowers taking a Starting and Growing a Business class; many had never held a job and business money went to family needs. | Deck explains the shift toward employment experience before business ownership. Brief separately says about 115 employees; confirm definition/date.
 Labor market | Approximately 9,000 young people enter the job market each year, compared with approximately 2,100 new formal jobs. | Client deck cites World Bank Solomon Islands Economic Update, June 2026. Preserve date and definitions; do not treat the gap as an app-produced metric.
 
 ### Businesses discussed by the client
 
-- Two six-month pilots are described as SRCA-owned businesses.
+- Two six-month pilots are described as SR&C-owned businesses.
 - A café/shave-ice shop led by the women’s team is considering a location outside hotels, such as Pematina Plaza or the port. Rent quotes and a forecast were in progress.
 - A farming/gardening pilot would raise chickens, pigs and crops for local markets. The deck notes strong poultry demand and a supplier importing day-old chicks.
 - A possible HER Project with World Vision would support women making/selling reusable sanitary pads and menstrual-health education for girls in Makira Province.
-- The deck cites SRCA program data, a November 2026 Solomon Islands trip report and the World Vision HER concept note. Pilot descriptions are proposals, not proof that the businesses are already operating.
+- The deck cites SR&C program data, a November 2026 Solomon Islands trip report and the World Vision HER concept note. Pilot descriptions are proposals, not proof that the businesses are already operating.
 
 ### Country context reported in the client deck
 
@@ -1909,9 +1909,9 @@ This is a separate one-page team pitch, due Monday November 30 at 2 PM MST. The 
 - Explain the social-impact startup or small business you would create.
 - Explain local fit: connectivity, cost, electricity and language.
 - Explain how it sustains itself financially and creates jobs; the kickoff deck asks it to earn enough to at least break even.
-- Explain how SRCA could help launch it.
+- Explain how SR&C could help launch it.
 
-Technology is optional. If included, it must work on inexpensive phones with unreliable data and electricity. Orchard Charities judges impact on a real person, local fit, sustainability/jobs and feasibility for SRCA or Orchard to support. The top three teams receive prizes; the client deck says winners are announced Friday December 4.
+Technology is optional. If included, it must work on inexpensive phones with unreliable data and electricity. Orchard Charities judges impact on a real person, local fit, sustainability/jobs and feasibility for SR&C or Orchard to support. The top three teams receive prizes; the client deck says winners are announced Friday December 4.
 
 The client deck lists possible prizes, not guaranteed awards: fifth-row Utah Jazz tickets, Bridle Up Hope horse rides in Mapleton, Ruth Theater tickets, gift cards, cash, and possible support/funding/mentorship to continue an idea.
 
@@ -1992,11 +1992,11 @@ Origin and status are different. Record both: who proposed an item, and whether 
 
 Topic | Original source | Daniel addition
 
-Mentoring | The inquiry form includes volunteer/mentor as a type and mentoring as a support option. SRCA’s education context includes mentoring. | A dedicated job-readiness hub connecting people from outlying islands with mentors and employers.
+Mentoring | The inquiry form includes volunteer/mentor as a type and mentoring as a support option. SR&C’s education context includes mentoring. | A dedicated job-readiness hub connecting people from outlying islands with mentors and employers.
 
 Admin controls | Staff manage drafts, public content, business profiles and stories. | An admin toggle to enable or disable the mentorship section.
 
-Jobs | SRCA’s job-creation pillar, business profiles and approved field business metrics. | Paid local mentors, training before relocation, employer discovery and a comparison of program employment scenarios.
+Jobs | SR&C’s job-creation pillar, business profiles and approved field business metrics. | Paid local mentors, training before relocation, employer discovery and a comparison of program employment scenarios.
 
 Funding | Donor/partner pathways, inquiries, accountability, costs and a university project/funding workflow. | Social fundraising through Instagram, Facebook and Twitter/X; mentor/cohort sponsorship and a sustainable operating model for the program.
 
@@ -2036,7 +2036,7 @@ Origin: assistant suggestion. Demonstrate a small end-to-end path: admin enables
 
 - In-country use meets the assignment’s bandwidth and accessibility goals. Plan offline/local enrollment and training access for people who cannot use the web hub.
 
-- Social links appear only for verified SRCA-owned accounts. Stories/photos follow consent and human-approval rules.
+- Social links appear only for verified SR&C-owned accounts. Stories/photos follow consent and human-approval rules.
 
 ### Suggested program goals
 
@@ -2078,7 +2078,7 @@ A financially sustainable nonprofit can use dependable grants, donations, contra
 
 - Cost per retained placement uses the cohort cost and unique people still in paid work at a defined retention date.
 
-- Explore recurring donors, mentor/cohort sponsors, employer training contributions, eligible grants, university support, local training partnerships, service organizations and approved SRCA business surplus.
+- Explore recurring donors, mentor/cohort sponsors, employer training contributions, eligible grants, university support, local training partnerships, service organizations and approved SR&C business surplus.
 
 - Social media is a route to donors and partners, not a funding source by itself. Measure conversion to collected support and include content/fundraising costs.
 
@@ -2110,7 +2110,7 @@ Urban primary day student | SBD 1,200 | US$146.88
 
 Non-urban junior-secondary day student | SBD 800 | US$97.92
 
-These figures come from the education ministry’s January 21, 2026 notice; USD conversions use the November 30 reference. They are fee ceilings, not actual SRCA bills or full education costs. Actual schools, co-funding, remaining balances and approved exceptions must be checked. On a bill equal to SBD 250, US$10 would cover about 33% of the fee before other costs. A smaller remaining gap could be fully covered; neither case establishes a universal one-year sponsorship price.
+These figures come from the education ministry’s January 21, 2026 notice; USD conversions use the November 30 reference. They are fee ceilings, not actual SR&C bills or full education costs. Actual schools, co-funding, remaining balances and approved exceptions must be checked. On a bill equal to SBD 250, US$10 would cover about 33% of the fee before other costs. A smaller remaining gap could be fully covered; neither case establishes a universal one-year sponsorship price.
 
 Sources: CBSI daily rates (https://www.cbsi.com.sb/data-statistics/exchange-rates/todays-exchange-rates); MEHRD 2026 academic-year notice (https://solomons.gov.sb/commencement-date-of-the-2026-academic-year/). The ministry’s 2024 explanation (https://solomons.gov.sb/compulsory-school-fees-limits/) also identifies family costs such as stationery, uniforms and transport. Do not confuse fees-only support with covering all those costs.
 
@@ -2154,7 +2154,7 @@ Delivered support and outcomes | Approved evidence of payments/services, with la
 
 - Every cost definition needs its source, date, location, currency, quantity, validity period, direct/fully loaded scope, co-funding and approving staff member.
 
-No itemized Lindley/SRCA financial ledger has been supplied or verified in this conversation. The client deck’s 977-student figure and other totals do not establish unit costs without matching expense scope and dates.
+No itemized Lindley/SR&C financial ledger has been supplied or verified in this conversation. The client deck’s 977-student figure and other totals do not establish unit costs without matching expense scope and dates.
 
 ### Calculator logic and additional funding
 
@@ -2194,7 +2194,7 @@ Ask for current program budgets and actual expenditure, recent school invoices a
 
 ## 22. Daniel design direction and visual website editor
 
-Origin: Daniel idea and requested design direction, November 30, 2026. The public website should feel modern, warm, personal and inviting, with the polish Daniel associates with Framer, React and TypeScript. The emotional focus is the Solomon Islanders and their lives, rather than a corporate presentation of SRCA. Daniel wants genuine photos from the organization, some fun and personality, and a fundraising page that encourages people to help.
+Origin: Daniel idea and requested design direction, November 30, 2026. The public website should feel modern, warm, personal and inviting, with the polish Daniel associates with Framer, React and TypeScript. The emotional focus is the Solomon Islanders and their lives, rather than a corporate presentation of SR&C. Daniel wants genuine photos from the organization, some fun and personality, and a fundraising page that encourages people to help.
 
 Daniel also wants an admin experience inspired primarily by Framer and Wix: staff can edit the fundraising page, About and other public pages, add elements and arrange React-based sections without programming. He mentioned GoDaddy Airo and Replit as other reference points, with Framer/Wix the main emphasis. This is a design/editor expansion; a full replica of those platforms is not an original assignment requirement.
 
@@ -2216,7 +2216,7 @@ Suggested visual direction: warm off-white backgrounds, deep green/ocean tones, 
 
 Avoid a generic corporate/SaaS treatment: repetitive feature-card grids, stock business imagery, invented testimonials, excessive gradients, giant unexplained numbers or animation that delays the story. A playful detail is useful when it supports the content rather than distracting from it.
 
-Use authentic SRCA-supplied photos showing local work, learning, relationships and everyday activity. Choose images with participants’ agency and dignity, supported by consent, captions and context. Do not manufacture beneficiary stories or use synthetic people as evidence of actual impact. Keep donor-facing language clear and inviting; donors/sponsors are not being offered investment returns.
+Use authentic SR&C-supplied photos showing local work, learning, relationships and everyday activity. Choose images with participants’ agency and dignity, supported by consent, captions and context. Do not manufacture beneficiary stories or use synthetic people as evidence of actual impact. Keep donor-facing language clear and inviting; donors/sponsors are not being offered investment returns.
 
 ### Fundraising page story and public page map
 
@@ -2381,7 +2381,7 @@ Recorded November 30, 2026. Origin labels distinguish original brief requirement
 
 Page or element | Direction from the discussion | Planning interpretation
 Home / landing page | A visually rich introduction, inspired by the University of Utah site’s welcoming opening view. Show the mission and what the organization does, with attractive UI. | Home is the entry point. About Us content may be incorporated, but whether Home and About Us are one page remains open. Inspiration is not permission to copy branding or assets.
-Work With Us | The fundraising/fund page is described as Work With Us. Bring opportunities and the partnership inquiry together so organizations can see what SRCA does in one place. | This is the current proposed public label for the previously named Fund/Give page. Keep clear donor and business/partner paths; potential supporters should immediately understand how to help.
+Work With Us | The fundraising/fund page is described as Work With Us. Bring opportunities and the partnership inquiry together so organizations can see what SR&C does in one place. | This is the current proposed public label for the previously named Fund/Give page. Keep clear donor and business/partner paths; potential supporters should immediately understand how to help.
 About Us | Explain the organization and present charts: money raised, people helped and jobs created. | Use approved, dated measures with explicit units and definitions. Decide whether this is a separate navigation destination or a homepage section.
 Solomon Islands | A page introducing the islands and people, building understanding and an emotional connection alongside the organization’s work. | New proposed page. Use locally informed, accurate stories and geographic context; clarify Honiara is on Guadalcanal.
 Header and page actions | Organization logo in the corner; top navigation tabs/links, plus buttons within page sections such as What We Do, Work With Us and Learn More. | Navigation links and section buttons may lead to the same destination. Use links for navigation and buttons for actions; distinguish them visually and accessibly.
@@ -2406,7 +2406,7 @@ Filter by inquiry type, status, pillar and owner. CSV export is admin only, enfo
 
 ### Who submits the inquiry and what happens next
 
-The discussion clarifies a core journey: another company or organization wants to work with SRCA, opens Work With Us and submits the inquiry form. That person is the submitter. This business partnership path does not remove the original form’s donor, funder, university, volunteer/mentor and other inquiry types.
+The discussion clarifies a core journey: another company or organization wants to work with SR&C, opens Work With Us and submits the inquiry form. That person is the submitter. This business partnership path does not remove the original form’s donor, funder, university, volunteer/mentor and other inquiry types.
 
 Assistant-proposed workflow: validate the submission and contact consent; save the inquiry and contact linkage; set status New; assign staff using a configurable rule or a designated intake owner; send a fixed acknowledgment to the submitter and notify the assigned staff member by email; staff then add notes/contacts and advance the relationship. Provide an unassigned queue and intake fallback notification if assignment cannot be resolved, so a record cannot disappear.
 
@@ -2432,7 +2432,7 @@ Monthly funding | Actual receipts by month, with selected reporting currency and
 Next-month projection | A scenario built from recurring support, dated commitments and separately labeled assumptions. | Never count projected donations as cash received. Show method, forecast date and low/base/high cases where useful.
 Runway | Under a constant-burn scenario: unrestricted cash available ÷ monthly net cash burn. | Include wages, program delivery, hosting, maintenance, fundraising/admin and fees; exclude restricted cash unavailable for these costs. If burn is zero/negative, show “no finite runway under these assumptions,” not a misleading month count. A dated cash-flow schedule is needed for lumpy payments or changing income.
 Employees sustainable | Affordable paid roles or full-time equivalents over a stated funding horizon, using local wage and employment-cost inputs. | State horizon, hours/FTE basis, recurring costs and non-payroll commitments. Do not infer permanent jobs from a one-time donation.
-Local jobs supported | Unique paid local people, roles and/or FTE, each named and counted consistently for the selected period. | Separate SRCA/mentor payroll from external employer placements, jobs created from existing jobs supported, and current counts from projections. Avoid duplicate counting.
+Local jobs supported | Unique paid local people, roles and/or FTE, each named and counted consistently for the selected period. | Separate SR&C/mentor payroll from external employer placements, jobs created from existing jobs supported, and current counts from projections. Avoid duplicate counting.
 People helped | Verified unique recipients or service events according to the approved metric. | A person and a visit are different units; define timeframe and deduplication.
 Money raised publicly | Approved period total and clearly labeled currency, with a link to accountability details. | Reconcile to the ledger; no donor identities or restricted internal details leaked.
 

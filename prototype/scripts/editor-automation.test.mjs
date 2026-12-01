@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+const { JSDOM } = createRequire(import.meta.url)('jsdom');
+const { build } = createRequire(resolve('prototype/package.json'))('esbuild');
+const output = await build({ stdin: { contents: `import React from 'react'; import {createRoot} from 'react-dom/client'; import {AutomationPanel} from './editor/automation/AutomationPanel'; const root=createRoot(document.getElementById('root')); window.renderPanel=(props,key='default')=>root.render(<AutomationPanel {...props} key={key}/>); window.removePanel=()=>root.render(null);`, resolveDir: resolve('prototype/src'), loader: 'tsx' }, bundle: true, write: false, format: 'iife', loader: { '.css': 'empty' }, define: { 'process.env.NODE_ENV': '"test"' } });
+const dom = new JSDOM('<div id="root"></div>', { url: 'http://127.0.0.1:5173', pretendToBeVisual: true, runScripts: 'outside-only' });
+const w = dom.window, d = w.document;
+for (const key of ['localStorage', 'sessionStorage', 'indexedDB']) Object.defineProperty(w, key, { get() { throw new Error('No browser storage allowed.'); } });
+const calls = [];
+let pendingPoll;
+let pendingConnect;
+let holdConnect = false;
+w.fetch = async (url, options) => {
+  calls.push({ path: new URL(url).pathname, options, body: JSON.parse(options.body) });
+  const response = data => ({ ok: true, status: 200, json: async () => data });
+  if (url.endsWith('/connect')) {
+    if (holdConnect) return new Promise(resolve => { pendingConnect = () => resolve(response({ sessionId: 'test-session' })); });
+    return response({ sessionId: 'test-session' });
+  }
+  if (url.endsWith('/poll')) return new Promise(resolve => { pendingPoll = command => resolve(response({ command })); });
+  return response({ ok: true });
+};
+w.eval(output.outputFiles[0].text);
+const settle = () => new Promise(resolve => setTimeout(resolve, 30));
+const button = text => [...d.querySelectorAll('button')].find(button => button.textContent === text);
+let applied = 0;
+let revision = 1;
+const props = { readOnly: false, snapshot: () => ({ revision }), apply: () => { applied++; revision++; return { ok: true, message: 'Edited draft.' }; } };
+const enterCode = async () => {
+  const field = d.querySelector('input');
+  Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(field, 'a'.repeat(48));
+  field.dispatchEvent(new w.Event('input', { bubbles: true }));
+  await settle();
+};
+const connect = async () => { await enterCode(); button('Connect AI to this draft').click(); await settle(); };
+try {
+  w.renderPanel(props); await settle();
+  assert.equal(calls.length, 0, 'Default-off panel must not fetch.');
+  await connect();
+  assert.equal(calls[0].path, '/connect');
+  assert.equal(calls[0].options.headers.Authorization, 'Bearer ' + 'a'.repeat(48));
+  assert.equal(calls[1].path, '/poll');
+  pendingPoll({ id: 'one', command: { operation: 'set_section' } }); await settle();
+  assert.equal(applied, 1);
+  assert.equal(calls.find(call => call.path === '/result').body.snapshot.revision, 2, 'Acknowledgement must refresh the snapshot.');
+  assert.match(d.body.textContent, /Latest edit: Edited draft/);
+  button('Disconnect AI').click(); await settle();
+  assert.equal(calls.at(-1).path, '/disconnect');
+  assert.match(d.body.textContent, /Disconnected/);
+  await connect();
+  const delayedViewerPoll = pendingPoll;
+  w.renderPanel({ ...props, readOnly: true }); await settle();
+  delayedViewerPoll({ id: 'two', command: { operation: 'set_section' } }); await settle();
+  assert.equal(applied, 1, 'Changing to Viewer must block a late queued edit.');
+  assert.equal(d.querySelectorAll('button:not(:disabled)').length, 0);
+  w.renderPanel(props); await settle();
+  await connect();
+  const delayedResetPoll = pendingPoll;
+  w.renderPanel(props, 'after-reset'); await settle();
+  delayedResetPoll({ id: 'three', command: { operation: 'set_section' } }); await settle();
+  assert.equal(applied, 1, 'Remounting Reset must invalidate old pending edits.');
+  assert.match(d.body.textContent, /Disconnected/);
+  holdConnect = true;
+  await connect();
+  w.renderPanel({ ...props, readOnly: true }, 'after-reset'); await settle();
+  pendingConnect(); await settle();
+  assert.match(d.body.textContent, /view-only/);
+  assert.equal(calls.at(-1).path, '/disconnect', 'Late connection after role revocation must be closed.');
+  w.removePanel(); await settle();
+} finally { dom.window.close(); }
+console.log('PASS editor AI panel: default-off/no storage, pairing, draft result/current snapshot, status, disconnect, Viewer race, Reset/remount race and connection race.');

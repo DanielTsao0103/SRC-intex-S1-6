@@ -6,7 +6,7 @@ This applies even to useful discoveries or decisions with no code change. Record
 
 ---
 
-# SRCA — INTEX Team 1-06
+# SR&C — INTEX Team 1-06
 Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. This repository contains planning documents and a local frontend-only prototype on daniel/prototype-lofi; production integration and AWS deployment remain to be completed.
 
 ## Start here
@@ -40,3 +40,8 @@ No production app, database, deployment, received client photos/documents, compl
 ## Paper prototype handoff
 
 Review the [original paper sketches and frontend prototype brief](docs/prototype/README.md). Use the [Claude orchestration prompt](docs/prototype/claude-orchestrator-prompt.md) to plan the work before Codex builds. Daniel subsequently authorized all three local frontend slices; see the [current prototype handoff](docs/handoffs/2026-12-01-daniel-fix2-slice3.md).
+
+
+## Reviewed website and current context — December 1, 2026
+
+The current prototype includes the reviewed public redesign, full-tab visual editor, responsive manipulation, donor/volunteer journeys, prospective collaborator strip, chart-first KPI previews and sample social platform access points. Daniel authorized pushing this source and research to main after review; earlier local-only statements are historical. See the [release handoff](docs/handoffs/2026-12-01-daniel-reviewed-site-release.md), [research brief](docs/research/solomon-islands-story-context-2026-12-01.md) and [work log](docs/ai-work-log.md). A main source push does not update the separate gh-pages demo or deploy AWS. Production data/authentication/persistence and original course acceptance remain open.

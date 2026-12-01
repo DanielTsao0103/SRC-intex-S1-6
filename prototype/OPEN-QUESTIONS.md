@@ -9,7 +9,7 @@ The dispatch says decisions (a)–(e) use the orchestrator's defaults and must r
 - (a) Vite + React + strict TypeScript, own `/prototype` package and lockfile, minimal dependencies; hash routing and relative assets.
 - (b) Home mission/photo → pillars → two get-involved paths → About preview, with a separate About page.
 - (c) Work With Us label and Education / Basic human needs / Job creation labels.
-- (d) Solomon Rise and Care Association (SRCA), text-logo placeholder; unverified facts/assets remain gaps.
+- (d) Solomon Rise and Care Association (SR&C), text-logo placeholder; unverified facts/assets remain gaps.
 - (e) Public-first slice, discreet staff demo link, planned admin/field routes; no deployment or production services.
 
 D014 records this proposal. The build itself is explicitly authorized. Older capture-only/manual-dispatch language in the prototype brief is superseded for this assignment by the current authorized automated dispatch. The authoritative PRD and historical documents are not edited.
@@ -19,7 +19,7 @@ D014 records this proposal. The build itself is explicitly authorized. Older cap
 | Question | Treatment now | Next owner / needed evidence |
 | --- | --- | --- |
 | Four pillar variants: basic human needs, basic needs, Sanitize, water/sanitation plus shelter/food | Slice labels use Basic human needs; no source wording removed | Daniel/client confirm public taxonomy |
-| Undefined giving ranges | Range 1, 2, 3, 4, each “to be defined by SRCA”; no amounts | SRCA supplies approved options |
+| Undefined giving ranges | Range 1, 2, 3, 4, each “to be defined by SR&C”; no amounts | SR&C supplies approved options |
 | What is an individual? | Explicit “I am inquiring as an individual” checkbox; university/business/funder default to organization, others to individual; user can change | Assistant proposal; client confirms classification and whether institutions can ever be individuals |
 | Country/state production list | US, US–Utah demo state, Solomon Islands, Other | Client supplies required granularity/localization |
 | Organization and role; university and program | Each is one combined text field, matching the PRD's 14-field contract | Client confirms whether production splits them |
@@ -43,3 +43,8 @@ Backend, database, APIs, auth/MFA/permissions, cookies, external API calls, paym
 ## Slice 3 clarification and limits
 
 Confirmed authorization: Daniel requested frontend-only field capture and manual simulated send, not real offline storage. Slice-2 data types are not capture UI evidence. All 11 input slots now exist; GPS remains unresolved and photos disabled, so those original requirements remain deferred. Story giver/date/scope provenance, real device isolation/reauthorization, automatic reconnect/background sync, resume, 10-entry airplane-mode acceptance and public aggregates remain production work. Optional minor/guardian controls preserve the existing staff-review safeguard. Draft inputs survive route navigation in memory, but Reset/reload clears them deliberately. Admin/field prototype screens now exist; earlier slice-1 deferrals above are historical, not current placeholder status.
+
+
+## Local visual editor follow-up
+
+Home/Work With Us/Volunteer now support registered-section editing with an actual preview and in-memory saved-revision publication. The old one-headline limitation is superseded for this local prototype. Persistent saves, concurrent edits, server roles, approved uploads, consent withdrawal enforcement, global settings, new pages, editor bundle splitting and real performance/accessibility acceptance remain unresolved production work. See `docs/handoffs/2026-12-01-daniel-visual-editor-local.md`.

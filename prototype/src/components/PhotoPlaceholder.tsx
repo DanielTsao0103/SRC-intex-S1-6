@@ -1,3 +1,4 @@
+import { Landscape } from './Landscape';
 export function PhotoPlaceholder() {
-  return <div className="photo-placeholder photo-frame"><span className="photo-caption">Approved photo placeholder — awaiting consented SRCA photo</span></div>;
+  return <figure className="photo-placeholder photo-frame scenic-placeholder"><Landscape image="palm-island" /><figcaption className="photo-caption">Marovo Lagoon, Solomon Islands · Xplore Dive</figcaption></figure>;
 }

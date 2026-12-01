@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-const require = createRequire('/private/tmp/srca-qa/package.json');
+const require = createRequire(import.meta.url);
 const { JSDOM } = require('jsdom');
 const asset = readdirSync('prototype/dist/assets').find(n => n.endsWith('.js'));
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {url:'http://localhost/#/',runScripts:'outside-only',pretendToBeVisual:true});
