@@ -139,3 +139,11 @@ The low-fidelity, frontend-only prototype is on main via [PR #5](https://github.
   - D014 defaults need confirmation.
   - Two minor UI leftovers.
   - PR #3 needs a new decision ID.
+
+## Prototype publicly previewable — November 30, 2026 (Mountain Time)
+
+The prototype is live at **https://danieltsao0103.github.io/srca-intex-f26/**. This is GitHub Pages from the `gh-pages` branch, with demo data only.
+
+- **Public repo:** on Daniel's instruction, the repository is now public ([D015](decisions.md)).
+- **Not the course deployment:** this is not the AWS deployment IS 404 requires.
+- **Manual updates:** updates are pushed by hand to `gh-pages`.

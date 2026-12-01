@@ -101,3 +101,19 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 **Confirmed authorization:** Daniel's November 30 Mountain Time dispatch limits this task to P1–P5, local uncommitted changes and appended handoff/evidence. No new requirement, dependency, role/default approval or decision ID. The assignment overrides the context-only main fast path for these implementation-linked docs; orchestrator owns commit/push to existing PR #5.
 
 **Rationale / verified result:** Share conditional admin focus logic to preserve visible desktop context and include back links when scrolling; reuse local calendar dates; match review chip labels; retain a single live announcer. [Checks and limits](../prototype/verification/polish-results.md). Publication baseline: Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. This patch is still local/uncommitted/unsynced; browser re-verification not run after Chromium denial. Earlier history is preserved. [Work log](ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).
+
+## D015 — Public repository and GitHub Pages preview of the prototype
+
+- **Date / owner:** November 30, 2026 (Mountain Time); Daniel Tsao, Product Owner and repository owner.
+- **Origin / status:** Confirmed decision. Daniel explicitly instructed it in the Claude Code session ("just deploy it on github… that everyone can use and see"; "make the repo public instead"), after being told what public visibility exposes.
+- **Decision:**
+  - The repository `DanielTsao0103/srca-intex-f26` is now **public**.
+  - GitHub Pages serves the static prototype build from the `gh-pages` branch at https://danieltsao0103.github.io/srca-intex-f26/.
+  - `gh-pages` contains only the built files (index.html, assets, .nojekyll), built from main 8809578.
+- **Why:** Pages for a private repository is not available on the account's current plan (the API returned "Your current plan does not support GitHub Pages for this repository"). Daniel declined a separate site-only repository.
+- **Consequences:**
+  - The whole repository and its history are public: PRD, second-brain snapshot, course and client links, teammate and client names, open branches, and commit author emails. The commit emails include teammates' personal addresses, so **teammates should be told**.
+  - The site is a demo with fictional data. It is marked noindex but is reachable by anyone with the link.
+  - It does **not** satisfy the IS 404 AWS deployment requirement (D004 stands).
+  - There is no deployment workflow: updating the site means rebuilding `prototype/` and pushing a new build to `gh-pages`.
+- **Supersedes / follows up:** Supersedes the "leave Pages and visibility alone" boundary in [docs/prototype/README.md](prototype/README.md) and D012 for the preview only. Open PR #3 must now use D016 or later for its decision.

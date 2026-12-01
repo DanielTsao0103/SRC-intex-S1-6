@@ -260,3 +260,27 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Open questions / blockers: Confirm D014. Two minor UI leftovers (inquiry back-link scroll band; admin entry scroll position). PR #3's D012 collision with main (and D014 now on main).
 - Next steps / owner: Teammates review the merged prototype. Daniel confirms D014. Drew renumbers the PR #3 decision to the next free ID (D015 or later).
 - Supersedes / follows up: follows prototype-polish-qa5.
+
+## 2026-12-01T04:48:05Z — daniel — prototype-public-pages
+
+- **Requester / owner / AI tool:** Daniel Tsao / Daniel / Claude Code (Opus 5.5).
+- **Branch / commit or PR:** `gh-pages` (built site only) and main (this docs commit). Repository visibility was changed to public, and Pages was enabled.
+- **Request summary:** Daniel asked to deploy the prototype on GitHub so everyone can use it, using Pages in this repo's settings and making the repo public instead of creating a new one.
+- **Classification:** confirmed decision (D015); verified result (live site).
+- **Changes or new knowledge:**
+  - The site is live at https://danieltsao0103.github.io/srca-intex-f26/.
+  - Private-repo Pages is blocked on the current plan (HTTP 422).
+  - The repository is now public.
+- **Decision and concise rationale:** Daniel's explicit instruction, given after he was told the repo and commit author emails, including a teammate's, would become public. See [D015](decisions.md).
+- **Verification actually performed and limitations:**
+  - The built output was scanned before publishing; the only emails were example.com.
+  - Before the visibility change, the history scan found no credentials. Commit metadata contains personal emails.
+  - The Pages build reported "built". index.html and the JS asset return 200.
+  - Home, #/field and #/admin render in a browser.
+  - Not deployed to AWS. No CI/CD.
+- **Open questions / blockers:**
+  - Tell teammates the repo is public and that their commit emails are visible. Drew may want GitHub's noreply email for future commits.
+  - D014 confirmation.
+  - PR #3 should use D016 or later.
+- **Next steps / owner:** Daniel informs the team. Updating the site requires rebuilding and pushing `gh-pages`; a deploy workflow is optional and would need its own approval.
+- **Supersedes / follows up:** prototype-merged-to-main.
