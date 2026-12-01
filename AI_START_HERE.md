@@ -26,3 +26,12 @@ At the end, report: what changed, relevant files, what was verified, what remain
 
 Your first response should briefly state: files actually read; project purpose; confirmed team roles; original versus added scope; outstanding decisions; current branch/commit if available; and your proposed next step for my assigned card.
 ---
+
+
+## Required ongoing shared-brain updates
+
+At every session start, also read [docs/ai-work-log.md](docs/ai-work-log.md) and follow the Mandatory shared-brain writeback section of [AGENTS.md](AGENTS.md). This is a required part of every qualifying task, not an optional final report.
+
+Whenever my prompt changes repository files, decisions, plans, assumptions, findings or useful project understanding, append a dated entry using the log template, even if no code changes. Record the request summary, results, concise rationale, sources, affected files, checks actually run, uncertainty and next steps. Update current status, decisions and affected authoritative documents in the same task. Preserve history, retain concurrent entries, and mark proposals separately from approved decisions.
+
+Publish the documentation with the authorized work and link the entry and commit/PR in your final handoff. State whether work is local, pushed, merged or deployed. If access or publishing is blocked, provide the pending writeback and clearly say it is unsynced. Never silently leave new project knowledge only in private chat. Store concise conclusions and rationale, excluding secrets, sensitive personal information and private internal reasoning.
