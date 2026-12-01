@@ -1088,6 +1088,13 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Rationale: enough supplied network evidence to begin the next stage; managed updates/effective IAM remain open, deferred to relevant stages. Subnet grouping is separate from purchasing Multi-AZ DB capacity.
 - Sources/files/checks: current user instruction and refreshed official RDS VPC/subnet docs; status, decisions, research, log. Four-file documentation-only diff/whitespace checked; no AWS/app mutation, DB creation or test. Context-only fast path. Next Seth creates/reuses exact group and reports completion or actual screen labels; then continue DB setup in manageable stages.
 
+## 2026-12-01T22:44:26Z — seth — aws-db-subnet-group-created-report
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at 79392af; other work retained.
+- User report: created requested subnet group(s). Intended intex-db-subnets name/private pair documented; actual group inventory/membership not independently read. No DB instance/schema/connection claimed.
+- Next proposal/action: create intex-db-sg in project VPC with PostgreSQL TCP5432 from app instance group sg-0b658223c4a7bc03e, retaining default outbound initially; report new group ID before continuing RDS creation. No ALB/public-CIDR source, no SQL permission implied.
+- Sources/files/checks: current user report and refreshed official RDS SG guidance; status, research, log. Three-file context-only diff/whitespace checked. No AWS action by Codex, app test or deployment. Shared-brain fast path; follows 2026-12-01T22:41:19Z database setup stage.
+
 ## 2026-12-01T22:44:46Z - daniel - optional-links-and-question-batches
 
 - Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.

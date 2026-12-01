@@ -1,5 +1,9 @@
 # Project status
 
+## AWS DB subnet-group creation reported — 2026-12-01T22:44:26Z
+
+Seth reports creating the requested subnet group(s). Intended group is `intex-db-subnets` covering the two reserved private subnets; actual name/membership/count not independently read. Next guided creation: VPC security group `intex-db-sg` in `vpc-001a1acc3d6928eef`, inbound PostgreSQL TCP5432 from app group `sg-0b658223c4a7bc03e`. Rule/group creation remains pending; future RDS will use this group. No DB instance, schema or connection exists from this report.
+
 ## AWS database setup stage requested — 2026-12-01T22:41:19Z
 
 **Confirmed Seth direction:** move from repeated sample-environment checks to database setup. Next guided action: in us-west-1 create/reuse DB subnet group `intex-db-subnets` in `vpc-001a1acc3d6928eef`, containing only reserved private subnets `subnet-0616510e9fc87c6e0` (1a) and `subnet-0796b880cb373ec92` (1c). This is guidance, not reported creation. Follow with DB security group, separately managed RDS PostgreSQL and Secrets Manager-backed Beanstalk properties. No approved schema/SQL or runtime integration is implied. Managed updates/effective IAM checks remain open and are deferred rather than blockers to this subnet-group step.

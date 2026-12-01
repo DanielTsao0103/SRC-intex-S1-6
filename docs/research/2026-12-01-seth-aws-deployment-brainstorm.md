@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## DB subnet group reported created; DB security group next
+
+Date: 2026-12-01T22:44:26Z. Seth reports “Created the subnet groups” after the requested `intex-db-subnets` setup. Record as user-reported creation; exact group name/membership/count still require selection/readback during database creation, not a repeated prerequisite audit now. No RDS instance or SQL schema is inferred.
+
+Next manageable action: EC2 > Security Groups > Create security group, name `intex-db-sg`, description `PostgreSQL access from INTEX app servers`, VPC `vpc-001a1acc3d6928eef`. Add one inbound PostgreSQL TCP5432 rule with **Custom** source `sg-0b658223c4a7bc03e` (app instance group). Select the group ID suggestion, not a CIDR or the ALB group `sg-0b0010b96a7da66b5`. Keep default outbound for this initial stage, not a least-egress certification. Create the group, record its ID, and later attach only intended groups to the private DB. This network rule does not grant SQL authentication/privileges. [Official RDS group-to-group access guidance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.RDSSecurityGroups.html) refreshed. No AWS action by Codex; group/rule receipt and actual DB creation are pending.
+
 ## Move to database setup
 
 Date: 2026-12-01T22:41:19Z. Seth asks to stop repeating initial Beanstalk checks and proceed to database setup. Confirmed direction to guide the infrastructure stage, not evidence of creation or approval of a new database schema. Remaining managed-update/effective-IAM uncertainties remain visible and deferred to their relevant stage rather than prerequisites for a subnet group.
