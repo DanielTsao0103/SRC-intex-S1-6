@@ -1,0 +1,179 @@
+ID,Category,Title,Owner,Reviewer,Points,Minutes,Status,Dependencies
+PBI-001,01 Planning & decisions,Resolve release scope and record explicit alternatives,Daniel,Seth,3,60,Planned,None
+PBI-002,01 Planning & decisions,"Confirm content, metric and cost input requests",Daniel,Seth,2,30,Planned,None
+PBI-003,01 Planning & decisions,Agree runtime and core inquiry API contract,Drew,Daniel,3,60,Planned,None
+PBI-004,01 Planning & decisions,Confirm deployment access and operating constraints,Seth,Ivy,2,30,Planned,None
+PBI-005,01 Planning & decisions,Confirm target devices and low-bandwidth test profile,Drew,Daniel,2,30,Planned,None
+PBI-006,02 Brand & landing page,Create responsive public navigation and page shell,Ivy,Drew,5,90,Planned,None
+PBI-007,02 Brand & landing page,"Build Home mission, pillars and human story sections",Ivy,Drew,5,90,Planned,PBI-006
+PBI-008,02 Brand & landing page,Connect Home headline results to approved data,Ivy,Drew,3,60,Planned,PBI-043
+PBI-009,02 Brand & landing page,Create full and compact logo variants,Ivy,Drew,3,60,Planned,None
+PBI-010,02 Brand & landing page,Publish brand tokens and photo guidance,Daniel,Ivy,2,30,Planned,PBI-009
+PBI-011,03 Public content & involvement,Build About with verified people and organization facts,Ivy,Drew,3,60,Planned,PBI-006
+PBI-012,03 Public content & involvement,Render pillar detail pages from approved collections,Ivy,Drew,5,90,Planned,"PBI-043, PBI-158, PBI-161"
+PBI-013,03 Public content & involvement,Render business profiles with dated metrics,Ivy,Drew,3,60,Planned,"PBI-043, PBI-158, PBI-161"
+PBI-014,03 Public content & involvement,Build accountability and approved document access,Ivy,Drew,3,60,Planned,PBI-154
+PBI-015,03 Public content & involvement,Build Work With Us and audience-specific inquiry paths,Ivy,Drew,3,60,Planned,PBI-006
+PBI-016,03 Public content & involvement,Build lightweight approved impact list and map view,Ivy,Drew,3,60,Planned,PBI-043
+PBI-017,03 Public content & involvement,Prepare mission-video asset and accessibility plan,Seth,Ivy,2,30,Decision needed,None
+PBI-018,03 Public content & involvement,Add optional click-to-play mission video,Seth,Ivy,3,60,Conditional addition,"PBI-017 , PBI-172"
+PBI-154,03 Public content & involvement,Draft and publish data-minimization privacy policy,Seth,Ivy,3,60,Planned,"PBI-002, PBI-067"
+PBI-155,03 Public content & involvement,Build Solomon Islands context page,Ivy,Drew,3,60,Conditional addition,"PBI-002, PBI-006"
+PBI-156,03 Public content & involvement,Publish verified SR&C social links,Seth,Ivy,2,30,Conditional addition,"PBI-002, PBI-062"
+PBI-172,03 Public content & involvement,Assemble and review approved mission-video edit,Seth,Ivy,5,90,Conditional addition,PBI-017
+PBI-019,04 Inquiry to CRM,Build validated inquiry form and conditional fields,Ivy,Drew,5,90,Planned,PBI-003
+PBI-020,04 Inquiry to CRM,Persist inquiry and deduplicate contact safely,Drew,Daniel,5,90,Planned,"PBI-031, PBI-157"
+PBI-021,04 Inquiry to CRM,Connect inquiry submit and durable confirmation,Ivy,Drew,3,60,Planned,"PBI-019, PBI-020"
+PBI-022,04 Inquiry to CRM,Protect inquiry intake from spam and excessive requests,Drew,Daniel,3,60,Planned,PBI-020
+PBI-023,04 Inquiry to CRM,Assign inquiry owner with visible fallback queue,Daniel,Seth,3,60,Planned,PBI-020
+PBI-024,04 Inquiry to CRM,"Edit CRM notes, additional contacts and status history",Daniel,Seth,5,90,Planned,"PBI-023, PBI-038"
+PBI-025,04 Inquiry to CRM,"Build CRM inbox, detail and compound filters",Ivy,Drew,5,90,Planned,PBI-024
+PBI-026,04 Inquiry to CRM,Flag five-business-day inquiries without staff response,Daniel,Seth,3,60,Planned,PBI-024
+PBI-027,04 Inquiry to CRM,Export safe CRM CSV for admins,Daniel,Seth,3,60,Planned,"PBI-025, PBI-038"
+PBI-163,04 Inquiry to CRM,Archive CRM records with reference-safe retention,Daniel,Seth,3,60,Planned,"PBI-024, PBI-034, PBI-039"
+PBI-028,05 Database & contracts,Document original data and normalize through 1NF,Drew,Daniel,5,90,Planned,None
+PBI-029,05 Database & contracts,Normalize from 1NF to 2NF with evidence,Drew,Daniel,3,60,Planned,PBI-028
+PBI-030,05 Database & contracts,Document 3NF dependency transformations,Drew,Daniel,3,60,Planned,PBI-029
+PBI-031,05 Database & contracts,Create core PostgreSQL migration and seed contract,Drew,Daniel,5,90,Planned,PBI-141
+PBI-032,05 Database & contracts,"Migrate field, metric, media and consent relations",Drew,Daniel,5,90,Planned,PBI-031
+PBI-033,05 Database & contracts,Migrate content revisions and operational relations,Daniel,Seth,5,90,Planned,PBI-031
+PBI-034,05 Database & contracts,Inventory all-table CRUD and protected-history exceptions,Drew,Daniel,2,30,Planned,"PBI-032, PBI-033"
+PBI-140,05 Database & contracts,Add surrogate-key tab after 3NF,Drew,Daniel,3,60,Planned,PBI-030
+PBI-141,05 Database & contracts,Produce complete schema ERD,Drew,Daniel,3,60,Planned,PBI-140
+PBI-157,05 Database & contracts,Create production app and database connection scaffold,Drew,Daniel,5,90,Planned,"PBI-003, PBI-031"
+PBI-161,05 Database & contracts,"Manage pillar, project and business records through APIs",Drew,Daniel,5,90,Planned,"PBI-031, PBI-038, PBI-039"
+PBI-035,06 Staff security & audit,Select authentication/MFA and session design,Seth,Ivy,3,60,Planned,"PBI-001, PBI-004"
+PBI-036,06 Staff security & audit,Implement staff login with enforced MFA,Seth,Ivy,5,90,Planned,"PBI-035, PBI-157"
+PBI-037,06 Staff security & audit,Use secure cookies and shared session lifecycle,Seth,Ivy,5,90,Planned,PBI-036
+PBI-038,06 Staff security & audit,Enforce role checks across staff and public APIs,Daniel,Seth,5,90,Planned,"PBI-035, PBI-037"
+PBI-039,06 Staff security & audit,Record protected audit events for privileged actions,Daniel,Seth,3,60,Planned,"PBI-033, PBI-038"
+PBI-040,06 Staff security & audit,Show meaningful database-backed staff dashboard,Ivy,Drew,3,60,Planned,"PBI-038, PBI-026, PBI-044"
+PBI-041,06 Staff security & audit,Document and verify short threat model,Seth,Ivy,3,60,Planned,None
+PBI-159,06 Staff security & audit,Manage staff identity and role lifecycle,Daniel,Seth,5,90,Planned,"PBI-038, PBI-039"
+PBI-160,06 Staff security & audit,Build staff-role management screen,Ivy,Drew,3,60,Planned,PBI-159
+PBI-042,07 Review to public impact,Define approved impact calculation contracts,Drew,Daniel,3,60,Planned,PBI-001
+PBI-043,07 Review to public impact,Calculate approved public result projections,Drew,Daniel,5,90,Planned,"PBI-032, PBI-042, PBI-044"
+PBI-044,07 Review to public impact,Approve or reject a synced entry atomically,Daniel,Seth,5,90,Planned,"PBI-032, PBI-038, PBI-039"
+PBI-045,07 Review to public impact,Build review queue and entry decision detail,Ivy,Drew,5,90,Planned,PBI-044
+PBI-046,08 Offline field capture,Install and open field PWA offline,Drew,Daniel,5,90,Planned,"PBI-003, PBI-005"
+PBI-047,08 Offline field capture,Build field-entry form with exact type-specific inputs,Ivy,Drew,5,90,Planned,PBI-003
+PBI-048,08 Offline field capture,Save local entries durably before confirming,Drew,Daniel,5,90,Planned,"PBI-046, PBI-047"
+PBI-049,08 Offline field capture,Compress and persist field photos with consent metadata,Drew,Daniel,5,90,Planned,PBI-048
+PBI-050,08 Offline field capture,"Display local queue, storage errors and sync actions",Ivy,Drew,3,60,Planned,"PBI-048, PBI-049"
+PBI-051,09 Sync & conflicts,Accept retry-safe authenticated entry synchronization,Drew,Daniel,5,90,Planned,"PBI-032, PBI-038, PBI-048"
+PBI-052,09 Sync & conflicts,Reconnect and retry metadata queue without loss,Drew,Daniel,5,90,Planned,"PBI-050, PBI-051"
+PBI-053,09 Sync & conflicts,Create private resumable media upload sessions,Seth,Ivy,5,90,Planned,"PBI-049, PBI-051, PBI-088"
+PBI-054,09 Sync & conflicts,Resume background photo transfers on target Android,Drew,Daniel,5,90,Planned,"PBI-052, PBI-053"
+PBI-055,09 Sync & conflicts,Preserve concurrent field revisions on server,Drew,Daniel,5,90,Planned,PBI-051
+PBI-056,09 Sync & conflicts,Build staff conflict comparison and resolution,Ivy,Drew,5,90,Planned,PBI-055
+PBI-057,09 Sync & conflicts,Execute ten-entry airplane-mode acceptance test,Seth,Ivy,5,90,Planned,"PBI-054, PBI-056, PBI-045"
+PBI-058,10 Consent & content publishing,Persist consent and enforce media/story publication rules,Daniel,Seth,5,90,Planned,"PBI-032, PBI-038"
+PBI-059,10 Consent & content publishing,Withdraw media and stories from every public surface,Daniel,Seth,5,90,Planned,"PBI-058, PBI-088"
+PBI-060,10 Consent & content publishing,Save and reload versioned CMS drafts,Daniel,Seth,5,90,Planned,"PBI-033, PBI-038"
+PBI-061,10 Consent & content publishing,Build page/content editor with preview and validation,Ivy,Drew,5,90,Planned,PBI-060
+PBI-062,10 Consent & content publishing,Publish exact content revision and retain history,Daniel,Seth,5,90,Planned,"PBI-060, PBI-058"
+PBI-063,10 Consent & content publishing,Build consent-aware media library controls,Ivy,Drew,3,60,Planned,"PBI-058, PBI-053"
+PBI-158,10 Consent & content publishing,Serve published content and approved collections,Drew,Daniel,5,90,Planned,"PBI-043, PBI-062"
+PBI-162,10 Consent & content publishing,Edit project and business catalog without developer help,Ivy,Drew,3,60,Planned,PBI-161
+PBI-064,11 Email & AI assistance,"Compare build, configure and buy for CRM/CMS/email",Daniel,Seth,3,60,Planned,None
+PBI-065,11 Email & AI assistance,Configure domain email authentication and delivery proof,Seth,Ivy,3,60,Planned,"PBI-004, PBI-064"
+PBI-066,11 Email & AI assistance,Queue acknowledgment and assigned-staff notification,Daniel,Seth,5,90,Planned,"PBI-020, PBI-023, PBI-033, PBI-065"
+PBI-067,11 Email & AI assistance,"Approve AI provider, data allowlist and failure behavior",Daniel,Seth,3,60,Planned,None
+PBI-068,11 Email & AI assistance,Suggest inquiry triage and record staff overrides,Daniel,Seth,5,90,Planned,"PBI-067, PBI-020"
+PBI-069,11 Email & AI assistance,Build editable AI reply review and explicit send UI,Ivy,Drew,3,60,Planned,"PBI-067, PBI-066"
+PBI-070,11 Email & AI assistance,Enforce exact approved reply sending,Daniel,Seth,5,90,Planned,"PBI-067, PBI-069, PBI-043"
+PBI-071,11 Email & AI assistance,Freeze and label at least 30 realistic evaluation inquiries,Drew,Daniel,3,60,Planned,PBI-067
+PBI-072,11 Email & AI assistance,Execute and report AI accuracy plus outage checks,Seth,Ivy,3,60,Planned,"PBI-068, PBI-070, PBI-071, PBI-142"
+PBI-142,11 Email & AI assistance,Generate source-backed donor update draft,Daniel,Seth,5,90,Planned,"PBI-043, PBI-067"
+PBI-176,11 Email & AI assistance,Review donor-update draft with period and source links,Ivy,Drew,3,60,Planned,"PBI-142, PBI-061"
+PBI-073,12 University workflow,"Define university rubric, access and milestone rules",Daniel,Seth,3,60,Decision needed,PBI-001
+PBI-074,12 University workflow,List university opportunities and application form,Ivy,Drew,3,60,Conditional wishlist,"PBI-073, PBI-020, PBI-173"
+PBI-075,12 University workflow,Persist application rubric scores and review decision,Daniel,Seth,5,90,Conditional wishlist,"PBI-170, PBI-038, PBI-039"
+PBI-076,12 University workflow,Track milestone reports and approved funding releases,Daniel,Seth,5,90,Conditional wishlist,"PBI-075, PBI-171, PBI-039"
+PBI-077,12 University workflow,Build university scoring and milestone staff screens,Ivy,Drew,3,60,Conditional wishlist,"PBI-074, PBI-075, PBI-076"
+PBI-170,12 University workflow,"Migrate university opportunities, applications and rubric schema",Daniel,Seth,3,60,Conditional wishlist,"PBI-073, PBI-031"
+PBI-171,12 University workflow,"Migrate milestone, progress-report and funding-release schema",Daniel,Seth,3,60,Conditional wishlist,PBI-170
+PBI-173,12 University workflow,Accept private university applications and serve open opportunities,Daniel,Seth,5,90,Conditional wishlist,"PBI-073, PBI-170, PBI-020, PBI-038, PBI-039"
+PBI-078,13 AWS & runtime,"Design actual VPC, subnet and egress plan",Seth,Ivy,3,60,Planned,PBI-004
+PBI-079,13 AWS & runtime,"Provision VPC, subnets, routes and security groups",Seth,Ivy,5,90,Planned,PBI-078
+PBI-080,13 AWS & runtime,Provision private PostgreSQL and runtime database role,Seth,Ivy,5,90,Planned,"PBI-079, PBI-031"
+PBI-081,13 AWS & runtime,Resolve database credentials through Secrets Manager,Seth,Ivy,3,60,Planned,PBI-080
+PBI-082,13 AWS & runtime,Deploy app to load-balanced multi-AZ-capable Beanstalk,Seth,Ivy,5,90,Planned,"PBI-079, PBI-080, PBI-081, PBI-157"
+PBI-083,13 AWS & runtime,"Configure custom DNS, valid HTTPS and redirect",Seth,Ivy,3,60,Planned,PBI-082
+PBI-084,13 AWS & runtime,Verify deployed external API and service connectivity,Seth,Ivy,3,60,Planned,PBI-082
+PBI-085,13 AWS & runtime,"Configure operational health checks, logs and alerts",Seth,Ivy,3,60,Planned,PBI-082
+PBI-086,13 AWS & runtime,Configure daily backups and media recovery policy,Seth,Ivy,3,60,Planned,"PBI-080, PBI-088"
+PBI-087,13 AWS & runtime,Restore separate database and verify application data,Seth,Ivy,5,90,Planned,PBI-086
+PBI-088,13 AWS & runtime,Configure private durable media storage and access,Seth,Ivy,3,60,Planned,PBI-079
+PBI-089,13 AWS & runtime,Demonstrate release rollback with schema compatibility,Seth,Ivy,3,60,Planned,"PBI-082, PBI-087"
+PBI-090,13 AWS & runtime,Estimate monthly total service costs and ownership,Seth,Ivy,3,60,Planned,"PBI-078, PBI-064, PBI-067"
+PBI-091,13 AWS & runtime,Capture exact AWS configuration and command evidence,Seth,Ivy,3,60,Planned,"PBI-083, PBI-088"
+PBI-092,13 AWS & runtime,Compile infrastructure handoff PDF,Seth,Ivy,3,60,Planned,"PBI-085, PBI-087, PBI-089, PBI-090, PBI-091, PBI-143"
+PBI-093,13 AWS & runtime,Author optional foundational VPC CloudFormation,Seth,Ivy,5,90,Optional extra credit,PBI-079
+PBI-143,13 AWS & runtime,Diagram actual deployment and public-to-database traffic,Seth,Ivy,3,60,Planned,"PBI-082, PBI-083, PBI-088"
+PBI-177,13 AWS & runtime,Validate and recreate optional VPC template foundation,Seth,Ivy,3,60,Optional extra credit,PBI-093
+PBI-094,14 Added editor capabilities,Choose bounded section editor approach,Seth,Ivy,3,60,Decision needed,PBI-064
+PBI-095,14 Added editor capabilities,Register typed sections and validate page layouts,Daniel,Seth,5,90,Conditional addition,"PBI-060, PBI-094"
+PBI-096,14 Added editor capabilities,Add accessible section add/reorder/duplicate/hide/remove,Ivy,Drew,5,90,Conditional addition,"PBI-095, PBI-061"
+PBI-097,14 Added editor capabilities,Edit approved design variants and global settings,Ivy,Drew,3,60,Conditional addition,PBI-096
+PBI-098,14 Added editor capabilities,Select next component-catalog scope,Drew,Daniel,2,30,Decision needed,PBI-095
+PBI-145,14 Added editor capabilities,Render gallery and story/quote sections,Ivy,Drew,3,60,Conditional addition,"PBI-095, PBI-098"
+PBI-146,14 Added editor capabilities,Render program and partner sections,Ivy,Drew,3,60,Conditional addition,"PBI-095, PBI-098"
+PBI-147,14 Added editor capabilities,Render FAQ and sanitized rich-text sections,Ivy,Drew,3,60,Conditional addition,"PBI-095, PBI-098"
+PBI-148,14 Added editor capabilities,"Render protected impact, accountability and inquiry sections",Ivy,Drew,3,60,Conditional addition,"PBI-095, PBI-098"
+PBI-099,15 Mentorship addition,"Define mentorship pilot, consent and release boundaries",Daniel,Seth,3,60,Decision needed,PBI-001
+PBI-100,15 Mentorship addition,Gate mentorship page and intake with admin setting,Daniel,Seth,3,60,Conditional addition,"PBI-099, PBI-038"
+PBI-101,15 Mentorship addition,"Capture learner, mentor and employer interest in CRM",Ivy,Drew,3,60,Conditional addition,"PBI-100, PBI-021, PBI-178"
+PBI-102,15 Mentorship addition,Review candidate sharing and paid-work measurement,Drew,Daniel,3,60,Conditional addition,PBI-099
+PBI-178,15 Mentorship addition,Persist consented mentorship-interest subtypes through CRM intake,Drew,Daniel,3,60,Conditional addition,"PBI-100, PBI-020, PBI-038"
+PBI-103,16 Funding & dashboards addition,Approve financial data model and unit-cost scope,Daniel,Seth,3,60,Decision needed,"PBI-001, PBI-002"
+PBI-104,16 Funding & dashboards addition,"Migrate receipt, transfer and allocation relations",Drew,Daniel,5,90,Conditional addition,"PBI-103, PBI-031"
+PBI-105,16 Funding & dashboards addition,"Migrate expense, approved delivery and outcome relations",Drew,Daniel,5,90,Conditional addition,"PBI-104, PBI-044"
+PBI-106,16 Funding & dashboards addition,Approve dated unit costs and reject stale public claims,Drew,Daniel,3,60,Conditional addition,"PBI-103, PBI-039"
+PBI-107,16 Funding & dashboards addition,"Calculate separated projected, funded and delivered totals",Drew,Daniel,5,90,Conditional addition,"PBI-104, PBI-105, PBI-106, PBI-165"
+PBI-108,16 Funding & dashboards addition,Show donor cost-to-impact explanation and calculator,Ivy,Drew,3,60,Conditional addition,PBI-107
+PBI-109,16 Funding & dashboards addition,Calculate monthly actual funding and forecast series,Drew,Daniel,5,90,Conditional addition,"PBI-107, PBI-169"
+PBI-110,16 Funding & dashboards addition,Build financial and local-jobs dashboards with drill-down,Ivy,Drew,3,60,Conditional addition,"PBI-109, PBI-149, PBI-150, PBI-102, PBI-168"
+PBI-149,16 Funding & dashboards addition,Calculate runway and funding gap safely,Drew,Daniel,3,60,Conditional addition,"PBI-107, PBI-169"
+PBI-150,16 Funding & dashboards addition,Calculate affordable roles and retained-placement measures,Daniel,Seth,3,60,Conditional addition,"PBI-102, PBI-107, PBI-169"
+PBI-165,16 Funding & dashboards addition,Maintain financial transactions through protected APIs,Drew,Daniel,5,90,Conditional addition,"PBI-104, PBI-105, PBI-038, PBI-039"
+PBI-166,16 Funding & dashboards addition,Enter receipts and transfers in staff finance forms,Ivy,Drew,5,90,Conditional addition,PBI-165
+PBI-167,16 Funding & dashboards addition,Enter allocations and expenses with delivery evidence,Ivy,Drew,5,90,Conditional addition,"PBI-165, PBI-044"
+PBI-168,16 Funding & dashboards addition,Review unit costs through an admin approval screen,Ivy,Drew,3,60,Conditional addition,"PBI-106, PBI-038"
+PBI-169,16 Funding & dashboards addition,Persist dated forecast and workforce assumption versions,Daniel,Seth,5,90,Conditional addition,"PBI-103, PBI-038, PBI-039"
+PBI-174,16 Funding & dashboards addition,Preview and commit one financial import format without duplicates,Drew,Daniel,5,90,Conditional addition,PBI-165
+PBI-175,16 Funding & dashboards addition,Edit dated forecast and workforce assumptions in staff forms,Ivy,Drew,3,60,Conditional addition,"PBI-169, PBI-061"
+PBI-111,17 QA & performance,"Verify role, consent, publication and input boundaries",Seth,Ivy,3,60,Planned,"PBI-059, PBI-062, PBI-038"
+PBI-112,17 QA & performance,Audit five key pages on desktop/mobile and keyboard,Seth,Daniel,3,60,Planned,None
+PBI-113,17 QA & performance,Measure every in-country screen on cold slow 3G,Seth,Ivy,3,60,Planned,PBI-005
+PBI-114,17 QA & performance,Run inquiry-to-CRM and approved-impact integration suite,Seth,Ivy,3,60,Planned,"PBI-057, PBI-066, PBI-043"
+PBI-115,17 QA & performance,Conduct staff usability test and record five improvements,Drew,Daniel,3,60,Planned,"PBI-061, PBI-062, PBI-027"
+PBI-116,17 QA & performance,Review product completion evidence as Product Owner,Daniel,Seth,2,30,Planned,None
+PBI-117,17 QA & performance,Validate purpose and warm trustworthy story with testers,Seth,Ivy,2,30,Conditional addition,None
+PBI-164,17 QA & performance,Observe actual SR&C staff sign-off tasks,Seth,Ivy,3,60,Planned,"PBI-115, PBI-128"
+PBI-118,18 Scrum & course evidence,Complete Monday problem/solution matrix and OKR,Seth,Ivy,3,60,Planned,None
+PBI-119,18 Scrum & course evidence,Complete ten-step current-state journey and cause analysis,Daniel,Seth,3,60,Planned,None
+PBI-120,18 Scrum & course evidence,Capture Monday board/burndown and submit required links/PNG,Seth,Ivy,2,30,Planned,"PBI-118, PBI-119, PBI-151, PBI-152, PBI-153"
+PBI-121,18 Scrum & course evidence,Compare three design alternatives across three screens,Ivy,Drew,5,90,Planned,None
+PBI-122,18 Scrum & course evidence,Produce system data-flow diagram and reconcile ERD,Drew,Daniel,3,60,Planned,"PBI-141, PBI-003"
+PBI-123,18 Scrum & course evidence,Capture Tuesday sprint evidence and full PNG,Seth,Ivy,2,30,Planned,"PBI-121, PBI-122"
+PBI-124,18 Scrum & course evidence,Capture Wednesday sprint and evaluation PNG,Seth,Ivy,2,30,Planned,"PBI-112, PBI-115"
+PBI-125,18 Scrum & course evidence,"Complete Thursday reflection, matrix and PNG",Drew,Daniel,3,60,Planned,None
+PBI-126,18 Scrum & course evidence,"Maintain weekly burndown, scope log and time rules",Ivy,Drew,2,30,Planned,None
+PBI-127,18 Scrum & course evidence,"Facilitate daily Scrum goals, review and retrospective",Ivy,Drew,2,30,Planned,None
+PBI-151,18 Scrum & course evidence,Complete two evidence-labeled personas,Drew,Daniel,3,60,Planned,None
+PBI-152,18 Scrum & course evidence,Complete full MoSCoW and five nice-to-have ideas,Daniel,Seth,3,60,Planned,None
+PBI-153,18 Scrum & course evidence,Collect every teammate paper wireframe,Seth,Ivy,2,30,Planned,None
+PBI-128,19 Handoff & submission,Write nontechnical admin guide and client sign-off plan,Daniel,Seth,3,60,Planned,None
+PBI-129,19 Handoff & submission,Write technical README and behavioral completion list,Seth,Ivy,3,60,Planned,None
+PBI-130,19 Handoff & submission,"Package normalization, ERD and SQL submission artifacts",Daniel,Seth,2,30,Planned,"PBI-141, PBI-031, PBI-032, PBI-033"
+PBI-131,19 Handoff & submission,"Package code ZIP, brand assets and AI disclosure",Seth,Ivy,2,30,Planned,"PBI-009, PBI-129"
+PBI-132,19 Handoff & submission,Audit final website URL and every submission slot,Seth,Ivy,2,30,Planned,"PBI-092, PBI-130, PBI-131, PBI-144, PBI-164"
+PBI-133,19 Handoff & submission,Prepare 20-minute problem-to-handoff presentation,Daniel,Seth,3,60,Planned,None
+PBI-134,19 Handoff & submission,Run release rehearsal and Friday live health/schedule check,Seth,Ivy,2,30,Planned,"PBI-133, PBI-132"
+PBI-135,19 Handoff & submission,Complete Ivy individual peer evaluation,Ivy,Drew,1,15,Planned,None
+PBI-136,19 Handoff & submission,Complete Seth individual peer evaluation,Seth,Ivy,1,15,Planned,None
+PBI-137,19 Handoff & submission,Complete Daniel individual peer evaluation,Daniel,Seth,1,15,Planned,None
+PBI-138,19 Handoff & submission,Complete Drew individual peer evaluation,Drew,Daniel,1,15,Planned,None
+PBI-139,19 Handoff & submission,Verify separate Anyone Anywhere submission state,Daniel,Seth,1,15,Planned,None
+PBI-144,19 Handoff & submission,Write tested operational runbook,Seth,Ivy,3,60,Planned,"PBI-085, PBI-087, PBI-089"
