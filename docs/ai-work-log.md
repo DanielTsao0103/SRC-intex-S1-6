@@ -552,3 +552,11 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 ## 2026-12-01T17:26:01Z — daniel — team-run-publication
 
 [PR #12](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/12) merged at `d1cb506e1cc11b49557f88460a0ccaf18b3d2f88`; merged tree exactly matches verified `ece0995`. Local main fast-forwarded. Current website source, corrected verification and teammate run instructions are published. Clean-install build/start and 17-suite evidence are recorded above; no live hosting deployment. Owner Daniel, tool Codex; remaining teammate requirement is repository access and a compatible Node/npm installation.
+
+
+## 2026-12-01T17:40:43Z — daniel — current-pages-deployment
+
+- Requester/owner/tool: Daniel / Daniel / Codex; source main `f369908`, Pages release `68313eb`. Daniel reported the public URL showed the old website and requested correction.
+- Confirmed existing Pages branch configuration with GitHub API; old deployment was `082c629`. Rebuilt exact reviewed main, copied only static artifacts into an isolated gh-pages clone, preserved `.nojekyll`, and pushed a normal descendant commit. No branch rewriting, source implementation change or hosting-setting change.
+- Verified: build/typecheck; GitHub build success; index/JS/CSS/two choice photos byte equality; live home, desktop/mobile Get Involved and editor smoke checks. [Full release handoff and rollback](handoffs/2026-12-01-daniel-pages-current-site.md).
+- Updated current status, confirmed decision, shared brain and AGENTS correction. This is a static prototype deployment; no migrations, production authentication/persistence or AWS deployment. No remaining deployment blocker; browser cache may require reload in an already-open tab.

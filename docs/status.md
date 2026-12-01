@@ -311,3 +311,8 @@ Local IPv4 and IPv6 port-5173 servers both serve this repository’s `prototype`
 ## 2026-12-01T17:26:01Z — daniel — team-run-publication
 
 [PR #12](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/12) merged at `d1cb506e1cc11b49557f88460a0ccaf18b3d2f88`; merged tree exactly matches verified `ece0995`. Local main fast-forwarded. Current website source, corrected verification and teammate run instructions are published. Clean-install build/start and 17-suite evidence are recorded above; no live hosting deployment. Owner Daniel, tool Codex; remaining teammate requirement is repository access and a compatible Node/npm installation.
+
+
+## Current website deployed to Pages — 2026-12-01T17:40:43Z
+
+The public [GitHub Pages demo](https://danieltsao0103.github.io/SRC-intex-S1-6/) now serves reviewed source `f369908` through deployment `68313eb`. GitHub reports built; live assets match the build and desktop/mobile/editor smoke checks passed. [Deployment evidence and rollback](handoffs/2026-12-01-daniel-pages-current-site.md). This supersedes earlier statements that Pages remains on the older branding demo. AWS and production integration remain separate.

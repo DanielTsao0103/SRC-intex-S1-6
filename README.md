@@ -9,6 +9,10 @@ This applies even to useful discoveries or decisions with no code change. Record
 # SR&C — INTEX Team 1-06
 Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. The current reviewed frontend website and shared-brain documents are on `main`; production integration and AWS deployment remain to be completed.
 
+## Live website
+
+[Open the current SR&C demo](https://danieltsao0103.github.io/SRC-intex-S1-6/). Published from reviewed main source `f369908`; [deployment verification and rollback](docs/handoffs/2026-12-01-daniel-pages-current-site.md). Future source pushes still require a separate Pages build publication.
+
 ## Run the current website
 
 The website running on Daniel’s local machine is committed on `main`. Start with Node 24.15+ (24.x), Node 22.22.2+ (22.x), or Node 26+; this handoff was checked with Node 26.0.0 / npm 11.14.1. No `.env`, API keys or database setup are needed for the prototype.

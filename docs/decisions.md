@@ -204,3 +204,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Same website for teammates — 2026-12-01T17:25:15Z
 
 **Confirmed Daniel request:** ensure the localhost version is on GitHub so everyone can run it. **Verified:** served source already matches published main; use the committed lockfile, public media/fonts and current `prototype` commands. Browser session editor/form state is separate and not synchronized by source control. No new hosting or persistence decision.
+
+
+## Publish current GitHub Pages demo — 2026-12-01T17:39:51Z
+
+**Confirmed Daniel correction:** the shared Pages URL still displays the old site; update it to the current reviewed localhost version. This authorizes the current static demo deployment, distinct from AWS/production integration. Keep the existing gh-pages setup and history. [Release record](handoffs/2026-12-01-daniel-pages-current-site.md).

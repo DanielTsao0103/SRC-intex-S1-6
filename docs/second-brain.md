@@ -683,3 +683,8 @@ Keep the normal translucent navbar pill over the Get Involved photos. The unwant
 ## Team launch handoff — 2026-12-01T17:25:15Z
 
 The current website source is on `main`. [README](../README.md#run-the-current-website) now gives canonical clone, locked installation and launch commands; no environment secrets/database are needed. Historical local-only and document-only setup statements are superseded. Source reproduction was verified from a clean GitHub-main export; existing browser session edits require draft export and are not committed automatically.
+
+
+## Public demo versus source — 2026-12-01T17:39:51Z
+
+The current website must also be published at https://danieltsao0103.github.io/SRC-intex-S1-6/. Main stores source; the configured `gh-pages` branch publishes static build output. Source pushes alone do not refresh the public demo. Daniel requested correcting this mismatch. [Release record](handoffs/2026-12-01-daniel-pages-current-site.md).

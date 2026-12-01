@@ -76,3 +76,6 @@ This fast path does not approve new requirements or implementation, or cover app
 
 
 - 2026-12-01 — Correction: keep Get Involved’s normal translucent navbar pill and its original colors. Daniel meant remove the separate white page area behind the navbar, not the pill itself. This supersedes the transparent-navbar interpretation.
+
+
+- 2026-12-01 — Daniel clarified that the shared GitHub Pages URL must show the current website, not just the source repository. Publish the reviewed build to the configured Pages branch and verify the live URL; a main push alone is insufficient.
