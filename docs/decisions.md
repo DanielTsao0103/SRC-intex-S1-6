@@ -223,3 +223,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Actual donations and volunteer hours — 2026-12-01T18:28:09Z
 
 **Confirmed by Drew:** The database must store actual donations and volunteer hours, not merely inquiries expressing interest. **Assistant interpretation for normalization:** Donation receipts and volunteer-work entries are distinct source records linked to accounts and, when applicable, organizations/projects. The existing [ERD PR #13](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/13) lacks these entities and remains a draft. The course/client brief rules out real card processing or bank transfers in the student build; whether receipts are imported from an external processor is open. See [normalization discussion](database/normalization-discussion.md).
+
+
+## Refined AWS architecture recommendation — 2026-12-01T18:31:43Z
+
+**Confirmed Daniel request:** refine the AWS setup for actual requirements and established practices before final shared-brain handoff. **New source reconciled:** Drew’s `13818b5` public accounts, overlapping institutional roles and multi-pillar decisions. **Assistant recommendations, not new team approvals:** minimal modular Beanstalk/RDS stack; PostgreSQL sessions/outbox; two deployment profiles; separate Cognito staff/public policies using separate pools if needed; no premature Aurora, Redis, RDS Proxy or microservices. Email exactly-once delivery is not guaranteed by an outbox. [Rationale, gates and remaining build checklist](backend/architecture-review.md). No sign-in/provisioning authorized or performed.

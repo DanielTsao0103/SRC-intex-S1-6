@@ -2,6 +2,8 @@
 
 Preparation only. No endpoint below currently exists. The typed adapters cover pages and public inquiry intake; other rows are planned contracts. Backend/database lead must agree these contracts before implementing migrations or wiring the live UI. The current demo never instantiates the HTTP adapters.
 
+The [architecture review](architecture-review.md) refines deployment/auth defaults. Drew’s public-account and overlapping institution-role decisions on main must be integrated with the draft ERD before implementing the proposed routes below; the current adapters cover neither public identity nor organization authorization.
+
 ## Shared conventions
 
 - Base path `/api/v1`, same HTTPS origin as the frontend. Use POST for create/commands, GET for reads, PUT for complete editable-document replacement, PATCH for explicit allowed-field changes, DELETE for approved removal/archive behavior. Never mutate via GET.
@@ -9,7 +11,7 @@ Preparation only. No endpoint below currently exists. The typed adapters cover p
 - Timestamps are ISO 8601 UTC. IDs are opaque stable strings; display labels are separate. Nullable data is explicit `null`, not a magic empty ID. A PATCH omission means unchanged; explicit null clears only nullable fields. Inquiry optional form text currently uses empty strings; map to normalized nullable storage at the API boundary.
 - Writes accept only named DTO fields. Reject extra fields rather than spreading request objects into SQL updates. Server generates identity, actors, timestamps, row versions and review/publication state.
 - Item GET/save responses include a strong `ETag`, for example `"page-1-v4"`. Send that exact value in `If-Match` for PUT/PATCH/DELETE and versioned publish/restore/review commands. Missing precondition is 428; stale version is 412. Never overwrite another editor’s work automatically. A DB compare-and-swap and transaction, not the header alone, enforces this.
-- POST includes `Idempotency-Key`, 16–128 URL-safe characters. Reuse the same key for retries of the same payload. Server scopes keys to principal/session or protected public intake context, route and payload hash; different payload with reused key returns 409. Store result and business transaction atomically. Do not auto-retry writes or claim a timeout means nothing saved.
+- POST includes `Idempotency-Key`, 16–128 URL-safe characters. Reuse the same key for retries of the same payload. Server scopes keys to a stable authenticated principal or durable protected guest-intake identity, route and payload hash (not merely a rotating login session); different payload with reused key returns 409. Store result and business transaction atomically. Do not auto-retry writes or claim a timeout means nothing saved.
 - Authenticated browser writes require a session CSRF token and server Origin checks. `/session` provides the session’s anti-CSRF token; keep it in memory. HttpOnly Secure SameSite cookies carry the session; app code never sees DB/AWS secrets or stores auth tokens in localStorage. Unauthenticated POST `/inquiries` needs server-side rate/spam/size/consent/Origin controls; it is not a shortcut into protected APIs.
 - Status codes: 200 read/update/command, 201 create with Location, 204 delete; 400 malformed request, 401 expired/missing session, 403 denied, 404 unavailable, 409 conflict, 412 stale version, 413 too large, 422 invalid fields, 428 required precondition, 429 throttled, 503 unavailable. Do not return HTML login/error pages to API calls.
 - Error envelope proposal: `{ "error": { "code": "VALIDATION_FAILED", "fields": { "email": "Enter a valid email." } }, "requestId": "opaque-id" }`. Header `X-Request-Id` matches the body. Avoid SQL/stack/private data. Current transport maps status to safe general messages; allowlisted per-field server-error rendering remains future UI work.
@@ -19,20 +21,23 @@ Preparation only. No endpoint below currently exists. The typed adapters cover p
 
 | Route | Operation and authorization | Important rules |
 |---|---|---|
-| `GET /api/v1/session` | Anonymous-safe session summary; authenticated result contains role/capabilities and CSRF token | Server owns identity; never accept the demo selector as a role |
+| `GET /api/v1/session` | Anonymous-safe session summary; authenticated result contains role/capabilities and CSRF token | Server owns identity and staff capabilities; public-profile roles/affiliations are separate; never accept the demo selector as authority |
 | `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected; all unimplemented |
-| `POST /api/v1/inquiries` | Anonymous create | Validated `InquirySubmission`, required consent, duplicate/retry protections; return ID/time/New only, no private contact echo |
+| `GET/PATCH /api/v1/me` | Authenticated public or staff account edits own allowlisted profile fields | Cannot edit staff roles, issuer/subject, account verification or another account |
+| `GET /api/v1/me/inquiries` | Authenticated submitter reads own records | Public projection only; never return internal notes/triage; guest inquiry linking requires a verified flow |
+| `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |
+| `POST /api/v1/inquiries` | Anonymous create | Validated submission and consent; guest policy remains open. For authenticated institutional submissions validate acting account and affiliation server-side; return ID/time/New only. The existing form DTO does not yet carry an approved organization-context contract |
 | `GET /api/v1/inquiries`, `GET /api/v1/inquiries/:id` | Staff read, scoped/masked per role | Paginate, filter, no email-based enumeration by anonymous clients |
 | `PATCH /api/v1/inquiries/:id` | Authorized staff update | Status/owner/type/spam only; transition and owner validation; immutable original submission |
 | `POST /api/v1/inquiries/:id/notes` | Authorized append | Audited author/time from session; note correction uses explicit policy |
 | `DELETE /api/v1/inquiries/:id` | Admin archive under retention policy | Do not cascade-delete audit/contact history; reviewed hard erasure is a separate operation |
 | `/api/v1/contacts`, `/api/v1/organizations` | Staff CRUD according to capability matrix | Stable related IDs, uniqueness and FK checks; no generic “update any table” endpoint |
 | `GET/POST /api/v1/pages` | Staff draft list/create | Creation starts unpublished; known templates and schema version only |
-| `GET/PUT/DELETE /api/v1/pages/:id` | Staff read/update/trash | Body for create/update: `{document: PageDocument}`; PUT updates draft only; protected original/home policies retained; DELETE moves eligible page to recoverable trash |
+| `GET/PUT/DELETE /api/v1/pages/:id` | Staff read/update/trash | Body for create/update: `{document: PageDocument}`; PUT updates draft only; protected original/home policies retained; DELETE moves eligible page to recoverable trash and returns the tombstone ETag in its 204 response for recovery |
 | `POST /api/v1/pages/:id/publish` | Editor/Admin publish current saved revision | Recheck slug uniqueness, navigation targets, approved media/consent and latest version atomically |
 | `POST /api/v1/pages/:id/restore` | Editor/Admin restore trash to private draft | Require tombstone’s current ETag; address conflicts do not overwrite another page; never silently republish |
 | `GET /api/v1/pages/:id/revisions` | Authorized history read | Immutable revisions; restoring a revision creates a new draft/version, not a history rewrite |
-| `GET /api/v1/pages?deleted=true` | Authorized trash list (planned extension) | Return tombstones and current versions for recovery; no normal permanent-delete endpoint yet |
+| `GET /api/v1/pages?deleted=true` | Authorized trash list (planned extension) | Return tombstones; authorized `GET /pages/:id?includeDeleted=true` supplies a fresh item ETag for restore. Prepared adapter does not yet expose these query options; no normal permanent-delete endpoint yet |
 | `GET/PATCH /api/v1/site-settings`, `POST /api/v1/site-settings/publish` | Staff draft/global settings workflow | Versioned save and publish; validate every navigation destination; undo stays local until saved |
 | `GET /api/v1/public/pages?slug=...`, `GET /api/v1/public/site-settings` | Anonymous published projections | Return only published document/navigation; no drafts, versions containing private data, staff records or edit history |
 | `GET /api/v1/public/impact` | Anonymous approved aggregate | Definitions, currency, periods and as-of dates; approved source rows only |
@@ -41,6 +46,8 @@ Preparation only. No endpoint below currently exists. The typed adapters cover p
 | `GET /api/v1/field-entries`, `POST /api/v1/field-entries/:id/review` | Staff queue and permitted review | Role ambiguity resolved before access policy; approval+audit atomic; prior approved version stays live until replacement approved |
 | `POST /api/v1/media/upload-sessions`, `POST /api/v1/media/:id/complete` | Authorized upload workflow | Validate declared type/size, unique private S3 key, checksum and actual object metadata; completion is not publication |
 | `/api/v1/consents`, `POST /api/v1/consents/:id/withdraw` | Authorized consent CRUD/lifecycle | Verify each depicted person/guardian; withdrawing hides media in public projections and has explicit cache policy |
+| `/api/v1/donation-receipts` | Proposed staff-verified create/read/correction/archive or import | Team-confirmed actual donation scope; unique source reference and currency/amount validation; never count an inquiry or browser return as received money; no direct payment processing |
+| `/api/v1/volunteer-work`, `/api/v1/volunteer-work/:id/review` | Proposed capture/read/update/archive and authorized approval | Team-confirmed hours; ownership/project/organization scope; reject duplicate import; granularity awaiting normalization; do not mix with paid hours |
 | `GET /api/v1/metrics/funding` | Authorized dashboard read | Separate projected/actual series, currency/date/definition metadata; unavailable is not zero |
 | `GET /api/v1/exports/inquiries` | Admin only | Audit, filtering, safe CSV formulas; direct denied requests must fail |
 | `/api/v1/ai/drafts` | Optional staff draft generation | Approved provider, bounded inputs, explicit human send/publish; no unrestricted SQL or client-trusted actor |
@@ -54,7 +61,7 @@ Preparation only. No endpoint below currently exists. The typed adapters cover p
 |---|---|---|
 | `routes/public/Inquiry.tsx`, `app/App.tsx` | Typed payload now replaces DOM scraping. Select `createInquiryApi` only after server exists; make submit async and retain one operation key | Pending/duplicate-submit lock, abort policy, field errors, retry preserving entries, success only after server acknowledgment |
 | `demo/state.ts` | Keep as explicit demo adapter; introduce authenticated server-backed query/mutation state separately | No whole-state upload, no fallback to fixtures after API errors, cache cleared on logout |
-| `routes/admin/index.tsx` | Replace demo role selector with session provider/route gate when live mode is enabled | Logged-out/expired/forbidden screens; UI permission hints do not replace API enforcement |
+| `routes/admin/index.tsx` and future public account routes | Add public account/profile/affiliation screens; replace demo staff selector with a session/capability provider and staff identity boundary | Logged-out/expired/forbidden screens; UI permission hints do not replace API enforcement |
 | `editor/actions.ts`, `VisualEditor.tsx` | Prepared `ContentRepository` interface is the remote save/list/publish/trash seam; current actions still use session memory | Await save, hold current ETag, preserve undo/unsaved draft, present reload/compare conflict; public cache invalidates only after publication |
 | `SiteSettingsPanel.tsx`, `BuilderTools.tsx` | Add server-backed navigation/settings/history repository | Atomic global publish, recoverable archive/trash, unavailable link handling |
 | `routes/admin/Inquiries.tsx` | Replace direct `updateDemo` with scoped list/detail/mutation service | Pagination/filter query state, errors, pending controls, versioned changes and append-only notes |
@@ -74,6 +81,7 @@ Local development should proxy `/api` from Vite to the future local API for same
 
 ## Contract completion checklist before switching modes
 
+- Reconcile public identity, overlapping roles, institutional context and many-to-many pillars with Drew’s normalization and open PR #13; include confirmed actual donation receipts and volunteer hours while provider/import and hour granularity are resolved; do not infer staff permissions or received payments from inquiry types.
 - Agree response/error schema and DTO field enums with database/backend owner; generate OpenAPI from those approved server schemas. Current Markdown/types are proposals, not a generated server specification.
 - Add true server tests: unauthenticated/Viewer writes, object ownership, invalid JSON/unknown fields/SQL injection inputs, stale If-Match, duplicate idempotency key, transaction rollback, referential integrity and archived/withdrawn media.
 - Add integration tests with PostgreSQL: refresh/restart durability, multi-client edit conflict, draft privacy, read-after-write and restoration. Browser mock tests cannot satisfy this gate.

@@ -595,3 +595,16 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Files/current docs: [normalization discussion](database/normalization-discussion.md), [decisions](decisions.md), [status](status.md), this log. The unmerged ERD PR #13 is flagged as incomplete; it was not edited in this discussion.
 - Verification/limits: Checked current main and relevant source sections, reviewed documentation diff. No Excel normalization tabs, revised ERD, SQL or database-backed behavior is claimed.
 - Next owner/questions: Drew decides external receipt import versus in-app payment path, and shift-by-shift versus aggregate volunteer hours. Then construct raw sample rows and functional dependencies before 1NF/2NF/3NF.
+
+
+## 2026-12-01T18:31:43Z — daniel — aws-architecture-refinement
+
+- Requester/owner/tool: Daniel / Daniel / Codex. Scope: refine the AWS plan first, then preserve the useful team handoff. No account sign-in, resources, database or backend implementation.
+- Fresh remote main contained Drew’s `13818b5` normalization/identity decisions. Fast-forwarded and read that discussion and PR #13 metadata; preserved all teammate records and left the unmerged ERD untouched.
+- Findings: original service direction appropriate but too open-ended; lacked explicit public/staff identity boundary and launch topology, shared session choice, external-delivery caveat, provisioning-vs-coding breakdown and measurable optional-service triggers.
+- Changes: [architecture review](backend/architecture-review.md) with justified minimal stack, demo/real-service profiles, verified identity/organization scope, sessions/connection budget, transactional outbox ambiguity, upload/cache/restore safeguards, OIDC deployment, cost inputs and staged team checklist. Updated API/readiness/deployment docs, README and shared brain. Recommendations remain labeled proposals, not approved schema/cost/security certification.
+- Sources: original PRD fixed course requirements and §8, Drew’s normalization discussion, open PR #13 description; official AWS public docs cited next to claims in the review. No authenticated AWS plugin calls were attempted in this turn.
+- Verification: 21 local links resolved, Markdown fences balanced, all 15 external source links returned HTTP 200, git diff whitespace check passed. No application tests rerun for docs-only work. No measured AWS sizing/pricing or deployed/in-account audit claimed.
+- Next: team chooses owners, region/budget/profile and identity/launch scope, reconciles contracts with normalization, then separately authorizes implementation/provisioning. Context-only publication follows shared-brain fast path.
+
+- Additional concurrent context reconciled before publication: Drew’s `b936722` confirms actual donations and volunteer hours; `521fd32` proposes a hosted donation provider. Incorporated receipts/hour records and boundaries, kept provider/hour-granularity decisions open, preserved the no-direct-payment-processing constraint. These supersede the initial review’s inquiry-only scope uncertainty.

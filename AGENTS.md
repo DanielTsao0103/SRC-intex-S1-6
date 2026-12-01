@@ -82,3 +82,6 @@ This fast path does not approve new requirements or implementation, or cover app
 
 
 - 2026-12-01 — Daniel clarified CRUD scope: prepare the frontend and plan AWS hosting/database infrastructure; do not build/provision a database now. Use public documentation without sign-in if AWS plugins require authentication. No AWS account/resource access is needed for this preparation.
+
+
+- 2026-12-01 — Daniel asked to refine the AWS design for actual project needs before the team handoff. Favor justified minimal services, explicitly distinguish demo and real-service availability/cost, and reconcile fresh teammate requirements before freezing architecture. Recommendations are not approvals to provision.

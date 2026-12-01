@@ -335,3 +335,8 @@ Drew confirmed public identity roles overlap: one logged-in person may donate pe
 ## Donation and volunteer-hour normalization scope — 2026-12-01T18:28:09Z
 
 Drew confirmed that actual donation receipts and volunteer hours belong in the database. The [discussion record](database/normalization-discussion.md) now lists proposed raw records and unresolved payment-source/hour-granularity questions. PR #13's ERD is incomplete for this clarified scope and should be revised after the normalization workbook, not treated as implementation-ready. No workbook, SQL, backend or payment processing exists from this decision.
+
+
+## AWS plan reviewed and reconciled — 2026-12-01T18:31:43Z
+
+[Refined architecture and team checklist](backend/architecture-review.md) is the current recommendation: single modular Beanstalk app, external RDS PostgreSQL, private S3, managed identity, secrets and operations; PostgreSQL sessions/outbox avoid premature cache/queue services. Demo/real-service network and availability profiles are explicit. Drew’s newly merged public-login, overlapping role/affiliation and multi-pillar requirements are incorporated; PR #13 remains unmerged and schema normalization incomplete. API/readiness/deployment docs cross-link the review. Documentation review/link checks only; no code, database, provisioning or deployment changed.

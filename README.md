@@ -15,7 +15,7 @@ Shared repository established November 30, 2026 at https://github.com/DanielTsao
 
 ## AWS backend preparation
 
-The frontend remains a session-only demo. [AWS readiness plan](docs/backend/aws-readiness.md) and [API/integration contracts](docs/backend/api-contract.md) map the future Beanstalk/PostgreSQL backend. Typed HTTP adapters are prepared and tested with mocks, but are deliberately not connected; no database or cloud resources were created.
+The frontend remains a session-only demo. [Refined AWS architecture and team checklist](docs/backend/architecture-review.md), [readiness plan](docs/backend/aws-readiness.md) and [API/integration contracts](docs/backend/api-contract.md) map the future Beanstalk/PostgreSQL backend. Typed HTTP adapters are prepared and tested with mocks, but are deliberately not connected; no database or cloud resources were created.
 
 ## Run the current website
 

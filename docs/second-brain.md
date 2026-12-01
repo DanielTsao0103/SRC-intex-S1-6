@@ -693,3 +693,8 @@ The current website must also be published at https://danieltsao0103.github.io/S
 ## AWS integration preparation — 2026-12-01T18:21:41Z
 
 The site remains a frontend simulation, not persistent production CRUD. Daniel now requests readiness/planning only, no database creation, using no-sign-in research. Typed inquiry data now replaces HTML scraping; inactive HTTP/content/intake adapters prepare a future service boundary with version/idempotency/CSRF/error handling. AWS hosting/DB plan maps all workflow families and remaining integration gates. [Readiness](backend/aws-readiness.md), [contracts and cutover map](backend/api-contract.md). No cloud account inventory or resources were accessed/created.
+
+
+## Current AWS team handoff after review — 2026-12-01T18:31:43Z
+
+Start with [architecture review and setup/build checklist](backend/architecture-review.md), then [API contracts](backend/api-contract.md) and [readiness inventory](backend/aws-readiness.md). The review now includes Drew’s public identity/affiliation decisions and coordination with open PR #13; it does not replace the normalization work. Frontend/demo and mocked adapters exist; real server/auth/SQL/offline sync/media/email/metrics and cloud setup remain to build. Core recommendation: one Beanstalk application plus private external RDS, S3, managed identity, Secrets Manager and CloudWatch. Course-demo versus real-service topology, deferred services, costs, recovery and decision gates are explicit. Drew also confirmed actual receipt/hour storage; region/budget/profile/public intake, provider/import source and hour granularity remain unresolved; no named teammate assignment was invented.
