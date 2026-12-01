@@ -918,6 +918,20 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Verification: append to fresh remote main, verify exact four-file change and remote contents. No implementation, database, provider onboarding, payment or import test.
 - Remaining: Daniel/client identify provider and format. No normalization workbook stage marked complete. Trello follow-up remains unsynced; matching Daniel-owned card has not been identified or updated.
 
+## 2026-12-01T22:02:21Z — seth — aws-continuation-source-and-http-check
+
+- Requester / owner / tool: Seth Sherman / Seth / Codex desktop plus read-only Antigravity review.
+- Branch / baseline: main `988db40`, descendant of `bac33af`; separate `aws-deploy-current` checkout preserves existing dirty workspace folders. Context-only fast path.
+- Request: refresh project/course context, inspect source, verify sample settings one stage at a time and prepare for production package work. Seth supplied the public environment URL during this session.
+- Verified: HTTP GET returned 200 and AWS Node.js sample title. Existing frontend production build passes locally on Node 24.22.0 / npm 12.2.0; no production Express runtime/start script/health implementation/package exists in inspected main. Reviewer report checked against source, no reviewer edits.
+- Proposal/rationale: first inspect actual public-IP setting, retain sample `/`/200; subsequent reviewed runtime/package stage avoids uploading an unvalidated repository ZIP. No new schema or backend feature scope adopted.
+- Sources/files: current user input; preserved original course brief/PRD, package/source files, official AWS VPC/bundle docs; this log, status, decisions and AWS research updated.
+- Checks/limits: clean checkout and commit ancestor check, HTTP request, locked install and TypeScript/Vite build after filesystem-sandbox retries. Existing verification result follows below. No authenticated AWS access/configuration audit, DB/auth/API test, real-browser certification, AWS mutation or deployment.
+- Next/owner: Seth reports Configuration screen public-IP setting. Codex guides remaining settings/network/IAM checks and prepares the actual runtime/package in the subsequent implementation stage. DB/secrets/DNS/TLS/pipeline/access/handoff remain incomplete.
+- Follows up: `2026-12-01T21:44:16Z — seth — aws-sample-launch-and-github-sync`; supersedes URL/HTTP-response unknown only.
+- Follow-up confirmed user report: Seth inspected the requested setting and answered **Enabled**. Current status/decision/research reconciled; next read-only stage is public route table Routes and Subnet associations. No AWS setting changed; actual instance IP/routes/security and managed updates remain unverified.
+- Final local checks: `npm run verify --prefix prototype` passed all 18 existing suites after retrying the same esbuild filesystem-sandbox restriction outside the sandbox. These are DOM simulations/mocked contracts, not real-browser, server authorization, DB or AWS acceptance tests. Four-file documentation diff checked for whitespace, scope and credential patterns; no app/manifest/lockfile changes. Publication uses a refreshed main and non-force push; final commit/readback are provided in the chat handoff.
+
 ## 2026-12-01T22:03:15Z - daniel - monthly-report-key-and-yearly-history
 
 - Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.

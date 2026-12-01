@@ -1,5 +1,13 @@
 # Project status
 
+## AWS sample response and source checked — 2026-12-01T22:02:21Z
+
+**Verified result:** Codex fetched Seth's supplied `http://intex-web-754947719325.us-west-1.elasticbeanstalk.com/` and received HTTP 200 with title **AWS Elastic Beanstalk - Node.js Sample Application**. This supersedes the earlier URL/response-unknown status below; authenticated health/configuration remains unverified.
+
+Fresh main `988db40` contains AWS sync `bac33af` and newer team context. Existing dirty workspace folders were preserved using a separate `aws-deploy-current` checkout. Source inspection and read-only Antigravity review found no production Express server, start script, implemented live/ready routes or Beanstalk package. The React/Vite production build passed locally on Node 24.22.0 / npm 12.2.0 after a filesystem-sandbox retry. This is a static build, not a deployable production app.
+
+**Confirmed user report:** Seth inspected the running environment and reports **Instance public IP address = Enabled**. This resolves the earlier final-setting uncertainty, without independently verifying actual instance addressing or routes. **Next small stage:** inspect public route table `rtb-0065d32a0d5e09181`, its active `0.0.0.0/0` Internet Gateway target and both public subnet associations; then security groups, IAM and update settings. Keep sample health `/` with success `200`. [Evidence and package preparation proposal](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-url-and-current-source-inspection). Database/secrets, authentication, custom DNS/TLS, real deployment, pipeline/access and course evidence remain unfinished.
+
 ## AWS sample environment launched — 2026-12-01T21:44:16Z
 
 **Confirmed user report (Seth):** the Elastic Beanstalk environment `intex-web` in application `intex`, account `754947719325` / `us-west-1`, launched successfully and shows **green / Ok** health. This is the AWS sample application, not the production SR&C website. Codex did not independently access AWS or test the environment URL.

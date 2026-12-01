@@ -1,5 +1,27 @@
 # AWS deployment brainstorm for SR&C
 
+## Sample URL and current source inspection
+
+Date: 2026-12-01T22:02:21Z. Requester/owner: Seth Sherman. Tool: Codex desktop with read-only Antigravity review, conversation `8e8ddac0-1a81-4d82-8af6-ea60deb0c8ef`. This supersedes only the earlier URL/response-unknown status; other setup uncertainty remains.
+
+**Repository:** separate checkout `C:/Users/sethS/Documents/ChatGPT/Intex/aws-deploy-current` began on main `988db40`, descendant of supplied AWS sync `bac33af5eeb1ca1494519b17d8e8c589821b58c0`. The workspace root is an unborn repository; `repo-context` has dirty/untracked work and an older remote name. Both were preserved. Startup instructions, current shared records, deployment/backend documentation, PRD and preserved original course brief were inspected. Original requirements remain unchanged.
+
+**HTTP evidence:** Seth supplied `http://intex-web-754947719325.us-west-1.elasticbeanstalk.com/`. PowerShell Invoke-WebRequest returned 200, the same final HTTP URL and title `AWS Elastic Beanstalk - Node.js Sample Application`. Web research could not fetch this endpoint, so this evidence comes from the local HTTP client. No authenticated AWS read occurred; AWS CLI was not found on PATH. A public response does not audit IAM, networking, configured platform/health, TLS or database readiness.
+
+**Source findings checked against Antigravity's report:** `prototype/package.json` has React dependencies and Vite build/dev/preview scripts, no Express or start script. No root package.json/Procfile, production server or health routes exist. `prototype/scripts/editor-mcp.mjs` is a loopback-only editor bridge. `prototype/src/demo/state.ts` and `prototype/src/routes/admin/index.tsx` retain in-memory synthetic data and simulated roles. HTTP adapters do not implement a backend. Antigravity reported no edits; workspace status was checked afterward. Its suggested architecture is not implemented or verified in AWS.
+
+**Preparation executed:** locked frontend install succeeded with a workspace-local npm cache after the default cache was denied. `npm run build --prefix prototype` passed TypeScript and Vite on Node 24.22.0 / npm 12.2.0 after esbuild needed a filesystem-sandbox retry for parent-directory reads. Manifest and lockfile unchanged. This does not verify the reported AWS Node 26 runtime or a Beanstalk package. Existing verification suites are run separately; result is recorded in the work log. No app source, deployment, migration or AWS configuration changed.
+
+**Next console stage, read only:** us-west-1 > Elastic Beanstalk > Environments > intex-web > Configuration; locate **Instance public IP address** and report Enabled/Disabled/Subnet default. AWS documentation calls the category **Network**; Seth's creation screen used **Networking > Additional network details**. Use the running screen's actual labels. If Subnet default, verify subnet auto-assignment plus actual EC2 public addressing before deciding whether an explicit Enabled change is necessary. Public IP alone does not prove safe ingress or an active IGW route.
+
+**Follow-up user report:** Seth answered **Enabled** after this inspection request. This supersedes final public-IP-setting unknown, not actual EC2 address/route/SG verification. No change was requested or performed. Next read-only check: VPC > Route tables > `rtb-0065d32a0d5e09181` > Routes, confirm destination `0.0.0.0/0`, target `igw-...`, status Active; inspect Subnet associations for both public subnet IDs. An Internet Gateway connects the public VPC path to the internet; the route and relevant subnet associations must both be verified. Private DB subnets must not inherit that public route. [AWS route table console guide](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html).
+
+**Subsequent checks:** actual VPC/subnet associations and active default IGW route; ALB-to-instance security-group rules; environment ID/version/platform/capacity; effective IAM trust, managed/inline policies and boundaries; managed updates/window; sample process `/`/success `200`. Keep the existing sample health path until real readiness is implemented and tested.
+
+**Next implementation proposal:** a feature branch for Express serving built React using platform PORT, lightweight `/health/live`, bounded `/health/ready`, JSON unknown-API responses, graceful shutdown, reproducible package and extracted-package smoke tests. Readiness must not claim a database check before a required DB check is actually wired. Preserve visible demo limitations. DB/auth/schema integration follows deliberate team coordination, not an invented schema in this inspection stage.
+
+Official AWS sources refreshed: [Standard VPC console settings](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/configuring-standard-vpc.html) and [source-bundle requirements](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/applications-sourcebundle.html). A bundle must have no enclosing parent directory; the repository ZIP is not a validated deployment package.
+
 Date: 2026-12-01T18:05:14Z. Requester: Seth Sherman. Tool: Codex desktop. Classification: research findings and assistant proposals, not approved architecture or implementation.
 
 Seth requested a slideshow explaining offline entry/photo capture, reconnect synchronization, separate staff/public URLs and the supplied AWS course constraints. No AWS resources, live permissions, app code or deployment settings changed.

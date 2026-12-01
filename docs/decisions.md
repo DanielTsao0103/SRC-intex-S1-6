@@ -1,4 +1,11 @@
 # Decision register
+
+## AWS continuation baseline — 2026-12-01T22:02:21Z
+
+**Confirmed Seth instruction:** progress one manageable stage at a time, use actual console labels and preserve team/local changes. **Verified finding:** supplied environment URL returns HTTP 200 with the AWS sample title; main `988db40` has a buildable frontend but no production Express runtime/package or implemented health routes. **Assistant recommendation:** inspect public-IP setting first, retain sample ALB `/`/200, then prepare a reviewed serving wrapper/package in a subsequent implementation stage. No AWS setting, schema or application behavior changed. [Evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-url-and-current-source-inspection).
+
+**Follow-up confirmed user report:** Seth reports the running environment's **Instance public IP address = Enabled**. Next verify the active public IGW route and subnet associations; no setting change needed from this reported value. Actual routing/security/IAM and managed updates remain unverified.
+
 | ID | Date | Decision or question | Origin | Status | Owner / next step |
 | --- | --- | --- | --- | --- | --- |
 | D001 | 2026-11-30 | Daniel Tsao is Product Owner; also develops. | Explicit conversation | Confirmed | Daniel |
