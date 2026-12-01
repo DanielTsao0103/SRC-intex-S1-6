@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Handoff template only; not active application configuration",
+  "primaryDonorJurisdiction": "US",
+  "legalRecipient": {
+    "legalName": null,
+    "ein": null,
+    "formationCountry": null,
+    "mailingAddress": null,
+    "eligibilityStatus": "unverified",
+    "classification": null,
+    "effectiveFrom": null,
+    "effectiveTo": null,
+    "evidenceReference": null,
+    "verifiedBy": null,
+    "verifiedAt": null
+  },
+  "fiscalSponsor": {
+    "relationshipStatus": "unknown",
+    "legalRecipientId": null,
+    "agreementReference": null,
+    "receiptIssuerConfirmed": false
+  },
+  "acknowledgments": {
+    "mode": "draft_preview_only",
+    "officialIssuanceEnabled": false,
+    "approvedTemplateVersion": null,
+    "authorizedFinanceOwner": null
+  },
+  "provider": {
+    "candidate": "Zeffy",
+    "organizationAccountVerified": false,
+    "approvedCampaignUrl": null,
+    "receiptAuthority": "unconfirmed",
+    "importMappingVerified": false
+  },
+  "policies": {
+    "volunteerExpensePolicyReference": null,
+    "retentionPolicyReference": null,
+    "solomonIslandsRegistrationReference": null,
+    "taxResearchReviewedOn": "2026-12-01",
+    "taxPolicyApprovedBy": null
+  }
+}

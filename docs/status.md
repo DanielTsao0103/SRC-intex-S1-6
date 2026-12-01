@@ -1,4 +1,8 @@
 # Project status
+## U.S. donor tax research and database handoff - 2026-12-01T19:14:29Z
+
+Daniel confirmed a primarily U.S. donor audience and asked to proceed with explicit legal-status placeholders because recognition/sponsor details are unavailable. [Research](research/us-donor-international-tax-2026-12-01.md) covers current 2026 federal rules, volunteer time versus expenses, international control, receipts, special gifts and local-adviser questions. [Database handoff](database/donation-tax-records.md) contains candidate entities, null setup fields, owners, receipt workflows and 20 proposed scenarios. It incorporates Drew's actual-donation/hour scope and the prepared Zeffy link. IRS recognition remains unverified; no official receipt, tax filing, database or provider integration has been created. These are research findings and design proposals, not a final schema or professional tax opinion. Publication/check receipt is in the work log.
+
 Latest course-source check: December 1, 2026. Sections below retain dated project history.
 
 **Course submission:** 4/14 required slots received at approximately 11:33 AM MST: service project plus all three Monday slots. Tuesday and Wednesday each have one missing slot; Thursday has eight. SQL and ERD are file uploads. Team presentation remains Friday December 4, 1:15–2 PM MST, TNRB 2325. No rubrics/results published. See the [full source audit](research/course-source-audit-2026-12-01.md) for evidence, coverage and limits.

@@ -87,3 +87,5 @@ This fast path does not approve new requirements or implementation, or cover app
 - 2026-12-01 — Daniel asked to refine the AWS design for actual project needs before the team handoff. Favor justified minimal services, explicitly distinguish demo and real-service availability/cost, and reconcile fresh teammate requirements before freezing architecture. Recommendations are not approvals to provision.
 
 - 2026-12-01 — Source audit correction: PRD recommendations are not instructor rules. The direct-payment exclusion is Assistant proposal BOUND-01; SQL and ERD are live file-upload slots. Use the dated course-source audit and retain source/date distinctions when updating the shared brain.
+
+- 2026-12-01 - Daniel clarified most donors are U.S.-based. IRS recognition/sponsor details may exist but are unavailable; use explicit null placeholders and a later verification handoff. Build working donation/hour/expense demo screens plus research, while deferring the real database. Never infer tax eligibility from an EIN or value volunteer time as a tax deduction.

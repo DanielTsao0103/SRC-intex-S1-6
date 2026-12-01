@@ -26,3 +26,8 @@ The current static prototype has no payment integration or database. A future `D
 - [Bank payment timing and verification](https://support.zeffy.com/paying-by-bank-transfer-ach-pad-how-it-works-tzl4w) and [supported countries/currencies](https://support.zeffy.com/supported-countries-and-currencies-on-zeffy-q0d8l)
 - [Zeffy API](https://support.zeffy.com/get-started-with-the-zeffy-api-yourg) and [payment exports](https://support.zeffy.com/export-or-download-all-payments-or-tickets-associated-with-a-specific-form-u0tyj)
 - [PRD §3 recommended student-build boundary](../prd-readable.md)
+
+
+## Tax-record integration follow-up - December 1, 2026
+
+Before activating receipts, use the [tax handoff](../database/donation-tax-records.md) to verify legal recipient, eligibility dates, benefit wording and which system is the authoritative issuer. Provider verification does not establish every donor's deductibility. Import the charity gift separately from a voluntary provider tip, fees, refunds and payout batches; confirm actual export fields before implementation. Missing IRS/sponsor information remains unverified per Daniel; no invented EIN or live campaign is supplied.

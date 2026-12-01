@@ -56,3 +56,8 @@ The [December 1 course source audit](research/course-source-audit-2026-12-01.md)
 ## Additional checked research — December 1, 2026
 
 [Solomon Islands story context](research/solomon-islands-story-context-2026-12-01.md) records Tourism Solomons, UNICEF, MEHRD and IFAD sources, conflicting numeric estimates, editorial use and attribution boundaries. This supplements the preserved planning-source list. The original PRD's short-name references have been updated to SR&C at Daniel's request; the original exported artifact is no longer byte-for-byte identical to its initial checksum.
+
+
+## U.S. donor and international nonprofit tax research - December 1, 2026
+
+[Research with primary-source links](research/us-donor-international-tax-2026-12-01.md): IRS, current U.S. Code section 170 and Solomon Islands IRD. The supplied KPMG page was read and identified as general corporate international-tax context, not proof of charitable deductibility. [Database handoff and empty setup template](database/donation-tax-records.md) translate the research into proposed records, ownership, review rules and 20 synthetic acceptance cases. Current 2026 guidance is distinguished from older publication editions.
