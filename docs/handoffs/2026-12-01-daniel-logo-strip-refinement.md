@@ -13,3 +13,6 @@ Date: 2026-12-01T08:49:06Z. Requester/owner: Daniel Tsao. Tool: Codex. Branch: `
 **Accessibility scope:** user expressly removed the on-page pause UI. System reduced-motion support remains, but this change does not establish WCAG Pause/Stop/Hide compliance or full accessibility acceptance.
 
 **Publication:** reviewed source/context prepared together under the continuing push-after-review authorization; source receipt follows. No Pages/AWS deployment.
+
+
+Publication receipt — 2026-12-01T08:50:24Z: [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.

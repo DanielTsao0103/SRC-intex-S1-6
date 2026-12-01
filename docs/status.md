@@ -266,3 +266,6 @@ The source/guide/shared brain are published; gh-pages remains `082c62937209ebf10
 ## Collaborator-strip polish — 2026-12-01T08:49:06Z
 
 Removed pause/resume, hover pausing, the organization dropdown and Provo/under-logo captions; tightened logo sizing and spacing. All eight official assets verified, build and relevant suites passed, desktop/narrow browser and continuous-hover motion checked. [Handoff](handoffs/2026-12-01-daniel-logo-strip-refinement.md). System reduced-motion/editor stability remains; full accessibility acceptance is not asserted. No live deployment.
+
+
+Publication receipt — 2026-12-01T08:50:24Z: [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.

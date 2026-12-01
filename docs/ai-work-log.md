@@ -485,3 +485,9 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Changes: removed controls/disclosure/captions and hover pause; normalized spacing/sizes, retained edge fade, reduced-motion support and prospective labeling. Asset verification recorded in sources.json; original logo bytes unchanged.
 - Verified: all eight official endpoints 200 with seven byte matches and TalentStorehouse SVG path match; build, site-polish and journey checks; desktop/narrow browser, image loading and running animation on hover. [Handoff](handoffs/2026-12-01-daniel-logo-strip-refinement.md) records evidence and limits.
 - Files: ProspectiveCollaborators.tsx, collaborators.css, asset provenance and shared-brain/handoff docs. No dependency or backend changes. No full WCAG/brand-permission assertion. No Pages/AWS deployment; source receipt follows.
+
+
+## 2026-12-01T08:50:24Z — daniel — logo-strip-publication
+
+- Owner/tool: Daniel / Codex. [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.
+- Documentation-only receipt in status, handoff and this log; previous build/browser/source verification applies to the identical merged source.
