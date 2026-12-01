@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Public subnet association rows supplied
+
+Date: 2026-12-01T22:09:26Z. Seth supplied two rows in response to the same public route table's **Subnet associations > Explicit subnet associations** request: `intex-subnet-public2-us-west-1c`, `subnet-0f94b2ef0809b2ec8`, 10.20.2.0/24; and `intex-subnet-public1-us-west-1a`, `subnet-0e3d74033fcc29c29`, 10.20.1.0/24. No extra rows were supplied. These match the plan and, together with the preceding active `0.0.0.0/0` IGW route, support the public routing path. Source is user-pasted console evidence; table/tab identity follows the prompt and is not in the rows themselves. Actual EC2 addressing, private DB table isolation and SG restrictions remain separate checks.
+
+Next stage, inspect only: EC2 > Instances, identify the running intex-web instance (verify its environment-name tag if ambiguous), select it and inspect **Security**, attached **Security groups** and **Inbound rules**. Capture group IDs and Type/Protocol/Port range/Source for all attached groups, since rules aggregate. Desired app ingress is from the ALB security group on the configured nginx proxy port, not arbitrary internet or public Node/SSH ports; confirm actual port and source-group ownership before recommending any change. Follow with ALB group identity/listeners/rules, private DB routing, IAM and managed updates. No AWS mutations or app tests this turn. Official [EC2 security-group guidance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/changing-security-group.html) and [Beanstalk instance guidance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.managing.ec2.html) refreshed.
+
 ## Public default route row supplied
 
 Date: 2026-12-01T22:07:50Z. Seth supplied a console row after the request to inspect `rtb-0065d32a0d5e09181`: destination `0.0.0.0/0`; target `igw-0bc7b7e5ee70cfbbc`; status **Active**; propagated **No**; origin **Create Route**. The linked target is the us-west-1 Internet Gateway console. This is user-supplied console evidence, not an authenticated Codex AWS read. Table identity is contextual from the preceding request; the row itself does not display table/VPC IDs.

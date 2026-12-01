@@ -1,5 +1,9 @@
 # Decision register
 
+## AWS public association evidence — 2026-12-01T22:09:26Z
+
+**User-supplied result, no new design decision:** the requested public route-table association rows match both planned public subnet IDs/CIDRs. This advances routing evidence, not full network/security verification. Next read-only stage is instance security-group membership/inbound rules; retain existing public-app/private-DB/no-NAT design. [Evidence and limits](research/2026-12-01-seth-aws-deployment-brainstorm.md#public-subnet-association-rows-supplied).
+
 ## AWS active public route evidence — 2026-12-01T22:07:50Z
 
 **Confirmed user-supplied evidence, no new architecture decision:** Seth's requested route-table row shows `0.0.0.0/0` to `igw-0bc7b7e5ee70cfbbc`, **Active**. Retain existing public-app/no-NAT choice; next verify the two public subnet associations before claiming the intended routing is verified. No route or AWS setting changed. [Current evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#public-default-route-row-supplied).

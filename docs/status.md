@@ -1,5 +1,9 @@
 # Project status
 
+## AWS public subnet associations supplied — 2026-12-01T22:09:26Z
+
+**Confirmed user-supplied console evidence:** after the requested Explicit subnet associations check on public table `rtb-0065d32a0d5e09181`, Seth supplied exactly the planned public rows: `subnet-0f94b2ef0809b2ec8` / 10.20.2.0/24 / us-west-1c and `subnet-0e3d74033fcc29c29` / 10.20.1.0/24 / us-west-1a. Combined with the preceding active IGW default-route row, this supports the intended public-subnet routing. Table/tab identity follows the request; Codex has not independently read AWS. Next inspect the running intex-web EC2 instance's attached security groups and inbound rules. Actual EC2 addressing, private DB routing, ALB/instance SG restrictions, IAM and managed updates remain unverified. No configuration changed.
+
 ## AWS public route supplied — 2026-12-01T22:07:50Z
 
 **Confirmed user-supplied console evidence:** in response to the requested check of `rtb-0065d32a0d5e09181`, Seth pasted destination `0.0.0.0/0`, target `igw-0bc7b7e5ee70cfbbc`, status **Active**, propagated **No**, origin **Create Route**. This resolves the earlier missing default-route-row evidence; it is not an independent AWS read or proof of subnet associations. Next inspect **Subnet associations**, specifically **Explicit subnet associations**, for public subnets `subnet-0e3d74033fcc29c29` and `subnet-0f94b2ef0809b2ec8`. Private DB subnet routing, actual instance addressing, SG/IAM and managed updates remain unverified. No AWS changes.

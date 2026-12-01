@@ -958,3 +958,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Rationale/next: default-route-row evidence is now supplied; next Seth checks both public subnet IDs under Subnet associations > Explicit subnet associations. No network setting change needed from this row. Actual associations, EC2 addressing, private DB isolation, SG/IAM and managed updates remain unverified.
 - Files/sources/checks: status, decisions, AWS research and this log; current user row and official AWS route-table console guide. Reviewed four-file documentation diff and whitespace; no app/infrastructure mutation or runtime test required/performed. Context-only writeback follows shared-brain fast path.
 - Follows up: `2026-12-01T22:02:21Z — seth — aws-continuation-source-and-http-check`; supersedes missing active-route-row evidence only. Production package and remaining course deployment work remain pending.
+
+## 2026-12-01T22:09:26Z — seth — aws-public-subnet-associations
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed from `2bf4702`. Existing workspace work preserved.
+- Input/result: user-pasted requested association rows match public subnet IDs `subnet-0f94b2ef0809b2ec8` / 10.20.2.0/24 and `subnet-0e3d74033fcc29c29` / 10.20.1.0/24. Combined with prior active IGW route, public routing evidence advances. No independent AWS read or complete security claim.
+- Rationale/next: inspect running intex-web EC2 instance Security, all attached group IDs and inbound rules; group allow rules aggregate. ALB source ownership, actual instance addressing, private DB routing, IAM and managed updates remain unverified. No new architecture decision or setting change.
+- Files/sources/checks: status, decisions, AWS research and this log; current console rows and official EC2/Beanstalk guidance. Four-file documentation diff/whitespace reviewed; no app/dependency/infrastructure mutation or runtime test. Context-only main writeback; follows `2026-12-01T22:07:50Z — seth — aws-active-public-route-evidence`.
