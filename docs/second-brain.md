@@ -668,3 +668,8 @@ Daniel prefers a clean continuous logo ribbon with no pause button, Provo captio
 ## Current persona and design refinement context — 2026-12-01T09:29:01Z
 
 Daniel requested ten review/refinement loops, improved donor imagery and responsive navbar sizing. The actual team FigJam personas are **Jeff** (trust/evidence/easy giving conversation) and **Samantha** (useful service with limited time/budget and community agency); these supersede the earlier suggested personas as inputs to this QA exercise. Ten AI-simulated rounds plus real Chromium browser checks are complete. [Handoff](handoffs/2026-12-01-daniel-ten-round-persona-qa.md) includes the new Irene Scott/AusAID Solomon Islands teaching photo provenance, fixes, accessible editor refinements, route matrix, regression and audit results. No real partnership, outcome, enrollment, social account, production persistence or human usability evidence was invented.
+
+
+## Photo-first choice page — 2026-12-01T15:34:53Z
+
+Daniel wants the Get Involved choice to feel immersive, fun and lively. This page now omits the prototype/reset banner and white navbar background, so the photographs start at the top; navigation remains legible and the compact menu uses a dark open surface. Other routes retain their existing presentation. [Scope and evidence](handoffs/2026-12-01-daniel-immersive-get-involved.md).

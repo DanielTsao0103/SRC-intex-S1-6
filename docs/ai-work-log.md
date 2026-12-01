@@ -509,3 +509,12 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Owner/tool: Daniel / Codex. [PR #9](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/9) merged at `3bf60ebab456018c3ca663168918d5ec3bb1f0d5`, exact tree match to reviewed/tested `0acae4179b288e6a90e83fc42d6fbf1d617f6704`. Local main fast-forwarded; remote SHA independently verified.
 - Ten review/refinement rounds, 17 passing suites and browser/audit evidence are in the [handoff](handoffs/2026-12-01-daniel-ten-round-persona-qa.md). This receipt changes documentation only. No configured CI checks; do not relabel local checks as CI.
 - Source and shared brain published; gh-pages remains `082c629`, no live hosting deployment. Temporary QA sessions stopped; existing local development site remains. Production/manual acceptance owners and limits unchanged.
+
+
+## 2026-12-01T15:34:53Z — daniel — immersive-get-involved
+
+- Requester/owner/tool: Daniel / Daniel / Codex; branch `daniel/immersive-get-involved`. Confirmed request: remove the top bars on Get Involved so imagery fills the screen. Source: Daniel’s screenshot and correction in this chat.
+- Changes: page-specific Layout banner suppression and CSS for transparent overlay navigation, photo gradient, desktop/phone spacing and forced-colors controls. No dependencies or data changes.
+- Verified: build/typecheck and journey suite; real browser at 1440×900, 820×600, 390×844 and 320×568; image y=0, no banner or horizontal overflow, menu opening/Escape, both choice destinations. White phone-menu controls verified after specificity refinement. An initial repeat check used the wrong script path; corrected to `prototype/verification/journey-checks.mjs`.
+- Files: `prototype/src/app/Layout.tsx`, `prototype/src/styles/cirro.css`, AGENTS and shared-brain documents. [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) records scope and limits.
+- Publication: source PR/main receipt follows under prior authorization; no Pages/AWS deployment. Existing production/manual acceptance limits remain unchanged.
