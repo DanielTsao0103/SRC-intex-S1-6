@@ -1,5 +1,9 @@
 # AWS deployment brainstorm for SR&C
 
+## Manual console guidance resumed
+
+Date: 2026-12-01T22:49:56Z. Seth cancels proposed browser assistance: “Never mind let's just continue as we were.” Browser work stopped without further browser calls. This supersedes pending authentication/takeover as the current next action; no sign-in completion or cloud change is claimed. Resume user-operated EC2 > Security Groups > Create security group for `intex-db-sg`, project VPC, one PostgreSQL TCP5432 inbound source app group `sg-0b658223c4a7bc03e`. If already created, use existing group and collect ID rather than duplicate. Then RDS PostgreSQL setup continues. Earlier connection research remains historical; do not request browser authentication or CLI setup absent a new user request.
+
 ## Direct AWS assistance connection check
 
 Date: 2026-12-01. Seth asks whether AWS can be connected for Codex to do setup. Plugin Management discovery returned no active workspace connections and no suitable available AWS infrastructure plugin. AWS Data Analytics is disabled by admin/unavailable and scoped to analytics, not the requested RDS/Beanstalk workflow. No installation, connection, IAM delegation or credential creation attempted. Earlier CLI inventory found no aws command; this turn does not install it.

@@ -1134,3 +1134,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Updated discussion, decisions, status, log. Proposed period integrity and exact-version report evidence; no final physical schema or test completion claimed.
 - Verification: exact four-file remote content publication; Trello update to Daniel's 2NF card follows, preserving In progress and remaining work.
 - Next: business names, revenue categories and paid/volunteer hour definitions through structured questions.
+
+## 2026-12-01T22:49:56Z — seth — resume-manual-aws-guidance
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through 7113344, preserving team changes.
+- Confirmed instruction: cancel browser assistance and continue prior manual console workflow. Browser activity closed with no further browser calls; no successful authentication or AWS changes claimed.
+- Next: user creates/reuses intex-db-sg in project VPC with PostgreSQL TCP5432 from app group sg-0b658223c4a7bc03e and reports ID. DB subnet-group creation remains user-reported; no DB instance created.
+- Files/checks: status, research, log; three-file documentation-only diff/whitespace check, no runtime test or cloud mutation. Supersedes pending browser handoff in 2026-12-01T22:45:53Z connection entry. Shared-brain fast path.
