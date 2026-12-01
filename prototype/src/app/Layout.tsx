@@ -9,7 +9,7 @@ export function Layout({ path, onReset, children }: { path: string; onReset: () 
     }}>Skip to main content</a>
     <DemoBanner onReset={onReset} />
     <header className="site-header">
-      <a className="logo" href="#/" aria-label="SRCA home">SRCA <span>Solomon Rise and Care Association</span></a>
+      <a className="logo" href="#/">SRCA <span>Solomon Rise and Care Association</span></a>
       <nav aria-label="Main navigation">{navigation.map(([href, label]) => <a key={href} href={`#${href}`} aria-current={path === href ? 'page' : undefined}>{label}</a>)}</nav>
     </header>
     <main id="main" tabIndex={-1}>{children}</main>

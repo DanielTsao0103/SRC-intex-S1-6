@@ -1,5 +1,7 @@
 # Presentation pass verification
 
+> Historical builder run: slice 1 was later committed locally at `3d683a4`, design at `38954ed`. Claude QA round 1 subsequently ran browser checks and found D1–D10. See [current QA evidence and fix-round results](fix1-results.md); the old not-run rows below describe this earlier builder run only, not current QA coverage. Neither commit is pushed; the current fix patch is uncommitted.
+
 2026-12-01 UTC; OpenAI Codex (CLI), dispatched by Claude orchestrator for Daniel. Branch `daniel/prototype-lofi`, base and unchanged HEAD `3d683a4f01ae711805d0630a0324bba672588663`. Earlier slice-1 log describes its then-uncommitted state; this pass verified that the orchestrator committed slice 1 at this SHA. This pass remains uncommitted/local only. No remote refresh, push, PR or deployment.
 
 ## Commands actually run

@@ -14,7 +14,7 @@ export function Home() {
   return <>
     <section className="hero"><div><p className="eyebrow">Solomon Rise and Care Association</p><h1 tabIndex={-1}>Our mission</h1><p>Education. Basic human needs. Job creation.</p><p>Mission wording awaiting client approval.</p><a className="cta-link" href="#/mission-video">Learn more <span aria-hidden="true">→</span></a></div><PhotoPlaceholder /></section>
     <Band title="What we do"><div className="cards">{pillars.map(p => <article className="card" key={p.slug}><h3>{p.name}</h3><p>Goals and projects awaiting approved content.</p><a href={`#/pillars/${p.slug}`}>Explore {p.name.toLowerCase()}</a></article>)}</div></Band>
-    <Band title="Get involved" variant="involve"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) →</a><a className="card cta-link" href="#/volunteer">Volunteer or mentor →</a></div></Band>
+    <Band title="Get involved" variant="involve"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) <span aria-hidden="true">→</span></a><a className="card cta-link" href="#/volunteer">Volunteer or mentor <span aria-hidden="true">→</span></a></div></Band>
     <Band title="About SRCA" variant="about"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
     <Band title="Results"><EmptyState>{resultsMessage}</EmptyState></Band>
   </>;
@@ -33,7 +33,7 @@ export function WorkWithUs() {
       <article className="card"><h3>Funded support</h3><p>Resources received and allocated. Cash, pledges and restrictions remain separate; funding does not mean delivery.</p></article>
       <article className="card"><h3>Delivered support</h3><p>Approved evidence of completed services. Outcomes need follow-up evidence and as-of dates.</p></article>
     </div><p>These measures are separate and are never summed.</p></Band>
-    <Band title="Where money goes"><EmptyState>Awaiting approved allocation details, including program delivery, maintenance and staff costs.</EmptyState><a href="#/impact">Explore accountability</a></Band>
+    <Band title="Where money goes"><EmptyState>Awaiting approved allocation details, including program delivery, maintenance and staff costs.</EmptyState><a className="cta-link" href="#/impact">Explore accountability</a></Band>
     <Band title="Find your path"><div className="cards">
       <article className="card"><h3>Donor or funder</h3><p>Explore support for SRCA's work.</p><InquiryLink type="donor">Donor or funder inquiry</InquiryLink><p>You can change the type to Funder in the form.</p></article>
       <article className="card"><h3>University</h3><p>Explore student projects or expertise.</p><InquiryLink type="university">University inquiry</InquiryLink></article>

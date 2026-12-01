@@ -52,7 +52,7 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **Supersession:** Extends D006/D012 for this prototype only; preserves historical/source wording and final AWS requirements. Explicit automated dispatch and slice build permission supersede prior manual-dispatch/capture-only wording for this task. No PRD edits.
 - **ID coordination:** Read-only remote main check returned 7b929e4; D014 is free there. No PR opened. Orchestrator must refresh main and allocate the next free ID at PR time. Existing PR #3's D012 collision remains Drew's follow-up, not repaired here.
 - **Open:** Pillar variants, giving ranges, individual qualifier, unlabeled sketch panel, actual assets/contact, no Trello card; see OPEN-QUESTIONS.
-- **Publication:** Local uncommitted work only. Builder cannot create `.git/index.lock`; orchestrator must commit after QA with the required Codex co-author footer.
+- **Publication (updated in fix round 1):** Slice 1 committed locally at `3d683a4`, design pass at `38954ed`, on `daniel/prototype-lofi`; not pushed, merged or deployed. Fix round 1 remains uncommitted for orchestrator review/commit after Claude QA re-verification. See [fix evidence](../prototype/verification/fix1-results.md).
 
 
 ## D003 / D014 implementation note — 2026-12-01T02:09:25Z
@@ -61,3 +61,10 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **Assistant proposal:** Warm paper/deep green/sun tokens, system serif/sans typography, editorial rows and split bands, CSS-only labeled photo frames. These implement D003's direction for prototype review; they do not approve branding, replace original content requirements or change D014's unresolved defaults.
 - **Rationale:** A shared CSS foundation adds visual coherence while preserving consent placeholders, frontend-only honesty and the bandwidth budget. Admin density and field target variants are comments for future slices, not new screens.
 - **Verified result / limits:** [Design verification](../prototype/verification/design-results.md) records passing build/typecheck/DOM/static checks and browser checks not run after Chrome abort. Every behavior/trace status is preserved. [Work log](ai-work-log.md#2026-12-01t020925z--daniel--prototype-design). No new decision ID allocated or main reconciliation claimed.
+
+
+## D003 / D014 QA correction note — 2026-12-01T02:24:00Z
+
+- **Confirmed authorization:** Daniel authorized fix round 1 via Claude orchestrator, source Claude QA round 1. Fix only listed focus/scroll/name/target/favicon/notice defects, quiet sample action and stale evidence; retain routes, fields, validation, copy, dependencies and proposed visual direction. Leave implementation-linked documentation uncommitted with code; no push/PR/deployment. This task-specific boundary applies instead of the context-only main fast path.
+- **Verified result / limits:** Prior Claude QA measured five mobile Lighthouse Accessibility/Performance 100 results and 3.6 s simulated slow-3G timing (separate slow-3G Performance 82), ~71.6 KB transfer and no external requests. Headless Chromium, simulated throttling; not a real device or WCAG conformance. Current patch passes build/typecheck/DOM/static checks; browser retest not run because Chromium launch was denied. [Evidence](../prototype/verification/fix1-results.md), [work log](ai-work-log.md#2026-12-01t022400z--daniel--prototype-fix1).
+- **Supersession / rationale:** Corrects publication status and stale browser-blocker claims in current docs while preserving historical builder logs. No new product/default approval or decision ID; production statuses remain incomplete. Initial entry must preserve natural Tab order; only later route/reset transitions move focus, and only submit attempts focus errors.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
 import { navigate, useRoute } from './router';
 import { Home, About, WorkWithUs, Volunteer, StaticPage } from '../routes/public/Pages';
@@ -10,11 +10,17 @@ export function App() {
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [resetNotice, setResetNotice] = useState<string>('');
+  const previousView = useRef({ key: route.key, resetVersion });
   useEffect(() => {
     const heading = document.querySelector<HTMLHeadingElement>('main h1');
     document.title = `${heading?.textContent || 'Page'} | SRCA prototype`;
-    heading?.focus(); window.scrollTo(0, 0);
+    // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
+    if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
+      heading?.focus(); window.scrollTo(0, 0);
+    }
+    previousView.current = { key: route.key, resetVersion };
   }, [route.key, resetVersion]);
+  useEffect(() => { setResetNotice(''); }, [route.key]);
   function reset(): void {
     setReceipt(null); setResetVersion(value => value + 1); setResetNotice('Demo reset. All sample inputs and confirmation cleared.');
     // Strip any prefill as well as typed values so reset really means pristine.

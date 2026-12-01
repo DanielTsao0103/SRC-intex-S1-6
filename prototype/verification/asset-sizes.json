@@ -1,17 +1,17 @@
 [
   {
-    "asset": "assets/index-DtCEZANu.css",
-    "raw_bytes": 13262,
-    "gzip_bytes": 3200
+    "asset": "assets/index-DL_LcpD3.css",
+    "raw_bytes": 13625,
+    "gzip_bytes": 3262
   },
   {
-    "asset": "assets/index-yuUAnCa1.js",
-    "raw_bytes": 213813,
-    "gzip_bytes": 66288
+    "asset": "assets/index-DMEEv7fj.js",
+    "raw_bytes": 214448,
+    "gzip_bytes": 66506
   },
   {
     "asset": "index.html",
-    "raw_bytes": 726,
-    "gzip_bytes": 420
+    "raw_bytes": 764,
+    "gzip_bytes": 435
   }
 ]

@@ -1,5 +1,7 @@
 # Slice 1 verification — 2026-12-01 UTC
 
+> Historical builder run: slice 1 was later committed locally at `3d683a4`, design at `38954ed`. Claude QA round 1 subsequently ran browser checks and found D1–D10. See [current QA evidence and fix-round results](fix1-results.md); the old not-run rows below describe this earlier builder run only, not current QA coverage. Neither commit is pushed; the current fix patch is uncommitted.
+
 Owner Daniel Tsao; builder OpenAI Codex (CLI), dispatched by Claude orchestrator. Base and current HEAD `7b929e41f81ff5eb4bf592a7f8cce1edae113e3f`; branch `daniel/prototype-lofi`. **The implementation is local and uncommitted**: `.git/index.lock` creation is denied by this environment. No push, PR, merge or deployment. Results apply to the working files in this handoff, not to the unchanged base commit.
 
 ## Environment and commands

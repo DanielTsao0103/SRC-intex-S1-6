@@ -3,3 +3,4 @@ verification/screenshots/
 verification/lighthouse/
 .playwright-cli/
 .build-report-design.md
+.build-report-fix1.md
