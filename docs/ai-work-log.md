@@ -355,3 +355,14 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Limits: session-memory prototype and registered elements, not full Framer parity; physical touch devices, rotation corner precision, formal accessibility/performance and production backend unverified.
 - Publication: only this informational shared-brain record goes to GitHub; all application implementation stays local/uncommitted/undeployed.
 - Next owner: Daniel reviews editor; team extends capabilities and production persistence/authorization.
+
+
+## 2026-12-01T07:45:22Z — daniel — prospective-collaborator-strip
+
+- Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
+- Request: inspect Landio design/DOM and adopt scrolling logos for desired future collaborators.
+- Changes, rationale and files: [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md); source-measured loop, local official assets, truthful aspirational labels, directory links, pause/reduced-motion behavior and editor registration.
+- Evidence: official organization sites and Landio rendered DOM/HTML; HXP/HEFY deduplicated; World Vision/UNICEF candidate rationale tied to Solomon Islands activity.
+- Verified: build/typecheck, public/editor/builder suites, whitespace, eight loaded logo assets, motion/pause/resume, nine links, narrow overflow and stable editor fields. Formal accessibility/performance and real devices unverified.
+- Publication: informational docs only to GitHub; app/assets remain local/uncommitted/undeployed. No outreach sent, affiliations or brand permissions confirmed.
+- Next owner: Daniel reviews; team verifies relationships and permitted brand usage before production.

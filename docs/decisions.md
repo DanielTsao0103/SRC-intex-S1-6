@@ -139,3 +139,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Direct canvas interaction — 2026-12-01T07:36:12Z
 
 **Confirmed Daniel instruction:** selecting and manipulating H1/H2 text and bubbles must happen directly inside a full-tab editor. **Local implementation:** bounded numeric presentation geometry, one undo step per completed gesture, responsive inheritance/reset, and cancellation on stale drafts or changed canvas state. This extends the prototype without permitting arbitrary scripts or overriding protected evidence. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md).
+
+
+## Aspirational organization display — 2026-12-01T07:45:22Z
+
+**Confirmed Daniel direction:** show organizations SR&C hopes to officially partner with using a Landio-inspired scrolling strip. **Truthful implementation:** label all as prospective, not existing partners or endorsers. HXP/former HEFY appear once. World Vision and UNICEF are assistant-suggested additions based on Solomon Islands work; inclusion does not confirm willingness or affiliation. Church uses its written name; brand permissions and actual relationships need confirmation before release. [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md).

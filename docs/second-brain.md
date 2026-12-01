@@ -631,3 +631,8 @@ Daniel requested simple zero-value KPI cards and actual graph/diagram layouts on
 ## Full-tab editor follow-up — 2026-12-01T07:36:12Z
 
 Daniel clarified that section inspectors alone do not satisfy customization: individual elements need click selection, dragging and resize handles, and the editor must occupy the full tab. The local prototype now supports these interactions for registered presentation elements with responsive controls and undo. [direct canvas editor handoff](handoffs/2026-12-01-daniel-direct-canvas.md) records verified behavior and remaining production/device limitations.
+
+
+## Collaboration wish list — 2026-12-01T07:45:22Z
+
+Daniel requested a logo display for desired future connections: HXP/HEFY, BYU-Pathway, TalentStorehouse, BYU Provo/Hawaii/Idaho, the Church and relevant humanitarian organizations. The local implementation adds World Vision and UNICEF as candidate organizations and explicitly states that no partnership or endorsement is confirmed. HXP/HEFY are one organization, and universities/employment platforms are not all charities. [prospective collaborator strip](handoffs/2026-12-01-daniel-collaborator-strip.md) records source URLs, measured Landio DOM, logo provenance, checks and release boundaries.
