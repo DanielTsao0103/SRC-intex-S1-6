@@ -189,3 +189,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Persona-led refinement and responsive navigation — 2026-12-01T09:29:01Z
 
 **Confirmed Daniel request:** donor imagery must connect to people and the mission; navigation should adapt cleanly as page size changes; perform ten tester/designer review and refinement loops using the actual FigJam personas. **Observed source:** team board personas Jeff and Samantha, not the earlier hypothetical donor/field-staff suggestion. **Implementation choices:** real archived Solomon Islands education photo with honest context; intrinsic-width measurements plus conservative compact mode, two-line brand display with full accessible text, discussion-first giving and volunteer fit guidance. AI persona simulations are not human testing. [Review log](handoffs/2026-12-01-daniel-ten-round-persona-qa.md) records actual findings, retests and remaining production/manual acceptance work.
+
+
+## Immersive Get Involved — 2026-12-01T15:34:53Z
+
+**Confirmed Daniel correction:** Get Involved should open directly onto the photos without the prototype/reset strip or white navbar backing. **Implementation choice:** transparent overlaid navigation, white labels, a top image gradient and a dark opened phone menu; preserve the existing split choice links and credits. [Evidence](handoffs/2026-12-01-daniel-immersive-get-involved.md).
