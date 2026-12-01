@@ -597,6 +597,14 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Next owner/questions: Drew decides external receipt import versus in-app payment path, and shift-by-shift versus aggregate volunteer hours. Then construct raw sample rows and functional dependencies before 1NF/2NF/3NF.
 
 
+## 2026-12-01T18:31:18Z — drew — hosted-donation-path-research
+
+- Requester/owner/tool: Drew / Drew / Codex; asked how nonprofits commonly collect site donations versus direct deposit/form.
+- Assistant proposal: SR&C site links to an organization-owned hosted donation page; verified processor events or a reconciled import create receipt records. Institutional bank transfer/ACH can be a separate confirmed channel. Intake forms, clicks and return URLs do not establish received funds.
+- Evidence: [Stripe Checkout](https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted), [PayPal Donate](https://developer.paypal.com/sdk/donate/), [PCI SSC outsourced-page FAQ](https://www.pcisecuritystandards.org/faqs/1438/); existing PRD student-build payment boundary.
+- Files/verification: [normalization discussion](database/normalization-discussion.md), status, this log. No selected provider, live account, code, payment, ERD revision or SQL. Next: SR&C confirms organization-owned provider/receipt source; normalization separates inquiry, pledge and actual receipt.
+
+
 ## 2026-12-01T18:31:43Z — daniel — aws-architecture-refinement
 
 - Requester/owner/tool: Daniel / Daniel / Codex. Scope: refine the AWS plan first, then preserve the useful team handoff. No account sign-in, resources, database or backend implementation.
