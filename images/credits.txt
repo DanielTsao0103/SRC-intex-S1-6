@@ -55,9 +55,3 @@ Original: https://www.flickr.com/photos/dfataustralianaid/10728453234/
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
 Changes: resized to 1600 pixels wide, WebP compression, responsive CSS crop and gradient.
 Archival education illustration. Not an SR&C project or evidence of endorsement.
-
-solomon-dock.webp
-Wooden dock beside a Solomon Islands village (location not stated).
-Supplied by Ivy for the redesign prototype on 2026-12-01. Photographer, exact location, consent of people shown, and license are NOT yet confirmed. Replace or confirm before publication.
-Changes: resized to 1800 px wide, WebP compression, responsive CSS crop and gradient.
-Not verified as an SR&C project.
