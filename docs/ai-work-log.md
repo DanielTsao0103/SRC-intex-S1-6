@@ -1064,3 +1064,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User evidence: requested DB-subnet route tables private1 rtb-07893cd83fe27066a and private2 rtb-069b15e42413c3efd each show only 10.20.0.0/16 to local. Mapping follows requested order/names; route status not supplied. No independent AWS read.
 - Finding/next: no IGW/NAT route in supplied lists, matching isolated DB routing plan. Future RDS nonpublic configuration/SGs remain necessary. Next inspect Beanstalk managed updates/window, then effective IAM and real runtime/package work. No new architecture decision or route change.
 - Files/checks: status, research and log; three-file documentation diff/whitespace check. No app/runtime test, AWS mutation or deployment. Context-only shared-brain fast path; follows 2026-12-01T22:30:03Z actual instance placement evidence.
+
+## 2026-12-01T22:39:04Z - daniel - business-multiple-projects
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Confirmed business participation in multiple projects with simple UX and no duplicate revenue/headcount.
+- Recorded proposed association uniqueness and report-level aggregation; reverse cardinality remains a question. Do not mistake equal monetary values for duplicate records or association for financial attribution.
+- Updated discussion, decisions, status and log; fresh-main remote content verification. No code/database/workbook changes.
+- Trello: synchronize confirmed decision to Daniel's 2NF card, keeping In progress. Next: reverse project-to-business cardinality.

@@ -367,3 +367,7 @@ Daniel requests an SBD/USD display toggle. Local SBD payments, predominantly USD
 ## Provisional reporting year - 2026-12-01T22:36:17Z
 
 Confirmed Daniel working default: January–December; client confirmation required. Preserve monthly source periods and historical issued-report settings if later changed. December is the provisional annual headcount month. This is a temporary design assumption, not verified statutory/accounting policy.
+
+## Business-to-project participation - 2026-12-01T22:39:04Z
+
+Confirmed: each business may participate in several projects; no duplicate revenue/headcount in overall reports. Proposed separate participation links, with metrics remaining at business-month level. Reverse project-to-business cardinality still open. Participation is not financial attribution or proof of unique employees across businesses. [Evaluation](database/normalization-discussion.md).

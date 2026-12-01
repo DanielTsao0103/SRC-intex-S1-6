@@ -229,3 +229,13 @@ Daniel directs the team to complete feasible compliance preparation, document re
 Daniel approves January 1–December 31 as the working reporting year, explicitly pending client confirmation. Keep calendar months as underlying report periods so an eventual fiscal-year change can regroup monthly data without rewriting source facts. For the provisional annual view, use December month-end headcount; missing December remains unavailable rather than silently taking an earlier month. This is not a verified accounting-policy election for SR&C or its businesses. Track client confirmation in the [handoff](../handoffs/client-financial-reporting-compliance.md).
 
 Next normalization question: can one business be associated with several projects, or only one? This determines whether the business-project relationship needs separate association rows. An association must not duplicate the business's monthly revenue or headcount across project totals. No answer or final schema decision assumed.
+
+## Business participation in multiple projects - 2026-12-01T22:39:04Z
+
+**Confirmed Daniel decision:** one business may participate in multiple projects; keep the user experience simple and do not double count its revenue or employee counts.
+
+**Proposed normalization:** keep business facts in Business, project facts in Project, and each participation link in BusinessProject. Prevent duplicate (business_id, project_id) links. BusinessMonthlyReport retains one authoritative business-month revenue/headcount record; do not copy these measures into every participation row or add them after a multiplying join. Aggregate each eligible business-month once, using distinct report identities or an existence filter, not SUM(DISTINCT amount), which would incorrectly collapse equal values from different businesses.
+
+A project view may show associated business metrics with clear labels; participation alone does not attribute all business revenue or employees to that project. Overall totals must deduplicate the underlying business-report IDs. Summed headcounts across different businesses are positions unless unique people can be established. Project-specific financial allocation is not authorized or assumed by this association decision.
+
+**Open reverse cardinality:** whether one project can include several businesses remains unanswered. Do not yet assert a fully confirmed many-to-many relationship. Next question asks that reverse direction; it determines whether project_id also needs a uniqueness restriction in the association table. The proposed pair key supports a 2NF evaluation but no workbook tab is declared complete.

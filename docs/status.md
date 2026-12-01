@@ -553,3 +553,7 @@ Confirmed SBD/USD display support; original amount/currency must remain intact. 
 ## Reporting-year default recorded - 2026-12-01T22:36:17Z
 
 Use January–December provisionally; client confirmation remains open in the handoff. Next normalization question is business-to-project cardinality. Workbook, database implementation and client accounting-policy approval remain incomplete.
+
+## Business/project normalization decision - 2026-12-01T22:39:04Z
+
+Confirmed multiple projects per business. Separate association rows proposed; count each business-month once in combined metrics. Next: can a project include multiple businesses? No final many-to-many assumption, schema implementation or workbook completion.
