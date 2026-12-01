@@ -4,3 +4,5 @@ verification/lighthouse/
 .playwright-cli/
 .build-report-design.md
 .build-report-fix1.md
+
+.build-report-slice2.md

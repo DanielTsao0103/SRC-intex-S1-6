@@ -1,6 +1,6 @@
-# Slice 1 screen and state coverage
+# Slices 1 and 2 screen and state coverage
 
-R = represented UI/content slot, S = simulated local behavior, D = deferred production behavior/content, C = needs clarification. R and S do not mean the original product requirement is Complete. Planned slice 2/3 entries remain outside this slice. [Full requirement trace](TRACEABILITY.csv) covers every inventory ID, including non-screen obligations.
+R = represented UI/content slot, S = simulated local behavior, D = deferred production behavior/content, C = needs clarification. R and S do not mean the original product requirement is Complete. Field capture remains planned slice 3; the slice-2 rows below supersede earlier admin placeholders. [Full requirement trace](TRACEABILITY.csv) covers every inventory ID, including non-screen obligations.
 
 Sketch references are human-readable panel positions in [01](../docs/prototype/sketches/01-core-screen-sketches.png) and [02](../docs/prototype/sketches/02-screen-layout-variants.png), not runtime assets.
 
@@ -21,14 +21,14 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 | Impact & Accountability | PRD extension | PUB04, PUB04a, PUB05, PUB05a | R/D | Map/list fallback note and report gaps; no working map, list, report or chart |
 | Solomon Islands | Public sketch header “Solomon Is” | NAV-05 | R/C | Proposed introductory stub; locally informed facts pending |
 | Mission video poster | Mission/Learn more interpretation | VID-01, VID-02 | R/D | Non-functional poster; no media or playback controls |
-| Mentorship disabled | 02 middle-right header, PRD §20 | MENT-02, MENT-03, MENT-04 | S/D | Fixed off state; no real admin toggle/permissions/intake |
+| Mentorship concept/off | 02 middle-right header, PRD §20 | MENT-02, MENT-03, MENT-04, MENT-09 | S/D | Slice 2 Admin illustration toggles public route; no real permissions/audit/intake |
 | Inquiry pristine / editable prefill | Donation and Volunteer “fill out form”; exact fields from PRD | INQ-01–15, INQ-18, PUB06 | S | Functional local controls, hidden source from referring route; no transmission |
 | Individual vs organization; type-dependent giving/university fields | PRD, not inferred from handwriting | INQ-05, INQ-09, INQ-10 | S/C | Functional conditional rendering/validation; individual heuristic and ranges proposed |
 | Inquiry errors + focused summary + inline error links | PRD accessibility requirement | INQ-01–13, NFR-A11Y-01, T-INTAKE | S | Functional local validation/focus; real keyboard/screen-reader review pending |
 | Fill fictional sample; consent still unchecked | Prototype boundary, no paper equivalent | PROTO-04, INQ-12, INQ-13, INQ-15 | S | Functional sample values; explicit separate optional newsletter and required contact consent |
 | Done with receipt; direct-entry/no receipt; back; reset | PRD inquiry workflow extension | INQ-14, INQ-19, INQ-20, CRM03, PROTO-04 | S/D | Functional local receipt/reset/back; all saving/owner/email services deferred |
 | Contact and Privacy stubs | PRD extension / shared footer | PUB05, NFR-PRIV-01, COMP-02 | R/D | Functional contact-to-inquiry link; named contact and actual policy absent |
-| Admin placeholder | 01 top row; 02 top row | ADM01, CRM01, CRM02, ROLE-01, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 2; auth/DB/permissions deferred |
+| Staff area | 01 top row; 02 top row | ADM01, CRM01, CRM02, ROLE-01, PROTO-06 | R/S/D | Slice 2 now implemented as in-memory demo; detailed states below; auth/DB/server roles deferred |
 | Field placeholder | 01 lower left; 02 bottom row first three panels | ENT-01, FIN-01–11, FLD01–07, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 3; real offline/sync/upload deferred |
 | Unknown hash / 404 | Shell addition | PROTO-02, NAV-06 | S | Functional return-home link; one focused h1 |
 | Mobile/desktop/zoom/reduced motion | All paper alternatives; PRD §6/§22 | NFR-A11Y-01–03, NFR-BW-01–03, PROTO-08 | R/C | Tokenized responsive CSS and reduced-motion-aware press feedback implemented; rendered geometry/screenshots/timing not verified |
@@ -45,3 +45,29 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 ## Presentation pass (2026-12-01 UTC)
 
 Assistant proposal, authorized for local review: shared palette/type/spacing tokens, asymmetric hero, editorial pillar/support rows, split involvement links, quiet About strip, CSS-only consent-placeholder frames and persistent demo notice. Content, route order, labels, form fields/validation and all R/S/D/C treatments above are unchanged. No TRACEABILITY.csv status changed. [Design evidence and limits](verification/design-results.md); [audit](verification/design-audit.md). Browser layout, focus and real-device checks remain pending Claude QA.
+
+## Slice 2 staff states (local only)
+
+All S behaviors are in-memory simulations; all R placeholders are nonfunctional descriptions. No production requirement is Complete. Original client scope is CRM, consent and review; Daniel/team ideas add mentorship/editor/KPI concepts; permission mapping, metric definitions and narrowed field capability remain assistant proposals/open decisions.
+
+| Route / state | Sketch panel | Requirement IDs | R/S/D/C | Observable behavior and limit |
+| --- | --- | --- | --- | --- |
+| Staff entry + sidebar + role switch + unknown route | Board 1 top row; Board 2 top-left variants | ADM01, IS403-02, ROLE-01–04, PROTO-02/04/06 | R/S/D/C | Entry button, nine links, illustrative Admin/Editor/Viewer, no credentials; login/MFA/server authorization deferred; Reviewer unresolved |
+| Welcome computed counts + filtered links | Board 1 just logged in | ADM01, IS403-03 | S/D | New volunteer/mentor, donor/funder, overdue, synced pending counts computed from store; no sketch figures or database |
+| Inquiry list, empty filters, role export variants | Board 1 Forms; Board 2 Forms/Overview | CRM02, API-EXP | S/D | Four filters plus overdue; Admin export shown disabled; production deny/log/formula neutralization explained |
+| Original/detail/status/owner/notes/contacts/history | Board 1 Admin in a form | CRM01/a/b/c, INQ-16, WF-A, NFR-AUD-01 | S/C/D | All original inputs; trim/lowercase repeat notice; separate inquiries; five statuses; actor/time updates; Viewer masks contacts; relationship remains provisional |
+| Public inquiry to staff queue + acknowledgment | Board 1 form journey, PRD extension | INQ-19/20, CRM03, WF-A | S/R/D | Valid demo form enters New/unassigned queue; fixed acknowledgment and staff notification conceptual, nothing sent; real durable/retry handling deferred |
+| Aging and possible-spam flags | PRD extension | CRM04 | S/C/D | Five UTC weekdays from received timestamp, no holidays; static spam fixture; rule needs approval, rate limiting absent |
+| Static triage Accept/Override + reply approval | PRD extension | AI01, AI02, AIA-01 | S/D | Static suggested fields and rationale, override history, editable reply; demo approval clears overdue, no provider or email |
+| Synced pending/approved/rejected review | Board 1 field Review+send; staff extension | ENT-01–04, FIN-01–11, FLD06, WF-B | R/S/D | Shared exported contract and synthetic queue; approve/reject with history; unresolved GPS visible; no real capture/sync or public result numbers |
+| Field conflict and approved pending revision | PRD extension | FLD05, FLD06 | S/D | Both versions side by side, explicit choice retained in archive; approved version stays live until pending revision reviewed; no real concurrency |
+| Headline draft/save/publish/revisions/restore | Both boards Front-end edit; Board 2 Customization tool | CMS01, WF-C, ED-PUB, ED-01/02/03/SPIKE | S/D | Only Home headline; draft never public; save/publish and restore-to-draft; full visual editor separate spike |
+| Consent active/minor-missing-guardian/withdrawn | Both boards Image consent | CONS01, NFR-PRIV-02 | S/D | Giver/date/scope/person/minor/guardian fields, blocked-minor label, confirmed withdrawal; old text restores never reset consent; no real assets/cache revocation |
+| Email concept | Both boards Email | CRM03, INQ-20 | R/D | No email sent, delivery-failure/retry services deferred |
+| Employees + proposed permission matrix | Board 1 Employee Admin | ROLE-01–04 | R/D/C | Four fictional staff labels; only three roles; field officer capability unresolved; disabled Admin-only management |
+| KPI definitions, ledger and university gaps | Board 2 upper-right admin portal and Stats | DASH-01–04, D2I-04, UNI01/b | R/D | Seven No approved data tiles, definitions/safeguards, no charts/numbers; ledger/scoring/milestones explicitly unimplemented |
+| Mentorship settings and public concept/off | PRD §20 extension | MENT-02/03/04/09 | S/D/C | Admin-only illustrative toggle; unchanged public nav; no enforcement/audit/intake; concept status |
+| Reset across staff/public state | Shared demo shell | PROTO-02 | S | Restores fixtures, roles, content, consent, toggle and receipt; reload also discards memory |
+| Accessibility and bandwidth | All admin panels | NFR-A11Y-01–03, NFR-BW-01–03, ED-A11Y, PROTO-08 | R/D | DOM route focus/labels/tables/live regions and static palette checked; manual keyboard/screenshots/Lighthouse/slow-3G not run due browser launch restriction |
+
+The original sketch layouts remain alternatives, not added route systems. Front-end edit maps to Content, Forms to Inquiries, Overview to Home, Stats/KPI to Dashboard. Numbers and financial examples are omitted. The full entry-input contract is exported for slice 3, which still owns field capture UI and simulated queue/sync actions.

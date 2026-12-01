@@ -50,6 +50,8 @@ Claude reviewed the full repository and both sketch boards, and proposed a three
 
 ## Prototype slice 1 — November 30, 2026 Mountain Time / December 1 UTC
 
+Slice-2 follow-up (2026-12-01T03:03:43Z): staff placeholder replaced by the local demo described below; public source/style preserved, no publishing.
+
 Daniel authorized the shell + public journey assignment via Claude orchestrator. OpenAI Codex (CLI) implemented the local frontend under [prototype/](../prototype/README.md) on `daniel/prototype-lofi`, base `7b929e4`. Public routes, full conditional inquiry, demo confirmation/reset, and placeholders for slices 2/3 exist; no production services, real submissions, media, figures or deployment. This supersedes the earlier “nothing built / build authorization pending” notes for slice 1 only.
 
 **Verified result:** locked install/build/strict typecheck pass; DOM navigation/validation/focus/reset tests pass; raw build 218,593 bytes (gzip 68,194). The [trace](../prototype/TRACEABILITY.csv) preserves all 402 inventory IDs; README records narrow completion, production gaps, and N/A for the three superseded/not-applicable process items. [D014](decisions.md#d014--prototype-slice-1-defaults-provisional-id) records proposed defaults without claiming team adoption.
@@ -79,3 +81,10 @@ Slice 1 and design pass committed locally, not pushed; no PR, merge or deploymen
 **Current verification / limits:** Build/typecheck, expanded DOM regression suite and existing static/inventory/contrast checks pass. Raw 228,837 bytes / gzip 70,203 bytes, no dependency changes. Current Chromium launch failed with sandbox permission denial, so patch browser checks are **not run**; this does not erase prior Claude QA evidence. See [fix evidence](../prototype/verification/fix1-results.md), [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md#fix-round-1-addendum--2026-12-01t022400z), [work log](ai-work-log.md#2026-12-01t022400z--daniel--prototype-fix1).
 
 Next: Claude QA re-runs browser/axe/form/zoom checks; orchestrator reviews and commits. Shared-brain writeback is saved locally and remains unsynced; no publishing or production/course completion claimed.
+
+
+## Prototype slice 2 — 2026-12-01T03:03:43Z
+
+**Verified local result:** Authorized staff frontend built on `daniel/prototype-lofi`, base/HEAD `df84c036ee13a048b0b7729684ab0f87a457ad32`; all changes remain uncommitted and unsynced for Claude QA/orchestrator. Staff routes, computed counts, CRM/history/static triage/unsent reply, illustrative roles, field conflicts/revisions, one-headline CMS, consent, KPI placeholders and mentorship switch use in-memory synthetic data. Shared FieldEntry/store is ready for slice 3; field capture remains a placeholder. No PRD, dependencies, public route source or global styling changed. No new confirmed product decisions, authentication, database, email, AI, real synchronization or deployment.
+
+Offline locked install/build/typecheck, public and staff DOM workflows, state boundary checks, full 402-ID trace/API/Unicode/token/contrast checks pass; **269,716 raw / 81,379 gzip bytes**. Browser launch blocked by macOS sandbox; keyboard walkthrough, 375/1280 screenshots, Lighthouse, slow-3G and measured transfer **not run**. [Slice-2 behavior/limits](../prototype/README.md#slice-2-staff-demo), [handoff](handoffs/2026-12-01-daniel-prototype-lofi.md#slice-2-staff-area-addendum), [work log](ai-work-log.md#2026-12-01t030343z--daniel--prototype-slice2). Next: Claude QA browser review, then orchestrator commit. Local only; not pushed, merged or deployed. Course/production completion remains unverified.
