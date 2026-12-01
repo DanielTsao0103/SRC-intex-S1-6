@@ -179,3 +179,15 @@ Paid time, pay terms, calculated amounts and actual payment are different facts.
 **Acceptance checks for eventual implementation:** pending/rejected/volunteer-only time excluded; multiple project allocations never double count; missing provider IDs flagged; consistent dates/units; prior exports and corrections traceable; provider verifies a synthetic sample import. No working export, provider onboarding or sample import is claimed today.
 
 **Open dependency:** identify the actual payroll provider/bookkeeper and its required fields, supported import and jurisdictions. Until then this is a provider-neutral handoff design, not a guaranteed ready-to-import file.
+
+## One monthly business report and historical annual reporting - 2026-12-01T22:03:15Z
+
+**Confirmed by Daniel:** one official report per business per month; corrections update that report; keep the workflow simple. Retain monthly reports across years, retrieve the past year's information and compile yearly reports from monthly data. This concerns the assignment's business impact reporting, not payroll.
+
+**Proposed normalization evaluation:** BusinessMonthlyReport has candidate key (business_id, report_month), with report_month identifying both year and month (for example a first-of-month date). If a surrogate report_id is added for the required surrogate-key stage, retain a unique constraint on (business_id, report_month). Monthly revenue, reported employee count and hours worked are facts of the whole business-month; business name and other stable business facts belong in Business. This establishes a candidate key and dependencies to evaluate, not proof that every field/table meets 2NF or 3NF.
+
+**Corrections and history proposal:** preserve one current official record for the business-month while retaining correction revisions and who changed what/when. Revisions must not be counted as separate monthly reports. Apply existing approval/publication controls to corrections before revised figures reach public impact totals.
+
+**Annual reporting proposal:** derive annual reports from current approved monthly reports. Sum revenue only in a consistent currency and accounting basis; sum consistently defined monthly hours. Do not sum employee headcounts across months. Employee-count definition and annual aggregation are the next unresolved business rule. Show which months are present and distinguish missing reports from zero activity; do not present a partial year as a complete year. Support choosing a calendar year and viewing the preceding 12 months. Prior-year data can be entered/imported when real source records exist; retention does not create missing historical data.
+
+**Scope and status:** monthly history/annual views are a confirmed team reporting direction aligned with the assignment's business metrics. No payroll calculation, new database implementation, finished workbook, archival import or tested report UI is claimed. Next: define what the monthly employee count means before selecting annual headcount measures.

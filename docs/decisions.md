@@ -324,3 +324,7 @@ The selected low-cost network profile remains public app/ALB subnets and private
 ## Simple external payroll handoff confirmed - 2026-12-01T21:55:11Z
 
 Daniel confirms a minimal handoff of employee information and approved hours to an external payroll system. This advances the previous conditional proposal to a confirmed team design addition, without making payroll an original assignment requirement. Plan a staff-reviewed CSV download; defer vendor-specific mapping until the provider is identified. External payroll owns pay configuration, deductions and payments. Preserve project splits without double counting, exclude volunteer time, and track exported revisions/corrections. [Contract, proposed normalization and acceptance criteria](database/normalization-discussion.md). No API, payroll engine or working export is claimed.
+
+## Monthly business report uniqueness and annual history - 2026-12-01T22:03:15Z
+
+Confirmed by Daniel: one official report per business per month, corrected in place from the user's perspective; retain monthly data over multiple years and compile yearly reports. Proposed key is (business_id, report_month), with a uniqueness constraint retained if using report_id. Annual outputs derive from monthly facts rather than independent editable totals. Preserve revisions and approval rules. Employee-count semantics/annual aggregation remain unresolved; never add monthly headcounts as unique yearly employees. [Evaluation details](database/normalization-discussion.md). This is business impact reporting, not payroll.

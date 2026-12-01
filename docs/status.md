@@ -477,3 +477,7 @@ The latest current AWS state is the green / Ok user-reported sample launch docum
 ## Payroll handoff design confirmed - 2026-12-01T21:55:11Z
 
 Confirmed team addition: simplest employee/approved-hours handoff to external payroll. [Concrete contract and proposed data relationships](database/normalization-discussion.md) now specify minimum fields, approval/export history, project totals and correction handling. Design only; provider/template unknown, no implemented CSV or tested import. External payroll onboarding remains necessary. This does not complete any normalization workbook stage.
+
+## Monthly and yearly reporting evaluation - 2026-12-01T22:03:15Z
+
+Confirmed monthly report uniqueness, corrections and multi-year retention. Candidate business-month key and derived annual reporting recorded in [normalization discussion](database/normalization-discussion.md). Next question: monthly employee-count definition; revenue/hours may be summed with consistent units, headcount cannot be summed as unique employees. No workbook tab, database implementation or historical data import completed.

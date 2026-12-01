@@ -917,3 +917,13 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Files: discussion, decisions, status, this log. Preserve existing local edits and prior scope history.
 - Verification: append to fresh remote main, verify exact four-file change and remote contents. No implementation, database, provider onboarding, payment or import test.
 - Remaining: Daniel/client identify provider and format. No normalization workbook stage marked complete. Trello follow-up remains unsynced; matching Daniel-owned card has not been identified or updated.
+
+## 2026-12-01T22:03:15Z - daniel - monthly-report-key-and-yearly-history
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main fast path.
+- Request: confirm one official report per business/month with corrections, retain past-year data and compile yearly reports across years; continue scoped normalization questions.
+- Confirmed decisions: monthly uniqueness, simple corrections, multi-year retention and yearly reporting. Proposed evaluation: composite business-month candidate key, unique constraint with surrogate ID, separate business facts/revisions and derived annual outputs.
+- Evidence: Daniel's answer in this chat; [normalization discussion](database/normalization-discussion.md) distinguishes decisions from proposed implementation and unresolved headcount meaning.
+- Files: discussion, decisions, status and log. No app/database/workbook changes. Exact four-file remote publication and contents verified by publication script; local concurrent edits preserved.
+- Next: Daniel defines monthly employee count; annual headcount aggregation follows. Missing historical months require source records and remain visibly incomplete.
+- Trello: update text saved locally; matching Daniel-owned card not identified/updated, so board status remains unsynced. No normalization stage marked done.
