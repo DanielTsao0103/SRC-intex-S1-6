@@ -1,5 +1,17 @@
 # Project status
 
+## AWS sample environment launched — 2026-12-01T21:44:16Z
+
+**Confirmed user report (Seth):** the Elastic Beanstalk environment `intex-web` in application `intex`, account `754947719325` / `us-west-1`, launched successfully and shows **green / Ok** health. This is the AWS sample application, not the production SR&C website. Codex did not independently access AWS or test the environment URL.
+
+The supplied pre-launch Review showed a load-balanced Node.js 26 / Amazon Linux 2023 environment, min 1 / max 2 On-Demand instances, dedicated public ALB, project service/EC2 roles, and VPC `vpc-001a1acc3d6928eef` with the two public subnets in us-west-1a/us-west-1c selected for both instances and ALB. Exact IDs and the setup history are in [Seth's AWS research and handoff](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-launch-receipt-and-github-sync).
+
+**Still unverified:** environment URL/ID and sample response; final public-IP assignment, IGW route, health-check parameters and managed-update settings after the last review; effective IAM trust/policies and actual security-group rules. The last Review showed Subnet default for public IPv4 and managed updates on; explicit public IPv4 Enabled was advised. Successful health is not an audit of those settings.
+
+**Remaining work:** package and test the actual Express/React runtime; finish custom DNS, ACM HTTPS and HTTP redirect; independently managed private RDS PostgreSQL and Secrets Manager-backed credential properties; tested app-only pipeline and teammate role assumption; security/availability/cost tests and full course handoff. No database, production application, offline sync, HTTPS, pipeline or full course completion is claimed. The GitHub Pages frontend remains a separate demo.
+
+**Publication:** Seth explicitly requested synchronizing the local project log to GitHub. This documentation-only update incorporates the pending AWS log entries and their linked research/status/decision notes while preserving the newer shared-main content. Earlier local-only/publication-blocker entries remain historical; this update supersedes their current-status interpretation once published.
+
 ## Revised IS 402 ERD candidate — 2026-12-01T20:45:18Z
 
 Drew answered the remaining structure questions: full core app plus donations/hours, Zeffy guest gifts with verified account linking, staff-approved individual volunteer shifts, and evidence-backed staff-approved offline gifts. [PR #13's revised ERD](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/235f3d8cf88a661fc74dc3ba77cb1cab3fb20468/docs/database/erd.md) and its [readable PDF](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/235f3d8cf88a661fc74dc3ba77cb1cab3fb20468/docs/database/erd-readable.pdf) model these alongside overlapping profiles/organization affiliations, multi-pillar programs, field review, consent, CMS and Daniel's proposed tax-aware records. It has 52 entities and 100 declared relationships; endpoint, Mermaid syntax, PDF extraction/visual and whitespace checks passed. This is a review candidate on Drew's ERD branch, not merged schema approval, a normalization workbook, executable SQL, a database-backed app or a deployment. Daniel/team review and the separate IS 402 artifacts remain.
@@ -413,3 +425,51 @@ Live original brief reread in full: payroll is not required; business employees/
 ## Payroll handoff feasibility - 2026-12-01T21:51:25Z
 
 Research only: conceptual time/employee records could feed an external payroll system, but operational data and compatibility remain unverified. Prefer existing-provider CSV if supported; no implemented export, payment execution or payroll integration. HeadOffice advertises USD49/month but local compliance/import/payout fit is unverified; SmoothPay is closed to new customers. Next dependency is the client's existing payroll process. See [discussion](database/normalization-discussion.md).
+
+## AWS deployment brainstorm — 2026-12-01T18:05:14Z
+
+**Research finding / assistant proposal:** Seth requested an illustrated AWS deployment slideshow. [Research and handoff](research/2026-12-01-seth-aws-deployment-brainstorm.md) explains browser-local offline capture, retry-safe API/S3 synchronization, optional SQS background jobs, shared public/staff data, one-environment URL options, two-AZ VPC/egress, secret refresh, course evidence and cost inputs. A 30-slide editable PPTX was generated, rendered/visually inspected and file-validated in Seth's local chat. This is planning evidence only. No app, IAM, AWS resources or live hosting changed. Antigravity review was unavailable and is not claimed. Next: Seth/team confirm runtime/account/region/domain/egress budget, devices and current handoff instructions before implementation.
+
+**Follow-up scope:** teammate onboarding guidance covers individual Identity Center access, MFA, permission-set/account assignments, CLI SSO profiles and verification, constrained IAM-role fallback, and separation from app/runtime/database identities. No live credential or role creation.
+
+Publication status: AWS brainstorm writeback is local, uncommitted and unsynced after automatic approval review rejected the GitHub documentation update. See the research brief and work log.
+
+AWS setup-order follow-up (2026-12-01T18:14:15Z): local research now records the prerequisite order and first HTTPS/database milestone. Advice only, no resources or application changes. See research/2026-12-01-seth-aws-deployment-brainstorm.md. GitHub sync remains blocked by the earlier automatic approval rejection.
+
+Identity Center onboarding research (2026-12-01T18:19:06Z): simple setup/permissions guidance saved locally. Newly verified AWS Free plan/Organization billing-credit effect requires confirming account type before enabling. Account type and required teammate write privileges pending. No live access changes; GitHub writeback remains unsynced.
+
+AWS access clarification (2026-12-01T18:20:15Z): Seth confirms all teammates deploy app updates and Seth manages infrastructure. Cross-account role access from existing IAM/federated identities is an option; actual principal/target inputs and deployment policy remain pending. Local documentation only; no live AWS or GitHub publication changes.
+
+Pending AppDeployer role preparation (2026-12-01T18:24:58Z): temporary deny-all-assumption trust JSON prepared locally and syntax-checked. Live role NOT created: AWS CLI/connector unavailable and browser tab creation failed. Console steps provided for a new role with no permission policies; teammate trust and deployment permissions remain pending. Documentation unsynced.
+
+AppDeployer permissions preparation (2026-12-01T18:39:43Z): Seth reports the role created; exact six-action policy for proposed intex-deploy pipeline in the supplied account/us-west-1 is prepared and read-only reviewed by Antigravity. JSON/scope checks passed. Region remains tentative, pipeline unverified, live permission attachment and role use not performed. See research brief. Documentation remains local/unsynced.
+
+Pipeline/teammate follow-up (2026-12-01T18:48:20Z): Seth reports policy attached and no Beanstalk environment. First teammate's exact caller/trust JSON prepared, MFA required; target trust remains pending pipeline readiness. GitHub connection can be prepared now; deployment needs custom VPC/Beanstalk and production bundle first. Antigravity-reviewed local artifacts only; no AWS or GitHub mutations. See research brief; writeback unsynced.
+
+VPC-first setup (2026-12-01T19:22:00Z): Seth selected public app/private DB subnets, no NAT, and Node.js/Express. Stage-one manual VPC instructions prepared; CIDR math passes local checks. No AWS resources created/verified. Await actual VPC/subnet IDs before Beanstalk sample environment and production bundle work. See research brief; local writeback unsynced.
+
+VPC ID receipt (2026-12-01T20:38:26Z): Seth reports vpc-001a1acc3d6928eef. Await subnet IDs/CIDRs/AZs and route evidence before Beanstalk setup; no independent AWS verification. Documentation local/unsynced.
+
+Subnet inventory receipt (2026-12-01T20:44:21Z): Seth supplied four Available subnets in intex-vpc across us-west-1a/us-west-1c. Exact IDs/CIDRs/route-table associations recorded in the AWS research brief. Public pair is for ALB and EC2; private pair reserved for RDS. Route destinations and auto-assign public IPv4 remain unverified. Next: Node.js 24 AL2023 sample web environment, load-balanced; inspect service access before resource creation. No Beanstalk environment created or production bundle tested; writeback local/unsynced.
+
+Beanstalk UI correction (2026-12-01T20:57:00Z): user screenshot confirms application intex exists and redesigned Create environment screen has Standard selected. Environment not yet confirmed created. Prior wizard label/order assumptions superseded: follow new console from observed sections; next inspect content below deployment-mode cards before exact next settings. Keep Standard and course network plan. Local documentation unsynced.
+
+Current Create Environment guide (2026-12-01T21:01:04Z): pasted new-console form mapped field by field in AWS research; replace default VPC/172.31 subnets with intex public pair for ALB and instances, explicitly enable public IPv4, choose Load balanced, proposed min1max2/Node24 AL2023 sample. Antigravity read-only review inspected and overstatements corrected. Service access remains collapsed/unobserved and public IGW route still needs confirmation before launch. HTTP sample is temporary; custom DNS/HTTPS/redirect/RDS/Secrets/real runtime bundle remain outstanding. No cloud creation/test by Codex; local writeback unsynced.
+
+Beanstalk role guidance (2026-12-01T21:06:17Z): service default configuration accepted as sample bootstrap proposal, not strict least-privilege validation. Dedicated EC2 role intex-beanstalk-ec2-role with WebTier only proposed; source IAM EC2 use case, refresh Beanstalk instance-profile list. Role creation/selection unconfirmed; shared lab roles unchanged. Resource-specific permission review pending before actual application operation. Writeback local/unsynced.
+
+Service-role naming clarification (2026-12-01T21:10:35Z): no GitHub repository-context dependency for Beanstalk service-role setup. Proceed with offered role creation/name, or select already-created project service role after expected trust/policy check; avoid duplicate for naming alone. Role existence/creation/selection still unverified. Local writeback unsynced.
+
+Service-role creation in progress (2026-12-01T21:12:50Z): Seth entered intex-beanstalk-service-role; advised retaining the two named default service policies, creating role and selecting it in Beanstalk. Completion and effective trust/permissions not independently verified. Local documentation unsynced.
+
+Health-check guidance (2026-12-01T21:19:30Z): sample should retain process health path / with200; future Express /health/live and /health/ready endpoints proposed based on class discussion, not implemented/verified. Switch ALB to ready only after real route deploy/validation. Configuring URL does not create route or wire automatic restart. ASG replacement policy is separate; no AWS changes/tests. Local writeback unsynced.
+
+Service access/property follow-up (2026-12-01T21:27:32Z): user pasted project service-role/profile names in new-console selectors. Advise Use another role with each project name, no key pair, sample environment properties empty. Actual selection/trust/policies unverified. Database properties will use Secrets Manager when actual app/DB configuration exists; no secrets or AWS resources changed. Local writeback unsynced.
+
+Launch guidance (2026-12-01T21:29:06Z): Seth reports completing instructed configuration and asks to create environment. User-reported only, no independent AWS configuration review. Proceed with sample Create after self-checking publicRT rtb-0065d32a0d5e09181 active0/0-to-IGW route, customVPC/both public subnet selectors, publicIPv4enabled, loadbalanced/min1max2, project roles and /200 sample health path. No additional approval requested; Seth initiates billable launch. Environment creation/health/runtime still pending. Next report Ready/green sample URL or first failing Event; full course DNS/TLS/RDS/Secrets/production bundle/pipeline/handoff remains. Local writeback unsynced.
+
+Final Review inspection (2026-12-01T21:32:20Z): supplied review matches customVPC/publicsubnets for both EC2/ALB, loadbalanced/min1max2, projectroles, noSSH/IMDSv1, monitoring/logging plan. Fix Instance public IP from Subnet default to explicit Enabled before noNATlaunch. Node26 and managedupdatesON are nonblocking deviations from proposed24/offbootstrap; recommend24ifavailable and temporaryupdatesoff, explainvalidalternatives. HiddenALBhealth/envprops/metrics, activeIGWroute and IAMeffectivepermissions remain unverified. Read-onlyAntigravity review inspected; no cloudchange/test or creationconfirmed. Localwritebackunsynced.
+
+## AWS launch status correction
+
+The latest current AWS state is the green / Ok user-reported sample launch documented at the top of this file. Earlier pending-creation and unsynced notes immediately above remain historical; do not interpret them as the current environment status.

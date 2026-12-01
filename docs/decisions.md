@@ -294,3 +294,29 @@ Daniel explicitly questioned the recent payroll expansion and requested an origi
 ## Payroll outsourcing boundary - 2026-12-01T21:51:25Z
 
 Daniel conditionally favors outsourcing payroll if feasible. Enough conceptual data exists to discuss a handoff, not to assert operational payroll readiness. Assistant recommends identifying the current provider and its supported import format before choosing a new vendor or building an API. Payroll remains outside the original course requirements. No vendor selected, subscription purchased or integration authorized as a new required deliverable. [Research and unresolved compatibility](database/normalization-discussion.md).
+
+## AWS architecture research proposals — 2026-12-01T18:05:14Z
+
+**Requester:** Seth Sherman. **Status:** assistant proposals, pending team decisions. [Research brief](research/2026-12-01-seth-aws-deployment-brainstorm.md) recommends one Beanstalk web environment/shared API, protected /staff and /field routes, independent RDS PostgreSQL and private S3 media. Offline saves occur on the phone, followed by authenticated, idempotent sync. SQS is optional for identified server jobs. A second hostname does not require another environment or VPC and does not create a security boundary. Candidate CIDR 10.20.0.0/16, private app egress, exact roles and true photo-resume support require decisions and tests. No architecture adoption, source requirement change, infrastructure implementation or deployment is recorded by this research.
+
+**Follow-up scope:** teammate onboarding guidance covers individual Identity Center access, MFA, permission-set/account assignments, CLI SSO profiles and verification, constrained IAM-role fallback, and separation from app/runtime/database identities. No live credential or role creation.
+
+## AWS access responsibility split — 2026-12-01T18:20:15Z
+
+**Confirmed user instruction:** Seth already has administrative IAM access. Everyone needs to deploy app updates; Seth manages infrastructure. **Research/proposal:** existing teammate IAM/federated identities can assume a narrowly trusted role in the project account. Identity Center is optional for that pattern. Exact policy/principal/target choices remain pending. Direct Beanstalk UpdateEnvironment also authorizes environment configuration changes, so a fixed deployment workflow is a proposed stronger separation. No live role, IAM policy, pipeline or account changes. See the AWS research brief's account-access clarification.
+
+AppDeployer follow-up (2026-12-01T18:39:43Z): user reports creating the role and proposes us-west-1. Assistant proposal is a one-pipeline run/monitor policy for intex-deploy; exact JSON prepared and Antigravity-reviewed, not attached or a confirmed pipeline implementation. Everyone-app-deploy/Seth-infrastructure responsibility split remains confirmed. Source revision/script controls and service roles require separate implementation.
+
+Pipeline prerequisite clarification (2026-12-01T18:48:20Z): confirmed user reports IntexRunAppDeployment policy attached and Beanstalk target not yet created. First teammate supplied an IAM user ARN; exact MFA-required trust replacement is prepared but not activated. Assistant recommends source-connection/caller-policy prep, then course VPC/Beanstalk/runtime packaging, then tested pipeline before trust cutover. No pipeline, platform or broad service-role grant is recorded as implemented.
+
+## AWS network and runtime selection — 2026-12-01T19:22:00Z
+
+**Confirmed user choices (Seth):** lower-cost public app subnets, private DB subnets, no NAT Gateway; Node.js/Express backend. Supersedes the prior private-app/NAT candidate for this guided setup. Candidate address plan remains 10.20.0.0/16 with public /24s 1/2 and private DB /24s 21/22 across two available AZs in us-west-1. Exact resource IDs/routes/SGs are not yet verified. VPC math checked locally; Beanstalk sample environment and production bundle follow after network verification. No new implementation/deployment completion claimed. See research brief follow-up.
+
+## AWS sample launch and context publication — 2026-12-01T21:44:16Z
+
+**Confirmed user report / instruction (Seth):** the Beanstalk sample environment `intex-web` launched successfully with green / Ok health, and the local project log is authorized for GitHub synchronization. This advances infrastructure bootstrap; it is not approval of every research proposal or proof of production application deployment.
+
+The selected low-cost network profile remains public app/ALB subnets and private database subnets without NAT, in account `754947719325` / `us-west-1`. User-pasted subnet inventory and pre-launch Review provide resource IDs; final public-IP/route/SG/IAM settings and application response still need independent verification. The pre-launch platform was Node.js 26 AL2023; no final runtime change is confirmed. Separate RDS/PostgreSQL, credential-secret references, custom DNS/HTTPS/redirect, real bundle, pipeline and teammate assumption remain pending.
+
+**Supersession:** earlier no-environment and publication-blocked statements in this session's dated AWS notes are historical. This receipt supersedes their current-status interpretation without rewriting the original planning record or changing original requirements. [Current launch receipt and remaining work](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-launch-receipt-and-github-sync).

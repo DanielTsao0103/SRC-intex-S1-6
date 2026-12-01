@@ -95,7 +95,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Next steps / owner: Daniel confirms slice-1 decisions and authorizes the Codex build. Codex builds on a task branch with a PR. Claude reviews the PR against the inventory; a missing ID blocks the recommendation. Drew renumbers the PR #3 decision.
 - Supersedes / follows up: follows 2026-12-01T01:13:43Z — daniel — context-writeback-fast-path.
 
-
 ## 2026-12-01T01:57:23Z — daniel — prototype-slice1
 
 - Entry ID: `2026-12-01T01:57:23Z-daniel-prototype-slice1`.
@@ -113,7 +112,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Next steps / owner: Claude QA reviews diff and runs browser checks; orchestrator commits with `Co-Authored-By: OpenAI Codex <noreply@openai.com>`, then pushes/opens PR after QA as authorized separately. Daniel/Ivy assign card and confirm proposed defaults. Do not merge or deploy.
 - Supersedes / follows up: Follows `2026-12-01T01:37:15Z — daniel — prototype-orchestration-plan`; supersedes pending-build status for slice 1 only, preserving all original requirements.
 
-
 ## 2026-12-01T02:09:25Z — daniel — prototype-design
 
 - Entry ID: `2026-12-01T02:09:25Z-daniel-prototype-design`.
@@ -129,7 +127,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Next steps / owner: Claude QA runs browser checklist and reviews visual treatment; orchestrator reviews exact diff and commits in its permitted environment. No push/PR/deployment authorized by this assignment. Daniel/team approve eventual brand tokens and real consented content. Shared brain remains unsynced until orchestrator publishes under separate workflow.
 - Supersedes / follows up: Follows slice-1 entry `2026-12-01T01:57:23Z-daniel-prototype-slice1`; verifies its subsequent local commit, replaces its visual treatment and size figures for this working tree only; retains all original requirements and earlier evidence.
 
-
 ## 2026-12-01T02:24:00Z — daniel — prototype-fix1
 
 - Entry ID: `2026-12-01T02:24:00Z-daniel-prototype-fix1`.
@@ -144,7 +141,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Open questions / blockers: Sandbox Chromium launch blocked; Claude QA must re-verify rendered targets, short viewport focus and request behavior. No real-device/manual conformance, production or course DoD completion. Existing D014 defaults/content/role/Trello questions unchanged.
 - Next steps / owner: Claude QA retests the patch using saved script and original suite; orchestrator reviews and commits. No push, PR, deployment or workflow changes authorized. Shared-brain writeback remains locally saved and unsynced pending orchestrator handling.
 - Supersedes / follows up: Follows `2026-12-01T02:09:25Z-daniel-prototype-design`; corrects current local commit and browser evidence statements in status/handoff/README/D014 while preserving dated historical log entries.
-
 
 ## 2026-12-01T03:03:43Z — daniel — prototype-slice2
 
@@ -163,7 +159,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Next steps / owner: Claude QA reviews exact diff and runs browser/manual/axe/Lighthouse/screenshots at both widths; orchestrator commits in its permitted environment after review. Slice-3 builder uses exported FieldEntry/store and coordinates App wiring. Shared-brain files are locally saved but unsynced; publishing/deployment not authorized.
 - Supersedes / follows up: Follows `df84c036ee13a048b0b7729684ab0f87a457ad32` (local fix1 base) and prior work-log entry `2026-12-01T02:24:00Z-daniel-prototype-fix1`. Replaces current admin-placeholder status only; preserves historical evidence and production gaps.
 
-
 ## 2026-12-01T03:31:14Z — daniel — prototype-fix2-slice3
 
 - Entry ID: `2026-12-01T03:31:14Z-daniel-prototype-fix2-slice3`.
@@ -178,7 +173,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Open questions / blockers: Real PWA/install/cache/storage, GPS, photo compression/resume/uploads, auth/authorization/isolation, automatic reconnect/background sync, consent provenance, 10-entry airplane-mode durability and public aggregates remain deferred. The unlabeled Board 2 lower-right list is interpreted as queue/review per dispatch and remains Needs clarification. Demo minor/guardian controls preserve the existing review safeguard, not a new approved consent policy. No new decision ID or role; no PRD or dependency changes. No Trello card supplied; Daniel/Ivy own that evidence. Shared-brain changes are local and not synchronized to remote main; orchestrator owns review/commit, Claude QA owns browser re-verification. No push/PR/deployment/Pages/workflow authority.
 - Next steps / owner: Claude QA re-verifies both parts in a permitted browser at 360/1280 plus admin 320/375 and original public regressions; re-run axe/Lighthouse and keyboard/error/reset/retry/filtered-review cases. Orchestrator reviews the exact working diff and commits. Both ignored seven-part reports are ready for the orchestrator; local-only writeback is not current remote main.
 - Supersedes / follows up: `2026-12-01T03:03:43Z-daniel-prototype-slice2` and historical fix1/design evidence. Corrects current publication/QA and field-placeholder claims without rewriting the append-only prior log or original PRD.
-
 
 ## 2026-12-01T03:55:00Z — daniel — prototype-fix3
 
@@ -219,7 +213,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
   - Teammate review.
 - **Next steps / owner:** A teammate reviews the PR. Daniel decides on D014 and on an optional polish round for the 5 known UI issues.
 - **Supersedes / follows up:** follows 2026-12-01T01:36:44Z — daniel — prototype-orchestration-plan and the Codex slice entries on this branch.
-
 
 ## 2026-12-01T04:17:39Z — daniel — prototype-polish
 
@@ -295,7 +288,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Files: this log, [status](status.md), assignment state and QA pass 4. Context-only writeback uses the same-session fast path; the substantive proposed backlog remains on its PR for product review.
 - Remaining scope / next owner: Daniel reviews the proposed full inventory. The earlier remaining-card/description import and complete burndown validation were not completed under this narrowed instruction. No feature implementation, task acceptance or deployment occurred.
 
-
 ## 2026-12-01T05:25:31Z — daniel — cirro-theme-feasibility
 
 - Requester / owner / AI tool: Daniel Tsao / Daniel / Codex desktop.
@@ -307,7 +299,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Affected documents: this log and status.md. No application files changed.
 - Checks / limits: Read-only source and reference inspection; no implementation tests needed. Remote refresh failed with github.com DNS resolution failure; writeback remains local, uncommitted and unsynced. Asset availability, mobile reference fidelity and exact animation effort remain unverified.
 - Next owner/action: Daniel chooses whether to authorize a homepage concept; refresh main and publish this context-only record when repository connectivity is available.
-
 
 ## 2026-12-01T05:38:26Z — daniel — cirro-local-redesign
 
@@ -322,7 +313,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Unresolved / next owner: Daniel reviews local design; approved SR&C images and copy still needed. Nothing pushed or deployed, by instruction.
 - Supersedes: prior feasibility-only state; estimates are historical, not an implementation time guarantee.
 
-
 ## 2026-12-01T05:39:28Z — drew — prototype-branding-quick-win
 
 - Requester / owner / AI: Drew / Drew / Codex. Drew asked for one small item the team can fix now to burn down work and supplied the live GitHub Pages prototype.
@@ -330,7 +320,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Confirmed source: Drew's earlier instruction “It will always be SR&C.” Assistant proposal: an Ivy-owned, 1-point/about-15-minute separate branding correction, conditional on straightforward text references. Keep the full organization name and technical identifiers.
 - Acceptance proposal: consistent SR&C user-facing short name across applicable views, accessible names and document titles; no broken links/mobile layout; reviewed/merged code and deployed verification. Daniel remains final acceptance authority. Do not close PBI-009 or PBI-010 merely for text replacement; their broader acceptance criteria remain.
 - Files / checks: status and this log; read the existing PBI-009/PBI-010 criteria and observed the live homepage in Chrome. Other routes and code references have not been comprehensively audited. Context-only same-session writeback; no implementation, Trello mutation or burndown change. Next owner: Ivy implements if selected; Daniel accepts after evidence.
-
 
 ## 2026-12-01T05:48:31Z — drew — demo-src-branding
 
@@ -341,7 +330,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Verification: locked npm install succeeded after retrying with network access; TypeScript/Vite build passed; diff whitespace check passed. Chrome verified correct rendered names and titles on Home, About, Work With Us, donor inquiry (all four range options), and admin dashboard. Home at 360px had no horizontal overflow; About had none at normal viewport. Relevant links continued to navigate. Remaining SR&C under application source is a non-rendered historical CSS comment. No new test suite was added for this text-only correction.
 - Publication / limits: Source PR, merge and existing Pages publication pending at this entry; append actual deployed commit and verification below. No database, backend, AWS deployment, broader branding-card completion, independent teammate review or Daniel acceptance is asserted. Next: publish/recheck the existing demo; Daniel reviews acceptance separately.
 
-
 ## 2026-12-01T05:51:16Z — drew — demo-src-branding-publication
 
 - Requester / owner / AI: Drew / Drew / Codex; publication follow-up to `demo-src-branding`.
@@ -350,7 +338,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Finding: GitHub reported a team-side repository rename while publishing; canonical repo is now `DanielTsao0103/SRC-intex-S1-6`. Codex neither renamed it nor changed visibility/Pages settings. Prior URLs remain historical evidence; use the current URL for handoff.
 - Checks / limits: TypeScript/Vite build, exact merged-source comparison, diff whitespace check, targeted local Chrome route checks, 360px overflow check and live Home/About confirmation. No new tests for this text-only fix; no independent teammate acceptance, full accessibility audit, backend/DB/AWS check or other feature completion claimed. No Trello mutations.
 - Files / next: publication evidence in this log, status and prototype README. Source and Pages artifacts are published; Daniel reviews the proposed 1-point correction before acceptance/burndown. Rollback artifact: previous Pages tree `e585e7c48ed8b415cc7e383244e9ccf4de648b18`; restore via a new forward commit, no force push.
-
 
 ## 2026-12-01T06:08:37Z — daniel — cirro-source-fidelity-src-naming
 
@@ -361,7 +348,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Verified: build/typecheck and six DOM suites pass; desktop and 480px browser checks, menu/Escape, university prefill, FAQ, no overflow/console errors in sampled views. No new formal accessibility/performance acceptance.
 - Next owner: Daniel reviews http://127.0.0.1:5173/#/ . Nothing committed, pushed, merged or deployed.
 
-
 ## 2026-12-01T06:23:02Z — daniel — donor-volunteer-journeys
 
 - Requester/owner: Daniel Tsao; AI: OpenAI Codex; branch `main`. Confirmed request: local donor/volunteer split screen, destination pages, real international Latter-day Saint service photos, current shared-brain content, preserved Cirro animations and hover detail.
@@ -370,7 +356,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Files: Home, Journeys, Pages, PathChoice, ServicePhoto, App, Layout, Cirro CSS, public images/credits, journey/public verification, AGENTS, status, decisions, second-brain addendum and [handoff](handoffs/2026-12-01-daniel-donor-volunteer-journeys.md).
 - Local-only instruction overrides publishing workflow: uncommitted, unpushed, no PR, not deployed. Existing unrelated work preserved.
 - Next/owner: Daniel reviews preview; client facts, program availability, costs, consented project stories and donation destination remain open.
-
 
 ## 2026-12-01T06:39:07Z — daniel — visual-editor-local
 
@@ -381,7 +366,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Verified: GitHub main still `91f1cbe`; build/typecheck, seven existing suites plus editor suite, selected browser live-edit/publish/image/390px preview and 1280/480px shell checks. Initial blank iframe and newline/title issue fixed. No deployment, full accessibility audit or native drag gesture verification.
 - Files and evidence: [handoff](handoffs/2026-12-01-daniel-visual-editor-local.md), editor directory, public Home/Journeys, staff Tools/index, shared Layout/demo state, editor test, status/decisions/README/traceability notes.
 - Next owner: Daniel reviews; team owns persistent storage/server authorization/consented client media/performance integration. No commit/PR/push/deployment; writeback remains local and unsynced by instruction.
-
 
 ## 2026-12-01T07:05:05Z — daniel — comprehensive-editor-and-community-direction
 
@@ -398,7 +382,6 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 
 Verified GitHub main at [9a18d17](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/9a18d17a221e1a86cdd2a29545ecf97e1fca22c3). Exactly five documentation files changed: status, decisions, second-brain, ai-work-log and the customization-direction handoff. No application/dependency/workflow file was included; no Actions run was present for this commit at verification. Local website implementation remains uncommitted and undeployed. Local checkout/history and all unrelated edits were preserved.
 
-
 ## 2026-12-01T07:16:59Z — daniel — zero-data-kpi-preview
 
 - Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
@@ -410,7 +393,6 @@ Verified GitHub main at [9a18d17](https://github.com/DanielTsao0103/SRC-intex-S1
 
 
 Documentation-only GitHub receipt: [7a4f67a](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/7a4f67ae72a3206ae10ef9117ed2b0e32a64b5a0). Five intended documentation files verified on main; no application code pushed or deployed.
-
 
 ## 2026-12-01T07:36:12Z — daniel — full-tab-direct-canvas
 
@@ -425,7 +407,6 @@ Documentation-only GitHub receipt: [7a4f67a](https://github.com/DanielTsao0103/S
 
 Documentation-only GitHub receipt: [300a865](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/300a86575791e88c1d983c3c361f1fbfcd6170dc). Five intended documentation files verified on main; no application code pushed or deployed.
 
-
 ## 2026-12-01T07:45:22Z — daniel — prospective-collaborator-strip
 
 - Requester/owner: Daniel Tsao; AI: Codex desktop; branch: existing dirty local main preserved.
@@ -439,7 +420,6 @@ Documentation-only GitHub receipt: [300a865](https://github.com/DanielTsao0103/S
 
 Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/b15de92c732f5c12d570b952d7d0ee2a289e7ded). Five intended documentation files verified on main; no application code pushed or deployed.
 
-
 ## 2026-12-01T08:06:45Z — daniel — reviewed-site-research-main
 
 - Requester / owner / AI: Daniel Tsao / Daniel / Codex, with public-refinement, KPI and independent-QA subagents. Branch: main; latest remote main fetched before reconciliation.
@@ -450,7 +430,6 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Verified: combined build/typecheck, 11 regression suites; 31 routes at three browser widths; selected KPI/editor/inquiry/FAQ/social interactions. Final merged-source build and reproducible suite run follow before push.
 - Limits / next owners: Daniel/client provides approved organizational facts, profiles, partners, consented stories and financial inputs. Engineering provides real auth/persistence/backend publishing and metrics. No real-device, complete WCAG, Lighthouse or production financial verification. Source publication receipt follows; no deployment claim from a main push alone.
 
-
 ## 2026-12-01T08:16:15Z — daniel — reviewed-site-publication-receipt
 
 - Owner / tool / branch: Daniel / Codex / main. Confirmed authorization: push reviewed app and learned research/context after agent loops.
@@ -458,7 +437,6 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Checks: combined TypeScript/Vite build; all 14 site/editor/KPI/automation suites; separately rerun public DOM suite after the last portable-import fix; diff whitespace check. Browser evidence and limits are in the [release handoff](handoffs/2026-12-01-daniel-reviewed-site-release.md).
 - Files: publication receipt in this log, status and release handoff. [Research](research/solomon-islands-story-context-2026-12-01.md) shipped with the source release.
 - Deployment boundary: gh-pages still `082c62937209ebf10b032ac6533ebe364a746eb3`; no new live demo or AWS deployment. Next owner: Daniel/team reviews this source; production content/data/persistence and course acceptance remain open.
-
 
 ## 2026-12-01T08:37:04Z — daniel — editor-alignment-recovery
 
@@ -470,13 +448,11 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Files: editor source/styles, public Layout/menu styles, tests, guide and shared-brain/handoff docs. No dependencies added.
 - Remaining owner/work: engineering production persistence/auth/publication and real-device/accessibility/performance acceptance; Daniel/client approves real content/live use. Publication receipt follows; no Pages/AWS deployment.
 
-
 ## 2026-12-01T08:44:12Z — daniel — editor-alignment-publication-receipt
 
 - Owner/tool: Daniel / Codex. Verified [PR #7](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/7) merged at `2fb92a7bc1217b3e299d7e599d03c8325c840977`, with an exact tree match to tested `9532d69`. Used the repository-permitted squash method; no protection bypass.
 - All 16 verification suites, independent review and browser checks are recorded in the [handoff](handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Local main fast-forwarded; no further code changes.
 - Files: publication receipt in status, this log and the handoff. gh-pages is unchanged at `082c629`; no Pages/AWS deployment or production-persistence claim. Engineering retains production/device/accessibility acceptance work.
-
 
 ## 2026-12-01T08:49:06Z — daniel — logo-strip-refinement
 
@@ -486,12 +462,10 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Verified: all eight official endpoints 200 with seven byte matches and TalentStorehouse SVG path match; build, site-polish and journey checks; desktop/narrow browser, image loading and running animation on hover. [Handoff](handoffs/2026-12-01-daniel-logo-strip-refinement.md) records evidence and limits.
 - Files: ProspectiveCollaborators.tsx, collaborators.css, asset provenance and shared-brain/handoff docs. No dependency or backend changes. No full WCAG/brand-permission assertion. No Pages/AWS deployment; source receipt follows.
 
-
 ## 2026-12-01T08:50:24Z — daniel — logo-strip-publication
 
 - Owner/tool: Daniel / Codex. [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.
 - Documentation-only receipt in status, handoff and this log; previous build/browser/source verification applies to the identical merged source.
-
 
 ## 2026-12-01T09:29:01Z — daniel — ten-round-persona-refinement
 
@@ -503,13 +477,11 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Files: public Layout/components/routes/styles, editor media/semantics/styles, image/credits, regression suites and docs/qa plus this log/status/decisions/second-brain/handoff.
 - Limits/owners: Daniel/client supplies real content, consent/contact/governance/outcomes; engineering owns persistence/auth/AWS, physical-device, slow-network and full accessibility acceptance. Source push/merge receipt follows separately; no live hosting deployment.
 
-
 ## 2026-12-01T09:31:39Z — daniel — persona-refinement-publication-receipt
 
 - Owner/tool: Daniel / Codex. [PR #9](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/9) merged at `3bf60ebab456018c3ca663168918d5ec3bb1f0d5`, exact tree match to reviewed/tested `0acae4179b288e6a90e83fc42d6fbf1d617f6704`. Local main fast-forwarded; remote SHA independently verified.
 - Ten review/refinement rounds, 17 passing suites and browser/audit evidence are in the [handoff](handoffs/2026-12-01-daniel-ten-round-persona-qa.md). This receipt changes documentation only. No configured CI checks; do not relabel local checks as CI.
 - Source and shared brain published; gh-pages remains `082c629`, no live hosting deployment. Temporary QA sessions stopped; existing local development site remains. Production/manual acceptance owners and limits unchanged.
-
 
 ## 2026-12-01T15:34:53Z — daniel — immersive-get-involved
 
@@ -519,12 +491,10 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Files: `prototype/src/app/Layout.tsx`, `prototype/src/styles/cirro.css`, AGENTS and shared-brain documents. [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) records scope and limits.
 - Publication: source PR/main receipt follows under prior authorization; no Pages/AWS deployment. Existing production/manual acceptance limits remain unchanged.
 
-
 ## 2026-12-01T15:36:12Z — daniel — immersive-choice-publication-receipt
 
 - Daniel / Codex: PR #10 merged at `ccd9878835d811bdce637ecc0d997cfc7d4efb0a`; exact tree match to tested source `2fa092d`. Local main fast-forwarded. This receipt changes documentation only.
 - [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) contains request, browser checks and limits. No live deployment. Existing local development site remains available.
-
 
 ## 2026-12-01T15:37:24Z — daniel — restore-choice-navbar
 
@@ -533,11 +503,9 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 - Verified: build/typecheck; real browser desktop 1440 and phone 390: original translucent background, photo top y=0, absent banner, no horizontal overflow; phone menu opens with original dark labels. No additional suite or full accessibility audit claimed for this small CSS correction.
 - Decision: supersede PR #10’s transparent navbar interpretation. No live hosting deployment; reviewed source-to-main authorization remains in effect.
 
-
 ## 2026-12-01T15:38:13Z — daniel — navbar-correction-publication
 
 Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) merged at `e2eafa1f02b66356bec59b4a7b2dedd7a3ebd6bd`, exact tree match to tested `3fb676b`. Local main fast-forwarded; source and shared-brain correction published. Codex performed build/typecheck and desktop/mobile browser checks; no configured CI checks or live hosting deployment.
-
 
 ## 2026-12-01T17:25:15Z — daniel — team-run-handoff
 
@@ -548,11 +516,9 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Updated README, prototype README and team onboarding remove stale current-state setup claims and document exact clone/install/start/check steps. Updated status/decisions/second-brain with evidence and limits. GitHub repository access is required; teammate machines and membership were not audited. Browser-session state remains separate; no deployment or production persistence claimed.
 - Source publication: handoff/test correction PR follows under existing main authorization.
 
-
 ## 2026-12-01T17:26:01Z — daniel — team-run-publication
 
 [PR #12](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/12) merged at `d1cb506e1cc11b49557f88460a0ccaf18b3d2f88`; merged tree exactly matches verified `ece0995`. Local main fast-forwarded. Current website source, corrected verification and teammate run instructions are published. Clean-install build/start and 17-suite evidence are recorded above; no live hosting deployment. Owner Daniel, tool Codex; remaining teammate requirement is repository access and a compatible Node/npm installation.
-
 
 ## 2026-12-01T17:40:43Z — daniel — current-pages-deployment
 
@@ -561,6 +527,43 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Verified: build/typecheck; GitHub build success; index/JS/CSS/two choice photos byte equality; live home, desktop/mobile Get Involved and editor smoke checks. [Full release handoff and rollback](handoffs/2026-12-01-daniel-pages-current-site.md).
 - Updated current status, confirmed decision, shared brain and AGENTS correction. This is a static prototype deployment; no migrations, production authentication/persistence or AWS deployment. No remaining deployment blocker; browser cache may require reload in an already-open tab.
 
+## 2026-12-01T18:05:14Z — seth — aws-deployment-brainstorm
+
+- Entry ID: `2026-12-01T18:05:14Z-seth-aws-deployment-brainstorm`. Requester/owner: Seth Sherman. Tool: Codex desktop. Classification: research findings and assistant proposals. Documentation-only update built from refreshed main `7fa2524`, using the context fast path.
+- Request: explanatory slideshow with diagrams for AWS Beanstalk deployment, ten offline entries/photos, reconnect sync, public/staff URL options and least privilege under the supplied course constraints.
+- Result and rationale: [research brief](research/2026-12-01-seth-aws-deployment-brainstorm.md). Proposed one environment/shared API with independent RDS and private S3. Corrected client/server offline assumption, distinguished SQS jobs from device queue, automatic sync from manual fallback, whole-file retry from resume, multi-AZ support from running redundancy, and hostname separation from authorization.
+- Sources: user-supplied expectations; preserved PRD sections 5–9 and 15; refreshed remote status/decisions/log/instructions; official AWS and MDN links in the brief. Current instructor criteria page inaccessible. No replacement of original requirements or confirmed architecture choice.
+- Deliverable/checks: 30-slide editable local PowerPoint, all slides rendered/visually inspected with repairs; package/layout/font/native-table checks and first-party reimport passed. PowerPoint itself and AWS behavior not tested. Live deck runtime unavailable, so local PPTX fallback used. Antigravity MCP/CLI unavailable and local venv interpreter missing; no independent Antigravity review claimed.
+- Files: new research brief plus appended status, decisions and this log. No app source/dependency, actual IAM/SG policy, AWS resource or hosting change. Deck is delivered in Seth's chat; binary is not part of this documentation commit.
+- Open / next: Seth/team confirm runtime, AWS account/region/domain ownership, egress/cost ceiling, actual devices/background/resume requirements, role matrix and current handoff rules. Implementation and deployment need the chosen scope and access. Source-update publication receipt is the commit containing this entry, not proof of AWS deployment.
+
+**Follow-up scope:** teammate onboarding guidance covers individual Identity Center access, MFA, permission-set/account assignments, CLI SSO profiles and verification, constrained IAM-role fallback, and separation from app/runtime/database identities. No live credential or role creation.
+## Publication blocker
+
+The documentation-only GitHub create-tree action was rejected by automatic approval review, which characterized the payload as exporting extensive project documentation and potentially sensitive team/course details to an external repository beyond the slideshow request without explicit payload/destination authorization. No remote tree/commit/ref change was made. Existing remote content had been fetched from the same repository and retained with additive research entries, but the rejection was not bypassed. The local brief and appended status/decisions/log are uncommitted and unsynced. Ask Seth for explicit approval before retrying publication of these four documentation files to DanielTsao0103/SRC-intex-S1-6. The deck is complete and no AWS/app/identity changes were made.
+
+## 2026-12-01T18:14:15Z — seth — aws-setup-order
+
+- Requester/owner/tool: Seth / Seth / Codex. Request: explain what to set up first in AWS and the development/deployment workflow.
+- Classification/result: assistant proposal. Added a setup-order follow-up to docs/research/2026-12-01-seth-aws-deployment-brainstorm.md, with access/Region/budget before custom networking, scoped roles and independent RDS/secrets, load-balanced Beanstalk, DB smoke test, HTTPS, then real photo/offline/staff integration and recovery/evidence.
+- Rationale: resolve account/DNS prerequisites early, create the intended VPC before the Beanstalk environment, and prove a small real database-backed deployment before broad integration. Existing two-AZ/min-1, least privilege and original evidence requirements remain intact.
+- Verification: current official AWS docs rechecked for Identity Center/CLI SSO, Beanstalk/VPC/roles/load balancing, RDS, secret environment references and HTTPS redirection. Documentation diff checked. No AWS resource inspection/provisioning, app code, executable IAM policy or deployment changes. No infrastructure tests claimed.
+- Status/blocker/next: local uncommitted documentation only; prior automatic-review GitHub publication rejection remains unresolved, and this question did not authorize a retry. Seth/team confirm account type/access, Region, runtime, domain and budget/egress before implementation. No remote commit or deployed result.
+
+## 2026-12-01T18:19:06Z — seth — identity-center-onboarding-guide
+
+- Requester/owner/tool: Seth / Seth / Codex. Request: simple specific IAM Identity Center and teammate permission instructions with terminology.
+- Research finding: current AWS enablement docs warn that organization creation upgrades a Free plan account and expires Free Tier credits. Added this material prerequisite to the local research brief, qualifying earlier organization-instance setup advice. Account type and teammate AWS responsibilities requested asynchronously, pending when this record was written.
+- Proposal: conditional organization-instance directory/MFA/user/group/permission-set/account-assignment/portal verification sequence. A ViewOnlyAccess starter is explicitly account-wide, appropriate only if that scope is intended, and insufficient for deployment. Custom deploy/infrastructure permissions depend on confirmed duties/resources. No blanket admin grant recommended.
+- Sources/verification: official enablement, users/groups, permission sets, assignment, MFA and ViewOnlyAccess documentation inspected. Local documentation diff checked. No executable policy, AWS console, identity/MFA, invite or resource change. No infrastructure tests claimed.
+- Publication: local uncommitted and unsynced; previous automatic-review GitHub rejection remains unresolved. No retry, remote commit or deployed change.
+
+## 2026-12-01T18:20:15Z — seth — cross-account-access-clarification
+
+- Confirmed: Seth has administrative IAM access; everyone deploys app updates; Seth manages infrastructure. Teammates may have existing personal AWS accounts.
+- Research/proposal: cross-account role assumption from individual IAM/federated identities, narrow principal trust and caller AssumeRole access. Root console sign-in cannot Switch Role. A fixed deployment workflow is proposed because Beanstalk UpdateEnvironment is not limited solely to code-version changes.
+- Updated local research, decisions and status; official AWS cross-account, Switch Role, service-authorization and CodePipeline sources checked. Exact ARNs/account/Region/target needed before preparing concrete policies. No AWS identity, policy, Organization, invitation, pipeline or infrastructure changes performed.
+- Publication: local/uncommitted/unsynced. Earlier GitHub publication rejection remains; no remote publishing retried. No executable policy validation or working cross-account access is claimed.
 
 ## 2026-12-01T18:21:41Z — daniel — aws-crud-readiness
 
@@ -571,7 +574,6 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Plan: CRUD/entity inventory, proposed API conventions and routes, module-by-module frontend integration, Beanstalk/RDS/VPC/TLS/secrets/session/media/email/recovery gates and open decisions. Central PRD/schema not rewritten; all unapproved architecture choices labeled proposals.
 - Verified: build/typecheck; all 18 suites, including mock API cases and original no-network demo workflows. Final 204 decoder error correction passed focused API suite and typecheck. No actual DB/auth/AWS integration test claimed. No new visual redesign or broad browser re-audit.
 - Affected files: `prototype/src/data`, public Inquiry/App/fixtures, deleted demoBridge, verification suite/runner, README and shared-brain records. Next owners: team backend/database/infrastructure leads coordinate contract/schema/region/budget/identity before implementation and resource provisioning. Source/main receipt follows.
-
 
 ## 2026-12-01T18:22:39Z — daniel — aws-readiness-publication
 
@@ -586,6 +588,12 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Verification / limits: Read main at 7fa2524 and PR #13 draft; inspected diff and markdown references. No workbook, schema migration, SQL, application integration or revised ERD produced.
 - Open question / next: Confirm whether Thursday scope tracks only inquiries or actual donations/volunteer signups and hours; use real source-data examples to walk UNF → 1NF → 2NF → 3NF → surrogate IDs.
 
+## 2026-12-01T18:24:58Z — seth — pending-app-deployer-role
+
+- Requester/owner/tool: Seth / Seth / Codex. User requested starting Intex-AppDeployer while teammate ARNs are pending.
+- Prepared local temporary trust JSON: explicit Deny of sts:AssumeRole for all AWS principals, no Allow. Recommended new placeholder role with zero permission policies and 1-hour max session. Actual trusted identities and scoped deployment rights remain pending. Future setup must replace the Deny policy, not merely append Allow.
+- Verification: JSON syntax and sole-Deny statement structure checked; official AWS custom-trust/create-role/trust-policy docs reviewed. No live AWS policy validation, role creation or account changes.
+- Blocker: no AWS CLI or AWS connector; browser had no existing AWS tab and creation of an IAM console tab failed with empty inventory afterward. Provided manual console steps; role existence remains unverified. Earlier GitHub publication rejection remains, no retry authorized/performed. Local documentation and policy file only, uncommitted/unsynced.
 
 ## 2026-12-01T18:28:09Z — drew — donations-volunteer-hours-scope
 
@@ -596,14 +604,12 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Verification/limits: Checked current main and relevant source sections, reviewed documentation diff. No Excel normalization tabs, revised ERD, SQL or database-backed behavior is claimed.
 - Next owner/questions: Drew decides external receipt import versus in-app payment path, and shift-by-shift versus aggregate volunteer hours. Then construct raw sample rows and functional dependencies before 1NF/2NF/3NF.
 
-
 ## 2026-12-01T18:31:18Z — drew — hosted-donation-path-research
 
 - Requester/owner/tool: Drew / Drew / Codex; asked how nonprofits commonly collect site donations versus direct deposit/form.
 - Assistant proposal: SR&C site links to an organization-owned hosted donation page; verified processor events or a reconciled import create receipt records. Institutional bank transfer/ACH can be a separate confirmed channel. Intake forms, clicks and return URLs do not establish received funds.
 - Evidence: [Stripe Checkout](https://docs.stripe.com/payments/existing-customers?platform=web&ui=stripe-hosted), [PayPal Donate](https://developer.paypal.com/sdk/donate/), [PCI SSC outsourced-page FAQ](https://www.pcisecuritystandards.org/faqs/1438/); existing PRD student-build payment boundary.
 - Files/verification: [normalization discussion](database/normalization-discussion.md), status, this log. No selected provider, live account, code, payment, ERD revision or SQL. Next: SR&C confirms organization-owned provider/receipt source; normalization separates inquiry, pledge and actual receipt.
-
 
 ## 2026-12-01T18:31:43Z — daniel — aws-architecture-refinement
 
@@ -617,6 +623,14 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 
 - Additional concurrent context reconciled before publication: Drew’s `b936722` confirms actual donations and volunteer hours; `521fd32` proposes a hosted donation provider. Incorporated receipts/hour records and boundaries, kept provider/hour-granularity decisions open, preserved the no-direct-payment-processing constraint. These supersede the initial review’s inquiry-only scope uncertainty.
 
+## 2026-12-01T18:39:43Z — seth — app-deployer-permissions-draft
+
+- Requester/owner/tool: Seth / Seth / Codex + read-only Antigravity review. Seth reports Intex-AppDeployer created and supplies its account ARN; us-west-1 is the current tentative Region. Everyone deploys app updates; Seth owns infrastructure.
+- Prepared exact six-action permission JSON for one proposed CodePipeline named intex-deploy in the supplied account/us-west-1; saved under aws-brainstorm/iam in Seth's workspace. Pipeline creation remains a proposal, not verified implementation. Scope and console attachment steps are in the research brief follow-up.
+- Antigravity conversation 6ec8c57f-a4de-4b64-870f-3fc2e14eeecb reviewed action/ARN scopes, console omissions and source/script risks. Report/status inspected; no reviewer edits identified. Codex independently checked official action scopes and start API. Source revision validation requires more than a configured branch; deployment config/build hooks and service/runtime permissions remain separate controls.
+- Checks: policy JSON parse and exact action/resource assertions passed; official us-west-1 endpoint verified. No live IAM/Access Analyzer/role-assumption/pipeline test or policy attachment. User-reported role existence is not independently verified.
+- Files: local exact/template policy and private review report, plus appended research/status/decision/log. No app code, trust policy or infrastructure changes. GitHub publication remains uncommitted/unsynced under prior rejection; no retry. Next: Seth saves the inline policy if adopting this workflow, then create/test pipeline and add actual teammate trust separately.
+
 ## 2026-12-01T18:45:17Z — drew — zeffy-hosted-donation-preparation
 
 - Requester / owner / AI: Drew / Drew / Codex; branch `drew/zeffy-donation-link` from main `521fd32`. Drew requested the best no-upfront-cost provider and asked whether SR&C should build a bank-details donation form instead.
@@ -627,10 +641,18 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Verified: `npm ci`, production build/typecheck with no URL, all 18 prototype verification suites before the final locked-link refinement, then default build plus focused journey suite after that refinement. A production build with a synthetic Zeffy-shaped URL passed DOM checks for two configured CTAs, non-editable destinations, safe external-link attributes, payment disclosure and Home FAQ. The ignored local build was restored to the no-URL mode afterward. `git diff --check` passed. Synthetic URL test is not a provider account or live transaction.
 - Open / next: Authorized SR&C representative creates/verifies an organization-owned account and campaign, approves the public form and supplies the public URL. Then rebuild and publish the separate Pages demo, verify the live route, and use provider exports/API plus backend reconciliation for settled donation records. No account, real payment, database integration or deployment was created here.
 
+## 2026-12-01T18:48:20Z — seth — pipeline-prerequisites-and-teammate
+
+- User reports deployment inline policy added, confirms no Beanstalk app/environment yet, and supplies first teammate IAM user ARN. Everyone-app-deploy/Seth-infrastructure split retained.
+- Prepared exact single-user/MFA target-trust proposal and scoped source-account AssumeRole JSON locally. Antigravity read-only follow-up review completed; report/status inspected. JSON scope checks passed. No live policy/MFA/role validation, attachment or trust change performed.
+- Refreshed GitHub main frontend package: build script exists, production start script absent in that package. Avoid raw-repo ZIP assumptions. Runtime/bundle, course VPC and Beanstalk target precede a functioning deploy stage. GitHub connection prep can proceed separately; Daniel's owner authorization may be needed.
+- Updated research with concrete console sequence and future Source/main > CodeBuild/BuildArtifact > Beanstalk workflow, separate service roles, initial automatic run, source override/config-review and trust-enablement gates. No fabricated buildspec or broader role policy while actual deployment target/platform is missing.
+- Sources: official AWS pipeline creation, CodeConnections/GitHub, Beanstalk deploy/bundle, CodeBuild and IAM MFA docs; current remote prototype/package.json. No app implementation, cloud resources, connection, external message or deployment changed. Next: prepare source connection and teammate caller/MFA, then VPC/Beanstalk/runtime prerequisites.
+- Local uncommitted/unsynced. Prior GitHub publication rejection remains unresolved; no retry or remote commit.
+
 ## 2026-12-01T18:49:11Z — drew — zeffy-link-publication
 
 [PR #15](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/15) merged into main as `f7c33681b80650564569a6dbd719f9600da14672` after the checks recorded above. This publication entry records source availability to the team, not a payment activation or site deployment. The live GitHub Pages build still needs an SR&C-approved campaign URL and separate publication; no account, donor payment, provider sync or backend record exists. Owner: Drew. Tool: Codex.
-
 
 ## 2026-12-01T18:56:00Z — daniel — complete-course-source-audit
 
@@ -642,7 +664,6 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Verification: source comparison and read-only browser inspection; git diff whitespace check passed; all 402 inventory IDs retained; CSV IDs, non-SUB-03 fields and implementation statuses unchanged; all 8 changed/new visible HTML fragments match the reading copy; 16 new local links resolve; 3 snapshot checksums verified; no hidden Unicode format characters; root historical manifest unchanged. No application code, submissions, ratings, kudos, database or deployment changed; no app tests needed for this documentation-only correction.
 - Remaining limits/next owner: Daniel/team check Slack clarifications, instructor access and submitted file contents; submit the remaining Tuesday/Wednesday/Thursday slots and recheck Friday's schedule. Deck source bytes and linked inspiration video were not retrieved/reviewed; no unseen rubric or every external website coverage claim.
 
-
 ## 2026-12-01T19:14:29Z — daniel — us-donor-tax-research
 
 - Requester/owner/tool: Daniel / Daniel / Codex; branch `docs/us-donor-tax-research` from remote main `49c2d8f`, isolated managed worktree. Original checkout has unrelated local Trello commits; preserved without merging/publishing them.
@@ -652,6 +673,14 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Evidence: current IRS pages/publications, U.S. Code section 170, Solomon Islands IRD; supplied KPMG corporate-services page; current PRD, prior normalization and Zeffy handoffs. Material sources are linked next to claims.
 - Checks: source comparison completed; documentation link/JSON/Unicode/whitespace checks and publication receipt recorded separately below. Proposed scenarios are not executed app tests.
 - Limits/next: authorized SR&C finance representative supplies verified recipient/status/sponsor and receipt decisions; Drew/team coordinates normalization; demo implementation follows separately. No real payment, provider account, tax filing, official receipt, production database or deployment performed.
+
+## 2026-12-01T19:22:00Z — seth — vpc-first-node-runtime
+
+- Requester/owner/tool: Seth / Seth / Codex with read-only Antigravity review. Request: start step-by-step VPC, Beanstalk and tested runtime package setup.
+- Confirmed: user selected public app/private DB subnets without NAT and Node.js/Express. Recorded in decisions, status and research. Stage-one VPC wizard instructions are concrete; cloud resources remain unverified pending user action and actual IDs.
+- Checks: official VPC/EB/roles/autoscaling/Node/pricing docs reviewed; Python ipaddress confirms permitted VPC range, contained subnets and no subnet overlap. Antigravity report reviewed; corrected its overbroad default-SG assumption against AWS public/load-balanced guidance and did not adopt incomplete outbound port restrictions. No reviewer edits identified.
+- Scope/status: no AWS API/UI mutation, VPC, Beanstalk environment, role or application package change. No cloud or application test result claimed. User completes stage-one network verification, then Node sample environment and actual packaging follow. Manual wizard is not CloudFormation extra-credit proof.
+- Local documentation only, uncommitted/unsynced; prior GitHub publication rejection remains, no retry. Next: Seth supplies VPC and public/private subnet IDs/AZs.
 
 ## 2026-12-01T19:23:14Z — drew — zeffy-client-handoff-plan
 
@@ -675,6 +704,17 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Remaining work/owners: SR&C finance verifies recipient/EIN/status/sponsor/dates and receipt policies; Drew/team reconciles normalization/provider fields; technical owner is unassigned for authenticated storage, reconciliation and receipt issuance. Real database remains explicitly deferred.
 - Board limitation: existing Daniel-owned 2NF card was inspected; automatic approval review rejected appending shared-card links without explicit Trello authorization. Editor was canceled and unchanged card verified; user permission request remains pending. Exact proposed addition is retained in the handoff. No message sent to teammates, payment, account change, official tax acknowledgment or database operation occurred.
 
+## 2026-12-01T20:38:26Z — seth — vpc-id-and-subnet-navigation
+
+User supplied vpc-001a1acc3d6928eef and requested subnet-ID navigation. Saved as user-reported only in research/status; guided VPC > Subnets filtered by that VPC, collecting Subnet ID/CIDR/AZ. No independent AWS verification, app/infra changes or cloud tests. Local uncommitted/unsynced; no retry of previously rejected GitHub publication.
+
+## 2026-12-01T20:44:21Z — seth — subnet-inventory-beanstalk-next
+
+- Requester/owner Seth; tool Codex; local main snapshot, no commit. Received user-pasted four-subnet inventory; recorded IDs/CIDRs/AZs/route-table associations in [AWS research](research/2026-12-01-seth-aws-deployment-brainstorm.md) and updated status. No new architecture decision.
+- Evidence: copied console rows match planned public/private pairs and distinct AZ IDs. Actual route destinations, NACL rules and public IPv4 assignment not shown. Refreshed official AWS Beanstalk wizard, roles, public-VPC and Node platform docs. No independent AWS read/mutation or cloud/app test.
+- Next owner Seth: begin managed Node.js 24 AL2023 sample environment, load-balanced, proposed application intex/environment intex-web; inspect service role and instance profile before network/capacity review and creation. Both public subnets go to ALB and EC2 with instance public IPv4 enabled. Private subnets reserved for RDS.
+- Local docs only, uncommitted/unsynced; no retry of prior rejected publication. Scope remains sample environment followed by actual tested runtime bundle and pipeline.
+
 ## 2026-12-01T20:54:12Z — drew — erd-scope-finalization
 
 - Requester / owner / AI / branch: Drew / Drew / Codex / drew/erd-launch-core, updating Drew's open PR #13 after merging current main and preserving both sides of the shared-log/status/decision conflicts.
@@ -685,6 +725,21 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Checks: 52 entity declarations and 100 relationships; every endpoint resolves; Mermaid parser accepted the full diagram and all seven subject diagrams. PDF has eight pages, seven bookmarks and all 52 entity names extract; cover and seven subject renders were visually inspected. Git whitespace and local-link checks are recorded after final staging. No 3NF workbook, PostgreSQL execution or application integration test is claimed.
 - Open / next owners: Daniel/team review the schema candidate and approve the course scope; Drew builds original/1NF/2NF/3NF/surrogate-key workbook tabs, then matching PostgreSQL create/seed SQL and app queries. SR&C finance must verify legal recipient, tax status, receipts and evidence rules before real donation acknowledgment. PR review/publication status follows separately.
 
+## 2026-12-01T20:57:00Z — seth — new-beanstalk-console-correction
+
+Requester/owner Seth; tool Codex; local main snapshot. User reports missing fields and supplies screenshot. Observed intex application success banner and new Create environment / Deployment mode / Standard selection. Corrected older-layout assumptions in [AWS research](research/2026-12-01-seth-aws-deployment-brainstorm.md) and status. Checked current official AWS new-console quickstart and Standard/Cluster release documentation; hidden field layout not verified. Next Seth scrolls below deployment modes and supplies next section; Codex guides actual visible controls, keeping custom VPC/load-balanced plan. No cloud action/test. Documentation local uncommitted/unsynced, no retry of prior publication rejection.
+
+## 2026-12-01T21:01:04Z — seth — current-environment-form-guide
+
+- Requester/owner Seth; tool Codex plus read-only Antigravity review; local main snapshot. Request: guide actual pasted redesigned Beanstalk Environment form against course requirements.
+- Recorded concrete proposed field mapping and remaining launch gates in [AWS research](research/2026-12-01-seth-aws-deployment-brainstorm.md); updated status. Proposals not applied: Node24/sample/loadbalanced, min1max2, customVPC/public pair for both ALB/instances, explicitpublicIPv4, sample listener/health defaults, monitoring/logging/deploy settings; role selection pending collapsed Service access. DefaultVPC in pasted form must change. Temporary AWS hostname/HTTP do not satisfy final customDNS/HTTPS requirements.
+- Evidence: supplied text plus current official AWS VPC,roles,ALB,autoscaling,deployments,enhancedhealth,logging,HTTPS documentation. Inspected Antigravity report and local status (no reviewer edits reported); corrected its max4-as-hardblocker and app-notcreated claims; checkbox states unproven by text. No cloud/runtime/deployment test performed; git diff --check only for docs.
+- Next Seth fills fields and supplies expanded Service access; then inspect roles and public IGW route before Create, validate sample health, prepare/test real Express bundle, finish DB/TLS/pipeline/handoff. Local docs uncommitted/unsynced; prior publication rejection remains, no retry.
+
+## 2026-12-01T21:06:17Z — seth — beanstalk-default-role-guidance
+
+Seth / Codex / local main snapshot: answered default-role bootstrap question using current official AWS service-role and instance-profile docs. Proposed default service-role configuration for sample (project-specific name if available), with explicit managed-policy least-privilege limits. Proposed dedicated intex-beanstalk-ec2-role created with AWS service EC2 trust and WebTier only, excluding unused worker/Docker grants and leaving AppDeployer separate. Recorded detailed steps/limits in [AWS research](research/2026-12-01-seth-aws-deployment-brainstorm.md). Status: roles not created/verified by Codex; no cloud or app tests. Next Seth creates/selects roles, reports names; refine scopes/add exact secrets permissions when resources exist. Local documentation uncommitted/unsynced; prior publication rejection not retried.
+
 ## 2026-12-01T21:09:46Z - daniel - normalization-review-checkpoint
 
 - Requester / owner / tool: Daniel Tsao / Daniel / Codex; context-only main writeback.
@@ -694,6 +749,10 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Files: [review checkpoint](database/normalization-review-2026-12-01.md), [status](status.md), this log. Decision register unchanged because no new answer or scope decision was made.
 - Verification / limits: Source and inventory inspection, existing-document SHA matching against main tree, and documentation diff scope; no application/database tests or rendered-PDF review. Local checkout remains stale with pre-existing unpublished commits and is preserved. No Trello mutation; exact pending update is in the checkpoint.
 - Open / next: Daniel answers workbook location, first record family and independent versus paired inquiry selections; reconcile Daniel's 2NF card with Drew's stated workbook work. Continue dependencies and workbook after answers. No teammate message, deployment, payment or course submission.
+
+## 2026-12-01T21:10:35Z — seth — service-role-name-repo-dependency
+
+Seth / Codex / local main snapshot: clarified service role can be created now using console-offered name; repo-specific pipeline/connection and app-runtime permission choices are separate. If project role already created correctly, select it instead of duplicating for name. No confirmed role creation. Updated AWS research/status with official AWS service-role and GettingStarted evidence, future replacement possible, default-permission scope review pending. No AWS change or cloud test; documentation local uncommitted/unsynced, no publication retry. Next Seth completes service-access selection and reports chosen names.
 
 ## 2026-12-01T21:12:44Z - daniel - inquiry-selections-and-drew-handoff
 
@@ -709,6 +768,10 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 
 GitHub integration returned HTTP 403 (Resource not accessible by integration) when creating the documentation tree. Nothing was published. Preserve current remote content and append the sections below after refreshing main. Local checkout was not reset or synchronized.
 
+## 2026-12-01T21:12:50Z — seth — named-service-role-policies
+
+Seth / Codex / local main snapshot: user reports service-role name intex-beanstalk-service-role during creation. Confirmed instruction to retain EnhancedHealth and ManagedUpdatesCustomerRolePolicy defaults for bootstrap, create and select role; update policy does not itself enable managed updates. Updated AWS research/status; official AWS concepts-roles-service source checked. No AWS action/test or confirmed completed creation. Next Seth finishes role selection. Local writeback uncommitted/unsynced; prior publication rejection not retried.
+
 ## 2026-12-01T21:14:42Z - daniel - editable-inquiry-history
 
 - Requester/owner/tool: Daniel / Daniel / Codex.
@@ -719,6 +782,10 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Publication: local and unsynced; existing GitHub 403 remains; no repeated remote write attempt.
 - Open/next: Daniel clarifies whether personal editing also applies to submitted hours/donations; preserve verified financial facts and staff approval boundaries until resolved.
 
+## 2026-12-01T21:19:30Z — seth — alb-health-live-ready
+
+Seth / Codex / local main snapshot: explained current sample ALB defaultprocess healthcheck settings versus proposed real Express live/ready routes after user's class recollection. Local route-name search found no implementation in inspected snapshot; not proof of current remote state. Official AWS ALB/targethealth/ASGhealth and Express health docs checked. Recorded guidance/limits in AWS research and status, no new original-course path requirement inferred. No code/AWS action or endpoint test. Next Seth keeps /200 for sample, then real bundle work implements/tests routes before changing ALBpath. Local docs uncommitted/unsynced, prior publication rejection not retried.
+
 ## 2026-12-01T21:19:35Z - daniel - correction-rules-and-github-recovery
 
 - Requester/owner/tool: Daniel / Daniel / Codex. Context-only main fast path.
@@ -728,7 +795,6 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Files: review, normalization discussion, decisions, status and this log. Earlier pending normalization log entries above are preserved and published together; their unsynced statements are historical and superseded by this recovery entry.
 - Verification: fresh committed source reads, exact five-file documentation diff, hidden-character and whitespace checks, non-force fast-forward publication and remote content verification. No application/database tests or deployment.
 - Open/next: complete the canonical workbook with candidate keys/dependencies; identify any external workbook and coordinate Daniel/Drew ownership. No actual Excel stage or 2NF card completion asserted. Trello remains unchanged.
-
 
 ## 2026-12-01T21:21:11Z - daniel - zeffy-integration-design-plan
 
@@ -741,7 +807,6 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Verification: source and visual inspection only; 10 new local Markdown links resolved against the complete GitHub tree; hidden-format-character, balanced-fence and whitespace checks passed. GitHub connector write returned 403; publication uses existing authenticated gh CLI access without changing permissions. Remote publication verification follows separately. No implementation tests, payment/refund, API-key creation, webhook, bank/account change, actual mobile checkout or performance certification performed.
 - Open/next: Daniel coordinates with Ivy on the page, Drew on later receipts and Seth on deployment; SR&C representative verifies legal/bank/receipt details and approves collection. Exact API/webhook spec and React embed remount behavior remain implementation checks. Account setup is not fundraising activation.
 
-
 ## 2026-12-01T21:24:48Z - daniel - simple-multi-project-volunteer-entry
 
 - Requester/owner/tool: Daniel / Daniel / Codex.
@@ -750,6 +815,10 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel current response; latest remote normalization discussion; discussion, decisions, status and this log.
 - Verification: fresh main read, four Markdown files only, non-force publication and exact remote content comparison using existing CLI; no app/database tests. Concurrent local edits observed and left untouched.
 - Open/next: Daniel decides whether one elapsed hour supporting two projects is split rather than double counted; then continue keys and workbook. No Trello, schema implementation or deployment change.
+
+## 2026-12-01T21:27:32Z — seth — service-access-env-properties
+
+Seth / Codex / local main snapshot: received expanded service-access text with project role/profile names. Guidance: select project roles via Use another role, no EC2keypair, leave sample envproperties empty, let EB supply PORT; add actual app configuration and SecretsManager-backed database username/password later. Tags optional metadata separate from app properties. Updated AWS research/status; current AWS Node/secret environment docs verified. No IAM/secret/AWS action or runtime tests. Displayed role names user-reported, effective configuration unverified. Next Seth completes known networking/review before launch. Local writeback uncommitted/unsynced; no retry of prior publication rejection.
 
 ## 2026-12-01T21:27:42Z - daniel - volunteer-time-conservation
 
@@ -760,6 +829,10 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Verification: fresh main reads, four documentation paths, non-force publication and exact remote content checks. Example validations are unexecuted. No app/database tests, completed workbook, ERD change, deployment or Trello mutation. Concurrent local edits untouched.
 - Open/next: Daniel confirms volunteers versus staff entering hours; then complete candidate-key and dependency evaluation.
 
+## 2026-12-01T21:29:06Z — seth — sample-environment-launch-guidance
+
+Seth / Codex / local main snapshot: user reports all setup completed. Gave conditional go-ahead to create initial sample after final self-check and active IGWroute verification (actual routes not yet supplied). Refreshed official AWS publicVPC/routing/autoscaling guidance. No cloud read/mutation, role audit, launch or health test by Codex; no additional permission gate. Updated status; next Seth launches, waits for Ready/green, checks sample URL and supplies result or first failing Event. Launch incurs AWS costs; coursecompletion not claimed. Local docs uncommitted/unsynced; prior publication rejection not retried.
+
 ## 2026-12-01T21:30:28Z - daniel - low-data-hour-entry
 
 - Requester/owner/tool: Daniel / Daniel / Codex.
@@ -768,6 +841,12 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel current answer and existing normalization/field requirements; discussion, decisions, status and this log.
 - Verification: fresh remote main, four Markdown additions, non-force publication and exact remote content checks. Local concurrent edits preserved. No application/database/offline test, workbook completion, Trello mutation or deployment.
 - Open/next: Daniel decides staff self-approval for their own worked time; then continue dependencies and course workbook.
+
+## 2026-12-01T21:32:20Z — seth — final-beanstalk-review
+
+- Seth / Codex plus read-onlyAntigravity / localmain: reviewed user-pasted finalenvironmentconfiguration. Exact visiblevalues and evidence limits recorded in AWSresearch/status.
+- Found publicIPv4stillSubnetdefault: directcorrectionEnabled beforechosennoNATlaunch. CorrectcustomVPC/bothAZpublicpairs/ALB/loadbalancedmin1max2/projectroles shown. Node26supported and managedupdatesON are nonblocking differences; proposedNode24 and temporaryupdatesoff explained, no fabricatedcourseobligations.
+- Checks: officialAWSVPC/supportedplatform/managedupdates guidance, Antigravityreport and gitstatus inspected (no reviewerfiles). HiddenALBhealth/envproperties/metrics, publicIGWroute, actualIAMpolicies not verified. NoAWSorappmutation/runtime/cloudtest. NextSethfixespublicIP,reviewsremainingfields/route,creates sample and reportshealthURL. Localdocs uncommitted/unsynced; priorpublicationrejectionnotretried.
 
 ## 2026-12-01T21:33:03Z - daniel - verify-worked-hours
 
@@ -807,6 +886,17 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Files: normalization discussion, decisions, status, AGENTS correction and this log.
 - Checks: fresh main, five documentation-only additions, non-force publication and exact remote content comparison. No workbook, ERD/SQL/app implementation, payroll/vendor setup, deployment or Trello mutation.
 - Next: return to original field metric meanings, raw records and dependency proof; team can consciously decide whether to retain optional additions without labeling them course requirements.
+
+## 2026-12-01T21:44:16Z — seth — aws-sample-launch-and-github-sync
+
+- Requester / owner / AI tool: Seth Sherman / Seth / Codex desktop, with read-only Antigravity review of the documentation reconciliation.
+- Authorization: Seth reports successful green / Ok Beanstalk launch and explicitly requests syncing the local project log to GitHub. This authorizes the pending AWS context writeback and supersedes the earlier lack-of-publication-authorization blocker for these four documentation paths.
+- Classification / evidence: confirmed user report, not independent cloud verification. Environment `intex-web`, application `intex`, account `754947719325`, Region `us-west-1`; the sample environment is reported healthy. No deployed source commit, environment URL/ID or HTTP test supplied.
+- Changes: synchronize this session's pending AWS log entries, [AWS research/handoff](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-launch-receipt-and-github-sync), [current status](status.md), and [decision follow-ups](decisions.md). Reconcile against fresh remote main, preserve teammates' entries and keep dated proposals distinct from user decisions and reported results.
+- Release limits: the last review listed Node.js 26 AL2023 6.12.4; final public-IP and managed-update changes after the review are not confirmed. Green health does not prove IAM least privilege, actual SG restrictions, real app readiness, database/TLS/offline/pipeline completion, or AWS multi-instance failover.
+- Validation: local deltas verified append-only against the original checkout; latest remote documentation retained; log entries reconciled by timestamp without dropping existing entries; documentation-only scope and secret-pattern scan. Antigravity independently reviews the staged reconciliation. Publication completion requires a non-force main update based on the refreshed parent and remote content/hash readback.
+- Scope: four Markdown files only; no app code, dependency manifests, IAM policy JSON, credentials, raw client data, binary deck or unrelated review-work changes. No AWS action, resource provisioning or runtime test by Codex during this sync.
+- Next owner: Seth supplies the environment URL/ID and confirms final networking/settings; then implement/test the actual production bundle, database/secrets, DNS/TLS, pipeline/teammate access and handoff evidence. Historical local-only statuses are retained as history and superseded by this publication when verified.
 
 ## 2026-12-01T21:51:25Z - daniel - payroll-handoff-feasibility
 
