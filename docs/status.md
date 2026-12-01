@@ -1,5 +1,9 @@
 # Project status
 
+## AWS public route supplied — 2026-12-01T22:07:50Z
+
+**Confirmed user-supplied console evidence:** in response to the requested check of `rtb-0065d32a0d5e09181`, Seth pasted destination `0.0.0.0/0`, target `igw-0bc7b7e5ee70cfbbc`, status **Active**, propagated **No**, origin **Create Route**. This resolves the earlier missing default-route-row evidence; it is not an independent AWS read or proof of subnet associations. Next inspect **Subnet associations**, specifically **Explicit subnet associations**, for public subnets `subnet-0e3d74033fcc29c29` and `subnet-0f94b2ef0809b2ec8`. Private DB subnet routing, actual instance addressing, SG/IAM and managed updates remain unverified. No AWS changes.
+
 ## AWS sample response and source checked — 2026-12-01T22:02:21Z
 
 **Verified result:** Codex fetched Seth's supplied `http://intex-web-754947719325.us-west-1.elasticbeanstalk.com/` and received HTTP 200 with title **AWS Elastic Beanstalk - Node.js Sample Application**. This supersedes the earlier URL/response-unknown status below; authenticated health/configuration remains unverified.

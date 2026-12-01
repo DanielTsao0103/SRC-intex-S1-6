@@ -1,5 +1,9 @@
 # Decision register
 
+## AWS active public route evidence — 2026-12-01T22:07:50Z
+
+**Confirmed user-supplied evidence, no new architecture decision:** Seth's requested route-table row shows `0.0.0.0/0` to `igw-0bc7b7e5ee70cfbbc`, **Active**. Retain existing public-app/no-NAT choice; next verify the two public subnet associations before claiming the intended routing is verified. No route or AWS setting changed. [Current evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#public-default-route-row-supplied).
+
 ## AWS continuation baseline — 2026-12-01T22:02:21Z
 
 **Confirmed Seth instruction:** progress one manageable stage at a time, use actual console labels and preserve team/local changes. **Verified finding:** supplied environment URL returns HTTP 200 with the AWS sample title; main `988db40` has a buildable frontend but no production Express runtime/package or implemented health routes. **Assistant recommendation:** inspect public-IP setting first, retain sample ALB `/`/200, then prepare a reviewed serving wrapper/package in a subsequent implementation stage. No AWS setting, schema or application behavior changed. [Evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#sample-url-and-current-source-inspection).

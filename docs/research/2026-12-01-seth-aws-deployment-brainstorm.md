@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Public default route row supplied
+
+Date: 2026-12-01T22:07:50Z. Seth supplied a console row after the request to inspect `rtb-0065d32a0d5e09181`: destination `0.0.0.0/0`; target `igw-0bc7b7e5ee70cfbbc`; status **Active**; propagated **No**; origin **Create Route**. The linked target is the us-west-1 Internet Gateway console. This is user-supplied console evidence, not an authenticated Codex AWS read. Table identity is contextual from the preceding request; the row itself does not display table/VPC IDs.
+
+This resolves the missing active-default-route-row evidence. It does not prove which subnets use the table, actual EC2 public addressing, security-group restrictions or private DB isolation. Next read-only step: on the same table open **Subnet associations** and inspect **Explicit subnet associations** for `subnet-0e3d74033fcc29c29` (10.20.1.0/24) and `subnet-0f94b2ef0809b2ec8` (10.20.2.0/24); report any extra IDs. A subnet listed under **Subnets without explicit associations** uses the VPC main table implicitly, rather than necessarily this selected table. Check private DB tables separately. No AWS change or application test performed. [Official console association guidance](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html) refreshed this turn.
+
 ## Sample URL and current source inspection
 
 Date: 2026-12-01T22:02:21Z. Requester/owner: Seth Sherman. Tool: Codex desktop with read-only Antigravity review, conversation `8e8ddac0-1a81-4d82-8af6-ea60deb0c8ef`. This supersedes only the earlier URL/response-unknown status; other setup uncertainty remains.

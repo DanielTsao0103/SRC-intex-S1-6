@@ -950,3 +950,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Sources: IFRS Foundation IAS 1 overview and INPRF INPAS publication notice, linked in [discussion](database/normalization-discussion.md). Sources verify framework context, not SR&C compliance or local applicability.
 - Files: discussion, decisions, status, work log. Remote four-file contents verified after publication; concurrent local edits preserved. No app, database, workbook, accounting policy implementation or compliance certification.
 - Next: Daniel answers revenue-currency question; client/accountant confirms applicable reporting policies. Trello matching card remains unidentified/unmodified; pending update saved locally. No normalization completion claim.
+
+## 2026-12-01T22:07:50Z — seth — aws-active-public-route-evidence
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; main refreshed through `c0938f0`, preserving team changes and existing dirty workspace folders.
+- Input/result: Seth pasted the requested default-route row: `0.0.0.0/0` to `igw-0bc7b7e5ee70cfbbc`, Active, propagated No, origin Create Route. Confirmed user-supplied console evidence; table identity follows the requested `rtb-0065d32a0d5e09181`, not a table-ID field in the pasted row. No independent AWS read.
+- Rationale/next: default-route-row evidence is now supplied; next Seth checks both public subnet IDs under Subnet associations > Explicit subnet associations. No network setting change needed from this row. Actual associations, EC2 addressing, private DB isolation, SG/IAM and managed updates remain unverified.
+- Files/sources/checks: status, decisions, AWS research and this log; current user row and official AWS route-table console guide. Reviewed four-file documentation diff and whitespace; no app/infrastructure mutation or runtime test required/performed. Context-only writeback follows shared-brain fast path.
+- Follows up: `2026-12-01T22:02:21Z — seth — aws-continuation-source-and-http-check`; supersedes missing active-route-row evidence only. Production package and remaining course deployment work remain pending.
