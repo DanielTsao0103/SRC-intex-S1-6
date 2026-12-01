@@ -1,3 +1,11 @@
+## Shared brain: required for every teammate and AI
+
+Before working, read [AGENTS.md](AGENTS.md), [AI_START_HERE.md](AI_START_HERE.md), the [AI work log](docs/ai-work-log.md), and current status/decision documents. After any prompt that changes code, plans, decisions or project understanding, append a dated log entry and update the affected current documents before declaring completion. Include request summary, changes, concise rationale, sources, verification, open questions and next steps. Preserve earlier entries and publish documentation with the work so teammates can see it.
+
+This applies even to useful discoveries or decisions with no code change. Record durable conclusions and rationale; exclude secrets and private internal reasoning. If an AI does not automatically load repository instructions, explicitly give it these files. Repository access alone does not automatically execute this policy. Full workflow and completion requirements are in AGENTS.md.
+
+---
+
 # SRCA — INTEX Team 1-06
 Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. This repository currently contains planning and collaboration documents; application development and AWS deployment remain to be completed.
 
