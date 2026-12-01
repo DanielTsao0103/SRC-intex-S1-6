@@ -1,5 +1,9 @@
 # Project status
 
+## Private RDS available; first network connection test next — 2026-12-01T23:11:41Z
+
+Seth supplied `describe-db-instances` output: `intex-db` **available**, endpoint `intex-db.cf4os46uazm8.us-west-1.rds.amazonaws.com:5432`, us-west-1c, `Public=false`, encrypted, subnet group `intex-db-subnets`, attached DB SG `sg-0bf9982f2f48fa271`, managed master secret `active`. This confirms the reported instance and endpoint configuration from user-provided AWS output; SQL authentication, backup/maintenance readback and app connectivity remain untested. Next manageable stage: create temporary CloudShell **VPC environment** in project VPC/public app subnet2 with the app SG, then test TCP5432 without a password. The CloudShell VPC session itself has no public IP and, in this no-NAT VPC, no public internet. No schema, runtime DB role or secret integration yet.
+
 ## RDS creation accepted; availability pending — 2026-12-01T23:04:08Z
 
 Seth supplied the `create-db-instance` response for `intex-db`: status `creating`, PostgreSQL `18.3`, `db.t4g.micro`, `Public=false`, `MultiAZ=false`, `Encrypted=true`, and RDS-managed master secret ARN `arn:aws:secretsmanager:us-west-1:754947719325:secret:rds!db-b16616a1-8358-48a5-bb93-765ca74a6107-hzg6GT`. This is user-supplied AWS API output, not an independent Codex cloud read. AWS accepted the creation request; instance availability, endpoint, actual subnet/security group, backup/maintenance properties, secret status, SQL access, and application integration are still unverified. Next stage is one read-only wait/describe command with selected nonsensitive properties. Seth reports low remaining chat usage; this receipt and resume point are saved here and in the AWS research note.

@@ -1193,3 +1193,9 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User API receipt: intex-db accepted with status creating, PostgreSQL18.3/db.t4g.micro, private/Single-AZ/encrypted, RDS-managed master secret ARN (no value). Availability, endpoint, actual attachments, SQL access and integration remain unverified.
 - Next: one read-only wait/describe command, then private connection/bootstrap plan. No duplicate creation. Seth reports low remaining chat usage; status and AWS research note preserve the resume point.
 - Files: status, research, log. Shared-brain context writeback; no AWS action or app change by Codex.
+## 2026-12-01T23:11:41Z — seth — rds-available-and-private-connection-path
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; AWS API output supplied by Seth.
+- Available intex-db receipt: endpoint/port, AZ1c, private, encrypted, correct DB subnet group and SG, active managed master secret. SQL access and app integration unverified.
+- Next bounded stage: temporary CloudShell VPC environment in app public2 subnet with app SG; test TCP5432 without secret, using VPC-local routing. No paid NAT or DB public access; VPC CloudShell has no public internet in this no-NAT subnet. IAM and actual connectivity pending.
+- Sources/checks: user JSON and official CloudShell VPC creation/limitations and RDS private-connection docs. Status and AWS research updated; context-only shared-brain writeback, no AWS change by Codex.
