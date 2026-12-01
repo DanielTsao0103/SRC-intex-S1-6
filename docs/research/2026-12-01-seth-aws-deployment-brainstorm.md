@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## ALB outbound HTTP rule supplied
+
+Date: 2026-12-01T22:22:33Z. Seth supplied outbound rule `sgr-06753c14d998ffc5d` on inspected ALB group `sg-0b0010b96a7da66b5`: IPv4 HTTP/TCP 80, destination `0.0.0.0/0`, no description. This allows ALB-to-instance traffic on 80 but is broader than limiting destination to instance group `sg-0b658223c4a7bc03e`. Record as a later least-privilege refinement candidate after confirming complete listener/health-port configuration; no rule change instructed/performed. Source is user-pasted console evidence, not independent cloud verification.
+
+Next read-only stage: ALB **Listeners and rules**, follow HTTP:80 **Default action** forwarding target group, then inspect **Health checks** and **Targets**. Capture target group name, actual protocol/port/path, success codes and registered target health. Keep sample `/`/200 rather than inventing implemented live/ready routes. Target groups identify backend servers and health-check rules; named liveness/readiness routes remain unimplemented. [Official AWS target-health guidance](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html) refreshed. Other IAM/update/private-DB/runtime/package tasks remain open; no AWS/app changes or runtime test this turn.
+
 ## ALB inbound HTTP rule supplied
 
 Date: 2026-12-01T22:21:25Z. Seth reports exactly one inbound rule on ALB group `sg-0b0010b96a7da66b5`: ID `sgr-04875558bb1578b23`, IPv4, HTTP, TCP, port 80, source `0.0.0.0/0`, no description. Expected public HTTP ingress for the sample, distinct from app-instance ingress restricted to the ALB group. This group's reported rules have no HTTPS allowance; this is not a complete ALB listener/all-attached-group audit. Custom DNS/ACM443/redirect remain pending. Next read-only check: same group **Outbound rules**, capture all Type/Protocol/Port range/Destination rows; ALB must reach instance/health-check port 80. Broad default outbound, if present, permits that path but is not evidence of strict egress least privilege. Do not edit rules before assessing actual configuration. No AWS/app changes or tests; source is the current user-supplied rule.

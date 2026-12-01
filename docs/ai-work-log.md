@@ -1003,3 +1003,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User-supplied result: ALB group sg-0b0010b96a7da66b5 has one inbound rule, sgr-04875558bb1578b23, IPv4 HTTP TCP 80 from 0.0.0.0/0. Expected sample public HTTP access; not complete TLS/listener/all-group verification.
 - Next/rationale: inspect same group Outbound rules for app/health-check forwarding; no edits requested. Custom DNS/TLS/redirect and other remaining deployment checks stay pending.
 - Files/checks: status, AWS research and log; three-file documentation diff/whitespace check. No independent AWS read, app test, configuration mutation or deployment. Context-only main fast path; follows 2026-12-01T22:20:04Z ALB source-group confirmation.
+
+## 2026-12-01T22:22:33Z — seth — aws-alb-http-egress
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed at e6cfe63, existing work preserved.
+- User-supplied evidence: outbound sgr-06753c14d998ffc5d on ALB group sg-0b0010b96a7da66b5 allows IPv4 HTTP TCP 80 to 0.0.0.0/0. Permits intended instance-port traffic; destination is broader than the instance group, so no strict egress least-privilege claim.
+- Proposal/next: keep configuration unchanged during inspection; follow ALB HTTP:80 forwarding target group and inspect actual health checks/target status. Sample path stays / with 200 until implemented readiness is tested. Potential egress restriction requires actual port/configuration review first.
+- Sources/files/checks: current user row and refreshed official AWS target-health docs; status, research and this log. Three-file documentation diff/whitespace checked. No independent AWS read, app test, resource mutation or deployment. Context-only writeback; follows 2026-12-01T22:21:25Z ALB HTTP ingress evidence.

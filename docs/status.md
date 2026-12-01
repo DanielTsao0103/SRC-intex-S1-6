@@ -1,5 +1,9 @@
 # Project status
 
+## AWS ALB HTTP egress supplied — 2026-12-01T22:22:33Z
+
+Seth supplied ALB group `sg-0b0010b96a7da66b5` outbound rule `sgr-06753c14d998ffc5d`: IPv4 HTTP/TCP 80 to `0.0.0.0/0`. This permits the intended instance port-80 path but is broader than destination instance group `sg-0b658223c4a7bc03e`; strict egress least privilege is not established. No change made. Next inspect the ALB listener's forwarding target group and its actual health-check path/success codes/target status; retain sample `/`/200 until real readiness exists and is tested.
+
 ## AWS ALB HTTP ingress supplied — 2026-12-01T22:21:25Z
 
 Seth reports one inbound rule on ALB group `sg-0b0010b96a7da66b5`: `sgr-04875558bb1578b23`, IPv4 HTTP/TCP 80 from `0.0.0.0/0`. This is expected public HTTP ingress for the current sample. The supplied group has no reported HTTPS 443 rule; custom DNS/TLS/redirect remain incomplete. Next inspect this group's **Outbound rules** (port/protocol/destination). No AWS change or independent cloud read.
