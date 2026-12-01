@@ -688,3 +688,8 @@ The current website source is on `main`. [README](../README.md#run-the-current-w
 ## Public demo versus source — 2026-12-01T17:39:51Z
 
 The current website must also be published at https://danieltsao0103.github.io/SRC-intex-S1-6/. Main stores source; the configured `gh-pages` branch publishes static build output. Source pushes alone do not refresh the public demo. Daniel requested correcting this mismatch. [Release record](handoffs/2026-12-01-daniel-pages-current-site.md).
+
+
+## AWS integration preparation — 2026-12-01T18:21:41Z
+
+The site remains a frontend simulation, not persistent production CRUD. Daniel now requests readiness/planning only, no database creation, using no-sign-in research. Typed inquiry data now replaces HTML scraping; inactive HTTP/content/intake adapters prepare a future service boundary with version/idempotency/CSRF/error handling. AWS hosting/DB plan maps all workflow families and remaining integration gates. [Readiness](backend/aws-readiness.md), [contracts and cutover map](backend/api-contract.md). No cloud account inventory or resources were accessed/created.

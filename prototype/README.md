@@ -22,7 +22,7 @@ npm run build --prefix prototype
 npm run verify --prefix prototype
 ```
 
-`verify` runs all 17 suites using the pinned jsdom dependency. Build output and node_modules are intentionally ignored; teammates recreate them with the commands above. Local images and fonts are tracked. To preview a production build, run `npm run preview --prefix prototype -- --host 127.0.0.1`; rebuilding is required after source changes. Browser session edits and form submissions are not shared persistence.
+`verify` runs all 18 suites using the pinned jsdom dependency. Build output and node_modules are intentionally ignored; teammates recreate them with the commands above. Local images and fonts are tracked. To preview a production build, run `npm run preview --prefix prototype -- --host 127.0.0.1`; rebuilding is required after source changes. Browser session edits and form submissions are not shared persistence.
 
 ## Design notes
 
@@ -640,3 +640,8 @@ Reproduce checks from the repository root with `npm ci --prefix prototype`, `npm
 ## Alignment and recovery controls
 
 The [editor guide](EDITOR-GUIDE.md) covers snapping, distance labels, multi-element alignment/distribution, exact gaps, matching sizes, toolbar Restore, keyboard undo, settings history, recoverable deleted pages and navigation. [Reviewed implementation and evidence](../docs/handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Changes remain session-only; export drafts before reload. The verification command now runs 16 suites including alignment and recovery regressions.
+
+
+## AWS integration preparation — December 1, 2026
+
+Typed inquiry input, HTTP transport and proposed content CRUD/intake adapters are in `src/data`. The app still uses its explicit in-memory demo, with no backend calls. See [AWS readiness](../docs/backend/aws-readiness.md) and [remaining UI integration](../docs/backend/api-contract.md). The mock adapter suite is included in `npm run verify --prefix prototype`; these tests do not establish server permissions or persistence.

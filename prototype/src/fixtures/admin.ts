@@ -1,3 +1,4 @@
+import type { InquirySubmission as Submission } from '../data/inquiries';
 import type { InquiryType } from './public';
 import { localFieldDate } from './field';
 
@@ -7,11 +8,7 @@ export const statuses = ['New', 'Contacted', 'In conversation', 'Partner/Donor',
 export type InquiryStatus = typeof statuses[number];
 export const owners = ['Unassigned intake queue', 'Demo Admin', 'Demo Editor'] as const;
 export interface HistoryLine { actor: string; at: string; action: string }
-export interface Submission {
-  type: InquiryType; name: string; email: string; phone: string; individual: boolean;
-  organization: string; country: string; pillars: string[]; support: string[];
-  range: string; university: string; message: string; newsletter: boolean; consent: boolean; source: string;
-}
+export type { InquirySubmission as Submission } from '../data/inquiries';
 export interface Triage {
   type: InquiryType; pillar: string; value: 'High' | 'Medium' | 'Low'; spam: boolean; owner: string; rationale: string;
 }

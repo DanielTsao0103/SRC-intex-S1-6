@@ -79,3 +79,6 @@ This fast path does not approve new requirements or implementation, or cover app
 
 
 - 2026-12-01 — Daniel clarified that the shared GitHub Pages URL must show the current website, not just the source repository. Publish the reviewed build to the configured Pages branch and verify the live URL; a main push alone is insufficient.
+
+
+- 2026-12-01 — Daniel clarified CRUD scope: prepare the frontend and plan AWS hosting/database infrastructure; do not build/provision a database now. Use public documentation without sign-in if AWS plugins require authentication. No AWS account/resource access is needed for this preparation.
