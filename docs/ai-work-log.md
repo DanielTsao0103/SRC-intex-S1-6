@@ -491,3 +491,14 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 
 - Owner/tool: Daniel / Codex. [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.
 - Documentation-only receipt in status, handoff and this log; previous build/browser/source verification applies to the identical merged source.
+
+
+## 2026-12-01T09:29:01Z — daniel — ten-round-persona-refinement
+
+- Owner/requester/tool: Daniel / Daniel / Codex with Jeff-persona, Samantha-persona and designer subagents; branch `daniel/persona-refinement-ten-rounds` from main `53f9a09`.
+- Confirmed request: improve donor photo and dynamically sized navigation; ten persona/designer review→refine→retest rounds, using two actual FigJam personas. Prior reviewed source-to-main authorization retained.
+- Sources: actual team FigJam board read in Chrome after connector denial; DFAT/AusAID image source and CC BY 2.0; official HXP/JustServe resource checks; [dated handoff](handoffs/2026-12-01-daniel-ten-round-persona-qa.md). Persona summaries are hypotheses from the board, not real respondent testimony.
+- Changes: donor choice/hero photography and library credit; actual-width navigation fit, compact action, vertical scrolling, focus handling and long branding; donor discussion preference, volunteer fit/help text and mentorship path; stronger footer/form/editor contrast, heading order and focusable preview. No added dependency, backend, real-data or security-boundary change.
+- Verified: ten documented rounds; build/typecheck; all 17 suites; 31 routes×3 widths; independent donor/volunteer browser journeys; maximum-length menus; editor undo/redo/revert/media/phone preview; six sampled axe states with zero violations, incomplete checks retained. Production browser console clean. Initial obsolete mentorship assertions were updated to intentional new copy, not removed.
+- Files: public Layout/components/routes/styles, editor media/semantics/styles, image/credits, regression suites and docs/qa plus this log/status/decisions/second-brain/handoff.
+- Limits/owners: Daniel/client supplies real content, consent/contact/governance/outcomes; engineering owns persistence/auth/AWS, physical-device, slow-network and full accessibility acceptance. Source push/merge receipt follows separately; no live hosting deployment.

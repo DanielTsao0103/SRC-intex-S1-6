@@ -663,3 +663,8 @@ Daniel expects visual placement assisted by alignment guides/measurable gaps, wi
 ## Collaborator visual direction — 2026-12-01T08:49:06Z
 
 Daniel prefers a clean continuous logo ribbon with no pause button, Provo caption or organization directory dropdown. Official-source assets remain unchanged and verified; displayed organizations are still prospective, not partners. [Refinement/evidence](handoffs/2026-12-01-daniel-logo-strip-refinement.md).
+
+
+## Current persona and design refinement context — 2026-12-01T09:29:01Z
+
+Daniel requested ten review/refinement loops, improved donor imagery and responsive navbar sizing. The actual team FigJam personas are **Jeff** (trust/evidence/easy giving conversation) and **Samantha** (useful service with limited time/budget and community agency); these supersede the earlier suggested personas as inputs to this QA exercise. Ten AI-simulated rounds plus real Chromium browser checks are complete. [Handoff](handoffs/2026-12-01-daniel-ten-round-persona-qa.md) includes the new Irene Scott/AusAID Solomon Islands teaching photo provenance, fixes, accessible editor refinements, route matrix, regression and audit results. No real partnership, outcome, enrollment, social account, production persistence or human usability evidence was invented.

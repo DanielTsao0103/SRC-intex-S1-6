@@ -46,3 +46,12 @@ Changes: resized, WebP compression, responsive CSS crops.
 
 International photos are archival illustrations of service, not SR&C project evidence.
 Their appearance does not imply endorsement or a partnership with SR&C.
+
+solomon-learning.webp
+Teacher Thelma Awasi leading an agriculture lesson, Solomon Islands — 13 June 2013.
+Photographer: Irene Scott for AusAID / DFAT.
+Source: https://commons.wikimedia.org/wiki/File:Teacher_Thelma_Awasi_teaches_the_students_skills_in_agriculture_including_organic_farming_and_keeping_chickens._(10728453234).jpg
+Original: https://www.flickr.com/photos/dfataustralianaid/10728453234/
+License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
+Changes: resized to 1600 pixels wide, WebP compression, responsive CSS crop and gradient.
+Archival education illustration. Not an SR&C project or evidence of endorsement.
