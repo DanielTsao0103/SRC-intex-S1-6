@@ -1,0 +1,75 @@
+$ npm ci --prefix prototype --cache /private/tmp/srca-npm-cache --offline --no-audit --no-fund
+
+added 69 packages in 1s
+npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+
+$ npm run build --prefix prototype
+
+> srca-prototype@0.1.0 build
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 53 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.76 kB │ gzip:  0.43 kB
+dist/assets/index-BvgwUnzk.css   19.82 kB │ gzip:  4.21 kB
+dist/assets/index-D_L_q7eo.js   271.16 kB │ gzip: 82.74 kB
+✓ built in 301ms
+
+
+$ npm run typecheck --prefix prototype
+
+> srca-prototype@0.1.0 typecheck
+> tsc --noEmit
+
+
+
+$ node prototype/verification/dom-checks.mjs
+PASS: initial focus untouched, reset/route heading focus, notice cleared, logo name and decorative arrows.
+PASS: all 31 rendered internal link destinations resolve.
+PASS: 19 routes, shared banner/landmarks, h1/title, control labels, unknown route.
+PASS: simulated skip-link activation preserves route and focuses main.
+PASS: donor, university, business and volunteer path prefills and source.
+PASS: empty form, focused error summary, all 8 error targets and inline messages.
+PASS: type stays editable, organization individual toggle, university/funder conditions.
+PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.
+PASS: back does not resubmit; reset strips prefill, clears values/errors/receipt.
+LIMIT: no real browser, CSS layout, manual keyboard, screenshots, Lighthouse or throttle evidence.
+
+
+$ node prototype/verification/admin-checks.mjs
+PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.
+PASS computed metrics, filtered links, normalized repeat contact, status/owner/notes/contact/triage/reply histories and overdue cleared.
+PASS illustrative Admin/Editor/Viewer controls and contact masking; Viewer has no editing actions.
+PASS conflict comparison/explicit choice/archive, approve/reject, pending revision preserves approved version until review.
+PASS private drafts, save/publish/Home, restore-to-draft, withdrawn consent retained, minor flag, mentorship on/off.
+PASS public submission bridge with full original fields, shared counts, reset restores fixtures/content/consent; no network/storage calls in exercised DOM flows.
+LIMIT: jsdom is not browser rendering, manual keyboard, Lighthouse or real-device evidence.
+
+
+$ node prototype/verification/fix2-checks.mjs
+PASS fix2: prefilled Reset notice and ordinary navigation; notice below h1; deliberate Update history; all conflict/review/revision/filtered removal and consent focus; nav disclosure state; zero network.
+
+
+$ node prototype/verification/field-checks.mjs
+PASS business metrics/currency/month, error summary/inline, in-memory drafts, queued ID, offline hold, syncing/failure/retry and pending staff approval.
+PASS story requires every name/consent, optional minor guardian gate, add/remove focus, conditional metrics, zero counts, visit hours optional, staff rejection.
+PASS disconnect during send, Reset cancels active timer and restores all fixtures/inputs/toggles; no duplicate records or network/storage calls.
+LIMIT: DOM simulation only; browser widths, native keyboard, screen reader and actual transfer/timing are not tested.
+
+
+$ python3 prototype/verification/static-checks.py
+PASS: exact 402 unique inventory IDs, exact columns, no blank cells, README has every ID.
+PASS: no hidden Unicode format characters in authored source/prose.
+PASS: no network/storage/form-action APIs in app source or built JS.
+PASS: all 24 palette checks (text >=4.5; control borders >=3).
+PASS: raw total 291740 bytes; gzip total 87059 bytes (Python gzip level 9).
+LIMIT: static colors/bytes do not establish rendered accessibility, transfer timing or device performance.
+

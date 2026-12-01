@@ -1,6 +1,6 @@
-# Slices 1 and 2 screen and state coverage
+# Slices 1–3 screen and state coverage
 
-R = represented UI/content slot, S = simulated local behavior, D = deferred production behavior/content, C = needs clarification. R and S do not mean the original product requirement is Complete. Field capture remains planned slice 3; the slice-2 rows below supersede earlier admin placeholders. [Full requirement trace](TRACEABILITY.csv) covers every inventory ID, including non-screen obligations.
+R = represented UI/content slot, S = simulated local behavior, D = deferred production behavior/content, C = needs clarification. R and S do not mean the original product requirement is Complete. Field capture and manual send are now simulated in slice 3; the slice-2/3 rows below supersede the earlier placeholders. [Full requirement trace](TRACEABILITY.csv) covers every inventory ID, including non-screen obligations.
 
 Sketch references are human-readable panel positions in [01](../docs/prototype/sketches/01-core-screen-sketches.png) and [02](../docs/prototype/sketches/02-screen-layout-variants.png), not runtime assets.
 
@@ -29,10 +29,10 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 | Done with receipt; direct-entry/no receipt; back; reset | PRD inquiry workflow extension | INQ-14, INQ-19, INQ-20, CRM03, PROTO-04 | S/D | Functional local receipt/reset/back; all saving/owner/email services deferred |
 | Contact and Privacy stubs | PRD extension / shared footer | PUB05, NFR-PRIV-01, COMP-02 | R/D | Functional contact-to-inquiry link; named contact and actual policy absent |
 | Staff area | 01 top row; 02 top row | ADM01, CRM01, CRM02, ROLE-01, PROTO-06 | R/S/D | Slice 2 now implemented as in-memory demo; detailed states below; auth/DB/server roles deferred |
-| Field placeholder | 01 lower left; 02 bottom row first three panels | ENT-01, FIN-01–11, FLD01–07, PROTO-06 | R/D | Placeholder only; synthetic UI planned slice 3; real offline/sync/upload deferred |
+| Field app | 01 lower left; 02 bottom row | ENT-01–04, FIN-01–11, FLD01–07, OFS-01–04, PROTO-06 | R/S/D/C | Records/new/queue and manual send/retry simulated; detailed states below; real offline/security/upload deferred |
 | Unknown hash / 404 | Shell addition | PROTO-02, NAV-06 | S | Functional return-home link; one focused h1 |
 | Mobile/desktop/zoom/reduced motion | All paper alternatives; PRD §6/§22 | NFR-A11Y-01–03, NFR-BW-01–03, PROTO-08 | R/C | Tokenized responsive CSS and reduced-motion-aware press feedback implemented; rendered geometry/screenshots/timing not verified |
-| Unlabeled layout panel | 02 lower right | PROTO-07, PROTO-10 | C | No behavior inferred; ask sketch author |
+| Unlabeled layout panel | 02 lower right | PROTO-07, PROTO-10 | S/C | Dispatch uses this as queue/review list; interpretation still Needs clarification from sketch author |
 
 ## Interpretations preserved for FigJam
 
@@ -44,7 +44,7 @@ Sketch references are human-readable panel positions in [01](../docs/prototype/s
 
 ## Presentation pass (2026-12-01 UTC)
 
-Assistant proposal, authorized for local review: shared palette/type/spacing tokens, asymmetric hero, editorial pillar/support rows, split involvement links, quiet About strip, CSS-only consent-placeholder frames and persistent demo notice. Content, route order, labels, form fields/validation and all R/S/D/C treatments above are unchanged. No TRACEABILITY.csv status changed. [Design evidence and limits](verification/design-results.md); [audit](verification/design-audit.md). Browser layout, focus and real-device checks remain pending Claude QA.
+Assistant proposal, authorized for local review: shared palette/type/spacing tokens, asymmetric hero, editorial pillar/support rows, split involvement links, quiet About strip, CSS-only consent-placeholder frames and persistent demo notice. Content, route order, labels, form fields/validation and all R/S/D/C treatments above are unchanged. No TRACEABILITY.csv status changed. [Design evidence and limits](verification/design-results.md); [audit](verification/design-audit.md). Claude QA round 2 subsequently checked slices 1–2; fix2/slice3 browser and physical-device checks remain separate.
 
 ## Slice 2 staff states (local only)
 
@@ -68,6 +68,26 @@ All S behaviors are in-memory simulations; all R placeholders are nonfunctional 
 | KPI definitions, ledger and university gaps | Board 2 upper-right admin portal and Stats | DASH-01–04, D2I-04, UNI01/b | R/D | Seven No approved data tiles, definitions/safeguards, no charts/numbers; ledger/scoring/milestones explicitly unimplemented |
 | Mentorship settings and public concept/off | PRD §20 extension | MENT-02/03/04/09 | S/D/C | Admin-only illustrative toggle; unchanged public nav; no enforcement/audit/intake; concept status |
 | Reset across staff/public state | Shared demo shell | PROTO-02 | S | Restores fixtures, roles, content, consent, toggle and receipt; reload also discards memory |
-| Accessibility and bandwidth | All admin panels | NFR-A11Y-01–03, NFR-BW-01–03, ED-A11Y, PROTO-08 | R/D | DOM route focus/labels/tables/live regions and static palette checked; manual keyboard/screenshots/Lighthouse/slow-3G not run due browser launch restriction |
+| Accessibility and bandwidth | All admin panels | NFR-A11Y-01–03, NFR-BW-01–03, ED-A11Y, PROTO-08 | R/D | Claude QA round 2: 31 routes at 375/1280, axe 0, 12 mobile Lighthouse A/P 100; ~81 KiB. Headless/simulated only. Fix2/slice3 need fresh browser QA |
 
-The original sketch layouts remain alternatives, not added route systems. Front-end edit maps to Content, Forms to Inquiries, Overview to Home, Stats/KPI to Dashboard. Numbers and financial examples are omitted. The full entry-input contract is exported for slice 3, which still owns field capture UI and simulated queue/sync actions.
+The original sketch layouts remain alternatives, not added route systems. Front-end edit maps to Content, Forms to Inquiries, Overview to Home, Stats/KPI to Dashboard. Numbers and financial examples are omitted. Slice 3 now uses that contract for field capture and manual simulated queue/send actions. The slice-2 contract alone was not field-input UI evidence; A2 corrected FIN/ENT to planned before their final slice-3 classifications.
+
+
+## Slice 3 field states and fix round 2
+
+Committed locally on daniel/prototype-lofi by the Claude orchestrator after each build round (see git log); not pushed, no PR, not deployed.
+
+| Route / state | Sketch panel | Requirement IDs | R/S/D/C | Observable behavior and limit |
+| --- | --- | --- | --- | --- |
+| Every field route: officer/network/failure and shared-phone policy | Boards 1/2 low-bandwidth panels; PRD extension | USR-05, OFS-01–04, FLD01 | R/S/D | Simulated officer and toggles; minimum cache, private drafts, shared-phone risk, reauthorization/revocation and deliberate sign-out notices. No auth, device cache or sign-out implementation |
+| Records + New | 01 lower-left; 02 lower-left/second panel | WF-B, ENT-01, PROTO-06 | S | Each fictional record shows project, type, date, ID, sync and review state; + New routes to form; details disclose metrics/note/consent |
+| New details + metrics | 02 bottom third panel text/toggle/textarea | FIN-01–06, ENT-01–04 | S/R/D | Required project/pillar/type/date; active metrics; required business currency SBD/USD and month; optional visit hours; always unresolved location, never GPS |
+| Photos, per-person consent, note, recorder, review | Same new-entry panel | FIN-07–11, CONS01 | S/R/D | Photo upload disabled; stories require every name/checkbox; optional minor/guardian guard; note; read-only simulated recorder/Pending. No actual consent provenance |
+| Invalid/new form focus | PRD extension | NFR-A11Y-01, FIN-01–11 | S | Focused summary/inline links; repeated submit focus, type conditionals; no hidden metric values queued |
+| Push to Queue + qualified save notice | 02 Push to Queue; 01 Records | FLD02, FLD03, ENT-01 | S/D | UUID, Queued/Pending, session-only data; explicitly nothing stored. Reload loss intentional; no storage failure simulation |
+| Review/send offline + online + failure + retry | Boards 1/2 Review+send; 02 unlabeled lower-right interpretation | FLD03, FLD03a, FLD04 | S/D/C | Offline stays Queued; Online one-second Syncing to Synced or Failed; manual per-record Retry; disconnect returns Queued; no automatic reconnect send, background or resumable uploads |
+| Synced record to staff | PRD Workflow B extension | WF-B, FLD05, FLD06 | S/D | Pending records in existing staff review; approve/reject; existing conflicts and pending revisions retained; no public counts or server permissions |
+| Reset during send/draft | Shared shell | PROTO-02, FLD02 | S | Cancels timers; clears draft/toggles/notices and restores one queued plus three staff fixtures |
+| Focus, live status and mobile styling | All panels | NFR-A11Y-01–03, NFR-BW-01–03 | R/S/D | DOM focus/live state, token contrast and artifact size checked; physical Android, screen readers, rendered 360/1280 reflow, current Lighthouse/axe and slow-3G NOT RUN |
+
+A1–A9 corrections: retained focus for all removed admin review/consent/revision buttons, filtered-card outcome focus, stable empty status region, inquiry row IDs nowrap, below-h1 public notice/typed Home prop, reset-triggered notice exception, mobile staff disclosure and deliberate status/owner Update. New browser verification remains Claude QA's next step. Scores from Claude QA rounds 1–2 are historical prototype checks, never WCAG conformance or production proof.

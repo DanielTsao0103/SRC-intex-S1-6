@@ -32,9 +32,13 @@
 .admin-shell summary { cursor: pointer; min-height: var(--target-control); padding-block: var(--space-3); font-weight: var(--weight-medium); }
 .admin-history { padding-left: var(--space-5); }
 .admin-history li { margin-bottom: var(--space-4); }
-.admin-notice:empty { display: none; }
+/* Keep the empty live region in the accessibility tree. */
+.admin-shell th[scope="row"] { white-space: nowrap; }
+.admin-nav-toggle { display: none; }
 .admin-notice:not(:empty) { padding: var(--space-3); background: var(--color-mist); }
 @media (max-width: 767px) {
+  .admin-nav-toggle { display: inline-flex; }
+  .admin-nav-content[data-open="false"] { display: none; }
   .admin-shell { grid-template-columns: 1fr; gap: var(--space-5); }
   .admin-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-metrics, .admin-comparison, .admin-filters, .admin-details { grid-template-columns: 1fr; }

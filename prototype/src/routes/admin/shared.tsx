@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { HistoryLine } from '../../fixtures/admin';
 export function Title({ children }: { children: ReactNode }) { return <h1 tabIndex={-1}>{children}</h1>; }
-export function Panel({ title, children }: { title: string; children: ReactNode }) { return <section className="admin-panel"><h2>{title}</h2>{children}</section>; }
+export function Panel({ title, children, headingRef }: { title: string; children: ReactNode; headingRef?: Ref<HTMLHeadingElement> }) { return <section className="admin-panel"><h2 ref={headingRef} tabIndex={-1}>{title}</h2>{children}</section>; }
 export function Control({ label, children }: { label: string; children: ReactNode }) { return <label className="admin-control">{label}{children}</label>; }
 export function timestamp(value: string): string { return new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(value)) + ' UTC'; }
 export function History({ items }: { items: HistoryLine[] }) {

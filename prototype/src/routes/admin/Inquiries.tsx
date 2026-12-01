@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { inquiryTypes, pillars, typeLabels } from '../../fixtures/public';
 import { owners, statuses, type DemoInquiry, type Triage } from '../../fixtures/admin';
 import { historyLine, isOverdue, normalizedEmail, updateDemo, useDemoState } from '../../demo/state';
@@ -33,7 +33,10 @@ export function InquiryDetail({ id }: { id: string }) {
 function Detail({ item }: { item: DemoInquiry }) {
   const state = useDemoState(); const readonly = state.role === 'Viewer';
   const [notice, setNotice] = useState(''); const [note, setNote] = useState('');
+  const noticeTarget = useRef<HTMLParagraphElement>(null);
   const [contact, setContact] = useState({ name: '', email: '', phone: '' });
+  const [status, setStatus] = useState(item.status); const [owner, setOwner] = useState(item.owner);
+  useEffect(() => { setStatus(item.status); setOwner(item.owner); }, [item.status, item.owner]);
   const [triage, setTriage] = useState<Triage>(item.triage || item.suggestion);
   function change(patch: Partial<DemoInquiry>, action: string): void {
     if (readonly) return;
@@ -47,16 +50,16 @@ function Detail({ item }: { item: DemoInquiry }) {
     ['Individual', submission.individual ? 'Yes' : 'No'], ['Organization and role', submission.organization || 'Not applicable'], ['Country / state', submission.country], ['Pillars of interest', submission.pillars.join(', ')], ['Support types', submission.support.join(', ')], ['Giving range', submission.range || 'Not applicable'], ['University and program', submission.university || 'Not applicable'], ['Message', submission.message], ['Newsletter opt-in', submission.newsletter ? 'Yes' : 'No'], ['Contact consent', submission.consent ? 'Yes' : 'No'], ['Source page', submission.source],
   ];
   return <><a className="cta-link" href="#/admin/inquiries">Back to inquiries</a><Title>Inquiry {item.id}</Title>
-    <p>{typeLabels[item.type]} · {item.status} · demo data</p><p role="status" className="admin-notice">{notice}</p>
+    <p>{typeLabels[item.type]} · {item.status} · demo data</p><p ref={noticeTarget} tabIndex={-1} role="status" className="admin-notice">{notice}</p>
     {readonly && <p>Viewer: read-only. Contact fields are restricted; this is an illustration, not security.</p>}
     {isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}
     <p>No staff response after 5 business days (Mon–Fri). Demo calculation uses UTC and no holidays; production timezone, holidays and clock start need clarification. An acknowledgment does not count as a response.</p>
     {repeat.length > 0 && <p className="empty-state">Repeat contact: email matched after trim + lowercase normalization. Separate inquiries retained: {repeat.map(other => <a key={other.id} className="cta-link" href={`#/admin/inquiries/${other.id}`}>{other.id} </a>)}</p>}
     <Panel title="Original submission"><dl className="admin-details">{originalFields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></Panel>
     <Panel title="Status and owner"><div className="admin-filters">
-      <Control label="Status"><select disabled={readonly} value={item.status} onChange={e => change({ status: e.target.value as DemoInquiry['status'] }, `Status changed from ${item.status} to ${e.target.value}`)}>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
-      <Control label="Owner"><select disabled={readonly} value={item.owner} onChange={e => change({ owner: e.target.value }, `Owner changed to ${e.target.value}`)}>{owners.map(o => <option key={o}>{o}</option>)}</select></Control>
-    </div><p>Unassigned inquiries remain in the intake queue. Assignment rules and fallback notifications are production work.</p></Panel>
+      <Control label="Status"><select disabled={readonly} value={status} onChange={e => setStatus(e.target.value as DemoInquiry['status'])}>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
+      <Control label="Owner"><select disabled={readonly} value={owner} onChange={e => setOwner(e.target.value)}>{owners.map(o => <option key={o}>{o}</option>)}</select></Control>
+    </div>{!readonly && <button disabled={status === item.status && owner === item.owner} onClick={() => { change({ status, owner }, `Status changed from ${item.status} to ${status}; owner changed to ${owner}`); noticeTarget.current?.focus(); }}>Update status and owner</button>}<p>Unassigned inquiries remain in the intake queue. Assignment rules and fallback notifications are production work.</p></Panel>
     <Panel title="Dated notes">{item.notes.length ? item.notes.map((n, i) => <article key={i}><p>{n.text}</p><p>{n.actor} · {timestamp(n.at)}</p></article>) : <p>No notes yet.</p>}
       {!readonly && <form onSubmit={e => { e.preventDefault(); if (!note.trim()) { setNotice('Enter a nonblank note.'); return; } change({ notes: [...item.notes, { ...historyLine('Note added'), text: note.trim() }] }, 'Note added'); setNote(''); }}><Control label="New note"><textarea name="note" autoComplete="off" required maxLength={1500} value={note} onChange={e => setNote(e.target.value)} /></Control><button>Add note (demo)</button></form>}
     </Panel>

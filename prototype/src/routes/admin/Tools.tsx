@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Control, History, Panel, Table, timestamp, Title } from './shared';
@@ -27,12 +27,15 @@ export function Content() {
 }
 export function Consent() {
   const state = useDemoState(); const [notice, setNotice] = useState(''); const [confirmId, setConfirmId] = useState<string | null>(null);
+  const headings = useRef(new Map<string, HTMLHeadingElement>());
+  const [focusId, setFocusId] = useState<string | null>(null);
+  useLayoutEffect(() => { if (focusId) headings.current.get(focusId)?.focus(); }, [focusId, notice, confirmId]);
   return <><Title>Image consent</Title><p>SIMULATED consent records. No real photos or people are used; all public photo slots remain empty placeholders. Removing cached or stored media requires production services.</p><p role="status">{notice}</p>
-    {state.consents.map(record => <Panel key={record.id} title={record.item}><dl><dt>Person label</dt><dd>{record.person}</dd><dt>Consent giver / date</dt><dd>{record.giver} / {record.date}</dd><dt>Scope</dt><dd>{record.scope}</dd><dt>Minor / guardian consent</dt><dd>{record.minor ? 'Yes' : 'No'} / {record.guardianConsent ? 'Yes' : 'No'}</dd><dt>Status</dt><dd>{record.status}</dd></dl>
+    {state.consents.map(record => <Panel key={record.id} title={record.item} headingRef={node => { if (node) headings.current.set(record.id, node); else headings.current.delete(record.id); }}><dl><dt>Person label</dt><dd>{record.person}</dd><dt>Consent giver / date</dt><dd>{record.giver} / {record.date}</dd><dt>Scope</dt><dd>{record.scope}</dd><dt>Minor / guardian consent</dt><dd>{record.minor ? 'Yes' : 'No'} / {record.guardianConsent ? 'Yes' : 'No'}</dd><dt>Status</dt><dd>{record.status}</dd></dl>
       {record.minor && !record.guardianConsent && <StatusBadge>cannot be published: minor missing guardian consent</StatusBadge>}
       {record.status === 'Withdrawn' ? <p>hidden from public pages (demo). A later content restore never re-shows withdrawn media.</p> : state.role !== 'Viewer' && (confirmId === record.id ? <div className="admin-actions"><p>Withdraw consent for this demo item?</p><button onClick={() => {
-        updateDemo(old => ({ ...old, consents: old.consents.map(c => c.id === record.id ? { ...c, status: 'Withdrawn', consent: false, history: [...c.history, historyLine('Consent withdrawn; demo item hidden')] } : c) })); setConfirmId(null); setNotice(`${record.item}: consent withdrawn, hidden from public pages (demo).`);
-      }}>Confirm withdrawal (demo)</button><button className="button-secondary" onClick={() => setConfirmId(null)}>Cancel withdrawal</button></div> : <button className="button-secondary" onClick={() => setConfirmId(record.id)}>Withdraw consent (demo)</button>)}
+        updateDemo(old => ({ ...old, consents: old.consents.map(c => c.id === record.id ? { ...c, status: 'Withdrawn', consent: false, history: [...c.history, historyLine('Consent withdrawn; demo item hidden')] } : c) })); setConfirmId(null); setFocusId(record.id); setNotice(`${record.item}: consent withdrawn, hidden from public pages (demo).`);
+      }}>Confirm withdrawal (demo)</button><button className="button-secondary" onClick={() => { setConfirmId(null); setFocusId(record.id); setNotice(`${record.item}: withdrawal cancelled.`); }}>Cancel withdrawal</button></div> : <button className="button-secondary" onClick={() => { setConfirmId(record.id); setFocusId(record.id); setNotice(`${record.item}: confirm or cancel withdrawal below.`); }}>Withdraw consent (demo)</button>)}
       <History items={record.history} />
     </Panel>)}
   </>;

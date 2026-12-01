@@ -1,3 +1,5 @@
+> Current handoff: [fix round 2 and slice 3](2026-12-01-daniel-fix2-slice3.md). Earlier sections below are historical build-round evidence; their pending publication/browser statements are superseded by the current handoff.
+
 # Task handoff
 Date: 2026-12-01T01:57:23Z (November 30 Mountain Time)
 Author: OpenAI Codex (CLI), dispatched by Claude orchestrator; requester/owner Daniel Tsao (PO)

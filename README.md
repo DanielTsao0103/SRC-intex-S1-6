@@ -7,7 +7,7 @@ This applies even to useful discoveries or decisions with no code change. Record
 ---
 
 # SRCA — INTEX Team 1-06
-Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. This repository currently contains planning and collaboration documents; application development and AWS deployment remain to be completed.
+Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. This repository contains planning documents and a local frontend-only prototype on daniel/prototype-lofi; production integration and AWS deployment remain to be completed.
 
 ## Start here
 1. Read AI_START_HERE.md and give it to your AI with access to this entire folder.
@@ -39,4 +39,4 @@ No production app, database, deployment, received client photos/documents, compl
 
 ## Paper prototype handoff
 
-Review the [original paper sketches and frontend prototype brief](docs/prototype/README.md). Use the [Claude orchestration prompt](docs/prototype/claude-orchestrator-prompt.md) to plan the work before Codex builds. The current step is documentation and coordination only.
+Review the [original paper sketches and frontend prototype brief](docs/prototype/README.md). Use the [Claude orchestration prompt](docs/prototype/claude-orchestrator-prompt.md) to plan the work before Codex builds. Daniel subsequently authorized all three local frontend slices; see the [current prototype handoff](docs/handoffs/2026-12-01-daniel-fix2-slice3.md).

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
 import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
 import { navigate, type Route } from '../../app/router';
@@ -18,6 +19,8 @@ function Welcome() {
   return <><Title>Welcome to the staff demo</Title><p>The sketch's “just logged in” view is simulated. These meaningful metrics are computed from this session's in-memory data, not a database.</p><div className="admin-metrics">{metrics.map(metric => <section className="admin-panel" key={metric.label}><h2>{metric.label}</h2><p className="admin-count">{metric.count} <span>demo data</span></p><a className="cta-link" aria-label={`Take me there: ${metric.label}`} href={`#/admin/${metric.href}`}>Take me there</a></section>)}</div><p>Public demo inquiries and staff changes update these counts. Reset demo restores synthetic fixtures.</p></>;
 }
 export function Admin({ route }: { route: Route }) {
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => { setNavOpen(false); }, [route.key]);
   const state = useDemoState();
   let page;
   if (route.path === '/admin') page = <><Title>Staff area (demo)</Title><p>Explore synthetic staff workflows. No login occurs. Real login, MFA and server-side role checks are production work (ADM01, IS403-02).</p><button onClick={() => navigate('/admin/home')}>Enter staff demo</button></>;
@@ -32,8 +35,8 @@ export function Admin({ route }: { route: Route }) {
   else if (route.path === '/admin/dashboard') page = <Dashboard />;
   else if (route.path === '/admin/settings') page = <Settings />;
   else page = <><Title>Page not found</Title><p>Unknown staff route.</p><a href="#/admin/home">Return to staff home</a></>;
-  return <div className="admin-shell"><aside className="admin-sidebar" aria-label="Staff tools"><p className="eyebrow">Staff workspace · demo</p><nav aria-label="Admin navigation">{links.map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`} aria-current={route.path === `/admin/${slug}` || (slug === 'inquiries' && route.path.startsWith('/admin/inquiries/')) ? 'page' : undefined}>{label}</a>)}</nav>
+  return <div className="admin-shell"><aside className="admin-sidebar" aria-label="Staff tools"><p className="eyebrow">Staff workspace · demo</p><button className="admin-nav-toggle button-secondary" aria-expanded={navOpen} aria-controls="admin-nav-content" onClick={() => setNavOpen(open => !open)}>Staff navigation</button><div id="admin-nav-content" className="admin-nav-content" data-open={navOpen}><nav aria-label="Admin navigation">{links.map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`} aria-current={route.path === `/admin/${slug}` || (slug === 'inquiries' && route.path.startsWith('/admin/inquiries/')) ? 'page' : undefined}>{label}</a>)}</nav>
     <Control label="View as"><select value={state.role} onChange={e => updateDemo(old => ({ ...old, role: e.target.value as DemoRole }))}>{roles.map(role => <option key={role}>{role}</option>)}</select></Control>
     <p>Illustration only — not access control. Production enforces roles on the server.</p><p role="status">Viewing as {state.role} (demo).</p><p>Reviewer needs clarification (D005); it is not a role here.</p>
-  </aside><div className="admin-workspace"><p className="admin-simulation">SIMULATED · Nothing is sent, durably saved or secured. Use fictional data only.</p><div key={`${route.key}-${state.role}`}>{page}</div></div></div>;
+  </div></aside><div className="admin-workspace"><p className="admin-simulation">SIMULATED · Nothing is sent, durably saved or secured. Use fictional data only.</p><div key={`${route.key}-${state.role}`}>{page}</div></div></div>;
 }

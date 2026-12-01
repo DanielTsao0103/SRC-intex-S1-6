@@ -1,3 +1,4 @@
+import { StaffDemoNotice } from './Pages';
 import { useState, type FormEvent } from 'react';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
@@ -56,7 +57,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   function textInput(id: 'name' | 'email' | 'phone' | 'organization' | 'university', label: string, required = true) {
     return <Field id={id} label={label} required={required} error={errors[id]}><input id={id} name={id} type={id === 'email' ? 'email' : 'text'} value={data[id]} required={required} aria-invalid={Boolean(errors[id])} aria-describedby={described(id)} maxLength={300} onChange={event => update(id, event.target.value)} /></Field>;
   }
-  return <><h1 tabIndex={-1}>Demo inquiry</h1><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p>
+  return <><h1 tabIndex={-1}>Demo inquiry</h1><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p>
     <ErrorSummary errors={errors} attempt={attempt} />
     <form noValidate autoComplete="off" onSubmit={submit}>
       <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
@@ -81,5 +82,5 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     </form></>;
 }
 export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
-  return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1>{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
+  return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }

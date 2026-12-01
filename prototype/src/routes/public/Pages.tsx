@@ -10,9 +10,12 @@ export function InquiryLink({ type, children }: { type?: InquiryType; children: 
 function Band({ title, children, variant = '' }: { title: string; children: ReactNode; variant?: 'involve' | 'about' | '' }) {
   return <section className={`band${variant ? ` band-${variant}` : ''}`}><h2>{title}</h2>{children}</section>;
 }
-export function Home() {
+export function StaffDemoNotice() {
+  return <p>Staff demo connection: successful demo submissions remain in memory in the staff queue until Reset or reload, including after leaving the form. Use fictional inputs only; nothing is sent or durably saved.</p>;
+}
+export function Home({ headline }: { headline: string }) {
   return <>
-    <section className="hero"><div><p className="eyebrow">Solomon Rise and Care Association</p><h1 tabIndex={-1}>Our mission</h1><p>Education. Basic human needs. Job creation.</p><p>Mission wording awaiting client approval.</p><a className="cta-link" href="#/mission-video">Learn more <span aria-hidden="true">→</span></a></div><PhotoPlaceholder /></section>
+    <section className="hero"><div><p className="eyebrow">Solomon Rise and Care Association</p><h1 tabIndex={-1}>{headline}</h1><p>Education. Basic human needs. Job creation.</p><p>Mission wording awaiting client approval.</p><a className="cta-link" href="#/mission-video">Learn more <span aria-hidden="true">→</span></a></div><PhotoPlaceholder /></section>
     <Band title="What we do"><div className="cards">{pillars.map(p => <article className="card" key={p.slug}><h3>{p.name}</h3><p>Goals and projects awaiting approved content.</p><a href={`#/pillars/${p.slug}`}>Explore {p.name.toLowerCase()}</a></article>)}</div></Band>
     <Band title="Get involved" variant="involve"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) <span aria-hidden="true">→</span></a><a className="card cta-link" href="#/volunteer">Volunteer or mentor <span aria-hidden="true">→</span></a></div></Band>
     <Band title="About SRCA" variant="about"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
@@ -52,7 +55,7 @@ export function StaticPage({ path }: { path: string }) {
   if (path === '/solomon-islands') return <><StatusBadge>Proposed page</StatusBadge><h1 tabIndex={-1}>Solomon Islands</h1><p>An introduction to the islands and people: awaiting approved, locally informed content.</p></>;
   if (path === '/mission-video') return <><h1 tabIndex={-1}>Our mission video</h1><div className="photo-placeholder">Mission video planned — not produced. Will be click-to-play with captions and transcript.</div></>;
   if (path === '/mentorship') return <><h1 tabIndex={-1}>Mentorship</h1><EmptyState>This proposed section is currently turned off by an administrator (demo)</EmptyState></>;
-  if (path === '/privacy') return <><h1 tabIndex={-1}>Privacy</h1><StatusBadge>Content stub</StatusBadge><p>Approved privacy policy awaiting client review. This prototype keeps demo inputs in memory only until reset, reload or leaving the form. Nothing is sent or saved.</p></>;
+  if (path === '/privacy') return <><h1 tabIndex={-1}>Privacy</h1><StaffDemoNotice /><StatusBadge>Content stub</StatusBadge><p>Approved privacy policy awaiting client review. This prototype keeps demo inputs in memory only until reset or reload. Nothing is sent or saved.</p></>;
   if (path === '/contact') return <><h1 tabIndex={-1}>Contact</h1><StatusBadge>Content stub</StatusBadge><p>Named contact: awaiting client confirmation</p><InquiryLink>Explore the demo inquiry</InquiryLink></>;
   return <><h1 tabIndex={-1}>Page not found</h1><p>This route is not part of the prototype.</p><a href="#/">Return home</a></>;
 }

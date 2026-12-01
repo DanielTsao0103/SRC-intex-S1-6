@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { FieldEntry, FieldEntryData } from '../../demo/state';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -10,6 +10,8 @@ function EntryData({ data }: { data: FieldEntryData }) {
 function ReviewEntry({ entry, announce }: { entry: FieldEntry; announce: (message: string) => void }) {
   const state = useDemoState(); const editable = state.role !== 'Viewer';
   const [note, setNote] = useState(entry.approvedVersion?.note || entry.data.note); const [notice, setNotice] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => { if (notice) heading.current?.focus(); }, [notice]);
   function change(patch: Partial<FieldEntry>, action: string): void {
     if (!editable) return;
     updateDemo(old => ({ ...old, fieldEntries: old.fieldEntries.map(e => e.id === entry.id ? { ...e, ...patch, history: [...e.history, historyLine(action)] } : e) }));
@@ -22,7 +24,7 @@ function ReviewEntry({ entry, announce }: { entry: FieldEntry; announce: (messag
   }
   const pendingData = entry.pendingRevision || entry.data;
   const missingConsent = pendingData.consents.some(c => !c.consent || (c.minor && !c.guardianConsent));
-  return <Panel title={`${entry.id} · ${entry.data.projectOrBusiness}`}>
+  return <Panel headingRef={heading} title={`${entry.id} · ${entry.data.projectOrBusiness}`}>
     <StatusBadge>{entry.pendingRevision ? 'pending revision' : entry.reviewStatus}</StatusBadge><p>Sync: {entry.syncStatus} (simulated). Version {entry.version}; base version {entry.baseVersion}.</p><p role="status">{notice}</p>
     <EntryData data={entry.data} />
     {entry.conflict && <section><h3>Conflict: choose a version</h3><p>Both versions are retained for review. No silent overwrite.</p><div className="admin-comparison">{(['local', 'incoming'] as const).map(side => <section key={side}><h4>{side === 'local' ? 'Phone version' : 'Staff version'}</h4><EntryData data={entry.conflict![side]} />{editable && <button onClick={() => change({ data: entry.conflict![side], resolvedConflict: entry.conflict, conflict: undefined }, `Conflict resolved: ${side} version chosen`)}>Use {side === 'local' ? 'phone' : 'staff'} version (demo)</button>}</section>)}</div></section>}
@@ -37,10 +39,13 @@ function ReviewEntry({ entry, announce }: { entry: FieldEntry; announce: (messag
 }
 export function FieldReview({ pendingOnly }: { pendingOnly: boolean }) {
   const state = useDemoState(); const [notice, setNotice] = useState(''); const [filter, setFilter] = useState(pendingOnly ? 'pending' : 'all');
+  const status = useRef<HTMLParagraphElement>(null);
+  // Filtering can remove the entire reviewed card; its named outcome remains focusable.
+  useLayoutEffect(() => { if (notice && document.activeElement === document.body) status.current?.focus(); }, [notice]);
   const entries = state.fieldEntries.filter(e => e.syncStatus === 'synced' && (filter === 'all' || e.reviewStatus === filter));
   return <><Title>Field review</Title><p>SIMULATED synced-entry queue. Approved data would feed public results only after metric definitions exist. Public pages still show no numbers.</p><p>Unresolved locations stay visible; no coordinates or real observations are invented.</p>
     <Control label="Review status filter"><select value={filter} onChange={e => setFilter(e.target.value)}>{['all', 'pending', 'approved', 'rejected'].map(s => <option key={s} value={s}>{s}</option>)}</select></Control>
-    <p role="status">{notice}</p><p role="status">{entries.length} matching entries · demo data</p>{state.role === 'Viewer' && <p>Viewer: review queue is read-only.</p>}
+    <p ref={status} tabIndex={-1} role="status">{notice}</p><p role="status">{entries.length} matching entries · demo data</p>{state.role === 'Viewer' && <p>Viewer: review queue is read-only.</p>}
     {entries.map(entry => <ReviewEntry key={entry.id} entry={entry} announce={setNotice} />)}{!entries.length && <p>No entries match. Select all to inspect reviewed entries.</p>}
   </>;
 }
