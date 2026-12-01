@@ -128,3 +128,14 @@ Build/typecheck, public/admin/fix/field DOM tests, state and static checks pass.
 **Verified result:** Five scoped fixes implemented; build/typecheck, five existing DOM suites, targeted polish suite and static checks pass. Artifacts 294,628 raw / 87,797 gzip bytes, below 1 MB. **Browser checks not run** due to sandbox Chromium launch denial; actual geometry, new first-load transfer, axe/Lighthouse and spoken announcements await Claude QA. Earlier Claude QA is headless Chromium + axe + Lighthouse simulated, not WCAG conformance or production evidence. Original WCAG 2.2 AA, Lighthouse ≥90, <1 MB and ≤5 s slow-3G constraints remain; no production or course acceptance claim.
 
 [Handoff](handoffs/2026-12-01-daniel-prototype-qa.md#polish-round-handoff--2026-12-01t041739z), [checks](../prototype/verification/polish-results.md), [work log](ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish). Next: Claude QA re-verifies; orchestrator commits/pushes for teammate review. This note supersedes stale current publication/pending-polish statements above without changing historical entries.
+
+## Prototype merged — November 30, 2026 (Mountain Time)
+
+The low-fidelity, frontend-only prototype is on main via [PR #5](https://github.com/DanielTsao0103/srca-intex-f26/pull/5). It was merged on Daniel's instruction without teammate review. Run it with `cd prototype && npm ci && npm run dev`.
+
+- **Built and checked:** OpenAI Codex built it under a Claude orchestrator, and five independent Claude QA rounds checked it. The final round passed. The [QA handoff](handoffs/2026-12-01-daniel-prototype-qa.md) has the evidence.
+- **Not deployed:** it is not hosted anywhere, and it does not meet the production requirements (database, auth, email, sync, AWS). Those are traced as deferred in `prototype/TRACEABILITY.csv`.
+- **Still open:**
+  - D014 defaults need confirmation.
+  - Two minor UI leftovers.
+  - PR #3 needs a new decision ID.

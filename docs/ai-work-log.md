@@ -247,3 +247,16 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - **Open questions / blockers:** Unchanged. D014 still needs confirmation, teammate review is pending, and the PR #3 ID collision remains.
 - **Next steps / owner:** A teammate reviews PR #5. Daniel decides on D014 and whether to fix the two leftovers.
 - **Supersedes / follows up:** 2026-12-01 Codex polish entry (its "uncommitted"/"not run" wording is superseded); follows prototype-orchestrated-build.
+
+## 2026-12-01T04:42:02Z — daniel — prototype-merged-to-main
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Claude Code (Opus 5.5) orchestrator.
+- Branch / commit or PR: [PR #5](https://github.com/DanielTsao0103/srca-intex-f26/pull/5) squash-merged into main as e7754c3; branch auto-deleted. Not deployed (no Pages, workflow or AWS change).
+- Request summary: Daniel instructed "just push it all to main".
+- Classification: confirmed decision by Daniel (merge); verified result (merge state on GitHub).
+- Changes or new knowledge: The prototype (public, admin, field) and its traceability are now on main. Earlier branch entries that say "pushed to PR #5 for teammate review; not merged" are superseded by this entry.
+- Decision and concise rationale: Merged on the Product Owner's explicit instruction **without teammate review**, an exception to the AGENTS.md review convention for implementation. Teammates should still review the prototype on main and raise issues as follow-ups. D014 defaults remain **Proposed** pending Daniel/team confirmation.
+- Verification actually performed and limitations: GitHub reported the PR mergeable/clean and then MERGED. QA evidence is as recorded in [the QA handoff](handoffs/2026-12-01-daniel-prototype-qa.md) (five Claude QA rounds, final PASS/GO; headless Chromium and simulated throttling only, not WCAG conformance or device testing).
+- Open questions / blockers: Confirm D014. Two minor UI leftovers (inquiry back-link scroll band; admin entry scroll position). PR #3's D012 collision with main (and D014 now on main).
+- Next steps / owner: Teammates review the merged prototype. Daniel confirms D014. Drew renumbers the PR #3 decision to the next free ID (D015 or later).
+- Supersedes / follows up: follows prototype-polish-qa5.
