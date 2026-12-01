@@ -1171,3 +1171,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Corrected question delivery to visible numbered chat batches; updated project lessons accordingly.
 - Files: discussion, decisions, status, AGENTS and log. Fresh-main five-file remote verification. No code/schema/workbook completion.
 - Trello: synchronize to Daniel's In progress 2NF card, preserving existing criteria. Next: role overlap, entity ownership and canonical monthly-hours source.
+
+## 2026-12-01T22:55:19Z — seth — aws-db-group-command-receipt
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through be097d8; new AGENTS addition inspected, team/local work preserved.
+- User API receipt: PostgreSQL rule added; DB SG sg-0bf9982f2f48fa271 in project VPC, one TCP5432 app-group source sg-0b658223c4a7bc03e and no CIDR/prefix-list sources. Confirms reported SG/rule step, not DB attachment/connection or independent cloud read.
+- Next: read-only CloudShell regional discovery for actual DB subnet-group name/private pair, default postgres version and exact db.t4g.micro/gp3 offering, before concrete RDS launch/cost review. Single-AZ private encrypted small RDS is proposed, no new version/size locked yet.
+- Sources/files/checks: user JSON and current official AWS CLI describe references; status, research, log. Three-file documentation diff/whitespace checked. Discovery commands authored, not live-executed by Codex; no app test, DB creation, schema or deployment. Shared-brain fast path; follows 2026-12-01T22:53:06Z CloudShell group step.

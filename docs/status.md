@@ -1,5 +1,9 @@
 # Project status
 
+## AWS DB access group receipt supplied — 2026-12-01T22:55:19Z
+
+Seth supplied successful CloudShell output: `sg-0bf9982f2f48fa271` in project VPC, one inbound TCP5432 permission from app group `sg-0b658223c4a7bc03e`, no IPv4/IPv6 CIDR or prefix-list sources. This is user-supplied API output, not an independent Codex cloud read. DB group creation/rule step is now reported complete; no DB instance exists from this receipt. Next read-only regional discovery obtains actual DB subnet-group membership/name, default available PostgreSQL version and gp3/db.t4g.micro offering before a concrete Single-AZ private RDS launch command/cost review. Exact sizing/version remain proposals.
+
 ## CloudShell identity supplied; DB group commands next — 2026-12-01T22:53:06Z
 
 Seth supplied STS output showing account `754947719325`, ARN `arn:aws:iam::754947719325:user/student-admin`. Identity verified from user-pasted command output; effective permissions are not inferred from the name. Continue with staged CloudShell commands: create/reuse `intex-db-sg` in project VPC and add TCP5432 from app SG, tolerating only an exact duplicate-rule error and returning all ingress for review. Commands are proposed/unexecuted by Codex; DB group creation and RDS remain unconfirmed.

@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Database security group command receipt
+
+Date: 2026-12-01T22:55:19Z. Seth supplied `PostgreSQL rule added.` and describe-security-groups JSON: GroupId `sg-0bf9982f2f48fa271`, VpcId `vpc-001a1acc3d6928eef`, one IpPermission tcp FromPort/ToPort5432 with UserIdGroupPairs account754947719325/group `sg-0b658223c4a7bc03e`; IpRanges/Ipv6Ranges/PrefixListIds empty. Matches intended app-only inbound rule. Preserve as user-provided API receipt; no independent Codex AWS call or DB connection test. Future DB attachment and complete effective group inventory still matter.
+
+Next staging block is read-only: list DB subnet groups filtered by project VPC to capture actual names/private pair; obtain regional default available postgres engine version; query exact-version db.t4g.micro orderable gp3 options, minimum storage, encryption support and AZs. Explicit us-west-1, no resource mutation/secret retrieval. Final proposal remains private independent Single-AZ RDS PostgreSQL, encrypted gp3 storage, bounded small class, backups and Secrets Manager-managed credentials; exact version/class/cost and create command follow actual API output. Missing offering is a discovery result, not permission to substitute a larger paid class silently. Official AWS CLI describe-db-subnet-groups, describe-db-engine-versions and describe-orderable-db-instance-options references refreshed this turn. No DB creation or approved schema inferred.
+
 ## CloudShell identity and next DB group block
 
 Date: 2026-12-01T22:53:06Z. Seth supplied `GetCallerIdentity` output with account `754947719325` and ARN `arn:aws:iam::754947719325:user/student-admin`. This is user-provided STS evidence, not an independent Codex AWS read; user name is not proof of effective admin permissions. User is proceeding with the suggested staged CloudShell workflow; manual/browser guidance remains available.
