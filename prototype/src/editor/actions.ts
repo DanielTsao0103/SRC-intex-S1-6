@@ -36,14 +36,57 @@ export function availableSlug(slug:string,id:string):boolean {
   if(['/inquiry','/inquiry/done','/admin','/field','/mentorship'].includes(slug))return false;
   return !Object.entries(getDemoState().editor).some(([key,p])=>key!==id&&(p.draft.meta?.slug===slug||p.published.meta?.slug===slug||p.aliases?.includes(slug)));
 }
+/** Deletion is recoverable until the user explicitly empties that item from trash. */
 export function deletePage(id:string):boolean {
  const state=getDemoState(),page=Object.hasOwn(state.editor,id)?state.editor[id]:undefined;
- if(state.role==='Viewer'||!page?.custom||(page.publishedRevision>0&&!page.published.meta?.archived))return false;
- const editor={...state.editor};delete editor[id];updateDemo(s=>({...s,editor}));return true;
+ if(state.role==='Viewer'||!page?.custom||(page.publishedRevision>0&&!page.published.meta?.archived)||state.site.deletedPages.length>=40)return false;
+ const editor={...state.editor};delete editor[id];
+ updateDemo(s=>({...s,editor,site:{...s.site,deletedPages:[...s.site.deletedPages,{page,deletedAt:new Date().toISOString()}]}}));return true;
 }
-export function changeSite(patch:Partial<SiteSettings>):void { updateDemo(s=>s.role==='Viewer'?s:({...s,site:{...s.site,draft:{...s.site.draft,...patch}}})); }
+/** Restored pages return as private drafts; previous publication is never silently resumed. */
+export function restoreDeletedPage(id:string,slug?:string):boolean {
+ const state=getDemoState(),item=state.site.deletedPages.find(entry=>entry.page.id===id);
+ if(state.role==='Viewer'||!item||Object.keys(state.editor).length>=40||Object.hasOwn(state.editor,id))return false;
+ const draft=structuredClone(item.page.draft);
+ draft.meta={...draft.meta!,slug:slug??draft.meta!.slug,archived:false};
+ if(validatePage(draft).length||!availableSlug(draft.meta.slug,id))return false;
+ const page={...item.page,draft,published:draft,publishedRevision:0,aliases:[],past:[...item.page.past,item.page.draft].slice(-60),future:[]};
+ updateDemo(s=>({...s,editor:{...s.editor,[id]:page},site:{...s.site,deletedPages:s.site.deletedPages.filter(entry=>entry.page.id!==id)}}));return true;
+}
+export function permanentlyDeletePage(id:string):boolean {
+ const state=getDemoState();if(state.role==='Viewer'||!state.site.deletedPages.some(entry=>entry.page.id===id))return false;
+ updateDemo(s=>({...s,site:{...s.site,deletedPages:s.site.deletedPages.filter(entry=>entry.page.id!==id)}}));return true;
+}
+/** Reverting a draft is itself undoable and never changes saved/public content. */
+export function revertPageDraft(id:string,source:'saved'|'published'):void {
+ const state=getDemoState(),page=Object.hasOwn(state.editor,id)?state.editor[id]:undefined;
+ if(!page||!['saved','published'].includes(source)||(source==='published'&&page.publishedRevision===0))return;
+ changePage(id,()=>structuredClone(page[source]));
+}
+export function changeSite(patch:Partial<SiteSettings>):void {
+ updateDemo(s=>{
+  if(s.role==='Viewer')return s;
+  const draft=structuredClone({...s.site.draft,...patch});if(JSON.stringify(draft)===JSON.stringify(s.site.draft))return s;
+  return {...s,site:{...s.site,draft,past:[...s.site.past,s.site.draft].slice(-60),future:[]}};
+ });
+}
+export function travelSite(direction:'undo'|'redo'):void {
+ updateDemo(s=>{
+  if(s.role==='Viewer'||!['undo','redo'].includes(direction))return s;
+  const list=direction==='undo'?s.site.past:s.site.future,draft=list.at(-1);if(!draft)return s;
+  return {...s,site:{...s.site,draft,past:direction==='undo'?s.site.past.slice(0,-1):[...s.site.past,s.site.draft].slice(-60),future:direction==='undo'?[...s.site.future,s.site.draft].slice(-60):s.site.future.slice(0,-1)}};
+ });
+}
+export function revertSiteDraft(source:'saved'|'published'):void { if(['saved','published'].includes(source))changeSite(getDemoState().site[source]); }
+/** Known internal pages must be published and unarchived before a menu goes public. */
+export function siteDestinationErrors(settings:SiteSettings):string[] {
+ const state=getDemoState();
+ const available=new Set(['/inquiry','/inquiry/done','/mentorship']);
+ for(const page of Object.values(state.editor))if(page.publishedRevision>0&&!page.published.meta?.archived){available.add(page.published.meta!.slug);for(const alias of page.aliases||[])available.add(alias);}
+ return [{label:'Header button',href:settings.actionHref},...settings.navigation,...settings.footerLinks].filter(link=>link.href.startsWith('#/')&&!available.has(link.href.slice(1).split('?')[0])).map(link=>`“${link.label}” points to an unpublished, archived or missing page. Publish the page or choose another destination.`);
+}
 export function saveSite():boolean {const s=getDemoState();if(s.role==='Viewer'||validateSite(s.site.draft).length)return false;updateDemo(v=>({...v,site:{...v.site,saved:v.site.draft}}));return true;}
-export function publishSite():boolean {const s=getDemoState();if(s.role==='Viewer'||JSON.stringify(s.site.draft)!==JSON.stringify(s.site.saved)||validateSite(s.site.saved).length)return false;updateDemo(v=>({...v,site:{...v.site,published:v.site.saved}}));return true;}
+export function publishSite():boolean {const s=getDemoState();if(s.role==='Viewer'||JSON.stringify(s.site.draft)!==JSON.stringify(s.site.saved)||validateSite(s.site.saved).length||siteDestinationErrors(s.site.saved).length)return false;updateDemo(v=>({...v,site:{...v.site,published:v.site.saved}}));return true;}
 
 /** Backups contain public presentation drafts only, never inquiries or staff records. */
 export function exportDrafts() { const s=getDemoState();return structuredClone({schema:1,site:s.site.draft,pages:Object.fromEntries(Object.entries(s.editor).map(([id,p])=>[id,{custom:p.custom,document:p.draft}]))}); }
@@ -64,7 +107,7 @@ export function importDrafts(value:unknown):{ok:boolean;message:string} {
   for(const [id,p] of Object.entries(editor))if(Object.entries(editor).some(([other,q])=>other!==id&&q.publishedRevision>0&&(q.published.meta?.slug===p.draft.meta?.slug||q.aliases?.includes(p.draft.meta!.slug))))return {ok:false,message:'A page address is already published by another page.'};
   // Detach caller-owned objects so later edits cannot mutate saved or public revisions.
   const importedEditor=structuredClone(editor),importedSite=structuredClone(v.site);
-  updateDemo(old=>({...old,editor:importedEditor,site:{...old.site,draft:importedSite}}));return {ok:true,message:'Backup imported into drafts. Review, save and publish each page when ready.'};
+  updateDemo(old=>({...old,editor:importedEditor,site:{...old.site,draft:importedSite,past:[...old.site.past,old.site.draft].slice(-60),future:[],deletedPages:old.site.deletedPages.filter(item=>!Object.hasOwn(importedEditor,item.page.id))}}));return {ok:true,message:'Backup imported into drafts. Review, save and publish each page when ready.'};
 }
 const stateVersions=new WeakMap<object,number>();let nextVersion=0;
 /** A reset or undo must invalidate old commands even when the text matches again. */

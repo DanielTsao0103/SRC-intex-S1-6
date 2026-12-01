@@ -44,7 +44,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
     {!preview&&<DemoBanner onReset={onReset} />}
-    <header className="site-header" onKeyDown={event => {
+    <header className="site-header" data-compact-menu={mainLinks.length>5||mainLinks.reduce((count,link)=>count+link.label.length,0)>75||settings.actionLabel.length>24||settings.brand.length>18?true:undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();

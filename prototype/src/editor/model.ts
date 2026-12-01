@@ -7,7 +7,12 @@ export interface ResponsiveStyle { headingSize?: number; bodySize?: number; padd
 export interface ElementValue { text?: string; href?: string; layout?: ElementLayouts }
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
-export function initialSite() { const value:SiteSettings={brand:'SR&C',tagline:'Care today. Possibility tomorrow.',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/get-involved',navigation:[['Home','#/'],['About','#/about'],['Work With Us','#/work-with-us'],['Volunteer','#/volunteer'],['Solomon Islands','#/solomon-islands']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Accountability','#/impact'],['Impact','#/impact'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value}; }
+export interface SiteEditorState {
+  draft: SiteSettings; saved: SiteSettings; published: SiteSettings;
+  past: SiteSettings[]; future: SiteSettings[];
+  deletedPages: { page: EditorPage; deletedAt: string }[];
+}
+export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Care today. Possibility tomorrow.',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/get-involved',navigation:[['Home','#/'],['About','#/about'],['Work With Us','#/work-with-us'],['Volunteer','#/volunteer'],['Solomon Islands','#/solomon-islands']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Accountability','#/impact'],['Impact','#/impact'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
 export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta';
 export interface SectionData {
   id: string; slot: string; name: string; kind: SectionKind; fields: ('title' | 'body' | 'image')[];

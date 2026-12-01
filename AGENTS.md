@@ -64,3 +64,5 @@ This fast path does not approve new requirements or implementation, or cover app
 
 - 2026-12-01 — Daniel clarified that no official SR&C social accounts exist; provide clearly labeled platform sample links until real profile URLs are supplied.
 - 2026-12-01 — After the requested agent review loops, Daniel explicitly authorized pushing this accumulated website implementation and research/context to main. This supersedes the earlier local-only restrictions above for this task; preserve team history and record actual source/deployment status separately.
+
+- 2026-12-01 — Daniel expects alignment/spacing assistance and reversible edits throughout the editor. Use CSS pixels for geometry; label CSS mm/cm conversions honestly. Keep page/shared-navigation history recoverable and deleted custom pages restorable before explicit permanent removal.
