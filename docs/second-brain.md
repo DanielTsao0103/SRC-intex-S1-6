@@ -673,3 +673,8 @@ Daniel requested ten review/refinement loops, improved donor imagery and respons
 ## Photo-first choice page — 2026-12-01T15:34:53Z
 
 Daniel wants the Get Involved choice to feel immersive, fun and lively. This page now omits the prototype/reset banner and white navbar background, so the photographs start at the top; navigation remains legible and the compact menu uses a dark open surface. Other routes retain their existing presentation. [Scope and evidence](handoffs/2026-12-01-daniel-immersive-get-involved.md).
+
+
+## Corrected choice-page direction — 2026-12-01T15:37:24Z
+
+Keep the normal translucent navbar pill over the Get Involved photos. The unwanted white area was the separate page backing, not the navbar itself. Prior transparent-navbar direction was an assistant misinterpretation, now superseded.

@@ -73,3 +73,6 @@ This fast path does not approve new requirements or implementation, or cover app
 
 
 - 2026-12-01 — Daniel wants Get Involved to begin directly with full-bleed photography: remove its prototype/reset strip and white navbar backing, keeping legible navigation floating over the images.
+
+
+- 2026-12-01 — Correction: keep Get Involved’s normal translucent navbar pill and its original colors. Daniel meant remove the separate white page area behind the navbar, not the pill itself. This supersedes the transparent-navbar interpretation.
