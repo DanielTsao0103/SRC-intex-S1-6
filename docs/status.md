@@ -597,3 +597,7 @@ Approval interpreted from “go ahead”: preserve rejoining periods and reuse d
 ## Overlap/version rules confirmed - 2026-12-01T22:49:00Z
 
 Confirmed no overlapping participation episodes per relationship and retained document versions for historical evidence. [Normalization discussion](database/normalization-discussion.md) records proposed constraints and revised evidence relationships. Next batch: core business/report field definitions. Workbook, schema implementation and tests remain unfinished.
+
+## Three monthly-report decisions confirmed - 2026-12-01T22:51:41Z
+
+Business names need not be unique; distinguish businesses by ID. Sales/funding and paid/volunteer hours remain separate measures. Confirmed design only, no workbook stage or application completion. Next batch covers employee-count population, report versus submission dates and missing versus zero values.

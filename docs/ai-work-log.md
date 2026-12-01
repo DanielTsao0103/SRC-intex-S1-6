@@ -1148,3 +1148,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Side question: can setup use CloudShell copy/paste? Verified AWS docs: CLI preinstalled, console credentials automatically available. Proposed staged commands/scripts with explicit region, resource reuse, verified outputs and no shared access keys. Not yet a confirmed workflow switch or execution.
 - Next optional first action: read-only sts get-caller-identity account/ARN; expect project account. Current DB security-group creation remains pending. Provisioning APIs work from standard CloudShell; private SQL connections later require VPC access.
 - Sources/files/checks: official CloudShell overview/CLI docs, current question; status, research, log. Three-file documentation diff/whitespace checked. No AWS API execution, app test, infrastructure change or deployment. Context-only shared-brain fast path; manual database setup remains active until steered otherwise.
+
+## 2026-12-01T22:51:41Z - daniel - identity-revenue-and-hours-batch
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- User approved all three recommendations: business IDs/nonunique names, separate sales/funding, separate paid/volunteer hours.
+- Recorded dependencies and no-double-counting boundaries; do not invent cash/accrual policy or force separate tables for fixed atomic measures.
+- Files: discussion, decisions, status and log. Exact four-file remote verification; no implementation or workbook completion.
+- Trello: update Daniel's In progress 2NF card with this batch. Next: headcount population, period/submission dates and zero/unknown semantics.

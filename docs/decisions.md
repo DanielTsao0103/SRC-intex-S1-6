@@ -395,3 +395,7 @@ Daniel's “go ahead” is interpreted as accepting the immediately preceding re
 ## Participation overlap and evidence versions - 2026-12-01T22:49:00Z
 
 Confirmed Daniel: prevent overlapping participation periods for a business/project pair; keep old supporting-document versions. Proposed report evidence references an exact immutable document version, not a moving latest-file pointer. Preserve easy data entry and enforce integrity in the future database. Date-boundary convention and final keys remain implementation details to evaluate.
+
+## Business IDs and separate report measures - 2026-12-01T22:51:41Z
+
+Confirmed Daniel: stable business IDs with nonunique display names; sales separate from donation/grant funding; paid/volunteer hours separate on one simple monthly form. Accounting recognition/currency policies remain pending. Keep each measure at business-month grain and avoid duplicate counting between individual logs and monthly totals. [Discussion](database/normalization-discussion.md).
