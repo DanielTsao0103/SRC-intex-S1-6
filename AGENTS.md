@@ -27,3 +27,18 @@ Run checks relevant to the actual change and record evidence and limits.
 ## Hosting and sensitive data
 Source and docs live in GitHub; the course deployment plan is AWS. No real secrets, personal beneficiary/donor data, production database dumps or private financial exports in git. Store approved public media separately from raw client assets.
 Record deployed commit/version, environment, migrations, health checks and rollback in the release handoff. Never equate a merge with a successful deployment.
+
+
+## Mandatory shared-brain writeback
+For every project prompt that changes code, configuration, requirements, plans, decisions, assumptions, investigation findings, or other useful project information, persist the result in this repository before declaring the task complete. This includes discussions that change project understanding even when no application code changes. Routine questions with no new project information do not require a duplicate entry.
+
+Read [docs/ai-work-log.md](docs/ai-work-log.md) at session start along with the files above. It is the chronological index of work across teammates and AI tools. Read linked entries relevant to the task; reconcile against the latest branch and merged main before acting.
+
+Before finishing each qualifying task:
+1. Append a dated entry to docs/ai-work-log.md; never overwrite another session or erase superseded decisions. Use UTC timestamps and a unique entry ID (timestamp + owner + short task slug). Concurrent work may arrive out of order; order entries by timestamp when reconciling and preserve all entries.
+2. Record the requester/owner when known, AI tool, branch, a concise prompt/request summary, changes or new knowledge, decision rationale summary, sources/evidence, affected files, verification actually performed, unresolved questions, and next steps/owner. Label proposals, assumptions, confirmed decisions and verified results distinctly. Do not claim a proposed feature is implemented. Summarize conclusions and tradeoffs, not private internal reasoning or full chat transcripts. Never commit secrets or sensitive personal information.
+3. Update the relevant current documents in the same change: docs/status.md for current progress, docs/decisions.md for decisions and supersession, and the authoritative requirement/source/open-question documents when applicable. Link them from the log so the history and current state agree. The preserved second-brain snapshot is a baseline, not a competing live plan.
+4. Include the documentation with the task branch/commit/PR. Push authorized work so teammates can access it; local files and chat memory alone are not shared. A branch/PR is pending until merged into main. Refresh before writing, preserve concurrent entries, and resolve conflicts by retaining both records and explicitly documenting contradictions.
+5. In the final handoff, link the log entry and commit/PR, state checks and remaining blockers, and distinguish local, pushed, merged and deployed status. If repository access or publishing is unavailable, provide the exact pending writeback and report it as unsynced; do not claim the shared brain is current.
+
+This writeback is part of the definition of done. Follow it within the user-authorized task and existing review workflow; it grants no deployment, permission-change or unrelated external-action authority. If a tool does not discover AGENTS.md automatically, the teammate must explicitly provide README.md, AI_START_HERE.md and this file to that tool. Instructions guide participating AI tools; merely accessing GitHub does not automatically run them.
