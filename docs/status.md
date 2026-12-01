@@ -301,3 +301,8 @@ Restored the standard navbar background, border, blur and text colors on Get Inv
 ## 2026-12-01T15:38:13Z — daniel — navbar-correction-publication
 
 Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) merged at `e2eafa1f02b66356bec59b4a7b2dedd7a3ebd6bd`, exact tree match to tested `3fb676b`. Local main fast-forwarded; source and shared-brain correction published. Codex performed build/typecheck and desktop/mobile browser checks; no configured CI checks or live hosting deployment.
+
+
+## Team reproduction verified — 2026-12-01T17:25:15Z
+
+Local IPv4 and IPv6 port-5173 servers both serve this repository’s `prototype` directory. Local main and fetched GitHub main matched `7197b79` before this handoff; the HTTP-served CSS includes the restored navbar pill. A clean export of that GitHub revision installed via `npm ci`, built and started successfully. All 17 verification suites passed after correcting the outdated Get Involved banner assertion (the MCP suite needed loopback permission and passed separately). [Current run instructions](../README.md#run-the-current-website) supersede stale setup notes. No website source change or live deployment in this handoff.

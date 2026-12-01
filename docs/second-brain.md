@@ -678,3 +678,8 @@ Daniel wants the Get Involved choice to feel immersive, fun and lively. This pag
 ## Corrected choice-page direction — 2026-12-01T15:37:24Z
 
 Keep the normal translucent navbar pill over the Get Involved photos. The unwanted white area was the separate page backing, not the navbar itself. Prior transparent-navbar direction was an assistant misinterpretation, now superseded.
+
+
+## Team launch handoff — 2026-12-01T17:25:15Z
+
+The current website source is on `main`. [README](../README.md#run-the-current-website) now gives canonical clone, locked installation and launch commands; no environment secrets/database are needed. Historical local-only and document-only setup statements are superseded. Source reproduction was verified from a clean GitHub-main export; existing browser session edits require draft export and are not committed automatically.

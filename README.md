@@ -7,7 +7,22 @@ This applies even to useful discoveries or decisions with no code change. Record
 ---
 
 # SR&C — INTEX Team 1-06
-Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. This repository contains planning documents and a local frontend-only prototype on daniel/prototype-lofi; production integration and AWS deployment remain to be completed.
+Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. The current reviewed frontend website and shared-brain documents are on `main`; production integration and AWS deployment remain to be completed.
+
+## Run the current website
+
+The website running on Daniel’s local machine is committed on `main`. Start with Node 24.15+ (24.x), Node 22.22.2+ (22.x), or Node 26+; this handoff was checked with Node 26.0.0 / npm 11.14.1. No `.env`, API keys or database setup are needed for the prototype.
+
+```sh
+git clone https://github.com/DanielTsao0103/SRC-intex-S1-6.git
+cd SRC-intex-S1-6
+npm ci --prefix prototype
+npm run dev --prefix prototype -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open **http://127.0.0.1:5173/#/**. Existing clones should preserve local edits, then switch to `main`, run `git pull --ff-only origin main`, and repeat the install/start commands. If port 5173 is already occupied, stop your own previous server or choose another port.
+
+The same source, images, fonts and initial demo content are included. Forms and editor changes are session-only; another person’s browser edits are not synced by GitHub. Export a draft backup before reloading if you need to retain editor work. Repository access is required; this does not update the separate hosted demo. See [team onboarding](docs/team-onboarding.md) for checks and collaboration.
 
 ## Start here
 1. Read AI_START_HERE.md and give it to your AI with access to this entire folder.

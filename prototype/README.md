@@ -1,30 +1,28 @@
 # SR&C frontend prototype — slices 1–3
 
-A clickable low-fidelity shell and public journey for review, with synthetic in-memory form behavior. Built by OpenAI Codex (CLI), dispatched by Claude orchestrator; Daniel Tsao is the owner. Committed locally on daniel/prototype-lofi by the Claude orchestrator after each build round (see git log); not pushed, no PR, not deployed.
+The current reviewed website is published on repository `main`, including the public redesign, visual editor and prototype admin/field routes. Earlier dated entries below describe historical implementation stages; their local-only publication statements are superseded. See the [current team setup](../README.md#run-the-current-website). Production integration and hosting remain separate.
 
 Read the [prototype brief and sketches](../docs/prototype/README.md), [coverage](COVERAGE.md), [402-row trace](TRACEABILITY.csv), [open questions](OPEN-QUESTIONS.md), [verification](verification/results.md), and [handoff](../docs/handoffs/2026-12-01-daniel-prototype-lofi.md). HTML PRD remains authoritative; neither PRD rendition was edited.
 
 ## Run and build
 
-Verified environment: macOS, Node **v24.22.0**, npm **11.19.1**. Versions are pinned in package.json and package-lock.json. No environment secrets are needed.
+Verified clean install/build environment for the current handoff: Node **26.0.0**, npm **11.14.1**. Dependencies are pinned in package.json/package-lock.json. Supported dependency engines also include Node 24.15+ (24.x) and 22.22.2+ (22.x). No secrets are needed.
+
+From the repository root:
 
 ```sh
-cd prototype
-npm ci
-npm run dev -- --host 127.0.0.1
-npm run typecheck
-npm run build
-npm run preview -- --host 127.0.0.1
+npm ci --prefix prototype
+npm run dev --prefix prototype -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-If the default npm cache is not writable, use `npm ci --cache /private/tmp/srca-npm-cache`. The builder needed that override. Preview is local `http://127.0.0.1:4173/#/`; it serves the last build, so rebuild after code changes. `dist/` and `node_modules/` are ignored and never committed.
-
-Only React and React DOM are runtime dependencies. Dev dependencies are Vite, its React plugin, TypeScript and React type definitions. No UI framework, fonts, icons, analytics or CDN. The separate DOM verifier uses jsdom installed in `/private/tmp/srca-qa`, not in the app: **justification:** exercise React events and route/focus state when a real browser cannot launch. This does not replace browser testing.
+Open http://127.0.0.1:5173/#/. In a separate terminal, from the repository root:
 
 ```sh
-npm install --prefix /private/tmp/srca-qa jsdom --cache /private/tmp/srca-npm-cache --ignore-scripts
-node verification/dom-checks.mjs
+npm run build --prefix prototype
+npm run verify --prefix prototype
 ```
+
+`verify` runs all 17 suites using the pinned jsdom dependency. Build output and node_modules are intentionally ignored; teammates recreate them with the commands above. Local images and fonts are tracked. To preview a production build, run `npm run preview --prefix prototype -- --host 127.0.0.1`; rebuilding is required after source changes. Browser session edits and form submissions are not shared persistence.
 
 ## Design notes
 

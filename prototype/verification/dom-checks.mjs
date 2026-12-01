@@ -46,7 +46,9 @@ const routes = ['/', '/get-involved', '/about', '/work-with-us', '/volunteer', '
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);
-  assert.ok(text().includes('Prototype — demo data only. Nothing you enter is sent or saved.'), path);
+  // The photo-first choice intentionally omits the top demo strip.
+  if (path === '/get-involved') assert.equal(d.querySelector('.demo-banner'), null, path);
+  else assert.ok(text().includes('Prototype — demo data only. Nothing you enter is sent or saved.'), path);
   assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
   assert.ok(d.title.includes(d.querySelector('h1').textContent), `title: ${path}`);
   for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));
