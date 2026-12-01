@@ -569,3 +569,7 @@ Many-to-many participation confirmed; junction uniqueness and deduplicated busin
 ## Business/project optionality confirmed - 2026-12-01T22:44:46Z
 
 Zero-to-many participation on both sides now confirmed. Business/project junction uses required parent references when a link exists. Three follow-up questions issued together; recommendations remain pending. No workbook or implementation completion claimed.
+
+## First batched normalization answers recorded - 2026-12-01T22:45:26Z
+
+Confirmed ended-link retention, multiple optional report documents and non-destructive archive behavior. No workbook/ERD implementation completed. Next: repeated participation periods and reuse of evidence across monthly reports.

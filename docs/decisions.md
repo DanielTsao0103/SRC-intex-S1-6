@@ -383,3 +383,7 @@ Confirmed Daniel: multiple businesses per project and multiple projects per busi
 ## Optional participation - 2026-12-01T22:44:46Z
 
 Daniel confirms businesses and projects can be saved independently and linked later. ERD participation is zero-to-many on both sides, with each association referencing exactly one of each parent. Batch future normalization questions using the question interface. Historical links, report evidence multiplicity and archive behavior remain unanswered.
+
+## Preserve participation, evidence and archive history - 2026-12-01T22:45:26Z
+
+Confirmed Daniel: retain ended business/project connections with end dates; support multiple optional evidence documents per monthly report; archive closed businesses/projects and keep history. Recordkeeping and review obligations remain in effect. Rejoining and document reuse are the next unanswered relationship questions.

@@ -257,3 +257,11 @@ Minimum cardinality remains unresolved: may projects and businesses exist before
 **Interaction preference:** ask multiple normalization questions together in the structured question interface, rather than requiring a new chat prompt for every question.
 
 **Pending batch, not decisions:** (1) retain ended business/project connections with an end date; (2) allow multiple optional supporting documents per monthly report; (3) archive completed/closed records to preserve history versus permit deletion only for empty/unlinked records. Recommendations are not approvals. If repeated participation periods are needed, revisit the pair key and model history separately before finalizing it.
+
+## Historical links, supporting documents and archiving confirmed - 2026-12-01T22:45:26Z
+
+Daniel answered all three questions: keep ended business/project connections with an end date; allow multiple supporting documents for a monthly report without requiring uploads every time; archive closed businesses/ended projects and preserve history. These supersede the pending batch above.
+
+Proposed evaluation: participation has an optional end date, with historical links retained rather than deleted; explicit start dates/episode keys will depend on whether rejoining is allowed. Report evidence belongs in child/link rows, not numbered receipt columns or a comma-separated list. Zero uploads is valid for saving/submission under this decision; it does not waive accountant/reviewer source-evidence requirements, which may be satisfied by an authorized external reference. Keep evidence access protected and retain revision provenance. Archiving hides inactive records from ordinary new-entry choices while keeping referenced past records available to authorized users; it must not cascade-delete reports or links.
+
+Next two unresolved relationships: may a business rejoin the same project after leaving, and may one supporting document be linked to several monthly reports? Do not assume the answers. Rejoining may require a participation-episode key instead of treating the business/project pair as the only unique history row. Reusable evidence may require ReportDocument associations with a unique report/document pair.

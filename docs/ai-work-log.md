@@ -1095,3 +1095,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User preference: multiple structured questions at once. Issued batch on ended associations, supporting documents and archiving; do not treat recommended answers as confirmed.
 - Files: discussion, decisions, status and log. Exact remote four-file verification; no code/database/workbook changes.
 - Trello: synchronize optionality to Daniel's 2NF card, retaining In progress. Next: consume actual batch answers and update keys/relationships as warranted.
+
+## 2026-12-01T22:45:26Z - daniel - history-evidence-archive-batch
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- All three structured answers confirmed: end dates/history, multiple optional supporting documents, archive with history preserved.
+- Recorded child/link-row implications and remaining key questions; optional uploads do not remove evidence/reconciliation obligations.
+- Files: discussion, decisions, status, log. Exact four-file remote verification. No code/database or workbook completion.
+- Trello: update Daniel's 2NF card with optional participation plus this batch; retain In progress. Next batch asks rejoining and document reuse.
