@@ -17,7 +17,7 @@ export function App() {
   const previousView = useRef({ key: route.key, resetVersion });
   useEffect(() => {
     const heading = document.querySelector<HTMLHeadingElement>('main h1');
-    document.title = `${heading?.textContent || 'Page'} | SRCA prototype`;
+    document.title = `${heading?.textContent || 'Page'} | SR&C prototype`;
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
     if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
       // The admin menu is already collapsed in the destination render.

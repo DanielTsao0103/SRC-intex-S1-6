@@ -597,3 +597,10 @@ P1–P5 from the [round-4 QA handoff](../docs/handoffs/2026-12-01-daniel-prototy
 Current artifacts: **294,628 raw / 87,797 gzip bytes**, below 1 MB; see [polish evidence](verification/polish-results.md) and [sizes](verification/polish-asset-sizes.json). Prior Claude QA round 4 remains historical headless Chromium + axe + Lighthouse simulated evidence, not WCAG conformance or production evidence; it does not certify this patch. Original production/course completion statuses remain unchanged.
 
 Publication baseline supplied by the orchestrator: Committed by the Claude orchestrator on daniel/prototype-lofi and pushed to PR #5 for teammate review; not merged, not deployed. Current polish changes are **uncommitted, local only and unsynced** for the orchestrator to review, commit and push to [PR #5](https://github.com/DanielTsao0103/srca-intex-f26/pull/5); the builder did not perform those actions. This dated update supersedes earlier current-state publication wording without rewriting the historical sections. [Work log](../docs/ai-work-log.md#2026-12-01t041739z--daniel--prototype-polish).
+
+
+## SR&C demo branding correction — 2026-12-01T05:48:31Z
+
+Drew authorized correcting the live demo's short name to SR&C. Public headings/copy, shared header/footer/photo placeholders, donor giving-range labels, admin metric guidance and document titles now use SR&C. The full organization name and technical package/repository identifiers are preserved. The existing focus-check expectation now matches the accessible logo name.
+
+Verification: locked dependency install, `npm run build --prefix prototype` (TypeScript plus Vite), `git diff --check`; Chrome checks of Home, About, Work With Us, donor inquiry and admin dashboard; Home at 360px had no horizontal overflow. Deployment verification will be appended to the shared log after publication. This fixes branding only; it does not finish PBI-009/PBI-010 or record Daniel's Product Owner acceptance.

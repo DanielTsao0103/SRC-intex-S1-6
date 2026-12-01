@@ -158,3 +158,8 @@ The proposed full 178-item detailed backlog remains in [PR #4](https://github.co
 ## Prototype branding finding — 2026-12-01T05:39:28Z
 
 Verified by Codex in Chrome: [the live prototype](https://danieltsao0103.github.io/srca-intex-f26/#/) still uses SRCA in its header link/accessibility name, About heading, footer, photo placeholder and document title. Drew previously required the short name SR&C. Proposed next small fix: consistently replace user-facing SRCA branding with SR&C, including public and demo staff/field views where present, accessible labels and page titles; preserve the full organization name and technical repository identifiers. Suggested owner Ivy, estimate 1 point/about 15 minutes, assuming text references are straightforward. This is a separate small branding correction, not completion of the full logo or brand-guidance cards. Done evidence: inspect routes/header/footer/titles and labels for remaining SRCA branding, verify mobile layout and existing links, merged/reviewed code and deployed version, then Daniel explicitly accepts. No code was changed, card created/moved, acceptance recorded or burndown reduction claimed by this investigation.
+
+
+## Demo branding implementation — 2026-12-01T05:48:31Z
+
+Drew authorized changing the demo and saving it in GitHub. The `drew/demo-src-branding` patch changes rendered SRCA branding to SR&C, including page titles and accessible logo name. Build/typecheck and targeted Chrome checks passed; Home fits at 360px. Source PR and live GitHub Pages publication are pending at this entry; the publication result will follow below. No card has been accepted or burned down.

@@ -41,7 +41,7 @@ def main() -> None:
             page.keyboard.press("Tab")
             expect(page.get_by_role("button", name="Reset demo")).to_be_focused()
             page.keyboard.press("Tab")
-            expect(page.get_by_role("link", name="SRCA Solomon Rise and Care Association", exact=True)).to_be_focused()
+            expect(page.get_by_role("link", name="SR&C Solomon Rise and Care Association", exact=True)).to_be_focused()
             page.keyboard.press("Tab")
             expect(page.locator('nav[aria-label="Main navigation"] a').first).to_be_focused()
             assert page.locator(":focus").evaluate("el => getComputedStyle(el).outlineStyle") != "none"

@@ -18,16 +18,16 @@ export function Home({ headline }: { headline: string }) {
     <section className="hero"><div><p className="eyebrow">Solomon Rise and Care Association</p><h1 tabIndex={-1}>{headline}</h1><p>Education. Basic human needs. Job creation.</p><p>Mission wording awaiting client approval.</p><a className="cta-link" href="#/mission-video">Learn more <span aria-hidden="true">→</span></a></div><PhotoPlaceholder /></section>
     <Band title="What we do"><div className="cards">{pillars.map(p => <article className="card" key={p.slug}><h3>{p.name}</h3><p>Goals and projects awaiting approved content.</p><a href={`#/pillars/${p.slug}`}>Explore {p.name.toLowerCase()}</a></article>)}</div></Band>
     <Band title="Get involved" variant="involve"><div className="cards two"><a className="card cta-link" href="#/work-with-us">Work with us (donor, funder, partner) <span aria-hidden="true">→</span></a><a className="card cta-link" href="#/volunteer">Volunteer or mentor <span aria-hidden="true">→</span></a></div></Band>
-    <Band title="About SRCA" variant="about"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
+    <Band title="About SR&C" variant="about"><p>Meet the organization and local team. Awaiting verified client facts.</p><a href="#/about">About the association</a></Band>
     <Band title="Results"><EmptyState>{resultsMessage}</EmptyState></Band>
   </>;
 }
 export function About() {
-  return <><h1 tabIndex={-1}>About SRCA</h1><div className="cards two">{['History', 'Leadership', 'Board', 'Local team', 'Legal status', 'Partners (universities, businesses and other NGOs)', 'Named contact'].map(title => <section className="card" key={title}><h2>{title}</h2><p>Awaiting verified client facts</p></section>)}</div><Band title="Money raised, people helped, jobs created"><EmptyState>No approved data — needs metric definitions and as-of dates</EmptyState></Band></>;
+  return <><h1 tabIndex={-1}>About SR&C</h1><div className="cards two">{['History', 'Leadership', 'Board', 'Local team', 'Legal status', 'Partners (universities, businesses and other NGOs)', 'Named contact'].map(title => <section className="card" key={title}><h2>{title}</h2><p>Awaiting verified client facts</p></section>)}</div><Band title="Money raised, people helped, jobs created"><EmptyState>No approved data — needs metric definitions and as-of dates</EmptyState></Band></>;
 }
 export function WorkWithUs() {
   return <>
-    <section className="hero"><div><p className="eyebrow">Work With Us</p><h1 tabIndex={-1}>Thank you for wanting to help.</h1><p>Explore a donor, funder or partnership conversation with SRCA.</p><InquiryLink>Start a demo inquiry</InquiryLink></div><PhotoPlaceholder /></section>
+    <section className="hero"><div><p className="eyebrow">Work With Us</p><h1 tabIndex={-1}>Thank you for wanting to help.</h1><p>Explore a donor, funder or partnership conversation with SR&C.</p><InquiryLink>Start a demo inquiry</InquiryLink></div><PhotoPlaceholder /></section>
     <Band title="A story, in their own words"><EmptyState>Awaiting a consented story in the person's own words</EmptyState><InquiryLink>Start a demo inquiry</InquiryLink></Band>
     <Band title="The need and local response"><EmptyState>Awaiting approved details about the need and how local people are responding.</EmptyState></Band>
     <Band title="Approved results"><EmptyState>{resultsMessage}</EmptyState></Band>
@@ -38,7 +38,7 @@ export function WorkWithUs() {
     </div><p>These measures are separate and are never summed.</p></Band>
     <Band title="Where money goes"><EmptyState>Awaiting approved allocation details, including program delivery, maintenance and staff costs.</EmptyState><a className="cta-link" href="#/impact">Explore accountability</a></Band>
     <Band title="Find your path"><div className="cards">
-      <article className="card"><h3>Donor or funder</h3><p>Explore support for SRCA's work.</p><InquiryLink type="donor">Donor or funder inquiry</InquiryLink><p>You can change the type to Funder in the form.</p></article>
+      <article className="card"><h3>Donor or funder</h3><p>Explore support for SR&C's work.</p><InquiryLink type="donor">Donor or funder inquiry</InquiryLink><p>You can change the type to Funder in the form.</p></article>
       <article className="card"><h3>University</h3><p>Explore student projects or expertise.</p><InquiryLink type="university">University inquiry</InquiryLink></article>
       <article className="card"><h3>Business or NGO partner</h3><p>Explore a partnership conversation.</p><InquiryLink type="business">Business or NGO partner inquiry</InquiryLink></article>
     </div><p>This demo has no payment or checkout. University scoring and milestone funding are not implemented.</p></Band>
