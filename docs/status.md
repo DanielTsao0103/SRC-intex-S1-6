@@ -380,3 +380,8 @@ Reviewed main and Drew's ERD candidate plus the shared conversation; neither ins
 ## Volunteer normalization clarification - 2026-12-01T21:24:48Z
 
 Daniel confirmed one simple form for time split among projects. Session/allocation separation is proposed; the existing ERD single-target shift model needs reconciliation. [Details and next question](database/normalization-discussion.md#multi-project-volunteer-entry---2026-12-01t212448z). Workbook and implementation remain unfinished; no completed card claimed.
+
+
+## Zeffy embed research and upcoming task - 2026-12-01T21:21:11Z
+
+**Verified research:** inspected official documentation, current main and live Work With Us; the signed-in Zeffy dashboard exposes a Campaign v2 embed for Solomon Rise & Care but still asks to link a bank. The menu offers Unpublish, so an unpublished state must not be assumed. No payment readiness or legal/tax status was verified. **Assistant proposal:** retain the current photo-led page and add an on-demand inline checkout with a hosted-link fallback, protected configuration and separate preview/live states. [Detailed plan](payments/zeffy-integration-plan-2026-12-01.md). [Upcoming Trello task](https://trello.com/c/kBMZim3z) created, assigned to Daniel, saved and verified in Product Backlog; implementation remains unstarted. No site/account setting, payment, database or deployment changed.

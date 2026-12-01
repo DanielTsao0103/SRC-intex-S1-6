@@ -33,3 +33,8 @@ The current static prototype has no payment integration or database. A future `D
 ## Tax-record integration follow-up - December 1, 2026
 
 Before activating receipts, use the [tax handoff](../database/donation-tax-records.md) to verify legal recipient, eligibility dates, benefit wording and which system is the authoritative issuer. Provider verification does not establish every donor's deductibility. Import the charity gift separately from a voluntary provider tip, fees, refunds and payout batches; confirm actual export fields before implementation. Missing IRS/sponsor information remains unverified per Daniel; no invented EIN or live campaign is supplied.
+
+
+## Upcoming design and embed work - 2026-12-01T21:21:11Z
+
+Daniel requested documentation research and a design-integrated donation plan after getting account access. The [new implementation brief](zeffy-integration-plan-2026-12-01.md) recommends an on-demand Campaign v2 embed below the existing donor hero, with the current hosted link retained as fallback. It records the actual account-generated public embed values, observed bank-link prompt, publication-state uncertainty, styling limits and release checks. [Upcoming task](https://trello.com/c/kBMZim3z) is assigned to Daniel; no integration, activation, payment or deployment is claimed. The original client-controlled ownership/verification gates remain in force.

@@ -729,6 +729,19 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Verification: fresh committed source reads, exact five-file documentation diff, hidden-character and whitespace checks, non-force fast-forward publication and remote content verification. No application/database tests or deployment.
 - Open/next: complete the canonical workbook with candidate keys/dependencies; identify any external workbook and coordinate Daniel/Drew ownership. No actual Excel stage or 2NF card completion asserted. Trello remains unchanged.
 
+
+## 2026-12-01T21:21:11Z - daniel - zeffy-integration-design-plan
+
+- Requester/owner/tool: Daniel / Daniel / Codex. Context-only update to main, based on remote `e847e924`, refreshed to `1351957` before publication; local main was diverged with unrelated unpublished work, preserved without including it.
+- Request: research Zeffy documentation/integration rules, recommend a design that fits the website and draft an upcoming task in the shared brain.
+- Verified findings: read official embed/custom-checkout/campaign/eligibility/API/redirect documentation; inspected live Work With Us and source; signed-in campaign Share dialog produced v2 Campaign embed. Bank-link prompt remains; Unpublish menu action does not prove collection is safely disabled. Account ownership, verification and payments were not tested.
+- Proposal/rationale: inline checkout under the existing photo-led hero, SR&C blue/white/navy styling around provider inputs, on-demand loading, fixed approved URLs, guest giving, hosted-link fallback and honest preview/live states. Separate future receipt sync. Reconciled Drew's existing Zeffy link/handoff and latest guest/ERD decisions; retained source-audit correction that the direct-payment boundary was an assistant proposal, not a course prohibition.
+- Files: [detailed plan](payments/zeffy-integration-plan-2026-12-01.md), status, decisions, second-brain addendum, provider handoff index, source index and this log. No application, schema, manifest or deployment files changed.
+- Board: created [Add Zeffy donations to the donor page](https://trello.com/c/kBMZim3z) in Product Backlog, assigned to Daniel and verified saved description after recovering an unsaved draft. Incomplete; suggested 5 points only, no sprint/date/PO acceptance. Other members' cards unchanged.
+- Verification: source and visual inspection only; 10 new local Markdown links resolved against the complete GitHub tree; hidden-format-character, balanced-fence and whitespace checks passed. GitHub connector write returned 403; publication uses existing authenticated gh CLI access without changing permissions. Remote publication verification follows separately. No implementation tests, payment/refund, API-key creation, webhook, bank/account change, actual mobile checkout or performance certification performed.
+- Open/next: Daniel coordinates with Ivy on the page, Drew on later receipts and Seth on deployment; SR&C representative verifies legal/bank/receipt details and approves collection. Exact API/webhook spec and React embed remount behavior remain implementation checks. Account setup is not fundraising activation.
+
+
 ## 2026-12-01T21:24:48Z - daniel - simple-multi-project-volunteer-entry
 
 - Requester/owner/tool: Daniel / Daniel / Codex.

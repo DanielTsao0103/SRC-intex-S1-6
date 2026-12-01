@@ -261,3 +261,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Volunteer sessions across projects - 2026-12-01T21:24:48Z
 
 Confirmed Daniel direction: allow multiple projects and split hours through one simple form; enter shared information once. Single-task focus is a recommendation, not a restriction. Proposed session/allocation relations and default single-row form are documented in [normalization discussion](database/normalization-discussion.md#multi-project-volunteer-entry---2026-12-01t212448z). Simultaneous-time counting remains a question; no final schema approval.
+
+
+## Zeffy donation design proposal - 2026-12-01T21:21:11Z
+
+**Confirmed Daniel request:** investigate Zeffy's integration rules and design fit, then preserve a plan as upcoming shared-brain work; Daniel reports his account is set up. **Verified result:** current dashboard provides linked-button, popup and Campaign embed options, including the v2 snippet; bank-link prompt remains. **Assistant recommendation, not launch approval:** inline Campaign embed below the existing Work With Us hero, using SR&C styling around Zeffy's own inputs; retain direct-link fallback and inquiry path. No custom external payment form, no website-login requirement, no API key in frontend, and no received-money inference from a redirect. Complements Drew's client-controlled handoff and confirmed guest-donation scope. [Plan and evidence](payments/zeffy-integration-plan-2026-12-01.md) / [Daniel-owned upcoming task](https://trello.com/c/kBMZim3z). Original course requirements and final schema remain unchanged.

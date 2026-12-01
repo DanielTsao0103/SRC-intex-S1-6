@@ -707,3 +707,8 @@ Start with [architecture review and setup/build checklist](backend/architecture-
 ## Local contribution tracking verified - 2026-12-01T20:29:03Z
 
 The [current demo handoff](handoffs/2026-12-01-daniel-contribution-demo.md) records working local gift/hour/expense/setup screens, a synthetic export, 19 passing suites and browser verification. Legal details remain placeholders, official tax issuance stays inactive and real database/backend/provider integration remains deferred. Research is on main; new application code is local pending normal review/publication. Drew's newly reported Zeffy account supersedes the no-account assumption but does not establish client ownership, approved fundraising or tax eligibility.
+
+
+## Upcoming Zeffy integration - 2026-12-01T21:21:11Z
+
+Daniel now reports access to the Zeffy account and requests research plus an upcoming implementation plan. Read the [Zeffy integration/design plan](payments/zeffy-integration-plan-2026-12-01.md): proposed inline Campaign embed within the current blue-white Work With Us design, direct-link fallback, protected destination, lazy loading, client-controlled launch and later receipt sync. The signed-in dashboard still requests bank linking; no live donations or tax readiness are established. [Daniel-owned Trello task](https://trello.com/c/kBMZim3z) is in Product Backlog, not implemented. This supplements the existing client handoff; no app/account/deployment change occurred.

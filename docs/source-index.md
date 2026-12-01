@@ -61,3 +61,8 @@ The [December 1 course source audit](research/course-source-audit-2026-12-01.md)
 ## U.S. donor and international nonprofit tax research - December 1, 2026
 
 [Research with primary-source links](research/us-donor-international-tax-2026-12-01.md): IRS, current U.S. Code section 170 and Solomon Islands IRD. The supplied KPMG page was read and identified as general corporate international-tax context, not proof of charitable deductibility. [Database handoff and empty setup template](database/donation-tax-records.md) translate the research into proposed records, ownership, review rules and 20 synthetic acceptance cases. Current 2026 guidance is distinguished from older publication editions.
+
+
+## Zeffy integration and design research - December 1, 2026
+
+[Implementation plan and cited official documentation](payments/zeffy-integration-plan-2026-12-01.md) covers native embeds, supported customization, external-checkout limitations, eligibility, optional contributions, API boundaries and iframe thank-you behavior. Sources were checked alongside the live donor page and signed-in campaign Share UI; account-generated embed values were observed without changing settings. The API reference itself was not text-readable through the research tool; exact server implementation remains a later check.
