@@ -547,3 +547,8 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Test finding/fix: old DOM test expected a demo banner on every route, conflicting with the user’s intentional Get Involved removal. Assert its absence there and preserve checks elsewhere. All 17 suites passed with that correction; final MCP loopback test initially hit sandbox EPERM and passed with loopback permission separately. No app implementation or dependency changes.
 - Updated README, prototype README and team onboarding remove stale current-state setup claims and document exact clone/install/start/check steps. Updated status/decisions/second-brain with evidence and limits. GitHub repository access is required; teammate machines and membership were not audited. Browser-session state remains separate; no deployment or production persistence claimed.
 - Source publication: handoff/test correction PR follows under existing main authorization.
+
+
+## 2026-12-01T17:26:01Z — daniel — team-run-publication
+
+[PR #12](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/12) merged at `d1cb506e1cc11b49557f88460a0ccaf18b3d2f88`; merged tree exactly matches verified `ece0995`. Local main fast-forwarded. Current website source, corrected verification and teammate run instructions are published. Clean-install build/start and 17-suite evidence are recorded above; no live hosting deployment. Owner Daniel, tool Codex; remaining teammate requirement is repository access and a compatible Node/npm installation.

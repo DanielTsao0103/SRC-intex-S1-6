@@ -306,3 +306,8 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 ## Team reproduction verified — 2026-12-01T17:25:15Z
 
 Local IPv4 and IPv6 port-5173 servers both serve this repository’s `prototype` directory. Local main and fetched GitHub main matched `7197b79` before this handoff; the HTTP-served CSS includes the restored navbar pill. A clean export of that GitHub revision installed via `npm ci`, built and started successfully. All 17 verification suites passed after correcting the outdated Get Involved banner assertion (the MCP suite needed loopback permission and passed separately). [Current run instructions](../README.md#run-the-current-website) supersede stale setup notes. No website source change or live deployment in this handoff.
+
+
+## 2026-12-01T17:26:01Z — daniel — team-run-publication
+
+[PR #12](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/12) merged at `d1cb506e1cc11b49557f88460a0ccaf18b3d2f88`; merged tree exactly matches verified `ece0995`. Local main fast-forwarded. Current website source, corrected verification and teammate run instructions are published. Clean-install build/start and 17-suite evidence are recorded above; no live hosting deployment. Owner Daniel, tool Codex; remaining teammate requirement is repository access and a compatible Node/npm installation.
