@@ -68,3 +68,5 @@ This fast path does not approve new requirements or implementation, or cover app
 - 2026-12-01 — Daniel expects alignment/spacing assistance and reversible edits throughout the editor. Use CSS pixels for geometry; label CSS mm/cm conversions honestly. Keep page/shared-navigation history recoverable and deleted custom pages restorable before explicit permanent removal.
 
 - 2026-12-01 — Daniel wants a clean continuous collaborator-logo ribbon: no visible pause/resume control or organization dropdown, and the standard BYU mark without a Provo caption. Retain truthful prospective status and official asset provenance.
+
+- 2026-12-01 — Daniel expects ten documented persona/designer QA loops for this refinement. Use the actual FigJam Jeff and Samantha personas; label AI simulations honestly. Verify responsive navigation with actual measurements, short landscape screens and long edited labels, and use people-centered Solomon Islands donor imagery with provenance.

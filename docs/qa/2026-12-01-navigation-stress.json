@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "width": 320,
+      "height": 320,
+      "brandHeight": 53,
+      "brandTextLength": 180,
+      "overflow": false,
+      "navWidth": 248,
+      "navClient": 248,
+      "navBottom": 304,
+      "lastVisible": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "brandHeight": 53,
+      "brandTextLength": 180,
+      "overflow": false,
+      "navWidth": 318,
+      "navClient": 318,
+      "navBottom": 678.375,
+      "lastVisible": true
+    },
+    {
+      "width": 820,
+      "height": 600,
+      "brandHeight": 53,
+      "brandTextLength": 180,
+      "overflow": false,
+      "navWidth": 730,
+      "navClient": 730,
+      "navBottom": 521.78125,
+      "lastVisible": true
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "brandHeight": 53,
+      "brandTextLength": 180,
+      "overflow": false,
+      "navWidth": 1110,
+      "navClient": 1110,
+      "navBottom": 675.78125,
+      "lastVisible": true
+    }
+  ],
+  "errors": [],
+  "initialUnsettledResizeObservation": "true",
+  "renderedResizeRetest": {
+    "wideExpanded": false,
+    "narrowExpanded": false,
+    "method": "Waited two animation frames after each viewport change; initial rapid changes had not rendered the intermediate desktop layout."
+  }
+}

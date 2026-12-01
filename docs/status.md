@@ -269,3 +269,8 @@ Removed pause/resume, hover pausing, the organization dropdown and Provo/under-l
 
 
 Publication receipt — 2026-12-01T08:50:24Z: [PR #8](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/8) merged at `1317a24ad353b63819520f462546b55be4e5f776`. The merged tree exactly matches tested `67d3588`; local main fast-forwarded. Source and verification notes are published; no Pages/AWS deployment.
+
+
+## Ten-round persona refinement — 2026-12-01T09:29:01Z
+
+**Verified result:** improved donor choice/hero with credited Solomon Islands teaching imagery; measured responsive navigation, reachable compact CTA, short-screen scrolling, maximum-length branding, keyboard recovery, clearer donor/volunteer paths and editor accessibility. Ten simulated persona/designer rounds completed with separate real-browser sessions; build and all 17 suites passed, 93 route/width observations passed, six sampled axe states have zero violations with incomplete checks retained. [Full evidence and limits](handoffs/2026-12-01-daniel-ten-round-persona-qa.md). Source publication receipt follows; no live Pages/AWS deployment.

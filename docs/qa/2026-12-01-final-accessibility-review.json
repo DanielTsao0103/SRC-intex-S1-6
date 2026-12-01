@@ -1,0 +1,164 @@
+{
+  "round": 10,
+  "environment": "Local production build http://127.0.0.1:4174/",
+  "reviewer": "Designer subagent; simulated review, not human usability research",
+  "axe_states": [
+    {
+      "route": "get-involved",
+      "width": 320,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "nodes": 10
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "",
+      "width": 390,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": 2
+        },
+        {
+          "id": "color-contrast",
+          "nodes": 99
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "work-with-us",
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "nodes": 9
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "volunteer",
+      "width": 390,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "inquiry",
+      "width": 390,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "aria-prohibited-attr",
+          "nodes": 1
+        },
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "nodes": 1
+        }
+      ]
+    },
+    {
+      "route": "admin/content",
+      "width": 1440,
+      "violations": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 2
+        },
+        {
+          "id": "frame-tested",
+          "nodes": 1
+        }
+      ]
+    }
+  ],
+  "browser_interactions": [
+    {
+      "name": "continuous logos",
+      "first": {
+        "transform": "matrix(1, 0, 0, 1, -1668.86, 0)",
+        "state": "running",
+        "name": "collaborator-drift"
+      },
+      "second": {
+        "transform": "matrix(1, 0, 0, 1, -1671.71, 0)",
+        "state": "running",
+        "name": "collaborator-drift"
+      },
+      "moved": true,
+      "pauseControls": 0,
+      "byuAlt": "Brigham Young University"
+    },
+    {
+      "name": "path-donor",
+      "found": true,
+      "tabs": 1,
+      "focus": {
+        "tag": "A",
+        "outline": "solid",
+        "color": "rgb(255, 255, 255)"
+      },
+      "url": "http://127.0.0.1:4174/#/work-with-us",
+      "pass": true
+    },
+    {
+      "name": "path-volunteer",
+      "found": true,
+      "tabs": 1,
+      "focus": {
+        "tag": "A",
+        "outline": "solid",
+        "color": "rgb(255, 255, 255)"
+      },
+      "url": "http://127.0.0.1:4174/#/volunteer",
+      "pass": true
+    }
+  ],
+  "limits": [
+    "Axe incomplete checks retained; no WCAG conformance claim.",
+    "Editor iframe audit incomplete (frame-tested); editor shell verified.",
+    "Chromium viewport emulation, not physical devices."
+  ]
+}

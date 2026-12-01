@@ -16,5 +16,5 @@ export function PreviewFrame({width,height=900,inspect=false,children}:{width:nu
   }
   useEffect(()=>{target?.classList.toggle('canvas-inspecting',inspect);},[target,inspect]);
   const scale=Math.min(1,Math.max(available,1)/width);
-  return <div className="editor-preview-host" ref={host}><div className="editor-frame-space" style={{width:width*scale,height:height*scale}}><iframe ref={frame} title="Website preview" sandbox="allow-same-origin" srcDoc="<!doctype html><html><head></head><body></body></html>" onLoad={prepare} style={{width,height,transform:`scale(${scale})`,transformOrigin:'top left'}} />{target&&createPortal(children,target)}</div></div>;
+  return <div className="editor-preview-host" ref={host} tabIndex={0} role="region" aria-label="Website preview canvas"><div className="editor-frame-space" style={{width:width*scale,height:height*scale}}><iframe ref={frame} title="Website preview" sandbox="allow-same-origin" srcDoc="<!doctype html><html><head></head><body></body></html>" onLoad={prepare} style={{width,height,transform:`scale(${scale})`,transformOrigin:'top left'}} />{target&&createPortal(children,target)}</div></div>;
 }

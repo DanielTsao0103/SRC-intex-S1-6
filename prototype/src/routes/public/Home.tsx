@@ -22,7 +22,7 @@ const questions = [
   ['involvement', 'How can I get involved?', 'Explore the donor, funder, university, business or volunteer paths. In this local prototype, inquiries demonstrate the journey using fictional inputs only.'],
   ['donations', 'Can I donate through this website?', 'This prototype has no payment or checkout. The Work With Us page lets you explore a donor or funder inquiry; the actual donation destination is still to be confirmed.'],
   ['impact', 'Where can I see the impact?', 'Impact & Accountability will contain approved results, their definitions and reporting dates. No unverified impact figures are presented here.'],
-  ['photos', 'Are these photos from SR&C?', 'Our landscape photographs show Uepi, Marovo Lagoon and Nggatokae in the Solomon Islands. The volunteer invitation and international gallery use separately labeled archival service photographs from Cambodia and Ecuador. They are not SR&C projects or beneficiaries.'],
+  ['photos', 'Are these photos from SR&C?', 'Our landscape photographs show Uepi, Marovo Lagoon and Nggatokae in the Solomon Islands. The donor invitation shows an archival agriculture lesson led by a local teacher in 2013. The volunteer invitation and international gallery use separately labeled archival service photographs from Cambodia and Ecuador. They are not SR&C projects or beneficiaries.'],
 ];
 
 /** Duplicated editor sections keep their controls and selected option independent. */
@@ -46,7 +46,7 @@ export function Home({ headline }: { headline: string }) {
       <div className="hero-shade" />
       <div className="hero-intro">
         <div className="hero-title"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
-        <div className="hero-description"><p><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="get-involved-action" as="a" className="pill pill-white" href="#/get-involved">Get involved <span aria-hidden="true">↗</span></EditableElement><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/mission-video">Learn more <span aria-hidden="true">→</span></EditableElement></div></div>
+        <div className="hero-description"><p><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="get-involved-action" as="a" className="pill pill-white" href="#/get-involved">Get involved <span aria-hidden="true">↗</span></EditableElement><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement></div></div>
       </div>
       <Wordmark className="hero-wordmark" /><div className="hero-bubbles" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <EditableElement as="span" key={i} id={`bubble-${i+1}`} kind="decoration" aria-label={`Bubble ${i+1}`} />)}</div>
       <div className="hero-bottom"><span>Care today. Possibility tomorrow.</span><span><MediaCredit fallback="island-coast" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>

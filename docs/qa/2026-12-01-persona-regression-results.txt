@@ -1,0 +1,143 @@
+
+> srca-prototype@0.1.0 verify
+> cd .. && node prototype/verification/run-checks.mjs
+
+
+Running prototype/verification/dom-checks.mjs
+PASS: initial focus untouched, reset/route heading focus, notice cleared, logo name and decorative arrows.
+PASS: all 33 rendered internal link destinations resolve.
+PASS: 20 routes, shared banner/landmarks, h1/title, control labels, unknown route.
+PASS: simulated skip-link activation preserves route and focuses main.
+PASS: donor, university, business and volunteer path prefills and source.
+PASS: empty form, focused error summary, all 8 error targets and inline messages.
+PASS: type stays editable, organization individual toggle, university/funder conditions.
+PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.
+PASS: back does not resubmit; reset strips prefill, clears values/errors/receipt.
+LIMIT: no real browser, CSS layout, manual keyboard, screenshots, Lighthouse or throttle evidence.
+
+Running prototype/verification/admin-checks.mjs
+PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.
+PASS computed metrics, filtered links, normalized repeat contact, status/owner/notes/contact/triage/reply histories and overdue cleared.
+PASS illustrative Admin/Editor/Viewer controls and contact masking; Viewer has no editing actions.
+PASS conflict comparison/explicit choice/archive, approve/reject, pending revision preserves approved version until review.
+PASS private drafts, save/publish/Home, restore-to-draft, withdrawn consent retained, minor flag, mentorship on/off.
+PASS public submission bridge with full original fields, shared counts, reset restores fixtures/content/consent; no network/storage calls in exercised DOM flows.
+LIMIT: jsdom is not browser rendering, manual keyboard, Lighthouse or real-device evidence.
+
+Running prototype/verification/field-checks.mjs
+PASS business metrics/currency/month, error summary/inline, in-memory drafts, queued ID, offline hold, syncing/failure/retry and pending staff approval.
+PASS story requires every name/consent, optional minor guardian gate, add/remove focus, conditional metrics, zero counts, visit hours optional, staff rejection.
+PASS disconnect during send, Reset cancels active timer and restores all fixtures/inputs/toggles; no duplicate records or network/storage calls.
+LIMIT: DOM simulation only; browser widths, native keyboard, screen reader and actual transfer/timing are not tested.
+
+Running prototype/verification/fix2-checks.mjs
+PASS fix2: prefilled Reset notice and ordinary navigation; privacy disclosure in main after h1; deliberate Update history; all conflict/review/revision/filtered removal and consent focus; nav disclosure state; zero network.
+
+Running prototype/verification/fix3-checks.mjs
+PASS F1/F2/F3/F5/F6/F7/F8: America/Denver, 2026-11-30, UUID absent (HTTP LAN).
+PASS F1/F2/F3/F5/F6/F7/F8: Pacific/Guadalcanal, 2026-12-01, UUID available.
+LIMIT: no native keyboard, CSS geometry, actual LAN phone or screen-reader verification.
+
+Running prototype/verification/polish-checks.mjs
+PASS P1/P2 synthetic bounds at width 320; P4 pending/approved/rejected/revision labels; P5 one live region for each toggle.
+PASS P1/P2 synthetic bounds at width 375; P4 pending/approved/rejected/revision labels; P5 one live region for each toggle.
+PASS P1/P2 synthetic bounds at width 767; P4 pending/approved/rejected/revision labels; P5 one live region for each toggle.
+PASS P1/P2 synthetic bounds at width 1280; P4 pending/approved/rejected/revision labels; P5 one live region for each toggle.
+P3 local timezone boundaries are covered by fix3-checks.mjs; browser geometry and spoken output remain unverified.
+
+Running prototype/verification/journey-checks.mjs
+PASS: both choice journeys, source/type prefills, independent program links, credited local photos, mentorship off/on without enrollment, homepage integration.
+LIMIT: DOM simulation; responsive geometry and visual motion require browser inspection.
+
+Running prototype/verification/editor-checks.mjs
+PASS drafts survive navigation, stay unpublished until save/publish, undo/redo and hero protection.
+PASS add/reorder/duplicate/remove, undo deletion, hide/show and styled CTA publication.
+PASS empty-heading validation and whole-page revision restore with no automatic publication.
+PASS donor page isolation, real image swap and locked credit; other public pages remain unchanged.
+PASS Viewer read-only, Editor publication, literal text rendering, Reset across all pages and no storage/network calls.
+LIMIT: prototype state guards are not server authorization; browser test covers iframe selection/rendering.
+
+Running prototype/verification/builder-checks.mjs
+PASS 35 malformed backups reject atomically, including hidden content, schema, slots, URLs and reserved identifiers.
+PASS import/export copies cannot mutate published revisions or caller-owned snapshots; imports support undo/redo and exclude staff records.
+PASS page creation, duplicate isolation, reserved/duplicate addresses, save-before-publish, reversible archiving and live-page deletion guards.
+PASS stale AI versions across edits/undo/reset, invalid commands, responsive draft isolation, global publication and Viewer mutation guards.
+PASS built application hides new/renamed/archive drafts; publication preserves old live aliases and nav, blocks alias collisions and restores archived pages.
+PASS Android/iPhone/custom viewport controls, responsive isolation/reset/undo, emitted media rules, site settings publication, malformed JSON, Viewer UI, literal element text/link publication and Reset.
+LIMIT: DOM checks do not measure CSS layout, iframe selection, actual browser/device engines, accessibility scores, performance, persistence or production authorization.
+
+Running prototype/verification/direct-manipulation-checks.mjs
+PASS layout inheritance preserves both axes and rejects invalid property/value payloads
+PASS layer declarations preserve existing absolute positioning and use integer z-index
+PASS pointer movement is transient and pointer-up commits one bounded change
+PASS no-motion clicks create no history entries
+PASS a different pointer cannot finish or cancel the active gesture
+PASS escape cancels transient style without a commit
+PASS pointercancel cancels transient style without a commit
+PASS blur cancels transient style without a commit
+PASS resize cancels transient style without a commit
+PASS scroll cancels transient style without a commit
+PASS preview mode cancels an in-flight gesture
+PASS breakpoint switch cancels an in-flight gesture
+PASS concurrent document change cancels gesture before stale content can commit
+PASS hidden selected content removes its overlay and cancels the gesture
+PASS resize and keyboard nudge commit geometry with the original document reference
+PASS ResizeObserver measurement updates preserve an active resize until pointer-up
+PASS smart guides show achieved peer alignment, then clear after a single commit
+PASS layout bounds suppress a guide when the requested snap cannot actually be reached
+PASS rotated-element resizing avoids misleading axis-aligned snapping
+PASS Alt bypasses snapping for the pointer gesture without changing the saved snap preference
+PASS canvas option changes cancel the current gesture and hide disabled measurements
+PASS canvas undo/redo shortcuts cancel transient movement while preserving native text-field undo
+PASS unmount restores the target and removes active window listeners
+LIMIT: deterministic simulated geometry/pointer events test lifecycle and data contracts; real iframe zoom, touch capture, rotated bounds and visual proportions require browser checks.
+
+Running prototype/verification/site-polish-checks.mjs
+CHECKED 42 route states.
+PASS public, staff, field, conditional inquiry and unknown routes keep semantics and valid ARIA references
+PASS the inquiry phone field requests a telephone keypad
+PASS changing a story participant to adult removes obsolete guardian error links
+PASS field approval announces its result through one live region
+PASS duplicated interactive support sections retain unique accessible panel IDs
+LIMIT: DOM semantics and simulated behavior only; no CSS layout, contrast, screen-reader speech, real-device or WCAG conformance claim.
+
+Running prototype/verification/kpi-checks.mjs
+PASS KPI refinement: chart-first layout; aligned 6/12-month actual/projected tables; keyboard month inspection; reset selection; unknown coverage; labeled 100% goal; SVG text alternatives; chart overview; no storage/network.
+
+Running prototype/verification/alignment-checks.mjs
+PASS invalid or zero-area geometry never generates snap corrections or measurements
+PASS snapping includes the exact tolerance boundary and rejects targets outside it
+PASS nearest marks win and equal-distance ties follow stable target order
+PASS resize snapping uses the moving corner rather than another edge or center
+PASS grid fallback respects snap toggle, spacing validity and nearby peer priority
+PASS spacing selects the nearest actual empty gap on each side
+PASS overlap, zero gaps and diagonal elements are not mislabeled as empty spacing
+PASS CSS pixel/unit conversion explicitly distinguishes CSS lengths from physical screen distance
+PASS all six alignment actions place the correct visual edge or center
+PASS automatic distribution preserves outer bounds and maps offsets to original order
+PASS explicit spacing keeps the first item fixed and can move the last item
+PASS distribution and snapping preserve inputs and remain consistent across varied sizes
+PASS content bounds remove padding/borders and peer collection excludes ancestors, descendants and hidden/empty nodes
+LIMIT: deterministic CSS-pixel geometry and DOM helper contracts; actual browser rendering, iframe scaling, rotated elements, pointer capture, device interaction and guide legibility require browser checks.
+
+Running prototype/verification/editor-recovery-checks.mjs
+PASS website settings undo/redo, saved/public revert, import undo and public draft separation.
+PASS recoverable deletion, published-page guard, alternate restore address, preserved history, repeated restore/delete and explicit permanent deletion.
+PASS navigation may be saved as draft but cannot publish missing, unpublished or archived destinations.
+PASS import clears matching trash, Viewer guards preserve state, reset clears recovery and active page capacity is bounded.
+PASS actual PageTools and navigation UI handlers: create with menu link, delete, restore, undo and redo.
+LIMIT: source and simulated DOM checks; responsive rendering and pointer/keyboard behavior require browser review.
+
+Running prototype/verification/persona-refinement-checks.mjs
+PASS discussion-first donor preference completes the demo with explicit consent and an unsent receipt.
+PASS volunteer guidance remains attached through validation; type changes remove stale hints/errors and giving preferences.
+PASS compact-menu action navigates to the choice page and closes the menu.
+LIMIT: DOM simulation verifies handlers and semantics; responsive fit and visibility require real-browser checks.
+
+Running prototype/scripts/editor-automation.test.mjs
+PASS editor AI panel: default-off/no storage, pairing, draft result/current snapshot, status, disconnect, Viewer race, Reset/remount race and connection race.
+
+Running prototype/scripts/editor-mcp.test.mjs
+PASS editor MCP: stdio handshake, discovery, offline errors, pairing, CORS/Host/token limits, draft delivery, stale version preservation, timeout and disconnect.
+
+PASS all 17 verification suites

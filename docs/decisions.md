@@ -184,3 +184,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Continuous collaborator ribbon — 2026-12-01T08:49:06Z
 
 **Confirmed Daniel correction:** remove the pause option, remove the Provo label while keeping the standard BYU mark, remove/subdue the directory, verify logos and simplify the design. **Implemented choice:** remove the directory entirely, keep one quiet prospective-status line and continuous normal-motion loop; retain system reduced-motion/static editor behavior. Supersedes earlier visible pause/directory presentation. [Evidence](handoffs/2026-12-01-daniel-logo-strip-refinement.md).
+
+
+## Persona-led refinement and responsive navigation — 2026-12-01T09:29:01Z
+
+**Confirmed Daniel request:** donor imagery must connect to people and the mission; navigation should adapt cleanly as page size changes; perform ten tester/designer review and refinement loops using the actual FigJam personas. **Observed source:** team board personas Jeff and Samantha, not the earlier hypothetical donor/field-staff suggestion. **Implementation choices:** real archived Solomon Islands education photo with honest context; intrinsic-width measurements plus conservative compact mode, two-line brand display with full accessible text, discussion-first giving and volunteer fit guidance. AI persona simulations are not human testing. [Review log](handoffs/2026-12-01-daniel-ten-round-persona-qa.md) records actual findings, retests and remaining production/manual acceptance work.

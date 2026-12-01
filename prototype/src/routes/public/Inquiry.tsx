@@ -23,7 +23,7 @@ function validate(data: InquiryData): FormErrors {
   if (!data.country) errors.country = 'Choose a country / state.';
   if (!data.pillars.length) errors.pillars = 'Choose at least one pillar of interest.';
   if (!data.support.length) errors.support = 'Choose at least one type of support.';
-  if (['donor', 'funder'].includes(data.type) && !data.range) errors.range = 'Choose a placeholder giving range.';
+  if (['donor', 'funder'].includes(data.type) && !data.range) errors.range = 'Choose a giving preference.';
   if (data.type === 'university' && !data.university.trim()) errors.university = 'Enter a sample university and program.';
   if (!data.message.trim()) errors.message = 'Enter a sample message.';
   if (!data.consent) errors.consent = 'Consent to be contacted is required for this demo step.';
@@ -69,15 +69,18 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
       <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">Choose a demo location</option><option>United States</option><option>United States — Utah (demo state)</option><option>Solomon Islands</option><option>Other</option></select></Field>
       <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
       <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
-      {['donor', 'funder'].includes(data.type) && <Field id="range" label="Giving range" error={errors.range}><select id="range" required value={data.range} aria-invalid={Boolean(errors.range)} aria-describedby={described('range')} onChange={event => update('range', event.target.value)}><option value="">Choose a placeholder range</option>{['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range => <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}</select></Field>}
+      {['donor', 'funder'].includes(data.type) && <Field id="range" label="Giving range" error={errors.range}><select id="range" required value={data.range} aria-invalid={Boolean(errors.range)} aria-describedby={described('range')} onChange={event => update('range', event.target.value)}><option value="">Choose a range or discuss first</option><option value="discuss">I’d like to discuss this first</option>{['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range => <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}</select></Field>}
       {data.type === 'university' && textInput('university', 'University and program')}
-      <Field id="message" label="Message" error={errors.message}><textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={described('message')} onChange={event => update('message', event.target.value)} /></Field>
+      <Field id="message" label="Message" error={errors.message}>
+        {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment. Use fictional details in this demo.</p>}
+        <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
+      </Field>
       <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>
       <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />I consent to be contacted (required, demo only)</label>
       {errors.consent && <p id="consent-error" className="field-error">{errors.consent}</p>}
       {/* Production must capture and validate source page server-side; this is just the previous demo route. */}
       <input type="hidden" name="sourcePage" value={source} />
-      <p><a href="#/privacy">Privacy stub</a>. These checkboxes demonstrate consent; they create no subscription or contact request.</p>
+      <p><a href="#/privacy">Privacy information</a>. These checkboxes demonstrate consent; they create no subscription or contact request.</p>
       <button type="submit">Preview demo confirmation</button>
     </form></>;
 }
