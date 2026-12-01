@@ -750,3 +750,12 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel current response; latest remote normalization discussion; discussion, decisions, status and this log.
 - Verification: fresh main read, four Markdown files only, non-force publication and exact remote content comparison using existing CLI; no app/database tests. Concurrent local edits observed and left untouched.
 - Open/next: Daniel decides whether one elapsed hour supporting two projects is split rather than double counted; then continue keys and workbook. No Trello, schema implementation or deployment change.
+
+## 2026-12-01T21:27:42Z - daniel - volunteer-time-conservation
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Confirmed input: one hour supporting multiple projects must be split and never counted more than once.
+- Proposal/rationale: capture actual duration once, allocate per project, reconcile totals and derive displayed sums; keep source measurement distinct from calculated totals.
+- Sources/files: current Daniel response, latest remote normalization discussion; discussion, decisions, status and this log.
+- Verification: fresh main reads, four documentation paths, non-force publication and exact remote content checks. Example validations are unexecuted. No app/database tests, completed workbook, ERD change, deployment or Trello mutation. Concurrent local edits untouched.
+- Open/next: Daniel confirms volunteers versus staff entering hours; then complete candidate-key and dependency evaluation.

@@ -60,3 +60,15 @@ See the [review and requirement evaluation](normalization-review-2026-12-01.md):
 **Next unresolved business rule:** when one elapsed hour benefits two projects simultaneously, recommend splitting that one hour between them so total volunteer time remains one hour, rather than counting two hours. Multiple project involvement does not itself settle whether overlapping time can be counted more than once. Ask Daniel before asserting this as confirmed. This determines reporting integrity and allocation validation, not an extra required donor/volunteer interaction.
 
 No workbook tab, SQL, ERD revision, live database, app behavior, board completion or deployment is claimed.
+
+## No double-counting volunteer time - 2026-12-01T21:27:42Z
+
+**Confirmed by Daniel:** one actual hour that benefits two projects must be divided between those projects, not credited as a full hour to each. This resolves the preceding simultaneous-time question. Multiple projects remain supported in one simple form, with shared information entered once.
+
+**Assistant implementation proposal:** capture actual worked duration once and allocate that duration across project rows; prefill the first row with the total and show allocated/remaining minutes as the user splits it. Do not require duplicate entry of the session details. At submission, allocation minutes must equal actual worked minutes; a one-hour session can be 30+30 or 40+20, never 60+60. Use one documented precision and reject nonpositive allocations. If start/end clock times are later supported, subtract breaks and distinguish elapsed time from actual worked time. Exact clock/break inputs are not yet confirmed.
+
+**Normalization and reporting:** actual worked minutes is a session-level source fact; allocation minutes is a child-row fact. The displayed allocated total is derived from child rows, not another independently editable field. A stored actual duration is justified only as the separately captured source measurement, with reconciliation enforced; if the UI instead captures only child minutes, derive the session total. One session can have many allocations; project reports sum allocation minutes, and overall reports must not multiply session duration through a join. Staff review remains required for corrections to approved hours. Overlapping sessions for the same person need a duplicate/overlap review when sufficient time information exists; do not claim date-only records can prove absence of overlap.
+
+**Unexecuted acceptance examples:** 60 actual minutes with 30+30 allocated passes; 60 with 60+60 fails; 60 with 40+10 prompts for the remaining 10 before submission; project totals reconcile to the approved session total. These are proposed checks, not completed tests or a normalized-workbook certification.
+
+**Next unresolved question:** who may submit volunteer hours initially: volunteers themselves, staff on their behalf, or both? Recommendation: both, with worked-by and entered-by recorded separately and staff approval retained. This determines the identity relationships without adding repetitive form fields.

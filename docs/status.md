@@ -385,3 +385,7 @@ Daniel confirmed one simple form for time split among projects. Session/allocati
 ## Zeffy embed research and upcoming task - 2026-12-01T21:21:11Z
 
 **Verified research:** inspected official documentation, current main and live Work With Us; the signed-in Zeffy dashboard exposes a Campaign v2 embed for Solomon Rise & Care but still asks to link a bank. The menu offers Unpublish, so an unpublished state must not be assumed. No payment readiness or legal/tax status was verified. **Assistant proposal:** retain the current photo-led page and add an on-demand inline checkout with a hosted-link fallback, protected configuration and separate preview/live states. [Detailed plan](payments/zeffy-integration-plan-2026-12-01.md). [Upcoming Trello task](https://trello.com/c/kBMZim3z) created, assigned to Daniel, saved and verified in Product Backlog; implementation remains unstarted. No site/account setting, payment, database or deployment changed.
+
+## Volunteer time allocation rule - 2026-12-01T21:27:42Z
+
+Daniel confirmed no double counting across projects. The [normalization discussion](database/normalization-discussion.md) now records session-versus-allocation facts, proposed validation and unexecuted examples. Next: determine who can enter hours before finalizing actor relationships. Workbook/SQL/ERD implementation remains unfinished.
