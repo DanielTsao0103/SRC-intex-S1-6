@@ -605,3 +605,7 @@ Confirmed no overlapping participation episodes per relationship and retained do
 ## Three monthly-report decisions confirmed - 2026-12-01T22:51:41Z
 
 Business names need not be unique; distinguish businesses by ID. Sales/funding and paid/volunteer hours remain separate measures. Confirmed design only, no workbook stage or application completion. Next batch covers employee-count population, report versus submission dates and missing versus zero values.
+
+## Report lifecycle decisions confirmed - 2026-12-01T22:54:01Z
+
+Paid-only employee headcount, late submission and missing-versus-zero draft rules recorded. Business-month uniqueness remains independent of submission date. Next batches appear directly in chat. Normalization workbook and implementation remain incomplete.

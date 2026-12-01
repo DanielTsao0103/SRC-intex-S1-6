@@ -93,3 +93,5 @@ This fast path does not approve new requirements or implementation, or cover app
 ### 2026-12-01 - Recheck scope before expanding normalization
 
 Daniel corrected the drift from required business-hour reporting into employee compensation/payroll design. Check the original brief and label course/client requirements separately from team additions before asking questions that create new subsystems. Business metrics for employees/hours do not themselves require personal timesheets, pay rates, salary histories or payroll. Successive answers to exploratory questions are not proof that every addition belongs in the launch scope; surface tradeoffs early and preserve the corrected scope in current documents.
+
+- 2026-12-01 — Daniel cannot see the structured normalization-question interface. Put batches of numbered normalization questions directly in the final chat reply with concise recommendations; do not rely on a hidden question form. Preserve his preference for multiple questions per batch.

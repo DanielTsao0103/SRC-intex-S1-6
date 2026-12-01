@@ -399,3 +399,7 @@ Confirmed Daniel: prevent overlapping participation periods for a business/proje
 ## Business IDs and separate report measures - 2026-12-01T22:51:41Z
 
 Confirmed Daniel: stable business IDs with nonunique display names; sales separate from donation/grant funding; paid/volunteer hours separate on one simple monthly form. Accounting recognition/currency policies remain pending. Keep each measure at business-month grain and avoid duplicate counting between individual logs and monthly totals. [Discussion](database/normalization-discussion.md).
+
+## Monthly report population and lifecycle - 2026-12-01T22:54:01Z
+
+Confirmed: paid-employee-only month-end headcount, late submissions with report/submission dates separate, incomplete drafts allowed with missing values distinct from zero and necessary fields required before approval. Deliver question batches directly in chat because the structured form is not visible to Daniel.

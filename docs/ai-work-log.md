@@ -1163,3 +1163,11 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - User-supplied STS evidence: account 754947719325, IAM user student-admin. Effective permissions not inferred from name. This advances suggested CloudShell workflow, not independent cloud access.
 - Next: supplied Bash block creates/reuses intex-db-sg in project VPC, checks identity/source-group VPC, adds TCP5432 from app SG, handles exact duplicate only, prints full ingress/group ID. No deletion or existing-rule overwrite; user output pending. No DB instance/schema created.
 - Sources/files/checks: current output, official AWS CLI SG create/authorize/rule docs; status, research, log. Documentation diff/whitespace checked. Commands not executed/live-tested by Codex; no app test or deployment. Context-only fast path, follows 2026-12-01T22:51:37Z CloudShell option.
+
+## 2026-12-01T22:54:01Z - daniel - headcount-dates-drafts-and-visible-questions
+
+- Requester/owner/tool: Daniel / Daniel / Codex; context-only main path.
+- Approved all three: paid-only employee headcount, late reports with distinct period/submission dates, incomplete drafts with missing values distinct from zero and required fields before approval.
+- Corrected question delivery to visible numbered chat batches; updated project lessons accordingly.
+- Files: discussion, decisions, status, AGENTS and log. Fresh-main five-file remote verification. No code/schema/workbook completion.
+- Trello: synchronize to Daniel's In progress 2NF card, preserving existing criteria. Next: role overlap, entity ownership and canonical monthly-hours source.

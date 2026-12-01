@@ -297,3 +297,13 @@ These are recorded design rules, not completed 2NF/3NF workbook evidence, migrat
 Paid hours and volunteer hours are distinct measures belonging to the same business/month; this alone does not require separate tables. Fixed atomic measure columns can meet normal forms if they depend on the entire report key. If using report-measure rows, ensure one value per report/measure and consistent units. Use one canonical source for each measure: if totals are derived from approved individual logs, do not also add an independently entered monthly aggregate for the same activity. The app has not implemented these rules.
 
 Proposed next batch: employee headcount excludes unpaid volunteers; reporting month is distinct from submission timestamp for late entries; unknown values remain distinct from true zero. Do not mark these unanswered proposals as confirmed.
+
+## Paid headcount, late reports and incomplete drafts - 2026-12-01T22:54:01Z
+
+Daniel approved all three recommendations: month-end employee headcount includes paid employees only, excluding unpaid volunteers; late reports are allowed with report month and submission date kept separately; incomplete drafts may contain unknown/missing figures, with necessary figures completed before approval. Preserve zero as actual zero, not a substitute for missing data.
+
+The report key remains business_id + reporting month, not submission month. Proposed attributes distinguish reporting period, created/submitted timestamps and approval timestamp; revisions retain their own provenance. Draft-nullability and approval-completeness are lifecycle validation rules, not reasons to invent duplicate tables. Zero headcount/hours/sales can be valid. Do not automatically add a volunteer-headcount requirement: the confirmed rule defines employee headcount and separate volunteer hours; any additional volunteer count is a separate scope choice.
+
+**Question delivery correction:** Daniel cannot see the structured-question UI and requests all next question batches directly in chat. This supersedes the earlier preference to rely on the question form. Present numbered questions with short recommendations and accept “all recommendations.”
+
+Next candidate questions concern employee/volunteer role overlap, business ownership/control and the authoritative source of monthly hours. No answers assumed.
