@@ -604,3 +604,8 @@ Publication baseline supplied by the orchestrator: Committed by the Claude orche
 Drew authorized correcting the live demo's short name to SR&C. Public headings/copy, shared header/footer/photo placeholders, donor giving-range labels, admin metric guidance and document titles now use SR&C. The full organization name and technical package/repository identifiers are preserved. The existing focus-check expectation now matches the accessible logo name.
 
 Verification: locked dependency install, `npm run build --prefix prototype` (TypeScript plus Vite), `git diff --check`; Chrome checks of Home, About, Work With Us, donor inquiry and admin dashboard; Home at 360px had no horizontal overflow. Deployment verification will be appended to the shared log after publication. This fixes branding only; it does not finish PBI-009/PBI-010 or record Daniel's Product Owner acceptance.
+
+
+### Branding publication result — 2026-12-01T05:51:16Z
+
+The correction is merged in [PR #6](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/6) at `a35be796d80c2f9cab23972240ca00053ca8344d` and deployed to [the current demo](https://danieltsao0103.github.io/SRC-intex-S1-6/#/) in Pages build `082c62937209ebf10b032ac6533ebe364a746eb3`. Pages reported built without an error. Chrome reloaded the live Home/About pages and verified the new JS asset and displayed SR&C name/titles. Repository rename to `SRC-intex-S1-6` was reported by GitHub during this task, not performed by this patch. Previous Pages commit `e585e7c48ed8b415cc7e383244e9ccf4de648b18` is the rollback artifact; restore its tree in a new gh-pages commit if needed, without rewriting history. No migrations/configuration changes. Daniel's Product Owner acceptance remains pending.

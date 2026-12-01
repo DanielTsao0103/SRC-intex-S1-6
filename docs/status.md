@@ -163,3 +163,10 @@ Verified by Codex in Chrome: [the live prototype](https://danieltsao0103.github.
 ## Demo branding implementation — 2026-12-01T05:48:31Z
 
 Drew authorized changing the demo and saving it in GitHub. The `drew/demo-src-branding` patch changes rendered SRCA branding to SR&C, including page titles and accessible logo name. Build/typecheck and targeted Chrome checks passed; Home fits at 360px. Source PR and live GitHub Pages publication are pending at this entry; the publication result will follow below. No card has been accepted or burned down.
+
+
+## SR&C branding published — 2026-12-01T05:51:16Z
+
+[PR #6](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/6) merged at source commit `a35be796d80c2f9cab23972240ca00053ca8344d`. GitHub Pages reports build `082c62937209ebf10b032ac6533ebe364a746eb3` **built** with no error. Chrome verified the live [demo](https://danieltsao0103.github.io/SRC-intex-S1-6/#/) loaded `assets/index-Bdavt9rf.js`, showed SR&C in the logo/footer and Home/About titles, and contained no SRCA in those pages' rendered text. Local targeted/public/admin and 360px checks are recorded in the implementation entry.
+
+GitHub reported an externally performed repository rename during publication; current canonical repository is `DanielTsao0103/SRC-intex-S1-6`, with the live URL above. Codex did not rename the repository or change Pages settings. Source and build are pushed, merged and deployed. No Trello card was created/moved and no Product Owner acceptance was recorded; Daniel can review the small branding correction separately. AWS/production completion is not asserted.
