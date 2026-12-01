@@ -25,7 +25,7 @@ git switch -c yourname/task-name
 
 If there are uncommitted changes or a fast-forward fails, preserve the work and resolve that state before continuing. Do not use reset --hard to get past it.
 
-Work on the card, update relevant docs, commit selected files, push your task branch and open a PR to main. Follow the included PR template and ask a teammate to review. The initial main commit bootstraps the repository; subsequent work uses task branches.
+Work on the card, update relevant docs, commit selected files, push your task branch and open a PR to main. Follow the included PR template and ask a teammate to review. Use task branches for implementation. Context-only updates use the [shared-brain fast path](../AGENTS.md#fast-path-for-context-only-shared-brain-updates).
 
 ## Current setup limits
 This repository starts with documents, not an app scaffold or configured AWS deployment. No automated app checks are claimed. Squash merging and automatic deletion of merged task branches are enabled. GitHub rejected enforced main-branch protection for this private repository because the account plan requires GitHub Pro for that feature. The repository remains private; no plan was changed. Use pull requests and teammate review as the working agreement, but understand that GitHub is not enforcing the review requirement. Original Trello/FigJam submission requirements still apply.

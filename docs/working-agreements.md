@@ -22,7 +22,7 @@ Daily Scrum: discuss progress toward the Sprint Goal, blockers and the next shar
 Product Owner orders product work; Scrum Master supports the process. Developers decide their plan and distribute work. One course card owner does not forbid pairing.
 
 ## Prevent AI drift
-No AI reads another private conversation automatically. GitHub stores the shared memory; each AI must fetch/read it and commit relevant updates. Local working documents do not count as shared until pushed and merged. Some tools do not automatically honor AGENTS.md, so explicitly load it.
+No AI reads another private conversation automatically. GitHub stores the shared memory; each AI must fetch/read it and commit relevant updates. Local working documents do not count as shared until pushed and merged. For context-only documentation, follow the [fast path](../AGENTS.md#fast-path-for-context-only-shared-brain-updates) to land changes on main in the same session; the implementation PR and review steps above still apply to implementation. Some tools do not automatically honor AGENTS.md, so explicitly load it.
 Prefer short additive decision entries and task-specific handoffs over four agents rewriting the PRD at once. Coordinate central schema and API contracts. Use the PRD's source/proposal labels.
 
 ## First meeting checklist

@@ -38,3 +38,7 @@ Verification: GitHub displayed successful commits on main for the policy, log an
 ## Paper prototype intake — November 30, 2026 (Mountain Time)
 
 Daniel supplied two photos of Team 1-06's paper screens. The [prototype brief](prototype/README.md) indexes both originals and maps the public, admin and field flows to the planned frontend-only demo. The [Claude prompt](prototype/claude-orchestrator-prompt.md) prepares Claude to plan and hand off a bounded task to Codex. This update records design inputs and scope only. Build authorization is pending; no prototype or preview was built or published.
+
+## Context writeback policy — November 30, 2026 (Mountain Time)
+
+Daniel adopted the [same-session fast path](../AGENTS.md#fast-path-for-context-only-shared-brain-updates) for informational updates and requested that Claude receive the full repository context. See D013 in the [decision register](decisions.md). This does not change the implementation review or deployment process.

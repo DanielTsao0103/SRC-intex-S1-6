@@ -32,3 +32,10 @@ Add new entries with source links, rationale, consequences and superseded decisi
 - **Confirmed direction:** Preserve the team sketches as design input. Claude plans the work and prepares assignments; Codex builds after Daniel authorizes it. The future prototype is low fidelity and frontend only with synthetic interactions. Final system requirements remain in the PRD.
 - **Boundary:** Current task is capture and handoff only. No backend, database, live integrations, or deployment for the prototype stage. A GitHub Pages link is a possible later static preview and has not been authorized or configured here.
 - **Evidence / next step:** [Paper sketches and scope](prototype/README.md), [Claude handoff](prototype/claude-orchestrator-prompt.md). Claude should reconcile mockup alternatives and PRD constraints before recommending the first build slice.
+
+## D013 — Land informational writeback on main in the same session
+
+- **Origin / owner:** Daniel Tsao, November 30, 2026 (Mountain Time).
+- **Confirmed decision:** Repo context, evidence and status updates do not wait for team review. The agent lands eligible context-only changes on main; if it uses a PR, it merges it after verification when repository rules allow. Implementation and substantive specification changes retain the normal review path.
+- **Claude handoff:** Provide the full repository rather than a PR diff alone, so the orchestrator can recover the authoritative context and sources. Prefer current main with the accompanying commit if delivered as a snapshot.
+- **Follow-up:** Extends D011. See [AGENTS.md](../AGENTS.md#fast-path-for-context-only-shared-brain-updates).
