@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## RDS create response and resume point
+
+Date: 2026-12-01T23:04:08Z. Seth pasted the actual CloudShell `create-db-instance` response: identifier `intex-db`, status `creating`, PostgreSQL18.3, db.t4g.micro, `Public=false`, `MultiAZ=false`, `Encrypted=true`, managed master secret ARN `arn:aws:secretsmanager:us-west-1:754947719325:secret:rds!db-b16616a1-8358-48a5-bb93-765ca74a6107-hzg6GT`. No password value was supplied or requested. Creation was accepted by AWS, but this response is not a ready DB or proof of endpoint/network/credential/schema/application access. Codex has no authenticated AWS execution; receipt is user supplied.
+
+**Next stage:** user runs a read-only `aws rds wait db-instance-available --db-instance-identifier intex-db` in us-west-1, then `describe-db-instances` querying status, endpoint/port, AZ, public/MultiAZ/encryption, subnet-group and attached SG, secret ARN/status, backup retention, deletion protection, storage and version. If waiter times out/fails, inspect the status and RDS events; do not recreate or modify blindly. Do not retrieve or paste secret values. Only after availability/readback plan private VPC SQL bootstrap, a restricted app DB role/secret, approved schema and application integration. User reports low remaining five-hour chat usage, so use this note/`docs/status.md` plus the current Git main commit as the resume record.
+
 ## Concrete RDS launch proposal and price check
 
 Date: 2026-12-01T22:57:01Z. Seth supplied read-only API output: `intex-db-subnets` Complete, exactly private IDs `subnet-0796b880cb373ec92`/`subnet-0616510e9fc87c6e0`; default postgres18.3; orderable db.t4g.micro/gp3 minimum20GiB, encryption true, AZs1a/1c. User evidence establishes regional options; no independent Codex AWS API read. No schema/tooling compatibility test for PostgreSQL18 yet.

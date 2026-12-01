@@ -1,5 +1,9 @@
 # Project status
 
+## RDS creation accepted; availability pending — 2026-12-01T23:04:08Z
+
+Seth supplied the `create-db-instance` response for `intex-db`: status `creating`, PostgreSQL `18.3`, `db.t4g.micro`, `Public=false`, `MultiAZ=false`, `Encrypted=true`, and RDS-managed master secret ARN `arn:aws:secretsmanager:us-west-1:754947719325:secret:rds!db-b16616a1-8358-48a5-bb93-765ca74a6107-hzg6GT`. This is user-supplied AWS API output, not an independent Codex cloud read. AWS accepted the creation request; instance availability, endpoint, actual subnet/security group, backup/maintenance properties, secret status, SQL access, and application integration are still unverified. Next stage is one read-only wait/describe command with selected nonsensitive properties. Seth reports low remaining chat usage; this receipt and resume point are saved here and in the AWS research note.
+
 ## RDS regional options confirmed; launch command prepared — 2026-12-01T22:57:01Z
 
 Seth supplied API output: `intex-db-subnets` Complete with exactly both reserved private subnets; regional default PostgreSQL18.3; db.t4g.micro/gp3 minimum20GiB/encryption supported in 1a and 1c. Proposed launch: independent `intex-db`, database `intex`, private Single-AZ us-west-1c, encrypted20GiB gp3, only DB group `sg-0bf9982f2f48fa271`, seven-day backups, managed admin secret, deletion protection. No RDS creation yet. Antigravity read-only review and official CLI/pricing checks completed; guarded command leaves an existing identifier unchanged. Current baseline approximately $18.49/month at730h for instance+storage+one secret, before credits/tax/usage extras and separate app infrastructure. [Launch settings, cost assumptions and remaining gates](research/2026-12-01-seth-aws-deployment-brainstorm.md#concrete-rds-launch-proposal-and-price-check).
