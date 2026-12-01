@@ -194,3 +194,8 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 ## Immersive Get Involved — 2026-12-01T15:34:53Z
 
 **Confirmed Daniel correction:** Get Involved should open directly onto the photos without the prototype/reset strip or white navbar backing. **Implementation choice:** transparent overlaid navigation, white labels, a top image gradient and a dark opened phone menu; preserve the existing split choice links and credits. [Evidence](handoffs/2026-12-01-daniel-immersive-get-involved.md).
+
+
+## Get Involved navbar correction — 2026-12-01T15:37:24Z
+
+**Confirmed Daniel correction:** preserve the normal navbar pill and its colors; remove only the separate white area behind it. Supersedes the transparent-navbar implementation from PR #10. Keep full-bleed photos and no prototype/reset strip.

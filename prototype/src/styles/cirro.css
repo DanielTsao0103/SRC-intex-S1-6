@@ -529,16 +529,9 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site :is(.button-secondary, main form a) { color: #215b91; }
 .public-site .journey-card .text-link { color: #215b91; }
 
-/* The choice page opens on photography, with navigation directly over the scene. */
+/* Keep the normal navbar pill floating over edge-to-edge choice photography. */
 .public-choice { position: relative; }
-.public-choice .site-header { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); margin: 0; background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; }
-.public-choice .site-header > .logo,
-.public-choice .site-header > nav > a,
-.public-site.public-choice .site-header .menu-toggle { color: #fff; }
-.public-choice .site-header > .logo,
-.public-choice .site-header > nav > a { text-shadow: 0 1px 10px #07192d90; }
-.public-choice .site-header:has(.nav-open) { background: #0a1a33f5; border-radius: 24px; }
-.public-site.public-choice .site-header > nav .compact-action { color: #fff; border-color: #ffffff40; }
+.public-choice .site-header { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); margin: 0; }
 .public-choice main { margin: 0; padding: 0; }
 .public-choice .path-choice::after { content: ''; position: absolute; inset: 0 0 auto; height: 230px; z-index: 1; pointer-events: none; background: linear-gradient(#07192db3, #07192d00); }
 .public-choice .choice-heading { top: 110px; padding-inline: 20px; }

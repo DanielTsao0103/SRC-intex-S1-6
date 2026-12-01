@@ -524,3 +524,11 @@ Documentation-only GitHub receipt: [b15de92](https://github.com/DanielTsao0103/S
 
 - Daniel / Codex: PR #10 merged at `ccd9878835d811bdce637ecc0d997cfc7d4efb0a`; exact tree match to tested source `2fa092d`. Local main fast-forwarded. This receipt changes documentation only.
 - [Handoff](handoffs/2026-12-01-daniel-immersive-get-involved.md) contains request, browser checks and limits. No live deployment. Existing local development site remains available.
+
+
+## 2026-12-01T15:37:24Z — daniel — restore-choice-navbar
+
+- Requester/owner/tool: Daniel / Daniel / Codex; branch `daniel/restore-choice-navbar`. Source: Daniel corrected the prior interpretation; the normal navbar color should remain.
+- Change: remove page-specific transparent background, white text and dark expanded-menu overrides; inherit the standard navbar appearance while retaining overlay positioning. Files: `prototype/src/styles/cirro.css`, AGENTS and current shared-brain records.
+- Verified: build/typecheck; real browser desktop 1440 and phone 390: original translucent background, photo top y=0, absent banner, no horizontal overflow; phone menu opens with original dark labels. No additional suite or full accessibility audit claimed for this small CSS correction.
+- Decision: supersede PR #10’s transparent navbar interpretation. No live hosting deployment; reviewed source-to-main authorization remains in effect.
