@@ -89,3 +89,7 @@ This fast path does not approve new requirements or implementation, or cover app
 - 2026-12-01 — Source audit correction: PRD recommendations are not instructor rules. The direct-payment exclusion is Assistant proposal BOUND-01; SQL and ERD are live file-upload slots. Use the dated course-source audit and retain source/date distinctions when updating the shared brain.
 
 - 2026-12-01 - Daniel clarified most donors are U.S.-based. IRS recognition/sponsor details may exist but are unavailable; use explicit null placeholders and a later verification handoff. Build working donation/hour/expense demo screens plus research, while deferring the real database. Never infer tax eligibility from an EIN or value volunteer time as a tax deduction.
+
+### 2026-12-01 - Recheck scope before expanding normalization
+
+Daniel corrected the drift from required business-hour reporting into employee compensation/payroll design. Check the original brief and label course/client requirements separately from team additions before asking questions that create new subsystems. Business metrics for employees/hours do not themselves require personal timesheets, pay rates, salary histories or payroll. Successive answers to exploratory questions are not proof that every addition belongs in the launch scope; surface tradeoffs early and preserve the corrected scope in current documents.

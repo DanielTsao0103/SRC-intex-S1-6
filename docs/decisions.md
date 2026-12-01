@@ -286,3 +286,7 @@ Confirmed Daniel requirement: track employees and volunteers separately. Complet
 ## Compensation types and database arrangement - 2026-12-01T21:39:25Z
 
 Confirmed by Daniel: hourly and salaried employees are both supported, using one database with simple UX. This approves the prior single-database recommendation while retaining separate employee/volunteer records and permissions. Effective-dated compensation terms and conditional setup fields are assistant proposals; actual payroll calculation/execution and salary-period choices remain open. [Normalization discussion](database/normalization-discussion.md).
+
+## Scope correction: payroll is not an original requirement - 2026-12-01T21:43:11Z
+
+Daniel explicitly questioned the recent payroll expansion and requested an original-source recheck. Verified live brief: business employee/hour/revenue metrics are requested; individual employee payroll and salary calculations are not. Earlier employee/hourly/salary confirmations are now under scope reconsideration, not automatic launch commitments. Assistant recommendation: stop payroll design, defer compensation/time-clock/payroll modules, prioritize original core normalization plus consciously retained team additions; consider an existing payroll service later if needed. [Evidence and distinctions](database/normalization-discussion.md). No original requirement deleted and no vendor selected.

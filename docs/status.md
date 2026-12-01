@@ -405,3 +405,7 @@ Daniel confirmed tracking employees as well as volunteers. Existing ERD/workbook
 ## Employee compensation scope confirmed - 2026-12-01T21:39:25Z
 
 Daniel approved one database and both hourly/salaried employee tracking. Proposed compensation history and simple form implications are recorded in [normalization discussion](database/normalization-discussion.md). Next question bounds actual payroll/paycheck handling; no payroll service, schema implementation or completed normalization workbook is claimed.
+
+## Payroll scope recheck - 2026-12-01T21:43:11Z
+
+Live original brief reread in full: payroll is not required; business employees/hours/revenue are reporting metrics, not an explicit timesheet/pay system. Daniel has reopened the recently added compensation scope. Payroll design is stopped in this conversation; deferring compensation/timer/payroll modules is recommended while finishing the original database deliverables. Donations/volunteer shifts remain labeled team additions, not course mandates. [Scope review](database/normalization-discussion.md). No schema/workbook/app changes or completed acceptance claims.

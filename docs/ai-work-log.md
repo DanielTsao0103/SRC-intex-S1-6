@@ -797,3 +797,13 @@ GitHub integration returned HTTP 403 (Resource not accessible by integration) wh
 - Sources/files: Daniel's current answer, prior paid/volunteer scope; normalization discussion, decisions, status and this log.
 - Verification: fresh remote main, four Markdown additions, non-force publication and exact remote content checks; local concurrent edits preserved. No application/database/payroll tests, workbook completion, Trello mutation or deployment.
 - Next owner: Daniel confirms whether actual payroll remains external; salary basis/currency and final candidate keys remain to be established.
+
+## 2026-12-01T21:43:11Z - daniel - payroll-scope-correction
+
+- Requester/owner/tool: Daniel / Daniel / Codex.
+- Request: verify whether discussion drifted outside assignment scope into payroll and consider an existing service.
+- Verified evidence: complete live Fall 2026 brief read through browser after web fetch failed; client field metrics, draft fields and all course requirements inspected; PRD and source audit cross-checked. No payroll requirement found in reviewed original brief; no private rubric/Slack update verified.
+- Correction: assistant allowed successive questions to expand scope without rechecking original need. Earlier employee/compensation answers remain historical, with current reconsideration and recommendation to defer made explicit.
+- Files: normalization discussion, decisions, status, AGENTS correction and this log.
+- Checks: fresh main, five documentation-only additions, non-force publication and exact remote content comparison. No workbook, ERD/SQL/app implementation, payroll/vendor setup, deployment or Trello mutation.
+- Next: return to original field metric meanings, raw records and dependency proof; team can consciously decide whether to retain optional additions without labeling them course requirements.
