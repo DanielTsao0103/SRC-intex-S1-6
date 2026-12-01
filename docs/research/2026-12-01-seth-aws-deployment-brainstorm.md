@@ -1,5 +1,13 @@
 # AWS deployment brainstorm for SR&C
 
+## Move to database setup
+
+Date: 2026-12-01T22:41:19Z. Seth asks to stop repeating initial Beanstalk checks and proceed to database setup. Confirmed direction to guide the infrastructure stage, not evidence of creation or approval of a new database schema. Remaining managed-update/effective-IAM uncertainties remain visible and deferred to their relevant stage rather than prerequisites for a subnet group.
+
+Next manageable stage: RDS **Subnet groups > Create DB subnet group**, proposed name `intex-db-subnets`, description `Private subnets for INTEX PostgreSQL`, VPC `vpc-001a1acc3d6928eef`, AZs us-west-1a/us-west-1c and only private subnet IDs `subnet-0616510e9fc87c6e0` / `subnet-0796b880cb373ec92`. If the named group already exists, inspect/reuse if exact rather than create a duplicate. Group selects eligible private locations; it does not create a DB instance or select paid Multi-AZ capacity. AWS requires two AZs for normal regional DB subnet groups even for Single-AZ DB instances. [Official RDS VPC/subnet-group guidance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_VPC.WorkingWithRDSInstanceinaVPC.html) refreshed.
+
+Follow with DB group allowing PostgreSQL5432 from app group `sg-0b658223c4a7bc03e`, then private independently managed RDS PostgreSQL with reviewed size/storage/cost/backup/version choices, Secrets Manager credential handling, restricted runtime database identity, and actual TLS connection/schema integration. Do not attach DB lifecycle to Beanstalk or assume current ERD is approved SQL. Future credential values must never be pasted into chat or committed. No AWS changes or DB creation by Codex this turn; subnet-group creation receipt is pending.
+
 ## Private subnet route tables supplied
 
 Date: 2026-12-01T22:37:47Z. Responding in the requested subnet order, Seth supplied `rtb-07893cd83fe27066a / intex-rtb-private1-us-west-1a` for `subnet-0616510e9fc87c6e0`, then `rtb-069b15e42413c3efd / intex-rtb-private2-us-west-1c` for `subnet-0796b880cb373ec92`. Each supplied route list contains only destination `10.20.0.0/16`, target `local`; status omitted. Subnet-to-table mapping follows the prompt order/names, not an independently read association. No direct IGW or NAT route is shown. VPC-local means routing within the VPC, not a firewall or prohibition on all VPC access.

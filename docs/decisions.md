@@ -1,5 +1,9 @@
 # Decision register
 
+## Proceed to guided database setup — 2026-12-01T22:41:19Z
+
+**Confirmed Seth request:** proceed to database setup rather than repeat sample checks. **Assistant implementation proposal:** start with named private DB subnet group `intex-db-subnets`, then restricted DB group and independent RDS PostgreSQL, then required secret-backed environment properties and actual integration. Preserve unresolved managed-update/IAM verification for its relevant stage; no need to block subnet-group preparation on it. This advances guided infrastructure work, not approved application schema or a claim of completed provisioning. [Current stage](research/2026-12-01-seth-aws-deployment-brainstorm.md#move-to-database-setup).
+
 ## AWS instance ingress evidence — 2026-12-01T22:13:29Z
 
 **User-supplied result, no new decision:** instance group `sg-0b658223c4a7bc03e` has a supplied TCP 80 rule sourced from `sg-0b0010b96a7da66b5`. Retain this expected source-group pattern while verifying actual ALB membership and complete attached-rule inventory. No permission or SG mutation authorized/performed by this check. [Evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#instance-inbound-rule-supplied).

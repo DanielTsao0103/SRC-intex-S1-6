@@ -1080,3 +1080,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Proposed junction pair key, parent dependencies and retained business-month metrics; minimum participation still unanswered.
 - Files: discussion, decisions, status, log. Exact four-file remote verification; no code, workbook or database change.
 - Trello: synchronize the confirmed relationship to Daniel's In progress 2NF card; no completion claim. Next: unlinked-record optionality.
+
+## 2026-12-01T22:41:19Z — seth — proceed-to-database-setup
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through 45523d9, preserving newer team and local work.
+- Confirmed direction: move to database setup rather than repeat sample checks. Proposal: first private DB subnet group intex-db-subnets using existing two reserved private subnets, then DB security group/private independent RDS PostgreSQL/secrets and integration. No schema approval or completed creation claimed.
+- Rationale: enough supplied network evidence to begin the next stage; managed updates/effective IAM remain open, deferred to relevant stages. Subnet grouping is separate from purchasing Multi-AZ DB capacity.
+- Sources/files/checks: current user instruction and refreshed official RDS VPC/subnet docs; status, decisions, research, log. Four-file documentation-only diff/whitespace checked; no AWS/app mutation, DB creation or test. Context-only fast path. Next Seth creates/reuses exact group and reports completion or actual screen labels; then continue DB setup in manageable stages.
