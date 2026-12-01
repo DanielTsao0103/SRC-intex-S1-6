@@ -1,23 +1,19 @@
-/* Landio reference: repeated flex track, 100px gaps and a 12.5% edge mask. */
-.collaborator-section{--logo-gap:80px;background:#10273e;color:#f5f8fc;padding:64px 0 32px;overflow:hidden;position:relative}
-.collaborator-heading{text-align:center;max-width:690px;margin:0 auto;padding:0 24px}
-.collaborator-heading .collaborator-eyebrow{color:#9fb9d3;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;margin:0 0 14px}
-.collaborator-heading h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.045em;line-height:1.1;margin:0 0 14px;color:#fff}
+/* A seamless, uninterrupted logo ribbon with equal spacing and soft edge fades. */
+.collaborator-section{--logo-gap:68px;background:#10273e;color:#f5f8fc;padding:68px 0 28px;overflow:hidden;position:relative}
+.collaborator-heading{text-align:center;max-width:650px;margin:0 auto;padding:0 24px}
+.collaborator-heading .collaborator-eyebrow{color:#a8bfd5;font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;margin:0 0 14px}
+.collaborator-heading h2{font-size:clamp(28px,3vw,42px);letter-spacing:-.045em;line-height:1.12;margin:0 0 14px;color:#fff}
 .collaborator-heading>p:last-child{font-size:15px;color:#c3cfdb;line-height:1.6;margin:0}
-.collaborator-window{max-width:1440px;margin:42px auto 30px;overflow:hidden;mask-image:linear-gradient(to right,transparent 0%,#000 12.5%,#000 87.5%,transparent 100%)}
+.collaborator-window{max-width:1440px;margin:38px auto 26px;overflow:hidden;mask-image:linear-gradient(to right,transparent 0%,#000 12.5%,#000 87.5%,transparent 100%)}
 .collaborator-track{display:flex;width:max-content;animation:collaborator-drift 64s linear infinite}
 .collaborator-group{display:flex;align-items:center;gap:var(--logo-gap);padding-right:var(--logo-gap);flex-shrink:0}
-.collaborator-logo{width:180px;height:86px;flex:0 0 180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;opacity:.76}
-.collaborator-logo img{display:block;width:100%;height:56px;object-fit:contain;filter:brightness(0) invert(1)}
-.collaborator-hxp img{width:110px;height:44px}.collaborator-byu img{width:112px;height:42px}.collaborator-byuh img,.collaborator-byui img{width:115px;height:62px}.collaborator-talent img{width:180px;height:32px}.collaborator-unicef img{height:54px}
-.collaborator-logo small{font-size:10px;letter-spacing:.05em;color:#d3deea}
-.collaborator-church{width:245px;flex-basis:245px}.collaborator-church-name{text-align:center;font-size:16px;line-height:1.35;font-weight:600;white-space:nowrap}.collaborator-church-name>span{font-size:13px;font-weight:400}
-.collaborator-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1120px;margin:auto;padding:0 28px}.collaborator-footer p{margin:0;font-size:12px;line-height:1.6;color:#c3cfdb}.collaborator-footer strong{font-weight:600;color:#e1eaf3}
-.collaborator-pause{flex-shrink:0;display:flex;align-items:center;gap:12px;border:1px solid #62768b;background:transparent;color:#e1eaf3;border-radius:999px;padding:8px 15px;min-height:36px;font:inherit;font-size:11px;cursor:pointer;transition:background-color .2s ease}.collaborator-pause:hover{background:#ffffff14}
-.collaborator-section[data-paused] .collaborator-track,.collaborator-window:hover .collaborator-track{animation-play-state:paused}
-.collaborator-details{max-width:1120px;margin:18px auto 0;padding:0 28px;color:#c3cfdb;font-size:12px}.collaborator-details summary{cursor:pointer;width:fit-content;min-height:36px;line-height:36px}.collaborator-details summary>span{margin-left:8px}.collaborator-directory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px;margin:12px 0 20px}.collaborator-directory a{padding:18px 0;border-top:1px solid #ffffff24;color:#f2f6fb;text-decoration:none;display:flex;flex-direction:column;gap:7px;line-height:1.5}.collaborator-directory a>span{font-size:12px;color:#b4c5d6}.collaborator-directory a:hover strong{text-decoration:underline}.collaborator-details>p{font-size:11px;line-height:1.6;color:#b4c5d6}
+.collaborator-logo{width:168px;height:68px;flex:0 0 168px;display:flex;align-items:center;justify-content:center;opacity:.82}
+.collaborator-logo img{display:block;width:100%;height:48px;object-fit:contain;filter:brightness(0) invert(1)}
+.collaborator-hxp img{width:110px;height:44px}.collaborator-byu img{width:112px;height:42px}.collaborator-byuh img,.collaborator-byui img{width:112px;height:58px}.collaborator-talent img{width:168px;height:32px}.collaborator-unicef img{height:50px}
+.collaborator-church{width:238px;flex-basis:238px}.collaborator-church-name{text-align:center;font-size:15px;line-height:1.4;font-weight:600;white-space:nowrap}.collaborator-church-name>span{font-size:12px;font-weight:400}
+.public-site .collaborator-footer{max-width:900px;margin:0 auto;padding:0 24px;text-align:center;font-size:11px;line-height:1.6;font-weight:400;color:#b1c4d6}
 @keyframes collaborator-drift{to{transform:translateX(-50%)}}
-/* Stable graphics while selecting content in the editor. */
+/* Stable graphics while selecting content; respect the visitor's motion preference. */
 .collaborator-section[data-editing] .collaborator-track{animation:none;width:100%}.collaborator-section[data-editing] .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-section[data-editing] .collaborator-group[aria-hidden]{display:none}.collaborator-section[data-editing] .collaborator-window{mask-image:none}
-@media(max-width:600px){.collaborator-section{--logo-gap:48px;padding:42px 0 24px}.collaborator-window{margin:28px auto 22px;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}.collaborator-footer{align-items:flex-start;padding:0 22px;gap:12px}.collaborator-footer p{font-size:11px;max-width:230px}.collaborator-details{padding:0 22px}.collaborator-directory{grid-template-columns:1fr 1fr;gap:0 18px}}
-@media(prefers-reduced-motion:reduce){.collaborator-track{animation:none;width:100%}.collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-group[aria-hidden]{display:none}.collaborator-window{mask-image:none}.collaborator-pause{display:none}}
+@media(max-width:600px){.collaborator-section{--logo-gap:44px;padding:44px 0 24px}.collaborator-heading{padding:0 22px}.collaborator-heading h2{font-size:29px}.collaborator-heading>p:last-child{font-size:14px}.collaborator-window{margin:28px auto 22px;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}.collaborator-logo{width:150px;flex-basis:150px}.collaborator-church{width:226px;flex-basis:226px}.public-site .collaborator-footer{padding:0 28px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.collaborator-track{animation:none;width:100%}.collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-group[aria-hidden]{display:none}.collaborator-window{mask-image:none}}

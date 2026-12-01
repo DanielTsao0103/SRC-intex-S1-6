@@ -1,6 +1,6 @@
 {
   "retrieved": "2026-12-01",
-  "purpose": "Local prospective-collaborator concept. No affiliation or endorsement confirmed; logos remain their owners\u2019 trademarks. Publication permissions not established.",
+  "purpose": "Local prospective-collaborator concept. No affiliation or endorsement confirmed; logos remain their owners’ trademarks. Publication permissions not established.",
   "assets": {
     "hxp.png": "https://hxp.org/images/brand/hxp-logo-red.png",
     "byu.svg": "https://brightspotcdn.byu.edu/e4/0a/b679ee0a41d9b1675fc78cd03239/byu-logo-white-small.svg",
@@ -10,5 +10,7 @@
     "worldvision.svg": "https://wvusstatic.com/images/wv-logo-web.svg",
     "unicef.webp": "https://www.unicef.org/pacificislands/sites/unicef.org.pacificislands/files/styles/logo/public/English_2.png.webp?itok=cTlYXHpc",
     "talent.svg": "https://www.talentstorehouse.com/assets/Logo-Ci0f0f2v.js (official SVG paths, no executable code)"
-  }
+  },
+  "verified_again": "2026-12-01T08:49:06Z",
+  "verification": "All eight recorded official asset endpoints returned HTTP 200. Seven image files match byte-for-byte; TalentStorehouse SVG path data matches its official bundled logo. BYU remains the unmodified standard BYU wordmark. Church entry is a plain written name, not a reproduced official symbol."
 }

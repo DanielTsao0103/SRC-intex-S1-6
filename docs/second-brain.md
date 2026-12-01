@@ -658,3 +658,8 @@ Official social accounts do not exist yet. Home/footer/contact use clearly label
 ## Editor usability clarification — 2026-12-01T08:37:04Z
 
 Daniel expects visual placement assisted by alignment guides/measurable gaps, with reliable recovery and comprehensive page/navbar controls. The reviewed implementation supplies snapping, dimensions, reference alignment, equal/exact gaps, size matching, page/settings revert and recoverable custom-page deletion. CSS mm/cm are layout conversions, not physical screen measurements. [Guide](../prototype/EDITOR-GUIDE.md) and [verification](handoffs/2026-12-01-daniel-editor-alignment-recovery.md) explain scope. Undo/trash remain in-session; backup export preserves drafts before reload.
+
+
+## Collaborator visual direction — 2026-12-01T08:49:06Z
+
+Daniel prefers a clean continuous logo ribbon with no pause button, Provo caption or organization directory dropdown. Official-source assets remain unchanged and verified; displayed organizations are still prospective, not partners. [Refinement/evidence](handoffs/2026-12-01-daniel-logo-strip-refinement.md).
