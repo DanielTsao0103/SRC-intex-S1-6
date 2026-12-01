@@ -284,3 +284,13 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
   - PR #3 should use D016 or later.
 - **Next steps / owner:** Daniel informs the team. Updating the site requires rebuilding and pushing `gh-pages`; a deploy workflow is optional and would need its own approval.
 - **Supersedes / follows up:** prototype-merged-to-main.
+
+## 2026-12-01T05:20:19Z — drew — trello-existing-card-owners
+
+- Requester / owner / AI: Drew / Drew / Codex; active branch `drew/detailed-product-backlog`.
+- Confirmed instruction: After the earlier broad backlog request, Drew said to just assign names to certain backlog items. Applied the saved role-based owners to all 65 PBI cards already present; no more cards or descriptions were added in this narrowed pass.
+- Verified result: Actual Trello members Ivy Sanford, Seth Sherman, Daniel Tsao and drewferg were saved; each card dialog showed its expected owner. Counts: Ivy 19, Seth 11, Daniel 13, Drew 22. Reopened PBI-007 and PBI-054 confirmed persistence.
+- Evidence / rationale: [Team board](https://trello.com/b/3bYfxeUZ/group-1-6-intex), [assignment-state.json](backlog/assignment-state.json), [QA pass 4](backlog/qa-pass-4.md), and proposed [full backlog PR #4](https://github.com/DanielTsao0103/srca-intex-f26/pull/4). Owners follow frontend, deployment/security, backend/database/offline lanes. Source analysis remains pinned to 7b929e4 per Drew; main was refreshed once solely to preserve concurrent writeback.
+- Checks / limits: 65 unique IDs resolve to source items; fourth independent agent audited ownership mapping and explicit estimated hours. That agent did not independently control Trello. Board badge lazy rendering was not used to infer absent members. Existing subset totals 76 estimated hours and is uneven; the nearly balanced full-inventory totals do not describe this subset. Estimates are not recorded time.
+- Files: this log, [status](status.md), assignment state and QA pass 4. Context-only writeback uses the same-session fast path; the substantive proposed backlog remains on its PR for product review.
+- Remaining scope / next owner: Daniel reviews the proposed full inventory. The earlier remaining-card/description import and complete burndown validation were not completed under this narrowed instruction. No feature implementation, task acceptance or deployment occurred.

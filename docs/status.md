@@ -147,3 +147,9 @@ The prototype is live at **https://danieltsao0103.github.io/srca-intex-f26/**. T
 - **Public repo:** on Daniel's instruction, the repository is now public ([D015](decisions.md)).
 - **Not the course deployment:** this is not the AWS deployment IS 404 requires.
 - **Manual updates:** updates are pushed by hand to `gh-pages`.
+
+## Existing Trello owner assignments — 2026-12-01T05:20:19Z
+
+Drew narrowed the active request to assigning names to the existing backlog cards. All 65 existing PBI cards on [the team board](https://trello.com/b/3bYfxeUZ/group-1-6-intex) have an assigned actual member: Ivy 19, Seth 11, Daniel 13, Drew 22. Codex verified each member in its card dialog and reopened PBI-007/PBI-054 to confirm persistence. See [the assignment record](backlog/assignment-state.json) and [independent QA pass 4](backlog/qa-pass-4.md).
+
+The proposed full 178-item detailed backlog remains in [PR #4](https://github.com/DanielTsao0103/srca-intex-f26/pull/4), based on fixed source snapshot 7b929e4. Only 65 PBI cards currently exist on Trello; importing the remainder and detailed descriptions was outside the narrowed pass. This subset totals 76 estimated hours and is not equally balanced (Ivy 22.5, Seth 11.5, Daniel 14.5, Drew 27.5). No task completion, Product Owner acceptance, full chart validation or application deployment is claimed. Daniel remains final acceptance authority and Ivy Scrum Master.
