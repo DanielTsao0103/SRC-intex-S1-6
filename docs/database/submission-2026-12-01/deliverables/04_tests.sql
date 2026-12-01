@@ -23,7 +23,7 @@ SELECT pg_temp.rejects('nonstaff cannot approve', $$INSERT INTO report_review VA
 SELECT pg_temp.rejects('issued inputs frozen', $$INSERT INTO annual_issue_month VALUES(1,3)$$,'23514');
 SELECT pg_temp.rejects('payroll instruction immutable', $$UPDATE payroll_export_item SET external_employee_ref='OTHER'$$,'23514');
 SELECT pg_temp.rejects('volunteer not payroll', $$INSERT INTO payroll_export_item VALUES(1,1,'EXT01',NULL)$$,'23514');
-SELECT pg_temp.rejects('submitter identity match', $$UPDATE inquiry SET submitter_account_id=2 WHERE inquiry_id=1$$,'23514');
+SELECT pg_temp.rejects('submitter identity match', $$UPDATE inquiry_authentication SET account_id=2 WHERE inquiry_id=1$$,'23514');
 SELECT pg_temp.rejects('wrong currency refund', $$INSERT INTO donation_event VALUES(99,1,'RF99','refund',1,'SBD',current_date,1,3)$$,'23514');
 SELECT pg_temp.rejects('excess refund', $$INSERT INTO donation_event VALUES(99,1,'RF99','refund',101,'USD',current_date,1,3)$$,'23514');
 SELECT pg_temp.rejects('duplicate offline operation', $$INSERT INTO work_revision SELECT 99,work_log_id,2,client_operation_uuid,work_date,work_class,actual_minutes,description,recorded_by,submitted_at FROM work_revision WHERE work_revision_id=1$$,'23505');

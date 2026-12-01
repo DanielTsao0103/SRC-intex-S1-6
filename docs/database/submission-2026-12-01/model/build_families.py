@@ -77,6 +77,21 @@ family('F08','Content versions and reviewed output provenance',
  ['Separate repeated source-entry references; body is an authored document, not a substitute for relational business tables.','Revision facts depend only on page/version; remove them from each source link.','Current author facts belong to Person. Approved output and email body snapshots intentionally preserve what was reviewed/sent, rather than being editable master copies.'],
  ['Changing a current author profile must not rewrite historic submitted evidence.','AI draft generation is not permission to send; delivery needs approval and an idempotent outbox key.'],[t['name'] for t in schema['tables'] if t['group'] in ('Publication','Operations')])
 
+# Authentication is optional, so show the populated authenticated subset separately
+# from a guest. This avoids pretending that SQL NULL behaves like an ordinary key.
+auth_rows=[['Q11','AUTH01','P01'],['Q12','AUTH01','P01']]
+guest_rows=[['Q13','P02']]
+family('F09','Optional inquiry authentication and person identity',
+ {'columns':['form_ref','auth_subject','person_ref'],'rows':[['Q11','AUTH01','P01'],['Q12','AUTH01','P01'],['Q13',None,'P02']]},
+ [rel('AuthenticatedInquiryWide','form_ref|auth_subject|person_ref',auth_rows,'form_ref',['form_ref -> auth_subject','auth_subject -> person_ref; applies to the authenticated subset']),rel('GuestInquiry','form_ref|person_ref',guest_rows,'form_ref',['form_ref -> person_ref'])],
+ [rel('AuthenticatedInquiry2NF','form_ref|auth_subject|person_ref',auth_rows,'form_ref',['form_ref -> auth_subject','auth_subject -> person_ref; transitive dependency remains']),rel('GuestInquiry','form_ref|person_ref',guest_rows,'form_ref',['form_ref -> person_ref'])],
+ [rel('Inquiry','form_ref|person_ref',[['Q11','P01'],['Q12','P01'],['Q13','P02']],'form_ref',['form_ref -> actual submitter person_ref']),rel('InquiryAuthentication','form_ref|auth_subject',[['Q11','AUTH01'],['Q12','AUTH01']],'form_ref',['form_ref -> auth_subject used for this submission']),rel('Account','auth_subject|person_ref',[['AUTH01','P01']],'auth_subject',['auth_subject -> person_ref'])],
+ ['Atomic source rows use one form reference as key. Separate the authenticated subset from guest rows for precise dependency analysis; no empty-string or fabricated account for guests.',
+  'The single-attribute source key has no partial dependency, so 2NF makes no change. On authenticated rows form_ref -> auth_subject -> person_ref remains transitive.',
+  'Separate authentication provenance and account identity. Inquiry retains actual submitter identity for every submission. Reconstruct original rows with Inquiry LEFT JOIN InquiryAuthentication ON form_ref, then LEFT JOIN Account ON auth_subject; assert account person equals inquiry person when authenticated. Guest Q13 keeps its person and NULL account. These cross-relation identity constraints do not place account->person twice in one relation.'],
+ ['Changing account identity in one wide row could disagree with another inquiry from the same account.','An inner join would drop guest Q13; optional authentication requires a left join.','Actual submitter identity and authenticated-account provenance are different facts; preserve both without repeating their determinants in one relation.'],
+ ['inquiry','inquiry_authentication','account'])
+
 # Every final table has a family owner; shared lookups are referenced without duplication.
 owners={name:f['id'] for f in families for name in f['physical_tables']}
 for t in schema['tables']:
@@ -85,7 +100,7 @@ for t in schema['tables']:
         next(f for f in families if f['id']==owners[t['name']])['physical_tables'].append(t['name'])
 
 for family in families:
-    aliases={'F01':'Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product.', 'F05':'Role alias: Gift.giver_ref joins Person.person_ref; Person.person_name reconstructs giver_name.', 'F06':'Role alias: Work.worker_ref joins Person.person_ref; Person.person_name reconstructs worker_name.', 'F08':'Role alias: author_ref joins Person.person_ref; Person.person_name reconstructs author_name.'}
+    aliases={'F01':'Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product.', 'F05':'Role alias: Gift.giver_ref joins Person.person_ref; Person.person_name reconstructs giver_name.', 'F06':'Role alias: Work.worker_ref joins Person.person_ref; Person.person_name reconstructs worker_name.', 'F08':'Role alias: author_ref joins Person.person_ref; Person.person_name reconstructs author_name.'}
     for stage in family['stages'].values():
         stage['explanation'] += ' '+aliases.get(family['id'],'')
 data={'notice':'All worked records are synthetic. This is a designed source model derived from requirements, not a claim that client source data was supplied. Stable source references are explicit assumptions; generated bigint surrogate keys are added only in the final physical map. Samples show representative columns; stage_catalog.json supplies complete relation/field lineage for all final tables.', 'families':families}

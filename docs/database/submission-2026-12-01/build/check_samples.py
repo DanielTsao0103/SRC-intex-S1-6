@@ -28,6 +28,28 @@ for family in families:
             assert set(relation['key']) <= set(relation['columns'])
             keys = [tuple(row[k] for k in relation['key']) for row in records(relation)]
             assert len(keys) == len(set(keys)), (family['id'], stage, relation['name'])
+    if family['id'] == 'F09':
+        normalized = {r['name']: records(r) for r in family['stages']['3NF']['relations']}
+        authentication = {r['form_ref']: r['auth_subject'] for r in normalized['InquiryAuthentication']}
+        accounts = {r['auth_subject']: r['person_ref'] for r in normalized['Account']}
+        restored = []
+        for inquiry in normalized['Inquiry']:
+            auth = authentication.get(inquiry['form_ref'])
+            if auth is not None:
+                assert accounts[auth] == inquiry['person_ref'], 'Authenticated account/person mismatch'
+            restored.append({**inquiry, 'auth_subject': auth})
+        for target in [family['unf'], *family['stages']['1NF']['relations']]:
+            selected = restored
+            if target.get('name') == 'AuthenticatedInquiryWide':
+                selected = [r for r in restored if r['auth_subject'] is not None]
+            if target.get('name') == 'GuestInquiry':
+                selected = [r for r in restored if r['auth_subject'] is None]
+            expected = {tuple(row) for row in target['rows']}
+            actual = {tuple(r[c] for c in target['columns']) for r in selected}
+            results.append({'family': family['id'], 'wide_relation': target.get('name', 'Original including guest'),
+                            'reconstructed_from': ['Inquiry LEFT JOIN InquiryAuthentication', 'Account identity consistency'],
+                            'same_sample_rows': actual == expected})
+        continue
     for target in family['stages']['1NF']['relations']:
         wanted = set(target['columns'])
         expected = {tuple(r[c] for c in target['columns']) for r in records(target)}
@@ -66,7 +88,7 @@ for family in families:
         results.append({'family': family['id'], 'wide_relation': target['name'],
                         'reconstructed_from': found, 'same_sample_rows': found is not None})
 
-report = {'scope': 'Synthetic sample keys and 1NF-to-3NF natural-join reconstruction; not a universal dependency proof.',
+report = {'scope': 'Synthetic sample keys and stage reconstruction, with an explicit optional left join for guest authentication; not a universal dependency proof.',
           'family_count': len(families), 'checks': results}
 (BASE / 'review/sample-reconstruction.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report, indent=2))

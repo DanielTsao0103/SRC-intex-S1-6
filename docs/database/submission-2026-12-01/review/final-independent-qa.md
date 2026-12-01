@@ -1,5 +1,7 @@
 # Independent artifact QA
 
+This file records the first QA loop. The later requested five-round review found and fixed additional issues; its final controlling outcome is `qa-loop-2-round-5.md` with 67 tables, 408 columns and 125 relationships. Counts and hashes below describe the earlier checkpoint and are retained as history.
+
 Status: PASS for the inspected assignment artifact package, with the application/client limitations stated below. Entries record checks actually performed, not planned results. This is automated independent-agent QA, not instructor, client or human team acceptance.
 
 ## Requirements and scope

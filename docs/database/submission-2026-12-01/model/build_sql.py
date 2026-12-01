@@ -149,7 +149,7 @@ BEGIN
  IF batch.status <> 'draft' OR rev.work_class <> 'paid' OR worker IS DISTINCT FROM profile_person OR provider IS DISTINCT FROM batch.payroll_provider_id OR rev.work_date<batch.period_start OR rev.work_date>=batch.period_end OR NOT EXISTS(SELECT 1 FROM work_review WHERE work_revision_id=rev.work_revision_id AND decision='approved') THEN
    RAISE EXCEPTION 'Export requires matching employee/provider and approved paid time in period' USING ERRCODE='23514';
  END IF;
- IF EXISTS(SELECT 1 FROM payroll_export_item x JOIN payroll_export_batch b USING(payroll_export_batch_id) JOIN work_revision r USING(work_revision_id) WHERE r.work_log_id=rev.work_log_id AND b.payroll_provider_id=batch.payroll_provider_id AND b.payroll_export_batch_id<>batch.payroll_export_batch_id AND b.payroll_export_batch_id IS DISTINCT FROM batch.replaces_batch_id) THEN
+ IF EXISTS(SELECT 1 FROM payroll_export_item x JOIN payroll_export_batch b USING(payroll_export_batch_id) JOIN work_revision r USING(work_revision_id) WHERE r.work_log_id=rev.work_log_id AND b.payroll_provider_id=batch.payroll_provider_id AND b.payroll_export_batch_id<>batch.payroll_export_batch_id AND b.payroll_export_batch_id NOT IN (WITH RECURSIVE ancestors AS (SELECT payroll_export_batch_id,replaces_batch_id FROM payroll_export_batch WHERE payroll_export_batch_id=batch.replaces_batch_id UNION ALL SELECT p.payroll_export_batch_id,p.replaces_batch_id FROM payroll_export_batch p JOIN ancestors a ON p.payroll_export_batch_id=a.replaces_batch_id) SELECT payroll_export_batch_id FROM ancestors)) THEN
    RAISE EXCEPTION 'Already handed-off work requires an explicit replacement batch' USING ERRCODE='23514';
  END IF;
  RETURN NEW;
@@ -190,10 +190,10 @@ lines.insert(-1 if False else len(lines), "")
 extra = r"""
 CREATE FUNCTION validate_submitter() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
- IF NEW.submitter_account_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM account WHERE account_id=NEW.submitter_account_id AND person_id=NEW.submitter_person_id) THEN RAISE EXCEPTION 'Account and submitter differ' USING ERRCODE='23514'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM account a JOIN inquiry i ON i.submitter_person_id=a.person_id WHERE a.account_id=NEW.account_id AND i.inquiry_id=NEW.inquiry_id) THEN RAISE EXCEPTION 'Account and submitter differ' USING ERRCODE='23514'; END IF;
  RETURN NEW;
 END $$;
-CREATE TRIGGER inquiry_identity BEFORE INSERT OR UPDATE ON inquiry FOR EACH ROW EXECUTE FUNCTION validate_submitter();
+CREATE TRIGGER inquiry_identity BEFORE INSERT OR UPDATE ON inquiry_authentication FOR EACH ROW EXECUTE FUNCTION validate_submitter();
 CREATE FUNCTION validate_gift_event() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE gift donation_revision%ROWTYPE; adjustment numeric;
 BEGIN
@@ -215,6 +215,7 @@ COMMENT ON VIEW current_verified_gifts IS 'Verified original receipt revisions; 
 """
 lines=[x.replace('COMMIT;',extra+'\nCOMMIT;') for x in lines]
 # A view cannot repeat the same column name brought across by v.*.
+lines=[x.replace('COMMIT;',(OUT/'hardening.sql').read_text()+'\nCOMMIT;') for x in lines]
 ddl='\n'.join(lines).replace('r.business_report_id,r.business_id,r.report_month,v.*','r.business_id,r.report_month,v.*')
 (OUT/'01_create.sql').write_text(ddl)
 
@@ -245,7 +246,8 @@ add('exchange_rate',exchange_rate_id=1,from_currency='USD',to_currency='SBD',eff
 for c,l in [('EDU','Education'),('BASIC','Basic human needs'),('JOB','Job creation')]:add('pillar',pillar_code=c,label=l)
 for c,l in [('FUND','Funding'),('STUDENT','Student projects'),('MENTOR','Mentoring'),('EXPERT','Expertise'),('INKIND','In-kind')]:add('support_type',support_code=c,label=l)
 for c in ['donor','funder','university','business','volunteer_mentor','other']:add('inquiry_type',inquiry_type_code=c,label=c.replace('_',' ').title())
-add('inquiry',inquiry_id=1,inquiry_ref='Q01',submitter_person_id=1,submitter_account_id=None,acting_organization_id=1,owner_account_id=3,created_at=ts,archived_at=None)
+add('inquiry',inquiry_id=1,inquiry_ref='Q01',submitter_person_id=1,acting_organization_id=1,owner_account_id=3,created_at=ts,archived_at=None)
+add('inquiry_authentication',inquiry_id=1,account_id=1)
 add('inquiry_revision',inquiry_revision_id=1,inquiry_id=1,version_no=1,inquiry_type_code='university',submitted_name='Example Contact',submitted_email='person1@example.test',submitted_phone=None,submitted_organization='Example College',submitted_position='Example representative',country_code='US',region='Example state',giving_range=None,university_name='Example College',university_program='Example program',message='Synthetic inquiry about mentoring.',source_page='/get-involved',contact_consent_at=ts,newsletter_opt_in_at=None,created_at=ts)
 for c in ['EDU','JOB']:add('inquiry_pillar',inquiry_revision_id=1,pillar_code=c)
 for c in ['MENTOR','FUND']:add('inquiry_support',inquiry_revision_id=1,support_code=c)
@@ -306,6 +308,7 @@ add('audit_event',audit_event_id=1,event_ref='AU01',actor_account_id=3,action='s
 order=[t['name'] for t in tables]
 for child,parent in [('report_evidence','report_review'),('donation_allocation','donation_review'),('work_allocation','work_review')]:
     order.remove(child);order.insert(order.index(parent),child)
+order.remove('field_review');order.insert(order.index('report_review'),'field_review')
 seed=['-- Synthetic data only; not real SR&C records, payments, consents or tax documents.','BEGIN;','SET search_path = src_course, public;']
 for name in order:
     for row in rows.get(name,[]):

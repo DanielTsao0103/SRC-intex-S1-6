@@ -13,9 +13,11 @@ The repository's December 1 assignment-source audit records file uploads for Exc
 
 ## Verification completed
 
-The workbook passed saved-file checks and a separate LibreOffice reopen/recalculation. Nine wide example relations reconstruct from their 3NF tables. The 36-page ERD covers 66 tables, 407 fields and 120 foreign-key relationships, with structural and visual review. PostgreSQL created and populated the model with 111 synthetic rows; 20 bounded integrity/reporting checks passed. A small Python demonstration read, updated and reread a record in actual PostgreSQL, then rolled back its test edit.
+The workbook passed saved-file checks and a separate LibreOffice reopen/recalculation. All nine worked families reconstruct their source examples, including a left join that preserves guest inquiries. The 36-page ERD covers 67 tables, 408 fields and 125 foreign-key relationships, with structural and visual review. PostgreSQL created and populated the model with 112 synthetic rows; 20 baseline and 34 additional integrity/reporting cases passed, plus two actual concurrent-session checks. A small Python demonstration read, updated and reread a record in actual PostgreSQL, then rolled back its test edit.
 
 Independent automated review found and corrected actual key, history, reporting and SQL integrity problems. Detailed evidence and remaining limits are included under `../review/`. These results do not imply production load/security testing or completion of the team's application.
+
+The second five-round review is summarized in [QA-REPORT.md](QA-REPORT.md), with the individual round records under `../review/`. Use this revised package in place of the first review checkpoint.
 
 ## Read the evidence in this order
 

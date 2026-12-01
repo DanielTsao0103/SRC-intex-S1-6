@@ -60,7 +60,7 @@ def run() -> None:
             keys=[t['primary_key']]+t.get('unique_keys',[])
             keys=[k.get('columns',[]) if isinstance(k,dict) else k for k in keys]
             single=any(set(k).issubset(fk['columns']) for k in keys if k)
-            relations.append(dict(id=rid,child=t['name'],fk=fk,parent_min=0 if optional else 1,child_max='1' if single else 'many'))
+            relations.append(dict(id=rid,child=t['name'],fk=fk,parent_min=0 if optional else 1,child_min=fk.get('parent_child_min',0),child_max='1' if single else 'many'))
     # Editable sources preserve all column types and all references.
     mermaid=['erDiagram']
     dbml=['// SR&C canonical database design. Refer to the PDF for conditional constraints.']
@@ -86,13 +86,16 @@ def run() -> None:
                 dbml.append('    ('+', '.join(k)+') [unique]')
             dbml.append('  }')
         dbml.append('}')
+        for idx in t.get('partial_unique_indexes',[]):
+            dbml.append('// Conditional unique index on '+t['name']+' ('+', '.join(idx['columns'])+') WHERE '+idx['where']+'. Enforced in PostgreSQL SQL artifact.')
     for r in relations:
-        f=r['fk']; p=f['ref_table']; par='o|' if not r['parent_min'] else '||'; ch='o|' if r['child_max']=='1' else 'o{'
+        f=r['fk']; p=f['ref_table']; par='o|' if not r['parent_min'] else '||'; ch=('|' if r['child_min'] else 'o')+('|' if r['child_max']=='1' else '{')
         mermaid.append(f'  {p} {par}--{ch} {r["child"]} : "{r["id"]} '+', '.join(f['columns'])+'"')
         # In a DBML one-to-one reference, the second endpoint owns the FK.
         child=f'{r["child"]}.('+', '.join(f['columns'])+')'
         parent=p+'.('+', '.join(f['ref_columns'])+')'
         dbml.append('Ref: '+(parent+' - '+child if r['child_max']=='1' else child+' > '+parent))
+        dbml.append(f'// {r["id"]}: children per parent {r["child_min"]}..{r["child_max"]}; parents per child '+('1' if r['parent_min'] else '0..1'))
     (OUT/'src-erd.mmd').write_text('\n'.join(mermaid)+'\n')
     (OUT/'src-erd.dbml').write_text('\n'.join(dbml)+'\n')
     with (OUT/'src-erd-relationships.csv').open('w',newline='') as stream:
@@ -100,7 +103,7 @@ def run() -> None:
         writer.writerow(['Relationship','Child table','Foreign key','Parent table','Referenced key','Parents per child','Children per parent'])
         for r in relations:
             f=r['fk']
-            writer.writerow([r['id'],r['child'],', '.join(f['columns']),f['ref_table'],', '.join(f['ref_columns']),'1' if r['parent_min'] else '0..1','0..'+r['child_max']])
+            writer.writerow([r['id'],r['child'],', '.join(f['columns']),f['ref_table'],', '.join(f['ref_columns']),'1' if r['parent_min'] else '0..1',str(r['child_min'])+'..'+r['child_max']])
     pdf=OUT/'src-erd.pdf'; c=canvas.Canvas(str(pdf),pagesize=(W,H))
     c.setTitle('SR&C database relationship diagram'); c.setAuthor('SR&C - Team 1-06')
     page=0; coverage=[]; relcoverage=[]; placements=[]
@@ -126,7 +129,7 @@ def run() -> None:
     notes=[
       'Reading a diagram: the full table is at left; arrows run from its foreign-key fields to referenced key stubs at right. Each R-number has an exact cardinality statement beneath the table.',
       'PK = primary-key field. FK = foreign-key field. N = NOT NULL; Y = nullable. Composite keys are listed together. A key stub is a reference, not another stored copy.',
-      'A parent has 0..many child rows unless the child foreign key is unique, in which case it has 0..1. A child references exactly 1 parent for required foreign keys, or 0..1 for nullable foreign keys.',
+      'The relationship register states minimum and maximum participation. A parent normally has 0..many children, or 0..1 when the child foreign key is unique. Required child collections explicitly use 1..many. Required foreign keys reference 1 parent; nullable foreign keys reference 0..1.',
       'Nullable composite references use the SQL MATCH behavior and checks in the SQL artifact. Conditional approval, sum, date-overlap and revision rules are not implied by a line; read the constraints and SQL tests.',
       'This packet describes the proposed final schema. It does not assert that the app is connected, deployed, or accounting-compliant. Editable Mermaid and DBML files accompany the PDF.'
     ]
@@ -194,12 +197,29 @@ def run() -> None:
                 y=lines(x,y,'Primary key: '+', '.join(pk),cw,8)-4
                 uks=t.get('unique_keys',[])
                 if uks:y=lines(x,y,'Unique: '+'; '.join(', '.join(k.get('columns',[]) if isinstance(k,dict) else k) for k in uks),cw,8)-4
+                for idx in t.get('partial_unique_indexes',[]):
+                    y=lines(x,y,'Conditional unique: ('+', '.join(idx['columns'])+') WHERE '+idx['where'],cw,8)-4
                 for r in outgoing:
-                    f=r['fk']; s=f'{r["id"]}: ({", ".join(f["columns"])}) -> {f["ref_table"]} ({", ".join(f["ref_columns"])}). Per child: '+('1 parent' if r['parent_min'] else '0..1 parent')+f'. Per parent: 0..{r["child_max"]} children.'
+                    f=r['fk']; s=f'{r["id"]}: ({", ".join(f["columns"])}) -> {f["ref_table"]} ({", ".join(f["ref_columns"])}). Per child: '+('1 parent' if r['parent_min'] else '0..1 parent')+f'. Per parent: {r["child_min"]}..{r["child_max"]} children.'
+                    if len(f['columns'])>1 and not r['parent_min']:
+                        s+=' MATCH SIMPLE: no parent is required when any component is NULL; otherwise the complete key must match one parent row.'
                     y=lines(x,y,s,cw,8)-4;relcoverage.append(r['id'])
                 checks=t.get('checks',[])
                 if checks:
                     y=lines(x,y,'Checks: '+'; '.join(str(z) for z in checks),cw,8)-4
+                    for check in checks:
+                        xor_fields=re.findall(r'\((\w+) IS NOT NULL\)::integer',str(check))
+                        if len(xor_fields)>1 and str(check).rstrip().endswith('= 1'):
+                            y=lines(x,y,'Conditional participation: exactly one of '+', '.join(xor_fields)+' must be present. Each individual target relationship is optional; leaving all targets empty is invalid.',cw,8)-4
+                lifecycle={
+                    'inquiry_revision':'Submitted revisions require at least one pillar selection and at least one support selection. These independent lists do not create a pillar/support pairing.',
+                    'work_revision':'A draft may have no allocations. Approval requires positive allocation minutes totaling the actual duration; this implies at least one allocation at approval.',
+                    'donation_revision':'Zero allocations is allowed, including for a verified gift. Unallocated funds are not automatically unrestricted funds.',
+                    'report_revision':'Nullable metrics support incomplete drafts. Approval requires complete, sourced metrics; missing values are not zero.',
+                    'field_revision':'Nullable coordinates represent unresolved location before approval. A captured location requires both coordinates; review policy governs resolution.',
+                    'annual_issue':'An issued snapshot requires at least one approved monthly input. Missing months remain explicit; the relationship does not assert twelve complete months.',
+                }
+                if t['name'] in lifecycle:y=lines(x,y,'Lifecycle rule: '+lifecycle[t['name']],cw,8)-4
                 placements.append(dict(table=t['name'],page=page,bottom=y))
                 c.bookmarkPage(t['name'])
                 assert y>52,(t['name'],'diagram exceeds page',y)

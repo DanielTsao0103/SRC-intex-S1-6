@@ -1,6 +1,6 @@
 {
-  "scope": "Synthetic sample keys and 1NF-to-3NF natural-join reconstruction; not a universal dependency proof.",
-  "family_count": 8,
+  "scope": "Synthetic sample keys and stage reconstruction, with an explicit optional left join for guest authentication; not a universal dependency proof.",
+  "family_count": 9,
   "checks": [
     {
       "family": "F01",
@@ -95,6 +95,33 @@
         "ContentRevision",
         "Person",
         "ContentSource"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F09",
+      "wide_relation": "Original including guest",
+      "reconstructed_from": [
+        "Inquiry LEFT JOIN InquiryAuthentication",
+        "Account identity consistency"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F09",
+      "wide_relation": "AuthenticatedInquiryWide",
+      "reconstructed_from": [
+        "Inquiry LEFT JOIN InquiryAuthentication",
+        "Account identity consistency"
+      ],
+      "same_sample_rows": true
+    },
+    {
+      "family": "F09",
+      "wide_relation": "GuestInquiry",
+      "reconstructed_from": [
+        "Inquiry LEFT JOIN InquiryAuthentication",
+        "Account identity consistency"
       ],
       "same_sample_rows": true
     }

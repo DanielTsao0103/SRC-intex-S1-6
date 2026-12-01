@@ -36,7 +36,7 @@
     },
     {
       "physical_table": "account",
-      "family": "F01",
+      "family": "F09",
       "natural_relation": "account_NK",
       "columns": [
         "person__person_ref",
@@ -404,12 +404,11 @@
     },
     {
       "physical_table": "inquiry",
-      "family": "F01",
+      "family": "F09",
       "natural_relation": "inquiry_NK",
       "columns": [
         "inquiry_ref",
         "submitter_person__person_ref",
-        "submitter_account__auth_subject",
         "acting_organization__organization_ref",
         "owner_account__auth_subject",
         "created_at",
@@ -427,6 +426,30 @@
         ]
       ],
       "normalization_notes": "Guest submission allowed. Identity must be verified before linking an account. Owner assignment is current workflow state; original submitted organization/name snapshots live in revisions.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_authentication",
+      "family": "F09",
+      "natural_relation": "inquiry_authentication_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "account__auth_subject"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref"
+      ],
+      "physical_key": [
+        "inquiry_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Authentication provenance exists only for signed-in submissions; guests have no row. Account determines its person in account, while inquiry records the actual submitter. Cross-table identity consistency is enforced without storing both determinants in the same relation.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",

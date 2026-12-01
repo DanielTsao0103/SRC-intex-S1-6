@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "tables": 67,
+  "fields": 408,
+  "schema_sha256": "d2e6b29b2f853ceb9ddd14b6d9f4a35281683c219bd07325e0417171c0f2ece4",
+  "workbook_sha256": "0a2dc89e08ea6e94325d5ead91898e0787f32744a1dd3ccc3ab8c05c0cb250ea",
+  "erd_pdf_sha256": "e62e4a77d6bd67d072df44441eb388daf3b22df2fa0f8771ec114298483ef8d1",
+  "check": "Every saved workbook field-dictionary column/type/required-or-optional value and PK/FK annotation, including composite FK tuples, agrees with the exact canonical schema used to render the ERD."
+}

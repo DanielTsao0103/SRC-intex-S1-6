@@ -1,0 +1,18 @@
+{
+  "status": "PASS - bounded local sandbox validation",
+  "checks_passed": 20,
+  "synthetic_seed_rows": 111,
+  "tables": 66,
+  "columns": 407,
+  "foreign_keys": 120,
+  "application_demo": "actual PostgreSQL read/update/reread; rolled back",
+  "combined_sql": "executed successfully in fresh disposable database",
+  "server": "stopped after testing",
+  "schema_sha256": "f3d2be72830417a48862f035f54c5e878265c9a91d9c8c738a3009c70d894d8c",
+  "limits": [
+    "not production deployment",
+    "not concurrency stress test",
+    "not authentication/authorization assurance",
+    "not accounting/tax compliance certification"
+  ]
+}

@@ -227,11 +227,16 @@
       "inquiry_id": 1,
       "inquiry_ref": "Q01",
       "submitter_person_id": 1,
-      "submitter_account_id": null,
       "acting_organization_id": 1,
       "owner_account_id": 3,
       "created_at": "2026-02-10T12:00:00Z",
       "archived_at": null
+    }
+  ],
+  "inquiry_authentication": [
+    {
+      "inquiry_id": 1,
+      "account_id": 1
     }
   ],
   "inquiry_revision": [

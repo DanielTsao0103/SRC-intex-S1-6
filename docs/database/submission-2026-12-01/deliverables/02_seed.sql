@@ -35,7 +35,8 @@ INSERT INTO inquiry_type (inquiry_type_code, label) VALUES ('university', 'Unive
 INSERT INTO inquiry_type (inquiry_type_code, label) VALUES ('business', 'Business');
 INSERT INTO inquiry_type (inquiry_type_code, label) VALUES ('volunteer_mentor', 'Volunteer Mentor');
 INSERT INTO inquiry_type (inquiry_type_code, label) VALUES ('other', 'Other');
-INSERT INTO inquiry (inquiry_id, inquiry_ref, submitter_person_id, submitter_account_id, acting_organization_id, owner_account_id, created_at, archived_at) VALUES (1, 'Q01', 1, NULL, 1, 3, '2026-02-10T12:00:00Z', NULL);
+INSERT INTO inquiry (inquiry_id, inquiry_ref, submitter_person_id, acting_organization_id, owner_account_id, created_at, archived_at) VALUES (1, 'Q01', 1, 1, 3, '2026-02-10T12:00:00Z', NULL);
+INSERT INTO inquiry_authentication (inquiry_id, account_id) VALUES (1, 1);
 INSERT INTO inquiry_revision (inquiry_revision_id, inquiry_id, version_no, inquiry_type_code, submitted_name, submitted_email, submitted_phone, submitted_organization, submitted_position, country_code, region, giving_range, university_name, university_program, message, source_page, contact_consent_at, newsletter_opt_in_at, created_at) VALUES (1, 1, 1, 'university', 'Example Contact', 'person1@example.test', NULL, 'Example College', 'Example representative', 'US', 'Example state', NULL, 'Example College', 'Example program', 'Synthetic inquiry about mentoring.', '/get-involved', '2026-02-10T12:00:00Z', NULL, '2026-02-10T12:00:00Z');
 INSERT INTO inquiry_pillar (inquiry_revision_id, pillar_code) VALUES (1, 'EDU');
 INSERT INTO inquiry_pillar (inquiry_revision_id, pillar_code) VALUES (1, 'JOB');
@@ -58,7 +59,6 @@ INSERT INTO participation_period (participation_period_id, business_project_id, 
 INSERT INTO participation_period (participation_period_id, business_project_id, started_on, ended_on) VALUES (3, 2, '2026-01-01', NULL);
 INSERT INTO field_entry (field_entry_id, client_uuid, entry_ref, entry_type, project_id, business_id, pillar_code, recorded_by, captured_at, synced_at) VALUES (1, '11111111-1111-4111-8111-111111111111', 'E01', 'business_metrics', NULL, 1, 'JOB', 3, '2026-02-10T12:00:00Z', '2026-02-10T12:00:00Z');
 INSERT INTO field_revision (field_revision_id, field_entry_id, version_no, base_revision_id, client_operation_uuid, occurred_on, latitude, longitude, location_status, people_served_count, story_text, note, created_by, created_at) VALUES (1, 1, 1, NULL, '22222222-2222-4222-8222-222222222222', '2026-01-31', -9.43, 159.95, 'captured', NULL, NULL, 'Synthetic GPS coordinate for testing only.', 3, '2026-02-10T12:00:00Z');
-INSERT INTO field_review (field_review_id, field_revision_id, decision, reviewed_by, reviewed_at, reason) VALUES (1, 1, 'approved', 3, '2026-02-10T12:00:00Z', 'Synthetic review');
 INSERT INTO media_asset (media_asset_id, media_ref, object_key, sha256, mime_type, byte_size, alt_text, uploaded_by, uploaded_at, withdrawn_at) VALUES (1, 'M01', 'synthetic/photo-a.jpg', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'image/jpeg', 100, 'Synthetic image placeholder', 3, '2026-02-10T12:00:00Z', NULL);
 INSERT INTO consent (consent_id, consent_ref, subject_person_id, given_by_person_id, subject_was_minor, guardian_relationship, scope, granted_at, withdrawn_at) VALUES (1, 'C01', 2, 2, FALSE, NULL, 'Synthetic public-story consent', '2026-02-10T12:00:00Z', NULL);
 INSERT INTO media_consent (media_asset_id, consent_id) VALUES (1, 1);
@@ -77,6 +77,7 @@ INSERT INTO report_revision (report_revision_id, business_report_id, version_no,
 INSERT INTO report_evidence (report_revision_id, document_version_id) VALUES (1, 1);
 INSERT INTO report_evidence (report_revision_id, document_version_id) VALUES (1, 3);
 INSERT INTO report_evidence (report_revision_id, document_version_id) VALUES (2, 1);
+INSERT INTO field_review (field_review_id, field_revision_id, decision, reviewed_by, reviewed_at, reason) VALUES (1, 1, 'approved', 3, '2026-02-10T12:00:00Z', 'Synthetic review');
 INSERT INTO report_review (report_review_id, report_revision_id, decision, reviewed_by, reviewed_at, reason) VALUES (1, 1, 'approved', 3, '2026-02-10T12:00:00Z', 'Synthetic review');
 INSERT INTO report_review (report_review_id, report_revision_id, decision, reviewed_by, reviewed_at, reason) VALUES (2, 2, 'approved', 3, '2026-02-10T12:00:00Z', 'Synthetic review');
 INSERT INTO annual_issue (annual_issue_id, business_id, period_start, period_end, issue_no, issued_at, issued_by, supersedes_id, document_version_id) VALUES (1, 1, '2026-01-01', '2027-01-01', 1, '2026-02-10T12:00:00Z', 3, NULL, 3);

@@ -100,7 +100,7 @@
               ]
             }
           ],
-          "explanation": "Split independent lists into separate atomic relations; never invent pillar/support pairs. Both selections survive without a 2x2 cross product. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Split independent lists into separate atomic relations; never invent pillar/support pairs. Both selections survive without a 2x2 cross product. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
         },
         "2NF": {
           "relations": [
@@ -222,7 +222,7 @@
               ]
             }
           ],
-          "explanation": "Separate facts depending only on form_ref or pillar/support_code from composite selection keys. Inquiry2NF still carries current person/organization descriptions. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Separate facts depending only on form_ref or pillar/support_code from composite selection keys. Inquiry2NF still carries current person/organization descriptions. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
         },
         "3NF": {
           "relations": [
@@ -376,7 +376,7 @@
               ]
             }
           ],
-          "explanation": "Move current person and organization facts out of Inquiry. Historical submitted_name/submitted_organization are different facts and remain on inquiry_revision in the full model. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Move current person and organization facts out of Inquiry. Historical submitted_name/submitted_organization are different facts and remain on inquiry_revision in the full model. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
         }
       },
       "anomalies": [
@@ -396,6 +396,7 @@
         "support_type",
         "inquiry_type",
         "inquiry",
+        "inquiry_authentication",
         "inquiry_revision",
         "inquiry_pillar",
         "inquiry_support",
@@ -2234,6 +2235,223 @@
         "ai_override",
         "email_outbox",
         "audit_event"
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Optional inquiry authentication and person identity",
+      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "unf": {
+        "columns": [
+          "form_ref",
+          "auth_subject",
+          "person_ref"
+        ],
+        "rows": [
+          [
+            "Q11",
+            "AUTH01",
+            "P01"
+          ],
+          [
+            "Q12",
+            "AUTH01",
+            "P01"
+          ],
+          [
+            "Q13",
+            null,
+            "P02"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "AuthenticatedInquiryWide",
+              "columns": [
+                "form_ref",
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject",
+                "auth_subject -> person_ref; applies to the authenticated subset"
+              ]
+            },
+            {
+              "name": "GuestInquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "Atomic source rows use one form reference as key. Separate the authenticated subset from guest rows for precise dependency analysis; no empty-string or fabricated account for guests. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "AuthenticatedInquiry2NF",
+              "columns": [
+                "form_ref",
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject",
+                "auth_subject -> person_ref; transitive dependency remains"
+              ]
+            },
+            {
+              "name": "GuestInquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "The single-attribute source key has no partial dependency, so 2NF makes no change. On authenticated rows form_ref -> auth_subject -> person_ref remains transitive. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Inquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "P01"
+                ],
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> actual submitter person_ref"
+              ]
+            },
+            {
+              "name": "InquiryAuthentication",
+              "columns": [
+                "form_ref",
+                "auth_subject"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject used for this submission"
+              ]
+            },
+            {
+              "name": "Account",
+              "columns": [
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "auth_subject"
+              ],
+              "dependencies": [
+                "auth_subject -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "Separate authentication provenance and account identity. Inquiry retains actual submitter identity for every submission. Reconstruct original rows with Inquiry LEFT JOIN InquiryAuthentication ON form_ref, then LEFT JOIN Account ON auth_subject; assert account person equals inquiry person when authenticated. Guest Q13 keeps its person and NULL account. These cross-relation identity constraints do not place account->person twice in one relation. "
+        }
+      },
+      "anomalies": [
+        "Changing account identity in one wide row could disagree with another inquiry from the same account.",
+        "An inner join would drop guest Q13; optional authentication requires a left join.",
+        "Actual submitter identity and authenticated-account provenance are different facts; preserve both without repeating their determinants in one relation."
+      ],
+      "physical_tables": [
+        "inquiry",
+        "inquiry_authentication",
+        "account"
       ]
     }
   ]

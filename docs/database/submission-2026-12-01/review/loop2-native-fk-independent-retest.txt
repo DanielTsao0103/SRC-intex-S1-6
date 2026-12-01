@@ -1,0 +1,39 @@
+SET
+BEGIN
+CREATE FUNCTION
+                                        must_reject                                        
+-------------------------------------------------------------------------------------------
+ approved AI output edit: REJECTED (Approved AI provenance is immutable; create a new run)
+(1 row)
+
+                                                         must_reject                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ published media replacement: REJECTED (Historical identity media_asset.object_key is fixed; create a distinct source record)
+(1 row)
+
+                                                           must_reject                                                            
+----------------------------------------------------------------------------------------------------------------------------------
+ consent subject reassignment: REJECTED (Historical identity consent.subject_person_id is fixed; create a distinct source record)
+(1 row)
+
+                                                 must_reject                                                 
+-------------------------------------------------------------------------------------------------------------
+ remove last inquiry pillar: REJECTED (Submitted choices are immutable; submit a corrected inquiry revision)
+(1 row)
+
+                               must_reject                                
+--------------------------------------------------------------------------
+ remove approved AI source: REJECTED (AI source references are immutable)
+(1 row)
+
+                                          must_reject                                           
+------------------------------------------------------------------------------------------------
+ remove published content media: REJECTED (Captured links are immutable; create a new revision)
+(1 row)
+
+                                                                            must_reject                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ remove used project pillar: REJECTED (update or delete on table "project_pillar" violates foreign key constraint "work_allocation_fk5" on table "work_allocation")
+(1 row)
+
+ROLLBACK

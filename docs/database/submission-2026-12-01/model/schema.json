@@ -1,6 +1,6 @@
 {
   "title": "SR&C database design and normalization working model",
-  "version": "2026-12-01.1",
+  "version": "2026-12-01.2",
   "schema_name": "src_course",
   "status": "Synthetic assignment artifact candidate; not deployed and not accounting-compliance certification",
   "tables": [
@@ -1072,12 +1072,6 @@
           "description": "Submitter person id"
         },
         {
-          "name": "submitter_account_id",
-          "type": "bigint",
-          "nullable": true,
-          "description": "Submitter account id"
-        },
-        {
           "name": "acting_organization_id",
           "type": "bigint",
           "nullable": true,
@@ -1123,16 +1117,6 @@
         },
         {
           "columns": [
-            "submitter_account_id"
-          ],
-          "ref_table": "account",
-          "ref_columns": [
-            "account_id"
-          ],
-          "on_delete": "RESTRICT"
-        },
-        {
-          "columns": [
             "acting_organization_id"
           ],
           "ref_table": "organization",
@@ -1172,7 +1156,6 @@
           "dependent": [
             "inquiry_ref",
             "submitter_person_id",
-            "submitter_account_id",
             "acting_organization_id",
             "owner_account_id",
             "created_at",
@@ -1182,6 +1165,73 @@
         }
       ],
       "normalization_notes": "Guest submission allowed. Identity must be verified before linking an account. Owner assignment is current workflow state; original submitted organization/name snapshots live in revisions."
+    },
+    {
+      "name": "inquiry_authentication",
+      "group": "CRM",
+      "purpose": "Verified account used for one inquiry submission",
+      "source": "Course/client core",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        }
+      ],
+      "primary_key": [
+        "inquiry_id"
+      ],
+      "unique_keys": [],
+      "foreign_keys": [
+        {
+          "columns": [
+            "inquiry_id"
+          ],
+          "ref_table": "inquiry",
+          "ref_columns": [
+            "inquiry_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "account_id"
+          ],
+          "ref_table": "account",
+          "ref_columns": [
+            "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        }
+      ],
+      "checks": [],
+      "candidate_keys": [
+        [
+          "inquiry_id"
+        ]
+      ],
+      "natural_key": [
+        "inquiry_id"
+      ],
+      "functional_dependencies": [
+        {
+          "determinant": [
+            "inquiry_id"
+          ],
+          "dependent": [
+            "account_id"
+          ],
+          "reason": "One row records one verified account used for one inquiry submission."
+        }
+      ],
+      "normalization_notes": "Authentication provenance exists only for signed-in submissions; guests have no row. Account determines its person in account, while inquiry records the actual submitter. Cross-table identity consistency is enforced without storing both determinants in the same relation."
     },
     {
       "name": "inquiry_revision",
@@ -1416,7 +1466,8 @@
           "ref_columns": [
             "inquiry_revision_id"
           ],
-          "on_delete": "RESTRICT"
+          "on_delete": "RESTRICT",
+          "parent_child_min": 1
         },
         {
           "columns": [
@@ -1485,7 +1536,8 @@
           "ref_columns": [
             "inquiry_revision_id"
           ],
-          "on_delete": "RESTRICT"
+          "on_delete": "RESTRICT",
+          "parent_child_min": 1
         },
         {
           "columns": [
@@ -2435,6 +2487,30 @@
           "ref_table": "account",
           "ref_columns": [
             "account_id"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "project_id",
+            "pillar_code"
+          ],
+          "ref_table": "project_pillar",
+          "ref_columns": [
+            "project_id",
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "business_id",
+            "pillar_code"
+          ],
+          "ref_table": "business_pillar",
+          "ref_columns": [
+            "business_id",
+            "pillar_code"
           ],
           "on_delete": "RESTRICT"
         }
@@ -4107,7 +4183,8 @@
           "ref_columns": [
             "annual_issue_id"
           ],
-          "on_delete": "RESTRICT"
+          "on_delete": "RESTRICT",
+          "parent_child_min": 1
         },
         {
           "columns": [
@@ -4707,7 +4784,30 @@
           "reason": "One row records one part of one gift assigned to one destination."
         }
       ],
-      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Deferred validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review."
+      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Deferred validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.",
+      "partial_unique_indexes": [
+        {
+          "columns": [
+            "donation_revision_id",
+            "project_id"
+          ],
+          "where": "project_id IS NOT NULL"
+        },
+        {
+          "columns": [
+            "donation_revision_id",
+            "business_id"
+          ],
+          "where": "business_id IS NOT NULL"
+        },
+        {
+          "columns": [
+            "donation_revision_id",
+            "pillar_code"
+          ],
+          "where": "pillar_code IS NOT NULL"
+        }
+      ]
     },
     {
       "name": "donation_event",
@@ -5298,6 +5398,30 @@
             "pillar_code"
           ],
           "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "project_id",
+            "pillar_code"
+          ],
+          "ref_table": "project_pillar",
+          "ref_columns": [
+            "project_id",
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
+        },
+        {
+          "columns": [
+            "business_id",
+            "pillar_code"
+          ],
+          "ref_table": "business_pillar",
+          "ref_columns": [
+            "business_id",
+            "pillar_code"
+          ],
+          "on_delete": "RESTRICT"
         }
       ],
       "checks": [
@@ -5334,7 +5458,25 @@
           "reason": "One row records one part of a session assigned to one target."
         }
       ],
-      "normalization_notes": "One target per allocation; totals must equal actual session minutes at approval. Partial unique indexes prevent duplicate same-target/pillar rows. No assignment of full duration to every project."
+      "normalization_notes": "One target per allocation; totals must equal actual session minutes at approval. Partial unique indexes prevent duplicate same-target/pillar rows. No assignment of full duration to every project.",
+      "partial_unique_indexes": [
+        {
+          "columns": [
+            "work_revision_id",
+            "project_id",
+            "pillar_code"
+          ],
+          "where": "project_id IS NOT NULL"
+        },
+        {
+          "columns": [
+            "work_revision_id",
+            "business_id",
+            "pillar_code"
+          ],
+          "where": "business_id IS NOT NULL"
+        }
+      ]
     },
     {
       "name": "employee_profile",

@@ -31,8 +31,10 @@ DBML types, composite references and one-to-one endpoint direction were checked 
 
 This is structural ERD QA, not proof of application authorization, deployment, accounting compliance, or every SQL business-rule enforcement. SQL execution and independent schema scrutiny have separate evidence.
 
-## Final frozen-model check
+## First-loop frozen-model check (superseded by second-loop review)
 
 The decision-maker confirmed the final schema freeze. The regenerated packet contains 66 tables, 407 fields, 120 foreign keys and 36 PDF pages. The payroll export item stores the historical external employee reference and no longer repeats the derivable payroll mapping foreign key. The overview and changed page 30 were inspected at full width, with fresh contact-sheet inspection of pages 25-36. All pages were rerendered; the earlier complete visual review remains recorded above.
 
 The independent scrutinizer matched all 120 relationship-register cardinalities to the frozen schema and visually checked page 30 without finding a defect. The saved PDF has 120 checked navigation links. Final schema and output fingerprints are recorded in `erd-coverage.json`.
+
+The subsequent five-round QA loop replaced this checkpoint with the 67-table model and explicit required-child minima. See `erd-loop2-review.md` and the current `erd-coverage.json` for the latest result; the counts above describe only the preserved first-loop checkpoint.

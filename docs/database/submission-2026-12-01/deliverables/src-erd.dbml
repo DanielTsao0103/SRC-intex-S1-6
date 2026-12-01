@@ -125,7 +125,6 @@ Table inquiry {
   inquiry_id "bigint" [not null, pk]
   inquiry_ref "text" [not null]
   submitter_person_id "bigint" [not null]
-  submitter_account_id "bigint" [null]
   acting_organization_id "bigint" [null]
   owner_account_id "bigint" [null]
   created_at "timestamptz" [not null]
@@ -133,6 +132,10 @@ Table inquiry {
   indexes {
     (inquiry_ref) [unique]
   }
+}
+Table inquiry_authentication {
+  inquiry_id "bigint" [not null, pk]
+  account_id "bigint" [not null]
 }
 Table inquiry_revision {
   inquiry_revision_id "bigint" [not null, pk]
@@ -510,6 +513,9 @@ Table donation_allocation {
     (donation_revision_id, allocation_no) [unique]
   }
 }
+// Conditional unique index on donation_allocation (donation_revision_id, project_id) WHERE project_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on donation_allocation (donation_revision_id, business_id) WHERE business_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on donation_allocation (donation_revision_id, pillar_code) WHERE pillar_code IS NOT NULL. Enforced in PostgreSQL SQL artifact.
 Table donation_event {
   donation_event_id "bigint" [not null, pk]
   donation_id "bigint" [not null]
@@ -573,6 +579,8 @@ Table work_allocation {
     (work_revision_id, allocation_no) [unique]
   }
 }
+// Conditional unique index on work_allocation (work_revision_id, project_id, pillar_code) WHERE project_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on work_allocation (work_revision_id, business_id, pillar_code) WHERE business_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
 Table employee_profile {
   employee_profile_id "bigint" [not null, pk]
   person_id "bigint" [not null]
@@ -745,122 +753,252 @@ Table audit_event {
   }
 }
 Ref: person.(person_id) - account.(person_id)
+// R001: children per parent 0..1; parents per child 1
 Ref: session.(account_id) > account.(account_id)
+// R002: children per parent 0..many; parents per child 1
 Ref: account_access_role.(account_id) > account.(account_id)
+// R003: children per parent 0..many; parents per child 1
 Ref: account_access_role.(role_code) > access_role.(role_code)
+// R004: children per parent 0..many; parents per child 1
 Ref: person_role.(person_id) > person.(person_id)
+// R005: children per parent 0..many; parents per child 1
 Ref: affiliation.(person_id) > person.(person_id)
+// R006: children per parent 0..many; parents per child 1
 Ref: affiliation.(organization_id) > organization.(organization_id)
+// R007: children per parent 0..many; parents per child 1
 Ref: exchange_rate.(from_currency) > currency.(currency_code)
+// R008: children per parent 0..many; parents per child 1
 Ref: exchange_rate.(to_currency) > currency.(currency_code)
+// R009: children per parent 0..many; parents per child 1
 Ref: inquiry.(submitter_person_id) > person.(person_id)
-Ref: inquiry.(submitter_account_id) > account.(account_id)
+// R010: children per parent 0..many; parents per child 1
 Ref: inquiry.(acting_organization_id) > organization.(organization_id)
+// R011: children per parent 0..many; parents per child 0..1
 Ref: inquiry.(owner_account_id) > account.(account_id)
+// R012: children per parent 0..many; parents per child 0..1
+Ref: inquiry.(inquiry_id) - inquiry_authentication.(inquiry_id)
+// R013: children per parent 0..1; parents per child 1
+Ref: inquiry_authentication.(account_id) > account.(account_id)
+// R014: children per parent 0..many; parents per child 1
 Ref: inquiry_revision.(inquiry_id) > inquiry.(inquiry_id)
+// R015: children per parent 0..many; parents per child 1
 Ref: inquiry_revision.(inquiry_type_code) > inquiry_type.(inquiry_type_code)
+// R016: children per parent 0..many; parents per child 1
 Ref: inquiry_pillar.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R017: children per parent 1..many; parents per child 1
 Ref: inquiry_pillar.(pillar_code) > pillar.(pillar_code)
+// R018: children per parent 0..many; parents per child 1
 Ref: inquiry_support.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R019: children per parent 1..many; parents per child 1
 Ref: inquiry_support.(support_code) > support_type.(support_code)
+// R020: children per parent 0..many; parents per child 1
 Ref: inquiry_contact.(inquiry_id) > inquiry.(inquiry_id)
+// R021: children per parent 0..many; parents per child 1
 Ref: inquiry_contact.(person_id) > person.(person_id)
+// R022: children per parent 0..many; parents per child 1
 Ref: inquiry_note.(inquiry_id) > inquiry.(inquiry_id)
+// R023: children per parent 0..many; parents per child 1
 Ref: inquiry_note.(author_account_id) > account.(account_id)
+// R024: children per parent 0..many; parents per child 1
 Ref: inquiry_status_event.(inquiry_id) > inquiry.(inquiry_id)
+// R025: children per parent 0..many; parents per child 1
 Ref: inquiry_status_event.(actor_account_id) > account.(account_id)
+// R026: children per parent 0..many; parents per child 1
 Ref: project_pillar.(project_id) > project.(project_id)
+// R027: children per parent 0..many; parents per child 1
 Ref: project_pillar.(pillar_code) > pillar.(pillar_code)
+// R028: children per parent 0..many; parents per child 1
 Ref: business_pillar.(business_id) > business.(business_id)
+// R029: children per parent 0..many; parents per child 1
 Ref: business_pillar.(pillar_code) > pillar.(pillar_code)
+// R030: children per parent 0..many; parents per child 1
 Ref: business_project.(business_id) > business.(business_id)
+// R031: children per parent 0..many; parents per child 1
 Ref: business_project.(project_id) > project.(project_id)
+// R032: children per parent 0..many; parents per child 1
 Ref: participation_period.(business_project_id) > business_project.(business_project_id)
+// R033: children per parent 0..many; parents per child 1
 Ref: field_entry.(project_id) > project.(project_id)
+// R034: children per parent 0..many; parents per child 0..1
 Ref: field_entry.(business_id) > business.(business_id)
+// R035: children per parent 0..many; parents per child 0..1
 Ref: field_entry.(pillar_code) > pillar.(pillar_code)
+// R036: children per parent 0..many; parents per child 1
 Ref: field_entry.(recorded_by) > account.(account_id)
+// R037: children per parent 0..many; parents per child 1
+Ref: field_entry.(project_id, pillar_code) > project_pillar.(project_id, pillar_code)
+// R038: children per parent 0..many; parents per child 0..1
+Ref: field_entry.(business_id, pillar_code) > business_pillar.(business_id, pillar_code)
+// R039: children per parent 0..many; parents per child 0..1
 Ref: field_revision.(field_entry_id) > field_entry.(field_entry_id)
+// R040: children per parent 0..many; parents per child 1
 Ref: field_revision.(base_revision_id) > field_revision.(field_revision_id)
+// R041: children per parent 0..many; parents per child 0..1
 Ref: field_revision.(created_by) > account.(account_id)
+// R042: children per parent 0..many; parents per child 1
 Ref: field_revision.(field_revision_id) - field_review.(field_revision_id)
+// R043: children per parent 0..1; parents per child 1
 Ref: field_review.(reviewed_by) > account.(account_id)
+// R044: children per parent 0..many; parents per child 1
 Ref: media_asset.(uploaded_by) > account.(account_id)
+// R045: children per parent 0..many; parents per child 1
 Ref: consent.(subject_person_id) > person.(person_id)
+// R046: children per parent 0..many; parents per child 1
 Ref: consent.(given_by_person_id) > person.(person_id)
+// R047: children per parent 0..many; parents per child 1
 Ref: media_consent.(media_asset_id) > media_asset.(media_asset_id)
+// R048: children per parent 0..many; parents per child 1
 Ref: media_consent.(consent_id) > consent.(consent_id)
+// R049: children per parent 0..many; parents per child 1
 Ref: field_media.(field_revision_id) > field_revision.(field_revision_id)
+// R050: children per parent 0..many; parents per child 1
 Ref: field_media.(media_asset_id) > media_asset.(media_asset_id)
+// R051: children per parent 0..many; parents per child 1
 Ref: field_consent.(field_revision_id) > field_revision.(field_revision_id)
+// R052: children per parent 0..many; parents per child 1
 Ref: field_consent.(consent_id) > consent.(consent_id)
+// R053: children per parent 0..many; parents per child 1
 Ref: document_version.(document_id) > document.(document_id)
+// R054: children per parent 0..many; parents per child 1
 Ref: document_version.(uploaded_by) > account.(account_id)
+// R055: children per parent 0..many; parents per child 1
 Ref: business_report.(business_id) > business.(business_id)
+// R056: children per parent 0..many; parents per child 1
 Ref: report_revision.(business_report_id) > business_report.(business_report_id)
+// R057: children per parent 0..many; parents per child 1
 Ref: field_revision.(field_revision_id) - report_revision.(field_revision_id)
+// R058: children per parent 0..1; parents per child 0..1
 Ref: report_revision.(currency_code) > currency.(currency_code)
+// R059: children per parent 0..many; parents per child 1
 Ref: report_revision.(submitted_by) > account.(account_id)
+// R060: children per parent 0..many; parents per child 1
 Ref: report_revision.(report_revision_id) - report_review.(report_revision_id)
+// R061: children per parent 0..1; parents per child 1
 Ref: report_review.(reviewed_by) > account.(account_id)
+// R062: children per parent 0..many; parents per child 1
 Ref: report_evidence.(report_revision_id) > report_revision.(report_revision_id)
+// R063: children per parent 0..many; parents per child 1
 Ref: report_evidence.(document_version_id) > document_version.(document_version_id)
+// R064: children per parent 0..many; parents per child 1
 Ref: annual_issue.(business_id) > business.(business_id)
+// R065: children per parent 0..many; parents per child 1
 Ref: annual_issue.(issued_by) > account.(account_id)
+// R066: children per parent 0..many; parents per child 1
 Ref: annual_issue.(supersedes_id) > annual_issue.(annual_issue_id)
+// R067: children per parent 0..many; parents per child 0..1
 Ref: annual_issue.(document_version_id) > document_version.(document_version_id)
+// R068: children per parent 0..many; parents per child 1
 Ref: annual_issue_month.(annual_issue_id) > annual_issue.(annual_issue_id)
+// R069: children per parent 1..many; parents per child 1
 Ref: annual_issue_month.(report_revision_id) > report_revision.(report_revision_id)
+// R070: children per parent 0..many; parents per child 1
 Ref: donation.(recipient_organization_id) > organization.(organization_id)
+// R071: children per parent 0..many; parents per child 1
 Ref: donation.(donor_person_id) > person.(person_id)
+// R072: children per parent 0..many; parents per child 0..1
 Ref: donation.(donor_organization_id) > organization.(organization_id)
+// R073: children per parent 0..many; parents per child 0..1
 Ref: donation.(acting_person_id) > person.(person_id)
+// R074: children per parent 0..many; parents per child 0..1
 Ref: donation_revision.(donation_id) > donation.(donation_id)
+// R075: children per parent 0..many; parents per child 1
 Ref: donation_revision.(currency_code) > currency.(currency_code)
+// R076: children per parent 0..many; parents per child 1
 Ref: donation_revision.(evidence_version_id) > document_version.(document_version_id)
+// R077: children per parent 0..many; parents per child 1
 Ref: donation_revision.(recorded_by) > account.(account_id)
+// R078: children per parent 0..many; parents per child 1
 Ref: donation_revision.(donation_revision_id) - donation_review.(donation_revision_id)
+// R079: children per parent 0..1; parents per child 1
 Ref: donation_review.(reviewed_by) > account.(account_id)
+// R080: children per parent 0..many; parents per child 1
 Ref: donation_allocation.(donation_revision_id) > donation_revision.(donation_revision_id)
+// R081: children per parent 0..many; parents per child 1
 Ref: donation_allocation.(project_id) > project.(project_id)
+// R082: children per parent 0..many; parents per child 0..1
 Ref: donation_allocation.(business_id) > business.(business_id)
+// R083: children per parent 0..many; parents per child 0..1
 Ref: donation_allocation.(pillar_code) > pillar.(pillar_code)
+// R084: children per parent 0..many; parents per child 0..1
 Ref: donation_event.(donation_id) > donation.(donation_id)
+// R085: children per parent 0..many; parents per child 1
 Ref: donation_event.(currency_code) > currency.(currency_code)
+// R086: children per parent 0..many; parents per child 1
 Ref: donation_event.(evidence_version_id) > document_version.(document_version_id)
+// R087: children per parent 0..many; parents per child 1
 Ref: donation_event.(recorded_by) > account.(account_id)
+// R088: children per parent 0..many; parents per child 1
 Ref: work_log.(worker_person_id) > person.(person_id)
+// R089: children per parent 0..many; parents per child 1
 Ref: work_log.(sponsoring_organization_id) > organization.(organization_id)
+// R090: children per parent 0..many; parents per child 0..1
 Ref: work_revision.(work_log_id) > work_log.(work_log_id)
+// R091: children per parent 0..many; parents per child 1
 Ref: work_revision.(recorded_by) > account.(account_id)
+// R092: children per parent 0..many; parents per child 1
 Ref: work_revision.(work_revision_id) - work_review.(work_revision_id)
+// R093: children per parent 0..1; parents per child 1
 Ref: work_review.(reviewed_by) > account.(account_id)
+// R094: children per parent 0..many; parents per child 1
 Ref: work_allocation.(work_revision_id) > work_revision.(work_revision_id)
+// R095: children per parent 0..many; parents per child 1
 Ref: work_allocation.(project_id) > project.(project_id)
+// R096: children per parent 0..many; parents per child 0..1
 Ref: work_allocation.(business_id) > business.(business_id)
+// R097: children per parent 0..many; parents per child 0..1
 Ref: work_allocation.(pillar_code) > pillar.(pillar_code)
+// R098: children per parent 0..many; parents per child 1
+Ref: work_allocation.(project_id, pillar_code) > project_pillar.(project_id, pillar_code)
+// R099: children per parent 0..many; parents per child 0..1
+Ref: work_allocation.(business_id, pillar_code) > business_pillar.(business_id, pillar_code)
+// R100: children per parent 0..many; parents per child 0..1
 Ref: person.(person_id) - employee_profile.(person_id)
+// R101: children per parent 0..1; parents per child 1
 Ref: payroll_mapping.(employee_profile_id) > employee_profile.(employee_profile_id)
+// R102: children per parent 0..many; parents per child 1
 Ref: payroll_mapping.(payroll_provider_id) > payroll_provider.(payroll_provider_id)
+// R103: children per parent 0..many; parents per child 1
 Ref: payroll_export_batch.(payroll_provider_id) > payroll_provider.(payroll_provider_id)
+// R104: children per parent 0..many; parents per child 1
 Ref: payroll_export_batch.(created_by) > account.(account_id)
+// R105: children per parent 0..many; parents per child 1
 Ref: payroll_export_batch.(replaces_batch_id) > payroll_export_batch.(payroll_export_batch_id)
+// R106: children per parent 0..many; parents per child 0..1
 Ref: payroll_export_item.(payroll_export_batch_id) > payroll_export_batch.(payroll_export_batch_id)
+// R107: children per parent 0..many; parents per child 1
 Ref: payroll_export_item.(work_revision_id) > work_revision.(work_revision_id)
+// R108: children per parent 0..many; parents per child 1
 Ref: content_revision.(content_page_id) > content_page.(content_page_id)
+// R109: children per parent 0..many; parents per child 1
 Ref: content_revision.(author_account_id) > account.(account_id)
+// R110: children per parent 0..many; parents per child 1
 Ref: publication.(content_revision_id) > content_revision.(content_revision_id)
+// R111: children per parent 0..many; parents per child 1
 Ref: publication.(actor_account_id) > account.(account_id)
+// R112: children per parent 0..many; parents per child 1
 Ref: content_media.(content_revision_id) > content_revision.(content_revision_id)
+// R113: children per parent 0..many; parents per child 1
 Ref: content_media.(media_asset_id) > media_asset.(media_asset_id)
+// R114: children per parent 0..many; parents per child 1
 Ref: content_source.(content_revision_id) > content_revision.(content_revision_id)
+// R115: children per parent 0..many; parents per child 1
 Ref: content_source.(field_revision_id) > field_revision.(field_revision_id)
+// R116: children per parent 0..many; parents per child 1
 Ref: ai_run.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R117: children per parent 0..many; parents per child 0..1
 Ref: ai_run.(reviewed_by) > account.(account_id)
+// R118: children per parent 0..many; parents per child 0..1
 Ref: ai_source.(ai_run_id) > ai_run.(ai_run_id)
+// R119: children per parent 0..many; parents per child 1
 Ref: ai_source.(field_revision_id) > field_revision.(field_revision_id)
+// R120: children per parent 0..many; parents per child 1
 Ref: ai_override.(ai_run_id) > ai_run.(ai_run_id)
+// R121: children per parent 0..many; parents per child 1
 Ref: ai_override.(actor_account_id) > account.(account_id)
+// R122: children per parent 0..many; parents per child 1
 Ref: email_outbox.(inquiry_id) > inquiry.(inquiry_id)
+// R123: children per parent 0..many; parents per child 0..1
 Ref: email_outbox.(ai_run_id) > ai_run.(ai_run_id)
+// R124: children per parent 0..many; parents per child 0..1
 Ref: audit_event.(actor_account_id) > account.(account_id)
+// R125: children per parent 0..many; parents per child 0..1

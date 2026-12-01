@@ -1,5 +1,6 @@
 {
   "application": "LibreOffice headless reopen/recalculation, not Microsoft Excel",
+  "source_workbook_sha256": "0a2dc89e08ea6e94325d5ead91898e0787f32744a1dd3ccc3ab8c05c0cb250ea",
   "sheets": [
     "Read me",
     "Original",
