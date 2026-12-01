@@ -975,3 +975,10 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Files: review, normalization discussion, decisions, status, source index and log. Preserve authoritative PRD and existing edits. No application, AWS, database or payroll integration changes.
 - Verification: documentation links/hidden-character checks, fresh remote main, exact six-file publication and content verification. No functional or accounting-compliance test claimed.
 - Open: asked Daniel for legal registration and ownership; accountant must confirm framework/edition, basis/currency/year and legal/donor obligations. Trello matching card update saved locally but unsynced. No complete legal inventory or compliant statements claimed.
+
+## 2026-12-01T22:13:29Z — seth — aws-instance-ingress-evidence
+
+- Requester/owner/tool: Seth Sherman / Seth / Codex desktop; clean main refreshed through a1fbe3c, preserving concurrent team and local work.
+- User-supplied evidence: instance group sg-0b658223c4a7bc03e; rule sgr-0ebb6d90ded6c7c33 permits TCP 80 from sg-0b0010b96a7da66b5. The row displays the AWSEBSecurityGroup name recorded in the linked research. No independent AWS read.
+- Interpretation/next: expected proxy-port source-group pattern; verify source group belongs to the actual intex-web ALB using its Security tab. Supplied row alone does not prove complete attached-group inventory or absence of other ingress. No new design/permission decision.
+- Files/sources/checks: status, decisions, AWS research and this log; current user row and official AWS ALB security-group guide. Four-file documentation diff and whitespace checked. No AWS/app mutation, runtime test or deployment. Context-only main writeback; follows 2026-12-01T22:09:26Z seth public-subnet-association evidence.

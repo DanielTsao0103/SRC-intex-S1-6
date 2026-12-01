@@ -1,5 +1,9 @@
 # Decision register
 
+## AWS instance ingress evidence — 2026-12-01T22:13:29Z
+
+**User-supplied result, no new decision:** instance group `sg-0b658223c4a7bc03e` has a supplied TCP 80 rule sourced from `sg-0b0010b96a7da66b5`. Retain this expected source-group pattern while verifying actual ALB membership and complete attached-rule inventory. No permission or SG mutation authorized/performed by this check. [Evidence](research/2026-12-01-seth-aws-deployment-brainstorm.md#instance-inbound-rule-supplied).
+
 ## AWS public association evidence — 2026-12-01T22:09:26Z
 
 **User-supplied result, no new design decision:** the requested public route-table association rows match both planned public subnet IDs/CIDRs. This advances routing evidence, not full network/security verification. Next read-only stage is instance security-group membership/inbound rules; retain existing public-app/private-DB/no-NAT design. [Evidence and limits](research/2026-12-01-seth-aws-deployment-brainstorm.md#public-subnet-association-rows-supplied).

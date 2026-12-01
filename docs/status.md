@@ -1,5 +1,9 @@
 # Project status
 
+## AWS instance ingress row supplied — 2026-12-01T22:13:29Z
+
+**User-supplied console evidence:** instance security group `sg-0b658223c4a7bc03e`; inbound rule `sgr-0ebb6d90ded6c7c33` allows TCP 80 from source group `sg-0b0010b96a7da66b5`. This matches the intended group-restricted proxy-port pattern, pending confirmation that the source group belongs to the intex-web ALB and that all attached groups/rules were supplied. No public CIDR, SSH or direct Node-port allowance appears in the supplied row; absence of other rules is not independently verified. Next inspect the ALB's Security tab for source-group membership. No AWS changes.
+
 ## AWS public subnet associations supplied — 2026-12-01T22:09:26Z
 
 **Confirmed user-supplied console evidence:** after the requested Explicit subnet associations check on public table `rtb-0065d32a0d5e09181`, Seth supplied exactly the planned public rows: `subnet-0f94b2ef0809b2ec8` / 10.20.2.0/24 / us-west-1c and `subnet-0e3d74033fcc29c29` / 10.20.1.0/24 / us-west-1a. Combined with the preceding active IGW default-route row, this supports the intended public-subnet routing. Table/tab identity follows the request; Codex has not independently read AWS. Next inspect the running intex-web EC2 instance's attached security groups and inbound rules. Actual EC2 addressing, private DB routing, ALB/instance SG restrictions, IAM and managed updates remain unverified. No configuration changed.

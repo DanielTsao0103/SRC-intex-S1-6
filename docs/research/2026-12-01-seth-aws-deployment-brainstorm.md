@@ -1,5 +1,11 @@
 # AWS deployment brainstorm for SR&C
 
+## Instance inbound rule supplied
+
+Date: 2026-12-01T22:13:29Z. In response to the running intex-web instance Security check, Seth supplied group ID `sg-0b658223c4a7bc03e` and inbound rule `sgr-0ebb6d90ded6c7c33`, TCP port 80, source `sg-0b0010b96a7da66b5`. The row's Security groups column shows `awseb-e-n9hkzu7pfg-stack-AWSEBSecurityGroup-Ag6RmT6iSl77`. Preserve the distinction: that displayed name is not proof of the source group's ownership. Instance ID and complete attached-group/rule inventory were not independently read.
+
+This is the expected source-group-restricted nginx proxy-port pattern. The one supplied row has no public CIDR, SSH or direct Node-port opening, but does not prove no other allow rules exist. Next inspect EC2 > Load Balancers > the intex-web Application Load Balancer > Security, checking whether `sg-0b0010b96a7da66b5` is attached. If ambiguous, identify the ALB by environment tags before interpreting membership. Then inspect ALB inbound/outbound rules/listeners and complete remaining instance/private-DB/IAM/update checks. A security-group source is an allowed source identity, not a website URL or a blanket VPC range. [Official AWS ALB group guidance](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-update-security-groups.html) refreshed: targets should accept ingress from the ALB group, and ALB groups must allow listener/health traffic. No AWS mutation, deployment or runtime test this turn.
+
 ## Public subnet association rows supplied
 
 Date: 2026-12-01T22:09:26Z. Seth supplied two rows in response to the same public route table's **Subnet associations > Explicit subnet associations** request: `intex-subnet-public2-us-west-1c`, `subnet-0f94b2ef0809b2ec8`, 10.20.2.0/24; and `intex-subnet-public1-us-west-1a`, `subnet-0e3d74033fcc29c29`, 10.20.1.0/24. No extra rows were supplied. These match the plan and, together with the preceding active `0.0.0.0/0` IGW route, support the public routing path. Source is user-pasted console evidence; table/tab identity follows the prompt and is not in the rows themselves. Actual EC2 addressing, private DB table isolation and SG restrictions remain separate checks.
