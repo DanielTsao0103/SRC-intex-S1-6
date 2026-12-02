@@ -7,7 +7,7 @@ Start with [SUBMISSION-READINESS.md](SUBMISSION-READINESS.md) for the remaining 
 ## What to turn in
 
 - `src-normalization.xlsx`: original records, 1NF, 2NF, 3NF, and a separate surrogate-key stage; supporting dictionary and decision notes.
-- `src-erd.pdf`: printable full-field ERD, with types, keys, cardinality, optionality and cross-page references. Editable sources are `src-erd.mmd` and `src-erd.dbml`.
+- `src-erd.pdf`: one-page complete ERD with every table and connector, PostgreSQL types, keys and crow's-foot cardinality/optionality. `src-erd.png` is the 10,000-pixel image; `src-erd.svg` is the zoomable vector image. See `ERD-GUIDE.md`; editable sources also include DOT, Mermaid and DBML.
 - `src-create-populate.sql`: one upload-friendly PostgreSQL create/populate file. The separate numbered scripts, report queries and rejection tests are also included; follow `SQL-README.md` for execution.
 - `src-ai-disclosure.pdf`: separate disclosure required by the original course brief, with editable `ai-disclosure.md`. Daniel has confirmed human review of AI-produced work; add further specific edits or integration work only if actually performed.
 
@@ -15,7 +15,7 @@ The repository's December 1 assignment-source audit records file uploads for Exc
 
 ## Verification completed
 
-The workbook passed saved-file checks and a separate LibreOffice reopen/recalculation. All nine worked families reconstruct their source examples, including a left join that preserves guest inquiries. The 36-page ERD covers 67 tables, 408 fields and 125 foreign-key relationships, with structural and visual review. PostgreSQL created and populated the model with 112 synthetic rows; 20 baseline and 34 additional integrity/reporting cases passed, plus two actual concurrent-session checks. A small Python demonstration read, updated and reread a record in actual PostgreSQL, then rolled back its test edit.
+The workbook passed saved-file checks and a separate LibreOffice reopen/recalculation. All nine worked families reconstruct their source examples, including a left join that preserves guest inquiries. The single-page connected ERD covers 67 tables, 408 fields and 125 foreign-key relationships, with structural and visual review. PostgreSQL created and populated the model with 112 synthetic rows; 20 baseline and 34 additional integrity/reporting cases passed, plus two actual concurrent-session checks. A small Python demonstration read, updated and reread a record in actual PostgreSQL, then rolled back its test edit.
 
 Independent automated review found and corrected actual key, history, reporting and SQL integrity problems. Detailed evidence and remaining limits are included under `../review/`. These results do not imply production load/security testing or completion of the team's application.
 

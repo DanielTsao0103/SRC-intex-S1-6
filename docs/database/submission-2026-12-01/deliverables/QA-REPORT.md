@@ -34,6 +34,10 @@ The SQL README explains the transaction protocol these teaching guards require. 
 
 A subsequent assignment review improved the workbook explanations without changing the SQL model or adding features. Daniel confirmed that all AI-produced work has been reviewed by a human; the separate disclosure now records that confirmation. See `SUBMISSION-READINESS.md` and `../review/assignment-grader-review.md` for the current submission assessment. The executed database results above remain the earlier, unchanged SQL evidence.
 
+## ERD presentation correction
+
+Daniel rejected the multi-page ERD reference packet. The current `src-erd.pdf` is one complete vector canvas, with matching SVG and 10,000-pixel PNG. Independent coverage/cardinality and visual checks are in `../review/erd-poster-review.md`; all 67 tables, 408 fields and 125 connectors remain. Earlier checks referring to 36 pages describe the superseded layout, not the current PDF.
+
 ## Still open before release or final submission
 
 - Daniel and the team must review and adopt the schema, including Drew's ERD reconciliation.

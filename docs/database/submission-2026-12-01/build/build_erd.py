@@ -1,4 +1,4 @@
-"""Render the canonical schema as an editable ERD and a readable PDF packet."""
+"""Generate editable schema sources and an optional reference packet, not the submission ERD."""
 from __future__ import annotations
 import json, hashlib, re, csv
 from pathlib import Path
@@ -104,7 +104,7 @@ def run() -> None:
         for r in relations:
             f=r['fk']
             writer.writerow([r['id'],r['child'],', '.join(f['columns']),f['ref_table'],', '.join(f['ref_columns']),'1' if r['parent_min'] else '0..1',str(r['child_min'])+'..'+r['child_max']])
-    pdf=OUT/'src-erd.pdf'; c=canvas.Canvas(str(pdf),pagesize=(W,H))
+    pdf=REVIEW/'erd-reference-packet.pdf'; c=canvas.Canvas(str(pdf),pagesize=(W,H))
     c.setTitle('SR&C database relationship diagram'); c.setAuthor('SR&C - Team 1-06')
     page=0; coverage=[]; relcoverage=[]; placements=[]
     def text(x,y,s,size=9,bold=False,color=INK):
@@ -231,7 +231,7 @@ def run() -> None:
     assert len(relcoverage)==len(relations) and len(set(relcoverage))==len(relations)
     assert all(t['name'] in extracted for t in tables)
     result=dict(schema_sha256=hashlib.sha256(raw).hexdigest(),tables=len(tables),fields=len(coverage),relationships=len(relations),pages=len(reader.pages),placements=placements,checks=['Every canonical field rendered once in its owning table','Every canonical FK has a diagram edge and exact cardinality statement','Every page layout above footer','Every table name present in saved PDF text'],visual_review='Pending rendered-page inspection')
-    (REVIEW/'erd-coverage.json').write_text(json.dumps(result,indent=2)+'\n')
+    (REVIEW/'erd-reference-coverage.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='placements'}))
 
 if __name__=='__main__': run()

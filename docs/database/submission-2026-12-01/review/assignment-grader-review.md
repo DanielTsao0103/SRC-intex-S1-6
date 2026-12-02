@@ -1,5 +1,7 @@
 # Assignment-focused grading review
 
+**Presentation superseded:** Daniel subsequently rejected the multi-page ERD. The current deliverable is the one-page connected diagram reviewed in `erd-poster-review.md`; this earlier assessment does not establish acceptance of the old layout.
+
 Reviewed December 1, 2026. This is an independent estimated grading review, not an instructor grade or a claim about an AI detector. The actual instructor weighting and the classroom example implied by “as we have done in class” were not supplied. The weights below are explicitly illustrative.
 
 ## Actual assignment standard

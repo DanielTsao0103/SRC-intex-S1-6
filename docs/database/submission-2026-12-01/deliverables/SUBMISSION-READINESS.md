@@ -9,7 +9,7 @@ The independent artifact estimate improved from **89/100 to 94/100** after targe
 | Upload | File | What the reviewer should see |
 |---|---|---|
 | Normalization | `src-normalization.xlsx` | Original, 1NF, 2NF, 3NF and a separate later surrogate-key tab; keys, dependencies, worked changes and complete supporting field lineage. |
-| ERD | `src-erd.pdf` | Every field and PostgreSQL type, relationships, cardinality and optionality; page 1 indexes the detailed diagrams. |
+| ERD | `src-erd.pdf` | Every field and PostgreSQL type, relationships, cardinality and optionality; all 67 tables and 125 connectors share one canvas. |
 | SQL | `src-create-populate.sql` | Creates and populates PostgreSQL; see `SQL-README.md` for the disposable database and extension prerequisites. |
 | AI disclosure | `src-ai-disclosure.pdf` | Actual AI assistance and the team's own work. Daniel has confirmed human review of all AI-produced work; no unverified manual testing or integration is claimed. |
 

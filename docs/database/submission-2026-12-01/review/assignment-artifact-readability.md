@@ -1,5 +1,7 @@
 # Assignment artifact readability review
 
+**Presentation superseded:** Daniel subsequently rejected the multi-page ERD. The current deliverable is the one-page connected diagram reviewed in `erd-poster-review.md`; this earlier assessment does not establish acceptance of the old layout.
+
 Reviewed December 1, 2026. This review concerns the saved workbook and PDFs, not an official instructor grade. Baseline files and rendered workbook regions are preserved in `pre-readability/` before targeted edits.
 
 ## Excel: demonstrated work and remaining clarity
