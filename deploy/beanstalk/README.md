@@ -21,3 +21,6 @@ ADMIN_USERNAME=SRCAdmin ADMIN_PASSWORD='<password>' node seed-admin.mjs
 ```
 
 The script applies `sql/001_staff_accounts.sql` (idempotent, grants the tables to `intex_app`) and creates the Admin once. The app needs no restart. The session cookie gets the Secure flag automatically when the request arrives over HTTPS (via `X-Forwarded-Proto`), so no setting is needed before or after HTTPS is added.
+# Staff Cognito mode
+
+For the migration, Cognito configuration, TypeScript client and login page example, see [Staff sign-in with Cognito](../../docs/backend/staff-cognito-mfa.md).

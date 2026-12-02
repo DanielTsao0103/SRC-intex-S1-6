@@ -1,5 +1,9 @@
 # Project status
 
+## Staff Cognito MFA integration branch, December 2, 2026
+
+The branch adds a Cognito Managed Login callback, shared PostgreSQL cookie sessions and a TypeScript integration example for Ivy's employee login. Cognito mode requires signed proof of password plus authenticator code before issuing a session. The login page wiring, Cognito pool configuration, migration application and live HTTPS acceptance check remain rollout work. [Implementation and rollout](backend/staff-cognito-mfa.md)
+
 ## Live GitHub-source release published through AWS Core - 2026-12-02T18:21:21Z
 
 Daniel authorized a live publication. Codex deployed source commit1e8e4c79fb506cccbab943e549f0f5311ec447ba from its successful GitHub Actions ZIP to intex-web as intex-publish-1e8e4c7-20261202T181955Z. AWS reports exact version Ready/Green/Ok; public page/CSS and both health endpoints return HTTP200; database readiness is ready. [Release receipt, source, rollback and limits](handoffs/2026-12-02-live-aws-publication.md).

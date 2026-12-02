@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
+import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
 
 const app = express();
 // One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
@@ -92,11 +93,12 @@ const authPool = dbConfigured ? new pg.Pool({
   ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2', checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate) },
 }) : null;
 authPool?.on('error', () => {});
+const cognito = readStaffAuthConfig(process.env);
 // First-run setup, using the app's own database login (no admin access needed): create the
 // staff tables if the login has permission, and if there are no accounts yet, create the
 // first Admin. ADMIN_USERNAME / ADMIN_PASSWORD override the defaults. The default password is
 // a TEST value that must be changed from the Employees page after the first sign in.
-const setup = { state: 'pending', code: null };
+const setup = { state: cognito ? 'managed' : 'pending', code: null };
 async function bootstrapAuth() {
   try {
     // Only try to create the tables when they are missing; creating needs more permission than using.
@@ -115,11 +117,18 @@ async function bootstrapAuth() {
     setTimeout(() => void bootstrapAuth(), 60_000).unref();
   }
 }
-if (authPool) void bootstrapAuth();
+if (authPool && !cognito) void bootstrapAuth();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
-app.use('/api/v1', authPool
-  ? createAuthRouter({ query: (text, params) => authPool.query(text, params) })
-  : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
+const authUnavailable = (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' });
+if (authPool) {
+  const query = (text, params) => authPool.query(text, params);
+  const auth = createAuthRouter({ query, cognito });
+  if (cognito) mountCognitoStaffRoutes(app, { config: cognito, query, issueSession: auth.issueCognitoSession });
+  app.use('/api/v1', auth);
+} else {
+  app.get(['/auth/login', '/auth/callback'], authUnavailable);
+  app.use('/api/v1', authUnavailable);
+}
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
