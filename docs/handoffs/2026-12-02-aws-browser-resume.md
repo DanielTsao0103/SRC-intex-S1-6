@@ -1,5 +1,24 @@
 # AWS browser deployment continuation
 
+## IAM login verified; project role assumption denied - 2026-12-02T01:36:04Z
+
+Live standard CloudShell STS now confirms `arn:aws:iam::455394301525:user/student-admin`; the prior root-session blocker is resolved. Both the console role switch and a CLI AssumeRole request to `arn:aws:iam::754947719325:role/Intex-AppDeployer` failed. CLI returned AccessDenied for this exact source user and target role.
+
+A source-user policy simulation for sts:AssumeRole on that role returned `allowed`, missing context `[]`, boundary detail `null`, with **supplied simulation context** aws:MultiFactorAuthPresent=true. IAM lists an enrolled MFA device. Neither result proves that the live session satisfies the target trust's MFA condition. The target role's existence, current trust, possible explicit deny and effective permissions remain unverified. [AWS explains why simulation can differ from live authorization](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html).
+
+### Next read-only check in Seth's project account
+
+Seth or another authorized project-account administrator should run these in standard CloudShell and share the nonsecret output:
+
+```bash
+aws sts get-caller-identity --query '{Account:Account,Arn:Arn}' --output json --no-cli-pager
+aws iam get-role --role-name Intex-AppDeployer --query '{Arn:Role.Arn,Trust:Role.AssumeRolePolicyDocument,Boundary:Role.PermissionsBoundary}' --output json --no-cli-pager
+aws iam list-role-policies --role-name Intex-AppDeployer --output json --no-cli-pager
+aws iam list-attached-role-policies --role-name Intex-AppDeployer --output json --no-cli-pager
+```
+
+Verify the account is 754947719325. Inspect the returned trust and relevant policy documents before proposing a change; do not blindly replace trust, remove MFA or grant AdministratorAccess. The historical role was intended for pipeline operations only, which may still be insufficient for Beanstalk/secret setup even after assumption works. No credentials, secret values or temporary session keys were displayed; no IAM/configuration/resource changes or deployment occurred.
+
 ## Cross-account check found root session; IAM login required - 2026-12-02T01:25:07Z
 
 The user authorized testing access from their own account. Live standard CloudShell STS returned Account `455394301525` and Arn `arn:aws:iam::455394301525:root`. The browser's student-admin IAM detail page was a viewed resource, not the logged-in identity.
@@ -42,6 +61,6 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 
 ## Current blocking step
 
-The user must first authenticate their own student-admin IAM identity in source account 455394301525 with MFA, then Codex can retry the documented role in project account 754947719325. Root cannot switch roles. Direct project-account sign-in remains an alternative only with authorized access; never ask for passwords or keys in chat. The current source account must not be treated as the deployment target. One read-only STS command and a failed role-switch attempt have been performed; no resource changes.
+The user is now signed in as the correct source IAM user, but the exact project role returns AccessDenied. Next inspect the target role's current trust and policies from an authorized project-account session using the commands above. The source simulation is not proof of target trust or live MFA context. Do not modify the source account's resources as a substitute for the project environment; deployment remains blocked on project access.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.

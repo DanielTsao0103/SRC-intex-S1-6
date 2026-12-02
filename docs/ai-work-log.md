@@ -1384,6 +1384,20 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Next / owner: user signs in as student-admin in own account; Codex retries existing cross-account role and checks actual capabilities. Direct project-account credentials need not be the first path.
 - Follows: 2026-12-02T01:06:56Z browser-deployment-continuation; original deployment objective remains active.
 
+## 2026-12-02T01:36:04Z - aws-owner - iam-session-role-denied
+
+- Entry ID: 2026-12-02T01:36:04Z-aws-owner-iam-session-role-denied.
+- Requester / owner / tool: current user continuing Seth's deployment lane / Codex desktop.
+- Request: resume the own-account cross-account check after the user reports signed in.
+- Branch: context-only main update based on 613d186de26ba67f535a8819542d210b25ba0499; dirty local checkout preserved.
+- Classification: verified IAM identity, live denial and simulation/enrollment results; unresolved root cause.
+- Evidence: live STS returns student-admin account455394301525; console role switch fails and CLI AssumeRole on project Intex-AppDeployer returns AccessDenied. Source simulation returns allowed with supplied MFA=true, missing context [], boundary detail null. IAM reports one enrolled MFA device; this does not verify the live session's MFA context or target trust.
+- Changes/files: this log, status and [continuation handoff](handoffs/2026-12-02-aws-browser-resume.md) now record the new blocker and exact read-only target-account diagnostic commands.
+- Rationale/source: do not infer target authorization from a source-only simulation; live AWS results and official [simulator documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html).
+- Verification/limits: access checks only; no target account access, secret retrieval, IAM edits, application changes or deployment. Historical pipeline-only role permissions are not verified infrastructure permissions.
+- Next / owner: Seth or authorized project administrator provides current role trust and policy metadata; Codex diagnoses the exact restriction and resumes authorized setup when access is available. No message sent to Seth; no Daniel-owned card completion claimed.
+- Supersedes: root-login blocker in 2026-12-02T01:25:07Z source-account-role-access-check; broader deployment objective remains.
+
 ## 2026-12-02T01:36:37Z - Daniel - persona and future-data ERD scrutiny
 
 **Request:** scrutinize proposed simplifications against actual personas/use cases and useful future data. **Sources:** current repository's team-created Jeff/Samantha persona handoff and requirements, not newly interviewed users; actual canonical columns; 13 hypothetical persona/operational-role scenarios. [Full assessment](database/erd-readability-2026-12-01/persona-data-review.md).

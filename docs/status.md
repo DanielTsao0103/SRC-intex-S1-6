@@ -1,5 +1,9 @@
 # Project status
 
+## Source IAM login verified; target role still denies access - 2026-12-02T01:36:04Z
+
+Live STS confirms student-admin in account455394301525. Console and CLI attempts to assume project Intex-AppDeployer fail; CLI returns AccessDenied. Source policy simulation allows the action with supplied MFA=true, and an MFA device is enrolled, but target trust and actual session MFA remain unverified. This supersedes the root-login blocker below. Next Seth/project administrator reads current role trust and policies; [exact commands and evidence](handoffs/2026-12-02-aws-browser-resume.md#iam-login-verified-project-role-assumption-denied---2026-12-02t013604z). No AWS policy/resource changes or deployment.
+
 ## Cross-account access test: current session is root - 2026-12-02T01:25:07Z
 
 Live CloudShell STS identified `arn:aws:iam::455394301525:root`; viewing student-admin in IAM did not mean that user was signed in. Attempting the documented project role returned a generic switch-role error. AWS disallows role switching from root, so the student's cross-account trust remains untested. Next authenticate as source-account student-admin with MFA, then retry Intex-AppDeployer and inspect actual permissions. No access-policy or cloud resource changes. [Evidence and next step](handoffs/2026-12-02-aws-browser-resume.md#cross-account-check-found-root-session-iam-login-required---2026-12-02t012507z).
