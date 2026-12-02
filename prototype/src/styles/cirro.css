@@ -24,7 +24,7 @@
 .public-home .site-header { margin-bottom: -76px; }
 .public-site .logo { font: 700 24px/1 Figtree, sans-serif; letter-spacing: -.02em; gap: 8px; color: #0a1a33; flex-shrink: 0; }
 .public-site .logo .brand-name { display: none; }
-.public-site .brand-symbol { display: inline-block; width: 22px; height: 22px; background: #3b9bff; border-radius: 11px 11px 11px 3px; }
+.public-site .brand-symbol { display: inline-block; width: 30px; height: 26px; background: url('/brand/shell-blue.png') center / contain no-repeat; }
 .workspace-site .brand-symbol { display: none; }
 .public-site .site-header nav { justify-content: center; gap: 26px; }
 .public-site .site-header nav a { font-size: 14px; font-weight: 600; color: #0a1a33; white-space: nowrap; }
