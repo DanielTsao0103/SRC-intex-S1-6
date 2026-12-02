@@ -89,8 +89,8 @@ try {
       for (const control of section.querySelectorAll('.support-options button')) assert.equal(control.getAttribute('aria-controls'), id);
     }
     await click(sections[0].querySelectorAll('.support-options button')[1]);
-    assert.ok(sections[0].querySelector('.support-detail').textContent.includes('Learning that reaches beyond campus'));
-    assert.ok(sections[1].querySelector('.support-detail').textContent.includes('A little care. A bigger possibility.'));
+    assert.ok(sections[0].querySelector('.support-detail').textContent.includes('Student teams, real problems'));
+    assert.ok(sections[1].querySelector('.support-detail').textContent.includes('Help families stay in school, safe and at work.'));
     assert.equal(sections[1].querySelector('.support-options button').getAttribute('aria-pressed'), 'true');
   });
 } finally { w.close(); }

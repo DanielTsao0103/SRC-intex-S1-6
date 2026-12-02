@@ -1559,3 +1559,18 @@ Next: restore a working scoped migration login through the existing administrato
 **Verified results.** A designer review found weak input borders even after the automated checks passed. The revised enabled-control borders use #6f869e on white. An isolated PostgreSQL fixture and Chromium exercised account creation and validation, deliberate role changes, revocation of an administrator’s own session, an editor handling donor/funder and volunteer/mentor samples, and a viewer reaching reports with editing disabled. These are simulations informed by Jeff and Samantha’s inquiry goals and the staff role definitions. Navigation was exercised at 320, 390, 767, 820, 1024 and 1280 CSS pixels. All 18 project regression suites passed. Axe reported violations in six of 20 baseline route/width combinations and zero in 22 revised combinations. Lighthouse accessibility snapshots scored 100 for overview, settings, employee accounts and KPI dashboard.
 
 **Limits and follow-up.** Keyboard paths were tested in Chromium. Real staff feedback, physical devices and manual VoiceOver/NVDA checks remain open. The previously reported hosted account setup issue is a separate hosting/database task. No production credential or site setting was used in this verification.
+
+
+### 2026-12-02T20:55:00Z-ivy-real-content-pass
+
+**Requester and scope.** Ivy asked to replace placeholder site copy with the client's real information and to mark every unfilled requirement with the exact text ADDITIONAL INFO NEEDED. Local only, not pushed. AI: Claude.
+
+**Sources (Original client).** SRCA Founders Bio (docx), SR&C Company Profile (CT 134 of 2026), BYU IS Students briefing deck (November 2026 program data), and the Fall 2026 INTEX brief. Figures are labeled "As of November 2026, source: SR&C program data".
+
+**Changes.** Home, About, three pillar pages, Businesses, Impact & Accountability (including a reserved impact map spot with a text fallback), Contact, Work With Us, Volunteer, Solomon Islands, footer, tagline, partners strip and editor defaults in model.ts now carry real content. New components/Needed.tsx and highlight styles make every gap findable: search the repo or the rendered site for ADDITIONAL INFO NEEDED. The earlier assistant-proposed mentorship hub was removed from public copy because no client document supports it.
+
+**Open conflicts to resolve with the client.** Employee count: briefing says 110, INTEX brief says about 115 (110 used). Funder: profile says the Lindley family, briefing says Orchard Charities (both named). Legal status wording "Charitable Trust Act, CT 134 of 2026" needs confirmation. The Home service photo gallery still shows archival U.S. Navy photos, not SR&C projects.
+
+**Verified.** tsc passes and all 18 verification suites pass after updating assertions that checked old placeholder wording. Visual check of Impact and partners sections in Chromium.
+
+**Still missing (all marked ADDITIONAL INFO NEEDED on the site).** Board members and named contact, history milestones, business start dates, staffing and sustainability progress, funds received and spent, annual reports, governance documents, impact map locations, donation method, volunteer roles, university project board details, official social accounts, privacy policy, photo credits and consent.

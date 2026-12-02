@@ -1,5 +1,9 @@
 # Project status
 
+## 2026-12-02T20:55:00Z - Ivy - Real client content on the public site; gh-pages updated
+
+Original client content from the founders bio, company profile and BYU briefing now replaces placeholder copy across the public pages. Every missing requirement is marked ADDITIONAL INFO NEEDED (search the repo or the site). A reserved impact map spot with a text fallback is on the Impact page. gh-pages was rebuilt with the staff login gate off, as for earlier static demos. 18 verification suites pass. Details and open conflicts (110 vs about 115 employees, Lindley family vs Orchard Charities as funder, legal status wording): [work log](ai-work-log.md#2026-12-02t205500z-ivy-real-content-pass).
+
 ## Live GitHub-source release published through AWS Core - 2026-12-02T18:21:21Z
 
 Daniel authorized a live publication. Codex deployed source commit1e8e4c79fb506cccbab943e549f0f5311ec447ba from its successful GitHub Actions ZIP to intex-web as intex-publish-1e8e4c7-20261202T181955Z. AWS reports exact version Ready/Green/Ok; public page/CSS and both health endpoints return HTTP200; database readiness is ready. [Release receipt, source, rollback and limits](handoffs/2026-12-02-live-aws-publication.md).

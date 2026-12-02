@@ -626,3 +626,33 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 /* Light blue and tan sections swap per page for rhythm */
 :is(.page-pillars-education, .page-impact) .story-page :is(.story-split, .story-pending) { background: #fbf0dd; box-shadow: 0 0 0 100vmax #fbf0dd; }
 .public-site .site-header nav a.login-pill, .public-site .site-header nav a.login-pill:hover, .public-site .site-header nav a.login-pill:focus-visible { text-decoration: none; }
+
+/* Content holes: every place the client still owes us information is highlighted and searchable. */
+.needed{background:#fff3cd;color:#7a1f1f;font-weight:700;padding:1px 6px;border-radius:4px;font-size:.92em;letter-spacing:.01em;white-space:normal}
+.story-needed span{white-space:nowrap}
+.story-facts .story-pending-list{grid-template-columns:1fr}
+.story-facts .story-pending-list>div{display:block}
+.story-facts .story-pending-list span{display:block;font-size:14px;line-height:1.6;margin-top:6px;color:#516078}
+.story-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin:32px 0}
+.story-results>div{border-top:2px solid #3b9bff;padding:18px 0}
+.story-results strong{display:block;font-size:clamp(36px,5vw,54px);letter-spacing:-.04em;line-height:1}
+.story-results span{display:block;font-size:14px;line-height:1.5;color:#516078;margin-top:8px}
+.story-contact-details{font-style:normal;font-size:16px;line-height:1.8;margin:32px 0}
+.story-contact-details a{color:inherit}
+.public-site .collaborator-static .collaborator-track{animation:none;width:100%}
+.public-site .collaborator-static .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px 56px;width:100%;padding:0}
+.public-site .collaborator-static .collaborator-window{mask-image:none}
+.public-site .collaborator-static .collaborator-logo{width:auto;flex:0 0 auto;height:auto;opacity:1}
+.public-site .collaborator-name{display:block;text-align:center;font-size:16px;line-height:1.4;font-weight:600;color:#fff}
+.public-site .collaborator-name small{display:block;font-weight:400;font-size:12px;color:#b1c4d6;margin-top:2px}
+
+/* Impact map spot: reserved frame for the map fed by approved field entries, with a text fallback. */
+.impact-map{margin:48px 0;padding:32px;border:1px solid #d4e2ee;border-radius:22px;background:#fff}
+.impact-map h2{margin:0 0 10px}
+.impact-map>p{font-size:15px;line-height:1.65;color:#516078;max-width:720px}
+.impact-map-frame{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;aspect-ratio:16/9;min-height:260px;margin:24px 0;border:2px dashed #8fb4d6;border-radius:18px;background:#eef5fb;color:#27415c;padding:24px}
+.impact-map-frame strong{font-size:18px}
+.impact-map-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.impact-map-list li{padding:14px 0;border-bottom:1px solid #e4ebf3;font-size:14px;line-height:1.5}
+.impact-map-list li strong{display:block;font-weight:600}
+@media(max-width:700px){.impact-map{padding:22px}.impact-map-list{grid-template-columns:1fr}.impact-map-frame{aspect-ratio:4/3}}
