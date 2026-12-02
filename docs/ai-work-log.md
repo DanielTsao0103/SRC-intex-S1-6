@@ -1321,3 +1321,18 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Checks / limits: official fields/syntax and additive documentation reviewed; no authenticated Codex AWS execution, secret value access, IAM mutation or deployment. Profile is not treated as verified role identity.
 - Next / owner: Seth runs get-instance-profile and describe-secret metadata queries in standard CloudShell; then prepare narrowly scoped role policy and secret-backed variables.
 - Follows: 2026-12-01T23:59:10Z cloudshell-line-continuation-fix. No new architecture decision or Daniel-owned card status change.
+
+## 2026-12-02T00:22:51Z - Daniel - complete connected ERD
+
+**Correction confirmed by Daniel:** The multi-page reference packet was not the requested ERD. He needs every table and connector visible together in one clean, industry-style database diagram. Earlier grading/QA acceptance of that presentation is superseded; structural completeness alone did not satisfy his format requirement.
+
+**Delivered candidate:** [one-page vector PDF, SVG and 10000-pixel PNG](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/42d1628dbf144c29ec4b6a217695759c096605ab/docs/database/submission-2026-12-01/deliverables), covering all 67 tables, 408 fields and 125 FK connectors on one canvas. Eight colored subject groups, standard crow-foot optional/one/many endpoints, PK/FK/unique-member/nullability markers and matching composite-FK labels. No schema, workbook-data or SQL behavior change. [Diagram guide](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/42d1628dbf144c29ec4b6a217695759c096605ab/docs/database/submission-2026-12-01/deliverables/ERD-GUIDE.md).
+
+**Verified:** independent checker compared actual SVG/PDF/layout with canonical fields, types, FK endpoints and all min/max cardinalities; 67 unique table boxes, 408 fields, 125 connectors, one PDF page, no overlapping tables, four composite-FK labels and three required-child minima. Inspected whole SVG/PDF renders and readable final-PNG crops. [Independent review](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/42d1628dbf144c29ec4b6a217695759c096605ab/docs/database/submission-2026-12-01/review/erd-poster-review.md). Large-format overview requires zoom for field detail; dense cross-domain lines remain, especially at shared account/program entities. No claim of zero connector crossings.
+
+**Publication/status:** PR16 artifact commit `42d1628dbf144c29ec4b6a217695759c096605ab` pushed with all 20 changed blob paths verified; candidate remains unmerged, undeployed and unsubmitted. ZIP rebuilt/byte-checked across 111 files. Daniel's Trello card updated and saved description verified; remains In progress pending acceptance. Actual app database integration and course uploads remain separate open work. Current filenames replace prior PDF; the old reference builder no longer overwrites it.
+
+- Entry ID: 2026-12-02T00:22:51Z-daniel-complete-erd. Requester/owner: Daniel; tool: OpenAI Codex with explicitly authorized artifact QA reviewer.
+- Sources: user correction, canonical schema4186e789, refreshed main e515fb1c1c717c56d6df801cd4c2bcd35a03f27b, Graphviz/Viz.js official arrow/layout API documentation.
+- Affected files: ERD exports/builders, guide/current README, prior-review supersession notes and independent evidence. Context-only main writeback preserves concurrent updates and original dirty checkout.
+- Next: Daniel/team assess the visual presentation, retain schema agreement during integration, upload accepted final files. No further normalization or deployment behavior claimed.
