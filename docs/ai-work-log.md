@@ -1539,3 +1539,12 @@ Next: restore a working scoped migration login through the existing administrato
 - Request: clarify whether current AWS permissions support database creation, schema loading, parameter changes and data writes, and identify the actual blocker.
 - Evidence: live STS, RDS DescribeDBInstances, all attached/inline role-policy reads, IAM SimulatePrincipalPolicy with exact resources, and denied Secrets Manager GetSecretValue. Initial wildcard-resource simulations were inconclusive and superseded by exact-resource checks.
 - Sources: AWS Core calls in this chat; user-reported authentication error; current repository context. Remaining SQL grants and migration execution are unverified.
+
+
+### 2026-12-02T19:58:35Z-daniel-hosted-staff-access
+
+**Requester and scope.** Dan asked how the team could sign in as staff on the hosted site. Codex checked the public Beanstalk endpoints and compared them with Ivy’s authentication code on main at `1aba02f`. Branch `daniel/hosted-staff-access-handoff` records this finding in the work log and [project status](status.md#2026-12-02t195835z-daniel-hosted-staff-access). This was a read-only investigation.
+
+**Verified result.** On the published Beanstalk hostname, HTTP `/health/ready` returned 200 and ready. The signed-out `/api/v1/session` returned 200 and authenticated false. The separate `/api/v1/setup-status` endpoint returned HTTP 200 with application state failed and PostgreSQL code `42501` (insufficient privilege). HTTPS timed out on the same hostname. The failing SQL statement, the existence of any active Admin, any alternate HTTPS hostname and an authenticated production session remain unverified.
+
+**Assistant proposal.** The database owner should check the failed statement, provision the two staff tables with the reviewed migration if needed, and grant the web app access to those tables and their supporting sequence in the correct schema. Use a private, unique bootstrap password for an empty account table before setup retries. Have the hosting owner verify an HTTPS login URL before submitting credentials. If an active Admin already exists, that person can create a named account from **Manage employee accounts**. Once setup is ready, verify a fresh sign-in and open the staff overview. No AWS configuration, accounts, grants or application code were changed.

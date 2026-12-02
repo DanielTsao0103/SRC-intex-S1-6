@@ -810,3 +810,8 @@ Live policy inspection and exact-resource IAM simulations allow ModifyDBInstance
 Daniel reported password authentication failed for daniel_migrator against intex. The intended development database is intex_daniel_dev; switching databases alone does not change the role password. SQL CREATE DATABASE/schema/table and data import/update privileges require a working SQL login and must be checked in PostgreSQL. AWS management permissions are not proof of SQL privileges. No SQL migration, data write, password reset, IAM change or deployment occurred in this check.
 
 Next: restore a working scoped migration login through the existing administrator, verify its actual grants from VPC CloudShell, reconcile the canonical schema, and apply/test reviewed migrations and synthetic data in development before production. An authorized admin-secret access grant is an alternative, not a change performed here. Do not recreate the working server to solve a forgotten SQL password.
+
+
+### 2026-12-02T19:58:35Z-daniel-hosted-staff-access
+
+**Verified result.** The hosted staff login route is `/#/login`. The published Beanstalk hostname answered the PostgreSQL readiness and signed-out session checks, but staff-account setup reported `42501` (insufficient privilege). HTTPS timed out on that hostname. A successful staff login on the hosted site remains unverified. See the [evidence and account provisioning options](ai-work-log.md#2026-12-02t195835z-daniel-hosted-staff-access).
