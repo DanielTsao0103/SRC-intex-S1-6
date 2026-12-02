@@ -1473,3 +1473,14 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Trello: confirmed Daniel owns [AWS planning task](https://trello.com/c/ZzR9LCg9); appended inspection result, limits and next steps; verified saved text. Existing accepted planning status preserved; no deployment completion or new acceptance inferred.
 - Limits: no IAM/configuration changes, secret retrieval, schema/data changes, app implementation or deployment. Local unrelated changes preserved.
 - Next owner: Seth/authorized administrator reviews inspection access; Codex completes blocked reads after access, then prepares scoped changes for the agreed implementation.
+
+
+## 2026-12-02T07:39:23Z - daniel - overnight-development-feasibility
+
+- Entry ID: 2026-12-02T07:39:23Z-daniel-overnight-development-feasibility. Owner/requester: Daniel; tool: OpenAI Codex. Context-only main based on df82590802b299663291af503d0867aa8fce2fe7.
+- Request: discuss realistic overnight vertical slices with current permissions, work stored on GitHub versus running on AWS, and remember the approach.
+- Verified: latest shared tree/package/API contracts; PR16 still open at42d1628dbf144c29ec4b6a217695759c096605ab; local node/npm/psql/postgres/docker/gh/Python executable discovery; dirty checkout preserved. Earlier fresh 07:30:50Z AWS reads still fail for key inspection actions while STS/pipeline status succeed. No fresh runtime/DB/test/deploy operation performed in this planning task.
+- Findings/rationale: local actual UI/API/PostgreSQL workflows can progress independently; schema disagreement is a separate gate. GitHub remains permanent source and review history, AWS eventual runtime; a static preview or mock is not cloud integration proof. Current AWS write permission and PostgreSQL DDL grants are not established.
+- Proposal: foundation plus durable inquiry/staff review first; CMS stretch; field/offline/media thereafter as time permits. Distinguish implemented/local-tested/reviewed/AWS-verified; preserve synthetic-only data and review boundaries. No overnight delivery guarantee.
+- Files: [plan](handoffs/2026-12-02-overnight-development-plan.md), status, decisions and this log. Explicitly requested memory note saved/read back under memory extension notes; not a claim of perpetual/background execution.
+- Limits/next: no build launched, schema chosen, IAM change, migration, merge of application code, deployed release or course acceptance. Next build instruction should settle canonical schema, first slice and execution/review boundaries; AWS audit remains blocked on read access.

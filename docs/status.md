@@ -768,3 +768,12 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 **Proposal, not applied:** target-role inspection access, scoped release/infrastructure responsibilities, separate pipeline/runtime permissions; a complete inspection policy is recorded as a review draft. Its 110 action names and non-mutating classification were checked against AWS service references; AWS ValidatePolicy itself was denied. No policy application, migration, app change or deployment occurred. Daniel's existing AWS planning card was updated and its saved text verified; its completed planning status is not implementation acceptance.
 
 **Next:** Seth/authorized administrator reviews target-role read access; finish the audit, identify/fix the pipeline principal/object permission, and verify live HTTPS, health, secrets and application persistence before readiness claims.
+
+
+## 2026-12-02T07:39:23Z - Daniel - overnight development feasibility
+
+**Confirmed request:** assess what an overnight agent could build/verify with current AWS access, retain work on GitHub and remember the approach. Planning only; no overnight run started. [Plan and verification boundaries](handoffs/2026-12-02-overnight-development-plan.md).
+
+**Verified baseline:** shared main has the React/Vite frontend and proposed API adapters/contracts; Node/npm/PostgreSQL tools are locally discoverable, not newly runtime-tested. Remote schema PR16 remains open/unmerged, while newer dirty local normalization work exists. Resolve the agreed canonical schema before migrations. AWS checks at 07:30:50Z still deny key configuration reads; pipeline status is readable and still reports s3:GetObjectAcl failure. SQL login evidence does not establish migration grants; AWS write permissions remain unproven.
+
+**Assistant recommendation:** keep GitHub permanently for source/review/history and deploy tested releases to AWS. Aim first for local real-PostgreSQL foundation plus inquiry-to-staff-review persistence; CMS as stretch, then field sync if time permits. Record implementation, local integration, review/merge and AWS verification separately. No promises of whole-app completion or mocked-integration readiness. Save code/migrations/tests/synthetic data, never real credentials/private data/dumps. Daniel's requested memory note was saved and verified.

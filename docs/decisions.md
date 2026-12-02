@@ -474,3 +474,10 @@ Daniel confirms human review of all AI-produced work. Record that statement in t
 Confirmed request: inspect the existing AWS environment with the installed AWS plugin before later implementation, and explain permissions needed for full deployment. Verified identity is the project Intex-AppDeployer assumed role, not merely Daniel's source IAM user. The plugin already authenticates; service authorization remains limited.
 
 Assistant proposal: separate inspection, release operation, infrastructure maintenance, pipeline service and application runtime permissions. Preserve MFA and narrow PassRole; PostgreSQL grants remain independent. A supplemental inspection JSON is documented for review, not installed or an approved infrastructure change. [Evidence, policy draft and capability checklist](handoffs/2026-12-02-aws-permissions-and-readiness.md). Existing architecture/course requirements are unchanged; no environment-wide readiness or successful release is asserted.
+
+
+## 2026-12-02T07:39:23Z - Daniel - build locally and deploy from GitHub
+
+Origin: Daniel asks how an overnight agent can make progress under restricted AWS access and requests memory. Confirmed target remains AWS hosting. [Working approach](handoffs/2026-12-02-overnight-development-plan.md): GitHub is the continuing source/review system, not a temporary runtime or database; deploy an identified tested release after cloud access and verification gates are satisfied.
+
+Assistant proposal, not an approved overnight commitment: use local real PostgreSQL for complete flows, establish canonical shared schema first, prioritize durable inquiry/staff workflow then CMS, preserve review/merge boundaries and record local-versus-AWS evidence separately. Current task launches no agent/build, migration or deployment. Explicit memory request fulfilled; historical permission evidence must be rechecked later.
