@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "only_changed_fields": [
+    "normalization_notes",
+    "column.description"
+  ],
+  "table_notes_changed": 37,
+  "field_descriptions_changed": [
+    "business_report.report_month",
+    "report_revision.currency_code",
+    "report_revision.paid_minutes",
+    "report_revision.volunteer_minutes",
+    "report_revision.employee_headcount",
+    "work_revision.actual_minutes"
+  ],
+  "tables": 67,
+  "columns": 408,
+  "foreign_keys": 125,
+  "physical_model_unchanged": true,
+  "sql_files_unchanged_from_executed_published_package": [
+    {
+      "file": "01_create.sql",
+      "sha256": "da61cfa055e8e1709516e77f51cb0760e4af60da1ef0fd07c7711ec91b5176d3"
+    },
+    {
+      "file": "02_seed.sql",
+      "sha256": "5abadff8509ef15eb691966f72aa48d95b73dd01bac31131ea147e3c94365be8"
+    },
+    {
+      "file": "04_tests.sql",
+      "sha256": "3f6c954441c55afda94d823c228b3fde0e552d869746b5b9884fdd7bd44af718"
+    },
+    {
+      "file": "hardening.sql",
+      "sha256": "0334315ec155ad92e59ae37e76d5738e003fea1d172c142bcb60f808bf8c371b"
+    },
+    {
+      "file": "qa-five-rounds/additional-counterexamples.sql",
+      "sha256": "572ad1c66cc7f89a1ea33344cf6829b213a9982e74bf5603e9fbe0bd482c78fd"
+    },
+    {
+      "file": "qa-five-rounds/before-counterexamples.sql",
+      "sha256": "064ecdcb2ee41fa69d476fa28ee8324eaa3523182bab17243d842ed7a4115768"
+    },
+    {
+      "file": "src-create-populate.sql",
+      "sha256": "a381a8851dd2d6ba00e47a865f7e8d27797f939bbc3d181a3d42e9a64a1df8a9"
+    }
+  ],
+  "sql_regeneration_required": false,
+  "current_schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb",
+  "execution_evidence": "Earlier PostgreSQL run validates the same physical model; this prose edit is not a new database execution.",
+  "boilerplate_notes_replaced": 35,
+  "additional_precision_corrections": 2
+}

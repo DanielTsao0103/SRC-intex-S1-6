@@ -2,12 +2,14 @@
 
 Prepared for team review on December 1, 2026. All sample records are synthetic.
 
+Start with [SUBMISSION-READINESS.md](SUBMISSION-READINESS.md) for the remaining submission steps and the distinction between file readiness and actual application integration.
+
 ## What to turn in
 
 - `src-normalization.xlsx`: original records, 1NF, 2NF, 3NF, and a separate surrogate-key stage; supporting dictionary and decision notes.
 - `src-erd.pdf`: printable full-field ERD, with types, keys, cardinality, optionality and cross-page references. Editable sources are `src-erd.mmd` and `src-erd.dbml`.
 - `src-create-populate.sql`: one upload-friendly PostgreSQL create/populate file. The separate numbered scripts, report queries and rejection tests are also included; follow `SQL-README.md` for execution.
-- `src-ai-disclosure.pdf`: separate disclosure required by the original course brief, with editable `ai-disclosure.md`. The team must add its actual manual review, edits and integration work before submitting.
+- `src-ai-disclosure.pdf`: separate disclosure required by the original course brief, with editable `ai-disclosure.md`. Daniel has confirmed human review of AI-produced work; add further specific edits or integration work only if actually performed.
 
 The repository's December 1 assignment-source audit records file uploads for Excel, SQL and ERD. A repository link alone is not a replacement for those files. Check the live submission page when submitting; this package has not been submitted.
 
@@ -17,7 +19,7 @@ The workbook passed saved-file checks and a separate LibreOffice reopen/recalcul
 
 Independent automated review found and corrected actual key, history, reporting and SQL integrity problems. Detailed evidence and remaining limits are included under `../review/`. These results do not imply production load/security testing or completion of the team's application.
 
-The second five-round review is summarized in [QA-REPORT.md](QA-REPORT.md), with the individual round records under `../review/`. Use this revised package in place of the first review checkpoint.
+The second five-round review is summarized in [QA-REPORT.md](QA-REPORT.md), with the individual round records under `../review/`. The later [assignment grading review](../review/assignment-grader-review.md) checks the actual course requirements and explains the targeted prose improvements; its score is an advisor estimate, not an instructor grade. Use the current package in place of earlier copies.
 
 ## Read the evidence in this order
 
@@ -31,7 +33,7 @@ The second five-round review is summarized in [QA-REPORT.md](QA-REPORT.md), with
 - Team review and acceptance of the candidate schema, including coordination with Drew's existing ERD work.
 - Connect the real team application to PostgreSQL and demonstrate the required reads and updates. A small local database demonstration is useful evidence but does not replace application integration.
 - Complete the separate application requirements and their evidence: role permissions, approval flows, offline sync/conflicts, consent withdrawal, public results, accessibility, security, deployment and backup/restore.
-- Add actual team contributions to the disclosure, upload the required files and verify submission receipts.
+- Check the disclosure against the final submitted version, add any further actual team contributions, upload the required files and verify submission receipts.
 
 ## Scope and handoff limits
 

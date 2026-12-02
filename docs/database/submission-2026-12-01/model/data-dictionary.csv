@@ -204,19 +204,19 @@ document_version,Immutable supporting file version,uploaded_at,timestamptz,False
 document_version,Immutable supporting file version,correction_note,text,True,False,,Correction note
 business_report,One official business and month,business_report_id,bigint,False,True,,Business report id
 business_report,One official business and month,business_id,bigint,False,False,business(business_id) via (business_id),Business id
-business_report,One official business and month,report_month,date,False,False,,Report month
+business_report,One official business and month,report_month,date,False,False,,"First day of the month being reported, independent of the date staff submitted the report."
 business_report,One official business and month,created_at,timestamptz,False,False,,Created at
 report_revision,Business-month metrics as submitted,report_revision_id,bigint,False,True,,Report revision id
 report_revision,Business-month metrics as submitted,business_report_id,bigint,False,False,business_report(business_report_id) via (business_report_id),Business report id
 report_revision,Business-month metrics as submitted,version_no,integer,False,False,,Version no
 report_revision,Business-month metrics as submitted,field_revision_id,bigint,True,False,field_revision(field_revision_id) via (field_revision_id),Field revision id
-report_revision,Business-month metrics as submitted,currency_code,text,False,False,currency(currency_code) via (currency_code),Currency code
+report_revision,Business-month metrics as submitted,currency_code,text,False,False,currency(currency_code) via (currency_code),"Original currency shared by this revision’s sales, donation and grant amounts; not a display conversion."
 report_revision,Business-month metrics as submitted,sales_amount,"numeric(14,2)",True,False,,Sales amount
 report_revision,Business-month metrics as submitted,donation_amount,"numeric(14,2)",True,False,,Donation amount
 report_revision,Business-month metrics as submitted,grant_amount,"numeric(14,2)",True,False,,Grant amount
-report_revision,Business-month metrics as submitted,paid_minutes,integer,True,False,,Paid minutes
-report_revision,Business-month metrics as submitted,volunteer_minutes,integer,True,False,,Volunteer minutes
-report_revision,Business-month metrics as submitted,employee_headcount,integer,True,False,,Employee headcount
+report_revision,Business-month metrics as submitted,paid_minutes,integer,True,False,,Paid employee work minutes for this business-month from the declared hours source; never added again to the same underlying logs.
+report_revision,Business-month metrics as submitted,volunteer_minutes,integer,True,False,,"Unpaid volunteer minutes for this business-month, kept separate from paid work."
+report_revision,Business-month metrics as submitted,employee_headcount,integer,True,False,,"Paid employee headcount at the end of this reporting month; not volunteers, hires during the month, or a yearly sum."
 report_revision,Business-month metrics as submitted,hours_source,text,False,False,,Hours source
 report_revision,Business-month metrics as submitted,source_reference,text,True,False,,Source reference
 report_revision,Business-month metrics as submitted,revenue_basis,text,False,False,,Revenue basis
@@ -296,7 +296,7 @@ work_revision,Immutable work-session facts,version_no,integer,False,False,,Versi
 work_revision,Immutable work-session facts,client_operation_uuid,uuid,False,False,,Client operation uuid
 work_revision,Immutable work-session facts,work_date,date,False,False,,Work date
 work_revision,Immutable work-session facts,work_class,text,False,False,,Work class
-work_revision,Immutable work-session facts,actual_minutes,integer,False,False,,Actual minutes
+work_revision,Immutable work-session facts,actual_minutes,integer,False,False,,Actual duration of this one work session before splitting its minutes among project/business allocations.
 work_revision,Immutable work-session facts,description,text,False,False,,Description
 work_revision,Immutable work-session facts,recorded_by,bigint,False,False,account(account_id) via (recorded_by),Recorded by
 work_revision,Immutable work-session facts,submitted_at,timestamptz,False,False,,Submitted at

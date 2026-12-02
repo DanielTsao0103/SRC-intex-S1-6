@@ -30,12 +30,16 @@ Submitted inquiry choices and captured evidence links are fixed after their capt
 
 The SQL README explains the transaction protocol these teaching guards require. This is a reviewed assignment implementation candidate, not a production security certification.
 
+## Later assignment-focused review
+
+A subsequent assignment review improved the workbook explanations without changing the SQL model or adding features. Daniel confirmed that all AI-produced work has been reviewed by a human; the separate disclosure now records that confirmation. See `SUBMISSION-READINESS.md` and `../review/assignment-grader-review.md` for the current submission assessment. The executed database results above remain the earlier, unchanged SQL evidence.
+
 ## Still open before release or final submission
 
 - Daniel and the team must review and adopt the schema, including Drew's ERD reconciliation.
 - Integrate actual frontend reads/updates, authenticated permissions, human approvals, delivery, offline sync/conflict handling and consent withdrawal beyond the database view.
 - Test the actual deployment target. Local execution was PostgreSQL 16.15; the shared brain separately reports RDS 18.3. Target extension permissions, compatibility, TLS and backup/restore are not established by this local run.
 - Confirm client legal ownership, accounting framework/year/currency, recognition and FX policies, restrictions, retention/privacy and payroll-provider acceptance.
-- Add the team's actual human contributions to the separate disclosure, upload the assignment files and verify receipts.
+- Check the final disclosure against actual team work, upload the assignment files and verify receipts.
 
 The five rounds closed the defects found within this scope. They do not prove that no possible defect remains or replace the open client and deployment checks.

@@ -62,7 +62,7 @@
           "login_email"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One verified login per person. auth_subject, person_id and normalized login_email are separately enforced candidate keys; each determines the login creation/disable facts. Person names and contact details remain in person. The one-to-one mapping makes the identity references keys rather than a nonkey-to-nonkey chain. auth_subject is an external authentication identifier, not an intrinsic personal identifier.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -93,7 +93,7 @@
           "session_hash"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One issued session token reference. session_hash determines its account, creation, expiry and revocation times; one account may have many sessions, so account alone does not determine these times. No account email, name or role label is copied here. The hash is an operational identifier, not a natural fact about a person; plaintext tokens are not stored.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -121,7 +121,7 @@
           "label"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One authorization category. role_code determines label; the current model also enforces label uniqueness. Role labels are held once rather than repeated on every account-role grant. Both values are atomic; no separate nonkey descriptive determinant remains.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -148,7 +148,7 @@
         "role_code"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One grant of one role to one account. The full (account_id, role_code) pair determines granted_at; neither account nor role alone identifies when this particular grant occurred. Account details and role label stay in their parents. This model records the current grant, not repeated revoke/regrant episodes.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -206,7 +206,7 @@
           "organization_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One organization master record. The assumed capture reference organization_ref determines current name, country, website and archive state. Names and websites are not asserted unique, and country does not determine the organization. This source-contract identifier permits organizations to exist before any representative or inquiry; generated organization_id is introduced later for references.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -244,7 +244,7 @@
           "started_on"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One person holding one named position in one organization from a start date. The full (person_id, organization_id, position_title, started_on) key determines ended_on and verification_state. A person or organization alone cannot determine the other membership facts; multiple positions and episodes are allowed. Their descriptive attributes stay in person/organization.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -269,7 +269,7 @@
         "currency_code"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One supported currency code. currency_code determines the display label and decimal_places for this catalog. Transaction amounts and exchange rates do not belong to this relation; many currencies can share the same decimal precision, so precision is not a determinant of the code or label.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -337,7 +337,7 @@
           "label"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One program category. pillar_code determines its unique label. Project/business membership is many-to-many and therefore stored in separate bridge tables, not as repeating project columns or a list inside this lookup.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -365,7 +365,7 @@
           "label"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One offered-support category. support_code determines its unique label. Inquiry choices are stored separately because many inquiries can choose the same category and each inquiry can choose several categories; no inquiry-dependent fact belongs in this lookup.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -393,7 +393,7 @@
           "label"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One inquiry classification. inquiry_type_code determines its unique label. The classification does not determine a particular submitter, message or owner, so those facts remain on inquiries/revisions rather than this lookup.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -551,7 +551,7 @@
         "support_code"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One support choice on one exact inquiry revision. The complete (inquiry_revision_id, support_code) pair is the key and there are no nonkey attributes. Support labels stay in support_type; submitted inquiry facts stay in inquiry_revision. This independent set has no invented pairing with inquiry_pillar.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -578,7 +578,7 @@
         "person_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One additional person associated with one inquiry. The (inquiry_id, person_id) pair determines contact_role for that association; a person can have different roles on different inquiries. Person name/email remain in person. Multiple concurrent roles for the same pair would require a revised key and are not assumed in this model.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -611,7 +611,7 @@
           "note_no"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One sequenced staff note within an inquiry. (inquiry_id, note_no) determines author, note body and creation time; note_no alone repeats across inquiries. Author identity is referenced without duplicating current author details. The body is one authored note, not a serialized collection of contacts or business facts.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -677,7 +677,7 @@
           "project_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One project master record. The assumed capture identifier project_ref determines current name, description, public location, status and archive time. Project name is not a candidate key. Pillars, participating businesses and dated participation episodes are separate relations because each is independently multivalued.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -737,7 +737,7 @@
         "pillar_code"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One project-to-pillar membership. The complete (project_id, pillar_code) pair is the key; there are no nonkey fields and thus no partial or transitive descriptive dependency inside this bridge. Project and pillar labels remain in their parents. Composite references preserve memberships already used by field/work records.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -763,7 +763,7 @@
         "pillar_code"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One business-to-pillar membership. The complete (business_id, pillar_code) pair is the key and has no nonkey fields. Business metrics and names do not repeat on each pillar link; they stay at business or business-month grain. A business may exist before memberships are added.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -864,7 +864,7 @@
           "entry_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One stable offline submission identity. client_uuid and the assumed capture entry_ref are alternative unique identifiers determining entry type, target, pillar, recorder and capture/sync times. Neither target nor pillar alone determines an entry. Version-specific observations stay in field_revision; project/business descriptions stay in their parents.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -979,7 +979,7 @@
           "object_key"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One stored media object. Assumed media_ref and unique object_key are candidate references for the object metadata, uploader/time, alt text and withdrawal state. The digest records content evidence, not a claimed unique person/asset identity. People/consent and use by stories/pages are separate multivalued links rather than names packed into metadata.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1013,7 +1013,7 @@
           "consent_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One consent grant event identified by assumed consent_ref. It determines subject, giver, scope, grant time, withdrawal and the minor/guardian facts recorded for that grant. subject_was_minor is a grant-time fact, not duplicate current person age. A subject can have many differently scoped grants; person names and mutable profile facts stay in person.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1039,7 +1039,7 @@
         "consent_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One consent grant linked to one media asset. (media_asset_id, consent_id) is the full key; this bridge has no nonkey fields. Multiple depicted people/grants require multiple rows. Giver, subject, scope and dates remain in consent, avoiding their repetition on each media use.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1068,7 +1068,7 @@
         "media_asset_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One media asset used as evidence for one exact field revision. The full (field_revision_id, media_asset_id) pair determines caption; a reused asset can have a different caption in another revision. File metadata stays in media_asset and the revision observation stays in field_revision.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1126,7 +1126,7 @@
           "document_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One logical supporting document. Assumed document_ref determines title, access_class and archive state. Physical file attributes belong to document_version because corrections create different files for the same logical document. Report associations are independent multivalued links and are not stored as a list here.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1165,7 +1165,7 @@
           "object_key"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One immutable version of a logical document. (document_id, version_no), or unique object_key, determines file digest/type, uploader/time and correction note. version_no alone is not unique across documents. Logical title/access belong to document; exact file versions remain reproducible when a later version is uploaded.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1281,7 +1281,7 @@
           "report_revision_id"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One decision on one exact monthly-report revision. Unique report_revision_id determines decision, reviewer, review time and reason. A reviewer can decide many reports and a report business can have many revisions, so neither determines this decision. Metrics remain in report_revision; changing a decision requires the documented new-revision workflow.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1390,7 +1390,7 @@
         "report_revision_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency. Canonicalized shared business key; one month per issue determines the pinned monthly version. SQL trigger enforces this alternate key across references.",
+      "normalization_notes": "One exact monthly revision included in one annual issuance. The physical pair (annual_issue_id, report_revision_id) has no nonkey fields. The logical source map uses (business_ref, period_start, period_end, issue_no, report_month) to determine the pinned version, because only one revision per month may enter an issue. Shared business components are represented once, and amounts remain in the monthly revision. Canonicalized shared business key; one month per issue determines the pinned monthly version. SQL trigger enforces this alternate key across references.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1502,7 +1502,7 @@
           "donation_revision_id"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One verification decision on one exact gift revision. Unique donation_revision_id determines reviewer, decision, time and reason. Donor identity and money amounts stay on donation/donation_revision, so no donor or currency description repeats with every review. Later corrected gift facts require their own revision and decision.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1538,7 +1538,7 @@
           "allocation_no"
         ]
       ],
-      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Deferred validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.",
+      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Approval validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1605,7 +1605,7 @@
           "work_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One actual work-session identity. Assumed work_ref determines worker, optional sponsoring organization and creation time. A worker can have many sessions, so worker identity is not a session key. Date, classification and minutes are revision facts; project splits are allocation rows rather than repeating fields on this header.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1678,7 +1678,7 @@
           "work_revision_id"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One staff decision on one exact work revision. Unique work_revision_id determines decision, reviewer, time and reason. Worker identity, session duration and allocations are referenced through the reviewed revision, not duplicated in the decision. The approval-time sum rule is an integrity condition across rows, not a reason to store a second total here.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1813,7 +1813,7 @@
           "external_employee_ref"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One employee identity in one external provider. (employee_profile_id, payroll_provider_id) determines external_employee_ref; (payroll_provider_id, external_employee_ref) is an alternative key. An external reference alone can repeat between providers. Employee/profile and provider descriptions stay in their parents; an export stores its historical external reference separately.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1907,7 +1907,7 @@
           "slug"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One public page identity. Unique slug determines page_kind, creation time and archive state in this scoped model. Titles and bodies vary by revision and therefore do not sit on the page header. The slug is an assigned routing key, not an intrinsic natural identifier.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -1941,7 +1941,7 @@
           "version_no"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One authored version of one page. (content_page_id, version_no) determines title, body, author and creation time. Neither page alone nor a revision number alone determines those version-specific facts. Body is an atomic authored document; media/source references and publication events are separate relations with explicit keys.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -2004,7 +2004,7 @@
         "media_asset_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One media asset referenced by one exact content revision. The complete (content_revision_id, media_asset_id) pair is the key and there are no nonkey attributes. Asset identity/consent and page prose are not repeated in this bridge. Multiple uses are a set of references, not a text list embedded as the only provenance.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -2034,7 +2034,7 @@
         "field_revision_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One field revision cited by one exact content revision. The pair (content_revision_id, field_revision_id) has no nonkey attributes. Source measurements and review decisions remain in the field/report relations. An approved citation is not a duplicated stored public total.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -2101,7 +2101,7 @@
         "field_revision_id"
       ],
       "physical_unique_keys": [],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One field revision cited by one AI run. (ai_run_id, field_revision_id) is the full key and no nonkey attributes are stored. Field measurements and financial report facts stay at their own grain; the link pins provenance without repeating the data or implying every run shares the same source set.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -2137,7 +2137,7 @@
           "override_no"
         ]
       ],
-      "normalization_notes": "Atomic attributes describe this relation\u2019s key; referenced entity labels remain in parent tables. No asserted nonkey-to-nonkey dependency.",
+      "normalization_notes": "One sequenced human override within one AI run. (ai_run_id, override_no) determines field_name, old/new values, reason, actor and time. Values are historical before/after facts of the override event, not mutable copies of current inquiry/profile facts. Different runs reuse sequence numbers; actor details remain in account/person.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
@@ -2174,7 +2174,7 @@
           "idempotency_key"
         ]
       ],
-      "normalization_notes": "Recipient/body are immutable delivery snapshots. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in trigger.",
+      "normalization_notes": "Recipient/body capture the intended delivery snapshot. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in the trigger; protection of sent text and authenticated final-text approval remain application release gates.",
       "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
       "stage_status": {
         "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",

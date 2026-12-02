@@ -1,8 +1,6 @@
 {
   "pages": 1,
-  "source": "deliverables/ai-disclosure.md",
-  "output": "deliverables/src-ai-disclosure.pdf",
-  "source_text_match": "Every source paragraph present; heading/emphasis markup removed and title em dash rendered as ASCII hyphen",
-  "visual_review": "Inspected the only rendered page at1500px; no clipping or overlap, draft/team-review qualifications preserved",
-  "sha256": "2ae33a3881e32ae9823ea35522a9a6c6fa56a9a497e9fe60beec2648264e6dd2"
+  "pdf_sha256": "b3cc60275ca4795ee575a6fd85a31e2f8eb19e6564b243542eb4ebcb1b0f3d4e",
+  "source_sha256": "f184f325f4b56b6d7cd2361b1beb5a515463c058e2173a28589f430cf4311e10",
+  "review": "Rendered all pages; one-page disclosure legible with no clipping. Saved text includes Daniel-confirmed human review and actual integration evidence limitation."
 }

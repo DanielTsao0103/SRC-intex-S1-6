@@ -74,7 +74,7 @@ table('annual_issue_month','Reporting','Approved monthly input pinned to an annu
 table('donation','Contributions','Received-gift identity from an external source','donation_id:bigint;donation_ref:text;provider:text;provider_account_ref:text;external_transaction_ref:text;recipient_organization_id:bigint|organization.organization_id;donor_person_id?:bigint|person.person_id;donor_organization_id?:bigint|organization.organization_id;acting_person_id?:bigint|person.person_id;created_at:timestamptz',unique=[['donation_ref'],['provider','provider_account_ref','external_transaction_ref']],checks=['(donor_person_id IS NOT NULL)::integer + (donor_organization_id IS NOT NULL)::integer = 1'],notes='Guest giver has a person/organization identity but no required login. Legal giver differs from acting representative and recipient. Recipient identity reference does not assert tax eligibility. Provider+receiving-account+transaction scopes import uniqueness. No card/bank credentials stored.')
 table('donation_revision','Contributions','Evidence-backed gift facts and correction','donation_revision_id:bigint;donation_id:bigint|donation.donation_id;version_no:integer;received_on:date;currency_code:text|currency.currency_code;gross_amount:numeric(14,2);fee_amount:numeric(14,2);restriction_text?:text;evidence_version_id:bigint|document_version.document_version_id;recorded_by:bigint|account.account_id;created_at:timestamptz',unique=[['donation_id','version_no']],checks=['version_no > 0','gross_amount > 0','fee_amount >= 0 AND fee_amount <= gross_amount'],notes='Amount is original currency; fees are not another gift. Unallocated does not mean unrestricted. Recipient eligibility and tax issuance are separate proposed extension work, not a tax-deduction claim.')
 table('donation_review','Contributions','Staff gift verification decision','donation_review_id:bigint;donation_revision_id:bigint|donation_revision.donation_revision_id;decision:text;reviewed_by:bigint|account.account_id;reviewed_at:timestamptz;reason?:text',unique=[['donation_revision_id']],checks=["decision IN ('approved','rejected')"])
-table('donation_allocation','Contributions','Part of one gift assigned to one destination','donation_allocation_id:bigint;donation_revision_id:bigint|donation_revision.donation_revision_id;allocation_no:integer;project_id?:bigint|project.project_id;business_id?:bigint|business.business_id;pillar_code?:text|pillar.pillar_code;amount:numeric(14,2)',unique=[['donation_revision_id','allocation_no']],checks=['allocation_no > 0','amount > 0','(project_id IS NOT NULL)::integer + (business_id IS NOT NULL)::integer + (pillar_code IS NOT NULL)::integer = 1'],notes='Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Deferred validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.')
+table('donation_allocation','Contributions','Part of one gift assigned to one destination','donation_allocation_id:bigint;donation_revision_id:bigint|donation_revision.donation_revision_id;allocation_no:integer;project_id?:bigint|project.project_id;business_id?:bigint|business.business_id;pillar_code?:text|pillar.pillar_code;amount:numeric(14,2)',unique=[['donation_revision_id','allocation_no']],checks=['allocation_no > 0','amount > 0','(project_id IS NOT NULL)::integer + (business_id IS NOT NULL)::integer + (pillar_code IS NOT NULL)::integer = 1'],notes='Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Approval validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.')
 table('donation_event','Contributions','Append-only refund or dispute adjustment','donation_event_id:bigint;donation_id:bigint|donation.donation_id;external_event_ref:text;event_type:text;amount:numeric(14,2);currency_code:text|currency.currency_code;effective_on:date;evidence_version_id:bigint|document_version.document_version_id;recorded_by:bigint|account.account_id',unique=[['donation_id','external_event_ref']],checks=["event_type IN ('refund','dispute','refund_reversal')",'amount > 0'],notes='Original receipt is never overwritten by a refund. Event currency must match verified gift; reports subtract verified adjustment evidence. Refund approval workflow remains a release gate outside sample payment execution.')
 table('work_log','Contributions','One actual work session','work_log_id:bigint;work_ref:text;worker_person_id:bigint|person.person_id;sponsoring_organization_id?:bigint|organization.organization_id;created_at:timestamptz',unique=[['work_ref']])
 table('work_revision','Contributions','Immutable work-session facts','work_revision_id:bigint;work_log_id:bigint|work_log.work_log_id;version_no:integer;client_operation_uuid:uuid;work_date:date;work_class:text;actual_minutes:integer;description:text;recorded_by:bigint|account.account_id;submitted_at:timestamptz',unique=[['work_log_id','version_no'],['client_operation_uuid']],checks=['version_no > 0',"work_class IN ('paid','volunteer')",'actual_minutes > 0 AND actual_minutes <= 1440'],notes='One person may have both roles but one session is classified once. Date-only records cannot prove non-overlap of all work sessions. No wages or tax value inferred from volunteer hours.')
@@ -93,8 +93,189 @@ table('content_source','Publication','Approved field revision supporting public 
 table('ai_run','Operations','AI draft or triage generation with provenance','ai_run_id:bigint;run_ref:text;inquiry_revision_id?:bigint|inquiry_revision.inquiry_revision_id;purpose:text;provider:text;model:text;prompt_version:text;input_field_allowlist:text;output_text:text;status:text;created_at:timestamptz;reviewed_by?:bigint|account.account_id;reviewed_at?:timestamptz',unique=[['run_ref']],checks=["purpose IN ('triage','reply_draft','donor_update')", "status IN ('draft','approved','rejected','failed')", "status <> 'approved' OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)"],notes='The allowlist is a serialized policy document, not arbitrary beneficiary data. No automated external sending; approval is separate from generation.')
 table('ai_source','Operations','Approved field revision supporting AI output','ai_run_id:bigint|ai_run.ai_run_id;field_revision_id:bigint|field_revision.field_revision_id',key=['ai_run_id','field_revision_id'])
 table('ai_override','Operations','Human override of one AI suggestion','ai_override_id:bigint;ai_run_id:bigint|ai_run.ai_run_id;override_no:integer;field_name:text;old_value?:text;new_value:text;reason:text;actor_account_id:bigint|account.account_id;created_at:timestamptz',unique=[['ai_run_id','override_no']],checks=['override_no > 0'])
-table('email_outbox','Operations','Retry-safe email queued for delivery','email_outbox_id:bigint;idempotency_key:text;inquiry_id?:bigint|inquiry.inquiry_id;ai_run_id?:bigint|ai_run.ai_run_id;kind:text;recipient_email:text;subject:text;body_snapshot:text;status:text;attempt_count:integer;created_at:timestamptz;sent_at?:timestamptz',unique=[['idempotency_key']],checks=["kind IN ('acknowledgment','staff_notification','approved_reply','donor_update')", "status IN ('queued','sent','failed')",'attempt_count >= 0'],notes='Recipient/body are immutable delivery snapshots. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in trigger.')
+table('email_outbox','Operations','Retry-safe email queued for delivery','email_outbox_id:bigint;idempotency_key:text;inquiry_id?:bigint|inquiry.inquiry_id;ai_run_id?:bigint|ai_run.ai_run_id;kind:text;recipient_email:text;subject:text;body_snapshot:text;status:text;attempt_count:integer;created_at:timestamptz;sent_at?:timestamptz',unique=[['idempotency_key']],checks=["kind IN ('acknowledgment','staff_notification','approved_reply','donor_update')", "status IN ('queued','sent','failed')",'attempt_count >= 0'],notes='Recipient/body capture the intended delivery snapshot. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in the trigger; protection of sent text and authenticated final-text approval remain application release gates.')
 table('audit_event','Operations','Append-only technical action record','audit_event_id:bigint;event_ref:text;actor_account_id?:bigint|account.account_id;action:text;object_type:text;object_ref:text;occurred_at:timestamptz;summary:text',unique=[['event_ref']],notes='Polymorphic object reference is diagnostic metadata only, never a replacement for domain FKs. Keep sensitive field values out of summary.')
+
+
+# Relation-specific normalization rationale; these explanations do not change DDL.
+normalization_rationale = {'account': 'One verified login per person. auth_subject, person_id and normalized login_email are '
+            'separately enforced candidate keys; each determines the login creation/disable facts. '
+            'Person names and contact details remain in person. The one-to-one mapping makes the '
+            'identity references keys rather than a nonkey-to-nonkey chain. auth_subject is an '
+            'external authentication identifier, not an intrinsic personal identifier.',
+ 'session': 'One issued session token reference. session_hash determines its account, creation, '
+            'expiry and revocation times; one account may have many sessions, so account alone '
+            'does not determine these times. No account email, name or role label is copied here. '
+            'The hash is an operational identifier, not a natural fact about a person; plaintext '
+            'tokens are not stored.',
+ 'access_role': 'One authorization category. role_code determines label; the current model also '
+                'enforces label uniqueness. Role labels are held once rather than repeated on '
+                'every account-role grant. Both values are atomic; no separate nonkey descriptive '
+                'determinant remains.',
+ 'account_access_role': 'One grant of one role to one account. The full (account_id, role_code) '
+                        'pair determines granted_at; neither account nor role alone identifies '
+                        'when this particular grant occurred. Account details and role label stay '
+                        'in their parents. This model records the current grant, not repeated '
+                        'revoke/regrant episodes.',
+ 'organization': 'One organization master record. The assumed capture reference organization_ref '
+                 'determines current name, country, website and archive state. Names and websites '
+                 'are not asserted unique, and country does not determine the organization. This '
+                 'source-contract identifier permits organizations to exist before any '
+                 'representative or inquiry; generated organization_id is introduced later for '
+                 'references.',
+ 'affiliation': 'One person holding one named position in one organization from a start date. The '
+                'full (person_id, organization_id, position_title, started_on) key determines '
+                'ended_on and verification_state. A person or organization alone cannot determine '
+                'the other membership facts; multiple positions and episodes are allowed. Their '
+                'descriptive attributes stay in person/organization.',
+ 'currency': 'One supported currency code. currency_code determines the display label and '
+             'decimal_places for this catalog. Transaction amounts and exchange rates do not '
+             'belong to this relation; many currencies can share the same decimal precision, so '
+             'precision is not a determinant of the code or label.',
+ 'pillar': 'One program category. pillar_code determines its unique label. Project/business '
+           'membership is many-to-many and therefore stored in separate bridge tables, not as '
+           'repeating project columns or a list inside this lookup.',
+ 'support_type': 'One offered-support category. support_code determines its unique label. Inquiry '
+                 'choices are stored separately because many inquiries can choose the same '
+                 'category and each inquiry can choose several categories; no inquiry-dependent '
+                 'fact belongs in this lookup.',
+ 'inquiry_type': 'One inquiry classification. inquiry_type_code determines its unique label. The '
+                 'classification does not determine a particular submitter, message or owner, so '
+                 'those facts remain on inquiries/revisions rather than this lookup.',
+ 'inquiry_support': 'One support choice on one exact inquiry revision. The complete '
+                    '(inquiry_revision_id, support_code) pair is the key and there are no nonkey '
+                    'attributes. Support labels stay in support_type; submitted inquiry facts stay '
+                    'in inquiry_revision. This independent set has no invented pairing with '
+                    'inquiry_pillar.',
+ 'inquiry_contact': 'One additional person associated with one inquiry. The (inquiry_id, '
+                    'person_id) pair determines contact_role for that association; a person can '
+                    'have different roles on different inquiries. Person name/email remain in '
+                    'person. Multiple concurrent roles for the same pair would require a revised '
+                    'key and are not assumed in this model.',
+ 'inquiry_note': 'One sequenced staff note within an inquiry. (inquiry_id, note_no) determines '
+                 'author, note body and creation time; note_no alone repeats across inquiries. '
+                 'Author identity is referenced without duplicating current author details. The '
+                 'body is one authored note, not a serialized collection of contacts or business '
+                 'facts.',
+ 'project': 'One project master record. The assumed capture identifier project_ref determines '
+            'current name, description, public location, status and archive time. Project name is '
+            'not a candidate key. Pillars, participating businesses and dated participation '
+            'episodes are separate relations because each is independently multivalued.',
+ 'project_pillar': 'One project-to-pillar membership. The complete (project_id, pillar_code) pair '
+                   'is the key; there are no nonkey fields and thus no partial or transitive '
+                   'descriptive dependency inside this bridge. Project and pillar labels remain in '
+                   'their parents. Composite references preserve memberships already used by '
+                   'field/work records.',
+ 'business_pillar': 'One business-to-pillar membership. The complete (business_id, pillar_code) '
+                    'pair is the key and has no nonkey fields. Business metrics and names do not '
+                    'repeat on each pillar link; they stay at business or business-month grain. A '
+                    'business may exist before memberships are added.',
+ 'field_entry': 'One stable offline submission identity. client_uuid and the assumed capture '
+                'entry_ref are alternative unique identifiers determining entry type, target, '
+                'pillar, recorder and capture/sync times. Neither target nor pillar alone '
+                'determines an entry. Version-specific observations stay in field_revision; '
+                'project/business descriptions stay in their parents.',
+ 'media_asset': 'One stored media object. Assumed media_ref and unique object_key are candidate '
+                'references for the object metadata, uploader/time, alt text and withdrawal state. '
+                'The digest records content evidence, not a claimed unique person/asset identity. '
+                'People/consent and use by stories/pages are separate multivalued links rather '
+                'than names packed into metadata.',
+ 'consent': 'One consent grant event identified by assumed consent_ref. It determines subject, '
+            'giver, scope, grant time, withdrawal and the minor/guardian facts recorded for that '
+            'grant. subject_was_minor is a grant-time fact, not duplicate current person age. A '
+            'subject can have many differently scoped grants; person names and mutable profile '
+            'facts stay in person.',
+ 'media_consent': 'One consent grant linked to one media asset. (media_asset_id, consent_id) is '
+                  'the full key; this bridge has no nonkey fields. Multiple depicted people/grants '
+                  'require multiple rows. Giver, subject, scope and dates remain in consent, '
+                  'avoiding their repetition on each media use.',
+ 'field_media': 'One media asset used as evidence for one exact field revision. The full '
+                '(field_revision_id, media_asset_id) pair determines caption; a reused asset can '
+                'have a different caption in another revision. File metadata stays in media_asset '
+                'and the revision observation stays in field_revision.',
+ 'document': 'One logical supporting document. Assumed document_ref determines title, access_class '
+             'and archive state. Physical file attributes belong to document_version because '
+             'corrections create different files for the same logical document. Report '
+             'associations are independent multivalued links and are not stored as a list here.',
+ 'document_version': 'One immutable version of a logical document. (document_id, version_no), or '
+                     'unique object_key, determines file digest/type, uploader/time and correction '
+                     'note. version_no alone is not unique across documents. Logical title/access '
+                     'belong to document; exact file versions remain reproducible when a later '
+                     'version is uploaded.',
+ 'report_review': 'One decision on one exact monthly-report revision. Unique report_revision_id '
+                  'determines decision, reviewer, review time and reason. A reviewer can decide '
+                  'many reports and a report business can have many revisions, so neither '
+                  'determines this decision. Metrics remain in report_revision; changing a '
+                  'decision requires the documented new-revision workflow.',
+ 'annual_issue_month': 'One exact monthly revision included in one annual issuance. The physical '
+                       'pair (annual_issue_id, report_revision_id) has no nonkey fields. The '
+                       'logical source map uses (business_ref, period_start, period_end, issue_no, '
+                       'report_month) to determine the pinned version, because only one revision '
+                       'per month may enter an issue. Shared business components are represented '
+                       'once, and amounts remain in the monthly revision.',
+ 'donation_review': 'One verification decision on one exact gift revision. Unique '
+                    'donation_revision_id determines reviewer, decision, time and reason. Donor '
+                    'identity and money amounts stay on donation/donation_revision, so no donor or '
+                    'currency description repeats with every review. Later corrected gift facts '
+                    'require their own revision and decision.',
+ 'work_log': 'One actual work-session identity. Assumed work_ref determines worker, optional '
+             'sponsoring organization and creation time. A worker can have many sessions, so '
+             'worker identity is not a session key. Date, classification and minutes are revision '
+             'facts; project splits are allocation rows rather than repeating fields on this '
+             'header.',
+ 'work_review': 'One staff decision on one exact work revision. Unique work_revision_id determines '
+                'decision, reviewer, time and reason. Worker identity, session duration and '
+                'allocations are referenced through the reviewed revision, not duplicated in the '
+                'decision. The approval-time sum rule is an integrity condition across rows, not a '
+                'reason to store a second total here.',
+ 'payroll_mapping': 'One employee identity in one external provider. (employee_profile_id, '
+                    'payroll_provider_id) determines external_employee_ref; (payroll_provider_id, '
+                    'external_employee_ref) is an alternative key. An external reference alone can '
+                    'repeat between providers. Employee/profile and provider descriptions stay in '
+                    'their parents; an export stores its historical external reference separately.',
+ 'content_page': 'One public page identity. Unique slug determines page_kind, creation time and '
+                 'archive state in this scoped model. Titles and bodies vary by revision and '
+                 'therefore do not sit on the page header. The slug is an assigned routing key, '
+                 'not an intrinsic natural identifier.',
+ 'content_revision': 'One authored version of one page. (content_page_id, version_no) determines '
+                     'title, body, author and creation time. Neither page alone nor a revision '
+                     'number alone determines those version-specific facts. Body is an atomic '
+                     'authored document; media/source references and publication events are '
+                     'separate relations with explicit keys.',
+ 'content_media': 'One media asset referenced by one exact content revision. The complete '
+                  '(content_revision_id, media_asset_id) pair is the key and there are no nonkey '
+                  'attributes. Asset identity/consent and page prose are not repeated in this '
+                  'bridge. Multiple uses are a set of references, not a text list embedded as the '
+                  'only provenance.',
+ 'content_source': 'One field revision cited by one exact content revision. The pair '
+                   '(content_revision_id, field_revision_id) has no nonkey attributes. Source '
+                   'measurements and review decisions remain in the field/report relations. An '
+                   'approved citation is not a duplicated stored public total.',
+ 'ai_source': 'One field revision cited by one AI run. (ai_run_id, field_revision_id) is the full '
+              'key and no nonkey attributes are stored. Field measurements and financial report '
+              'facts stay at their own grain; the link pins provenance without repeating the data '
+              'or implying every run shares the same source set.',
+ 'ai_override': 'One sequenced human override within one AI run. (ai_run_id, override_no) '
+                'determines field_name, old/new values, reason, actor and time. Values are '
+                'historical before/after facts of the override event, not mutable copies of '
+                'current inquiry/profile facts. Different runs reuse sequence numbers; actor '
+                'details remain in account/person.'}
+for t in tables:
+    if t["name"] in normalization_rationale:
+        t["normalization_notes"] = normalization_rationale[t["name"]]
+
+field_definitions = {
+    ('report_revision','employee_headcount'): 'Paid employee headcount at the end of this reporting month; not volunteers, hires during the month, or a yearly sum.',
+    ('report_revision','paid_minutes'): 'Paid employee work minutes for this business-month from the declared hours source; never added again to the same underlying logs.',
+    ('report_revision','volunteer_minutes'): 'Unpaid volunteer minutes for this business-month, kept separate from paid work.',
+    ('work_revision','actual_minutes'): 'Actual duration of this one work session before splitting its minutes among project/business allocations.',
+    ('business_report','report_month'): 'First day of the month being reported, independent of the date staff submitted the report.',
+    ('report_revision','currency_code'): 'Original currency shared by this revision’s sales, donation and grant amounts; not a display conversion.',
+}
+for t in tables:
+    for c in t['columns']:
+        if (t['name'],c['name']) in field_definitions:
+            c['description'] = field_definitions[(t['name'],c['name'])]
 
 for t in tables:
     if t['name'] in ('field_entry','work_allocation'):

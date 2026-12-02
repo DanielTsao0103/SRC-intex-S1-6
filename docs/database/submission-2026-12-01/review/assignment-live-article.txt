@@ -1,0 +1,300 @@
+Source: https://intex.schuetzler.net/projects/intex-f26
+Method: full HTML article text, supplied live fetch; original wording retained.
+
+INTEX Fall 2026: Solomon Rise & Care Association
+INTEX is sponsored by KPMG, who are providing Friday’s lunch and prizes for the top teams.
+The client
+Solomon Rise & Care Association (SRCA) is a non-profit charitable association in the Solomon Islands, established in 2025. It was founded by a couple serving a mission there and now has about 115 employees. SRCA has no website or any internal or external web presence. A website will help SRCA attract donors and partners and more effectively serve those in need.
+SRCA works across three pillars: education, basic human needs (clean water, shelter), and job creation. Its job-creation model is to start small businesses and hire community members, so they learn to hold a job before running a business of their own.
+Your job
+What follows is the client’s wishlist. Like many clients, he has already jumped to solutions. Your job is to work out the problems he’s trying to solve, then decide whether each solution he’s listed is the best one or whether a different version would fit SRCA better.
+You have full latitude to change his requirements. Be thoughtful about the needs underneath each request, and explain your reasoning in your presentation.
+The client’s wishlist
+The project has three parts: a public site for donors and partners, an admin site for SRCA staff, and a mobile field app that lets staff in the Solomon Islands record results where the work happens. Results shown on the public site should come from data staff record, not from text typed into a page.
+Users
+User
+Needs from the site
+Where and how they use it
+Individual donors
+Learn the mission, see results, propose partnership ideas, contact a named person
+Mostly US, desktop and phone
+Institutional funders
+Learn the mission, see results, review governance, submit a proposal, contact a named person
+Desktop; will check governance and reporting closely
+Partners (universities, other NGOs, businesses)
+Learn the mission, see results, propose partnership ideas, contact a named person, see a list of other partners
+Desktop and phone
+SRCA board and staff (US)
+Manage inquiries, publish updates and results
+Desktop, reliable internet
+SRCA field staff (Solomon Islands)
+Record project and business results, upload photos and stories
+Low-cost Android phones; slow, costly, or no data outside Honiara
+Logo and branding
+SRCA has no established visual identity. Create a new logo and brand to use across the website, field app, and printed materials.
+Logo: a full version and a compact icon version, each in color, one-color black, and one-color white. It must stay legible at small sizes (app icon, favicon) and print cleanly in one color on low-cost local printers.
+Brand elements: a color palette with accessible contrast, typography using free web fonts, and guidance on photo style.
+Cultural fit: reflect the Solomon Islands respectfully.
+Files and ownership: deliver editable source files plus SVG, PNG, and PDF exports. SRCA owns all rights to the logo and brand.
+Public site
+Home: mission, pillars of focus, headline results, leading photos (video later).
+About: history, board and leadership, legal status, current partners.
+Our work: one page per pillar with goals, projects, photos, success stories, and results.
+Impact map: a map of the Solomon Islands showing projects and businesses, with photos and details of each, fed by approved field app entries.
+Our businesses: one profile per SRCA business: what it does, people employed, start date, and progress toward self-sustaining.
+Accountability: where the money goes, annual reports, governance documents.
+Get involved: separate paths for donors, universities, and businesses, each ending at the inquiry form with the inquiry type already filled in.
+University project board: open problems for university student teams. Teams apply, reviewers score applications against a rubric in the admin site, and approved teams receive funding released at milestones, with progress reports at each one.
+Contact: named contact person(s) and the inquiry form.
+Admin site
+Secure staff login with multi-factor authentication (use AI to help on this) and three roles: admin, editor, viewer.
+Lite CRM: a database of partners, donors, and anyone who submits the inquiry form.
+Staff can add notes and additional contacts to each record, assign an owner, and move it through statuses: New, Contacted, In conversation, Partner/Donor, Closed.
+Filter by type, status, pillar, and owner; export to CSV (admins only).
+Auto-reply email to the submitter; notify the assigned staff member by email.
+Spam protection and rate limiting; match repeat submitters to one contact by email.
+Flag inquiries with no staff response after 5 business days.
+CRUD operations on all tables.
+Be creative and go the extra mile (think of what the client might want).
+Site management: staff edit public pages, results, business profiles, and stories without a developer. Changes are saved as drafts and published by an editor or admin, with version history.
+Story and photo consent: each story and photo records who gave consent and when. Staff can withdraw an item and it comes off the public site. Photos of children need a guardian’s consent.
+Designing for the Solomon Islands
+SRCA’s staff and community work in places where connectivity is limited and data is expensive. Research actual conditions in Honiara and the provinces, and design around what you find.
+Low bandwidth and mobile first
+Design for a low-cost Android phone first, then scale up to desktop.
+Any page or screen used in the Solomon Islands stays under 1 MB on first load, with images compressed and resized automatically on upload.
+Pages are usable on a throttled slow 3G connection: main content readable within 5 seconds.
+No feature used in-country depends on video or large downloads.
+Field app (offline first)
+A mobile web app (installable as a progressive web app) that lets field staff record results with no signal and sync later.
+Record: project visits, people served, business metrics (employees, hours, monthly revenue), photos with consent, GPS location, and a short note.
+Work offline: entries save on the phone and sync automatically when a connection returns. Photos upload in the background and resume if interrupted.
+Handle conflicts: if two people edit the same record before syncing, nothing is lost silently; staff see both versions and choose.
+Review before publishing: field entries land in the admin site for review. Only approved entries feed the public results, pillar pages, and impact map.
+Results from data: headline results on the public site are calculated from approved field entries, each with an as-of date.
+Acceptance test: a staff member can record 10 entries with photos in airplane mode, reconnect, and see all of them in the admin site with nothing lost or duplicated.
+AI-assisted features
+AI should save SRCA’s small staff time, with a person approving anything that goes out.
+Inquiry triage: classify each new inquiry by type, pillar, and likely value, flag spam, and suggest an owner. Staff can override, and overrides are logged to measure accuracy.
+Draft replies: draft a first reply to each inquiry for staff to edit and send. Nothing is sent automatically.
+Donor updates from field data: turn approved field entries and stories for a period into a draft donor update or newsletter. Every figure in the draft links back to its source entry.
+Requirements:
+A human reviews and approves every AI output before it reaches anyone outside SRCA.
+No beneficiary personal information, and no photos without consent, are sent to an AI service.
+Document which AI service is used, what data it receives, its monthly cost, and how the feature behaves if the service is unavailable.
+Test accuracy on a sample of at least 30 real or realistic inquiries and report the results.
+Technical, security, and handoff
+Build vs. buy: for the CRM, site management, and email, compare building, configuring an existing tool, and buying one. Recommend one and justify it on cost, maintainability, and fit.
+Running costs: list every paid service and its monthly cost, and keep the total within the budget SRCA sets. SRCA owns all accounts and domains.
+Security: HTTPS, role-based access, MFA for staff, an audit log of who changed or exported what, and a short threat model.
+Backups: automated daily backups, with one restore tested before launch.
+Privacy: a published privacy policy, consent on every form, and only the data SRCA needs.
+Accessibility: WCAG 2.2 AA (alt text, contrast, keyboard navigation, form labels).
+Email delivery: auto-replies and notifications sent from SRCA’s domain with SPF, DKIM, and DMARC set up so they don’t land in spam.
+Handoff: an admin guide, technical README, and runbook for common tasks. Before sign-off, an SRCA staff member with no developer help publishes an update, approves a field entry, and exports the CRM.
+Draft database fields
+Inquiry form
+Field
+Type
+Required
+Inquiry type (donor, funder, university, business, volunteer/mentor, other)
+Dropdown
+Yes
+Name
+Text
+Yes
+Email
+Email
+Yes
+Phone
+Text
+No
+Organization and role
+Text
+If not an individual
+Country / state
+Dropdown
+Yes
+Pillars of interest
+Multi-select
+Yes
+Type of support (funding, student projects, mentoring, expertise, in-kind)
+Multi-select
+Yes
+Giving range
+Dropdown
+Donors and funders only
+University and program
+Text
+Universities only
+Message
+Long text
+Yes
+Newsletter opt-in
+Checkbox
+No
+Consent to be contacted
+Checkbox
+Yes
+Source page (captured automatically)
+Hidden
+Yes
+Field entries
+Field
+Type
+Required
+Project or business
+Dropdown
+Yes
+Pillar
+Dropdown
+Yes
+Entry type (visit, people served, business metrics, story)
+Dropdown
+Yes
+Date
+Date
+Yes
+Location (GPS)
+Coordinates
+Yes, captured automatically
+Metrics (people served, employees, hours, monthly revenue)
+Numbers
+Depends on entry type
+Photos
+Image upload
+No
+Consent recorded for each person shown
+Checkbox and name
+If photos or a story
+Note
+Long text
+No
+Recorded by
+Staff user
+Yes, captured automatically
+Review status (pending, approved, rejected)
+Dropdown
+Yes
+Class requirements
+IS 401: Project management and design
+The client has jumped to solutions. Your job is to work back to the problems he’s trying to solve, and solve those. Use Scrum, your FigJam and Trello boards, and everything else you’ve learned in IS 401 to guide you.
+Work in daily sprints. One team member is the Product Owner and one is the Scrum Master for the whole week; both are also developers.
+Getting started
+Copy the 2026F INTEX FigJam template and the 2026F INTEX Trello template.
+Read through the whole FigJam board carefully. Some screenshots must be taken at a specific moment, such as before a sprint’s work begins, and can’t be recreated later.
+Start with the problem/solution matrix. For each feature the client requested, write the problem he’s actually trying to solve (the first two columns). You’ll finish the rest of the matrix on Thursday.
+Each day
+Complete that day’s section of the FigJam board and turn it in that night as a PNG: select the whole section, right-click, and choose Export Selection > PNG > Export. Include the problem/solution matrix with Monday’s and Thursday’s.
+All week in Trello
+Backlog: hold all the work for the whole week, in every class, not just IS 401.
+Burndown: keep one burndown chart for the whole week. It covers every card on the board, whether it’s in Product Backlog, Sprint Backlog, In Progress, Done, or Accepted.
+Time tracking: whenever you’re working on INTEX, be clocked in on the Trello card for the task you’re doing right now, and only that one.
+IS 402: Database
+Determine from the description and client information, as well as through questions which data needs to be stored in the database. Normalize the data structure to 3NF, documenting each step along the way in an Excel spreadsheet (one step per tab, as we have done in class.) Once the database structure is fully normalized, add in surrogate keys (IDs) as is appropriate in a separate tab. Build an ERD that shows all the fields in each table along with their types, the relationships that exist between the tables, as well as cardinality and optionality in the data. Build a SQL script that creates and populates the database in PostgreSQL. The app should read and update the database as necessary, using SQL where appropriate.
+IS 403: Business programming
+Build a professional public landing page and a login that controls access to staff features. Logged-in users should see at least one meaningful metric. The app should use cookies and call at least one external API. Comment your code so it explains your decisions.
+IS 404: IT Infrastructure
+High Level Expectations
+You will deploy your solution to AWS Beanstalk
+As a team, you are collectively responsible for any AWS costs that you incur
+Remember the principle of least privilege
+Detailed Expectations
+VPC
+Must be a different, non-overlapping CIDR from the is404 labs (10.10.0.0/16)
+(This VPC’s address range must not include any addresses from 10.10.0.0 through 10.10.255.255)
+Extra Credit (1 point): Functioning Infrastructure as Code Cloudformation template so that the customer could re-create your solution’s foundational VPC components in their own AWS account, if they choose.
+Include subnets, security groups, and other VPC features you implement such as a NAT Gateway or Internet Gateway
+(To earn the extra credit point, you are not required to include the database or components that Beanstalk would auto create)
+Beanstalk implementation
+Load balanced across more than one Availability Zone (env must be configured to support multiple AZs as app scales; min capacity may be set to “1” in Beanstalk)
+Custom DNS (anything except AWS default URL)
+Implement HTTPS (with HTTP-to-HTTPS redirection)
+Link to Github showing a merged pull request from a feature branch into the main branch
+Database
+You must choose a PostgreSQL compatible database (RDS or Aurora)
+DB credentials (username and password) configured as Beanstalk environment properties (actual values are stored in and retrieved from AWS Secrets Manager.)
+Infrastructure Handoff Documentation
+(described in detail below)
+IS404 Deliverable
+Generate a PDF with:
+URL to the web page (your custom DNS hostname)
+Full text of the Beanstalk Saved Configuration file
+The complete output of these commands in AWS Cloudshell to collect details on your AWS env:
+VPC_ID="vpc-REPLACE_ME"
+aws ec2 describe-subnets --filters "Name=vpc-id,Values=$VPC_ID" --query "Subnets[*].{Name:Tags[?Key=='Name']|[0].Value,SubnetId:SubnetId,AZ:AvailabilityZone,CIDR:CidrBlock,State:State}" --output table
+aws ec2 describe-vpcs \
+--vpc-ids "$VPC_ID" \
+--query 'Vpcs[0].{VpcId:VpcId,IsDefault:IsDefault,PrimaryIPv4:CidrBlock,AssociatedIPv4CIDRs:CidrBlockAssociationSet[?CidrBlockState.State==`associated`].CidrBlock}' \
+--output json
+Screen shot of the AWS Aurora & RDS database page (which shows a table with the following columns: DB identifier, status, role, engine, and Region & AZ)
+Github URL to merged pull request from a feature branch into the main branch
+Handoff Documentation
+2-4 sentences summarizing why the customer can trust your solution
+bulleted list of security feature(s)
+bulleted list of reliability feature(s)
+bulleted list of scalability feature(s)
+Labeled architecture diagram for your solution, showing:
+Availability Zones, subnets, Beanstalk Components (EC2, ALB), and DB instance(s)
+Explanation of the flow of traffic from clients on the public internet all the way through to your back end database
+Include instructions for the customer about checking application health and troubleshooting
+Bulleted list of all database role(s) and all grants to each role
+A monthly cost estimate (as a range) for running the complete solution in AWS
+Document the assumptions that informed your cost estimates
+Optional Extra Credit: Infrastructure as Code template for your VPC
+Presentation
+Imagine SRCA has asked several teams to build its website, and this meeting is where they decide whose to adopt. Your presentation does two jobs: it wins them over, and it gets them ready to take over.
+The pitch. Convince SRCA your solution is the one to choose. Walk them through it the way a firm would present to a client it wants to win: tell a clear story built around their problems, show the site working for each kind of visitor and for their staff, and leave them confident it will do what they need. Where you changed the client’s requirements, explain why your version serves him better.
+The handoff. Once they choose you, they own it, so they need to trust that you understand what you’re giving them. Explain how it actually works: the main parts of the system, how data moves through it, and how someone would change or extend it. Be honest about what’s finished, what isn’t, and any known issues, and cover what they’ll need to keep it running, including accounts, access, and costs. Every team member should be able to explain any part of the system, not just the parts they built.
+Each team’s time with the judges runs about 40 minutes:
+Part
+Time
+What happens
+Presentation and tech demo
+20 minutes
+Your team presents
+Questions and answers
+5 minutes
+Your team answers the judges’ questions
+Judge deliberation
+5 minutes
+Your team waits in the hall
+Feedback
+5–10 minutes
+Your team returns to hear the judges’ feedback
+Judge break
+5 minutes
+AI and collaboration
+Outside help. You’re welcome to ask classmates technical questions, get feedback from professionals, and hear anyone’s opinions. The work itself is your team’s: no one outside it can do any part of the project for you.
+Use AI, and own the result. AI tools are encouraged. Your team is responsible for everything you submit: you need to know what your code does and how it works, test that it works as expected, and make sure it handles edge cases and bad input sensibly.
+Disclose your AI use. Include an AI disclosure statement explaining what you used AI for and what you did yourselves.
+Schedule
+When
+What
+Where
+Mon 11/30, 9:00 AM
+INTEX kickoff
+W408/410
+Thu 12/3, 11:59 PM
+Everything due
+Fri 12/4, 11:30 AM
+Student lunch, provided by KPMG
+W408/410
+Fri 12/4, assigned time slot
+Presentations to judges
+Fri 12/4, 11:59 PM
+Peer evaluations due
+Service project: small business idea contest
+This is separate from INTEX.
+The “Anyone, Anywhere” Challenge: Develop a one-page pitch for a social impact startup or small business that helps Solomon Islanders learn, earn, or grow in their own communities. Your proposal should identify a specific target audience and problem, describe your solution, explain how it fits local conditions (connectivity, cost, power, and language), demonstrate how it could sustain itself financially and create jobs, and explain how SR&C could help launch it. Technology is optional, but any tech-based solution must work on inexpensive phones with unreliable internet and electricity. Proposals will be judged by Orchard Charities on impact, local fit, sustainability, and feasibility. The top three teams will win prizes. This is due at 2pm today (Monday), and should be submitted through this site.
+Resources
+Slide deck Devin and Corey presented
+Slide deck professors presented
+Ask any INTEX questions on slack
+
+Outgoing links:
+https://www.figma.com/board/fo97q2szO85yE9ZJ4fC0yj/2026F-INTEX-Figma-template?node-id=0-1&p=f&t=LR6wmbNThc3gAOZO-0
+https://trello.com/b/SNRJ3PzG/2026f-intex-template
+https://byu.box.com/s/n9xjvrza2im4r5qqrwi7fewdt08c74vi
+https://byu.box.com/s/do3ii3bzbyhe2tppjig83ltachx274um
+https://is401f2026.slack.com/archives/C0CK7S88E31

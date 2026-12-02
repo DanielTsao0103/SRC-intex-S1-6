@@ -1,5 +1,5 @@
 {
-  "schema_sha256": "d2e6b29b2f853ceb9ddd14b6d9f4a35281683c219bd07325e0417171c0f2ece4",
+  "schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb",
   "tables": 67,
   "fields": 408,
   "relationships": 125,
@@ -347,88 +347,43 @@
     "Every page layout above footer",
     "Every table name present in saved PDF text"
   ],
-  "visual_review": "PASS: all36pages rendered and allpage contact sheets reviewed in loop2; final compositeFK changes on pages20/28 inspected fullwidth after final rerender, no clipping/overlap.",
-  "semantic_review": "125FK cardinalities and SQL target tuples verified, including4MATCH SIMPLE composite membership references,3required minimum1child collections,5partial unique indexes and XOR lifecycle rules.",
-  "pdf_links": 125,
-  "required_child_relationships": [
-    {
-      "Relationship": "R017",
-      "Child table": "inquiry_pillar",
-      "Foreign key": "inquiry_revision_id",
-      "Parent table": "inquiry_revision",
-      "Referenced key": "inquiry_revision_id",
-      "Parents per child": "1",
-      "Children per parent": "1..many"
-    },
-    {
-      "Relationship": "R019",
-      "Child table": "inquiry_support",
-      "Foreign key": "inquiry_revision_id",
-      "Parent table": "inquiry_revision",
-      "Referenced key": "inquiry_revision_id",
-      "Parents per child": "1",
-      "Children per parent": "1..many"
-    },
-    {
-      "Relationship": "R069",
-      "Child table": "annual_issue_month",
-      "Foreign key": "annual_issue_id",
-      "Parent table": "annual_issue",
-      "Referenced key": "annual_issue_id",
-      "Parents per child": "1",
-      "Children per parent": "1..many"
-    }
-  ],
-  "composite_relationships": [
-    {
-      "Relationship": "R038",
-      "Child table": "field_entry",
-      "Foreign key": "project_id, pillar_code",
-      "Parent table": "project_pillar",
-      "Referenced key": "project_id, pillar_code",
-      "Parents per child": "0..1",
-      "Children per parent": "0..many"
-    },
-    {
-      "Relationship": "R039",
-      "Child table": "field_entry",
-      "Foreign key": "business_id, pillar_code",
-      "Parent table": "business_pillar",
-      "Referenced key": "business_id, pillar_code",
-      "Parents per child": "0..1",
-      "Children per parent": "0..many"
-    },
-    {
-      "Relationship": "R099",
-      "Child table": "work_allocation",
-      "Foreign key": "project_id, pillar_code",
-      "Parent table": "project_pillar",
-      "Referenced key": "project_id, pillar_code",
-      "Parents per child": "0..1",
-      "Children per parent": "0..many"
-    },
-    {
-      "Relationship": "R100",
-      "Child table": "work_allocation",
-      "Foreign key": "business_id, pillar_code",
-      "Parent table": "business_pillar",
-      "Referenced key": "business_id, pillar_code",
-      "Parents per child": "0..1",
-      "Children per parent": "0..many"
-    }
-  ],
-  "live_catalog_evidence": {
-    "postgres_version": "PostgreSQL 16.15 (Homebrew) on aarch64-apple-darwin27.0.0, compiled by Apple clang version 21.0.0 (clang-2100.3.34.2), 64-bit",
-    "tables": 67,
-    "columns": 408,
-    "foreign_keys": 125
-  },
-  "schema_freeze": "Final loop2 native compositeFK schema",
-  "external_editor_parsing": "Not tested",
-  "final_output_sha256": {
-    "src-erd.pdf": "e62e4a77d6bd67d072df44441eb388daf3b22df2fa0f8771ec114298483ef8d1",
-    "src-erd.mmd": "906440876b546b3cd1e2dc9f2cca7dca2c916e695eb6e5b0be46f961bbce62d6",
-    "src-erd.dbml": "1688ade2c1b542e45dcfa64abe1107e007d8808765fede8527339be372b168bf",
-    "src-erd-relationships.csv": "c0888ee89d40503fab0de95cfae28e35f123d65bf9e262637d00250f560c6d55"
-  }
+  "visual_review": "All 36 pages rerendered after prose-only metadata changes. All page pixels match the previously visually inspected ERD page renders exactly; PDF page text also unchanged.",
+  "pixel_identical_pages": [
+    "page-01.png",
+    "page-02.png",
+    "page-03.png",
+    "page-04.png",
+    "page-05.png",
+    "page-06.png",
+    "page-07.png",
+    "page-08.png",
+    "page-09.png",
+    "page-10.png",
+    "page-11.png",
+    "page-12.png",
+    "page-13.png",
+    "page-14.png",
+    "page-15.png",
+    "page-16.png",
+    "page-17.png",
+    "page-18.png",
+    "page-19.png",
+    "page-20.png",
+    "page-21.png",
+    "page-22.png",
+    "page-23.png",
+    "page-24.png",
+    "page-25.png",
+    "page-26.png",
+    "page-27.png",
+    "page-28.png",
+    "page-29.png",
+    "page-30.png",
+    "page-31.png",
+    "page-32.png",
+    "page-33.png",
+    "page-34.png",
+    "page-35.png",
+    "page-36.png"
+  ]
 }

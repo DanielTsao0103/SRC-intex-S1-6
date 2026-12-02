@@ -1,6 +1,6 @@
 # AI use disclosure — database artifacts
 
-Draft for team review, December 1, 2026.
+Human-review statement confirmed by Daniel, December 1, 2026.
 
 The original INTEX course brief permits AI assistance and requires disclosure of how it was used and what the team did. This disclosure is separate from the technical artifacts.
 
@@ -16,8 +16,10 @@ Daniel supplied the priorities and business rules: simple forms and minimal repe
 
 The package also uses Drew's earlier candidate ERD and documented scope answers, identified by commit in the README. It does not claim Drew reviewed this new package.
 
-## Complete before submission
+## Human review and responsibility
 
-Each team member should add only work they actually performed: workbook review or edits, schema changes, SQL execution, application integration, manual testing and final acceptance. Do not describe generated material as wholly handwritten or claim manual review, client sign-off or production testing that has not happened.
+Daniel confirmed: "Everything that AI has done has been reviewed by a human. Always human in the loop." Human review of AI-produced work is therefore recorded as Daniel's confirmation. The business decisions listed above are also supported by the conversation.
 
-Team's additional human review and work: **not yet recorded in this draft**.
+This confirmation does not identify individual reviewers or establish that the team manually ran every automated test, completed app-to-database integration, or obtained client approval. The reported local checks were performed with Codex tools; actual application integration remains open in the project evidence. The team retains responsibility for understanding and explaining the final files and checking that the version submitted reflects its review.
+
+Add any further named edits, manual test results or integration work only when actually performed. Do not present generated material as wholly handwritten or claim client sign-off or production testing without evidence.

@@ -1,10 +1,10 @@
 {
-  "notice": "All worked records are synthetic. This is a designed source model derived from requirements, not a claim that client source data was supplied. Stable source references are explicit assumptions; generated bigint surrogate keys are added only in the final physical map. Samples show representative columns; stage_catalog.json supplies complete relation/field lineage for all final tables.",
+  "notice": "These are constructed examples, not client records. For analysis, assume each source record has a stable reference such as Q01 or B01. This is a modeling assumption, not evidence that the client already uses those identifiers. Generated database IDs are added on the Surrogate keys tab. The examples show selected fields; the complete register below lists every final relation and its source-key attributes.",
   "families": [
     {
       "id": "F01",
       "title": "Inquiry interests and contact facts",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "form_ref",
@@ -100,7 +100,7 @@
               ]
             }
           ],
-          "explanation": "Split independent lists into separate atomic relations; never invent pillar/support pairs. Both selections survive without a 2x2 cross product. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Split the pillar and support lists into separate rows. The two selections are independent, so do not create every pillar/support combination. See F09 for optional login records. "
         },
         "2NF": {
           "relations": [
@@ -222,7 +222,7 @@
               ]
             }
           ],
-          "explanation": "Separate facts depending only on form_ref or pillar/support_code from composite selection keys. Inquiry2NF still carries current person/organization descriptions. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Move facts that depend on form_ref alone into Inquiry2NF, and move each label to its code table. Current person and organization names still remain here; 3NF removes those transitive dependencies. "
         },
         "3NF": {
           "relations": [
@@ -376,7 +376,7 @@
               ]
             }
           ],
-          "explanation": "Move current person and organization facts out of Inquiry. Historical submitted_name/submitted_organization are different facts and remain on inquiry_revision in the full model. Authenticated provenance is split into InquiryAuthentication(inquiry_ref,auth_subject): account determines person, so account and person determinants are not both repeated in Inquiry. Guest inquiries have no authentication row. Join inquiry selections through InquiryPillar membership; never infer links from a Cartesian product."
+          "explanation": "Move current person and organization details into their own tables. Keep historical submitted text on inquiry_revision because it records what the person submitted at that time. F09 separately handles optional login records. "
         }
       },
       "anomalies": [
@@ -408,7 +408,7 @@
     {
       "id": "F02",
       "title": "Business reports and document lists",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "business_ref",
@@ -689,7 +689,7 @@
         }
       },
       "anomalies": [
-        "Summing wide sales gives 3200, but correct monthly sales total is 2200.",
+        "After expanding documents in 1NF, sales repeat and sum to 3200. The two business-months total 2200.",
         "Business name is not unique; B01 is the identity.",
         "Headcounts are month-end snapshots, never annual sums."
       ],
@@ -709,7 +709,7 @@
     {
       "id": "F03",
       "title": "Business-project participation periods",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "business_ref",
@@ -944,7 +944,7 @@
     {
       "id": "F04",
       "title": "Field photos and person consent",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "entry_ref",
@@ -1277,7 +1277,7 @@
     {
       "id": "F05",
       "title": "Gift allocations and giver identity",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "gift_ref",
@@ -1502,7 +1502,7 @@
     {
       "id": "F06",
       "title": "Work sessions and split minutes",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "work_ref",
@@ -1728,7 +1728,7 @@
     {
       "id": "F07",
       "title": "Payroll handoff without rebuilding payroll",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "batch_ref",
@@ -2022,7 +2022,7 @@
     {
       "id": "F08",
       "title": "Content versions and reviewed output provenance",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "page_slug",
@@ -2240,7 +2240,7 @@
     {
       "id": "F09",
       "title": "Optional inquiry authentication and person identity",
-      "source": "Synthetic teaching records derived from the assignment field contract and recorded team decisions; not client data or an existing client export. Source references are assumed already assigned by capture forms, not generated SQL surrogates.",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
       "unf": {
         "columns": [
           "form_ref",
