@@ -4,6 +4,7 @@ import { AuthError, authMessage, createAccount, currentUser, listAccounts, refre
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
+  const [search, setSearch] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -35,8 +36,13 @@ export function AccountManager() {
     if (done) setForm({ username: '', displayName: '', role: 'Editor', password: '' });
   }
 
+  const term = search.trim().toLowerCase();
+  const matches = accounts.filter(account =>
+    [account.username, account.displayName, account.role].some(value => value?.toLowerCase().includes(term))
+  );
+
   return <section className="account-manager">
-    <h2>Employee accounts</h2>
+    <h2>Add staff member</h2>
     <p>Signed in as {user.username} (Admin). New accounts are created here; there is no public sign up.</p>
     <form className="account-form" onSubmit={create} noValidate aria-label="Create employee account">
       <label>Username<input value={form.username} autoComplete="off" autoCapitalize="none" spellCheck={false} required onChange={event => setForm({ ...form, username: event.target.value })} aria-invalid={Boolean(fields.username)} />{fields.username && <span className="field-error">{fields.username}</span>}</label>
@@ -46,15 +52,20 @@ export function AccountManager() {
       <button className="pill pill-dark" type="submit" disabled={busy || !form.username.trim() || !form.password}>Create account</button>
     </form>
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
+    <h2>Staff directory</h2>
+    <label className="admin-control directory-search">Search staff
+      <input type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
+    </label>
+    <div className="admin-table-scroll" role="region" aria-label="Staff directory" tabIndex={0}>
     <table className="account-table">
       <caption>Employee accounts</caption>
       <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last log in</th><th scope="col">Actions</th></tr></thead>
-      <tbody>{accounts.map(account => <tr key={account.id}>
+      <tbody>{matches.map(account => <tr key={account.id}>
         <th scope="row">{account.username}{account.displayName ? <><br /><small>{account.displayName}</small></> : null}</th>
-        <td><select aria-label={`Role for ${account.username}`} value={account.role} disabled={busy} onChange={event => { void run(() => updateAccount(account.id, { role: event.target.value as StaffRole }), `Role for "${account.username}" is now ${event.target.value}.`); }}>{staffRoles.map(role => <option key={role}>{role}</option>)}</select></td>
-        <td>{account.active ? 'Active' : 'Disabled'}</td>
-        <td>{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
-        <td>
+        <td data-label="Role"><select aria-label={`Role for ${account.username}`} value={account.role} disabled={busy} onChange={event => { void run(() => updateAccount(account.id, { role: event.target.value as StaffRole }), `Role for "${account.username}" is now ${event.target.value}.`); }}>{staffRoles.map(role => <option key={role}>{role}</option>)}</select></td>
+        <td data-label="Status">{account.active ? 'Active' : 'Disabled'}</td>
+        <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
+        <td data-label="Actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
           <button type="button" className="button-secondary" onClick={() => setResetFor(resetFor?.id === account.id ? null : { id: account.id, password: '' })}>Reset password</button>
           {resetFor?.id === account.id && <form className="inline-reset" onSubmit={event => { event.preventDefault(); void run(() => updateAccount(account.id, { password: resetFor.password }), `Password reset for "${account.username}". They were signed out.`).then(done => { if (done) setResetFor(null); }); }}>
@@ -63,6 +74,7 @@ export function AccountManager() {
           </form>}
         </td>
       </tr>)}</tbody>
-    </table>
+    </table></div>
+    {term && !matches.length && <p role="status">No staff match your search.</p>}
   </section>;
 }

@@ -21,14 +21,15 @@ export function Consent() {
   </>;
 }
 export function Employees() {
-  return <><Title>Employees &amp; roles</Title><p>The tables below are the proposed role plan. Real employee accounts are managed in the section at the bottom, for Admins only.</p>
+  return <><Title>Employees &amp; roles</Title><AccountManager />
+    <details className="staff-role-reference"><summary>View proposed staff permissions</summary>
     <Table caption="Synthetic staff" headings={['Staff label', 'Role / capability']}>
       {['Admin', 'Editor', 'Viewer'].map(r => <tr key={r}><th scope="row">Demo {r}</th><td>{r}</td></tr>)}<tr><th scope="row">Demo Field Officer</th><td>Proposed narrowed Editor capability; not a fourth role. Final privileges need clarification.</td></tr>
     </Table>
     <Table caption="PRD §6 proposed mapping" headings={['Action', 'Admin', 'Editor', 'Viewer']}>
       {[['View allowed staff dashboard', 'Yes', 'Yes', 'Read only, restricted fields'], ['Create assigned field entries', 'Yes', 'Yes', 'No'], ['Edit assigned CRM records and drafts', 'Yes', 'Yes', 'No'], ['Approve entries and publish', 'Yes', 'Yes', 'No'], ['Export CRM', 'Yes', 'No', 'No'], ['Manage users and roles', 'Yes', 'No', 'No']].map(([action, ...permissions]) => <tr key={action}><th scope="row">{action}</th>{permissions.map((p, i) => <td key={i}>{p}</td>)}</tr>)}
     </Table><p>Proposed mapping, not server permissions. Field-recording privileges need clarification; recorders must not automatically gain publishing or donor access. Reviewer remains unresolved (D005).</p>
-    <AccountManager />
+    </details>
   </>;
 }
 export { KpiDashboard as Dashboard } from './KpiDashboard';

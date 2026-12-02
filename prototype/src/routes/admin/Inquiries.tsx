@@ -9,8 +9,14 @@ export function Inquiries({ query }: { query: URLSearchParams }) {
   const state = useDemoState();
   const [type, setType] = useState(query.get('type') || '');
   const [status, setStatus] = useState(query.get('status') || '');
-  const [pillar, setPillar] = useState(''); const [owner, setOwner] = useState('');
+  const [pillar, setPillar] = useState(query.get('pillar') || '');
+  const [owner, setOwner] = useState(query.get('owner') || '');
   const [overdue, setOverdue] = useState(query.get('overdue') === 'true');
+  const filters = new URLSearchParams();
+  for (const [key, value] of Object.entries({ type, status, pillar, owner, overdue: overdue ? 'true' : '' })) {
+    if (value) filters.set(key, value);
+  }
+  const suffix = filters.size ? `?${filters}` : '';
   const rows = state.inquiries.filter(item => (!type || (type === 'donor-funder' ? ['donor', 'funder'].includes(item.type) : item.type === type)) && (!status || item.status === status) && (!pillar || item.pillars.includes(pillar)) && (!owner || item.owner === owner) && (!overdue || isOverdue(item)));
   return <><Title>Inquiries (Forms)</Title><p>Synthetic submissions and demo inputs from this session. No message is sent or durably saved.</p>
     <div className="admin-filters">
@@ -21,16 +27,20 @@ export function Inquiries({ query }: { query: URLSearchParams }) {
     </div><label className="check-label"><input type="checkbox" checked={overdue} onChange={e => setOverdue(e.target.checked)} />Overdue only</label>
     <p role="status">{rows.length} matching inquiries · demo data</p>
     <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
-      {rows.map(item => <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}`}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td></tr>)}
+      {rows.map(item => <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}${suffix}`} onClick={() => {
+        // Preserve the queue on browser Back as well as the record's return link.
+        window.history.replaceState(window.history.state, '', `#/admin/inquiries${suffix}`);
+      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td></tr>)}
     </Table>{!rows.length && <p>No inquiries match these filters. Choose All or clear Overdue only.</p>}
     {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>Admin-only export — not in prototype; production denies and logs direct requests and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
   </>;
 }
-export function InquiryDetail({ id }: { id: string }) {
+export function InquiryDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const state = useDemoState(); const item = state.inquiries.find(row => row.id === id);
-  return item ? <Detail key={`${id}-${state.role}`} item={item} /> : <><Title>Inquiry not found</Title><a href="#/admin/inquiries">Return to inquiries</a></>;
+  const backHref = '#/admin/inquiries' + (query.size ? `?${query}` : '');
+  return item ? <Detail key={`${id}-${state.role}`} item={item} backHref={backHref} /> : <><Title>Inquiry not found</Title><a href={backHref}>Return to inquiries</a></>;
 }
-function Detail({ item }: { item: DemoInquiry }) {
+function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
   const state = useDemoState(); const readonly = state.role === 'Viewer';
   const [notice, setNotice] = useState(''); const [note, setNote] = useState('');
   const noticeTarget = useRef<HTMLParagraphElement>(null);
@@ -49,7 +59,7 @@ function Detail({ item }: { item: DemoInquiry }) {
     ['Inquiry type', typeLabels[submission.type]], ['Name', submission.name], ['Email', readonly ? 'restricted field' : submission.email], ['Phone', readonly ? 'restricted field' : submission.phone || 'Not supplied'],
     ['Individual', submission.individual ? 'Yes' : 'No'], ['Organization and role', submission.organization || 'Not applicable'], ['Country / state', submission.country], ['Pillars of interest', submission.pillars.join(', ')], ['Support types', submission.support.join(', ')], ['Giving range', submission.range || 'Not applicable'], ['University and program', submission.university || 'Not applicable'], ['Message', submission.message], ['Newsletter opt-in', submission.newsletter ? 'Yes' : 'No'], ['Contact consent', submission.consent ? 'Yes' : 'No'], ['Source page', submission.source],
   ];
-  return <><a className="cta-link" href="#/admin/inquiries">Back to inquiries</a><Title>Inquiry {item.id}</Title>
+  return <><a className="cta-link" href={backHref}>Back to inquiries</a><Title>Inquiry {item.id}</Title>
     <p>{typeLabels[item.type]} · {item.status} · demo data</p><p ref={noticeTarget} tabIndex={-1} role="status" className="admin-notice">{notice}</p>
     {readonly && <p>Viewer: read-only. Contact fields are restricted; this is an illustration, not security.</p>}
     {isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}
