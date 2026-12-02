@@ -20,10 +20,10 @@ export function ImpactDashboard() {
   return <div className="idash">
     <p className="idash-banner"><mark className="sample-badge">SAMPLE DATA</mark> These locations, projects and counts are made up to show how the map will work. They are not real SR&amp;C work.</p>
     <div className="idash-kpis">
-      <div><strong>{rows.length}</strong><span>projects shown</span></div>
-      <div><strong>{people.toLocaleString()}</strong><span>people served</span></div>
-      <div><strong>{provinces.length}</strong><span>provinces</span></div>
-      <div><strong>{rows.filter(e => e.status === 'Active').length}</strong><span>active now</span></div>
+      <div><strong>{rows.length}</strong><span>sample projects shown</span></div>
+      <div><strong>{people.toLocaleString()}</strong><span>sample people served</span></div>
+      <div><strong>{provinces.length}</strong><span>sample provinces</span></div>
+      <div><strong>{rows.filter(e => e.status === 'Active').length}</strong><span>sample active projects</span></div>
     </div>
     <div className="idash-grid">
       <div className="idash-map">

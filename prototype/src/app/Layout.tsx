@@ -6,9 +6,9 @@ import { useDemoState } from '../demo/state';
 import { safeHref } from '../editor/model';
 
 const workPillars = [
-  { label: 'Education', href: '#/pillars/education', image: 'education-kids', line: 'School fees, uniforms and books from nursery to Form 7.' },
-  { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', line: 'Clean water, safe homes and food support.' },
-  { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', line: 'Local jobs, and new SR&C-owned businesses.' }
+  { label: 'Education', href: '#/pillars/education', image: 'education-kids', position: 'center 30%', line: 'School fees, uniforms and books from nursery to Form 7.' },
+  { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
+  { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
 export function Layout({ path, onReset, children, preview=false }: { path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
@@ -110,7 +110,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
       </div>
     </header>
     {isPublic && workOpen && <div id="work-panel" className="work-panel" role="region" aria-label="Our work, three pillars">
-      {workPillars.map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)` }}>
+      {workPillars.map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)`, backgroundPosition: pillar.position }}>
         <span className="work-panel-shade" aria-hidden="true" /><span className="work-panel-copy"><strong>{pillar.label}</strong><span>{pillar.line}</span><span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span></span>
       </a>)}
     </div>}
