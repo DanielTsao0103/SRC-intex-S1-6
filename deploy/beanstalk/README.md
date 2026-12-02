@@ -1,6 +1,6 @@
 # INTEX Beanstalk deployment
 
-This bundle serves the Vite prototype and runs a read-only database probe from the Node process. It uses the existing `intex_app` login and the Beanstalk environment secret references `DB_USER` and `DB_PASSWORD`. The bundle supplies the database host, port, and database name as environment defaults. The regional CA bundle comes from the [AWS RDS trust store](https://truststore.pki.rds.amazonaws.com/us-west-1/us-west-1-bundle.pem). Update that file from AWS when the regional trust bundle changes.
+This bundle serves the Vite app and Express API. The API uses the existing `intex_app` login and the Beanstalk environment secret references `DB_USER` and `DB_PASSWORD`. Follow [Add a database-backed feature](../../docs/backend/aws-intex-db-integration.md) for schema, authorization and CRUD checks. The regional CA bundle comes from the [AWS RDS trust store](https://truststore.pki.rds.amazonaws.com/us-west-1/us-west-1-bundle.pem).
 
 ## Build and deploy
 
@@ -13,11 +13,4 @@ The process opens one verified TLS connection per probe, sets its default transa
 
 ## Staff login: one-time database setup
 
-The login routes are live under `/api/v1`, but they return 503 until the account tables exist and the first Admin is seeded. From a shell inside the VPC (for example the dev shell), as a role that can create tables (not `intex_app`), with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` set for that role:
-
-```
-cd deploy/beanstalk && npm ci
-ADMIN_USERNAME=SRCAdmin ADMIN_PASSWORD='<password>' node seed-admin.mjs
-```
-
-The script applies `sql/001_staff_accounts.sql` (idempotent, grants the tables to `intex_app`) and creates the Admin once. The app needs no restart. The session cookie gets the Secure flag automatically when the request arrives over HTTPS (via `X-Forwarded-Proto`), so no setting is needed before or after HTTPS is added.
+The login pool uses `staff_auth` for staff data. `/api/v1/setup-status` checks for the commissioned tables and an active administrator. For a fresh database, the database operator applies [the staff migration](../../ops/database/001-install-staff-auth.sql) and provisions an initial administrator privately before opening the app. Preserve existing staff accounts when releasing to `intex-web`. Use HTTPS for credential entry.

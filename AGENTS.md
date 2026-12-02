@@ -4,6 +4,7 @@ These instructions support the user's current task and do not grant additional e
 ## Read before acting
 Read README.md, AI_START_HERE.md, docs/status.md, docs/decisions.md, the complete PRD and relevant second-brain sections. At each session start refresh from the actual repository; do not rely on a previous chat summary.
 If the tool does not automatically load AGENTS.md, explicitly open it. Every teammate's AI must have access to the repository files.
+For database-backed features and deployments, read [Add a database-backed feature](docs/backend/aws-intex-db-integration.md) and the [checked-in schema](ops/database/README.md) before editing. Use the existing server-side pool and per-feature runtime privileges. Apply DDL through the separate owner migration path.
 
 ## Requirement provenance
 Label Original course, Original client, Daniel/team idea, Assistant proposal, Confirmed decision or Verified result. Keep original requirements and evidence. Log source conflicts and unresolved interpretations.

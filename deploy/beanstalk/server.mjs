@@ -3,7 +3,8 @@ import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
-import { createAccount, createAuthRouter } from './auth.mjs';
+import { createAuthRouter } from './auth.mjs';
+import { checkStaffSetup, createDatabase } from './database.mjs';
 
 const app = express();
 // One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
@@ -86,52 +87,28 @@ app.get('/health/ready', (_req, res) => {
 });
 // Staff username/password login. Needs a database account that can write; without the
 // DB settings the routes answer 503 so the site can show "login not available yet".
-const authPool = dbConfigured ? new pg.Pool({
+const pool = dbConfigured ? new pg.Pool({
   host: DB_HOST, port: dbPort, database: DB_NAME, user: DB_USER, password: DB_PASSWORD, max: 4,
-  application_name: 'intex-beanstalk-auth', connectionTimeoutMillis: 5000, query_timeout: 5000,
+  application_name: 'intex-beanstalk-app', connectionTimeoutMillis: 5000, query_timeout: 5000,
+  options: '-c search_path=pg_catalog,staff_auth -c statement_timeout=4000',
   ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2', checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate) },
 }) : null;
-authPool?.on('error', () => {});
-// Staff tables live in public if the login may create there, otherwise in its own staff_auth schema.
-authPool?.on('connect', client => { client.query('SET search_path TO staff_auth, public').catch(() => {}); });
-// First-run setup, using the app's own database login (no admin access needed): create the
-// staff tables if the login has permission, and if there are no accounts yet, create the
-// first Admin. ADMIN_USERNAME / ADMIN_PASSWORD override the defaults. The default password is
-// a TEST value that must be changed from the Employees page after the first sign in.
+pool?.on('error', () => console.error(JSON.stringify({ event: 'postgres_pool_error' })));
+const database = pool ? createDatabase(pool) : null;
 const setup = { state: 'pending', code: null };
-async function bootstrapAuth() {
+let setupTimer;
+async function refreshStaffSetup() {
   try {
-    // Only try to create the tables when they are missing; creating needs more permission than using.
-    const exists = await authPool.query("SELECT to_regclass('staff_account') IS NOT NULL AND to_regclass('staff_session') IS NOT NULL AS ok");
-    if (!exists.rows[0].ok) {
-      const sql = readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8');
-      const client = await authPool.connect();
-      try {
-        try { await client.query('SET search_path TO public'); await client.query(sql); }
-        catch (error) {
-          if (error?.code !== '42501') throw error;
-          await client.query('CREATE SCHEMA IF NOT EXISTS staff_auth');
-          await client.query('SET search_path TO staff_auth, public'); await client.query(sql);
-        }
-      } finally { await client.query('SET search_path TO staff_auth, public').catch(() => {}); client.release(); }
-    }
-    const { rows } = await authPool.query('SELECT count(*)::int AS n FROM staff_account');
-    if (rows[0].n === 0) {
-      const result = await createAccount((text, params) => authPool.query(text, params), {
-        username: process.env.ADMIN_USERNAME || 'SRCAdmin', password: process.env.ADMIN_PASSWORD || 'AdminTest', role: 'Admin', displayName: 'Administrator',
-      });
-      if (!result.ok && result.status !== 409) throw Object.assign(new Error('seed rejected'), { code: 'seed_rejected' });
-    }
-    setup.state = 'ready'; setup.code = null;
+    Object.assign(setup, await checkStaffSetup(database.query));
   } catch (error) {
-    setup.state = 'failed'; setup.code = String(error?.code ?? 'error');
-    setTimeout(() => void bootstrapAuth(), 60_000).unref();
+    Object.assign(setup, { state: 'failed', code: error.code ?? 'probe_failed' });
   }
+  if (setup.state !== 'ready' && !stopping) setupTimer = setTimeout(refreshStaffSetup, 60_000).unref();
 }
-if (authPool) void bootstrapAuth();
+if (database) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
-app.use('/api/v1', authPool
-  ? createAuthRouter({ query: (text, params) => authPool.query(text, params) })
+app.use('/api/v1', database
+  ? createAuthRouter({ query: database.query })
   : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
@@ -145,7 +122,8 @@ function shutdown() {
   stopping = true;
   clearTimeout(timer);
   server.close();
-  void authPool?.end().catch(() => {});
+  clearTimeout(setupTimer);
+  void pool?.end().catch(() => {});
 }
 process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);

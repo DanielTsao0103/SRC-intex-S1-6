@@ -1,0 +1,13 @@
+# Stable migration hashes and executable SQL on Windows, macOS and Linux.
+*.sql text eol=lf
+*.psql text eol=lf
+*.py text eol=lf
+*.pdf binary
+*.png binary
+*.xlsx binary
+# Historical artifacts retain their exact seed, diagram and archive bytes.
+history/74-table/** -text
+*.csv -text
+# Preserve original physical catalog export and the applied migration digest.
+verification/relationships.csv whitespace=cr-at-eol
+migrations/001_domain.sql whitespace=-blank-at-eof

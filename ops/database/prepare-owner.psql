@@ -1,0 +1,54 @@
+-- Run as the target database administrator. Keep ownership separate from the website login.
+BEGIN;
+SET LOCAL search_path = pg_catalog, public;
+SELECT pg_advisory_xact_lock(hashtextextended('src-schema-migrations',0));
+DO $guard$
+BEGIN
+  IF current_database() <> 'intex' OR session_user IN ('intex_app','daniel_intex_migrator','daniel_migrator') THEN
+    RAISE EXCEPTION 'Use Seth''s owner session on the intex database';
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='intex_app') THEN
+    RAISE EXCEPTION 'Provision the dedicated runtime login before preparing the database';
+  END IF;
+  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='intex_migration_owner') THEN
+    CREATE ROLE intex_migration_owner NOLOGIN;
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='intex_migration_owner' AND
+      (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)) THEN
+    RAISE EXCEPTION 'Unexpected migration owner role attributes';
+  END IF;
+  IF to_regnamespace('src_course') IS NOT NULL AND to_regclass('public.src_migration') IS NULL THEN
+    RAISE EXCEPTION 'Existing src_course has no migration history';
+  END IF;
+  IF EXISTS (SELECT FROM pg_namespace WHERE nspname='src_course' AND nspowner <> 'intex_migration_owner'::regrole)
+    OR EXISTS (SELECT FROM pg_class WHERE oid=to_regclass('public.src_migration') AND relowner <> 'intex_migration_owner'::regrole) THEN
+    RAISE EXCEPTION 'Unexpected application schema or ledger owner';
+  END IF;
+  IF has_schema_privilege('intex_app','public','CREATE') OR has_database_privilege('intex_app',current_database(),'CREATE') THEN
+    RAISE EXCEPTION 'Runtime login has DDL privileges; review grants before installation';
+  END IF;
+END $guard$;
+-- Scope membership to the operator authenticating this run. Preserve previous grants.
+SELECT format('GRANT intex_migration_owner TO %I WITH INHERIT FALSE, SET TRUE', session_user)
+WHERE NOT pg_has_role(session_user,'intex_migration_owner','SET') \gexec
+GRANT CREATE ON DATABASE intex TO intex_migration_owner;
+GRANT CONNECT ON DATABASE intex TO intex_app;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
+DO $extension$
+BEGIN
+  IF NOT EXISTS (SELECT FROM pg_extension WHERE extname='btree_gist' AND extnamespace='public'::regnamespace) THEN
+    RAISE EXCEPTION 'Existing btree_gist extension must be available in public';
+  END IF;
+END $extension$;
+-- Give the owner just enough access to establish its ledger, then restore prior schema ACLs.
+SELECT NOT has_schema_privilege('intex_migration_owner','public','CREATE') AS temporary_create \gset
+\if :temporary_create
+GRANT CREATE ON SCHEMA public TO intex_migration_owner;
+\endif
+SET LOCAL ROLE intex_migration_owner;
+CREATE TABLE IF NOT EXISTS public.src_migration(name text PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now());
+RESET ROLE;
+\if :temporary_create
+REVOKE CREATE ON SCHEMA public FROM intex_migration_owner;
+\endif
+COMMIT;

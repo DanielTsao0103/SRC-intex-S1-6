@@ -60,7 +60,7 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
-export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
+export function createAuthRouter({ query, registerFeatures, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
   idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
   // Unless forced, the Secure flag follows the request: HTTPS (directly or via the load balancer's
@@ -109,12 +109,12 @@ export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, se
   const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
 
   // Requires a session, a matching Origin and the per-session CSRF header for writes.
-  const guardMw = ({ admin = false, write = false } = {}) => async (req, res, next) => {
+  const guardMw = ({ roles, write = false } = {}) => async (req, res, next) => {
     try {
       const session = await currentSession(req);
       if (!session) return fail(res, 401, 'unauthenticated');
       if (write && (!originOk(req) || req.get('x-csrf-token') !== session.csrf)) return fail(res, 403, 'forbidden');
-      if (admin && session.user.role !== 'Admin') return fail(res, 403, 'forbidden');
+      if (roles && !roles.includes(session.user.role)) return fail(res, 403, 'forbidden');
       req.session = session;
       next();
     } catch { fail(res, 503, 'unavailable'); }
@@ -151,19 +151,19 @@ export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, se
     setCookie(res, '', 0); res.json({ authenticated: false });
   }));
 
-  router.get('/staff-accounts', guardMw({ admin: true }), wrap(async (_req, res) => {
+  router.get('/staff-accounts', guardMw({ roles: ['Admin'] }), wrap(async (_req, res) => {
     const { rows } = await query('SELECT id, username, display_name, role, active, created_at, last_login_at FROM staff_account ORDER BY lower(username)');
     res.json({ accounts: rows.map(publicAccount) });
   }));
 
-  router.post('/staff-accounts', guardMw({ admin: true, write: true }), wrap(async (req, res) => {
+  router.post('/staff-accounts', guardMw({ roles: ['Admin'], write: true }), wrap(async (req, res) => {
     const body = req.body ?? {};
     const result = await createAccount(query, { username: body.username, password: body.password, role: body.role, displayName: body.displayName ?? '', createdBy: Number(req.session.user.id) });
     if (!result.ok) return fail(res, result.status, result.status === 409 ? 'conflict' : 'validation', { fields: result.errors });
     res.status(201).set('Location', `/api/v1/staff-accounts/${result.account.id}`).json({ account: result.account });
   }));
 
-  router.patch('/staff-accounts/:id', guardMw({ admin: true, write: true }), wrap(async (req, res) => {
+  router.patch('/staff-accounts/:id', guardMw({ roles: ['Admin'], write: true }), wrap(async (req, res) => {
     if (!/^\d{1,12}$/.test(req.params.id)) return fail(res, 404, 'not_found');
     const { active, role, password } = req.body ?? {};
     const { rows: [target] } = await query('SELECT id, role, active FROM staff_account WHERE id = $1', [req.params.id]);
@@ -187,6 +187,7 @@ export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, se
     res.json({ account: publicAccount(row) });
   }));
 
+  registerFeatures?.(router, { requireStaff: guardMw, originOk, fail, wrap });
   router.use((_req, res) => fail(res, 404, 'not_found'));
   return router;
 }

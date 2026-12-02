@@ -7,15 +7,15 @@ This applies even to useful discoveries or decisions with no code change. Record
 ---
 
 # SR&C — INTEX Team 1-06
-Shared repository established November 30, 2026 at https://github.com/DanielTsao0103/srca-intex-f26. Owner: DanielTsao0103. The current reviewed frontend website and shared-brain documents are on `main`; production integration and AWS deployment remain to be completed.
+The team works in [SRC-intex-S1-6](https://github.com/DanielTsao0103/SRC-intex-S1-6), owned by DanielTsao0103. The application and shared-brain documents are maintained on `main`.
 
 ## Live website
 
 [Open the current SR&C demo](https://danieltsao0103.github.io/SRC-intex-S1-6/). Published from reviewed main source `f369908`; [deployment verification and rollback](docs/handoffs/2026-12-01-daniel-pages-current-site.md). Future source pushes still require a separate Pages build publication.
 
-## AWS backend preparation
+## AWS and database-backed features
 
-The frontend remains a session-only demo. [Refined AWS architecture and team checklist](docs/backend/architecture-review.md), [readiness plan](docs/backend/aws-readiness.md) and [API/integration contracts](docs/backend/api-contract.md) map the future Beanstalk/PostgreSQL backend. Typed HTTP adapters are prepared and tested with mocks, but are deliberately not connected; no database or cloud resources were created.
+GitHub merges to `main` run the Elastic Beanstalk deployment workflow. The AWS runtime connects to private PostgreSQL `intex-db` as `intex_app`. Follow [Add a database-backed feature](docs/backend/aws-intex-db-integration.md) for the app connection, schema source, authorization, and feature verification.
 
 ## Run the current website
 

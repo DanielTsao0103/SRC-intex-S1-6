@@ -832,3 +832,9 @@ Verified by Codex on December 2, 2026. The [live setup endpoint](http://solomonr
 Daniel reports that the SQL from PR 20 was applied to `intex` with session user `daniel_intex_migrator` and effective role `intex_migration_owner`. That role owns `staff_auth` and its account and session tables. The app has schema usage, account select/insert/update and session select/insert/update/delete. It has no CREATE on public or staff_auth. Daniel reports that a secure, active `SRCAdmin` account with role Admin was created before the app gained access.
 
 For future migrations Daniel uses the dedicated `intex/migrations/daniel-live` secret, the existing VPC CloudShell, hostname-verified TLS, and `SET ROLE intex_migration_owner`. Daniel reports IAM simulation allowed the deploy role and denied the runtime role for the secret. Live secret retrieval by those roles and an end-to-end website sign-in remain unverified in this check.
+
+## 2026-12-02T23:10:00Z — Team CRUD integration
+
+The owner reported installing the 35 operational migrations through `101_android_pairing.sql` in private RDS, preserving staff accounts and sessions. Live database readiness and staff setup both returned ready. The latest observed successful GitHub deployment was `9434dff`; `INTEX_AUTO_DEPLOY` is enabled.
+
+The team CRUD integration branch imports the applied migration sources and grant map, adds a shared query/transaction and staff authorization path, removes runtime staff DDL and default seeding, and adds PostgreSQL 18 PR checks. The disposable database matched all 35 digests, 118 tables, 728 columns, 223 foreign keys and 27 views. HTTP CRUD, rejection cases, rollback, frontend build and ZIP contents passed locally. The branch awaits review and production verification. See the [contributor guide](backend/aws-intex-db-integration.md) and [work log](ai-work-log.md#2026-12-02t231000z--seth--team-database-crud).

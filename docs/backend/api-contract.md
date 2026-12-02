@@ -1,6 +1,6 @@
 # Proposed API contract and frontend cutover map
 
-Preparation only. No endpoint below currently exists. The typed adapters cover pages and public inquiry intake; other rows are planned contracts. Backend/database lead must agree these contracts before implementing migrations or wiring the live UI. The current demo never instantiates the HTTP adapters.
+The current app serves staff session and account endpoints. The domain routes below are feature contracts; consult [Add a database-backed feature](aws-intex-db-integration.md) for implementing and verifying one against the applied schema. The typed pages and inquiry adapters still require their feature routes and UI wiring.
 
 The [architecture review](architecture-review.md) refines deployment/auth defaults. Drew’s public-account and overlapping institution-role decisions on main must be integrated with the draft ERD before implementing the proposed routes below; the current adapters cover neither public identity nor organization authorization.
 
