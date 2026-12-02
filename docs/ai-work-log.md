@@ -1459,3 +1459,17 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Checks/limits: identity and TLS connection only; psql client/server major mismatch warning observed, not a failed identity query. No privilege audit, schema/data change, migration, pipeline run or deployment.
 - Rationale/next: dev database access works without CodePipeline; subsequent synthetic SQL belongs in reviewed PR. Last observed pipeline S3 permission error remains independent. Browser psql prompt retained for continuation.
 - Supersedes: prior inability to create the required private environment; does not assert standard CloudShell or broader deployment permissions.
+
+
+## 2026-12-02T07:17:35Z - daniel - aws-plugin-audit-permission-plan
+
+- Entry ID: 2026-12-02T07:17:35Z-daniel-aws-plugin-audit-permission-plan. Requester/owner: Daniel; tool: OpenAI Codex, AWS Data Analytics plugin and its aws-iam guidance; branch: context-only main based on 599b86c019a497e20cda504b00f44b3b0cf6de7b.
+- Request: audit existing AWS readiness via plugin, then explain all deployment-related permissions. Later implementation deferred by user.
+- Verified results: plugin STS identifies Intex-AppDeployer in account754947719325; network SG/subnet metadata and pipeline config/action history read. Latest observed deployment fails on s3:GetObjectAcl. ALB SG has no443 ingress; routing/listeners/HTTPS unresolved. Exact environment enumeration returned empty and configuration/resource reads were denied; do not infer deletion.
+- Blockers: regional discovery, RDS, IAM policies/profile, secret/bucket configuration, logs, certificate/DNS and other infrastructure reads denied. AWS policy validation denied too. No full effective-permission or all-region inventory certification.
+- Proposal/rationale: target-role read access first; scope release/infrastructure writes after inventory; separate service/runtime roles and SQL grants. Complete supplemental read-policy draft appears in the handoff appendix for administrator review. This is documentation, not a provisioned access policy.
+- Checks: reviewed 54 attempted AWS discovery/configuration API calls across two scripts; a further ValidatePolicy call was denied. JSON/action-name/non-write classification checks passed for the final 110-action draft. No AWS validation/simulation or allowed-access proof claimed. No secret values retrieved.
+- Sources/files: live AWS responses, current main AGENTS/onboarding/PRD/deployment/backend/context docs, official AWS IAM/MCP/CloudShell/CodePipeline documentation and programmatic service references. Updated status, decisions, browser-resume handoff, this log and [full report](handoffs/2026-12-02-aws-permissions-and-readiness.md). Local standalone policy/report retained outside the dirty checkout.
+- Trello: confirmed Daniel owns [AWS planning task](https://trello.com/c/ZzR9LCg9); appended inspection result, limits and next steps; verified saved text. Existing accepted planning status preserved; no deployment completion or new acceptance inferred.
+- Limits: no IAM/configuration changes, secret retrieval, schema/data changes, app implementation or deployment. Local unrelated changes preserved.
+- Next owner: Seth/authorized administrator reviews inspection access; Codex completes blocked reads after access, then prepares scoped changes for the agreed implementation.

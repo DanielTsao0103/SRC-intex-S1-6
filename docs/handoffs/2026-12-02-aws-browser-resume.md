@@ -126,3 +126,8 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 Private dev access is now verified: intex-daniel-dev-shell connects as daniel_migrator to intex_daniel_dev over verify-full TLS. Next SQL work belongs in the reviewed vertical-slice PR and uses synthetic data. No migration has been applied by this session. The previously observed pipeline S3 permission failure remains a separate deployment issue; no later pipeline fix or successful run was verified.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.
+
+
+## 2026-12-02T07:17:35Z - AWS plugin inspection follow-up
+
+Current request is inspection/readiness and a permissions explanation before later building. The AWS plugin now authenticates directly as Intex-AppDeployer. [Read the current audit and permission handoff](2026-12-02-aws-permissions-and-readiness.md) before resuming the historical deployment sequence above. Metadata read permissions block completion; latest observed pipeline failure remains s3:GetObjectAcl, and current runtime health is unverified. A policy draft is documented for review only. No permission/resource/SQL/deployment changes were performed by this inspection.
