@@ -1,6 +1,8 @@
 # Proposed API contract and frontend cutover map
 
-Preparation only. No endpoint below currently exists. The typed adapters cover pages and public inquiry intake; other rows are planned contracts. Backend/database lead must agree these contracts before implementing migrations or wiring the live UI. The current demo never instantiates the HTTP adapters.
+The [staff Cognito handoff](staff-cognito-mfa.md) describes the implemented routes in the MFA PR and the login page integration. The table below also includes planned API work.
+
+The current staff login exposes session endpoints, and the MFA branch adds the Cognito redirect and callback behind `STAFF_AUTH_MODE=cognito`. The other rows are planned contracts. The typed adapters cover pages and public inquiry intake, and the current demo never instantiates those adapters.
 
 The [architecture review](architecture-review.md) refines deployment/auth defaults. Drew’s public-account and overlapping institution-role decisions on main must be integrated with the draft ERD before implementing the proposed routes below; the current adapters cover neither public identity nor organization authorization.
 
@@ -22,7 +24,7 @@ The [architecture review](architecture-review.md) refines deployment/auth defaul
 | Route | Operation and authorization | Important rules |
 |---|---|---|
 | `GET /api/v1/session` | Anonymous-safe session summary; authenticated result contains role/capabilities and CSRF token | Server owns identity and staff capabilities; public-profile roles/affiliations are separate; never accept the demo selector as authority |
-| `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected; all unimplemented |
+| `GET /auth/login`, `GET /auth/callback`, `POST /api/v1/session/logout` | Cognito identity-provider handshake and session revocation | The MFA branch validates browser-bound one-use state, nonce, PKCE, issuer, audience and TOTP assurance. Logout requires CSRF and validates Origin. |
 | `GET/PATCH /api/v1/me` | Authenticated public or staff account edits own allowlisted profile fields | Cannot edit staff roles, issuer/subject, account verification or another account |
 | `GET /api/v1/me/inquiries` | Authenticated submitter reads own records | Public projection only; never return internal notes/triage; guest inquiry linking requires a verified flow |
 | `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |

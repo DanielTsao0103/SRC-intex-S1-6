@@ -1523,3 +1523,12 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Verified: 9 server tests pass against a real Postgres engine (PGlite); prototype build and 18 verification suites pass; browser run against a local harness covered seeded admin login, wrong password, account create, role change, and a Viewer being denied.
 - Limits: schema is an Assistant proposal and needs reconciling with the canonical ERD. No live DB reachable, so the seed has not been run anywhere. The app role needs write grants. ALB is HTTP-only, so Secure cookies need HTTPS or SESSION_COOKIE_SECURE=false as an interim tradeoff. Throttling is in memory per instance and trust proxy is not configured. The /admin staff area is still the demo gate, not the real session. Login does not work on static GitHub Pages. The test password is weak and must be changed before real use. Not deployed or merged.
 - Next: Daniel confirms schema and DB grants; run seed once; gate /admin routes on the session; HTTPS.
+
+## 2026-12-02T18:48:28Z - seth - staff-cognito-mfa
+
+- Requester: Seth Sherman. Tool: Codex. Branch: codex/staff-cognito-mfa, based on 3eadcd2.
+- Confirmed request: build staff and Admin Cognito MFA with cookie sessions and publish a PR with a reusable TypeScript client and a usage example for Ivy's login page.
+- Implementation: add the Cognito Managed Login callback and signed TOTP check to Ivy's existing Express and PostgreSQL auth. Link identities by immutable issuer and subject. Preserve existing role checks. Cognito mode rejects the local-password endpoint and sessions from it.
+- Files: Beanstalk routes, package and additive SQL migration, existing authApi.ts client, [usage example and rollout](backend/staff-cognito-mfa.md), status and decisions.
+- Verified locally: 11 backend tests with PGlite and a synthetic Cognito signing key, TypeScript and Vite production build, and package archive entries. Antigravity review was requested and timed out. Real Cognito, HTTPS and staff enrollment remain staging checks.
+- Next owners: Ivy integrates the example in the page. The deployment owner configures the pool, applies migrations and stages the cutover. This PR alone does not activate Cognito mode.

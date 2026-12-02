@@ -1,5 +1,9 @@
 # Decision register
 
+## Staff Cognito MFA integration, December 2, 2026
+
+**Confirmed direction from Seth:** staff and Admin accounts use Cognito for MFA and cookies for app sessions. **Implementation choice:** use Managed Login for the password and authenticator code, link the Cognito issuer and subject to existing staff accounts, and keep database roles as the source of staff permissions. An explicit Cognito mode supports a staged cutover. In that mode the API rejects the old password flow and its sessions. [Implementation and rollout](backend/staff-cognito-mfa.md)
+
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
 **Confirmed user direction:** continue beyond Seth's completed checkpoint using browser control/AWS CLI, preserving existing resources. This supersedes user-operated-only guidance for this continuation, not the existing course-demo architecture or evidence requirements. **Verified access limit:** available browser is signed into a different account; correct project identity is required. **Implementation boundary:** source publication or serving the current frontend does not establish real backend/database functionality. [Continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).
