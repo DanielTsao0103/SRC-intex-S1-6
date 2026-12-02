@@ -1409,3 +1409,10 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 **Status:** supersedes the assistant's blanket 15-table-cut recommendation, not a user decision. SQL/schema/workbook/app unchanged, no database tests or human usability study performed. Next owner: Daniel/team selects actual workflows and defines capture/review semantics before schema changes. Trello remains unsynced under the earlier private-card automatic approval-review block; pending note saved locally, no retry.
 
 - Entry ID: 2026-12-02T01:36:37Z-daniel-persona-data-review. Requester/owner: Daniel; tool: OpenAI Codex; context-only main based on 613d186de26ba67f535a8819542d210b25ba0499. Sources: fresh persona handoff/normalization discussion/AGENTS/status/decisions/log, actual schema, earlier original brief/PRD. Checked 13 scenarios and six prior cuts; no physical schema changes or tests. Dirty checkout and concurrent deployment notes preserved.
+
+## 2026-12-02T03:27:47Z - seth - beanstalk-rds-and-daniel-handoff
+
+- Request: synchronize Seth's live AWS receipts and next actions for Daniel into the team repository.
+- Evidence: Seth's deployed secret-reference checks, Ready / Green and readiness response, IAM role/trust/policy outputs, and report of running the trust replacement. Runtime bundle and local checks recorded in the handoff.
+- Limits: no independent live AWS read, deployed version label or all-instance audit. Trust readback, teammate role assumption, pipeline operation, schema and write workflow remain open.
+- Next: Daniel checks MFA role assumption and pipeline state, and develops the agreed migration for review. Seth can apply it from private VPC CloudShell. See [Daniel's updated handoff](handoffs/2026-12-02-aws-browser-resume.md#seth-to-daniel-live-database-probe-and-deployment-access).

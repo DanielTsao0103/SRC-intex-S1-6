@@ -1,5 +1,9 @@
 # Project status
 
+## Seth's Beanstalk RDS probe passed; Daniel's access check next - 2026-12-02T03:27:47Z
+
+Seth reports an upload to `intex-web`, Ready / Green, and `{"status":"ready"}` from the deployed Node app. This records a read-only private RDS query over verified TLS from the serving instance. Seth also reports applying the named MFA trust update for Daniel on the pipeline-only `Intex-AppDeployer` role. The live trust, role switch and pipeline access still require readback. Schema adoption and a real write remain open. [Seth-to-Daniel handoff](handoffs/2026-12-02-aws-browser-resume.md#seth-to-daniel-live-database-probe-and-deployment-access).
+
 ## Source IAM login verified; target role still denies access - 2026-12-02T01:36:04Z
 
 Live STS confirms student-admin in account455394301525. Console and CLI attempts to assume project Intex-AppDeployer fail; CLI returns AccessDenied. Source policy simulation allows the action with supplied MFA=true, and an MFA device is enrolled, but target trust and actual session MFA remain unverified. This supersedes the root-login blocker below. Next Seth/project administrator reads current role trust and policies; [exact commands and evidence](handoffs/2026-12-02-aws-browser-resume.md#iam-login-verified-project-role-assumption-denied---2026-12-02t013604z). No AWS policy/resource changes or deployment.
