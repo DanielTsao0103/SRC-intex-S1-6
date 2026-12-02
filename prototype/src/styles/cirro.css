@@ -650,3 +650,31 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .impact-map-list li{padding:14px 0;border-bottom:1px solid #e4ebf3;font-size:14px;line-height:1.5}
 .impact-map-list li strong{display:block;font-weight:600}
 @media(max-width:700px){.impact-map{padding:22px}.impact-map-list{grid-template-columns:1fr}.impact-map-frame{aspect-ratio:4/3}}
+
+/* Inner pages: card grids and calm tinted bands in the same language as Home. */
+.public-site:not(.public-home) .story-block{margin:72px 0}
+.public-site:not(.public-home) .story-block>h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;line-height:1.08;margin:0 0 30px}
+.public-site:not(.public-home) .story-tint-sand,.public-site:not(.public-home) .story-tint-blue{padding-block:56px;margin-block:72px;clip-path:inset(0 -100vmax)}
+.public-site:not(.public-home) .story-tint-sand{background:var(--sand);box-shadow:0 0 0 100vmax var(--sand)}
+.public-site:not(.public-home) .story-tint-blue{background:var(--band-blue);box-shadow:0 0 0 100vmax var(--band-blue)}
+.story-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.story-card-grid-wide{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.story-card{background:#fff;border:1px solid #d4e2ee;border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:10px}
+.story-card h3{font-size:20px;line-height:1.25;letter-spacing:-.02em;margin:0}
+.story-card p{font-size:15px;line-height:1.65;color:#516078;margin:0}
+.story-card-needed{background:#fffaf0;border:1px dashed #d8b24a}
+.story-card-needed h3{font-size:16px}
+.story-card-facts{margin:14px 0 0;display:grid;gap:0}
+.story-card-facts>div{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:11px 0;border-top:1px solid #e4ebf3;font-size:13px}
+.story-card-facts dt{font-weight:600}.story-card-facts dd{margin:0;color:#516078}
+.story-tint-blue .story-results>div{background:#fff;border:1px solid #c5dcee;border-top:3px solid #3b9bff;border-radius:20px;padding:22px}
+.story-tint-blue .story-results{margin:0 0 18px}
+.story-tint-blue .story-caption{margin:0}
+.story-landscape img[src*="water-tank-workers"]{object-position:50% 72%}
+.story-landscape img[src*="field-officers"]{object-position:50% 30%}
+.story-landscape img[src*="education-kids"]{object-position:50% 40%}
+.story-results:has(>div:only-child){grid-template-columns:minmax(220px,340px)}
+.story-landscape figcaption{font-size:13px;line-height:1.5;padding:10px 16px;background:linear-gradient(transparent,rgba(8,20,36,.78));color:#fff}
+.story-landscape figcaption a{color:#fff;text-decoration:underline}
+.story-feature .story-results{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:28px 0}
+.story-feature .story-results>div{background:#fff;border:1px solid #c5dcee;border-top:3px solid #3b9bff;border-radius:20px;padding:22px}
