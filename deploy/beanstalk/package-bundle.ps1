@@ -5,7 +5,9 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $prototype = Join-Path $repoRoot 'prototype'
 if (-not $UseExistingFrontendBuild) {
     Push-Location $prototype
+    $previousInquiryMode = $env:VITE_WORK_WITH_US_API
     try {
+        $env:VITE_WORK_WITH_US_API = 'true'
         npm.cmd ci
         if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency install failed.' }
         npm.cmd run typecheck
@@ -13,6 +15,7 @@ if (-not $UseExistingFrontendBuild) {
         npm.cmd exec -- vite build --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
     } finally {
+        $env:VITE_WORK_WITH_US_API = $previousInquiryMode
         Pop-Location
     }
 }
@@ -27,7 +30,7 @@ $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'ou
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs', 'inquiries.mjs',
         '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)

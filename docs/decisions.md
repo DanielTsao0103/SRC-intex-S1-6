@@ -514,3 +514,6 @@ Next: restore a working scoped migration login through the existing administrato
 ## Team CRUD release path — 2026-12-02T23:10:00Z
 
 **Confirmed Seth direction.** Teammates add feature-specific CRUD in the shared GitHub repository. Beanstalk performs parameterized SQL over its existing private RDS connection as `intex_app`. Schema and grant revisions are applied separately by the database owner. **Implementation submitted for review.** Publish the owner’s operational migration sources and catalog with a server transaction interface, shared staff role/CSRF checks, and disposable PostgreSQL 18 PR checks. The owner retains existing data, runtime grants and AWS settings. [Contributor guide](backend/aws-intex-db-integration.md).
+## Work With Us intake cutover — 2026-12-02
+
+**Confirmed direction.** Use the existing form, staff inbox, roles and normalized inquiry tables for the first real CRUD slice. The initial live update is workflow status, and archive preserves the submission and records the actor. Keep the other demo features separate and require HTTPS for all live inquiry data. [Release handoff](handoffs/2026-12-02-work-with-us-crud.md).

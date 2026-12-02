@@ -1600,3 +1600,16 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-02T23:55:00Z-ivy-people-framing
 - Verified the real SR&C figures and contact details (977, 105 with 450+ people, 110, address, phone, email, CT 134 of 2026, Lindley and Orchard Charities, founding 2025, country statistics) are unchanged and not mixed with sample data. The sample impact map KPI tiles now read "sample ..." so they cannot be mistaken for the real headline results on the same page.
 - Reframed the Our work panel photos so the people are visible (per-photo focal point). CSS and component change only. Verification: all 18 suites pass.
+## 2026-12-02T23:19:31Z — Seth — work-with-us-crud-checkpoint
+
+- **Request.** Wire the existing Work With Us form and staff inquiry pages to the applied PostgreSQL schema. Verify create, view, update and archive through the deployed app. Seth requested a pause at a local checkpoint.
+- **Local draft.** Branch `codex/work-with-us-live`, based on `8018a3c`. The draft inquiry router uses the existing pool, role/CSRF guard, inquiry and immutable revision tables, request receipts, status history and soft archive. The existing frontend transport has draft API methods, but the public form and staff inbox still use their prior paths. The draft has neither been committed nor published or deployed.
+- **Verification.** JavaScript syntax checks and tracked whitespace check passed. No Work With Us CRUD cases ran against PostgreSQL or the deployed app. The live custom hostname timed out over HTTPS, and AWS showed its certificate pending validation. The HTTP health check returned ready.
+- **Resume.** Finish wiring the existing form and staff pages without changing their demo workflows, verify validations, permissions, roles and persistence on isolated PostgreSQL 18, and review support/consent and staff audit behavior. Establish working HTTPS before accepting contact data or testing staff credentials through the deployed app.
+
+## 2026-12-02T23:38:30Z — Seth — work-with-us-crud-resume
+
+- **Request.** Resume the first real CRUD vertical slice on `codex/work-with-us-live` and preserve the existing teammate-built paths.
+- **Changes.** Connected the existing form, receipt and staff inquiry pages to the existing transport, session guard and restricted runtime pool. The new feature router uses the existing normalized schema, source allowlist, validated contact consent, rate limits, request receipts, routed intake, immutable revisions and staff audit events. No production DDL or grants changed.
+- **Verified locally.** PostgreSQL 18 API lifecycle, duplicate-retry and stale-edit behavior, role and CSRF/Origin denials, retained archive history and live-mode DOM flow against the same API. The independent Antigravity request timed out and did not change files.
+- **Release gate.** The existing AWS certificate is pending DNS validation, the connector cannot access the authoritative Cloudflare zone, and the Beanstalk load balancer listens on HTTP 80 only. The [handoff](handoffs/2026-12-02-work-with-us-crud.md) records the exact record and smoke test. No deployed CRUD claim is made.

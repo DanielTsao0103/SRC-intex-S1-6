@@ -1,0 +1,27 @@
+# Work With Us database-backed intake
+
+## Scope
+
+The existing Work With Us links open the existing inquiry form. The Beanstalk build uses the same-origin inquiry API. The public form validates contact consent, stores the original answers using the existing `src_course` tables, and returns an opaque inquiry reference. Identical retries with the same key return that reference. Intake uses configured routing when it finds an active owner and otherwise uses the unassigned queue.
+
+The existing staff inquiry routes list active or archived records, read the permitted details, update status, and archive. Admins and Editors can update status with Origin, CSRF, and current-version checks. Admins can archive. Viewers receive a restricted projection. Status and archive retain the original submission and record the acting staff member. Staff identities for audit are disabled domain references tied to the existing staff login. There are no schema, role, or grant changes.
+
+Static and local demo builds retain their in-memory flows. This slice covers contact intake and workflow status. Owner reassignment, additional contacts, notes, triage, reply sending, newsletter signup, and restore remain outside live scope. The combined organization/role and university/program answers are retained as submitted. Production donor/funder intake offers the existing “discuss first” preference until SR&C defines actual ranges.
+
+## Verification
+
+On disposable PostgreSQL 18, the restricted `intex_app` login exercised HTTP create, read, status update, archive, idempotent retry and conflict, Viewer masking, CSRF/Origin and role denials, stale-version rejection, audit rows, and retained submission history. A live-mode DOM test exercised the existing Work With Us form, reference confirmation, staff inbox and detail, status update, archive confirmation, and archive list against that API and database. These are synthetic local checks.
+
+## Production release prerequisite
+
+The custom website hostname timed out over HTTPS. ACM certificate `419af14c-dc73-4e87-b2bf-e529df7277f6` is pending DNS validation. The Cloudflare connector returned no access to the relevant zone. The existing `intex-web` load balancer showed only HTTP port 80.
+
+The authorized `is404.net` DNS owner needs to create the DNS-only CNAME below. After ACM issues the certificate, the AWS owner must configure the existing Beanstalk load balancer’s HTTPS listener and verify the hostname’s certificate. Keep the current public service and deployment path intact while configuring TLS.
+
+| Record | Value |
+| --- | --- |
+| Type | CNAME |
+| Name | `_0fb4073db117f716910e13c58431370a.solomonriseandcare.1-06.is404.net.` |
+| Target | `_1b0fca2cf52c9beb49ce178b1e0b6f35.wzccmgtwzk.acm-validations.aws.` |
+
+After release, use the confirmed HTTPS hostname. Submit an explicitly named synthetic inquiry using an `example.invalid` address, verify the reference in the staff inbox after reload, change the status, reload again, archive it, and verify the record in the archive view. Record the release commit, reference, and results without logging any staff credentials or contact details.
