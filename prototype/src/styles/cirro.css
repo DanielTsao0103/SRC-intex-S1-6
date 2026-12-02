@@ -599,3 +599,4 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .site-header nav a.login-pill { background: #cfe6f8; color: #0a1a33; padding: 9px 18px; border-radius: 100px; font-weight: 700; border: 1px solid #a9d0f0; transition: background-color 200ms ease, transform 200ms var(--ease-out); }
 .public-site .site-header nav a.login-pill:hover { background: #59aeea; color: #fff; transform: translateY(-1px); }
 .public-site .site-header nav.nav-open > a.login-pill { text-align: center; }
+.public-site .site-header nav a.login-pill, .public-site .site-header nav a.login-pill:hover, .public-site .site-header nav a.login-pill:focus-visible { text-decoration: none; }
