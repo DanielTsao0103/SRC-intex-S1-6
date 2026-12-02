@@ -1,0 +1,11 @@
+{
+  "tables": 67,
+  "fields": 408,
+  "foreign_keys": 125,
+  "physical_schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb",
+  "all_fields_types_and_relationship_endpoints_checked": true,
+  "schema_changed": false,
+  "table_box_overlaps": 0,
+  "all_125_cardinality_symbols_checked": true,
+  "remote_schema_git_blob": "9b1ea542320b148b6d259b01be5e3fe24cbe0f32"
+}
