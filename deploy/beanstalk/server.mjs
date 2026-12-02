@@ -99,7 +99,9 @@ authPool?.on('error', () => {});
 const setup = { state: 'pending', code: null };
 async function bootstrapAuth() {
   try {
-    await authPool.query(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
+    // Only try to create the tables when they are missing; creating needs more permission than using.
+    const exists = await authPool.query("SELECT to_regclass('public.staff_account') IS NOT NULL AND to_regclass('public.staff_session') IS NOT NULL AS ok");
+    if (!exists.rows[0].ok) await authPool.query(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
     const { rows } = await authPool.query('SELECT count(*)::int AS n FROM staff_account');
     if (rows[0].n === 0) {
       const result = await createAccount((text, params) => authPool.query(text, params), {
