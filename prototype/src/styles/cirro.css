@@ -639,12 +639,6 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .story-results span{display:block;font-size:14px;line-height:1.5;color:#516078;margin-top:8px}
 .story-contact-details{font-style:normal;font-size:16px;line-height:1.8;margin:32px 0}
 .story-contact-details a{color:inherit}
-.public-site .collaborator-static .collaborator-track{animation:none;width:100%}
-.public-site .collaborator-static .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px 56px;width:100%;padding:0}
-.public-site .collaborator-static .collaborator-window{mask-image:none}
-.public-site .collaborator-static .collaborator-logo{width:auto;flex:0 0 auto;height:auto;opacity:1}
-.public-site .collaborator-name{display:block;text-align:center;font-size:16px;line-height:1.4;font-weight:600;color:#fff}
-.public-site .collaborator-name small{display:block;font-weight:400;font-size:12px;color:#b1c4d6;margin-top:2px}
 
 /* Impact map spot: reserved frame for the map fed by approved field entries, with a text fallback. */
 .impact-map{margin:48px 0;padding:32px;border:1px solid #d4e2ee;border-radius:22px;background:#fff}
