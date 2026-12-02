@@ -1290,3 +1290,22 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Checks: local bash -n passed; reviewed additive prose/command changes. No AWS execution, IAM change, deployment or secret-value retrieval.
 - Next / owner: Seth pastes single-line lookup into ordinary us-west-1 CloudShell and returns JSON/error. No new architecture decision.
 - Follows: 2026-12-01T23:54:08Z role-baseline-and-beanstalk-discovery.
+
+## 2026-12-02T00:02:58Z - Daniel - assignment grading and readiness
+
+**Verified result:** Rechecked the live original INTEX article against the saved source; no substantive requirement drift. Independent automated grading of the actual Excel/PDF artifacts estimated 89/100 before targeted fixes and 94/100 afterward. These are explicitly illustrative advisor weights, not an instructor rubric, earned grade, AI-detector result or estimate for the entire INTEX project. [Criterion-level grading review](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/1363ef08208d368ce34905d25e84ef0a5f0f2d0e/docs/database/submission-2026-12-01/review/assignment-grader-review.md).
+
+**Changes:** Replaced 35 generic supporting-table rationales with specific grain/key/dependency explanations; refined two other notes and six field meanings; clarified assumed source identifiers, tightened the F01 stage explanations and corrected the placement of the 2200-versus-3200 sales example. Regenerated workbook/ERD/disclosure and added [submission readiness](https://github.com/DanielTsao0103/SRC-intex-S1-6/tree/1363ef08208d368ce34905d25e84ef0a5f0f2d0e/docs/database/submission-2026-12-01/deliverables/SUBMISSION-READINESS.md). Physical model and SQL are unchanged (67 tables, 408 fields, 125 FKs); prior database execution remains evidence for the same SQL, not a new run.
+
+**Confirmed by Daniel:** "Everything that AI has done has been reviewed by a human. always human in the loop". The separate disclosure records this attestation and documented business decisions; it does not invent reviewer identities, manual SQL execution, app integration, client approval or final acceptance.
+
+**Checks actually performed:** Final saved workbook agreement (1013 structural checks), 12 sample reconstructions, formula/style/order checks, rendered changed explanations and LibreOffice reopen/recalculation passed. Numeric cells and six formulas unchanged. ERD's 36 pages render/text-match the previous checked diagram; refreshed file metadata/hash recorded. Updated one-page disclosure rendered and read. Package ZIP byte-checked across 98 files; published 30 PR changes verified by path and blob hash. Daniel's Trello card updated and save verified; remains In progress pending acceptance.
+
+**Remaining course work:** Demonstrate the real submitted app reading and persisting permitted PostgreSQL updates; align the app's actual schema with the reviewed artifact; upload Excel/ERD/SQL/disclosure into the live correct slots and verify receipts. Human review is confirmed; specific integration is still not evidenced. Client legal/accounting/payroll policy gates are separate release matters, not additional normalization-tab requirements. No extra tables, payroll engine or compliance certification needed for these database files. No AWS access, deployment, course upload or merged schema claimed.
+
+[PR 16](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/16) now contains artifact commit `1363ef08208d368ce34905d25e84ef0a5f0f2d0e`. This context-only main entry uses the authorized fast path; the original dirty local checkout is preserved.
+
+- Entry ID: 2026-12-02T00:02:58Z-daniel-assignment-grading. Requester/owner: Daniel. Tool: OpenAI Codex with user-requested independent grader, source reviewer and artifact QA agents.
+- Request: verify Excel/PDF against assignment, estimate quality/grade, find gaps and fix generic explanations; subsequent user confirmation of human review.
+- Sources: live https://intex.schuetzler.net/projects/intex-f26; fresh shared main `742a5d4dd3bc480088ad7badbe47ebce8dac46e6`; historical signed-in submission-form audit (not freshly verified); actual saved artifacts and before/after checks.
+- Next owners: Daniel/team for actual app/schema agreement, integration evidence and final submission; deployment owner verifies target database compatibility. Context refresh preserves newer main entries and does not alter their work.
