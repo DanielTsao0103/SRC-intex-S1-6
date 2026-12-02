@@ -1,5 +1,9 @@
 # Decision register
 
+## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
+
+**Confirmed user direction:** continue beyond Seth's completed checkpoint using browser control/AWS CLI, preserving existing resources. This supersedes user-operated-only guidance for this continuation, not the existing course-demo architecture or evidence requirements. **Verified access limit:** available browser is signed into a different account; correct project identity is required. **Implementation boundary:** source publication or serving the current frontend does not establish real backend/database functionality. [Continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).
+
 ## RDS launch profile prepared — 2026-12-01T22:57:01Z
 
 **Verified from user API output:** default PostgreSQL18.3 and db.t4g.micro/gp3 encrypted minimum20GiB available in both project AZs; private DB subnet group Complete with exact pair. **Assistant launch proposal, not completed creation:** Single-AZ us-west-1c RDS `intex-db`/database `intex`,20GiB encrypted gp3, seven-day backups, managed admin secret, deletion protection; initial same-AZ placement avoids cross-AZ traffic to current single app instance without claiming multi-AZ DB availability. Baseline cost/guarded CLI/review limits in [research](research/2026-12-01-seth-aws-deployment-brainstorm.md#concrete-rds-launch-proposal-and-price-check). Later restricted runtime role/secret/Beanstalk refresh remains separate.

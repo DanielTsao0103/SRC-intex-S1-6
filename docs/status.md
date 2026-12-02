@@ -1,5 +1,9 @@
 # Project status
 
+## Browser/CLI deployment continuation authorized; project-account login needed - 2026-12-02T01:06:56Z
+
+The user asks Codex to resume Seth's work through browser-controlled AWS CLI and continue setup/deployment while preserving completed resources. Chrome control works, but its current AWS session is in account 455394301525 rather than project account 754947719325. Local aws CLI is absent. Correct-account browser authentication is required before cloud operations; no AWS mutation this turn. Latest main still has a Vite/React prototype and no production start/runtime package, so deployment preparation remains substantive work. [Verified checkpoint, execution sequence and blocker](handoffs/2026-12-02-aws-browser-resume.md).
+
 ## Deployed Beanstalk platform/profile supplied; IAM role and key readback next - 2026-12-02T00:05:04Z
 
 Seth supplied application `intex`, Deployment `deployed`, Node.js 26 AL2023 `6.12.4`, and instance profile `intex-beanstalk-ec2-role` for the requested intex-web configuration. AWS's platform history dates this version to November 19, 2026, satisfying the documented January 13, 2026 JSON-key extraction threshold. This is platform capability plus user-provided configuration evidence, not an app-secret integration test.

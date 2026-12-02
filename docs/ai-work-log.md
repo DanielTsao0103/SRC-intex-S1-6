@@ -1358,3 +1358,16 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 **Status:** supersedes the assistant's earlier keep-all-67 implementation recommendation, not confirmed requirements or the existing candidate files. No SQL/workbook/schema/app change, migration or new test pass. Read actual model and original brief; refreshed current main. Next: Daniel/team chooses scope, then rebuild matching ERD/workbook/SQL/contracts and test actual flows. Trello remains unsynced due to the previous automatic approval-review block; exact additional update saved locally and no retry attempted.
 
 - Entry ID: 2026-12-02T01:06:47Z-daniel-assignment-erd-scope. Owner/requester: Daniel; tool: OpenAI Codex; context-only main based on 89b34e332f896a97c224e72d7e37cb444ff85f8e. Sources: user follow-up, actual schema, original brief lines 194-195, current PRD/normalization discussion and prior review. Dirty checkout preserved. Checks: 15-table inventory calculation and source/proposal distinction, not database execution.
+
+## 2026-12-02T01:06:56Z - aws-owner - browser-deployment-continuation
+
+- Requester / owner / AI tool: current user (name not restated), continuing Seth's deployment lane / Codex desktop.
+- Branch: main context-only update based on 89b34e332f896a97c224e72d7e37cb444ff85f8e; existing dirty checkout preserved.
+- Request: control the browser/use AWS CLI to continue setup and deployment beyond Seth's checkpoint without repeating completed resources.
+- Classification: confirmed execution intent; observed browser account mismatch and source-runtime gap; proposed execution sequence.
+- Changes: [continuation handoff](handoffs/2026-12-02-aws-browser-resume.md), status and decisions aligned; reviewed latest AWS checkpoint and source package/tree.
+- Verification: Chrome exposes working control and account 455394301525; intended account is 754947719325. No local aws binary. Main prototype has Vite scripts without production start/runtime package.
+- Sources: user instruction, live browser account UI, current main README/AGENTS/onboarding/status/decisions/log/deployment/AWS research/backend docs and package/tree.
+- Limits: no AWS API execution, credential retrieval, IAM grant, configuration change, code implementation or deployment; existing schema candidate not silently adopted.
+- Next / owner: user authenticates authorized project-account session; Codex resumes identity/inventory, exact app-secret integration, package/deploy/live verification and remaining infrastructure evidence.
+- Follows: 2026-12-02T00:05:04Z beanstalk-platform-profile-receipt; no Daniel-owned card completion or acceptance claimed.

@@ -1,0 +1,39 @@
+# AWS browser deployment continuation
+
+Updated 2026-12-02T01:06:56Z (December 1 Mountain time). Requester: current user continuing Seth's work; name not restated. Tool: Codex desktop. Status: authenticated project-account access required; no AWS mutation or deployment this turn.
+
+## Authorized direction
+
+The user asks Codex to use their browser and AWS CLI to continue setup/deployment beyond Seth's checkpoint and preserve completed work. This supersedes the earlier user-operated-only guidance for this continuation. Existing platform, network and course-demo cost choices remain the baseline; do not duplicate resources or infer permission for unrelated services. New browser security-sensitive grants remain subject to action-time browser confirmation rules when applicable.
+
+## Verified access and source findings
+
+- Chrome browser control is working. Existing AWS console shows account 455394301525, while the project resources belong to 754947719325 in us-west-1.
+- No local aws command is on PATH. Browser CloudShell is the requested execution path.
+- Existing teammate Intex-AppDeployer documentation describes a proposed pipeline-only role/trust setup, not verified infrastructure access. It is not sufficient evidence to mutate project resources from the current account.
+- Main inspected at 89b34e332f896a97c224e72d7e37cb444ff85f8e. The source tree has prototype/package.json with Vite build/dev/preview commands and React dependencies, no production start command, root runtime package or Procfile. The existing loopback editor bridge is not a production server.
+- Latest AWS checkpoint remains the deployed Node.js26 AL2023 6.12.4 platform with profile intex-beanstalk-ec2-role. Role resolution and app-secret metadata are still awaiting actual readback.
+- Shared schema remains a reviewed candidate under PR16 rather than adopted main migrations; no schema adoption or cloud compatibility inferred. Dirty local checkout preserved.
+
+## Existing resource checkpoint, to reconcile live
+
+- Account 754947719325; region us-west-1; application intex; environment intex-web.
+- VPC vpc-001a1acc3d6928eef; public app/ALB subnets and private DB subnets; no NAT baseline.
+- Independent private RDS intex-db, PostgreSQL18.3, db.t4g.micro, encrypted, Single-AZ; endpoint intex-db.cf4os46uazm8.us-west-1.rds.amazonaws.com.
+- App login intex_app authenticated to intex over TLS and passed the selected role/membership/CREATE checks according to Seth's supplied output.
+- App secret reference recorded in the AWS research note; no secret value needed in chat or Git.
+- These are checkpoint receipts, not a fresh live AWS audit.
+
+## Execution sequence after account access
+
+1. Verify STS identity/account; inventory existing Beanstalk application/version/health/configuration, instance-profile role/policies, secret key/rotation metadata and RDS state. Query only nonsensitive fields.
+2. Prepare exact app-secret GetSecretValue access on the actual EC2 role, any justified customer-key permission, and DB_USER/DB_PASSWORD environment-secret JSON-key references. Preserve existing policies and environment options. Confirm secret resolution without displaying values.
+3. Build/test a production serving package around the current reviewed frontend, including platform PORT handling and truthful health routes. Keep real database-backed functionality and approved migrations explicit; do not turn simulated staff roles into deployed security claims.
+4. Publish an identified application version to the existing environment; verify health, live pages and any implemented database readiness. Preserve the previous version and document rollback. Provision no replacement VPC/RDS/environment without a demonstrated need and authorization.
+5. Complete DNS/HTTPS and remaining deployment/pipeline/backup evidence where ownership/access and implementation permit. Existing domain, certificate, pipeline connection and schema decisions require discovery; report real blockers rather than claiming full production acceptance.
+
+## Current blocking step
+
+The user must authenticate an authorized identity in project account 754947719325 (including MFA as required) in the browser. Do not ask for passwords or keys in chat. The current account must not be treated as the target. No direct AWS command or resource change has been performed.
+
+Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.
