@@ -1,0 +1,98 @@
+import { readFileSync } from 'node:fs';
+import { checkServerIdentity } from 'node:tls';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import pg from 'pg';
+
+const app = express();
+const ca = readFileSync(new URL('./certs/us-west-1-bundle.pem', import.meta.url), 'utf8');
+const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;
+const dbPort = Number(DB_PORT ?? 5432);
+const dbConfigured = DB_HOST && /^[a-z0-9.-]+\.us-west-1\.rds\.amazonaws\.com$/i.test(DB_HOST)
+  && DB_NAME && DB_USER === 'intex_app' && DB_PASSWORD
+  && Number.isInteger(dbPort) && dbPort > 0 && dbPort <= 65535;
+
+const checkIntervalMs = 30_000;
+const resultLifetimeMs = 45_000;
+let readyAt = 0;
+let previousResult;
+let timer;
+let stopping = false;
+
+function report(result) {
+  if (result === previousResult) return;
+  previousResult = result;
+  console.log(JSON.stringify({ event: 'postgres_readiness', result }));
+}
+
+async function checkPostgres() {
+  const client = new pg.Client({
+    host: DB_HOST,
+    port: dbPort,
+    database: DB_NAME,
+    user: DB_USER,
+    password: DB_PASSWORD,
+    application_name: 'intex-beanstalk-readiness',
+    ssl: {
+      ca,
+      rejectUnauthorized: true,
+      minVersion: 'TLSv1.2',
+      checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate),
+    },
+    options: '-c default_transaction_read_only=on -c statement_timeout=3000',
+    connectionTimeoutMillis: 5000,
+    query_timeout: 4000,
+  });
+
+  // An asynchronous socket failure between queries must invalidate readiness too.
+  client.on('error', () => {
+    readyAt = 0;
+    report('connection_error');
+  });
+  try {
+    await client.connect();
+    const { rows: [row] } = await client.query(`
+      SELECT 1 AS ok, current_setting('transaction_read_only') = 'on' AS read_only, ssl
+      FROM pg_stat_ssl
+      WHERE pid = pg_backend_pid()
+    `);
+    if (row?.ok !== 1 || row.read_only !== true || row.ssl !== true) {
+      readyAt = 0;
+      report('unexpected_result');
+      return;
+    }
+    readyAt = Date.now();
+    report('ok');
+  } catch (error) {
+    readyAt = 0;
+    // Log the driver/system error code only. Error messages can carry connection details.
+    const code = error instanceof Error && error.code;
+    report(typeof code === 'string' && /^[A-Z0-9_]{2,48}$/.test(code) ? code : 'probe_failed');
+  } finally {
+    await client.end().catch(() => {});
+    if (!stopping) timer = setTimeout(checkPostgres, checkIntervalMs);
+  }
+}
+
+app.disable('x-powered-by');
+app.get('/health/live', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: 'ok' }));
+app.get('/health/ready', (_req, res) => {
+  const ready = readyAt !== 0 && Date.now() - readyAt < resultLifetimeMs;
+  res.set('Cache-Control', 'no-store').status(ready ? 200 : 503)
+    .json({ status: ready ? 'ready' : 'unavailable' });
+});
+app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
+app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
+
+const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {
+  if (dbConfigured) void checkPostgres();
+  else report('configuration_missing_or_invalid');
+});
+
+function shutdown() {
+  stopping = true;
+  clearTimeout(timer);
+  server.close();
+}
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
