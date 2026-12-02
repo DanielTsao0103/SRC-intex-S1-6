@@ -1,5 +1,12 @@
 # Project status
 
+## Live GitHub-source release published through AWS Core - 2026-12-02T18:21:21Z
+
+Daniel authorized a live publication. Codex deployed source commit1e8e4c79fb506cccbab943e549f0f5311ec447ba from its successful GitHub Actions ZIP to intex-web as intex-publish-1e8e4c7-20261202T181955Z. AWS reports exact version Ready/Green/Ok; public page/CSS and both health endpoints return HTTP200; database readiness is ready. [Release receipt, source, rollback and limits](handoffs/2026-12-02-live-aws-publication.md).
+
+The published change removes the Log in underline. The old queued rerun was canceled, and a version guard prevented overwriting a concurrent teammate release. No schema/data, IAM or environment-option changes. HTTPS and application CRUD verification remain open; the real publication supersedes the earlier statement that only write simulations had been performed.
+
+
 ## 2026-12-02T18:07:29Z - Daniel - AWS Core target-role access verified
 
 Verified result: Core now authenticates as Intex-AppDeployer in account754947719325 after reconnecting the Primary OAuth account. Seth's eight managed and two inline policies are readable; infrastructure reads succeed and 14 representative write-action/resource pairs simulate allowed. No writes executed. Data Analytics currently fails before AWS execution with an Unknown tool error; its identity remains unverified.

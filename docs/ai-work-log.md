@@ -1503,3 +1503,14 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Rationale: report actual identity, live reads and simulated writes separately. Do not request broad grants for plugin routing; pipeline-definition editing is a conditional additional permission.
 - Files: [handoff](handoffs/2026-12-02-aws-core-reconnection-and-access.md), status, decisions and this log. JSON/CloudShell block is a reviewed documentation proposal, not applied configuration.
 - Limits/next: no deployment, IAM grant, migration, secret-value retrieval or end-to-end HTTP/persistence test. Daniel completes plugin registration; Seth/domain owner coordinates DNS; Codex can continue scoped Core work. Trello planning update pending.
+
+
+## 2026-12-02T18:21:21Z - daniel - live-aws-publication
+
+- Entry ID: 2026-12-02T18:21:21Z-daniel-live-aws-publication. Requester/owner: Daniel. AI: Codex. Context-only receipt on main based on 1e8e4c79fb506cccbab943e549f0f5311ec447ba; unrelated dirty checkout preserved.
+- Request: publish something from GitHub to the AWS live site.
+- Actual changes: AWS Core CreateApplicationVersion and UpdateEnvironment deployed intex-publish-1e8e4c7-20261202T181955Z, source1e8e4c79fb506cccbab943e549f0f5311ec447ba, using the existing successful Actions ZIP. No source implementation edits or database/IAM changes.
+- Verification: exact deployed version Ready/Green/Ok, public page and CSS HTTP200, header underline fix present, /health/live ok and /health/ready ready. Prior artifact build/typecheck/workflow success confirmed. No full UI/CRUD test claimed.
+- Concurrency: our rerun46935951265 attempt2 was canceled before deployment; a version guard rejected the older source before any AWS mutation. Reviewed newer one-file teammate change and reused successful run46937376096.
+- Files/evidence: [release receipt](handoffs/2026-12-02-live-aws-publication.md), docs/status.md, docs/decisions.md and this log; live AWS APIs, public HTTP and GitHub run/diff outputs. Rollback target is recorded in the receipt.
+- Scope/next: publish succeeded. HTTPS/DNS, Data Analytics registration and future app persistence remain separate. Receipt commit skips CI only to avoid a redundant documentation-triggered release, not to bypass source validation.

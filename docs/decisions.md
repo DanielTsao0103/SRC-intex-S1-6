@@ -488,3 +488,10 @@ Assistant proposal, not an approved overnight commitment: use local real Postgre
 Verified result: reconnecting Core's existing Primary OAuth connection selected the INTEX role; adding another connected account had not changed the identity used by this chat. Seth's scoped grants now support tested release and maintenance actions in simulation. Intentional production DB deletion and role-trust editing denials remain. Data Analytics tool-registration errors are separate from AWS permissions.
 
 Assistant proposal: no blanket administrator grant. A validated, unapplied one-action supplement is documented only for editing the existing CodePipeline definition. Resolve DNS ownership and SQL privileges separately. No new infrastructure or app scope is approved. [Access handoff](handoffs/2026-12-02-aws-core-reconnection-and-access.md).
+
+
+## 2026-12-02T18:21:21Z - Daniel - publish existing GitHub source to AWS
+
+Confirmed direction: publish from the repository to the existing AWS live site. Verified result: AWS Core created a release version and updated intex-web using a successfully built GitHub artifact, preserving a newer concurrent teammate change. This authorizes the publication performed, not broad schema/IAM redesign or a new feature scope.
+
+Record exact source/version, HTTP/readiness checks and rollback separately from repository state. Documentation-only release receipt uses [skip ci] to avoid a redundant auto-deploy; the source artifact already passed its normal workflow. [Receipt](handoffs/2026-12-02-live-aws-publication.md).
