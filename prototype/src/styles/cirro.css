@@ -557,3 +557,11 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .pillar-section { padding-top: var(--section-gap); }
 .public-site .collaborator-section { padding-block: 72px 32px; }
 .public-site :is(.accountability-section, .journey-connect, .intro-section) .section-kicker { justify-content: center; text-align: center; margin-inline: auto; }
+
+/* Optical centering: balance the dot and arrow so the words themselves sit on the center line. */
+.public-site :is(.intro-section, .accountability-section, .journey-connect) .section-kicker { gap: 8px; }
+.public-site :is(.intro-section, .accountability-section, .journey-connect) .section-kicker::after { content: ''; flex: none; width: 7px; }
+.public-site .intro-section .text-link { gap: 10px; }
+.public-site .intro-section .text-link::before { content: ''; flex: none; width: 16px; }
+.public-site .intro-section .text-link > span[aria-hidden] { flex: none; width: 16px; text-align: center; }
+.public-site :is(.intro-section, .accountability-section, .closing-section) :is(h2, p) { text-wrap: balance; }
