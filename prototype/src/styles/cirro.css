@@ -54,13 +54,6 @@
 .hero-wordmark { color: #fff; filter: drop-shadow(0 8px 30px #1b487133); }
 .hero-bottom { position: absolute; inset: auto 24px 12px; text-align: right; font-size: 10px; opacity: .8; }
 .hero-bottom span:first-child, .hero-bottom a { display: none; }
-.hero-bubbles { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
-.hero-bubbles span { position: absolute; width: 34px; aspect-ratio: 1; border-radius: 50%; border: 1px solid #ffffff66; background: radial-gradient(circle at 28% 24%, #fff9, transparent 18%), radial-gradient(circle at 70% 75%, #cce7ff88, transparent 60%); box-shadow: inset 2px 2px 8px #fff4, inset -3px -4px 8px #f1c7f44d; }
-.hero-bubbles span:nth-child(1) { left: 26%; top: 43%; width: 26px; }
-.hero-bubbles span:nth-child(2) { left: 75%; top: 15%; width: 30px; }
-.hero-bubbles span:nth-child(3) { left: 68%; top: 24%; width: 50px; }
-.hero-bubbles span:nth-child(4) { left: 17%; top: 65%; width: 18px; }
-.hero-bubbles span:nth-child(5) { left: 87%; top: 60%; width: 22px; }
 .section-space { padding: 0 max(24px, calc((100% - 1152px) / 2)); }
 .section-kicker { font-size: 13px; font-weight: 500; letter-spacing: 0; margin: 0 0 24px; display: flex; gap: 8px; align-items: center; }
 .section-kicker > span, .status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #3b9bff; }
@@ -207,14 +200,11 @@
   .public-site .pill, .support-options button { transition: transform 200ms var(--ease-out), background-color 200ms ease; }
   .pillar-photo .landscape { transition: transform 700ms var(--ease-out); }
   .faq-list summary > span[aria-hidden="true"] { transition: transform 200ms var(--ease-out); }
-  .hero-bubbles span { animation: float-bubble 6s ease-in-out infinite alternate; }
-  .hero-bubbles span:nth-child(even) { animation-delay: -3s; animation-duration: 7s; }
-  .stage-cloud { animation: float-cloud 8s ease-in-out infinite alternate; }
+      .stage-cloud { animation: float-cloud 8s ease-in-out infinite alternate; }
   .cloud-two { animation-delay: -4s; }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
 @keyframes appear { from { opacity: .3; } to { opacity: 1; } }
-@keyframes float-bubble { to { transform: translate(8px, -18px) rotate(8deg); } }
 @keyframes float-cloud { to { transform: translate(14px, -6px); } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .public-site .pill:hover { transform: translateY(-2px); }
@@ -537,3 +527,25 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .island-hero .hero-shade { background: linear-gradient(180deg, #0a1e3a55, #0a1e3a70 55%, #0a1e3a99); }
 .hero-wordmark-text { text-shadow: 0 4px 28px #0a1e3a88; }
 .island-hero .hero-intro { margin-bottom: 64px; }
+
+/* Hero: Learn more + Donate sit side by side, centered under the wordmark. */
+.island-hero .hero-intro { justify-content: center; }
+.island-hero .hero-description { width: auto; flex-shrink: 1; }
+.island-hero .hero-description .action-row { justify-content: center; gap: 14px; }
+.island-hero .hero-wordmark-text { width: 100%; }
+.pill-donate { background: #fff !important; color: #17406f !important; border-color: #fff !important; }
+
+/* Uniform vertical rhythm: every content section gets the same breathing room above and below. */
+.public-site { --section-gap: 96px; }
+.public-site .intro-section { padding-block: var(--section-gap); }
+.public-site .pillar-section { padding-top: 0; padding-bottom: var(--section-gap); }
+.public-site .support-section { padding-bottom: var(--section-gap); }
+.public-site .accountability-section { padding-block: var(--section-gap); }
+.public-site .faq-section { padding-block: var(--section-gap); }
+.public-site .journey-hero { min-height: 0; padding-top: 56px; padding-bottom: var(--section-gap); }
+.public-site .journey-section { padding-block: calc(var(--section-gap) / 2); }
+.public-site .mission-panel { padding-block: var(--section-gap); margin-bottom: 0; }
+.public-site .journey-connect { padding-block: var(--section-gap); }
+@media (max-width: 760px) {
+  .public-site { --section-gap: 64px; }
+}

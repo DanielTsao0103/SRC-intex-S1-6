@@ -45,8 +45,8 @@ export function Home({ headline }: { headline: string }) {
       <div className="hero-wordmark hero-wordmark-text" aria-hidden="true">Solomon Rise and Care</div>
       <div className="hero-intro">
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
-        <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement></div></div>
-      </div><div className="hero-bubbles" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <EditableElement as="span" key={i} id={`bubble-${i+1}`} kind="decoration" aria-label={`Bubble ${i+1}`} />)}</div>
+        <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><EditableElement id="donate-action" as="a" className="pill pill-glass pill-donate" href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement></div></div>
+      </div>
       <div className="hero-bottom"><span>Care today. Possibility tomorrow.</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
 
