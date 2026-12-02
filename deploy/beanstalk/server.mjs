@@ -92,6 +92,8 @@ const authPool = dbConfigured ? new pg.Pool({
   ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2', checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate) },
 }) : null;
 authPool?.on('error', () => {});
+// Staff tables live in public if the login may create there, otherwise in its own staff_auth schema.
+authPool?.on('connect', client => { client.query('SET search_path TO staff_auth, public').catch(() => {}); });
 // First-run setup, using the app's own database login (no admin access needed): create the
 // staff tables if the login has permission, and if there are no accounts yet, create the
 // first Admin. ADMIN_USERNAME / ADMIN_PASSWORD override the defaults. The default password is
@@ -100,8 +102,19 @@ const setup = { state: 'pending', code: null };
 async function bootstrapAuth() {
   try {
     // Only try to create the tables when they are missing; creating needs more permission than using.
-    const exists = await authPool.query("SELECT to_regclass('public.staff_account') IS NOT NULL AND to_regclass('public.staff_session') IS NOT NULL AS ok");
-    if (!exists.rows[0].ok) await authPool.query(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
+    const exists = await authPool.query("SELECT to_regclass('staff_account') IS NOT NULL AND to_regclass('staff_session') IS NOT NULL AS ok");
+    if (!exists.rows[0].ok) {
+      const sql = readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8');
+      const client = await authPool.connect();
+      try {
+        try { await client.query('SET search_path TO public'); await client.query(sql); }
+        catch (error) {
+          if (error?.code !== '42501') throw error;
+          await client.query('CREATE SCHEMA IF NOT EXISTS staff_auth');
+          await client.query('SET search_path TO staff_auth, public'); await client.query(sql);
+        }
+      } finally { await client.query('SET search_path TO staff_auth, public').catch(() => {}); client.release(); }
+    }
     const { rows } = await authPool.query('SELECT count(*)::int AS n FROM staff_account');
     if (rows[0].n === 0) {
       const result = await createAccount((text, params) => authPool.query(text, params), {
