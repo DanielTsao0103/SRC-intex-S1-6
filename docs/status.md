@@ -1,5 +1,9 @@
 # Project status
 
+## Daniel's role switch succeeds; pipeline not found and CloudShell denied - 2026-12-02T03:31:30Z
+
+Verified live console session `arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin`; this supersedes the previous trust-access blocker. The role lacks cloudshell:CreateEnvironment, preventing CLI use in the switched session. The exact intex-deploy page in us-west-1 returns PipelineNotFoundException. No deployment started. Seth should confirm/create the intended pipeline or supply the correct identifier and arrange the authorized execution path. [Exact errors and limits](handoffs/2026-12-02-aws-browser-resume.md#role-switch-verified-cloudshell-and-pipeline-blockers---2026-12-02t033130z).
+
 ## Seth's Beanstalk RDS probe passed; Daniel's access check next - 2026-12-02T03:27:47Z
 
 Seth reports an upload to `intex-web`, Ready / Green, and `{"status":"ready"}` from the deployed Node app. This records a read-only private RDS query over verified TLS from the serving instance. Seth also reports applying the named MFA trust update for Daniel on the pipeline-only `Intex-AppDeployer` role. The live trust, role switch and pipeline access still require readback. Schema adoption and a real write remain open. [Seth-to-Daniel handoff](handoffs/2026-12-02-aws-browser-resume.md#seth-to-daniel-live-database-probe-and-deployment-access).

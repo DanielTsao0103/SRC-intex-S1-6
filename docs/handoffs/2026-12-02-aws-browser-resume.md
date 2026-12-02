@@ -1,5 +1,17 @@
 # AWS browser deployment continuation
 
+## Role switch verified; CloudShell and pipeline blockers - 2026-12-02T03:31:30Z
+
+Daniel supplied Seth's follow-up steps. Codex retried the console role switch from student-admin to account754947719325 / Intex-AppDeployer. **Verified:** the switch succeeded. AWS's CloudShell error identifies the exact live principal as `arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin`. This supersedes the earlier role-assumption denial; no trust change was performed by Codex.
+
+**CloudShell:** the switched role cannot start a terminal. Exact error: `User: arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin is not authorized to perform: cloudshell:CreateEnvironment on resource: * because no identity-based policy allows the cloudshell:CreateEnvironment action`. Therefore the requested STS CLI and get-pipeline-state CLI commands were not executed in this role.
+
+**Pipeline console fallback:** opening the exact `intex-deploy` detail page in us-west-1 returned `PipelineNotFoundException` and `Account '754947719325' does not have a pipeline with name 'intex-deploy'`. The generic resource-search panel also reports missing codebuild:ListProjects, which is separate from the pipeline-specific not-found result. No deployment was started. This does not verify every run/monitor permission.
+
+**Next / Seth:** verify whether the pipeline has been created under this exact name and region, or supply its actual identifier. From Seth's authorized standard CloudShell, run `aws codepipeline get-pipeline-state --name intex-deploy --region us-west-1 --query pipelineName --output text --no-cli-pager`. If browser CloudShell is the intended operating path, provide the reviewed CloudShell permissions needed by Intex-AppDeployer; no access expansion has been applied here. Pipeline-only permissions do not imply infrastructure setup or PostgreSQL migration access.
+
+Seth's newly synchronized deployed readiness-probe receipt below remains teammate-reported evidence, not a deployment repeated by this session. Migration development remains a separate reviewed-schema task; no schema was adopted, written or applied during this access check. Preserve the named migration-user/private-network proposal and runtime least privilege.
+
 ## Seth to Daniel: live database probe and deployment access
 
 Updated 2026-12-02T03:27:47Z. This update supersedes the older resource and source checkpoints below where they conflict.
@@ -71,6 +83,6 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 
 ## Current blocking step
 
-The user is now signed in as the correct source IAM user, but the exact project role returns AccessDenied. Next inspect the target role's current trust and policies from an authorized project-account session using the commands above. The source simulation is not proof of target trust or live MFA context. Do not modify the source account's resources as a substitute for the project environment; deployment remains blocked on project access.
+Role assumption is now verified. The live role lacks cloudshell:CreateEnvironment, and the us-west-1 pipeline detail page returns PipelineNotFoundException for intex-deploy. Seth/project administrator must confirm or establish the intended pipeline and an authorized execution path before pipeline deployment can proceed. No cloud permission, infrastructure, application or database changes were made in this access-check session.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.

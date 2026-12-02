@@ -1416,3 +1416,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Evidence: Seth's deployed secret-reference checks, Ready / Green and readiness response, IAM role/trust/policy outputs, and report of running the trust replacement. Runtime bundle and local checks recorded in the handoff.
 - Limits: no independent live AWS read, deployed version label or all-instance audit. Trust readback, teammate role assumption, pipeline operation, schema and write workflow remain open.
 - Next: Daniel checks MFA role assumption and pipeline state, and develops the agreed migration for review. Seth can apply it from private VPC CloudShell. See [Daniel's updated handoff](handoffs/2026-12-02-aws-browser-resume.md#seth-to-daniel-live-database-probe-and-deployment-access).
+
+## 2026-12-02T03:31:30Z - daniel - deployment-role-retry
+
+- Entry ID: 2026-12-02T03:31:30Z-daniel-deployment-role-retry.
+- Requester / owner / tool: Daniel, forwarding Seth's role/pipeline steps / Codex desktop.
+- Branch: context-only main based on e97bffbf03fd0805dbb525edd6eb6712715cda68.
+- Classification / evidence: verified console role switch to Intex-AppDeployer in account754947719325; live AWS error identifies the full assumed-role ARN. CloudShell denied cloudshell:CreateEnvironment. Exact us-west-1 intex-deploy console detail reports PipelineNotFoundException; generic resource search separately denies codebuild:ListProjects.
+- Verification limits: could not execute STS or get-pipeline-state in the switched CloudShell. Console evidence is distinguished from CLI output; no pipeline run, IAM grant, resource edit or database change. No secret values accessed.
+- Sources / current files: Daniel's pasted Seth follow-up, live AWS console results, fresh teammate handoff on main; docs/status.md, this log and [AWS handoff](handoffs/2026-12-02-aws-browser-resume.md).
+- Rationale: role trust is no longer the blocker; preserve pipeline-only scope and report exact missing runtime capability and pipeline result rather than repeat failed login advice.
+- Next / owner: Seth checks exact pipeline name/region/existence and arranges authorized CLI execution. Reviewed migration development is a separate task; existing candidate not silently adopted.
+- Supersedes: 2026-12-02T01:36:04Z role-assumption denial; follows Seth's 2026-12-02T03:27:47Z trust and deployment receipt.
