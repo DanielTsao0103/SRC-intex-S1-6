@@ -1,5 +1,9 @@
 # Project status
 
+## Daniel's private PostgreSQL dev connection verified - 2026-12-02T06:50:55Z
+
+Created intex-daniel-dev-shell in the specified VPC/subnet with only intex-daniel-db-client (sg-068100b9e8b7e4915). Seth's supplied script connected with verify-full TLS; live SQL returned `intex_daniel_dev | daniel_migrator`. No table/data changes or migrations. Dev SQL work can proceed separately from CodePipeline, using synthetic data and the vertical-slice PR. [Connection evidence, limits and next step](handoffs/2026-12-02-aws-browser-resume.md).
+
 ## Pipeline visible; existing deployment fails on s3:GetObjectAcl - 2026-12-02T05:43:24Z
 
 Fresh IAM sign-in and role switch succeeded. Live intex-deploy view in us-west-1 now shows source success and deployment failure for execution aa86012e; the action reports missing s3:GetObjectAcl. This supersedes earlier pipeline-not-found observations. CloudShell CreateEnvironment and execution-view ListRuleExecutions remain denied. No run started or IAM change made; Seth/admin must identify the denied S3 principal/resource before a narrow fix. [Exact error, artifact and limits](handoffs/2026-12-02-aws-browser-resume.md).

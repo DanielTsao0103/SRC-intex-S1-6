@@ -1447,3 +1447,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Next/owner: Seth/admin checks deployment/audit events and narrow S3 permission; then reviewed-artifact retry and live health verification. Operator permission additions require review.
 - Verification boundaries: no pipeline run, IAM edit, secret retrieval, database change or current app-health verification by Codex.
 - Supersedes: 2026-12-02T03:39:17Z pipeline-not-found observation; earlier historical records retained.
+
+## 2026-12-02T06:50:55Z - daniel - private-dev-database-login
+
+- Entry ID: 2026-12-02T06:50:55Z-daniel-private-dev-database-login.
+- Requester/owner/tool: Daniel, supplying Seth's dev-login instructions and script / Codex desktop.
+- Branch: context-only main based on 4158707126fd1ca48cbf0a95b369003e9f071870; dirty local checkout preserved.
+- Confirmed direction: dedicated daniel_migrator / intex_daniel_dev, specified private VPC access, synthetic data only; SQL changes in the vertical-slice PR.
+- Verified result: created intex-daniel-dev-shell using VPC vpc-001a1acc3d6928eef, subnet subnet-0f94b2ef0809b2ec8, only sg-068100b9e8b7e4915. Terminal ready; /usr/bin/psql present. Ran supplied connection script with dev defaults and interactive password; SELECT current_database(), current_user returned intex_daniel_dev | daniel_migrator. TLS1.3 and verify-full active.
+- Sources/current documents: user instructions and supplied script, live AWS selectors/terminal/SQL output; this log, docs/status.md and [AWS handoff](handoffs/2026-12-02-aws-browser-resume.md). Credential excluded from all files.
+- Checks/limits: identity and TLS connection only; psql client/server major mismatch warning observed, not a failed identity query. No privilege audit, schema/data change, migration, pipeline run or deployment.
+- Rationale/next: dev database access works without CodePipeline; subsequent synthetic SQL belongs in reviewed PR. Last observed pipeline S3 permission error remains independent. Browser psql prompt retained for continuation.
+- Supersedes: prior inability to create the required private environment; does not assert standard CloudShell or broader deployment permissions.

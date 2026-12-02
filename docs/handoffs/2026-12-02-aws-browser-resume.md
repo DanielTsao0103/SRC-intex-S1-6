@@ -1,5 +1,27 @@
 # AWS browser deployment continuation
 
+## Daniel's private dev database connection verified - 2026-12-02T06:50:55Z
+
+**User-supplied direction:** use the existing Intex-AppDeployer role in account754947719325, create VPC CloudShell in us-west-1 using VPC `vpc-001a1acc3d6928eef`, subnet `subnet-0f94b2ef0809b2ec8`, and only the `intex-daniel-db-client` security group. Connect as `daniel_migrator` to `intex_daniel_dev`; synthetic data only, SQL changes in the vertical-slice PR. CodePipeline is not required for this dev connection.
+
+**Verified execution:** created CloudShell VPC environment `intex-daniel-dev-shell` with exactly that VPC/subnet and the single security group `sg-068100b9e8b7e4915` (`intex-daniel-db-client`). After an expired-session notice, AWS's Sign in again flow restored the role session. Environment creation completed and the terminal became ready. `command -v psql` returned `/usr/bin/psql`. This supersedes the earlier inability to create this private environment; standard non-VPC CloudShell and broader IAM permissions were not retested.
+
+The user supplied the missing connect-intex-psql.sh contents in chat. Reviewed and ran the provided script with its default dev user/database, embedded regional RDS CA bundle, `PGSSLMODE=verify-full`, timeout10 and interactive password prompt. No admin override was used. The existing credential was entered only at the password prompt; it is intentionally excluded from this repository and handoff.
+
+**Live SQL result:**
+
+```text
+SELECT current_database(), current_user;
+ current_database | current_user
+------------------+-----------------
+ intex_daniel_dev  | daniel_migrator
+(1 row)
+```
+
+psql reported TLSv1.3 with TLS_AES_256_GCM_SHA384; successful verify-full connection verifies certificate chain and hostname against the supplied CA bundle. The prompt remains `intex_daniel_dev=>` in the browser for continuation. psql also reported a client/server major-version mismatch warning; this identity query succeeded, not a full migration-compatibility test.
+
+**Scope and next step:** connection verification only. No CREATE/ALTER/INSERT/UPDATE/DELETE, schema adoption, migration or app deployment was performed. Use synthetic data and the reviewed vertical-slice PR for subsequent SQL. Effective migration privileges/object ownership and app integration remain untested. The earlier CodePipeline s3:GetObjectAcl failure is a separate last-observed deployment issue, not a blocker for this verified dev connection. AWS's UI states VPC CloudShell sessions terminate and the home directory is deleted after 30 minutes of inactivity; retain reviewed SQL in Git rather than relying on shell storage.
+
 ## Fresh sign-in: pipeline visible; deployment failed on S3 permission - 2026-12-02T05:43:24Z
 
 **Verified results.** Daniel completed a fresh source-account IAM sign-in; Codex switched from student-admin to Intex-AppDeployer in account754947719325. The live console now exposes intex-deploy in us-west-1. This supersedes earlier pipeline-not-found observations, without claiming the login refresh itself caused pipeline creation/access.
@@ -101,6 +123,6 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 
 ## Current blocking step
 
-The deployment role and pipeline view are now accessible after fresh sign-in. The existing deployment failed with an s3:GetObjectAcl permission error; the denied principal/resource still require diagnosis before a targeted fix. CloudShell CreateEnvironment and pipeline ListRuleExecutions also remain denied. No new deployment was started by Codex.
+Private dev access is now verified: intex-daniel-dev-shell connects as daniel_migrator to intex_daniel_dev over verify-full TLS. Next SQL work belongs in the reviewed vertical-slice PR and uses synthetic data. No migration has been applied by this session. The previously observed pipeline S3 permission failure remains a separate deployment issue; no later pipeline fix or successful run was verified.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.
