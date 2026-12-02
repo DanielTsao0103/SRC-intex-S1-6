@@ -55,3 +55,6 @@ Original: https://www.flickr.com/photos/dfataustralianaid/10728453234/
 License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
 Changes: resized to 1600 pixels wide, WebP compression, responsive CSS crop and gradient.
 Archival education illustration. Not an SR&C project or evidence of endorsement.
+
+group-house.webp, education-kids.webp, water-tank-workers.webp, field-officers.webp
+- Photos supplied by Ivy for the SR&C website prototype (2026-12-01). Photographer, exact location, consent of the people shown (including children) and license are NOT confirmed. Do not publish beyond this prototype until the SR&C team confirms.
