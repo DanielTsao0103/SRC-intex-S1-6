@@ -1,5 +1,9 @@
 # AWS browser deployment continuation
 
+## Access retry - 2026-12-02T03:39:17Z
+
+Retried at 2026-12-02T03:39:17Z at Daniel's request: refreshed CloudShell and opened a fresh us-west-1 terminal in the existing Intex-AppDeployer session. Both attempts failed with "Unable to create the environment. To retry, refresh the browser or restart by selecting Actions, Restart." This retry exposed a generic error, not a fresh explicit IAM-denial detail; the earlier cloudshell:CreateEnvironment denial remains prior evidence. A newly opened exact intex-deploy console page again returned PipelineNotFoundException for account754947719325 in us-west-1. CLI commands remain unexecuted; no pipeline run or access/resource changes. Next: Seth confirms pipeline existence/name/region and the authorized CloudShell execution path.
+
 ## Role switch verified; CloudShell and pipeline blockers - 2026-12-02T03:31:30Z
 
 Daniel supplied Seth's follow-up steps. Codex retried the console role switch from student-admin to account754947719325 / Intex-AppDeployer. **Verified:** the switch succeeded. AWS's CloudShell error identifies the exact live principal as `arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin`. This supersedes the earlier role-assumption denial; no trust change was performed by Codex.

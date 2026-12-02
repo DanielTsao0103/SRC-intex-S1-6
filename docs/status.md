@@ -1,5 +1,7 @@
 # Project status
 
+**Access retry 2026-12-02T03:39:17Z:** CloudShell reload and a fresh regional terminal still fail to create an environment; a new intex-deploy page still returns PipelineNotFoundException in us-west-1. The deployment-role session remains active. [Retry evidence](handoffs/2026-12-02-aws-browser-resume.md). No deployment started.
+
 ## Daniel's role switch succeeds; pipeline not found and CloudShell denied - 2026-12-02T03:31:30Z
 
 Verified live console session `arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin`; this supersedes the previous trust-access blocker. The role lacks cloudshell:CreateEnvironment, preventing CLI use in the switched session. The exact intex-deploy page in us-west-1 returns PipelineNotFoundException. No deployment started. Seth should confirm/create the intended pipeline or supply the correct identifier and arrange the authorized execution path. [Exact errors and limits](handoffs/2026-12-02-aws-browser-resume.md#role-switch-verified-cloudshell-and-pipeline-blockers---2026-12-02t033130z).

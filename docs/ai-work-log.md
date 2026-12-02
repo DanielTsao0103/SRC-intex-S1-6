@@ -1428,3 +1428,10 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Rationale: role trust is no longer the blocker; preserve pipeline-only scope and report exact missing runtime capability and pipeline result rather than repeat failed login advice.
 - Next / owner: Seth checks exact pipeline name/region/existence and arranges authorized CLI execution. Reviewed migration development is a separate task; existing candidate not silently adopted.
 - Supersedes: 2026-12-02T01:36:04Z role-assumption denial; follows Seth's 2026-12-02T03:27:47Z trust and deployment receipt.
+
+## 2026-12-02T03:39:17Z - daniel - aws-access-retry
+
+- Requester/owner/tool: Daniel / Codex desktop; request: "try again". Context-only main based on 1833f3b406bf30fb762bfc8d85a870751a753e0d.
+- Verified result: Retried at 2026-12-02T03:39:17Z at Daniel's request: refreshed CloudShell and opened a fresh us-west-1 terminal in the existing Intex-AppDeployer session. Both attempts failed with "Unable to create the environment. To retry, refresh the browser or restart by selecting Actions, Restart." This retry exposed a generic error, not a fresh explicit IAM-denial detail; the earlier cloudshell:CreateEnvironment denial remains prior evidence. A newly opened exact intex-deploy console page again returned PipelineNotFoundException for account754947719325 in us-west-1. CLI commands remain unexecuted; no pipeline run or access/resource changes. Next: Seth confirms pipeline existence/name/region and the authorized CloudShell execution path.
+- Sources/checks: live AWS console reload, new regional terminal and fresh exact pipeline page; not CLI verification. Current status and AWS handoff updated with this log; dirty checkout preserved.
+- Limits/next: no infrastructure or database changes, secret reads or deployment; broader objective remains blocked on the named AWS capabilities/resources.
