@@ -495,3 +495,7 @@ Assistant proposal: no blanket administrator grant. A validated, unapplied one-a
 Confirmed direction: publish from the repository to the existing AWS live site. Verified result: AWS Core created a release version and updated intex-web using a successfully built GitHub artifact, preserving a newer concurrent teammate change. This authorizes the publication performed, not broad schema/IAM redesign or a new feature scope.
 
 Record exact source/version, HTTP/readiness checks and rollback separately from repository state. Documentation-only release receipt uses [skip ci] to avoid a redundant auto-deploy; the source artifact already passed its normal workflow. [Receipt](handoffs/2026-12-02-live-aws-publication.md).
+
+## 2026-12-02T18:25:55Z - Ivy - staff authentication approach
+
+Assistant proposal, not approved: server-side sessions (HttpOnly cookie, token stored hashed) rather than client-only login, scrypt password hashes, no public sign-up, Admin-only account and role management enforced on the server, seed credentials supplied by env at run time. Schema needs Daniel's review against the canonical ERD before any migration.

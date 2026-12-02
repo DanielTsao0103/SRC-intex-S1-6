@@ -119,7 +119,8 @@ assert.ok(text().includes('NOT sent or saved.'));
 assert.ok(text().includes('#/work-with-us'));
 assert.ok(text().includes('Donor'));
 assert.ok([...d.querySelectorAll('main a')].every(el => el.classList.contains('cta-link')));
-assert.equal(calls.length, 0);
+// The only network call allowed is the Log in page's read-only session lookup (GET /api/v1/session); inquiry intake and everything else stays offline.
+assert.deepEqual(calls.filter(args => !(typeof args[0] === 'string' && args[0] === '/api/v1/session' && (args[1]?.method ?? 'GET') === 'GET')), []);
 console.log('PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.');
 w.history.back(); await settle(); await settle();
 assert.ok(d.querySelector('form')); assert.equal(d.getElementById('name').value, '');

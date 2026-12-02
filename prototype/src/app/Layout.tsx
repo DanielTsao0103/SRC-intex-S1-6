@@ -89,7 +89,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     }}>
       <a className="logo" href="#/" title={settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{isPublic && <a className="login-pill" href="#/admin" onClick={() => setMenuOpen(false)}>Log in</a>}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{isPublic && <a className="login-pill" href="#/login" onClick={() => setMenuOpen(false)}>Log in</a>}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}{isPublic && <a>Log in</a>}</nav>

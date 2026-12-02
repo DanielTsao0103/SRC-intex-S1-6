@@ -1514,3 +1514,12 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Concurrency: our rerun46935951265 attempt2 was canceled before deployment; a version guard rejected the older source before any AWS mutation. Reviewed newer one-file teammate change and reused successful run46937376096.
 - Files/evidence: [release receipt](handoffs/2026-12-02-live-aws-publication.md), docs/status.md, docs/decisions.md and this log; live AWS APIs, public HTTP and GitHub run/diff outputs. Rollback target is recorded in the receipt.
 - Scope/next: publish succeeded. HTTPS/DNS, Data Analytics registration and future app persistence remain separate. Receipt commit skips CI only to avoid a redundant documentation-triggered release, not to bypass source validation.
+
+## 2026-12-02T18:25:55Z - ivy - staff-login
+
+- Entry ID: 2026-12-02T18:25:55Z-ivy-staff-login. Requester/owner: Ivy. AI: Claude. Branch: redesign/home-v2, local only, uncommitted.
+- Request: real employee login (username and password), no sign-up, accounts created only by Admins from the admin page, seeded Admin account, and only Admins may create accounts or set roles.
+- Changes: deploy/beanstalk/auth.mjs (scrypt hashes, HttpOnly session cookie, CSRF plus Origin checks on writes, login throttling, admin-only account routes, last-admin protection), seed-admin.mjs (credentials read from env, never stored in git), sql/001_staff_accounts.sql, server.mjs mounts the router, auth.test.mjs; prototype Login page, authApi.ts, AccountManager on the Employees page, header Log in link.
+- Verified: 9 server tests pass against a real Postgres engine (PGlite); prototype build and 18 verification suites pass; browser run against a local harness covered seeded admin login, wrong password, account create, role change, and a Viewer being denied.
+- Limits: schema is an Assistant proposal and needs reconciling with the canonical ERD. No live DB reachable, so the seed has not been run anywhere. The app role needs write grants. ALB is HTTP-only, so Secure cookies need HTTPS or SESSION_COOKIE_SECURE=false as an interim tradeoff. Throttling is in memory per instance and trust proxy is not configured. The /admin staff area is still the demo gate, not the real session. Login does not work on static GitHub Pages. The test password is weak and must be changed before real use. Not deployed or merged.
+- Next: Daniel confirms schema and DB grants; run seed once; gate /admin routes on the session; HTTPS.

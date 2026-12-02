@@ -7,6 +7,10 @@ Daniel authorized a live publication. Codex deployed source commit1e8e4c79fb506c
 The published change removes the Log in underline. The old queued rerun was canceled, and a version guard prevented overwriting a concurrent teammate release. No schema/data, IAM or environment-option changes. HTTPS and application CRUD verification remain open; the real publication supersedes the earlier statement that only write simulations had been performed.
 
 
+## 2026-12-02T18:25:55Z - Ivy - Staff login built locally, not deployed
+
+Verified locally: server-side username/password login with Admin-only account creation and role changes passes 9 tests on a real Postgres engine and a browser run. Assistant proposal: staff_account/staff_session schema, pending reconciliation with the ERD. Not deployed; needs a write-capable DB role, a one-time seed run, and HTTPS for Secure cookies. /admin is still a demo gate. [Work log](ai-work-log.md).
+
 ## 2026-12-02T18:07:29Z - Daniel - AWS Core target-role access verified
 
 Verified result: Core now authenticates as Intex-AppDeployer in account754947719325 after reconnecting the Primary OAuth account. Seth's eight managed and two inline policies are readable; infrastructure reads succeed and 14 representative write-action/resource pairs simulate allowed. No writes executed. Data Analytics currently fails before AWS execution with an Unknown tool error; its identity remains unverified.

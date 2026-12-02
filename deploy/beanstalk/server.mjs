@@ -3,6 +3,7 @@ import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
+import { createAuthRouter } from './auth.mjs';
 
 const app = express();
 const ca = readFileSync(new URL('./certs/us-west-1-bundle.pem', import.meta.url), 'utf8');
@@ -81,6 +82,17 @@ app.get('/health/ready', (_req, res) => {
   res.set('Cache-Control', 'no-store').status(ready ? 200 : 503)
     .json({ status: ready ? 'ready' : 'unavailable' });
 });
+// Staff username/password login. Needs a database account that can write; without the
+// DB settings the routes answer 503 so the site can show "login not available yet".
+const authPool = dbConfigured ? new pg.Pool({
+  host: DB_HOST, port: dbPort, database: DB_NAME, user: DB_USER, password: DB_PASSWORD, max: 4,
+  application_name: 'intex-beanstalk-auth', connectionTimeoutMillis: 5000, query_timeout: 5000,
+  ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2', checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate) },
+}) : null;
+authPool?.on('error', () => {});
+app.use('/api/v1', authPool
+  ? createAuthRouter({ query: (text, params) => authPool.query(text, params) })
+  : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
@@ -93,6 +105,7 @@ function shutdown() {
   stopping = true;
   clearTimeout(timer);
   server.close();
+  void authPool?.end().catch(() => {});
 }
 process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);

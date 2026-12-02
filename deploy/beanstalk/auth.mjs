@@ -1,0 +1,188 @@
+// Username/password staff authentication for the Beanstalk server.
+// - Admins create accounts; there is no public sign-up route.
+// - Passwords: salted scrypt. Sessions: random token in an HttpOnly cookie, SHA-256 stored.
+// - Writes need a per-session CSRF token and a matching Origin header.
+// The module only needs a `query(text, params) => { rows }` function, so it can be tested
+// against any PostgreSQL engine and never touches AWS or secrets itself.
+import crypto from 'node:crypto';
+import { promisify } from 'node:util';
+import express from 'express';
+
+const scrypt = promisify(crypto.scrypt);
+const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64, maxmem: 64 * 1024 * 1024 };
+export const ROLES = ['Admin', 'Editor', 'Viewer'];
+export const USERNAME_PATTERN = /^[A-Za-z0-9._-]{3,32}$/;
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 128;
+
+const b64 = (buffer) => buffer.toString('base64url');
+export async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(password, salt, SCRYPT.keylen, SCRYPT);
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${b64(salt)}$${b64(key)}`;
+}
+export async function verifyPassword(password, stored) {
+  const [scheme, n, r, p, salt, hash] = String(stored).split('$');
+  if (scheme !== 'scrypt' || !salt || !hash) return false;
+  const expected = Buffer.from(hash, 'base64url');
+  const actual = await scrypt(password, Buffer.from(salt, 'base64url'), expected.length, { N: +n, r: +r, p: +p, maxmem: SCRYPT.maxmem });
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+// Verified when the username is unknown so response time does not reveal which names exist.
+let dummyHash;
+const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+
+export function validateNewAccount({ username, password, role, displayName }) {
+  const errors = {};
+  if (typeof username !== 'string' || !USERNAME_PATTERN.test(username)) errors.username = '3 to 32 characters: letters, numbers, dot, dash or underscore.';
+  if (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX) errors.password = `${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`;
+  if (!ROLES.includes(role)) errors.role = `Role must be one of ${ROLES.join(', ')}.`;
+  if (displayName !== undefined && (typeof displayName !== 'string' || displayName.length > 80)) errors.displayName = 'Up to 80 characters.';
+  return errors;
+}
+
+export async function createAccount(query, { username, password, role, displayName = '', createdBy = null }) {
+  const errors = validateNewAccount({ username, password, role, displayName });
+  if (Object.keys(errors).length) return { ok: false, status: 422, errors };
+  const hash = await hashPassword(password);
+  try {
+    const { rows: [row] } = await query(
+      `INSERT INTO staff_account (username, display_name, role, password_hash, created_by)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id, username, display_name, role, active, created_at`,
+      [username, displayName, role, hash, createdBy]);
+    return { ok: true, account: publicAccount(row) };
+  } catch (error) {
+    if (error?.code === '23505') return { ok: false, status: 409, errors: { username: 'That username is already taken.' } };
+    throw error;
+  }
+}
+const publicAccount = (row) => ({ id: String(row.id), username: row.username, displayName: row.display_name, role: row.role, active: row.active,
+  createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+  lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
+
+export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.NODE_ENV === 'production' && process.env.SESSION_COOKIE_SECURE !== 'false',
+  idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
+  const router = express.Router();
+  const cookieName = secureCookie ? '__Host-src_session' : 'src_session';
+  const failures = new Map();
+  const WINDOW = 15 * 60 * 1000, MAX_PER_NAME = 5, MAX_PER_IP = 30;
+
+  const throttled = (keys) => keys.some(([key, max]) => (failures.get(key) ?? []).filter(t => now() - t < WINDOW).length >= max);
+  const noteFailure = (keys) => keys.forEach(([key]) => failures.set(key, [...(failures.get(key) ?? []).filter(t => now() - t < WINDOW), now()]));
+  const clearFailures = (key) => failures.delete(key);
+
+  router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  router.use(express.json({ limit: '4kb' }));
+  router.use((error, _req, res, next) => error ? res.status(error.status === 413 ? 413 : 400).json({ status: 'error', code: 'bad_request' }) : next());
+
+  const fail = (res, status, code, extra = {}) => res.status(status).json({ status: 'error', code, ...extra });
+  function originOk(req) {
+    const origin = req.get('origin');
+    if (!origin) return false;
+    try { return appOrigin ? origin === appOrigin : new URL(origin).host === req.get('host'); } catch { return false; }
+  }
+  const readCookie = (req) => (req.get('cookie') ?? '').split(';').map(s => s.trim()).find(s => s.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
+  function setCookie(res, token, maxAgeMs) {
+    res.append('Set-Cookie', `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(maxAgeMs / 1000)}${secureCookie ? '; Secure' : ''}`);
+  }
+
+  async function currentSession(req) {
+    const token = readCookie(req);
+    if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+    const { rows: [row] } = await query(
+      `SELECT s.token_hash, s.csrf_token, s.created_at, s.last_seen_at, a.id, a.username, a.display_name, a.role, a.active
+       FROM staff_session s JOIN staff_account a ON a.id = s.account_id WHERE s.token_hash = $1`, [sha256(token)]);
+    if (!row || !row.active) return null;
+    const t = now();
+    if (t - new Date(row.created_at).getTime() > absoluteMs || t - new Date(row.last_seen_at).getTime() > idleMs) {
+      await query('DELETE FROM staff_session WHERE token_hash = $1', [row.token_hash]);
+      return null;
+    }
+    if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
+    return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
+  }
+  const summary = (session) => ({ authenticated: true, user: session.user, csrfToken: session.csrf });
+  const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
+
+  // Requires a session, a matching Origin and the per-session CSRF header for writes.
+  const guardMw = ({ admin = false, write = false } = {}) => async (req, res, next) => {
+    try {
+      const session = await currentSession(req);
+      if (!session) return fail(res, 401, 'unauthenticated');
+      if (write && (!originOk(req) || req.get('x-csrf-token') !== session.csrf)) return fail(res, 403, 'forbidden');
+      if (admin && session.user.role !== 'Admin') return fail(res, 403, 'forbidden');
+      req.session = session;
+      next();
+    } catch { fail(res, 503, 'unavailable'); }
+  };
+
+  router.get('/session', wrap(async (req, res) => {
+    const session = await currentSession(req);
+    res.json(session ? summary(session) : { authenticated: false });
+  }));
+
+  router.post('/session/login', wrap(async (req, res) => {
+    if (!originOk(req)) return fail(res, 403, 'forbidden');
+    const { username, password } = req.body ?? {};
+    if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 64 || password.length > PASSWORD_MAX) return fail(res, 422, 'validation');
+    const nameKey = `n:${username.toLowerCase()}`, ipKey = `i:${req.ip}`;
+    const keys = [[nameKey, MAX_PER_NAME], [ipKey, MAX_PER_IP]];
+    if (throttled(keys)) return fail(res, 429, 'rate_limited', { retryAfterSeconds: Math.ceil(WINDOW / 1000) }) ;
+    const { rows: [account] } = await query('SELECT id, username, display_name, role, active, password_hash FROM staff_account WHERE lower(username) = lower($1)', [username]);
+    dummyHash ??= await hashPassword(crypto.randomBytes(12).toString('hex'));
+    const valid = await verifyPassword(password, account?.password_hash ?? dummyHash);
+    if (!account || !account.active || !valid) { noteFailure(keys); return fail(res, 401, 'invalid_credentials'); }
+    clearFailures(nameKey);
+    const token = crypto.randomBytes(32).toString('base64url'), csrf = crypto.randomBytes(24).toString('base64url');
+    await query('DELETE FROM staff_session WHERE expires_at < $1', [new Date(now())]);
+    const issued = new Date(now());
+    await query('INSERT INTO staff_session (token_hash, account_id, csrf_token, created_at, last_seen_at, expires_at) VALUES ($1, $2, $3, $4, $4, $5)', [sha256(token), account.id, csrf, issued, new Date(now() + absoluteMs)]);
+    await query('UPDATE staff_account SET last_login_at = $2 WHERE id = $1', [account.id, new Date(now())]);
+    setCookie(res, token, absoluteMs);
+    res.json({ authenticated: true, user: { id: String(account.id), username: account.username, displayName: account.display_name, role: account.role }, csrfToken: csrf });
+  }));
+
+  router.post('/session/logout', guardMw({ write: true }), wrap(async (req, res) => {
+    await query('DELETE FROM staff_session WHERE token_hash = $1', [req.session.tokenHash]);
+    setCookie(res, '', 0); res.json({ authenticated: false });
+  }));
+
+  router.get('/staff-accounts', guardMw({ admin: true }), wrap(async (_req, res) => {
+    const { rows } = await query('SELECT id, username, display_name, role, active, created_at, last_login_at FROM staff_account ORDER BY lower(username)');
+    res.json({ accounts: rows.map(publicAccount) });
+  }));
+
+  router.post('/staff-accounts', guardMw({ admin: true, write: true }), wrap(async (req, res) => {
+    const body = req.body ?? {};
+    const result = await createAccount(query, { username: body.username, password: body.password, role: body.role, displayName: body.displayName ?? '', createdBy: Number(req.session.user.id) });
+    if (!result.ok) return fail(res, result.status, result.status === 409 ? 'conflict' : 'validation', { fields: result.errors });
+    res.status(201).set('Location', `/api/v1/staff-accounts/${result.account.id}`).json({ account: result.account });
+  }));
+
+  router.patch('/staff-accounts/:id', guardMw({ admin: true, write: true }), wrap(async (req, res) => {
+    if (!/^\d{1,12}$/.test(req.params.id)) return fail(res, 404, 'not_found');
+    const { active, role, password } = req.body ?? {};
+    const { rows: [target] } = await query('SELECT id, role, active FROM staff_account WHERE id = $1', [req.params.id]);
+    if (!target) return fail(res, 404, 'not_found');
+    const fields = {};
+    if (active !== undefined && typeof active !== 'boolean') fields.active = 'Must be true or false.';
+    if (role !== undefined && !ROLES.includes(role)) fields.role = `Role must be one of ${ROLES.join(', ')}.`;
+    if (password !== undefined && (typeof password !== 'string' || password.length < PASSWORD_MIN || password.length > PASSWORD_MAX)) fields.password = `${PASSWORD_MIN} to ${PASSWORD_MAX} characters.`;
+    if (Object.keys(fields).length) return fail(res, 422, 'validation', { fields });
+    const losesAdmin = target.role === 'Admin' && target.active && ((active === false) || (role !== undefined && role !== 'Admin'));
+    if (losesAdmin) {
+      const { rows: [{ count }] } = await query(`SELECT count(*) AS count FROM staff_account WHERE role = 'Admin' AND active AND id <> $1`, [target.id]);
+      if (Number(count) === 0) return fail(res, 409, 'last_admin', { fields: { role: 'Keep at least one active Admin.' } });
+    }
+    if (active !== undefined) await query('UPDATE staff_account SET active = $2 WHERE id = $1', [target.id, active]);
+    if (role !== undefined) await query('UPDATE staff_account SET role = $2 WHERE id = $1', [target.id, role]);
+    if (password !== undefined) await query('UPDATE staff_account SET password_hash = $2 WHERE id = $1', [target.id, await hashPassword(password)]);
+    // Any security-relevant change signs that account out everywhere.
+    if (active === false || role !== undefined || password !== undefined) await query('DELETE FROM staff_session WHERE account_id = $1', [target.id]);
+    const { rows: [row] } = await query('SELECT id, username, display_name, role, active, created_at, last_login_at FROM staff_account WHERE id = $1', [target.id]);
+    res.json({ account: publicAccount(row) });
+  }));
+
+  router.use((_req, res) => fail(res, 404, 'not_found'));
+  return router;
+}

@@ -1,0 +1,24 @@
+.login-page { max-width: 460px; margin: 0 auto; padding: 24px 0 96px; }
+.login-page h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.04; letter-spacing: -.04em; margin: 0 0 12px; }
+.login-page .login-lead { color: #516078; font-size: 17px; line-height: 1.5; margin: 0 0 28px; }
+.login-card { background: #fff; border: 1px solid #d8e4f2; border-radius: 28px; padding: 32px; box-shadow: 0 12px 40px #0a1a3314; }
+.login-card form { display: grid; gap: 18px; }
+.login-field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; color: #0a1a33; }
+.login-field input, .account-form input, .account-form select { font: inherit; font-weight: 400; min-height: 48px; padding: 10px 14px; border: 1px solid #b9c9dc; border-radius: 14px; background: #fff; color: #0a1a33; }
+.login-field input:focus-visible, .account-form :is(input, select):focus-visible { outline: 3px solid #59aeea; outline-offset: 1px; border-color: #2f8fd6; }
+.login-card .login-submit { background: #59aeea; color: #06203d; border: 0; border-radius: 100px; min-height: 52px; font: 700 16px/1 Figtree, sans-serif; cursor: pointer; transition: background-color 200ms ease, transform 200ms ease; }
+.login-card .login-submit:hover:not(:disabled) { background: #3f9ee0; }
+.login-card .login-submit:disabled { opacity: .6; cursor: progress; }
+.login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; }
+.login-note { margin: 18px 0 0; font-size: 13px; color: #516078; line-height: 1.5; }
+.login-signed-in { display: grid; gap: 16px; }
+.login-signed-in .login-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.account-manager { margin-top: 32px; }
+.account-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: end; margin: 16px 0; }
+.account-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.account-form .field-error { color: #8a1f17; font-weight: 400; margin: 0; }
+.account-status { margin: 12px 0; font-size: 14px; }
+.account-status[data-kind="error"] { color: #8a1f17; }
+.account-table td, .account-table th { vertical-align: middle; }
+.account-table select { min-height: 36px; }
+.account-table .inline-reset { display: flex; gap: 8px; margin-top: 8px; }

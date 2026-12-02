@@ -1,3 +1,4 @@
+import { AccountManager } from './AccountManager';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -20,15 +21,14 @@ export function Consent() {
   </>;
 }
 export function Employees() {
-  const { role } = useDemoState();
-  return <><Title>Employees &amp; roles</Title><p>Demo staff labels only. Managing real users is production work.</p>
+  return <><Title>Employees &amp; roles</Title><p>The tables below are the proposed role plan. Real employee accounts are managed in the section at the bottom, for Admins only.</p>
     <Table caption="Synthetic staff" headings={['Staff label', 'Role / capability']}>
       {['Admin', 'Editor', 'Viewer'].map(r => <tr key={r}><th scope="row">Demo {r}</th><td>{r}</td></tr>)}<tr><th scope="row">Demo Field Officer</th><td>Proposed narrowed Editor capability; not a fourth role. Final privileges need clarification.</td></tr>
     </Table>
     <Table caption="PRD §6 proposed mapping" headings={['Action', 'Admin', 'Editor', 'Viewer']}>
       {[['View allowed staff dashboard', 'Yes', 'Yes', 'Read only, restricted fields'], ['Create assigned field entries', 'Yes', 'Yes', 'No'], ['Edit assigned CRM records and drafts', 'Yes', 'Yes', 'No'], ['Approve entries and publish', 'Yes', 'Yes', 'No'], ['Export CRM', 'Yes', 'No', 'No'], ['Manage users and roles', 'Yes', 'No', 'No']].map(([action, ...permissions]) => <tr key={action}><th scope="row">{action}</th>{permissions.map((p, i) => <td key={i}>{p}</td>)}</tr>)}
     </Table><p>Proposed mapping, not server permissions. Field-recording privileges need clarification; recorders must not automatically gain publishing or donor access. Reviewer remains unresolved (D005).</p>
-    {role === 'Admin' ? <><button disabled>Manage users (Admin only)</button><p>User management is not in this prototype.</p></> : <p>Only Admin would manage users. This demo provides no user-management control for {role}.</p>}
+    <AccountManager />
   </>;
 }
 export { KpiDashboard as Dashboard } from './KpiDashboard';
