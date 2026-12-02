@@ -1371,3 +1371,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Limits: no AWS API execution, credential retrieval, IAM grant, configuration change, code implementation or deployment; existing schema candidate not silently adopted.
 - Next / owner: user authenticates authorized project-account session; Codex resumes identity/inventory, exact app-secret integration, package/deploy/live verification and remaining infrastructure evidence.
 - Follows: 2026-12-02T00:05:04Z beanstalk-platform-profile-receipt; no Daniel-owned card completion or acceptance claimed.
+
+## 2026-12-02T01:25:07Z - aws-owner - source-account-role-access-check
+
+- Requester / owner / tool: current user, continuing Seth's deployment lane / Codex desktop.
+- Request: check whether the existing own-account IAM access can be used for project setup.
+- Branch: context-only main update based on 7d675c3bc00eac4414495a28100cd1ff12437664.
+- Verified results: Chrome role switch to account754947719325/Intex-AppDeployer failed with generic invalid-information error; standard CloudShell STS returned account455394301525 and root ARN.
+- Rationale: AWS root cannot switch roles; the earlier student-admin page was a resource view, not proof of current principal. Need own IAM user/MFA login before testing Seth's trust.
+- Sources/files: live browser role-switch result, STS output, official AWS console-role-switch documentation; status, continuation handoff and this log.
+- Limits: student-admin assumption/effective permissions still unverified; no trust/policy/credential changes, project AWS API access or deployment.
+- Next / owner: user signs in as student-admin in own account; Codex retries existing cross-account role and checks actual capabilities. Direct project-account credentials need not be the first path.
+- Follows: 2026-12-02T01:06:56Z browser-deployment-continuation; original deployment objective remains active.

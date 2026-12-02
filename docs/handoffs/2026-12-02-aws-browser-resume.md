@@ -1,5 +1,13 @@
 # AWS browser deployment continuation
 
+## Cross-account check found root session; IAM login required - 2026-12-02T01:25:07Z
+
+The user authorized testing access from their own account. Live standard CloudShell STS returned Account `455394301525` and Arn `arn:aws:iam::455394301525:root`. The browser's student-admin IAM detail page was a viewed resource, not the logged-in identity.
+
+The exact target role switch (`754947719325` / `Intex-AppDeployer`) returned “Invalid information in one or more fields” and did not establish a role session. AWS [console role-switch documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-console.html) states root users cannot switch roles. This result does not establish whether the proposed student-admin trust is active or sufficient.
+
+Next: user signs in as their own `student-admin` IAM user in source account `455394301525`, completing MFA; Codex then retries the existing target role and tests available read/deploy permissions. The historical intended role is pipeline-only, so full infrastructure permission must not be inferred even if assumption succeeds. No IAM, trust, credential, infrastructure or application changes performed; only role-switch attempt and read-only STS identity check. This supersedes the prior suggestion that direct project-account login is the only access route to try.
+
 Updated 2026-12-02T01:06:56Z (December 1 Mountain time). Requester: current user continuing Seth's work; name not restated. Tool: Codex desktop. Status: authenticated project-account access required; no AWS mutation or deployment this turn.
 
 ## Authorized direction
@@ -34,6 +42,6 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 
 ## Current blocking step
 
-The user must authenticate an authorized identity in project account 754947719325 (including MFA as required) in the browser. Do not ask for passwords or keys in chat. The current account must not be treated as the target. No direct AWS command or resource change has been performed.
+The user must first authenticate their own student-admin IAM identity in source account 455394301525 with MFA, then Codex can retry the documented role in project account 754947719325. Root cannot switch roles. Direct project-account sign-in remains an alternative only with authorized access; never ask for passwords or keys in chat. The current source account must not be treated as the deployment target. One read-only STS command and a failed role-switch attempt have been performed; no resource changes.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.

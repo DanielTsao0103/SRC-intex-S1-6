@@ -1,5 +1,9 @@
 # Project status
 
+## Cross-account access test: current session is root - 2026-12-02T01:25:07Z
+
+Live CloudShell STS identified `arn:aws:iam::455394301525:root`; viewing student-admin in IAM did not mean that user was signed in. Attempting the documented project role returned a generic switch-role error. AWS disallows role switching from root, so the student's cross-account trust remains untested. Next authenticate as source-account student-admin with MFA, then retry Intex-AppDeployer and inspect actual permissions. No access-policy or cloud resource changes. [Evidence and next step](handoffs/2026-12-02-aws-browser-resume.md#cross-account-check-found-root-session-iam-login-required---2026-12-02t012507z).
+
 ## Browser/CLI deployment continuation authorized; project-account login needed - 2026-12-02T01:06:56Z
 
 The user asks Codex to resume Seth's work through browser-controlled AWS CLI and continue setup/deployment while preserving completed resources. Chrome control works, but its current AWS session is in account 455394301525 rather than project account 754947719325. Local aws CLI is absent. Correct-account browser authentication is required before cloud operations; no AWS mutation this turn. Latest main still has a Vite/React prototype and no production start/runtime package, so deployment preparation remains substantive work. [Verified checkpoint, execution sequence and blocker](handoffs/2026-12-02-aws-browser-resume.md).
