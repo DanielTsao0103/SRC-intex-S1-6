@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "editor:mcp": "node scripts/editor-mcp.mjs",
-    "verify": "cd .. && node prototype/verification/run-checks.mjs"
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "react": "19.2.0",

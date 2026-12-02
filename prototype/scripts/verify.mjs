@@ -1,0 +1,10 @@
+// Verification suites drive the synthetic staff pages, so build with the staff login gate off,
+// then rebuild the normal (gate on) dist so a verified dist is never left gate-off.
+import { spawnSync } from 'node:child_process';
+const run = (cmd, args, env = {}, cwd) => spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...env }, cwd });
+const must = r => { if (r.status !== 0) process.exit(r.status ?? 1); };
+must(run('npx', ['tsc', '--noEmit']));
+must(run('npx', ['vite', 'build'], { VITE_REQUIRE_STAFF_LOGIN: 'false' }));
+const result = run(process.execPath, ['prototype/verification/run-checks.mjs'], {}, '..');
+must(run('npx', ['vite', 'build']));
+process.exit(result.status ?? 1);
