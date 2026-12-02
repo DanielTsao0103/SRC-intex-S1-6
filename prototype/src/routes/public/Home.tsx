@@ -60,7 +60,7 @@ export function Home({ headline }: { headline: string }) {
       <p className="content-note">Photos: <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, location and consent for the people shown.</p>
     </section>
 
-    <section className="island-feature"><EditableImage fallback="shoreline" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">About the country</EditableElement><h2><EditableText field="title">The Solomon Islands, in brief.</EditableText></h2><p><EditableText field="body">Nearly 1,000 islands, about 840,000 people, and three quarters of them in rural areas. Over three quarters of workers live off subsistence farming and fishing, and formal jobs are few. SR&C works where those needs are greatest.</EditableText></p></Reveal><small><MediaCredit fallback="shoreline" /></small></section>
+    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body">About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
 
     <SupportSection />
 

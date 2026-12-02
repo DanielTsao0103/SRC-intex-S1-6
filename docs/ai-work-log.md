@@ -1584,3 +1584,8 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 
 ## 2026-12-02T22:40:00Z-ivy-more-navy
 - Inner page heroes (About, pillars, Impact, Work With Us, Volunteer, Contact) now open on navy, and the footer is navy. Tan and light blue bands stay below for rhythm. CSS only, in cirro.css.
+
+## 2026-12-02T23:30:00Z-ivy-site-pass-2
+- Batched Ivy requests: bigger accountability stats on Home; removed the "other current partners" and "More about our partners" gaps (no other partners exist); Home "people we serve" section shortened and rewritten around families with sourced figures; Home closing "Join us" section hidden; About page order (history, landscape, founders); removed the redundant "Where your support goes" cards from Work With Us; reframed the Volunteer HXP content as independent teen trips abroad (not an SR&C program, no Solomon Islands placements); new "Our work" header tab with a stacked, edge-to-edge pillar panel; new University project board page (gaps marked ADDITIONAL INFO NEEDED).
+- Sample content, clearly labeled SAMPLE CONTENT or SAMPLE DATA and not real SR&C facts: Education pillar projects, story and photo slots; Impact map dashboard (map, filters, bar chart, table) using made-up entries at real place names. Replace with approved field entries.
+- Still open: Volunteer page service photography still shows archival non-SR&C photos until Ivy supplies SR&C photos; real funds, governance documents and annual reports still ADDITIONAL INFO NEEDED. Verification: all 18 suites pass.

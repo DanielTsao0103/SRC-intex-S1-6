@@ -5,6 +5,11 @@ import { navigation, footerLinks } from './nav';
 import { useDemoState } from '../demo/state';
 import { safeHref } from '../editor/model';
 
+const workPillars = [
+  { label: 'Education', href: '#/pillars/education', image: 'education-kids', line: 'School fees, uniforms and books from nursery to Form 7.' },
+  { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', line: 'Clean water, safe homes and food support.' },
+  { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', line: 'Local jobs, and new SR&C-owned businesses.' }
+] as const;
 export function Layout({ path, onReset, children, preview=false }: { path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
   const settings = preview ? state.site.draft : state.site.published;
@@ -15,7 +20,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     if (!safeHref(href)) return false;
     if (/^https:\/\//i.test(href)) return true;
     const target = href.slice(1).split('?')[0];
-    if (target === '/inquiry' || target === '/mentorship') return true;
+    if (target === '/inquiry' || target === '/mentorship' || target === '/our-work') return true;
     const entries = Object.values(state.editor);
     const published = entries.find(page => (page.published.meta?.slug === target || page.aliases?.includes(target)) && page.publishedRevision > 0);
     if(preview && entries.some(page=>page.draft.meta?.slug===target&&!page.draft.meta.archived))return true;
@@ -26,7 +31,16 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const mainLinks = isPublic ? settings.navigation.filter(link => visibleLink(link.href)) : navigation.map(([href, label]) => ({ href: `#${href}`, label }));
   const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : footerLinks.map(([href, label]) => ({ href: `#${href}`, label }));
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => setMenuOpen(false), [path]);
+  const [workOpen, setWorkOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); setWorkOpen(false); }, [path]);
+  useEffect(() => {
+    if (!workOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setWorkOpen(false); };
+    document.addEventListener('keydown', close);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.removeEventListener('keydown', close); document.body.style.overflow = previous; };
+  }, [workOpen]);
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
@@ -89,15 +103,20 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     }}>
       <a className="logo" href="#/" title={settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} onClick={() => setMenuOpen(false)} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{isPublic && <a className="login-pill" href="#/login" onClick={() => setMenuOpen(false)}>Log in</a>}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{isPublic && <a className="login-pill" href="#/login" onClick={() => setMenuOpen(false)}>Log in</a>}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}{isPublic && <a>Log in</a>}</nav>
       </div>
     </header>
+    {isPublic && workOpen && <div id="work-panel" className="work-panel" role="region" aria-label="Our work, three pillars">
+      {workPillars.map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)` }}>
+        <span className="work-panel-shade" aria-hidden="true" /><span className="work-panel-copy"><strong>{pillar.label}</strong><span>{pillar.line}</span><span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span></span>
+      </a>)}
+    </div>}
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
-      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>Staff sign-in (demo)</a></div></div></div>
+      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" onClick={() => setWorkOpen(true)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>Staff sign-in (demo)</a></div></div></div>
       <div className="footer-bottom"><p>{isPublic ? settings.tagline : 'Rising Together, Caring Forever'}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
       {isPublic && <><p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p></>}
     </footer>

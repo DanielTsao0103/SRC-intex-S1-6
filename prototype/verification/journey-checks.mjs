@@ -26,7 +26,7 @@ assert.equal(w.location.hash, '#/volunteer');
 const programs = [...d.querySelectorAll('.program-card')];
 assert.deepEqual(programs.map(a => a.href), ['https://hxp.org/', 'https://www.justserve.org/']);
 assert.ok(programs.every(a => a.rel.includes('noreferrer')));
-assert.ok(d.querySelector('.service-programs').textContent.includes('not confirmed SR&C partners'));
+assert.ok(d.querySelector('.service-programs').textContent.includes('not SR&C partners'));
 for (const img of d.querySelectorAll('.service-photo')) {
   assert.ok(img.alt.includes('Latter-day Saint Charities'));
   assert.ok(existsSync(`prototype/public${new URL(img.src).pathname}`));

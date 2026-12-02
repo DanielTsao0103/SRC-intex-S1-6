@@ -33,7 +33,7 @@ export function createPage(label:string,slug:string,source?:PageId): string | nu
 }
 export function availableSlug(slug:string,id:string):boolean {
   if(typeof slug!=='string'||(id==='home'&&slug!=='/')||(!safeSlug(slug)&&slug!=='/'&&!/^\/pillars\/[a-z-]+$/.test(slug)))return false;
-  if(['/inquiry','/inquiry/done','/admin','/field','/mentorship'].includes(slug))return false;
+  if(['/inquiry','/inquiry/done','/admin','/field','/mentorship','/our-work'].includes(slug))return false;
   return !Object.entries(getDemoState().editor).some(([key,p])=>key!==id&&(p.draft.meta?.slug===slug||p.published.meta?.slug===slug||p.aliases?.includes(slug)));
 }
 /** Deletion is recoverable until the user explicitly empties that item from trash. */
@@ -81,7 +81,7 @@ export function revertSiteDraft(source:'saved'|'published'):void { if(['saved','
 /** Known internal pages must be published and unarchived before a menu goes public. */
 export function siteDestinationErrors(settings:SiteSettings):string[] {
  const state=getDemoState();
- const available=new Set(['/inquiry','/inquiry/done','/mentorship']);
+ const available=new Set(['/inquiry','/inquiry/done','/mentorship','/our-work']);
  for(const page of Object.values(state.editor))if(page.publishedRevision>0&&!page.published.meta?.archived){available.add(page.published.meta!.slug);for(const alias of page.aliases||[])available.add(alias);}
  return [{label:'Header button',href:settings.actionHref},...settings.navigation,...settings.footerLinks].filter(link=>link.href.startsWith('#/')&&!available.has(link.href.slice(1).split('?')[0])).map(link=>`“${link.label}” points to an unpublished, archived or missing page. Publish the page or choose another destination.`);
 }

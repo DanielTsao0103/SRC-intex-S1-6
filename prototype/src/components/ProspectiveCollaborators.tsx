@@ -27,6 +27,5 @@ export function ProspectiveCollaborators() {
       <p><EditableText field="body">SR&amp;C works with The Church of Jesus Christ of Latter-day Saints and is funded mainly by Orchard Charities.</EditableText></p>
     </div>
     <div className="collaborator-window"><div className="collaborator-track">{logoGroup(false)}{logoGroup(true)}</div></div>
-    <p className="collaborator-footer"><mark className="needed">ADDITIONAL INFO NEEDED</mark> other current partners and their logos.</p>
   </section>;
 }
