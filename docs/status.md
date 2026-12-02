@@ -824,3 +824,11 @@ Next: restore a working scoped migration login through the existing administrato
 ### 2026-12-02T20:15:03Z-daniel-simple-admin-workflows
 
 **Verified locally.** The admin overview now links directly to settings, staff creation and filtered work queues. Staff roles determine available actions. Website settings reuse the existing editor, and account role changes require explicit confirmation. Synthetic admin, editor and viewer journeys passed in Chromium. The [work log](ai-work-log.md#2026-12-02t201503z-daniel-simple-admin-workflows) contains accessibility scores, scope and outstanding human and hosted verification.
+
+### 20261202T215530Z-daniel-live-staff-ready
+
+Verified by Codex on December 2, 2026. The [live setup endpoint](http://solomonriseandcare.1-06.is404.net/api/v1/setup-status) returned HTTP 200 and `{"status":"ready","code":null}`. This supersedes the earlier live setup blocker. GitHub shows [PR 20](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/20) is open at `16704e285b7f84d3edd5ffc8e1ea671b3e0851a6`.
+
+Daniel reports that the SQL from PR 20 was applied to `intex` with session user `daniel_intex_migrator` and effective role `intex_migration_owner`. That role owns `staff_auth` and its account and session tables. The app has schema usage, account select/insert/update and session select/insert/update/delete. It has no CREATE on public or staff_auth. Daniel reports that a secure, active `SRCAdmin` account with role Admin was created before the app gained access.
+
+For future migrations Daniel uses the dedicated `intex/migrations/daniel-live` secret, the existing VPC CloudShell, hostname-verified TLS, and `SET ROLE intex_migration_owner`. Daniel reports IAM simulation allowed the deploy role and denied the runtime role for the secret. Live secret retrieval by those roles and an end-to-end website sign-in remain unverified in this check.

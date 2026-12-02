@@ -1577,3 +1577,7 @@ Next: restore a working scoped migration login through the existing administrato
 
 ## 2026-12-02T22:10:00Z-ivy-header-nav
 - Added Accountability (links to #/impact) to the public header. Hid the Solomon Islands page for now: removed from header nav, removed the Home and mission-video links, archived the page entry, and the route now shows not found. IslandStory.tsx content is kept for later. Verification: all 18 suites pass.
+
+### 20261202T215530Z-daniel-live-staff-ready
+
+Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth handoff. Independently verified the live readiness JSON and HTTP status, and checked that the migration's [source PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/20) remains open. Recorded the reported ownership, scoped grants, secure first account and future migration login in [project status](status.md#20261202t215530z-daniel-live-staff-ready). The endpoint check used no credentials. No database or deployment changes were made by this verification.
