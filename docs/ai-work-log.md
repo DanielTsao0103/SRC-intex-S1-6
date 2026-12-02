@@ -1484,3 +1484,10 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Proposal: foundation plus durable inquiry/staff review first; CMS stretch; field/offline/media thereafter as time permits. Distinguish implemented/local-tested/reviewed/AWS-verified; preserve synthetic-only data and review boundaries. No overnight delivery guarantee.
 - Files: [plan](handoffs/2026-12-02-overnight-development-plan.md), status, decisions and this log. Explicitly requested memory note saved/read back under memory extension notes; not a claim of perpetual/background execution.
 - Limits/next: no build launched, schema chosen, IAM change, migration, merge of application code, deployed release or course acceptance. Next build instruction should settle canonical schema, first slice and execution/review boundaries; AWS audit remains blocked on read access.
+
+## 2026-12-02T16:59:20Z — seth — github-actions-beanstalk
+
+- Requester / owner / AI: Seth / Seth / Codex. Request: add the working Beanstalk runtime and the prepared GitHub Actions workflow in one reviewed PR.
+- Branch: `codex/github-actions-beanstalk`, based on current main at `62779b3`. The runtime files come from the previously deployed local package implementation `5ac6443`. The workflow builds that package on Windows and keeps automatic deploys off unless the repository variable is explicitly enabled.
+- Review scope: source and workflow plus this handoff. [Current status](status.md), [runtime and manual release notes](../deploy/beanstalk/README.md), [workflow](../.github/workflows/intex-beanstalk.yml). CodePipeline, live database migrations, and AWS configuration are outside the PR.
+- Verification: source patch applied to the clean base. Review the PR diff and the first Actions build. A skipped deploy is the expected initial result. Confirm readiness on a separately authorized manual deployment before enabling automatic deploys.

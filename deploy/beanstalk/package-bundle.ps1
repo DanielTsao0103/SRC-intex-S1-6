@@ -1,0 +1,42 @@
+param([switch]$UseExistingFrontendBuild)
+$ErrorActionPreference = 'Stop'
+
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$prototype = Join-Path $repoRoot 'prototype'
+if (-not $UseExistingFrontendBuild) {
+    Push-Location $prototype
+    try {
+        npm.cmd ci
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency install failed.' }
+        npm.cmd run typecheck
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend type check failed.' }
+        npm.cmd exec -- vite build --configLoader runner
+        if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+    } finally {
+        Pop-Location
+    }
+}
+
+$dist = Join-Path $prototype 'dist'
+if (-not (Test-Path -LiteralPath (Join-Path $dist 'index.html'))) {
+    throw 'Missing built frontend. Run this script without -UseExistingFrontendBuild.'
+}
+
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'out')
+$zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
+$bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs',
+        '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
+        $file = Join-Path $PSScriptRoot $entry
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
+    }
+    foreach ($file in Get-ChildItem -LiteralPath $dist -File -Recurse) {
+        $relative = $file.FullName.Substring($dist.Length + 1).Replace('\', '/')
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file.FullName, "dist/$relative")
+    }
+} finally {
+    $bundle.Dispose()
+}
+Get-FileHash -Algorithm SHA256 -LiteralPath $zip

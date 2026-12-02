@@ -1,0 +1,132 @@
+name: Deploy INTEX to Elastic Beanstalk
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy this build to the live intex-web environment
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Build the Beanstalk ZIP
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Package the same source bundle used for manual uploads
+        shell: pwsh
+        run: |
+          ./deploy/beanstalk/package-bundle.ps1
+          $bundle = Get-ChildItem ./deploy/beanstalk/out -Filter 'intex-rds-probe-*.zip' -File |
+            Sort-Object LastWriteTimeUtc -Descending |
+            Select-Object -First 1
+          if (-not $bundle) { throw 'The package script did not produce a Beanstalk ZIP.' }
+          Copy-Item -LiteralPath $bundle.FullName -Destination ./intex-web.zip
+          Get-FileHash -LiteralPath ./intex-web.zip -Algorithm SHA256
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: intex-web-bundle
+          path: intex-web.zip
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy to the existing intex-web environment
+    needs: package
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.deploy) ||
+       (github.event_name == 'push' && vars.INTEX_AUTO_DEPLOY == 'true'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: intex-web-deploy
+      cancel-in-progress: false
+    env:
+      READY_URL: ${{ vars.INTEX_READY_URL }}
+      VERSION_LABEL: gh-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: intex-web-bundle
+
+      - name: Confirm the configured live readiness endpoint
+        shell: bash
+        run: |
+          if [[ ! "$READY_URL" =~ ^https?://[^[:space:]]+/health/ready$ ]]; then
+            echo 'Set INTEX_READY_URL to the complete live /health/ready URL.' >&2
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 20 "$READY_URL" |
+            jq -e '.status == "ready"'
+
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::754947719325:role/IntexGitHubBeanstalkDeploy
+          aws-region: us-west-1
+          allowed-account-ids: '754947719325'
+          role-session-name: intex-github-${{ github.run_id }}
+
+      - name: Verify the existing environment and record the rollback version
+        shell: bash
+        run: |
+          env_json=$(aws elasticbeanstalk describe-environments \
+            --application-name intex --environment-names intex-web \
+            --no-include-deleted --query 'Environments[0]' --output json)
+          jq -e '.EnvironmentName == "intex-web" and .ApplicationName == "intex" and
+                 .Status == "Ready" and (.VersionLabel | type == "string")' <<< "$env_json" >/dev/null
+          previous_version=$(jq -r '.VersionLabel' <<< "$env_json")
+          printf 'Previous Beanstalk version: %s\n' "$previous_version" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the ZIP and deploy
+        uses: aws-actions/aws-elasticbeanstalk-deploy@v1
+        with:
+          aws-region: us-west-1
+          application-name: intex
+          environment-name: intex-web
+          deployment-package-path: intex-web.zip
+          s3-bucket-name: elasticbeanstalk-us-west-1-754947719325
+          create-application-if-not-exists: 'false'
+          create-environment-if-not-exists: 'false'
+          create-s3-bucket-if-not-exists: 'false'
+          version-label: ${{ env.VERSION_LABEL }}
+
+      - name: Verify the deployed version and database readiness
+        shell: bash
+        run: |
+          version=$(aws elasticbeanstalk describe-environments \
+            --application-name intex --environment-names intex-web \
+            --no-include-deleted --query 'Environments[0].VersionLabel' --output text)
+          [[ "$version" == "$VERSION_LABEL" ]] || {
+            printf 'Expected version %s, saw %s\n' "$VERSION_LABEL" "$version" >&2
+            exit 1
+          }
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error --max-time 15 "$READY_URL" |
+              jq -e '.status == "ready"' >/dev/null; then
+              printf 'Deployed %s. The readiness endpoint returned ready.\n' "$version" |
+                tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'The expected version was reported, but /health/ready did not pass.' >&2
+          exit 1
