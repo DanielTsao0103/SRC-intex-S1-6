@@ -15,7 +15,7 @@ const paths: { id: string; name: string; detail: string; title: string; descript
   { id: 'volunteer', name: 'Volunteers & mentors', detail: 'Share what you know', title: 'Your experience could open a door.', description: 'Express interest in volunteering or mentoring. Activities and availability are awaiting confirmation.', items: ['Tell us what you would like to contribute', 'Share your skills and interests', 'Ask about future opportunities'], type: 'volunteer/mentor' },
 ];
 const descriptions = ['Room to learn. Space to grow.', 'Care starts with the essentials.', 'Opportunity begins with a first step.'];
-const photos = ['palm-island', 'shoreline', 'island-coast'] as const;
+const photos = ['education-kids', 'water-tank-workers', 'field-officers'] as const;
 const questions = [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association focuses on three pillars: education, basic human needs and job creation. Organization history and detailed program information are awaiting client approval.'],
   ['involvement', 'How can I get involved?', 'Explore the donor, funder, university, business or volunteer paths. In this local prototype, inquiries demonstrate the journey using fictional inputs only.'],
@@ -40,14 +40,14 @@ function SupportSection() {
 export function Home({ headline }: { headline: string }) {
   return <div className="cirro-home"><PageComposer page="home">
     <section className="island-hero" aria-label="Welcome to SR&C">
-      <EditableImage fallback="island-coast" eager className="hero-landscape" />
+      <EditableImage fallback="group-house" eager className="hero-landscape" />
       <div className="hero-shade" />
       <div className="hero-wordmark hero-wordmark-text" aria-hidden="true">Solomon Rise and Care</div>
       <div className="hero-intro">
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
         <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement></div></div>
       </div><div className="hero-bubbles" aria-hidden="true">{[0, 1, 2, 3, 4].map(i => <EditableElement as="span" key={i} id={`bubble-${i+1}`} kind="decoration" aria-label={`Bubble ${i+1}`} />)}</div>
-      <div className="hero-bottom"><span>Care today. Possibility tomorrow.</span><span><MediaCredit fallback="island-coast" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
+      <div className="hero-bottom"><span>Care today. Possibility tomorrow.</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
 
     <section className="intro-section section-space"><Reveal><EditableElement id="intro-kicker" as="p" className="section-kicker"><span /> Our mission</EditableElement><h2><EditableText field="title">Family at the heart. Community in every step.</EditableText></h2><p><EditableText field="body">Our purpose is to support education, essential care and locally led opportunities in the Solomon Islands, so families have more choices and communities can shape their own future.</EditableText></p><EditableElement id="intro-about-action" as="a" className="text-link" href="#/about">Get to know SR&amp;C <span aria-hidden="true">↗</span></EditableElement><small className="content-note">Proposed mission wording · awaiting client approval</small></Reveal></section>

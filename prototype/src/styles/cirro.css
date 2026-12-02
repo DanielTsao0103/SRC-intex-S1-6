@@ -534,3 +534,6 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .hero-wordmark-text { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: clamp(40px, 8.4vw, 100px); line-height: 1.05; letter-spacing: -.03em; text-align: center; max-width: 1152px; margin: 0 0 18px; }
 .island-hero .hero-intro { min-height: 0; justify-content: flex-end; margin-bottom: 36px; }
+.island-hero .hero-shade { background: linear-gradient(180deg, #0a1e3a55, #0a1e3a70 55%, #0a1e3a99); }
+.hero-wordmark-text { text-shadow: 0 4px 28px #0a1e3a88; }
+.island-hero .hero-intro { margin-bottom: 64px; }
