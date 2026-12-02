@@ -1,5 +1,15 @@
 # AWS deployment brainstorm for SR&C
 
+## CloudShell paste correction: single-line Beanstalk lookup
+
+Date: 2026-12-01T23:59:10Z. Seth reports Bash treated `--region` and `--query` as commands. This is a shell continuation/paste failure; it is not evidence of an AWS permission error. Prior multiline command is superseded for this user's paste flow. Use the code block's copy button and paste the entire single physical line into standard us-west-1 CloudShell (not psql or the isolated VPC shell); visual terminal wrapping is harmless.
+
+```bash
+intex_application=$(aws elasticbeanstalk describe-environments --region us-west-1 --environment-names intex-web --query 'Environments[0].ApplicationName' --output text --no-cli-pager) && test -n "$intex_application" && test "$intex_application" != None && aws elasticbeanstalk describe-configuration-settings --region us-west-1 --application-name "$intex_application" --environment-name intex-web --output json --no-cli-pager --query 'ConfigurationSettings[].{Application:ApplicationName,Deployment:DeploymentStatus,Platform:PlatformArn,Stack:SolutionStackName,InstanceProfile:OptionSettings[?Namespace==`aws:autoscaling:launchconfiguration` && OptionName==`IamInstanceProfile`].Value}'
+```
+
+The AND chain stops dependent requests if application discovery fails or returns empty/None. The query prints only deployment/platform/instance-profile metadata, never environment-variable values. Local `bash -n` passed; no AWS execution by Codex. Report JSON, exact error or no output. Role resolution, exact-secret policy and supported environment-secret configuration still depend on readback; no cloud mutations or deployment occurred. Existing AWS references in the preceding stage still apply.
+
 ## App role baseline passed; Beanstalk secret preparation
 
 Date: 2026-12-01T23:54:08Z. Seth reports rolname intex_app and every displayed boolean false in the prior permission query. Elevated role attributes, direct membership and database/public CREATE checks pass from user-supplied results; this does not establish a complete object/function/default-privilege audit.

@@ -1,5 +1,9 @@
 # Project status
 
+## CloudShell paste correction; Beanstalk discovery still pending - 2026-12-01T23:59:10Z
+
+Seth reported Bash `--region: command not found` and `--query: command not found` while pasting the metadata lookup. These options were interpreted as commands because multiline continuation did not survive the paste; the exact formatting cause was not observed. Replace the prior multiline block with the [single-line equivalent](research/2026-12-01-seth-aws-deployment-brainstorm.md#cloudshell-paste-correction-single-line-beanstalk-lookup) in standard us-west-1 CloudShell. Instance profile/platform remain unknown; no IAM or Beanstalk configuration mutation was requested/performed.
+
 ## App role baseline passed; Beanstalk identity discovery next - 2026-12-01T23:54:08Z
 
 Seth reports `intex_app` with every boolean false in the requested role/membership/CREATE query. This verifies from user output: no displayed elevated attributes, no direct role memberships, no database CREATE or public-schema CREATE. It is not a full object/function/default-privilege audit. Next use standard regional CloudShell (not the no-internet VPC session) to read intex-web application, deployed/draft platform configuration and EC2 instance profile. Then resolve its IAM role and prepare exact-secret read permission plus supported JSON-key references. [Commands and boundaries](research/2026-12-01-seth-aws-deployment-brainstorm.md#app-role-baseline-passed-beanstalk-secret-preparation). No IAM/Beanstalk mutation or deployment yet.

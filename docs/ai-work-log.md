@@ -1279,3 +1279,14 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Verification: Bash syntax passed; reviewed additive documentation and secret-free metadata output selection. No AWS API call by Codex, IAM mutation, Beanstalk update or runtime test.
 - Next / owner: Seth uses ordinary us-west-1 CloudShell and supplies filtered configuration output; then resolve profile role, current policies/KMS and platform support before exact-secret GetSecretValue and DB_USER/DB_PASSWORD references.
 - Follows: 2026-12-01T23:51:22Z app-login-tls-passed.
+
+## 2026-12-01T23:59:10Z - seth - cloudshell-line-continuation-fix
+
+- Requester / owner / tool: Seth Sherman / Seth / Codex desktop; ongoing sync authorized.
+- Branch: main context-only update based on 539e710e745a65ee6f8d7cd89e38591431df2ac5; local checkout untouched.
+- Request / evidence: Bash --region and --query command-not-found errors during read-only Beanstalk metadata lookup.
+- Finding / rationale: multiline continuation failed during paste; replace with one physical line, retaining dependent-command failure guards and filtered metadata output.
+- Files / sources: status, AWS research and this log; user error and previously checked AWS CLI documentation.
+- Checks: local bash -n passed; reviewed additive prose/command changes. No AWS execution, IAM change, deployment or secret-value retrieval.
+- Next / owner: Seth pastes single-line lookup into ordinary us-west-1 CloudShell and returns JSON/error. No new architecture decision.
+- Follows: 2026-12-01T23:54:08Z role-baseline-and-beanstalk-discovery.
