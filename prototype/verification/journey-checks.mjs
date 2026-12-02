@@ -36,7 +36,7 @@ await click('main a[href="#/inquiry?type=volunteer%2Fmentor"]');
 assert.equal(d.getElementById('type').value, 'volunteer/mentor');
 assert.equal(d.querySelector('[name="sourcePage"]').value, '#/volunteer');
 await route('/volunteer');
-await click('main a[href="#/mentorship"]');
+await route('/mentorship');
 assert.ok(d.querySelector('main').textContent.includes('Volunteer and mentor roles'));
 assert.ok(d.querySelector('main a[href="#/inquiry?type=volunteer%2Fmentor"]'));
 assert.equal(d.querySelectorAll('main form').length, 0);

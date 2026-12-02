@@ -678,3 +678,24 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .story-landscape figcaption a{color:#fff;text-decoration:underline}
 .story-feature .story-results{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:28px 0}
 .story-feature .story-results>div{background:#fff;border:1px solid #c5dcee;border-top:3px solid #3b9bff;border-radius:20px;padding:22px}
+
+/* Work With Us: the three paths are the point of the page. */
+.work-paths{background:var(--sand,#fbf0dd);padding-block:80px;text-align:left}
+.work-paths h2{font-size:clamp(34px,4.6vw,60px);letter-spacing:-.045em;line-height:1.05;margin:0 0 16px}
+.work-paths .work-paths-lead{font-size:18px;line-height:1.6;color:#516078;max-width:640px;margin:0 0 40px}
+.work-path-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.work-path-grid>.reveal{display:flex}
+.work-path-card{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:14px;background:#fff;border:1px solid #d8e4f2;border-radius:28px;padding:32px}
+.work-path-number{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#416c93}
+.work-path-card .work-path-label{font-size:15px;font-weight:600;color:#0f2a43;margin:0}
+.work-path-card h3{font-size:clamp(28px,2.8vw,38px);letter-spacing:-.04em;line-height:1.08;margin:0}
+.work-path-card .work-path-copy{font-size:16px;line-height:1.6;color:#516078;margin:0}
+.work-path-card ul{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:10px;font-size:15px;line-height:1.5;width:100%}
+.work-path-card li{display:flex;gap:10px;padding-top:10px;border-top:1px solid #e4ebf3}
+.work-path-card li>span:first-child{color:#3b9bff}
+.work-path-card .pill{margin-top:auto}
+.work-paths-note{margin:28px 0 0;font-size:15px;color:#516078}
+@media(max-width:900px){.work-path-grid{grid-template-columns:1fr}.work-paths{padding-block:56px}.work-path-card{padding:24px}}
+.journey-cards:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.work-path-card li>span:last-child{flex:1}
+@media(max-width:900px){.journey-cards:has(> :nth-child(2):last-child){grid-template-columns:1fr}}

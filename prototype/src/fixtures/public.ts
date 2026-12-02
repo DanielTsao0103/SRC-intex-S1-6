@@ -9,5 +9,5 @@ export const supportTypes = ['funding', 'student projects', 'mentoring', 'expert
 export const resultsMessage = 'Results as of November 2026. Source: SR&C program data. Totals will update from approved field entries.';
 export const typeLabels: Record<InquiryType, string> = {
   donor: 'Donor', funder: 'Funder', university: 'University', business: 'Business or NGO partner',
-  'volunteer/mentor': 'Volunteer / mentor', other: 'Other',
+  'volunteer/mentor': 'Volunteer', other: 'Other',
 };
