@@ -810,3 +810,9 @@ Live policy inspection and exact-resource IAM simulations allow ModifyDBInstance
 Daniel reported password authentication failed for daniel_migrator against intex. The intended development database is intex_daniel_dev; switching databases alone does not change the role password. SQL CREATE DATABASE/schema/table and data import/update privileges require a working SQL login and must be checked in PostgreSQL. AWS management permissions are not proof of SQL privileges. No SQL migration, data write, password reset, IAM change or deployment occurred in this check.
 
 Next: restore a working scoped migration login through the existing administrator, verify its actual grants from VPC CloudShell, reconcile the canonical schema, and apply/test reviewed migrations and synthetic data in development before production. An authorized admin-secret access grant is an alternative, not a change performed here. Do not recreate the working server to solve a forgotten SQL password.
+
+### 2026-12-02 Staff login database migration
+
+Daniel requested live staff sign-in. The [owner migration](../ops/database/001-install-staff-auth.sql) creates the two tables in the staff_auth schema on intex and grants the runtime role the table privileges the deployed account and session routes use. The live app already searches this schema. Apply the file using a certificate-verified psql connection as an authorized database owner with ON_ERROR_STOP enabled. Staff setup retries automatically.
+
+Local PostgreSQL 16.15 verification used the deployed auth module from eb93d0fb. It covered account creation, sign-in, the Admin-only staff list, logout, reapplication, and runtime privilege checks. No live migration has been applied by this change. The December 2 live setup check returned 42501. The AWS deploy role cannot read the managed database owner credential. Next action belongs to a holder of an authorized owner session. Verify the live setup endpoint returns ready after applying.
