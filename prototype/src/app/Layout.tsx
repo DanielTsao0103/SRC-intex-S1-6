@@ -30,7 +30,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 5 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
+  const forceCompact = mainLinks.length > 6 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;

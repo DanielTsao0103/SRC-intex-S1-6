@@ -41,7 +41,7 @@ await route('/about');
 assert.equal(d.querySelector('.reset-notice').textContent, '', 'navigation clears reset notice');
 console.log('PASS: initial focus untouched, reset/route heading focus, notice cleared, logo name and decorative arrows.');
 const destinations = new Set();
-const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
+const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/mission-video', '/mentorship', '/inquiry', '/inquiry/done', '/admin', '/field', '/privacy', '/contact', '/missing'];
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);

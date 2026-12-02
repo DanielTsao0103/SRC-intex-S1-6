@@ -1574,3 +1574,6 @@ Next: restore a working scoped migration login through the existing administrato
 **Verified.** tsc passes and all 18 verification suites pass after updating assertions that checked old placeholder wording. Visual check of Impact and partners sections in Chromium.
 
 **Still missing (all marked ADDITIONAL INFO NEEDED on the site).** Board members and named contact, history milestones, business start dates, staffing and sustainability progress, funds received and spent, annual reports, governance documents, impact map locations, donation method, volunteer roles, university project board details, official social accounts, privacy policy, photo credits and consent.
+
+## 2026-12-02T22:10:00Z-ivy-header-nav
+- Added Accountability (links to #/impact) to the public header. Hid the Solomon Islands page for now: removed from header nav, removed the Home and mission-video links, archived the page entry, and the route now shows not found. IslandStory.tsx content is kept for later. Verification: all 18 suites pass.

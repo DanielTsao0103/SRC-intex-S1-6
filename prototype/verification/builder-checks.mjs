@@ -178,7 +178,7 @@ async function set(name, value) {
 try {
   w.eval(readFileSync(`prototype/dist/assets/${asset}`, 'utf8')); await settle();
   assert.equal(field('Page').options.length, 13);
-  for (const address of ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/solomon-islands', '/mission-video', '/privacy', '/contact']) {
+  for (const address of ['/', '/about', '/work-with-us', '/volunteer', '/pillars/education', '/pillars/basic-needs', '/pillars/job-creation', '/businesses', '/impact', '/mission-video', '/privacy', '/contact']) {
     await route(address);
     assert.ok(d.querySelector('h1'), `${address} has a page heading`);
     assert.notEqual(d.querySelector('h1').textContent, 'Page not found', address);
