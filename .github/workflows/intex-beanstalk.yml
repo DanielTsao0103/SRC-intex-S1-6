@@ -9,11 +9,61 @@ on:
         default: false
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
+  database:
+    name: Verify PostgreSQL migrations and restricted CRUD
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: intex
+          POSTGRES_PASSWORD: intex_fixture_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d intex"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGDATABASE: intex
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Install the schema and check the runtime grants
+        shell: bash
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          python3 ops/database/build_create.py --check
+          export PGUSER=postgres PGPASSWORD=intex_fixture_only
+          psql -X -v ON_ERROR_STOP=1 -c "CREATE ROLE intex_app LOGIN NOINHERIT PASSWORD 'intex_ci_only'"
+          psql -X -v ON_ERROR_STOP=1 -f ops/database/prepare-owner.psql \
+            -c 'SET ROLE intex_migration_owner' -f ops/database/create.sql \
+            -f ops/database/runtime-grants.sql -f ops/database/001-install-staff-auth.sql
+          export PGUSER=intex_app PGPASSWORD=intex_ci_only
+          python3 ops/database/verify_catalog.py
+          psql -X -v ON_ERROR_STOP=1 -f ops/database/verify.sql
+      - name: Run feature-router CRUD and authorization checks
+        working-directory: deploy/beanstalk
+        env:
+          INTEX_TEST_PGPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          npm ci
+          node --test crud.integration.test.mjs
+
   package:
     name: Build the Beanstalk ZIP
     runs-on: windows-latest
@@ -47,7 +97,7 @@ jobs:
 
   deploy:
     name: Deploy to the existing intex-web environment
-    needs: package
+    needs: [package, database]
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.deploy) ||
@@ -109,7 +159,7 @@ jobs:
           create-s3-bucket-if-not-exists: 'false'
           version-label: ${{ env.VERSION_LABEL }}
 
-      - name: Verify the deployed version and database readiness
+      - name: Verify the deployed version, database readiness, and staff setup
         shell: bash
         run: |
           version=$(aws elasticbeanstalk describe-environments \
@@ -121,12 +171,14 @@ jobs:
           }
           for attempt in {1..12}; do
             if curl --fail --silent --show-error --max-time 15 "$READY_URL" |
-              jq -e '.status == "ready"' >/dev/null; then
-              printf 'Deployed %s. The readiness endpoint returned ready.\n' "$version" |
+              jq -e '.status == "ready"' >/dev/null &&
+              curl --fail --silent --show-error --max-time 15 "${READY_URL%/health/ready}/api/v1/setup-status" |
+              jq -e '.status == "ready" and .code == null' >/dev/null; then
+              printf 'Deployed %s. Database connectivity and staff setup are ready.\n' "$version" |
                 tee -a "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10
           done
-          echo 'The expected version was reported, but /health/ready did not pass.' >&2
+          echo 'The expected version was reported, but database readiness or staff setup did not pass.' >&2
           exit 1

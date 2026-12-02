@@ -27,7 +27,7 @@ $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'ou
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'seed-admin.mjs', 'sql/001_staff_accounts.sql',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs',
         '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)

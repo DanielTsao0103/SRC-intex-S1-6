@@ -20,6 +20,8 @@ Perform the agreed card's work, test it appropriately and update related docs in
 
 GitHub is the collaboration/source system; deployment target is AWS under the course requirements. Do not assume GitHub Pages, hosted Framer or another host satisfies those requirements. Do not deploy, send emails, create paid resources, invite people or change production data merely because this onboarding prompt exists; follow the actual task's authorization.
 
+For CRUD cards, follow [Add a database-backed feature](docs/backend/aws-intex-db-integration.md). It shows the shared pool, staff authorization, test workflow and the approved migration path.
+
 Never commit real secrets, AWS credentials, .env values, donor contact exports, beneficiary records, private payroll or unapproved/identifiable photos. Use synthetic demonstration data and secure external systems for live data. Retain consent, approval gates, role enforcement, accessibility and bandwidth constraints.
 
 At the end, report: what changed, relevant files, what was verified, what remains unverified, blockers and next action. Give a pull-request link when one exists. Do not report a proposal, mock screen, test plan or uploaded document as a deployed working feature.
