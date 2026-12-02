@@ -3,7 +3,7 @@ import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
-import { createAuthRouter } from './auth.mjs';
+import { createAccount, createAuthRouter } from './auth.mjs';
 
 const app = express();
 // One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
@@ -92,6 +92,29 @@ const authPool = dbConfigured ? new pg.Pool({
   ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2', checkServerIdentity: (_hostname, certificate) => checkServerIdentity(DB_HOST, certificate) },
 }) : null;
 authPool?.on('error', () => {});
+// First-run setup, using the app's own database login (no admin access needed): create the
+// staff tables if the login has permission, and if there are no accounts yet, create the
+// first Admin. ADMIN_USERNAME / ADMIN_PASSWORD override the defaults. The default password is
+// a TEST value that must be changed from the Employees page after the first sign in.
+const setup = { state: 'pending', code: null };
+async function bootstrapAuth() {
+  try {
+    await authPool.query(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
+    const { rows } = await authPool.query('SELECT count(*)::int AS n FROM staff_account');
+    if (rows[0].n === 0) {
+      const result = await createAccount((text, params) => authPool.query(text, params), {
+        username: process.env.ADMIN_USERNAME || 'SRCAdmin', password: process.env.ADMIN_PASSWORD || 'AdminTest', role: 'Admin', displayName: 'Administrator',
+      });
+      if (!result.ok && result.status !== 409) throw Object.assign(new Error('seed rejected'), { code: 'seed_rejected' });
+    }
+    setup.state = 'ready'; setup.code = null;
+  } catch (error) {
+    setup.state = 'failed'; setup.code = String(error?.code ?? 'error');
+    setTimeout(() => void bootstrapAuth(), 60_000).unref();
+  }
+}
+if (authPool) void bootstrapAuth();
+app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 app.use('/api/v1', authPool
   ? createAuthRouter({ query: (text, params) => authPool.query(text, params) })
   : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
