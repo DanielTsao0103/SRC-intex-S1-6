@@ -76,7 +76,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
   const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'}` : 'workspace-site'}>
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'} page-${path === '/' ? 'home' : path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-')}` : 'workspace-site'}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>

@@ -599,4 +599,30 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .site-header nav a.login-pill { background: #cfe6f8; color: #0a1a33; padding: 9px 18px; border-radius: 100px; font-weight: 700; border: 1px solid #a9d0f0; transition: background-color 200ms ease, transform 200ms var(--ease-out); }
 .public-site .site-header nav a.login-pill:hover { background: #59aeea; color: #fff; transform: translateY(-1px); }
 .public-site .site-header nav.nav-open > a.login-pill { text-align: center; }
+
+/* ===== Inner pages: white base with a few full-width tan and light blue bands ===== */
+.public-site:not(.public-home) { --sand: #fbf0dd; --band-blue: #d3e7f7; background: #fff; }
+.public-site:not(.public-home) .journey-connect { background: var(--band-blue); }
+.public-site:not(.public-home) .journey-card.featured, .public-site:not(.public-home) :is(.story-callout, .story-feature) { background: var(--band-blue); border-color: #b9d6ee; }
+.public-site:not(.public-home) .section-kicker > span, .public-site:not(.public-home) .status-dot { background: #59aeea; }
+/* Story pages: tan bands that run edge to edge */
+.public-site:not(.public-home) .story-page :is(.story-split, .story-pending) { background: var(--sand); box-shadow: 0 0 0 100vmax var(--sand); clip-path: inset(0 -100vmax); padding-block: 48px; margin-block: 56px; }
+/* Journey pages: every other section sits on tan */
+.public-site:not(.public-home) .journey-page > .cms-section:nth-child(even):not(:last-child) { background: var(--sand); }
+
+/* ===== Page identities: each inner page gets its own hero color so they don't all look alike ===== */
+.public-site:not(.public-home) .story-lead { padding-block: 24px 64px; margin-bottom: 40px; clip-path: inset(-168px -100vmax 0 -100vmax); box-shadow: 0 0 0 100vmax var(--hero-bg, #fff); background: var(--hero-bg, #fff); }
+.public-site:not(.public-home) .journey-page > .cms-section:first-child { background: var(--hero-bg, #fff); }
+.page-about { --hero-bg: #fbf0dd; }
+.page-basic-needs, .page-pillars-basic-needs { --hero-bg: #fbf0dd; }
+.page-contact { --hero-bg: #fbf0dd; }
+.page-volunteer { --hero-bg: #fbf0dd; }
+.page-pillars-education, .page-impact, .page-work-with-us, .page-privacy { --hero-bg: #d3e7f7; }
+.page-solomon-islands, .page-pillars-job-creation, .page-businesses { --hero-bg: #0f2547; }
+:is(.page-solomon-islands, .page-pillars-job-creation, .page-businesses) .story-lead :is(h1, .story-deck, p, a) { color: #fff; }
+:is(.page-solomon-islands, .page-pillars-job-creation, .page-businesses) .story-lead .section-kicker { color: #bcd8f2; }
+:is(.page-solomon-islands, .page-pillars-job-creation, .page-businesses) .story-page :is(.story-split, .story-pending) { background: #d3e7f7; box-shadow: 0 0 0 100vmax #d3e7f7; }
+.page-privacy .story-page .story-pending { background: #fff; box-shadow: 0 0 0 100vmax #fff; }
+/* Light blue and tan sections swap per page for rhythm */
+:is(.page-pillars-education, .page-impact) .story-page :is(.story-split, .story-pending) { background: #fbf0dd; box-shadow: 0 0 0 100vmax #fbf0dd; }
 .public-site .site-header nav a.login-pill, .public-site .site-header nav a.login-pill:hover, .public-site .site-header nav a.login-pill:focus-visible { text-decoration: none; }
