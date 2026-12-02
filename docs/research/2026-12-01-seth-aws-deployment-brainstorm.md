@@ -1,5 +1,29 @@
 # AWS deployment brainstorm for SR&C
 
+## Deployed platform and instance profile received
+
+Date: 2026-12-02T00:05:04Z (December 1 Mountain time). Seth supplied the filtered configuration result: Application intex; Deployment deployed; Platform `arn:aws:elasticbeanstalk:us-west-1::platform/Node.js 26 running on 64bit Amazon Linux 2023/6.12.4`; Stack `64bit Amazon Linux 2023 v6.12.4 running Node.js 26`; InstanceProfile `intex-beanstalk-ec2-role`. This is user-provided AWS output, not independent API verification.
+
+AWS [Node.js platform history](https://docs.aws.amazon.com/elasticbeanstalk/latest/platforms/platform-history-nodejs.html) and [November 19 release](https://docs.aws.amazon.com/elasticbeanstalk/latest/relnotes/release-2026-11-19-al2023.html) list this exact version on November 19, 2026. Combined with [Beanstalk secret JSON-key support](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.env-vars.html) since January 13, 2026, the supplied deployed platform supports the planned `:username` and `:password` references. Actual successful secret retrieval remains untested.
+
+Next run these separately as single lines in standard CloudShell:
+
+1. Resolve the actual IAM role inside the profile; a profile name is not proof of the role name.
+
+```bash
+aws iam get-instance-profile --instance-profile-name intex-beanstalk-ec2-role --query 'InstanceProfile.{ProfileArn:Arn,Roles:Roles[].{Name:RoleName,Arn:Arn}}' --output json --no-cli-pager
+```
+
+2. Read only secret metadata, not GetSecretValue.
+
+```bash
+aws secretsmanager describe-secret --region us-west-1 --secret-id arn:aws:secretsmanager:us-west-1:754947719325:secret:intex/app/db-Zsx50r --query '{ARN:ARN,KmsKeyId:KmsKeyId,RotationEnabled:RotationEnabled}' --output json --no-cli-pager
+```
+
+Per [describe-secret](https://docs.aws.amazon.com/cli/latest/reference/secretsmanager/describe-secret.html), an omitted KmsKeyId (projected null) means the default aws/secretsmanager key; RotationEnabled null means rotation was never configured. A non-null key identifier needs actual key inspection, not an assumed customer-key grant. [Beanstalk IAM guidance](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/AWSHowTo.secrets.IAM-permissions.html) requires GetSecretValue on the base app-secret ARN for the EC2 role, and additional kms:Decrypt only for a customer-managed key. Do not grant access to the RDS admin secret or place JSON-key suffixes in the IAM secret resource.
+
+After readback, inspect relevant current role policy state and prepare the exact additive app-secret permission, then configure DB_USER/DB_PASSWORD secret-backed properties. Preserve existing policies and account for any boundary/explicit deny. No role mutation, Beanstalk update, password retrieval, schema changes or runtime verification in this turn. Official CLI references checked; commands prepared for Seth, not executed by Codex.
+
 ## CloudShell paste correction: single-line Beanstalk lookup
 
 Date: 2026-12-01T23:59:10Z. Seth reports Bash treated `--region` and `--query` as commands. This is a shell continuation/paste failure; it is not evidence of an AWS permission error. Prior multiline command is superseded for this user's paste flow. Use the code block's copy button and paste the entire single physical line into standard us-west-1 CloudShell (not psql or the isolated VPC shell); visual terminal wrapping is harmless.

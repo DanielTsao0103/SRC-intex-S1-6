@@ -1309,3 +1309,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Request: verify Excel/PDF against assignment, estimate quality/grade, find gaps and fix generic explanations; subsequent user confirmation of human review.
 - Sources: live https://intex.schuetzler.net/projects/intex-f26; fresh shared main `742a5d4dd3bc480088ad7badbe47ebce8dac46e6`; historical signed-in submission-form audit (not freshly verified); actual saved artifacts and before/after checks.
 - Next owners: Daniel/team for actual app/schema agreement, integration evidence and final submission; deployment owner verifies target database compatibility. Context refresh preserves newer main entries and does not alter their work.
+
+## 2026-12-02T00:05:04Z - seth - beanstalk-platform-profile-receipt
+
+- Requester / owner / tool: Seth Sherman / Seth / Codex desktop; ongoing shared-brain sync authorized.
+- Branch: main context-only update based on 9ce6d641aa2d2779a91c523e7fdf642b338fcd50; preserve concurrent team changes and dirty local checkout.
+- Request / evidence: filtered deployed intex environment configuration, Node.js26 AL2023 6.12.4 and profile intex-beanstalk-ec2-role.
+- Classification: user-supplied AWS result; official-source platform capability verification; proposed next metadata checks.
+- Changes / rationale: record actual deployed platform/profile and confirm version is new enough for JSON-key references; resolve actual contained role and encryption key before exact-secret permission.
+- Sources / files: user JSON, AWS November19 platform release/history, secret integration/IAM and CLI references; status, AWS research, this log.
+- Checks / limits: official fields/syntax and additive documentation reviewed; no authenticated Codex AWS execution, secret value access, IAM mutation or deployment. Profile is not treated as verified role identity.
+- Next / owner: Seth runs get-instance-profile and describe-secret metadata queries in standard CloudShell; then prepare narrowly scoped role policy and secret-backed variables.
+- Follows: 2026-12-01T23:59:10Z cloudshell-line-continuation-fix. No new architecture decision or Daniel-owned card status change.

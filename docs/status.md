@@ -1,5 +1,11 @@
 # Project status
 
+## Deployed Beanstalk platform/profile supplied; IAM role and key readback next - 2026-12-02T00:05:04Z
+
+Seth supplied application `intex`, Deployment `deployed`, Node.js 26 AL2023 `6.12.4`, and instance profile `intex-beanstalk-ec2-role` for the requested intex-web configuration. AWS's platform history dates this version to November 19, 2026, satisfying the documented January 13, 2026 JSON-key extraction threshold. This is platform capability plus user-provided configuration evidence, not an app-secret integration test.
+
+Next two read-only standard-CloudShell commands resolve the role inside the profile and read the app secret's KMS/rotation metadata. [Commands and permission scope](research/2026-12-01-seth-aws-deployment-brainstorm.md#deployed-platform-and-instance-profile-received). No IAM grant, secret value access, environment update or deployment yet.
+
 ## CloudShell paste correction; Beanstalk discovery still pending - 2026-12-01T23:59:10Z
 
 Seth reported Bash `--region: command not found` and `--query: command not found` while pasting the metadata lookup. These options were interpreted as commands because multiline continuation did not survive the paste; the exact formatting cause was not observed. Replace the prior multiline block with the [single-line equivalent](research/2026-12-01-seth-aws-deployment-brainstorm.md#cloudshell-paste-correction-single-line-beanstalk-lookup) in standard us-west-1 CloudShell. Instance profile/platform remain unknown; no IAM or Beanstalk configuration mutation was requested/performed.
