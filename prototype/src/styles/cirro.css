@@ -549,3 +549,11 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 @media (max-width: 760px) {
   .public-site { --section-gap: 64px; }
 }
+
+/* Centering fixes: eyebrow labels in centered sections, and room above the pillars heading. */
+.public-site .collaborator-heading { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.public-site .collaborator-heading > * { width: 100%; max-width: 650px; margin-inline: auto; text-align: center; }
+.public-site .collaborator-heading .collaborator-eyebrow { display: block; max-width: none; padding: 0; }
+.public-site .pillar-section { padding-top: var(--section-gap); }
+.public-site .collaborator-section { padding-block: 72px 32px; }
+.public-site :is(.accountability-section, .journey-connect, .intro-section) .section-kicker { justify-content: center; text-align: center; margin-inline: auto; }
