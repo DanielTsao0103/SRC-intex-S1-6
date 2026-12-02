@@ -1,3 +1,5 @@
+import { SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
+import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
@@ -33,10 +35,31 @@ export function Employees() {
   </>;
 }
 export { KpiDashboard as Dashboard } from './KpiDashboard';
-export function Settings() {
-  const state = useDemoState(); const [notice, setNotice] = useState('');
-  return <><Title>Settings</Title><Panel title="Mentorship hub"><StatusBadge>Concept</StatusBadge><p>Admin-only switch in this demo, not enforced or audited. Production needs server permission checks and an audit trail.</p>
-    <label className="check-label"><input type="checkbox" disabled={state.role !== 'Admin'} checked={state.mentorship} onChange={e => { if (state.role !== 'Admin') return; updateDemo(old => ({ ...old, mentorship: e.target.checked })); setNotice(`Mentorship concept ${e.target.checked ? 'on' : 'off'} in memory only.`); }} />Enable proposed mentorship hub (demo)</label><p role="status">{notice}</p><a className="cta-link" href="#/mentorship">View mentorship route</a><p>Navigation stays unchanged. No candidate profiles, enrollment, hiring decisions or promised jobs.</p>
-    </Panel></>;
+export function Settings({ website, user }: { website: boolean; user: StaffUser | null }) {
+  const state = useDemoState();
+  const [notice, setNotice] = useState('');
+  const admin = (user?.role ?? state.role) === 'Admin';
+  if (website) return <>
+    <a className="cta-link" href="#/admin/settings">Back to settings</a>
+    <Title>Website settings</Title>
+    <div className="workspace-site-settings"><SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone /></div>
+  </>;
+
+  return <><Title>Settings</Title>
+    <nav className="settings-list" aria-label="Settings destinations">
+      <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>
+      {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees, change roles and reset passwords</span></a>}
+      {user && <a href="#/login"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
+    </nav>
+    <details className="workspace-experiment"><summary>Mentorship hub preview</summary>
+      <p>Try the proposed hub for this session. Enrollment is closed.</p>
+      <label className="check-label"><input type="checkbox" disabled={!admin} checked={state.mentorship} onChange={e => {
+        if (!admin) return;
+        updateDemo(old => ({ ...old, mentorship: e.target.checked }));
+        setNotice(`Mentorship concept ${e.target.checked ? 'on' : 'off'} in memory only.`);
+      }} />Enable proposed mentorship hub (demo)</label>
+      <p role="status">{notice}</p><a className="cta-link" href="#/mentorship">View mentorship route</a>
+    </details>
+  </>;
 }
 export function Email() { return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>; }

@@ -36,7 +36,7 @@ export function VisualEditor() {
     setNotice('Position and size updated in draft. Undo is available.');
   }
   const history=(direction:'undo'|'redo')=>{if(!editable)return;travelPage(pageId,direction);setNotice(direction==='undo'?'Last draft change undone.':'Draft change redone.');};
-  useEffect(()=>{const handler=(event:KeyboardEvent)=>{const target=event.target as HTMLElement;if(target.closest?.('input,textarea,select,[contenteditable=true]'))return;if((event.metaKey||event.ctrlKey)&&['z','y'].includes(event.key.toLowerCase())){event.preventDefault();const direction=event.key.toLowerCase()==='y'||event.shiftKey?'redo':'undo';if(target.closest?.('.site-settings-panel')){travelSite(direction);setNotice(`Website settings ${direction==='undo'?'undone':'redone'}.`);}else history(direction);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[pageId,editable]);
+  useEffect(()=>{const handler=(event:KeyboardEvent)=>{if(!editable)return;const target=event.target as HTMLElement;if(target.closest?.('input,textarea,select,[contenteditable=true]'))return;if((event.metaKey||event.ctrlKey)&&['z','y'].includes(event.key.toLowerCase())){event.preventDefault();const direction=event.key.toLowerCase()==='y'||event.shiftKey?'redo':'undo';if(target.closest?.('.site-settings-panel')){travelSite(direction);setNotice(`Website settings ${direction==='undo'?'undone':'redone'}.`);}else history(direction);}};window.addEventListener('keydown',handler);return()=>window.removeEventListener('keydown',handler);},[pageId,editable]);
   useEffect(()=>{if(element&&!catalog.some(item=>item.id===element.id))setElement(null);},[catalog]);
   function arrangeElements(request:ArrangeRequest):void {
     if(!editable)return;

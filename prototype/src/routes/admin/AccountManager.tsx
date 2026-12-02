@@ -1,5 +1,21 @@
-import { useCallback, useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
+
+const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '' };
+const usernameHint = '3–32 characters. Use letters, numbers, dots, dashes or underscores.';
+const passwordHint = 'Use 8–128 characters.';
+type FieldErrors = Record<string, string>;
+
+/** Keep the field name stable while its associated instructions change to an error. */
+function AccountField({ id, label, hint, error, children }: {
+  id: string; label: string; hint?: string; error?: string; children: ReactNode;
+}) {
+  return <div className="account-form-field">
+    <label htmlFor={id}>{label}</label>
+    {children}
+    {(error || hint) && <small id={`${id}-help`} className={error ? 'field-error' : undefined}>{error || hint}</small>}
+  </div>;
+}
 
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
@@ -7,33 +23,79 @@ export function AccountManager() {
   const [search, setSearch] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [form, setForm] = useState({ username: '', displayName: '', role: 'Editor' as StaffRole, password: '' });
+  const [fields, setFields] = useState<FieldErrors>({});
+  const [form, setForm] = useState(emptyForm);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, StaffRole>>({});
   const [resetFor, setResetFor] = useState<{ id: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     try { setAccounts(await listAccounts()); }
-    catch (error) { setStatus({ kind: 'error', text: authMessage(error) }); }
+    catch (error) {
+      setStatus({ kind: 'error', text: authMessage(error) });
+      if (error instanceof AuthError && error.status === 401) await refreshSession().catch(() => {});
+    }
   }, []);
   useEffect(() => { refreshSession().catch(() => {}); }, []);
-  useEffect(() => { if (user?.role === 'Admin') void load(); }, [user?.role, load]);
+  useEffect(() => { if (user?.role === 'Admin') void load(); }, [user?.role, user?.id, load]);
 
   if (!user) return <section className="account-manager"><h2>Employee accounts</h2><p>Sign in with an Admin account to create employees and set their roles. <a href="#/login">Go to log in</a></p></section>;
   if (user.role !== 'Admin') return <section className="account-manager"><h2>Employee accounts</h2><p>Only an Admin can create accounts or change roles. You are signed in as {user.username} ({user.role}).</p></section>;
 
-  async function run(action: () => Promise<unknown>, success: string) {
-    setBusy(true); setStatus(null); setFields({});
+  async function run(action: () => Promise<unknown>, success: string, onFieldErrors?: (errors: FieldErrors) => void) {
+    setBusy(true); setStatus(null);
     try { await action(); setStatus({ kind: 'ok', text: success }); await load(); return true; }
     catch (error) {
-      if (error instanceof AuthError) setFields(error.fields);
+      if (error instanceof AuthError && error.status === 401) await refreshSession().catch(() => {});
+      if (error instanceof AuthError && Object.keys(error.fields).length) onFieldErrors?.(error.fields);
       setStatus({ kind: 'error', text: authMessage(error) }); return false;
     } finally { setBusy(false); }
   }
-  async function create(event: FormEvent) {
+  function reportFields(errors: FieldErrors) {
+    setFields(errors);
+    // Follow visual order even when the API returns its errors in another order.
+    const first = Object.keys(emptyForm).find(name => errors[name]);
+    if (first) requestAnimationFrame(() => {
+      const input = formRef.current?.elements.namedItem(first);
+      if (input instanceof HTMLElement) input.focus();
+    });
+  }
+  function editField<K extends keyof typeof emptyForm>(field: K, value: (typeof emptyForm)[K]) {
+    setForm(current => ({ ...current, [field]: value }));
+    if (fields[field]) setFields(current => ({ ...current, [field]: '' }));
+  }
+  async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const done = await run(() => createAccount({ ...form, username: form.username.trim(), displayName: form.displayName.trim() }), `Account "${form.username.trim()}" created. Share the password with them in person.`);
-    if (done) setForm({ username: '', displayName: '', role: 'Editor', password: '' });
+    const input = { ...form, username: form.username.trim(), displayName: form.displayName.trim() };
+    const errors: FieldErrors = {};
+    if (!/^[A-Za-z0-9._-]{3,32}$/.test(input.username)) errors.username = `Enter a username. ${usernameHint}`;
+    if (input.displayName.length > 80) errors.displayName = 'Shorten the display name to 80 characters or fewer.';
+    if (input.password.length < 8 || input.password.length > 128) errors.password = `Enter a temporary password. ${passwordHint}`;
+    if (Object.keys(errors).length) {
+      setStatus({ kind: 'error', text: 'Check the highlighted account fields.' });
+      reportFields(errors);
+      return;
+    }
+    setFields({});
+    const done = await run(() => createAccount(input), `Account "${input.username}" created. Share the password privately.`, reportFields);
+    if (done) setForm(emptyForm);
+  }
+  async function applyRole(account: StaffAccount) {
+    const role = roleDrafts[account.id];
+    if (!role || role === account.role) return;
+    const saved = await run(() => updateAccount(account.id, { role }), `Role for "${account.username}" changed to ${role}.`);
+    if (saved) {
+      setRoleDrafts(current => {
+        const next = { ...current };
+        delete next[account.id];
+        return next;
+      });
+      // The Apply button disappears after saving. Keep keyboard users on this row.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) document.getElementById(`staff-account-role-${account.id}`)?.focus();
+      });
+    }
   }
 
   const term = search.trim().toLowerCase();
@@ -43,18 +105,34 @@ export function AccountManager() {
 
   return <section className="account-manager">
     <h2>Add staff member</h2>
-    <p>Signed in as {user.username} (Admin). New accounts are created here; there is no public sign up.</p>
-    <form className="account-form" onSubmit={create} noValidate aria-label="Create employee account">
-      <label>Username<input value={form.username} autoComplete="off" autoCapitalize="none" spellCheck={false} required onChange={event => setForm({ ...form, username: event.target.value })} aria-invalid={Boolean(fields.username)} />{fields.username && <span className="field-error">{fields.username}</span>}</label>
-      <label>Display name (optional)<input value={form.displayName} autoComplete="off" onChange={event => setForm({ ...form, displayName: event.target.value })} /></label>
-      <label>Role<select value={form.role} onChange={event => setForm({ ...form, role: event.target.value as StaffRole })}>{staffRoles.map(role => <option key={role}>{role}</option>)}</select>{fields.role && <span className="field-error">{fields.role}</span>}</label>
-      <label>Temporary password<input type="password" value={form.password} autoComplete="new-password" required onChange={event => setForm({ ...form, password: event.target.value })} aria-invalid={Boolean(fields.password)} />{fields.password && <span className="field-error">{fields.password}</span>}</label>
-      <button className="pill pill-dark" type="submit" disabled={busy || !form.username.trim() || !form.password}>Create account</button>
+    <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
+      <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
+        <input id="staff-username" name="username" value={form.username} autoComplete="off" autoCapitalize="none"
+          spellCheck={false} required aria-describedby="staff-username-help" aria-invalid={Boolean(fields.username)}
+          onChange={event => editField('username', event.target.value)} />
+      </AccountField>
+      <AccountField id="staff-display-name" label="Display name (optional)" hint="Up to 80 characters." error={fields.displayName}>
+        <input id="staff-display-name" name="displayName" value={form.displayName} autoComplete="off"
+          aria-describedby="staff-display-name-help" aria-invalid={Boolean(fields.displayName)}
+          onChange={event => editField('displayName', event.target.value)} />
+      </AccountField>
+      <AccountField id="staff-role" label="Role" error={fields.role}>
+        <select id="staff-role" name="role" value={form.role} aria-invalid={Boolean(fields.role)}
+          aria-describedby={fields.role ? 'staff-role-help' : undefined} onChange={event => editField('role', event.target.value as StaffRole)}>
+          {staffRoles.map(role => <option key={role}>{role}</option>)}
+        </select>
+      </AccountField>
+      <AccountField id="staff-password" label="Temporary password" hint={passwordHint} error={fields.password}>
+        <input id="staff-password" name="password" type="password" value={form.password} required autoComplete="new-password"
+          aria-describedby="staff-password-help" aria-invalid={Boolean(fields.password)}
+          onChange={event => editField('password', event.target.value)} />
+      </AccountField>
+      <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
     </form>
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
     <h2>Staff directory</h2>
     <label className="admin-control directory-search">Search staff
-      <input type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
+      <input id="staff-directory-search" type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
     </label>
     <div className="admin-table-scroll" role="region" aria-label="Staff directory" tabIndex={0}>
     <table className="account-table">
@@ -62,7 +140,21 @@ export function AccountManager() {
       <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last log in</th><th scope="col">Actions</th></tr></thead>
       <tbody>{matches.map(account => <tr key={account.id}>
         <th scope="row">{account.username}{account.displayName ? <><br /><small>{account.displayName}</small></> : null}</th>
-        <td data-label="Role"><select aria-label={`Role for ${account.username}`} value={account.role} disabled={busy} onChange={event => { void run(() => updateAccount(account.id, { role: event.target.value as StaffRole }), `Role for "${account.username}" is now ${event.target.value}.`); }}>{staffRoles.map(role => <option key={role}>{role}</option>)}</select></td>
+        <td data-label="Role">
+          <select id={`staff-account-role-${account.id}`} aria-label={`Role for ${account.username}`}
+            value={roleDrafts[account.id] ?? account.role} disabled={busy}
+            onChange={event => {
+              const role = event.target.value as StaffRole;
+              setRoleDrafts(current => ({ ...current, [account.id]: role }));
+            }}>
+            {staffRoles.map(role => <option key={role}>{role}</option>)}
+          </select>
+          {roleDrafts[account.id] && roleDrafts[account.id] !== account.role && <div className="staff-role-change">
+            <small id={`role-help-${account.id}`}>Applying signs this employee out.</small>
+            <button type="button" className="button-secondary" disabled={busy} aria-label={`Apply role for ${account.username}`}
+              aria-describedby={`role-help-${account.id}`} onClick={() => void applyRole(account)}>Apply role</button>
+          </div>}
+        </td>
         <td data-label="Status">{account.active ? 'Active' : 'Disabled'}</td>
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">

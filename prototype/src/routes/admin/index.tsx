@@ -1,5 +1,5 @@
 import { KpiOverview } from './KpiDashboard';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
 import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
 import { navigate, type Route } from '../../app/router';
@@ -29,16 +29,19 @@ function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
     <Title>Staff overview</Title>
     <nav className="workspace-actions" aria-label="Staff shortcuts">
       <a className="pill pill-dark" href="#/admin/inquiries">Open inbox</a>
-      {canManageStaff && <a className="button-secondary" href="#/admin/employees">Add staff member</a>}
-      <a className="cta-link" href="#/admin/content">Open website editor</a>
+      {canManageStaff && <a className="button-secondary" href="#/admin/employees?task=add">Add staff member</a>}
+      {state.role === 'Viewer'
+        ? <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>
+        : <a className="button-secondary" href="#/admin/content">Open website editor</a>}
+      <a className="button-secondary" href="#/admin/settings">Settings</a>
     </nav>
-    <h2>Needs your attention</h2>
+    <h2>Work queues</h2>
     <p>These counts use this session’s sample inquiries and field entries.</p>
     <div className="admin-metrics">{metrics.map(metric =>
       <section className="admin-panel" key={metric.label}>
-        <h2>{metric.label}</h2>
+        <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
         <p className="admin-count">{metric.count} <span>demo data</span></p>
-        <a className="cta-link" aria-label={`Take me there: ${metric.label}`} href={`#/admin/${metric.href}`}>Take me there</a>
+
       </section>
     )}</div>
     <KpiOverview />
@@ -53,6 +56,19 @@ export function Admin({ route }: { route: Route }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const state = useDemoState();
+  // Signed-in staff use their assigned role throughout the sample workflows.
+  useLayoutEffect(() => {
+    if (user && state.role !== user.role) updateDemo(old => ({ ...old, role: user.role }));
+  }, [user, state.role]);
+
+  const task = route.query.get('task');
+  useEffect(() => {
+    if (route.path !== '/admin/employees' || user?.role !== 'Admin') return;
+    const id = task === 'add' ? 'staff-username' : task === 'directory' ? 'staff-directory-search' : null;
+    if (!id) return;
+    const frame = requestAnimationFrame(() => document.getElementById(id)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [route.key, route.path, task, user?.role]);
   const section = route.path.split('/')[2] || 'home';
   const location = navigation.flatMap(group => group.links).find(([slug]) => slug === section)?.[1] || 'Staff workspace';
 
@@ -87,7 +103,7 @@ export function Admin({ route }: { route: Route }) {
   else if (route.path === '/admin/email') page = <Email />;
   else if (route.path === '/admin/employees') page = <Employees />;
   else if (route.path === '/admin/dashboard') page = <Dashboard />;
-  else if (route.path === '/admin/settings') page = <Settings />;
+  else if (route.path === '/admin/settings') page = <Settings website={task === 'website'} user={user} />;
   else page = <><Title>Page not found</Title><p>Unknown staff route.</p><a href="#/admin/home">Return to staff home</a></>;
   return <div className={`admin-shell staff-workspace-shell ${section === 'content' ? 'admin-editor-shell' : ''}`}>
     <aside className="admin-sidebar" aria-label="Staff tools" ref={sidebar}>
@@ -96,12 +112,13 @@ export function Admin({ route }: { route: Route }) {
           aria-controls="admin-nav-content" aria-describedby="workspace-location"
           onClick={() => setNavOpenKey(navOpen ? null : route.key)}>Staff navigation</button>
         <span id="workspace-location">{location}</span>
+        {section !== 'settings' && <a className="workspace-settings-shortcut" href="#/admin/settings">Settings</a>}
       </div>
       <div id="admin-nav-content" className="admin-nav-content" data-open={navOpen}>
         <nav aria-label="Admin navigation">{navigation.map(group =>
           <div className="workspace-group" key={group.label}>
             <p className="workspace-group-label">{group.label}</p>
-            {group.links.map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`}
+            {group.links.filter(([slug]) => slug !== 'employees' || !user || user.role === 'Admin').map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`}
               aria-current={section === slug ? 'page' : undefined} onClick={() => {
                 setNavOpenKey(null);
                 if (route.key === `/admin/${slug}`) requestAnimationFrame(focusAdminHeading);
@@ -112,13 +129,13 @@ export function Admin({ route }: { route: Route }) {
           <strong>{user.displayName || user.username}</strong>
           <span>{user.role}</span><a href="#/login">My account</a>
         </div>}
-        <details className="workspace-demo-controls" open={user ? undefined : true}>
+        {!user && <details className="workspace-demo-controls" open>
           <summary>Demo controls</summary>
           <Control label="View as"><select value={state.role} onChange={e => updateDemo(old => ({ ...old, role: e.target.value as DemoRole }))}>
             {roles.map(role => <option key={role}>{role}</option>)}
           </select></Control>
           <p>Illustration only — not access control.</p><p role="status">Viewing as {state.role} (demo).</p>
-        </details>
+        </details>}
       </div>
     </aside>
     <div className="admin-workspace">
