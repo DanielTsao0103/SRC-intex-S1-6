@@ -799,3 +799,14 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 ## 2026-12-02T16:59:20Z — GitHub Actions Beanstalk release workflow
 
 The Beanstalk runtime and its Windows ZIP packager are versioned under `deploy/beanstalk/`. The workflow in `.github/workflows/intex-beanstalk.yml` builds the ZIP on main and saves the `intex-web-bundle` artifact. The live deploy job requires either the manual deploy checkbox or `INTEX_AUTO_DEPLOY=true`. A live run uses the dedicated GitHub OIDC role and checks the deployed version and `/health/ready`. GitHub and AWS setup and a first successful live run are separate from this source change. [Work log](ai-work-log.md#2026-12-02t165920z--seth--github-actions-beanstalk).
+
+
+## 2026-12-02T19:32:49Z - Daniel - database access distinction
+
+Verified through AWS Core as Intex-AppDeployer in account 754947719325, us-west-1: intex-db already exists and is available. Its master user is intex_admin, with an active RDS-managed secret. Live GetSecretValue against that exact master secret returned AccessDeniedException because no identity-based policy allows the action. No secret value was returned. The existing secrets grant covers intex/*, while the master secret name begins rds!db-.
+
+Live policy inspection and exact-resource IAM simulations allow ModifyDBInstance on intex-db, CreateDBInstance within intex-restore-test-*, and Create/ModifyDBParameterGroup within intex-*. These are authorization checks, not executed infrastructure changes; additional creation dependencies still apply. The current default.postgres18 parameter group is in-sync.
+
+Daniel reported password authentication failed for daniel_migrator against intex. The intended development database is intex_daniel_dev; switching databases alone does not change the role password. SQL CREATE DATABASE/schema/table and data import/update privileges require a working SQL login and must be checked in PostgreSQL. AWS management permissions are not proof of SQL privileges. No SQL migration, data write, password reset, IAM change or deployment occurred in this check.
+
+Next: restore a working scoped migration login through the existing administrator, verify its actual grants from VPC CloudShell, reconcile the canonical schema, and apply/test reviewed migrations and synthetic data in development before production. An authorized admin-secret access grant is an alternative, not a change performed here. Do not recreate the working server to solve a forgotten SQL password.

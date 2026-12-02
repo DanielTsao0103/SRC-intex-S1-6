@@ -499,3 +499,14 @@ Record exact source/version, HTTP/readiness checks and rollback separately from 
 ## 2026-12-02T18:25:55Z - Ivy - staff authentication approach
 
 Assistant proposal, not approved: server-side sessions (HttpOnly cookie, token stored hashed) rather than client-only login, scrypt password hashes, no public sign-up, Admin-only account and role management enforced on the server, seed credentials supplied by env at run time. Schema needs Daniel's review against the canonical ERD before any migration.
+
+
+## 2026-12-02T19:32:49Z - Daniel - database access distinction
+
+Verified through AWS Core as Intex-AppDeployer in account 754947719325, us-west-1: intex-db already exists and is available. Its master user is intex_admin, with an active RDS-managed secret. Live GetSecretValue against that exact master secret returned AccessDeniedException because no identity-based policy allows the action. No secret value was returned. The existing secrets grant covers intex/*, while the master secret name begins rds!db-.
+
+Live policy inspection and exact-resource IAM simulations allow ModifyDBInstance on intex-db, CreateDBInstance within intex-restore-test-*, and Create/ModifyDBParameterGroup within intex-*. These are authorization checks, not executed infrastructure changes; additional creation dependencies still apply. The current default.postgres18 parameter group is in-sync.
+
+Daniel reported password authentication failed for daniel_migrator against intex. The intended development database is intex_daniel_dev; switching databases alone does not change the role password. SQL CREATE DATABASE/schema/table and data import/update privileges require a working SQL login and must be checked in PostgreSQL. AWS management permissions are not proof of SQL privileges. No SQL migration, data write, password reset, IAM change or deployment occurred in this check.
+
+Next: restore a working scoped migration login through the existing administrator, verify its actual grants from VPC CloudShell, reconcile the canonical schema, and apply/test reviewed migrations and synthetic data in development before production. An authorized admin-secret access grant is an alternative, not a change performed here. Do not recreate the working server to solve a forgotten SQL password.

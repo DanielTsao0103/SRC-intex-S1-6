@@ -1523,3 +1523,19 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Verified: 9 server tests pass against a real Postgres engine (PGlite); prototype build and 18 verification suites pass; browser run against a local harness covered seeded admin login, wrong password, account create, role change, and a Viewer being denied.
 - Limits: schema is an Assistant proposal and needs reconciling with the canonical ERD. No live DB reachable, so the seed has not been run anywhere. The app role needs write grants. ALB is HTTP-only, so Secure cookies need HTTPS or SESSION_COOKIE_SECURE=false as an interim tradeoff. Throttling is in memory per instance and trust proxy is not configured. The /admin staff area is still the demo gate, not the real session. Login does not work on static GitHub Pages. The test password is weak and must be changed before real use. Not deployed or merged.
 - Next: Daniel confirms schema and DB grants; run seed once; gate /admin routes on the session; HTTPS.
+
+
+## 2026-12-02T19:32:49Z - Daniel - database access distinction
+
+Verified through AWS Core as Intex-AppDeployer in account 754947719325, us-west-1: intex-db already exists and is available. Its master user is intex_admin, with an active RDS-managed secret. Live GetSecretValue against that exact master secret returned AccessDeniedException because no identity-based policy allows the action. No secret value was returned. The existing secrets grant covers intex/*, while the master secret name begins rds!db-.
+
+Live policy inspection and exact-resource IAM simulations allow ModifyDBInstance on intex-db, CreateDBInstance within intex-restore-test-*, and Create/ModifyDBParameterGroup within intex-*. These are authorization checks, not executed infrastructure changes; additional creation dependencies still apply. The current default.postgres18 parameter group is in-sync.
+
+Daniel reported password authentication failed for daniel_migrator against intex. The intended development database is intex_daniel_dev; switching databases alone does not change the role password. SQL CREATE DATABASE/schema/table and data import/update privileges require a working SQL login and must be checked in PostgreSQL. AWS management permissions are not proof of SQL privileges. No SQL migration, data write, password reset, IAM change or deployment occurred in this check.
+
+Next: restore a working scoped migration login through the existing administrator, verify its actual grants from VPC CloudShell, reconcile the canonical schema, and apply/test reviewed migrations and synthetic data in development before production. An authorized admin-secret access grant is an alternative, not a change performed here. Do not recreate the working server to solve a forgotten SQL password.
+
+- Requester/owner: Daniel. AI: Codex. Context-only shared-main writeback; dirty local implementation preserved.
+- Request: clarify whether current AWS permissions support database creation, schema loading, parameter changes and data writes, and identify the actual blocker.
+- Evidence: live STS, RDS DescribeDBInstances, all attached/inline role-policy reads, IAM SimulatePrincipalPolicy with exact resources, and denied Secrets Manager GetSecretValue. Initial wildcard-resource simulations were inconclusive and superseded by exact-resource checks.
+- Sources: AWS Core calls in this chat; user-reported authentication error; current repository context. Remaining SQL grants and migration execution are unverified.
