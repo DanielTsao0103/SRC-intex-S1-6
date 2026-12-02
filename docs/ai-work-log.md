@@ -1581,3 +1581,6 @@ Next: restore a working scoped migration login through the existing administrato
 ### 20261202T215530Z-daniel-live-staff-ready
 
 Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth handoff. Independently verified the live readiness JSON and HTTP status, and checked that the migration's [source PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/20) remains open. Recorded the reported ownership, scoped grants, secure first account and future migration login in [project status](status.md#20261202t215530z-daniel-live-staff-ready). The endpoint check used no credentials. No database or deployment changes were made by this verification.
+
+## 2026-12-02T22:40:00Z-ivy-more-navy
+- Inner page heroes (About, pillars, Impact, Work With Us, Volunteer, Contact) now open on navy, and the footer is navy. Tan and light blue bands stay below for rhythm. CSS only, in cirro.css.

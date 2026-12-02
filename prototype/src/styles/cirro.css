@@ -699,3 +699,19 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .journey-cards:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .work-path-card li>span:last-child{flex:1}
 @media(max-width:900px){.journey-cards:has(> :nth-child(2):last-child){grid-template-columns:1fr}}
+
+/* More navy: every inner page opens on navy, and the footer closes the page in navy. */
+.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us { --hero-bg: #0f2547; }
+:is(.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us) :is(.story-lead, .journey-page > .cms-section:first-child) :is(h1, h2, .story-deck, p, a:not(.pill-dark):not(.button)) { color: #fff; }
+:is(.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us) .story-lead .section-kicker { color: #bcd8f2; }
+.public-site footer, .public-home footer { background: #0f2547 !important; color: #fff; }
+.public-site footer :is(h2, a, .footer-logo, .footer-about p, address, small, p, span, .footer-social > p) { color: #fff !important; }
+.public-site footer .footer-about p, .public-site footer small { color: #bcd8f2 !important; }
+.public-site footer .footer-social a { border-color: #5d7ba3; }
+:is(.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us, .page-pillars-job-creation, .page-businesses) .story-lead :is(.pill-dark, .button, .journey-actions a) { background: #fff; color: #0f2547 !important; border-color: #fff; }
+:is(.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us, .page-pillars-job-creation, .page-businesses) .story-lead :is(small, .hero-note, p:not(.story-deck), .muted) { color: #d6e6f5 !important; }
+:is(.page-about, .page-basic-needs, .page-pillars-basic-needs, .page-contact, .page-volunteer, .page-pillars-education, .page-impact, .page-work-with-us, .page-pillars-job-creation, .page-businesses) .story-lead .needed { color: #7a1f1f !important; }
+.public-site:not(.public-home) .journey-hero .pill-dark { background: #fff; color: #0f2547 !important; border-color: #fff; }
+.public-site:not(.public-home) .journey-hero :is(p, small, span:not(.needed)):not(.section-kicker) { color: #e3eef9 !important; }
+.public-site:not(.public-home) .journey-hero .needed { color: #7a1f1f !important; }
+.public-site:not(.public-home) .journey-hero .pill-dark span { color: #0f2547 !important; }
