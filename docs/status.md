@@ -1,5 +1,9 @@
 # Project status
 
+## Pipeline visible; existing deployment fails on s3:GetObjectAcl - 2026-12-02T05:43:24Z
+
+Fresh IAM sign-in and role switch succeeded. Live intex-deploy view in us-west-1 now shows source success and deployment failure for execution aa86012e; the action reports missing s3:GetObjectAcl. This supersedes earlier pipeline-not-found observations. CloudShell CreateEnvironment and execution-view ListRuleExecutions remain denied. No run started or IAM change made; Seth/admin must identify the denied S3 principal/resource before a narrow fix. [Exact error, artifact and limits](handoffs/2026-12-02-aws-browser-resume.md).
+
 **Access retry 2026-12-02T03:39:17Z:** CloudShell reload and a fresh regional terminal still fail to create an environment; a new intex-deploy page still returns PipelineNotFoundException in us-west-1. The deployment-role session remains active. [Retry evidence](handoffs/2026-12-02-aws-browser-resume.md). No deployment started.
 
 ## Daniel's role switch succeeds; pipeline not found and CloudShell denied - 2026-12-02T03:31:30Z

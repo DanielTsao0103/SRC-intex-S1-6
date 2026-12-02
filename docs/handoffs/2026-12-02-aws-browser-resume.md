@@ -1,5 +1,19 @@
 # AWS browser deployment continuation
 
+## Fresh sign-in: pipeline visible; deployment failed on S3 permission - 2026-12-02T05:43:24Z
+
+**Verified results.** Daniel completed a fresh source-account IAM sign-in; Codex switched from student-admin to Intex-AppDeployer in account754947719325. The live console now exposes intex-deploy in us-west-1. This supersedes earlier pipeline-not-found observations, without claiming the login refresh itself caused pipeline creation/access.
+
+**Existing execution inspected, not started by Codex:** `aa86012e-8e71-4064-ad95-8491f10cd6a5`. Source stage succeeded from S3 `intex-release-source-754947719325/intex-web.zip`, version `nhm7TzuJUu8u_41zOtgiMLrR9EPrbYx1`. Deploy to application intex / environment intex-web failed. Action execution `a2d5cc9e-c3f8-408a-a6f5-0adf1090ca9a` shows:
+
+> Deployment completed, but with errors: Failed to deploy application. Service:Amazon S3, Message:Service:Amazon S3, Message:You do not have permission to perform the 's3:GetObjectAcl' action. Verify that your S3 policies and your ACLs allow you to perform this action.
+
+Input artifact shown: `s3://codepipeline-us-west-1-4cfbd3536cf4-436b-b05b-0c17fbba624c/intex-deploy/SourceArti/jo11z1v.zip`. This identifies the observed deployment input, not proof that this exact object/role caused the denial. No application availability or current Beanstalk health conclusion follows from this failed execution.
+
+**Remaining operator limits:** refreshed-role CloudShell again explicitly denies `cloudshell:CreateEnvironment` because no identity-based policy allows it. Execution visualization separately denies `codepipeline:ListRuleExecutions` on the exact pipeline ARN. The pipeline's action Summary/Input panel remains readable and supplied the actual failure above. CLI STS and get-pipeline-state were not run.
+
+**Next / Seth or authorized administrator:** identify the denied principal and S3 resource from the deployment events or audit logs, inspect its current policies, and repair the narrowly scoped s3:GetObjectAcl permission where appropriate; do not assume it belongs on Daniel's pipeline-operator role or grant broad S3 access. Review CloudShell and ListRuleExecutions permissions if those operator workflows are intended. After the fix, retry the reviewed artifact, verify pipeline success, Beanstalk health and application/database readiness, and record the deployed version. Codex made no IAM, deployment, pipeline-run or database changes.
+
 ## Access retry - 2026-12-02T03:39:17Z
 
 Retried at 2026-12-02T03:39:17Z at Daniel's request: refreshed CloudShell and opened a fresh us-west-1 terminal in the existing Intex-AppDeployer session. Both attempts failed with "Unable to create the environment. To retry, refresh the browser or restart by selecting Actions, Restart." This retry exposed a generic error, not a fresh explicit IAM-denial detail; the earlier cloudshell:CreateEnvironment denial remains prior evidence. A newly opened exact intex-deploy console page again returned PipelineNotFoundException for account754947719325 in us-west-1. CLI commands remain unexecuted; no pipeline run or access/resource changes. Next: Seth confirms pipeline existence/name/region and the authorized CloudShell execution path.
@@ -87,6 +101,6 @@ The user asks Codex to use their browser and AWS CLI to continue setup/deploymen
 
 ## Current blocking step
 
-Role assumption is now verified. The live role lacks cloudshell:CreateEnvironment, and the us-west-1 pipeline detail page returns PipelineNotFoundException for intex-deploy. Seth/project administrator must confirm or establish the intended pipeline and an authorized execution path before pipeline deployment can proceed. No cloud permission, infrastructure, application or database changes were made in this access-check session.
+The deployment role and pipeline view are now accessible after fresh sign-in. The existing deployment failed with an s3:GetObjectAcl permission error; the denied principal/resource still require diagnosis before a targeted fix. CloudShell CreateEnvironment and pipeline ListRuleExecutions also remain denied. No new deployment was started by Codex.
 
 Source: current user instruction; observed Chrome AWS console account; latest shared AWS research/status/log/decisions/deployment/readiness docs; live main source tree and package manifest. No new application implementation, AWS deployment or production acceptance is claimed.

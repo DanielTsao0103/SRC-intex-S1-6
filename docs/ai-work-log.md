@@ -1435,3 +1435,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Verified result: Retried at 2026-12-02T03:39:17Z at Daniel's request: refreshed CloudShell and opened a fresh us-west-1 terminal in the existing Intex-AppDeployer session. Both attempts failed with "Unable to create the environment. To retry, refresh the browser or restart by selecting Actions, Restart." This retry exposed a generic error, not a fresh explicit IAM-denial detail; the earlier cloudshell:CreateEnvironment denial remains prior evidence. A newly opened exact intex-deploy console page again returned PipelineNotFoundException for account754947719325 in us-west-1. CLI commands remain unexecuted; no pipeline run or access/resource changes. Next: Seth confirms pipeline existence/name/region and the authorized CloudShell execution path.
 - Sources/checks: live AWS console reload, new regional terminal and fresh exact pipeline page; not CLI verification. Current status and AWS handoff updated with this log; dirty checkout preserved.
 - Limits/next: no infrastructure or database changes, secret reads or deployment; broader objective remains blocked on the named AWS capabilities/resources.
+
+## 2026-12-02T05:43:24Z - daniel - fresh-login-pipeline-failure
+
+- Requester/owner/tool: Daniel / Codex desktop; resume after requested fresh IAM sign-in.
+- Branch: context-only main based on 2dca6a32cf629cdc335a0eb135ab649b1e3f73d9; local checkout preserved.
+- Verified result: source student-admin sign-in and project Intex-AppDeployer switch; pipeline intex-deploy now visible. Existing execution aa86012e-8e71-4064-ad95-8491f10cd6a5 source succeeded, Deploy failed on s3:GetObjectAcl. Action a2d5cc9e-c3f8-408a-a6f5-0adf1090ca9a Summary and Input supplied exact error/artifact.
+- Additional limits: fresh CloudShell CreateEnvironment denial and execution visualization ListRuleExecutions denial. Action panel readable; no CLI commands executed in the switched role.
+- Sources/affected files: live AWS console identity, CloudShell error, pipeline and action panels; this log, docs/status.md and [continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).
+- Rationale: distinguish pipeline availability from successful deployment; identify the actual denied service principal before granting S3 permissions.
+- Next/owner: Seth/admin checks deployment/audit events and narrow S3 permission; then reviewed-artifact retry and live health verification. Operator permission additions require review.
+- Verification boundaries: no pipeline run, IAM edit, secret retrieval, database change or current app-health verification by Codex.
+- Supersedes: 2026-12-02T03:39:17Z pipeline-not-found observation; earlier historical records retained.
