@@ -2,14 +2,13 @@ import { useContext } from 'react';
 import { EditableText, PreviewContext } from '../editor/PageComposer';
 import '../styles/collaborators.css';
 
-/** Only organizations named in SR&C's own documents. Logo files exist only for World Vision, so the others use text wordmarks. */
+/** Only confirmed partners named in SR&C's own documents. No logo files exist for them, so both use text wordmarks. */
 const organizations = [
   { id: 'church', name: 'The Church of Jesus Christ of Latter-day Saints' },
   { id: 'orchard', name: 'Orchard Charities' },
-  { id: 'worldvision', name: 'World Vision', image: 'worldvision.svg' },
 ];
 /** Repeated so each half of the ribbon is wider than a desktop screen and the loop stays seamless. */
-const ribbon = [...organizations, ...organizations];
+const ribbon = [...organizations, ...organizations, ...organizations];
 
 export function ProspectiveCollaborators() {
   const editing = useContext(PreviewContext)?.inspect;
@@ -28,6 +27,6 @@ export function ProspectiveCollaborators() {
       <p><EditableText field="body">SR&amp;C works with The Church of Jesus Christ of Latter-day Saints and is funded mainly by Orchard Charities.</EditableText></p>
     </div>
     <div className="collaborator-window"><div className="collaborator-track">{logoGroup(false)}{logoGroup(true)}</div></div>
-    <p className="collaborator-footer">World Vision is a possible collaboration, not yet confirmed. <mark className="needed">ADDITIONAL INFO NEEDED</mark> other current partners and their logos.</p>
+    <p className="collaborator-footer"><mark className="needed">ADDITIONAL INFO NEEDED</mark> other current partners and their logos.</p>
   </section>;
 }
