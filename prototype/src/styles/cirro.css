@@ -5,7 +5,7 @@
 @font-face { font-family: 'M PLUS Rounded 1c'; src: url('../../public/fonts/rounded-wordmark.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 .public-site {
   --color-paper: #f2f8ff; --color-surface: #fff; --color-ink: #0a1a33;
-  --color-primary: #3b9bff; --color-primary-strong: #1f6bff; --color-muted: #516078;
+  --color-primary: #59aeea; --color-primary-strong: #2f8fd6; --color-muted: #516078;
   --color-mist: #f2f8ff; --color-sun: #dfedff; --color-rule: #dae5f1;
   --font-body: Figtree, sans-serif; --font-display: Figtree, sans-serif;
   --tracking-heading: -.035em; --weight-normal: 400;
@@ -56,7 +56,7 @@
 .hero-bottom span:first-child, .hero-bottom a { display: none; }
 .section-space { padding: 0 max(24px, calc((100% - 1152px) / 2)); }
 .section-kicker { font-size: 13px; font-weight: 500; letter-spacing: 0; margin: 0 0 24px; display: flex; gap: 8px; align-items: center; }
-.section-kicker > span, .status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #3b9bff; }
+.section-kicker > span, .status-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: #59aeea; }
 .intro-section { text-align: center; padding-block: 160px 140px; }
 .intro-section > .reveal { max-width: 920px; margin: auto; }
 .intro-section .section-kicker { justify-content: center; }
@@ -101,9 +101,9 @@
 .public-site .support-options button { display: flex; align-items: center; gap: 16px; text-align: left; border-radius: 24px; background: transparent; color: #0a1a33; border: 1px solid transparent; padding: 18px; }
 .support-options strong { display: block; font-size: 18px; font-weight: 600; }
 .support-options small { display: block; color: #516078; font-size: 14px; font-weight: 400; margin-top: 5px; }
-.support-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; font-size: 24px; color: #3b9bff; background: #e7f2ff; border-radius: 50%; }
+.support-icon { display: grid; place-items: center; flex: 0 0 48px; height: 48px; font-size: 24px; color: #59aeea; background: #e7f2ff; border-radius: 50%; }
 .public-site .support-options button[aria-pressed="true"] { background: #fff; box-shadow: 0 6px 20px #0a1a3305; }
-.support-options [aria-pressed="true"] .support-icon { background: #3b9bff; color: #fff; }
+.support-options [aria-pressed="true"] .support-icon { background: #59aeea; color: #fff; }
 .support-stage { position: relative; isolation: isolate; overflow: hidden; border-radius: 36px; min-height: 540px; display: flex; align-items: center; justify-content: center; padding: 40px; background: linear-gradient(160deg, #2e6fb8, #367fc5 35%, #7899c9 70%, #f4cacb); }
 .stage-cloud { position: absolute; z-index: -1; border-radius: 200px; filter: blur(18px); background: #eee2ebe6; }
 .cloud-one { width: 360px; height: 160px; top: 20px; right: -80px; }
@@ -138,8 +138,8 @@
 .involve-card .pill { font-size: 14px; width: 100%; margin: 16px 0 24px; }
 .involve-card ul { list-style: none; padding: 24px 0 0; border-top: 1px solid #0a1a3314; font-size: 14px; margin: 0; }
 .involve-card li { display: flex; gap: 10px; margin-bottom: 14px; }
-.involve-card li span { color: #3b9bff; }
-.involve-featured { background: linear-gradient(160deg, #3b9bff, #1f6bff); border-color: transparent; color: #fff; box-shadow: 0 20px 50px #3b9bff26; }
+.involve-card li span { color: #59aeea; }
+.involve-featured { background: linear-gradient(160deg, #59aeea, #2f8fd6); border-color: transparent; color: #fff; box-shadow: 0 20px 50px #59aeea26; }
 .involve-featured .plan-title, .involve-featured p:not(.plan-title), .involve-featured li span { color: #fff; }
 .involve-featured ul { border-color: #ffffff40; }
 .faq-section { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 76px; padding-block: 160px; }
@@ -170,7 +170,7 @@
 .public-site footer .staff-link { font-size: 12px; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 40px; margin-top: 40px; border-top: 1px solid #dce6f2; font-size: 12px; }
 .public-site .photo-credit { font-size: 11px; color: #516078; max-width: none; padding-bottom: 0; }
-.footer-wordmark { color: #3b9bff; margin: 20px auto -60px; }
+.footer-wordmark { color: #59aeea; margin: 20px auto -60px; }
 /* Public subpages retain their content and forms, sharing the reference tokens. */
 .public-inner { background: linear-gradient(#e9f4ff, #fff 700px); }
 .public-inner main > h1, .public-inner .cms-section > h1 { font-size: clamp(3rem, 6vw, 5.5rem); margin-bottom: 45px; }
@@ -441,8 +441,8 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .skip-link { z-index: 20; }
 .public-site .site-header .logo { min-width: 0; max-width: 200px; }
 .public-site .brand-symbol { flex-shrink: 0; }
-.public-site :where(a, button, input, select, textarea, summary, fieldset, .error-summary):focus-visible { outline-color: #1f6bff; }
-.public-site input[type="checkbox"] { accent-color: #1f6bff; }
+.public-site :where(a, button, input, select, textarea, summary, fieldset, .error-summary):focus-visible { outline-color: #2f8fd6; }
+.public-site input[type="checkbox"] { accent-color: #2f8fd6; }
 .public-inner form .form-field > label, .public-inner form legend { font-size: 15px; line-height: 1.5; }
 .public-inner form :is(input:not([type="checkbox"]), select, textarea) { border-radius: 12px; }
 .public-inner form textarea { line-height: 1.6; }
@@ -565,3 +565,32 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .intro-section .text-link::before { content: ''; flex: none; width: 16px; }
 .public-site .intro-section .text-link > span[aria-hidden] { flex: none; width: 16px; text-align: center; }
 .public-site :is(.intro-section, .accountability-section, .closing-section) :is(h2, p) { text-wrap: balance; }
+
+/* ===== Home color pass (local draft): soft tinted bands instead of stark white ===== */
+.cirro-home { --sand: #fbf0dd; --seafoam: #dbecf9; --sky-band: #d6ebf9; --blush: #dbecf9; --accent-warm: #59aeea; background: var(--sand); }
+.cirro-home .intro-section { background: linear-gradient(var(--sand), #fcf5e8); }
+.cirro-home .intro-section .section-kicker { color: #0a1a33; }
+.cirro-home .section-kicker > span, .cirro-home .status-dot { background: var(--accent-warm); }
+.cirro-home .intro-section .text-link { color: #0a1a33; }
+.cirro-home .pillar-section { background: linear-gradient(var(--seafoam), #cfe5f6); padding-top: var(--section-gap, 96px); }
+.cirro-home .pillar-section .content-note { color: #35506e; }
+.cirro-home .pillar-caption { background: #ffffffd9; }
+.cirro-home .faq-section { background: var(--sand); }
+.cirro-home .faq-list details { background: #fff; border-color: #ead9bd; }
+.cirro-home .social-presence { background: var(--blush); }
+.cirro-home .island-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 40px; z-index: 0; pointer-events: none; background: var(--sand); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C200 44 400 0 600 20 S1000 40 1200 18 V40 H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 C200 44 400 0 600 20 S1000 40 1200 18 V40 H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.cirro-home .island-hero .hero-bottom { inset: auto 24px 48px; }
+.public-home footer { background: #c4e0f5; }
+.cirro-home { --color-primary: #59aeea; }
+.public-site .brand-symbol { filter: none; }
+
+/* Rounded photo cards keep their corners; the space around them is filled with the neighboring blue so no tan strips show. */
+.cirro-home { --band-blue: #d3e7f7; }
+.cirro-home .island-feature, .cirro-home .closing-section { border: 0; box-shadow: 0 0 0 100vmax var(--band-blue); }
+.cirro-home .island-feature { margin-bottom: 96px; clip-path: inset(0 -100vmax -96px -100vmax); }
+.cirro-home .closing-section { clip-path: inset(0 -100vmax -24px -100vmax); }
+.cirro-home .pillar-section { background: var(--band-blue); }
+.cirro-home .social-presence { background: var(--band-blue); }
+.public-home footer { background: var(--band-blue); }
+.public-site footer { background: #d3e7f7 !important; }
+.cirro-home .faq-section .text-link { color: #0a1a33; }
