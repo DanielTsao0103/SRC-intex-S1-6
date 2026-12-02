@@ -1,7 +1,24 @@
-import { isRecord, type ApiClient, type ApiResponse } from './http';
+import { createApiClient, isRecord, type ApiClient, type ApiResponse } from './http';
 import type { InquiryCreated, InquirySubmission } from './inquiries';
+import { currentCsrfToken } from './authApi';
+import { statuses, type HistoryLine, type InquiryStatus } from '../fixtures/admin';
+import { inquiryTypes, type InquiryType } from '../fixtures/public';
 
-/** Future public intake adapter. Do not wire this until server spam/validation gates exist. */
+export const liveInquiries = import.meta.env?.VITE_WORK_WITH_US_API === 'true';
+export const secureInquiries = () => window.location.protocol === 'https:';
+export const liveInquiryApi = () => createInquiryApi(createApiClient({ origin: window.location.origin, csrfToken: currentCsrfToken }));
+
+export interface StaffInquiry {
+  id: string; type: InquiryType; name: string; status: InquiryStatus;
+  pillars: string[]; owner: string; received: string; archived: boolean; overdue: boolean; original?: InquirySubmission; history?: HistoryLine[];
+}
+function decodeItem(value: unknown): StaffInquiry {
+  if (!isRecord(value) || typeof value.id !== 'string' || !inquiryTypes.some(type => type === value.type) ||
+      typeof value.name !== 'string' || typeof value.owner !== 'string' || typeof value.archived !== 'boolean' || typeof value.overdue !== 'boolean' ||
+      !statuses.some(status => status === value.status) || typeof value.received !== 'string' || !Number.isFinite(Date.parse(value.received)) ||
+      !Array.isArray(value.pillars) || !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
+  return value as unknown as StaffInquiry;
+}
 export function createInquiryApi(client: ApiClient) {
   return {
     submit(submission: InquirySubmission, idempotencyKey: string, signal?: AbortSignal): Promise<ApiResponse<InquiryCreated>> {
@@ -11,6 +28,23 @@ export function createInquiryApi(client: ApiClient) {
             value.status !== 'New' || typeof value.receivedAt !== 'string' || !Number.isFinite(Date.parse(value.receivedAt))) throw new Error('Invalid inquiry receipt.');
           return { id: value.id, receivedAt: value.receivedAt, status: value.status };
         } });
+    },
+    list(archived: boolean, cursor?: string, signal?: AbortSignal, filters?: { q: string; type: string; status: string; pillar: string; owner: string; overdue: string }) {
+      return client.request({ path: '/api/v1/inquiries', query: { archived: String(archived), cursor, ...filters }, signal, decode: value => {
+        if (!isRecord(value) || !Array.isArray(value.items) || !(value.nextCursor === null || typeof value.nextCursor === 'string')) {
+          throw new Error('Invalid inquiry list.');
+        }
+        return { items: value.items.map(decodeItem), nextCursor: value.nextCursor };
+      } });
+    },
+    get(id: string, signal?: AbortSignal) {
+      return client.request({ path: `/api/v1/inquiries/${id}`, signal, decode: decodeItem });
+    },
+    update(id: string, status: InquiryStatus, etag: string) {
+      return client.request({ path: `/api/v1/inquiries/${id}`, method: 'PATCH', body: { status }, etag, decode: decodeItem });
+    },
+    archive(id: string, etag: string) {
+      return client.request({ path: `/api/v1/inquiries/${id}`, method: 'DELETE', etag, decode: () => undefined });
     },
   };
 }

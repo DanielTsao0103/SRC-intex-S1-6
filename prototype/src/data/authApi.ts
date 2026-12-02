@@ -31,6 +31,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 export const subscribeAuth = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const currentUser = () => current;
+export const currentCsrfToken = () => csrfToken;
 export const sessionChecked = () => checked;
 
 async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
