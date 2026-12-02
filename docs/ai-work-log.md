@@ -1539,3 +1539,7 @@ Next: restore a working scoped migration login through the existing administrato
 - Request: clarify whether current AWS permissions support database creation, schema loading, parameter changes and data writes, and identify the actual blocker.
 - Evidence: live STS, RDS DescribeDBInstances, all attached/inline role-policy reads, IAM SimulatePrincipalPolicy with exact resources, and denied Secrets Manager GetSecretValue. Initial wildcard-resource simulations were inconclusive and superseded by exact-resource checks.
 - Sources: AWS Core calls in this chat; user-reported authentication error; current repository context. Remaining SQL grants and migration execution are unverified.
+
+### 20261202T194100Z-daniel-staff-owner-migration
+
+Daniel / Codex / daniel/staff-auth-owner-migration. Prepared the [owner-run staff migration](../ops/database/001-install-staff-auth.sql) for the deployed login. The runtime receives scoped table access and the unchanged application creates the first admin after setup. Verified startup table discovery, real local first-admin creation, sign-in, staff listing, logout, reapplication, and refusal of a conflicting public table or an incorrect execution identity/database. [Current status and live prerequisite](status.md#2026-12-02-staff-login-database-migration). Initial live status was 42501; no live SQL change or staff sign-in is claimed.
