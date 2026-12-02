@@ -29,7 +29,7 @@ await route('/admin');await click(button('Enter staff demo'));assert.equal(w.loc
 console.log('PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.');
 const count=label=>panel(label).querySelector('.admin-count').textContent;
 assert.equal(count('New donor / funder inquiries'),'2 demo data');assert.equal(count('Overdue inquiries'),'2 demo data');
-await click([...d.querySelectorAll('a')].find(a=>a.getAttribute('aria-label')==='Take me there: New donor / funder inquiries'));assert.equal(d.querySelectorAll('tbody tr').length,2);
+await click([...d.querySelectorAll('a')].find(a=>a.textContent==='New donor / funder inquiries'));assert.equal(d.querySelectorAll('tbody tr').length,2);
 await route('/admin/inquiries/INQ-B');assert.ok(text().includes('Repeat contact:'));assert.ok(text().includes('Overdue'));
 await set(labeled('Status'),'Contacted');await set(labeled('Owner'),'Demo Editor');await click(button('Update status and owner')); 
 await set(labeled('New note'),'Synthetic follow-up note');await click(button('Add note (demo)'));assert.ok(text().includes('Synthetic follow-up note'));

@@ -38,7 +38,7 @@ function MenuFields({ name, links, disabled, listId, pages, update }: { name: st
 }
 
 /** Shared site settings use the same explicit draft/save/publish workflow as pages. */
-export function SiteSettingsPanel({ readOnly }: { readOnly: boolean }) {
+export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: boolean; standalone?: boolean }) {
   const state = useDemoState();
   const [notice, setNotice] = useState('');
   const listId = useId();
@@ -50,8 +50,10 @@ export function SiteSettingsPanel({ readOnly }: { readOnly: boolean }) {
   const unpublished = JSON.stringify(state.site.saved) !== JSON.stringify(state.site.published);
   const pageOptions: PageOption[] = Object.values(state.editor).filter(page => !page.draft.meta?.archived).map(page => ({ href: `#${page.draft.meta!.slug}`, label: page.draft.meta!.label, status: page.publishedRevision > 0 && !page.published.meta?.archived && page.published.meta?.slug === page.draft.meta?.slug ? 'Published' : 'Draft' }));
   const patch = (value: Partial<SiteSettings>): void => { if (!disabled) { changeSite(value); setNotice('Website settings changed in draft. Save when ready.'); } };
-  return <details className="editor-history site-settings-panel" open>
-    <summary>Website settings <span>{unsaved ? 'Unsaved changes' : unpublished ? 'Ready to publish' : 'Up to date'}</span></summary>
+  const Container = standalone ? 'section' : 'details';
+  const saveState = unsaved ? 'Unsaved changes' : unpublished ? 'Ready to publish' : 'Up to date';
+  return <Container className="editor-history site-settings-panel" {...(standalone ? {} : { open: true })}>
+    {standalone ? <p className="settings-save-state">{saveState}</p> : <summary>Website settings <span>{saveState}</span></summary>}
     <p className="editor-hint">Change the shared header and footer across public pages. Page content is edited on the canvas.</p>
     {disabled && <p className="editor-hint">Viewer mode: you can inspect settings, but cannot change them.</p>}
     <datalist id={listId}>
@@ -59,7 +61,7 @@ export function SiteSettingsPanel({ readOnly }: { readOnly: boolean }) {
       <option value="#/about">About SR&amp;C</option><option value="#/contact">Contact</option><option value="#/impact">Accountability</option>
       <option value="#/inquiry?type=donor">Donor inquiry (form)</option><option value="#/inquiry?type=volunteer%2Fmentor">Volunteer inquiry (form)</option>
     </datalist>
-    <details><summary>Name and message</summary>
+    <details open={standalone}><summary>Name and message</summary>
       <label className="editor-field">Website name<input disabled={disabled} maxLength={180} value={settings.brand} onChange={event => patch({ brand: event.target.value })} /></label>
       <label className="editor-field">Short tagline<input disabled={disabled} maxLength={180} value={settings.tagline} onChange={event => patch({ tagline: event.target.value })} /></label>
       <label className="editor-field">Footer message<textarea disabled={disabled} maxLength={180} value={settings.footer} onChange={event => patch({ footer: event.target.value })} /></label>
@@ -79,12 +81,12 @@ export function SiteSettingsPanel({ readOnly }: { readOnly: boolean }) {
       <button type="button" className="button-secondary" disabled={disabled || !unsaved} onClick={() => { revertSiteDraft('saved'); setNotice('Last saved website settings restored to draft. You can undo this.'); }}>Revert to saved settings</button>
       <button type="button" className="button-secondary" disabled={disabled || JSON.stringify(settings) === JSON.stringify(state.site.published)} onClick={() => { revertSiteDraft('published'); setNotice('Published website settings restored to draft. You can undo this.'); }}>Revert to published settings</button>
     </div></details>
-    <details open><summary>Main navigation</summary><MenuFields name="Main navigation" links={settings.navigation} disabled={disabled} listId={listId} pages={pageOptions} update={navigation => patch({ navigation })} /></details>
+    <details open={!standalone}><summary>Main navigation</summary><MenuFields name="Main navigation" links={settings.navigation} disabled={disabled} listId={listId} pages={pageOptions} update={navigation => patch({ navigation })} /></details>
     <details><summary>Footer links</summary><MenuFields name="Footer" links={settings.footerLinks} disabled={disabled} listId={listId} pages={pageOptions} update={footerLinks => patch({ footerLinks })} /></details>
 
     {!!destinationErrors.length && <div className="editor-validation"><strong>Before publishing navigation</strong><ul>{destinationErrors.map((error, index) => <li key={index}>{error}</li>)}</ul><p>You can save this draft now and publish the linked pages first.</p></div>}
     {!!errors.length && <div className="editor-validation" role="status"><strong>Before saving</strong><ul>{errors.map(error => <li key={error}>{error}</li>)}</ul></div>}
 
     <p className="editor-hint" role="status">{notice || (unsaved ? 'Save changes before publishing.' : unpublished ? 'Saved settings are ready to publish.' : 'Changes stay in this session; Reset or reload clears them.')}</p>
-  </details>;
+  </Container>;
 }

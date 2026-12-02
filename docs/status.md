@@ -815,3 +815,8 @@ Next: restore a working scoped migration login through the existing administrato
 ### 2026-12-02T19:58:35Z-daniel-hosted-staff-access
 
 **Verified result.** The hosted staff login route is `/#/login`. The published Beanstalk hostname answered the PostgreSQL readiness and signed-out session checks, but staff-account setup reported `42501` (insufficient privilege). HTTPS timed out on that hostname. A successful staff login on the hosted site remains unverified. See the [evidence and account provisioning options](ai-work-log.md#2026-12-02t195835z-daniel-hosted-staff-access).
+
+
+### 2026-12-02T20:15:03Z-daniel-simple-admin-workflows
+
+**Verified locally.** The admin overview now links directly to settings, staff creation and filtered work queues. Staff roles determine available actions. Website settings reuse the existing editor, and account role changes require explicit confirmation. Synthetic admin, editor and viewer journeys passed in Chromium. The [work log](ai-work-log.md#2026-12-02t201503z-daniel-simple-admin-workflows) contains accessibility scores, scope and outstanding human and hosted verification.
