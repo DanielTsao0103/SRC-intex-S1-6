@@ -1383,3 +1383,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Limits: student-admin assumption/effective permissions still unverified; no trust/policy/credential changes, project AWS API access or deployment.
 - Next / owner: user signs in as student-admin in own account; Codex retries existing cross-account role and checks actual capabilities. Direct project-account credentials need not be the first path.
 - Follows: 2026-12-02T01:06:56Z browser-deployment-continuation; original deployment objective remains active.
+
+## 2026-12-02T01:36:37Z - Daniel - persona and future-data ERD scrutiny
+
+**Request:** scrutinize proposed simplifications against actual personas/use cases and useful future data. **Sources:** current repository's team-created Jeff/Samantha persona handoff and requirements, not newly interviewed users; actual canonical columns; 13 hypothetical persona/operational-role scenarios. [Full assessment](database/erd-readability-2026-12-01/persona-data-review.md).
+
+**Revised assistant recommendation:** withdraw the earlier 52-table target as premature. Retain issued-report source snapshots, attributable review history, document versions and minimal exchange-rate provenance when the corresponding workflows are retained. Payroll handoff deferral is conditional on release scope; defer unneeded integrations/automation first. Participation table consolidation is low priority and not worth changing solely for one fewer table. No new table-count target or blanket keep-all-67 mandate.
+
+**Useful data:** stable identities and scoped external references; original amounts/currencies and minutes; event/record/report times; exact source/revision/actor links; per-person consent and withdrawals; independent interests and dated affiliations; correction/refund/history and split allocations. **Gaps identified:** immutable inquiry opt-in is not current unsubscribe state; consent wording/version evidence needs a capture contract; donation allocation is not actual spending/outcome proof; saved converted results need a pinned rate; service counts are not automatically unique people. These are proposed follow-up decisions, not implemented additions or permission to expand into payroll/accounting/case management.
+
+**Status:** supersedes the assistant's blanket 15-table-cut recommendation, not a user decision. SQL/schema/workbook/app unchanged, no database tests or human usability study performed. Next owner: Daniel/team selects actual workflows and defines capture/review semantics before schema changes. Trello remains unsynced under the earlier private-card automatic approval-review block; pending note saved locally, no retry.
+
+- Entry ID: 2026-12-02T01:36:37Z-daniel-persona-data-review. Requester/owner: Daniel; tool: OpenAI Codex; context-only main based on 613d186de26ba67f535a8819542d210b25ba0499. Sources: fresh persona handoff/normalization discussion/AGENTS/status/decisions/log, actual schema, earlier original brief/PRD. Checked 13 scenarios and six prior cuts; no physical schema changes or tests. Dirty checkout and concurrent deployment notes preserved.

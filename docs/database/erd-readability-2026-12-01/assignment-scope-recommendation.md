@@ -45,3 +45,7 @@ Before adopting a reduced ERD, update the canonical model, workbook normalizatio
 - Actual 67-table canonical schema and previous complexity review re-read this turn. No database tests rerun; no frontend-to-database integration or client acceptance claimed.
 - This records recommendations, not Daniel's acceptance of these six scope/lifecycle tradeoffs.
 - Trello remains unsynced due to the previous automatic approval-review block on private-card access. No retry or card change was attempted.
+
+## Superseding persona review - 2026-12-02T01:36:37Z
+
+The assistant withdraws the 52-table target and blanket cut recommendation after examining persona and operational use cases. See [persona/data scrutiny](persona-data-review.md) for the current conditional recommendations. This earlier proposal is retained as history; no reduced schema was implemented or accepted.
