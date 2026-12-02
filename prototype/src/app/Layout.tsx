@@ -1,5 +1,4 @@
 import { SocialLinks } from '../components/SocialPresence';
-import { Wordmark } from '../components/Wordmark';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
 import { navigation, footerLinks } from './nav';
@@ -100,7 +99,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>Staff sign-in (demo)</a></div></div></div>
       <div className="footer-bottom"><p>{isPublic ? settings.tagline : 'Care today. Possibility tomorrow.'}</p><p>Named contact: awaiting client confirmation</p></div>
-      {isPublic && <><p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p><Wordmark className="footer-wordmark" /></>}
+      {isPublic && <><p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p></>}
     </footer>
   </div>;
 }

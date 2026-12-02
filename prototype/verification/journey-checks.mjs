@@ -48,7 +48,7 @@ assert.ok(d.querySelector('main').textContent.includes('Proposed hub · concept'
 assert.ok(d.querySelector('main').textContent.includes('No training or jobs are promised'));
 assert.equal(d.querySelectorAll('main form').length, 0);
 await route('/');
-assert.equal(d.querySelectorAll('.service-gallery figure').length, 2);
+assert.equal(d.querySelectorAll('.service-gallery figure').length, 0, 'service photo gallery is hidden on the home page by default');
 console.log('PASS: both choice journeys, source/type prefills, independent program links, credited local photos, mentorship off/on without enrollment, homepage integration.');
 console.log('LIMIT: DOM simulation; responsive geometry and visual motion require browser inspection.');
 w.close();

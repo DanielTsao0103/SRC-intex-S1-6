@@ -24,9 +24,9 @@ export function ProspectiveCollaborators() {
   </div>;
   return <section className="collaborator-section" aria-label="Prospective collaborators" data-editing={editing || undefined}>
     <div className="collaborator-heading">
-      <p className="collaborator-eyebrow">Connections we hope to build</p>
-      <h2><EditableText field="title">Good work grows together.</EditableText></h2>
-      <p><EditableText field="body">Education, service and opportunity. A few organizations we would love to connect with.</EditableText></p>
+      <p className="collaborator-eyebrow">Companies we (would love to) work with</p>
+      <h2><EditableText field="title">Teamwork supports a difference.</EditableText></h2>
+      <p><EditableText field="body">As SR&amp;C makes real connections, their logos can be shown here.</EditableText></p>
     </div>
     <div className="collaborator-window"><div className="collaborator-track">{logoGroup(false)}{logoGroup(true)}</div></div>
     <p className="collaborator-footer">Prospective collaborators. No partnership or endorsement is confirmed.</p>

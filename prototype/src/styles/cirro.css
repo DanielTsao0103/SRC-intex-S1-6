@@ -41,7 +41,7 @@
 .public-home .reset-notice:not(:empty) { position: relative; z-index: 6; margin: 0; }
 .landscape { display: block; object-fit: cover; width: 100%; height: 100%; }
 .cirro-home { background: linear-gradient(#e8f3ff 820px, #f8fbff 1800px, #edf5ff 3400px, #f2f8ff 5000px); }
-.island-hero { height: 820px; position: relative; overflow: hidden; isolation: isolate; background: #2863aa; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 120px 24px 0; }
+.island-hero { height: 573px; position: relative; overflow: hidden; isolation: isolate; background: #2863aa; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 120px 24px 0; }
 .hero-landscape { position: absolute; inset: 0; z-index: -3; object-position: center 48%; }
 .hero-shade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(180deg, #0a235b2b, #153c6d38 55%, #1b487132), linear-gradient(90deg, #082c4f59, transparent 55%, #082c4f40); }
 .hero-intro { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; width: 100%; max-width: 1152px; min-height: 145px; }
@@ -529,3 +529,8 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site :is(.button-secondary, main form a) { color: #215b91; }
 .public-site .journey-card .text-link { color: #215b91; }
 
+
+/* Home hero: headline and intro stay in the page for screen readers and the editor, but are not shown. */
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.hero-wordmark-text { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; font-size: clamp(40px, 8.4vw, 100px); line-height: 1.05; letter-spacing: -.03em; text-align: center; max-width: 1152px; margin: 0 0 18px; }
+.island-hero .hero-intro { min-height: 0; justify-content: flex-end; margin-bottom: 36px; }

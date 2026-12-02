@@ -77,6 +77,7 @@ try {
   await check('duplicated interactive support sections retain unique accessible panel IDs', async () => {
     await route('/admin/content');
     await click([...d.querySelectorAll('.section-outline button')].find(node => node.textContent.includes('Ways to support')));
+    await click(button('Show section'));
     await click(button('Duplicate')); await click(button('Save draft')); await click(button('Publish (demo)')); await route('/');
     assert.equal(d.querySelectorAll('.support-section').length, 2);
     assertReferences('duplicated support section');
