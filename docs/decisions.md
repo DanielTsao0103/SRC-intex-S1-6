@@ -481,3 +481,10 @@ Assistant proposal: separate inspection, release operation, infrastructure maint
 Origin: Daniel asks how an overnight agent can make progress under restricted AWS access and requests memory. Confirmed target remains AWS hosting. [Working approach](handoffs/2026-12-02-overnight-development-plan.md): GitHub is the continuing source/review system, not a temporary runtime or database; deploy an identified tested release after cloud access and verification gates are satisfied.
 
 Assistant proposal, not an approved overnight commitment: use local real PostgreSQL for complete flows, establish canonical shared schema first, prioritize durable inquiry/staff workflow then CMS, preserve review/merge boundaries and record local-versus-AWS evidence separately. Current task launches no agent/build, migration or deployment. Explicit memory request fulfilled; historical permission evidence must be rechecked later.
+
+
+## 2026-12-02T18:07:29Z - Daniel - distinguish plugin routing from IAM
+
+Verified result: reconnecting Core's existing Primary OAuth connection selected the INTEX role; adding another connected account had not changed the identity used by this chat. Seth's scoped grants now support tested release and maintenance actions in simulation. Intentional production DB deletion and role-trust editing denials remain. Data Analytics tool-registration errors are separate from AWS permissions.
+
+Assistant proposal: no blanket administrator grant. A validated, unapplied one-action supplement is documented only for editing the existing CodePipeline definition. Resolve DNS ownership and SQL privileges separately. No new infrastructure or app scope is approved. [Access handoff](handoffs/2026-12-02-aws-core-reconnection-and-access.md).

@@ -1,5 +1,12 @@
 # Project status
 
+## 2026-12-02T18:07:29Z - Daniel - AWS Core target-role access verified
+
+Verified result: Core now authenticates as Intex-AppDeployer in account754947719325 after reconnecting the Primary OAuth account. Seth's eight managed and two inline policies are readable; infrastructure reads succeed and 14 representative write-action/resource pairs simulate allowed. No writes executed. Data Analytics currently fails before AWS execution with an Unknown tool error; its identity remains unverified.
+
+Beanstalk reports Ready/Green with version gh-60f895479b5ef08eb4a71beb89bda609239fa7c9-46934520831-1; RDS is available/private/encrypted with seven-day backups. ALB has HTTP80 only; the project certificate awaits DNS validation. Old pipeline S3 failure is historical and was not rerun. [Full evidence, limitations and conditional pipeline-edit JSON](handoffs/2026-12-02-aws-core-reconnection-and-access.md). Supersedes earlier target-role inspection denials, not SQL or end-to-end readiness gates.
+
+
 ## Daniel's private PostgreSQL dev connection verified - 2026-12-02T06:50:55Z
 
 Created intex-daniel-dev-shell in the specified VPC/subnet with only intex-daniel-db-client (sg-068100b9e8b7e4915). Seth's supplied script connected with verify-full TLS; live SQL returned `intex_daniel_dev | daniel_migrator`. No table/data changes or migrations. Dev SQL work can proceed separately from CodePipeline, using synthetic data and the vertical-slice PR. [Connection evidence, limits and next step](handoffs/2026-12-02-aws-browser-resume.md).

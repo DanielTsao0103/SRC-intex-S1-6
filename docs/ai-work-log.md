@@ -1491,3 +1491,15 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Branch: `codex/github-actions-beanstalk`, based on current main at `62779b3`. The runtime files come from the previously deployed local package implementation `5ac6443`. The workflow builds that package on Windows and keeps automatic deploys off unless the repository variable is explicitly enabled.
 - Review scope: source and workflow plus this handoff. [Current status](status.md), [runtime and manual release notes](../deploy/beanstalk/README.md), [workflow](../.github/workflows/intex-beanstalk.yml). CodePipeline, live database migrations, and AWS configuration are outside the PR.
 - Verification: source patch applied to the clean base. Review the PR diff and the first Actions build. A skipped deploy is the expected initial result. Confirm readiness on a separately authorized manual deployment before enabling automatic deploys.
+
+
+## 2026-12-02T18:07:29Z - daniel - aws-core-reconnection-and-access
+
+- Entry ID: 2026-12-02T18:07:29Z-daniel-aws-core-reconnection-and-access. Requester/owner: Daniel. AI: Codex. Context-only main based on cac00c87e557f15728cf40e28aab3a3d37712c76; unrelated dirty checkout preserved.
+- Request: test Seth's new permissions, verify both AWS plugins, guide reconnection, and provide exact supplemental JSON if needed.
+- Verified: Core target-role STS; eight attached managed/two inline role policies and versions; Beanstalk/RDS/network/logs/secret metadata/pipeline/certificate inventory; 17 IAM action/resource simulations (14 allowed, two intentional explicit denials, one pipeline-edit implicit denial); Access Analyzer zero findings for optional one-action supplement.
+- Connection finding: old Primary source-account connection persisted after adding INTEX as a second account. Reconnecting Primary fixed Core. Data Analytics returns Unknown tool before AWS; not an IAM denial.
+- Infrastructure: Beanstalk Ready/Green on newer GitHub-labelled release, RDS available/private/encrypted; ALB HTTP-only and project ACM DNS validation pending. Historical CodePipeline failure remains without a new run.
+- Rationale: report actual identity, live reads and simulated writes separately. Do not request broad grants for plugin routing; pipeline-definition editing is a conditional additional permission.
+- Files: [handoff](handoffs/2026-12-02-aws-core-reconnection-and-access.md), status, decisions and this log. JSON/CloudShell block is a reviewed documentation proposal, not applied configuration.
+- Limits/next: no deployment, IAM grant, migration, secret-value retrieval or end-to-end HTTP/persistence test. Daniel completes plugin registration; Seth/domain owner coordinates DNS; Codex can continue scoped Core work. Trello planning update pending.
