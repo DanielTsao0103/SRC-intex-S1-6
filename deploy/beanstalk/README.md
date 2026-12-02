@@ -10,3 +10,14 @@ This bundle serves the Vite prototype and runs a read-only database probe from t
 4. If readiness stays at HTTP 503, inspect Beanstalk events and the application log for `postgres_readiness`. The log records a status or driver error code. Keep the RDS instance private and verify the existing app security group and secret references before making changes.
 
 The process opens one verified TLS connection per probe, sets its default transaction mode to read only, and checks the current backend's TLS flag and read-only transaction mode. The public health route reads a cached result and never issues SQL itself. This check covers runtime connectivity and login. Application CRUD and schema permissions require separate validation.
+
+## Staff login: one-time database setup
+
+The login routes are live under `/api/v1`, but they return 503 until the account tables exist and the first Admin is seeded. From a shell inside the VPC (for example the dev shell), as a role that can create tables (not `intex_app`), with `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD` set for that role:
+
+```
+cd deploy/beanstalk && npm ci
+ADMIN_USERNAME=SRCAdmin ADMIN_PASSWORD='<password>' node seed-admin.mjs
+```
+
+The script applies `sql/001_staff_accounts.sql` (idempotent, grants the tables to `intex_app`) and creates the Admin once. The app needs no restart. The session cookie gets the Secure flag automatically when the request arrives over HTTPS (via `X-Forwarded-Proto`), so no setting is needed before or after HTTPS is added.

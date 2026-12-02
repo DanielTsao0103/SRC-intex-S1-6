@@ -27,3 +27,13 @@ CREATE TABLE IF NOT EXISTS staff_session (
 );
 CREATE INDEX IF NOT EXISTS staff_session_account ON staff_session (account_id);
 CREATE INDEX IF NOT EXISTS staff_session_expiry ON staff_session (expires_at);
+
+-- Let the running app (intex_app) use these tables when it exists. Run this file as a role
+-- that can create tables (for example the migrator), not as the app role.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'intex_app') THEN
+    GRANT SELECT, INSERT, UPDATE, DELETE ON staff_account, staff_session TO intex_app;
+    GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO intex_app;
+  END IF;
+END $$;

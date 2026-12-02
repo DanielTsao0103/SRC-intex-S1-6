@@ -6,6 +6,8 @@ import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 
 const app = express();
+// One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
+app.set('trust proxy', 1);
 const ca = readFileSync(new URL('./certs/us-west-1-bundle.pem', import.meta.url), 'utf8');
 const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;
 const dbPort = Number(DB_PORT ?? 5432);

@@ -60,10 +60,13 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
-export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.NODE_ENV === 'production' && process.env.SESSION_COOKIE_SECURE !== 'false',
+export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
   idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
-  const cookieName = secureCookie ? '__Host-src_session' : 'src_session';
+  // Unless forced, the Secure flag follows the request: HTTPS (directly or via the load balancer's
+  // X-Forwarded-Proto) gets a __Host- Secure cookie, plain HTTP gets a plain one so login still works.
+  const isSecure = (req) => secureCookie ?? (req.secure || req.get('x-forwarded-proto')?.split(',')[0].trim() === 'https');
+  const nameFor = (secure) => secure ? '__Host-src_session' : 'src_session';
   const failures = new Map();
   const WINDOW = 15 * 60 * 1000, MAX_PER_NAME = 5, MAX_PER_IP = 30;
 
@@ -81,9 +84,10 @@ export function createAuthRouter({ query, appOrigin = process.env.APP_ORIGIN, se
     if (!origin) return false;
     try { return appOrigin ? origin === appOrigin : new URL(origin).host === req.get('host'); } catch { return false; }
   }
-  const readCookie = (req) => (req.get('cookie') ?? '').split(';').map(s => s.trim()).find(s => s.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
+  const readCookie = (req) => { const name = nameFor(isSecure(req)); return (req.get('cookie') ?? '').split(';').map(s => s.trim()).find(s => s.startsWith(`${name}=`))?.slice(name.length + 1); };
   function setCookie(res, token, maxAgeMs) {
-    res.append('Set-Cookie', `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(maxAgeMs / 1000)}${secureCookie ? '; Secure' : ''}`);
+    const secure = isSecure(res.req);
+    res.append('Set-Cookie', `${nameFor(secure)}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(maxAgeMs / 1000)}${secure ? '; Secure' : ''}`);
   }
 
   async function currentSession(req) {
