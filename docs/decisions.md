@@ -556,6 +556,16 @@ Next: restore a working scoped migration login through the existing administrato
 
 **Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.
 
+## 2026-12-03T04:46:00Z — Website editor publication boundary
+
+**Implementation choice for review.** The [hosted editor](handoffs/2026-12-03-hosted-page-publishing.md) uses immutable page revisions, an explicit publication event and the existing safe public view. Unverified photos require an editor's choice of approved replacements. Source-linked pages require the source-aware workflow. This keeps public readback independent of the staff canvas and preserves private revisions across reloads.
+
+## 2026-12-03 — Website media grants
+
+**Implementation choice for review.** Use the existing personal media consent grant for final, audited withdrawal by an Admin. The [scope and tests](handoffs/2026-12-03-media-consent.md) exclude field-linked grants, the operator-managed library and any inference about licensed or previously supplied photos. The public eligibility check must still apply when an old revision is restored.
+
+**Follow-up for review.** Apply the hosted editor’s existing linked-history restriction to duplication. Saving a copy from a stored source requires a current, unlinked source revision. See [the combined check](handoffs/2026-12-03-media-consent.md#linked-page-copies).
+
 ### 2026-12-03T05:21:29Z · Field receipts after recovery
 
 **Implementation decision for Daniel’s QA request.** Local queue membership changes on restore. Match a saved receipt against the record, operation and exact capture to distinguish a delivered copy from a new draft. Keep changed data eligible for a separate revision. [Recovery procedure](handoffs/field-training-access.md#recover-a-delivered-visit).

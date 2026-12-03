@@ -1,6 +1,8 @@
-import { SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
+import { hostedEditor } from '../../editor/hosted';
+import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
+import { MediaConsent } from './MediaConsent';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -8,6 +10,10 @@ import { History, Panel, Table, Title } from './shared';
 
 export { VisualEditor as Content } from '../../editor/VisualEditor';
 export function Consent() {
+  return hostedEditor ? <MediaConsent /> : <DemoConsent />;
+}
+
+function DemoConsent() {
   const state = useDemoState(); const [notice, setNotice] = useState(''); const [confirmId, setConfirmId] = useState<string | null>(null);
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -42,7 +48,9 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
   if (website) return <>
     <a className="cta-link" href="#/admin/settings">Back to settings</a>
     <Title>Website settings</Title>
-    <div className="workspace-site-settings"><SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone /></div>
+    <div className="workspace-site-settings">{hostedEditor
+      ? (user?.role === 'Viewer' ? <p>Only Admins and Editors can open private settings.</p> : <HostedSettings />)
+      : <SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone />}</div>
   </>;
 
   return <><Title>Settings</Title>

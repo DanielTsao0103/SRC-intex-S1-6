@@ -1,5 +1,5 @@
 import { historyLine, updateDemo, getDemoState } from '../demo/state';
-import { blankSection, media, safeIdentifier, safeSlug, validateSite, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
+import { blankSection, media, safeIdentifier, safeSlug, validateSite, unavailableLinks, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
 
 /** Built-in page renderers stay attached to their original template. */
 function validIdentity(id:string,document:PageDocument):boolean {
@@ -25,11 +25,15 @@ export function publishPage(id: PageId): void {
 export function createPage(label:string,slug:string,source?:PageId): string | null {
   const old=getDemoState(); if(old.role==='Viewer'||Object.keys(old.editor).length>=40||(source!==undefined&&!Object.hasOwn(old.editor,source)))return null;
   const id=`page-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-  const base=source?old.editor[source]?.draft:undefined;
+  const original = source ? old.editor[source] : undefined;
+  if (original?.linked) return null;
+  const base = original?.draft;
+  // Copies of an unsaved copy retain its last stored source until the first save.
+  const copySource = original?.version ? { id: original.id, version: original.version } : original?.copySource;
   const hero={...blankSection('text','hero'),slot:'hero',name:'Welcome hero',title:label};
   const doc:PageDocument={schema:1,template:base?.template||'generic',meta:{label,slug,archived:false},sections:base?base.sections.map((s,i)=>({...s,id:i===0?'hero':`${id}-${i}`})):[hero]};
   if(validatePage(doc).length||!availableSlug(slug,id))return null;
-  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${s.role}`}],past:[],future:[],publishedRevision:0}}}));return id;
+  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,copySource,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${s.role}`}],past:[],future:[],publishedRevision:0}}}));return id;
 }
 export function availableSlug(slug:string,id:string):boolean {
   if(typeof slug!=='string'||(id==='home'&&slug!=='/')||(!safeSlug(slug)&&slug!=='/'&&!/^\/pillars\/[a-z-]+$/.test(slug)))return false;
@@ -81,6 +85,8 @@ export function revertSiteDraft(source:'saved'|'published'):void { if(['saved','
 /** Known internal pages must be published and unarchived before a menu goes public. */
 export function siteDestinationErrors(settings:SiteSettings):string[] {
  const state=getDemoState();
+ if(state.site.destinations)return unavailableLinks(settings,state.site.destinations).map(label =>
+   '“' + label + '” points to an unpublished, archived or missing page. Publish the page or choose another destination.');
  const available=new Set(['/inquiry','/inquiry/done','/mentorship','/our-work']);
  for(const page of Object.values(state.editor))if(page.publishedRevision>0&&!page.published.meta?.archived){available.add(page.published.meta!.slug);for(const alias of page.aliases||[])available.add(alias);}
  return [{label:'Header button',href:settings.actionHref},...settings.navigation,...settings.footerLinks].filter(link=>link.href.startsWith('#/')&&!available.has(link.href.slice(1).split('?')[0])).map(link=>`“${link.label}” points to an unpublished, archived or missing page. Publish the page or choose another destination.`);

@@ -75,6 +75,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   const clearFailures = (key) => failures.delete(key);
 
   router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+  router.post('/pages/:id/draft', express.json({ limit: '84kb' }));
   const parseStaffBody = express.json({ limit: '4kb' });
   const parseInquiryBody = express.json({ limit: '24kb' });
   router.use((req, res, next) => (req.method === 'POST' && req.path === '/inquiries' ? parseInquiryBody : parseStaffBody)(req, res, next));
