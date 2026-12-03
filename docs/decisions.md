@@ -631,3 +631,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 checking version changes during rotation
 
 **Verified result.** During the [inquiry release](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467), a check that required the new privacy behavior still received an older page while the previous instance drained. During rotation, check that each served version works. After the update completes, compare the decoded document with the approved package and require the new behavior. Report both results so a passing availability sample cannot conceal a stale version.
+
+## December 3 fresh connections during releases
+
+**Implementation choice for review.** Record failed connection attempts separately from HTTP responses. Keep browser and HTTP observations separate, with UTC timestamps, because a previously opened connection can stay usable while a new one fails. A later healthy sample cannot erase an earlier failure. [Incident timeline and limits](handoffs/2026-12-03-fresh-connection-monitoring.md)
