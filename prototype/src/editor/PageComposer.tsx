@@ -1,3 +1,4 @@
+import { useElementMotion } from './elementMotion';
 import { observeElements } from './observeElements';
 import type { FramedPhoto } from './photoFrame';
 import { FrameSurface } from './FrameSurface';
@@ -71,6 +72,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  const doc=editing?.document||override?.document||state.editor[page]?.published;if(!doc)return null;
  const pageId=editing?.page||override?.page||page;
  const nodes=useRef(new Map<string,HTMLDivElement>());
+ useElementMotion(doc, nodes.current, !!editing?.inspect);
  // A photo opens the credited library. It has no independent drag or resize handles.
  const transform=useCanvasTransform(editing?.element === 'field-image' ? null : editing,nodes.current);
  useEffect(()=>{if(!editing?.inspect)return;const node=nodes.current.get(editing.selected),view=node?.ownerDocument.defaultView;if(node&&view&&view!==window)view.scrollTo({top:Math.max(0,node.getBoundingClientRect().top+view.scrollY-8),behavior:'instant'});},[editing?.page,editing?.inspect]);
