@@ -813,3 +813,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## AI setup permission boundary
 
 **Verified AWS finding; owner action pending:** the project deployment role can submit an environment update but CloudFormation denied `UpdateStack` on the existing Beanstalk stack. Retain the approved testing settings and automatic-triage-off flag; do not broaden IAM access without explicit confirmation. The [handoff](handoffs/2026-12-03-ai-live-integration.md#testing-setup-returned-aws-configuration-deployment-denied) provides the exact observed stack and a one-action policy proposal. A different-account Switch back option is not authorization to operate there. No production model approval is inferred from successful manual workflow checks.
+
+## AI retry authorization finding
+
+**Verified result / proposal distinguished:** reapplying the approved four AI settings passed the former CloudFormation action denial but failed with generic S3 Access Denied. Ask Seth to identify the actual template object and effective principal, then scope the fix; `s3:GetObject` is a troubleshooting candidate, not a confirmed complete permission list. Preserve `AI_AUTO_TRIAGE=false`. [Evidence and guidance](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial). No broad IAM grant is approved by this finding.

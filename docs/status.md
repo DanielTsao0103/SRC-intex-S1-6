@@ -1114,3 +1114,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## AI testing configuration blocked by AWS role
 
 **Verified update:** the approved testing key is now retained in AWS configuration, but deployment failed because `Intex-AppDeployer/student-admin` lacks `cloudformation:UpdateStack` on the existing app stack. The running service still reports AI unconfigured. The [precise permission and hosted receipt](handoffs/2026-12-03-ai-live-integration.md#testing-setup-returned-aws-configuration-deployment-denied) supersede the upload/sign-in blocker. Hosted manual correction, approval, reload, history and approval-gated copying passed; the synthetic inquiry was archived. No IAM change or outbound email occurred. Daniel/AWS admin must resolve the stack permission or supply an already authorized session before inference verification. Automatic triage remains off.
+
+## AI retry: S3 authorization now blocks configuration
+
+**Verified:** the four settings were reapplied with `AI_AUTO_TRIAGE=false` after teammate release `61c3e00` finished. The retry failed at 20:01:14 UTC with CloudFormation `S3 error: Access Denied`; the former `UpdateStack` denial did not recur. [Exact event and Seth handoff](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial) distinguish the likely S3 template-read issue from unconfirmed object/action/principal details. Readiness passed; no IAM changes or live inference occurred. Earlier transient configuration visibility did not establish persistence after failure.
