@@ -1,5 +1,7 @@
 # Initial field-to-database connection — December 2, 2026 (America/Denver)
 
+**Current publication:** merged in [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26) and deployed; see the publication verification below. The initial local-only statements are historical.
+
 Requester/owner: Drew. Tool: Codex. Branch: `codex/field-db-connection`, based on fetched main `32f0a4b`. Implementation and this handoff are local; no push, merge, deployment, live database access or migration was performed. The original dirty checkout was preserved. The separate managed worktree carries the existing local offline capture shell as a prerequisite; it does not carry the unrelated AI work or synthetic photo-delivery lab.
 
 ## Authorized work and implemented boundary
@@ -47,3 +49,13 @@ No live AWS/DB request, real record, live staff sign-in, deployed feature check,
 For PostgreSQL integration, create a disposable PostgreSQL 18 database named `intex`, a NOINHERIT test login `intex_app` with the CI-only fixture password, and install the files in the same order as `.github/workflows/intex-beanstalk.yml`. With its localhost port in `INTEX_TEST_PGPORT`, run `node --test --test-concurrency=1 deploy/beanstalk/crud.integration.test.mjs deploy/beanstalk/field.integration.test.mjs` on a fresh fixture. Never point the test suite at RDS or a database with real records.
 
 Final verification: all 24 frontend verification suites passed via the corrected dual-build wrapper; normal staff-login-required public/admin and field builds were restored. The PostgreSQL feature suite and existing restricted-CRUD suite also passed; schema installer regeneration check and whitespace checks passed. Final blocked-IDB cleanup was checked by the focused connection suite. No deployed/Android/slow-3G claim.
+
+## Publication verified — 2026-12-03T02:49:34Z
+
+Drew explicitly authorized publication to main, superseding the earlier local-only pause for this task. [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26) passed both PostgreSQL/restricted-CRUD and Beanstalk-package checks and was squash-merged at `73561fb743ac4da991ad81262e6f3fa5b6199cf6`. Latest main `754c1dc` website changes and both shared-brain histories were preserved. The combined local 24 frontend suites passed in aggregate; the loopback editor test was rerun with socket permission after sandbox EPERM and the six field suites passed against the normal restored build.
+
+[Automatic main deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47022415357) completed successfully. Its AWS verification observed environment `intex-web`, release `gh-73561fb743ac4da991ad81262e6f3fa5b6199cf6-47022415357-1`, database readiness and staff setup ready. Independent read-only HTTP checks found all **eight** deployed `/field/` files byte-for-byte identical to the release ZIP. The ZIP's `field.mjs` matches task source after line-ending normalization. ZIP SHA-256: `43788d3dfa808e7b960a68f0c825304c1be9b78e08cacb0392774b686e577bd2`. Public `/health/ready` returned 200 with `ready`; `/api/v1/setup-status` returned 200 with `ready` and null code.
+
+Source is pushed and merged, and this code release is deployed. **Field acceptance remains incomplete:** configuration is default-off and no staff/account mapping or feature enablement was changed. No authenticated live field submission, review, production write, phone installation, real photo upload or Android/slow-3G test was performed. HTTPS acceptance remains a separately recorded infrastructure task; HTTP asset delivery is not installable-PWA acceptance.
+
+Rollback reference observed in the deployment log: `gh-754c1dc0d113623165d1d4e0b0d0a8719e982714-47021018665-1`. The authorized AWS operator can redeploy that prior version if needed; no rollback was executed. No schema migration or data rollback accompanies this release. Preserve existing device records and consent/audit history. These source/deployment facts supersede the initial local-only status below, while retaining its dated implementation evidence.

@@ -859,3 +859,8 @@ Implemented a disabled-by-default, linked-staff connection for text-only GPS vis
 ## 2026-12-03T02:43:36Z — Field publication authorized
 
 Drew explicitly requested main publication of the initial field connection. Latest main website changes are preserved on the integration branch. Publication follows PR database/build checks; the feature remains disabled pending verified staff/domain-account mapping and owner configuration. Merge/deployment have not yet been claimed. [Scope and enablement](handoffs/2026-12-02-drew-field-database-connection.md).
+
+
+## 2026-12-03T02:49:34Z — Field connection merged and deployed
+
+**Verified:** [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26) merged at `73561fb` after passing PR database/build checks; [automatic AWS deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47022415357) succeeded with exact release `gh-73561fb743ac4da991ad81262e6f3fa5b6199cf6-47022415357-1`. All eight live field files match its ZIP; public database/staff readiness returned ready. Default-off field configuration/mapping unchanged; no authenticated live submission/review or Android acceptance claimed. Earlier local-only field status is superseded for source/code delivery only. [Receipt, limitations and rollback](handoffs/2026-12-02-drew-field-database-connection.md#publication-verified--2026-12-03t024934z).
