@@ -1,0 +1,11 @@
+{
+  "file": "/private/tmp/SRC-Drew-Complete-Field-App-for-Seth-2026-12-03.zip",
+  "bytes": 15746202,
+  "files": 721,
+  "original_source_files": 192,
+  "exact_original_preview_files": 8,
+  "connected_source_files": 512,
+  "sha256": "9c0ef0ffb004967a908c3800350a418463ccc02a0f6eb5bc6349a5b94bd38ae0",
+  "connected_commit": "c09bb07e24f95f772e704d8723d43bb5d4dd2d1d",
+  "verification": "PASS: CRC, every file SHA256, original equality, exact 8-file rebuild, source patch, required paths and secret exclusions"
+}
