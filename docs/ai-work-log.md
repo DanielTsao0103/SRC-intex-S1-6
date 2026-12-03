@@ -2479,6 +2479,18 @@ Daniel authorized Codex to publish the dashboard and deploy after checks. [PR #9
 
 Daniel Tsao asked Codex to release the inquiry form and authorized the site-domain no-reply sender. On `daniel/inquiry-email-release-receipt`, recorded [deployment and rollback](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation), [status](status.md) and [sender decision](decisions.md#december-3-sender-domain-authorization). [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` and [AWS deployed `88a2cb0`](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513). Verified healthy release, six email validation paths, missing-invitation handling and privacy wording without submitting live data. AWS registered the domain and suppression configuration. DNS sign-in, SES approval, owner migrations and application activation remain with the DNS, cloud and database owners. No live email delivery claim.
 
+## 2026-12-03T23:37:21Z-daniel-authenticator-visibility
+
+Daniel asked Codex to test and finish the deployments. On `daniel/authenticator-qr-visibility`, fresh Chromium and WebKit sessions reproduced a cookie notice covering the store QR. Updated Layout.tsx, Login.tsx and login.css to keep setup visible without requiring a cookie decision. Added viewport and overlap checks to staff-mfa-browser.py. [Decision](decisions.md#december-3-2026---keep-authenticator-codes-in-view) and [installation guide](backend/staff-cognito-mfa.md#first-time-installation).
+
+**Verified locally.** The build, staff browser suite, synthetic enrollment and recovery demo, and all 12 first-visit store scans passed. [Evidence and limits](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest). Codex will check the reviewed release on AWS and update [status](status.md). Physical device installation is open for the team.
+
+## 2026-12-03T23:42:02Z-daniel-release-viewer-check
+
+**Verified integration finding.** During Daniel’s deployment request, all four checks passed for the original [PR #93](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/93) head, then [main failed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47229276223/job/144691744852) after the editor gained three display controls. Codex integrated main on `daniel/authenticator-qr-visibility` and updated prototype/verification/admin-checks.mjs to require the exact Simple, Advanced and Before and after buttons with the view-only marker. Field review and consent still allow zero enabled buttons. The local admin suite passed. No editor permissions or application behavior changed in this test adjustment. Codex will verify the combined build before deployment. [Release handoff](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).
+
+**Resolution at 23:46 UTC.** The editor team independently fixed the same assertion on main in [7996c55](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/7996c5569d2562bd9b838d4c26f17db7f5fadb9d). The QR branch keeps their view-only marker check unchanged. The exact three-label check above was exercised locally and superseded. No editor test changes remain in the login diff.
+
 ## 2026-12-03T23:42:07Z-daniel-zeffy-aws-release
 
 Daniel Tsao asked Codex to test and deploy the direct donation flow. [PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) merged as `1185305`. On `daniel/zeffy-deployment-record`, updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness) with the verified version, rollback and remaining checks.

@@ -192,6 +192,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         <DonorPageVisible.Provider value={(!hostedEditor || !!destinations) && visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
       </SitePictures.Provider>
       {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
+      {!preview && path === '/login' && <CookieNotice />}
     </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
@@ -204,6 +205,6 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
       <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
-    {!preview && <CookieNotice />}
+    {!preview && path !== '/login' && <CookieNotice />}
   </div>;
 }
