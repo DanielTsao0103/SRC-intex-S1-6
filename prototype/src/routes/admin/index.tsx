@@ -131,11 +131,13 @@ export function Admin({ route }: { route: Route }) {
     };
   }, [navOpen]);
 
-  // Only a round trip through the selected detail keeps the queue position.
+  // Related inquiries may fall outside these filters. Keep the original queue row
+  // through that detail chain, then release it as soon as staff leave the chain.
   const [inboxPosition, setInboxPosition] = useState<InboxPosition | null>(null);
   useEffect(() => {
-    setInboxPosition(previous => previous && route.path === '/admin/inquiries/' + previous.id ? previous : null);
-  }, [route.path]);
+    setInboxPosition(previous => previous && /^\/admin\/inquiries\/[^/]+$/.test(route.path)
+      && previous.query === route.query.toString() ? previous : null);
+  }, [route.path, route.query]);
 
   let page;
   if (route.path === '/admin' && !user) page = <><Title>Staff area (demo)</Title><p>Explore sample inquiries, field reports and the website editor.</p><button onClick={() => navigate('/admin/home')}>Enter staff demo</button></>;

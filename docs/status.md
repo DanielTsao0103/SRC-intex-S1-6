@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
+
 **December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
 
 **December 3 inquiry and field recovery.** [PR #55 and follow-up checks](handoffs/2026-12-03-inquiry-and-field-recovery.md) include hosted release verification, inbox return, late submissions and original-visit retries. The follow-up passed local checks and awaits release verification.

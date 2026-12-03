@@ -17,19 +17,32 @@ export type InquiryChange =
   | { kind: 'contacts'; body: ContactDetails; key: string }
   | { kind: 'contactState'; id: string; archived: boolean };
 
-export interface StaffInquiry {
+export interface RelatedInquiry {
+  id: string; type: InquiryType; status: InquiryStatus; received: string; archived: boolean;
+}
+export interface StaffInquiry extends RelatedInquiry {
+  // Optional while servers with the previous detail response are still handling requests.
+  related?: { total: number; items: RelatedInquiry[] };
   responseRecordedAt?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
   notes?: { number: number; actor: string; at: string; text: string }[];
   contacts?: (ContactDetails & { id: string; archived: boolean })[];
-  id: string; type: InquiryType; name: string; status: InquiryStatus;
-  pillars: string[]; owner: string; received: string; archived: boolean; overdue: boolean; original?: InquirySubmission; history?: HistoryLine[];
+  name: string; pillars: string[]; owner: string; overdue: boolean; original?: InquirySubmission; history?: HistoryLine[];
+}
+function isInquiryReference(value: unknown): value is RelatedInquiry {
+  return isRecord(value) && typeof value.id === 'string' && inquiryTypes.some(type => type === value.type) &&
+    statuses.some(status => status === value.status) && typeof value.archived === 'boolean' &&
+    typeof value.received === 'string' && Number.isFinite(Date.parse(value.received));
 }
 function decodeItem(value: unknown): StaffInquiry {
-  if (!isRecord(value) || typeof value.id !== 'string' || !inquiryTypes.some(type => type === value.type) ||
-      typeof value.name !== 'string' || typeof value.owner !== 'string' || typeof value.archived !== 'boolean' || typeof value.overdue !== 'boolean' ||
-      !statuses.some(status => status === value.status) || typeof value.received !== 'string' || !Number.isFinite(Date.parse(value.received)) ||
-      !Array.isArray(value.pillars) || !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
+  if (!isRecord(value) || !isInquiryReference(value) || typeof value.name !== 'string' || typeof value.owner !== 'string' ||
+      typeof value.overdue !== 'boolean' || !Array.isArray(value.pillars) ||
+      !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
+  const related = value.related;
+  if (related !== undefined && (!isRecord(related) || !Array.isArray(related.items) ||
+      decodeCount(related.total) < related.items.length || !related.items.every(isInquiryReference))) {
+    throw new Error('Invalid related inquiries.');
+  }
   if (value.original !== undefined && (
     !(value.responseRecordedAt === null || (typeof value.responseRecordedAt === 'string' && Number.isFinite(Date.parse(value.responseRecordedAt)))) ||
     !Array.isArray(value.owners) || !value.owners.every(o => isRecord(o) && typeof o.id === 'string' && typeof o.name === 'string') ||

@@ -3,7 +3,17 @@
 .staff-site .staff-workspace-shell .live-inbox .inbox-filters { gap: .25rem 1rem; }
 .staff-site .live-inbox .check-label { gap: .5rem; }
 .staff-site .live-inbox .inbox-advanced { margin-block: .25rem .5rem; }
-.staff-site .live-inbox > [role="status"] { margin-block: .5rem; }
+.staff-site .live-inbox .inbox-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+.staff-site .live-inbox .inbox-summary p { margin: 0; }
+.inbox-export-notice:not(:empty) { flex-basis: 100%; }
+.inbox-export-notice:empty { position: absolute; }
 .staff-site .live-inbox .admin-table-scroll { margin-block: .5rem 1rem; }
 .staff-site .live-inbox table { table-layout: fixed; }
 .staff-site .live-inbox caption { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
@@ -33,6 +43,13 @@
   color: #465770; font-size: .8125rem; margin-bottom: .5rem;
 }
 .live-inquiry .inquiry-reference code { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.live-inquiry .related-inquiries summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.live-inquiry .related-inquiries ul { list-style: none; padding: 0; margin: 0; }
+.live-inquiry .related-inquiries a {
+  display: flex; flex-direction: column; justify-content: center; min-height: 44px;
+  padding-block: .4rem; overflow-wrap: anywhere; text-underline-offset: .15em;
+}
+.live-inquiry .related-inquiries a span + span { font-size: .875rem; }
 .live-inquiry .inquiry-updates { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem .5rem; }
 .live-inquiry .inquiry-updates p { grid-column: 1 / -1; }
 .live-inquiry .inquiry-updates .admin-control { min-width: 0; margin: 0; }

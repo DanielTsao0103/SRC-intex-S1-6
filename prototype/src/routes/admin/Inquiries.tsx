@@ -8,6 +8,7 @@ import { useDraftWarning } from '../../editor/useDraftWarning';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { liveInquiries, liveInquiryApi, secureInquiries, type ContactDetails, type InquiryChange, type StaffInquiry } from '../../data/inquiryApi';
 import { ApiError, type ApiResponse } from '../../data/http';
+import { InquiryExport } from './InquiryExport';
 import './inquiries.css';
 
 export interface InboxPosition { id: string; index: number; pages: number; query: string }
@@ -205,11 +206,15 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
     </div></details>
     {failure && !next && <p role="alert">{failure} <button type="button" ref={retry} onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
-    <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
-      rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
-      hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
-      archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}
-      {missing && ' The previous inquiry is no longer in the loaded results.'}</p>
+    <div className="inbox-summary">
+      <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
+        rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
+        hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
+        archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}
+        {missing && ' The previous inquiry is no longer in the loaded results.'}</p>
+      {readers?.role === 'Admin' && rows.length > 0 && !failure && !pending &&
+        <InquiryExport key={filterQuery.toString()} query={filterQuery.toString()} />}
+    </div>
     {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received']}>
       {rows.map((row, index) => {
         const reference = row.id.slice(0, 12);
@@ -274,7 +279,8 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [responded, setResponded] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const back = '#/admin/inquiries' + (query.size ? '?' + query : '');
+  const suffix = query.size ? '?' + query : '';
+  const back = '#/admin/inquiries' + suffix;
   function applyRecord(next: ApiResponse<StaffInquiry>) {
     setRecord(next);
     // A reload may confirm that a write succeeded after its response was lost.
@@ -351,7 +357,9 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   }
   if (!secureInquiries()) return <><Title>Inquiry</Title><p>Open the secure site to view this inquiry.</p></>;
   const original = item?.original;
-  const canEdit = item && !item.archived && (user?.role === 'Admin' || user?.role === 'Editor');
+  const canReadContact = user?.role === 'Admin' || user?.role === 'Editor';
+  const canEdit = item && !item.archived && canReadContact;
+  const related = original && canReadContact ? item?.related : undefined;
   const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
   return <div className="live-inquiry">
     <a className="cta-link" href={back}>Back to inquiries</a>
@@ -378,6 +386,16 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         </dl>
       </Panel>}
       {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
+      {related && related.items.length > 0 && <details className="related-inquiries" open={related.total <= 2}>
+        <summary>Other inquiries from this contact ({related.total})</summary>
+        {related.items.length < related.total && <p>Showing up to three earlier and three later inquiries. Open one to see more.</p>}
+        <ul>{related.items.map(other => <li key={other.id}>
+          <a href={`#/admin/inquiries/${other.id}${suffix}`}>
+            <span>{typeLabels[other.type]} · <time dateTime={other.received}>{timestamp(other.received)}</time></span>
+            <span>{other.status}{other.archived && ' · Archived'} · {other.id}</span>
+          </a>
+        </li>)}</ul>
+      </details>}
       <Panel title="Status and owner">
         {(!canEdit || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
         {canEdit && <div className="inquiry-updates">
