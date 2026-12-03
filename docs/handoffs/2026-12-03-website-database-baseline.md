@@ -41,3 +41,36 @@ Antigravity independently reviewed the earlier field release checkout at `ddd947
 ## Open acceptance checks
 
 Authenticated workflows, restricted SQL row matching, labeled demo persistence, and fully API-backed hosted public content remain open. The existing Education empty state passes the observed browser check for released field observations. Protected client figures and photo approvals require source evidence before they can be included in a publication change.
+
+## First implementation change on `codex/education-approved-results`
+
+The hosted Education page uses the released field-results API and displays its empty state when no observations are eligible. The labeled, bundled project cards, story and placeholder photographs appear in the standalone prototype. The existing historical figures still need the separate approved-data cutover.
+
+Verified with mocked empty publication and field-results responses in local Chrome at 320, 390 and 1280 px. A focused DOM check exercised both build modes and confirmed that the hosted Education route requests the public page and field-results APIs, while the standalone route still shows labeled sample content. The branch has no schema or runtime configuration changes. Hosted verification follows review and release.
+
+## Education API-to-PostgreSQL acceptance
+
+**Verified result.** Ran the hosted-mode Education build and the repository’s staff, CMS and field routers against a disposable PostgreSQL 18.6 database. Signed in as a synthetic Editor and a separate Admin, then enrolled each through the app’s field MFA API. Only synthetic staff accounts and a project were provisioned as fixture prerequisites. The observation itself was submitted and delivered with the normal field API, approved by the independent Admin, then explicitly released. An idempotent replay returned the same revision. The recorder could not approve their own submission. Approval alone yielded zero public entries.
+
+A read-only `intex_app` query selected the release from `src_course.current_field_releases` and joined the observation revision and review. This is the redacted result. The public JSON matched the released label, summary, pillar, province, date, entry type and count. A fresh 390 px Chrome context displayed the label, summary, date, province and count.
+
+| Field | Verified value |
+| --- | --- |
+| Public label | DEMO: Education service observation |
+| Public summary | Fictional acceptance-test observation. It represents no SR&C services. |
+| Pillar and province | EDU · SB-GU (Guadalcanal) |
+| Observation date | 2026-12-03 |
+| Entry and review | people_served · approved |
+| Education service instances | 7 |
+| Public rows after API withdrawal | 0 |
+
+An open 1280 px browser context picked up release and withdrawal on the 30-second refresh using Chrome’s test clock. A different province showed the empty state. The Chrome fixture suite also passed at 320, 390 and 1280 px and verified display of a recorded zero. All eight field integration tests passed against PostgreSQL 18.6. The public API reads the approved count and the visible released records from one PostgreSQL snapshot. The former hardcoded Education enrollment figure has been removed. Service instances can include repeat service. Stage and production deployment remain pending.
+
+### Site-wide measurement follow-up
+
+**Teammate direction relayed by Seth.** The website’s operational and impact figures should come through the app API and PostgreSQL, including public donation and inquiry tickers.
+
+- Replace bundled outcome figures on Home, About, Impact, the other pillar pages and the relevant project and business pages with approved sources. Education demonstrates the distinction between missing evidence and an observed zero.
+- Build the donation total from verified receipts, with refund, dispute, currency and reporting-period rules. Reconcile the public total to an approved receipt ledger.
+- Define which inquiries belong in the public aggregate and exclude spam and synthetic entries. Keep staff queue measurements and submitter details private. Define a release cadence suited to the privacy of small counts.
+- Keep the new public aggregates independent of the staff dashboard. Refresh them within a bounded interval and preserve empty and error states. Ticker delivery remains open.

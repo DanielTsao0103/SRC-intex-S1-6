@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Database-backed website measurements
+
+**Teammate direction relayed by Seth.** Displayed operational and impact measurements should come from the application API and PostgreSQL. The teammate called out updating public donation and inquiry tickers. Education is the first implementation slice. Recorded service instances are a repeat-capable measure, distinct from enrollment or unique beneficiaries.
+
+**Proposed follow-up.** Use reviewed donation receipts with explicit currency, reporting period and refund rules. Give public inquiries a separate aggregate contract with an eligibility definition and privacy review. Exclude synthetic records from production metrics. Treat missing data separately from recorded zero. See the [Education evidence and follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance).
+
 ## December 3, 2026 - Set motion directly on the selected item
 
 **Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
