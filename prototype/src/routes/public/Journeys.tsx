@@ -23,11 +23,10 @@ export function ServiceGallery() {
         </div>
         <figcaption>
           <h3>{picture?.name ?? photo.activity}</h3>
-          <p>{picture ? pictureCredit(picture) : <>Photo supplied by SR&amp;C. <mark className="needed">ADDITIONAL INFO NEEDED</mark> who, where and when.</>}</p>
+          <p>{picture ? pictureCredit(picture) : 'Photo courtesy of SR&C'}</p>
         </figcaption>
       </figure>
     </Reveal>)}</div>
-    {gallery.some(item => !item.picture) && <p className="content-note">{gallery.some(item => item.picture) ? 'Original photos' : 'Photos'} supplied by the SR&amp;C team. <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, locations, dates and consent from the people shown.</p>}
   </section>;
 }
 const workPaths: { id: string; label: string; title: string; copy: string; points: { text: string; key?: string }[]; type: InquiryType; action: string; extra?: { type: InquiryType; label: string }; read?: { href: string; label: string } }[] = [

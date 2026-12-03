@@ -1150,3 +1150,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 published header links
 
 **Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.
+
+## Website photo source tracking under review
+
+December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 104, private import, reviewed release and hosted readback.

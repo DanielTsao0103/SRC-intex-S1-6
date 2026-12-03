@@ -69,7 +69,7 @@ export function MediaCredit({fallback,children}:{fallback:string;children?:React
  const section=useContext(SectionContext);
  const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
- const asset=resolve(section?.image||fallback);return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
+ const asset=resolve(section?.image||fallback);return asset?<>{asset.place} · {asset.credit}{asset.context && <><br/>{asset.context}</>}</>:null;}
 function AddedSection({section}:{section:SectionData}) {const Heading=section.slot==='hero'?'h1':'h2';return <section className={`cms-added cms-added-${section.kind} section-space`}><Reveal><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading>{section.kind==='photo'&&<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>}<p><EditableText field="body">{section.body}</EditableText></p>{section.kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}</Reveal></section>;}
 function rules(selector:string,s:ResponsiveStyle,staticPage=false):string {
  let css='';const put=(target:string,key:string,value:unknown)=>{if(value!==undefined)css+=`${selector}${target}{${key}:${typeof value==='number'?`${value}px`:value}!important}`;};

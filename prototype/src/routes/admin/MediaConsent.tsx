@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AuthError, currentUser, requestJson, subscribeAuth } from '../../data/authApi';
+import { PhotoRegister } from './PhotoRegister';
 import { Panel, timestamp, Title } from './shared';
 
 interface Grant {
@@ -98,10 +99,11 @@ function GrantList() {
   }
 
   return <>
-    <p>These records cover images linked to a person’s consent. Field records use the field review process.
-      The licensed website photo library is managed separately.</p>
     <button type="button" className="button-secondary" disabled={busy}
       onClick={() => { setNotice(''); setRefresh(value => value + 1); }}>Reload consent records</button>
+    <PhotoRegister refresh={refresh} />
+    <h2>Personal consent</h2>
+    <p>Review or withdraw grants linked to a person here. Field records use field review.</p>
     {page?.practiceEnabled && !page.items.some(row => row.practicePath) && <Panel title="Course exercise">
       <p>Create one fictional consent record and publish an unlisted text page. Anyone with its link can read it
         until you withdraw practice consent. No photo is uploaded. The record is permanent and cannot be reset.</p>
@@ -110,7 +112,7 @@ function GrantList() {
     </Panel>}
     {error && <p role="alert">{error}</p>}
     <p role="status">{notice || (!page && !error ? 'Loading consent records…' : '')}</p>
-    {page?.items.length === 0 && <p>No image consent records are available for this workflow.</p>}
+    {page?.items.length === 0 && <p>No personal consent records are available for this workflow.</p>}
     {page?.items.map(grant => <Panel key={grant.id} title={grant.subject}
       headingRef={confirm === grant.id ? heading : undefined}>
       {grant.practicePath && (grant.withdrawnAt ? <p>Practice consent was permanently withdrawn. This exercise cannot be reset.</p> :

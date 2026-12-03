@@ -1,0 +1,40 @@
+# Website photo register
+
+Daniel asked to move consent tracking from visitor captions into PostgreSQL. [Sprint card](https://trello.com/c/HA0djRDu) · [CONS01](../prd-readable.md#story-and-photo-consent) · [Migration 104](../../ops/database/migrations/104_website_photo_register.sql)
+
+## Photo history
+
+The register covers the 14 current top-level WebP photographs under `prototype/public/images`. Logos, icons, video, deleted photos and private field records are separate. The Git author identifies the importer. A code co-author does not establish who supplied or photographed a scene.
+
+| GitHub change | Photos | Source evidence |
+| --- | --- | --- |
+| [3032a62](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/3032a6293ce3faeeb9b65be260d81d83b32dc991) | group-house, education-kids, field-officers, water-tank-workers | Ivy imported the files. Daniel confirmed SR&C supplied them. |
+| [a27cc49](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/a27cc49752687838055aad2ba97178f69b683ba5) | volunteer-hero, beach-gathering, classroom-visit, business-class, office-team, school-group | Ivy imported the SR&C materials ZIP. |
+| [e3676cc](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/e3676ccf49be477eba500a8b1d663abdd21ef147) | founders | Ivy imported the file. Daniel confirmed the source. |
+| [51c3302](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/51c33020288d076077786d287e8b812a62f4a01f) | island-coast, palm-island, shoreline | Daniel imported Wikimedia Commons photographs. [Credits and terms](../../prototype/public/images/credits.txt) stay public. |
+
+## What the team can verify
+
+The Admin **Image consent** page lists source, importer, commit, permission basis and dates. A private reference is optional on new staff photos. The uploaded revision records the staff member, timestamp, permission and no-identifiable-people declaration together with the re-encoded image and its SHA-256. The database view reads existing uploads too. Older uploads can lack a hash or reference. Reload the screen to see changes made elsewhere.
+
+The public migration starts SR&C rows pending. Daniel holds a separate owner-only import tied to the exact hashes. Keep this file and its readback out of GitHub. The report date identifies when confirmation was received. An organization’s approval for website use is separate from the subject, giver, guardian, date, scope and evidence for each person. No personal releases were created. The [existing editorial publication checks](2026-12-03-site-images.md) and [withdrawal workflow](2026-12-03-media-consent.md) remain in force. The register alone cannot publish or remove a static file. A withdrawal involving a bundled photo also requires the operator to remove the file and check caches.
+
+Only the three licensed images have simulated approvals. The separate practice table cannot grant publication or substitute for a personal release. Only course mode displays these examples. New photos with identifiable people still need the protected consent workflow.
+
+## Owner rollout
+
+1. Review the branch with the database owner before deployment. Confirm the existing ledger, including the approval and installation status of 102 and 103. Follow the [owner procedure](../../ops/database/README.md) for the correct private target, verified recovery snapshot, installer, runtime grants and catalog checks. Never skip an outstanding migration or edit a previously installed one.
+2. After 104, run Daniel’s private batch in the authorized owner session with psql error stopping enabled. It rejects changed hashes, withdrawals and conflicting entries. Reconcile any failure with Daniel. Do not force an update.
+3. Read back the results below. Expect 14 bundled rows grouped by basis, with three licenses. Compare the remaining rows against the private receipt. Check the three practice records separately. After the application release, check the Admin register and an authorized upload through a second login. Confirm the published metadata omits the private reference.
+
+```sql
+SELECT rights_basis, count(*) FROM src_course.website_photo_register
+WHERE git_commit IS NOT NULL GROUP BY rights_basis;
+SELECT count(*) FROM src_course.website_photo_practice;
+```
+
+A code rollback can leave the additive relations in place. Preserve all withdrawals and the migration ledger. For a bad attribution, pause reuse and correct the exact record through owner review.
+
+## Local evidence
+
+PostgreSQL 16 upgraded from the previous checked-in schema, replayed the generated installer, verified the 38 migration digests and catalog and passed restricted-role probes. A deliberately mismatched test batch rolled back. The correct private batch was applied twice and the second pass changed zero rows. All 34 backend checks and 28 frontend suites passed, including file hashes, private upload reference isolation, Admin search and the existing withdrawal flow. The hosted-mode build passed. The AWS connections checked did not match the project account. No production migration, deployment or hosted acceptance occurred.

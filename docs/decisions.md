@@ -869,3 +869,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 published header links
 
 Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).
+
+## Website photo approval and personal releases
+
+December 3, 2026 · Daniel · CONS01. Daniel confirmed the SR&C origin of Ivy’s 11 imports and requested database monitoring. Track reported website approval separately from personal and guardian grants. Keep the owner import private, preserve public license credits and isolate fictional examples from publication. [Evidence and implementation](handoffs/2026-12-03-website-photo-register.md).

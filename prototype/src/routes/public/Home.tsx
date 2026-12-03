@@ -65,7 +65,6 @@ function PillarGrid() {
     )}</div>
     {cards.map(({ slot, name, picture }) => picture &&
       <p key={slot} className="content-note">{name} · {pictureCredit(picture)}</p>)}
-    {cards.some(card => !card.picture) && <p className="content-note">Photos: <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, location and consent for the people shown.</p>}
   </>;
 }
 
