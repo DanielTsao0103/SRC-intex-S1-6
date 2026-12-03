@@ -384,6 +384,11 @@ Claude QA round 2 verified D1–D10; axe reported 0 violations on 31 routes at 3
 **Confirmed Daniel correction:** the shared Pages URL still displays the old site; update it to the current reviewed localhost version. This authorizes the current static demo deployment, distinct from AWS/production integration. Keep the existing gh-pages setup and history. [Release record](handoffs/2026-12-01-daniel-pages-current-site.md).
 
 
+## Launch ERD clarification — 2026-12-01T18:07:36Z
+
+**Confirmed by Drew, December 1:** Public donors/funders/partners need login and separate profile tables. A project and a business may each be associated with multiple pillars. Drew asked to focus now on the ERD for a build before Thursday.
+
+**Assistant design proposal:** One shared account/login identity with separate donor, funder, partner, US staff and field staff profile tables; account-role joins allow overlap. Project–pillar and business–pillar join tables implement the confirmed many-to-many relationships. Full design and explicit assumptions are in [the ERD](database/erd.md). This is a schema proposal, not a confirmed decision about every entity, a SQL migration, or 3NF evidence.
 ## AWS CRUD readiness scope — 2026-12-01T18:21:41Z
 
 **Confirmed Daniel decision:** AWS will provide backend hosting and database; prepare the frontend and plan all backend pieces now, without creating a database/resources. Research must work without signing in. Existing PRD PostgreSQL/Beanstalk constraints remain. **Assistant proposals:** RDS PostgreSQL starting point, same-origin API/session architecture, Cognito identity and endpoint contracts; sizing, exact schema and identity remain team decisions. [Plan](backend/aws-readiness.md) and [contracts](backend/api-contract.md).

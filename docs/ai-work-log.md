@@ -565,6 +565,15 @@ The documentation-only GitHub create-tree action was rejected by automatic appro
 - Updated local research, decisions and status; official AWS cross-account, Switch Role, service-authorization and CodePipeline sources checked. Exact ARNs/account/Region/target needed before preparing concrete policies. No AWS identity, policy, Organization, invitation, pipeline or infrastructure changes performed.
 - Publication: local/uncommitted/unsynced. Earlier GitHub publication rejection remains; no remote publishing retried. No executable policy validation or working cross-account access is claimed.
 
+## 2026-12-01T18:07:36Z — drew — launch-erd-draft
+
+- Requester / owner / AI: Drew / Drew / Codex; branch `drew/erd-launch-core`.
+- Request / confirmed input: Focus on an ERD for the web app before Thursday. Public users need login and separate profile tables; projects and businesses may each belong to multiple pillars. Drew permits the recommended structure.
+- Assistant proposal: One shared account identity plus separate donor/funder/partner/US-staff/field-staff profiles; explicit role membership and normalized join tables for multi-pillar relationships. Proposed launch schema covers identity, CRM, programs, field revisions/metrics, consented media/stories, CMS and operations. Details, types, cardinality, optionality, constraints and unresolved scope are in [database/erd.md](database/erd.md).
+- Sources / rationale: Drew's December 1 clarification; PRD IS 402 and §7 database/API plan; existing role, inquiry, field and consent requirements. Shared identity avoids duplicating credentials while keeping the distinct public profiles Drew requested. Optional university/finance/AI expansions are not assumed for Thursday.
+- Files: ERD, status, decisions and this log. No authoritative PRD or application schema changed.
+- Verification / limits: Diagram has 35 entities and 48 relationships; every relationship references a declared entity, checked by a small read-only parser; `git diff --check` performed. Mermaid rendering, PostgreSQL DDL execution, 3NF workbook and application integration are not claimed.
+- Open questions / next steps: Daniel/team review profile overlap, organization membership, metric meaning, consent evidence and Thursday scope. Next IS 402 artifacts are normalization tabs, surrogate-key tab, executable create/seed SQL and DB-backed app behavior. This is a proposed design on a review PR, not an approved or deployed schema.
 ## 2026-12-01T18:21:41Z — daniel — aws-crud-readiness
 
 - Requester/owner/tool: Daniel / Daniel / Codex; branch `daniel/aws-crud-readiness`, based on main `7fa2524`. Initial request: industry-standard CRUD. Confirmed clarification: AWS database/hosting preparation and complete backend planning, without creating a database; use research without sign-in.

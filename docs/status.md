@@ -649,6 +649,9 @@ Local IPv4 and IPv6 port-5173 servers both serve this repository’s `prototype`
 The public [GitHub Pages demo](https://danieltsao0103.github.io/SRC-intex-S1-6/) now serves reviewed source `f369908` through deployment `68313eb`. GitHub reports built; live assets match the build and desktop/mobile/editor smoke checks passed. [Deployment evidence and rollback](handoffs/2026-12-01-daniel-pages-current-site.md). This supersedes earlier statements that Pages remains on the older branding demo. AWS and production integration remain separate.
 
 
+## IS 402 ERD draft — 2026-12-01T18:07:36Z
+
+Drew confirmed public login, distinct user profiles, and multiple pillars per project/business. A [35-entity, 48-relationship launch ERD](database/erd.md) now documents proposed PostgreSQL field types, keys, cardinality, optionality, privacy/review rules and scope assumptions. Relationship references were checked mechanically; no SQL/database is implemented. Normalization workbook, seed/create SQL, app integration, and Daniel/team approval are still required for IS 402. The university/finance/AI extensions need an explicit scope decision before inclusion.
 ## Frontend prepared for future AWS CRUD — 2026-12-01T18:21:41Z
 
 Build/typecheck and all 18 suites passed. New mocked API tests cover page CRUD, publication/recovery commands, version/idempotency/CSRF headers, safe errors, timeout/cancel, response validation and no eager requests. Typed inquiry submission preserves existing demo workflow. A final empty-response decoder refinement passed its focused suite and typecheck. [AWS plan](backend/aws-readiness.md) covers data/API/network/auth/media/operations and [integration map](backend/api-contract.md) identifies work still required. No backend, database, real authentication or persistent CRUD is implemented. Source publication receipt follows; AWS resources remain uncreated.
