@@ -286,6 +286,14 @@ test('Work With Us persists consented intake, audited status and archive through
     assert.equal(response.headers.get('cache-control'), 'no-store');
     const { data } = await response.json();
     assert.ok(Number.isFinite(new Date(data.asOf).valueOf()));
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Pacific/Guadalcanal' }).format(new Date(data.asOf));
+    const [year, month] = today.split('-').map(Number);
+    const { rows: [fixture] } = await db.query("SELECT to_char(current_date, 'YYYY-MM') AS month");
+    assert.deepEqual(data.monthly, data.donations.flatMap(({ currency }) =>
+      Array.from({ length: 6 }, (_, i) => {
+        const key = new Date(Date.UTC(year, month - 6 + i, 1)).toISOString().slice(0, 7);
+        return { currency, month: key, grossAmount: key === fixture.month ? '100.25' : '0' };
+      })));
     return { inquiries: data.inquiries, donations: data.donations };
   }
   assert.deepEqual(await readTickers(), { inquiries: '0', donations: [] });

@@ -6,17 +6,35 @@ export function registerMeasurementTickers(router, { requireStaff, fail, wrap },
   router.get('/metrics/tickers', requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
     // Both aggregates come from the same statement snapshot. Keep numeric amounts exact.
     const { rows: [data] } = await database.query(`
-      WITH donation_totals AS (
+      WITH receipts AS (
+        SELECT currency_code, received_on, gross_amount, available_amount
+        FROM src_course.gift_available_balance
+      ), donation_totals AS (
         SELECT currency_code AS currency, sum(gross_amount)::text AS "grossAmount",
           sum(available_amount)::text AS "adjustedAmount"
-        FROM src_course.gift_available_balance
+        FROM receipts
         GROUP BY currency_code
+      ), calendar AS (
+        SELECT (statement_timestamp() AT TIME ZONE 'Pacific/Guadalcanal')::date AS today
+      ), months AS (
+        SELECT generate_series(date_trunc('month', today::timestamp) - interval '5 months',
+          date_trunc('month', today::timestamp), interval '1 month') AS start, today
+        FROM calendar
+      ), monthly AS (
+        SELECT d.currency, to_char(m.start, 'YYYY-MM') AS month,
+          coalesce(sum(r.gross_amount), 0)::text AS "grossAmount"
+        FROM donation_totals d CROSS JOIN months m
+        LEFT JOIN receipts r ON r.currency_code = d.currency AND r.received_on >= m.start
+          AND r.received_on < m.start + interval '1 month' AND r.received_on <= m.today
+        GROUP BY d.currency, m.start
       )
       SELECT statement_timestamp() AS "asOf",
         (SELECT count(*)::text FROM src_course.inquiry i
           WHERE i.archived_at IS NULL AND EXISTS (
             SELECT 1 FROM src_course.inquiry_revision r WHERE r.inquiry_id=i.inquiry_id
           )) AS inquiries,
+        (SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY m.currency, m.month), '[]'::jsonb)
+          FROM monthly m) AS monthly,
         (SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.currency), '[]'::jsonb)
           FROM donation_totals d) AS donations`);
     res.set('Cache-Control', 'no-store').json({ data });

@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Staff KPI dashboard
+
+**Daniel's request.** Put useful measures and charts directly on the dashboard. This updates the [original chart preview](handoffs/2026-12-01-kpi-chart-refinement-qa.md) for the connected workspace.
+
+**Implementation choices.** Use the unarchived inbox as the denominator for status shares. Overdue replies overlap those statuses. The type chart covers New inquiries only. Show Admins verified gross receipts for six Solomon Islands calendar months by original currency, with the current month through today. Keep all-time gross and adjusted totals distinct. Forecasts, operating coverage and unverified outcomes stay in the labeled preview. No change to public disclosure rules. [API contract](backend/api-contract.md) and [local checks](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard).
+
 ## December 3, 2026 - Employee sign-in only
 
 **Confirmed by Daniel.** The SR&C logo opens the employee username and password form directly. This supersedes the public email sign-in, account creation and profile demo for this release. Administrators still send invitations privately to work email. Keep authenticator setup and code entry on the same page. Guest inquiries and giving remain available without an account. [Current entry flow](handoffs/2026-12-03-logo-login.md) and [production requirements](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).
