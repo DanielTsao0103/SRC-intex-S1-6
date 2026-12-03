@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { focusAdminHeading } from '../app/focusAdminHeading';
 import { AuthError, requestJson } from '../data/authApi';
 import { getDemoState, updateDemo } from '../demo/state';
-import { initialEditor, initialSite, type ImageMetadata, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
+import { initialEditor, initialSite, withSitePicture, type ImageMetadata, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
 import { staticEditorPages } from './registryData';
 
 export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
@@ -47,15 +47,16 @@ function fromServer(row: SavedPage): EditorPage {
 
 function siteFromServer(row: SavedSettings | null, destinations: string[]): SiteEditorState {
   const site = initialSite();
-  if (!row) return { ...site, destinations };
+  if (!row) return { ...site, destinations, usesDefaults: true };
   const latest = row.revisions.at(-1)!;
   return { ...site, destinations, version: row.version, revision: latest.id, saved: latest.document,
-    draft: latest.document, published: row.published ?? site.published };
+    draft: latest.document, published: row.published ?? site.published, usesDefaults: row.published === null };
 }
 
 type EditorChange =
   | { version: number; document: PageDocument | SiteSettings; copySource?: EditorPage['copySource'] }
-  | { version: number; revision: number | undefined };
+  | { version: number; revision: number | undefined }
+  | { version: number; revision: number; slot: string };
 
 function draftVersionMatches(before: number, after?: number): boolean {
   return after === before + 1 || (before > 0 && after === before);
@@ -65,8 +66,9 @@ function draftVersionMatches(before: number, after?: number): boolean {
 async function sendChange<Row extends SavedPage | SavedSettings>(
   id: string, change: EditorChange, expected: PageDocument | SiteSettings,
   select: (workspace: Workspace) => Row | null | undefined,
+  picturePublication?: SiteSettings | null,
 ): Promise<Row> {
-  const command = 'revision' in change ? 'publish' : 'draft';
+  const command = 'slot' in change ? 'publish-picture' : 'revision' in change ? 'publish' : 'draft';
   function matches(row: Row | null | undefined): row is Row {
     const latest = row?.revisions?.at(-1);
     if (!row || !latest || !same(latest.document, expected)) return false;
@@ -74,6 +76,15 @@ async function sendChange<Row extends SavedPage | SavedSettings>(
     if ('document' in change ? !draftVersionMatches(change.version, row.version) : row.version !== change.version + 1)
       return false;
     if ('id' in row ? row.id !== id : id !== '_website') return false;
+    if ('slot' in change) {
+      // The public copy may be a separate revision. The latest draft must still
+      // contain every private edit, including links that were never published.
+      if (id !== '_website' || !same(row.published, picturePublication)) return false;
+      if (picturePublication === null) return row.publishedRevision === null && latest.id === change.revision;
+      if (same(expected, picturePublication))
+        return row.publishedRevision === change.revision && latest.id === change.revision;
+      return row.publishedRevision === change.revision + 1 && latest.id === change.revision + 2;
+    }
     return !('revision' in change) || (latest.id === change.revision &&
       row.publishedRevision === change.revision && same(row.published, expected));
   }
@@ -105,8 +116,8 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 /** Read the visitor endpoint independently, even after recovering a lost publish reply. */
-export async function confirmPublication(id: string, document: PageDocument | SiteSettings) {
-  const page = 'sections' in document ? document : null;
+export async function confirmPublication(id: string, document: PageDocument | SiteSettings | null) {
+  const page = document && 'sections' in document ? document : null;
   const slug = page?.meta?.slug ?? '/';
   const result = await requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(slug)).catch(() => null);
   const confirmed = result && (page
@@ -125,24 +136,32 @@ export async function confirmPublication(id: string, document: PageDocument | Si
   } catch { /* Other tabs can still refresh normally. */ }
 }
 
-export async function sendSettings(site: SiteEditorState, publish: boolean, saveFirst = false): Promise<void> {
+export async function sendSettings(site: SiteEditorState, publish: boolean, saveFirst = false, slot?: string): Promise<void> {
   if (publish && saveFirst) {
     await sendSettings(site, false);
     const fresh = getDemoState().site;
     if (fresh === site || !draftVersionMatches(site.version ?? 0, fresh.version) ||
         !same(fresh.saved, site.draft) || fresh.draft !== fresh.saved)
       throw new AuthError('stale_page', 409);
-    return sendSettings(fresh, true);
+    return sendSettings(fresh, true, false, slot);
   }
   const version = site.version ?? 0;
-  const body = publish ? { version, revision: site.revision } : { version, document: site.draft };
-  const row = await sendChange('_website', body, publish ? site.saved : site.draft, workspace => workspace.site);
+  let body: EditorChange = publish ? { version, revision: site.revision } : { version, document: site.draft };
+  let publication: SiteSettings | null = site.saved;
+  if (publish && slot) {
+    if (!site.revision || !same(site.draft, site.saved)) throw new AuthError('stale_page', 409);
+    body = { version, revision: site.revision, slot };
+    const candidate = withSitePicture(site.published, slot, site.saved.pictures?.[slot]);
+    // Removing the last override restores the site's template, including future updates.
+    publication = same(candidate, initialSite().published) ? null : candidate;
+  }
+  const row = await sendChange('_website', body, publish ? site.saved : site.draft, workspace => workspace.site, publication);
   updateDemo(state => {
     if (state.site !== site) return state;
     const saved = siteFromServer(row, site.destinations ?? []);
     return { ...state, site: { ...saved, past: site.past, future: site.future } };
   });
-  if (publish) await confirmPublication('_website', site.saved);
+  if (publish) await confirmPublication('_website', publication);
 }
 
 /** The canvas needs private history while mounted. Drop it when leaving the staff editor. */
