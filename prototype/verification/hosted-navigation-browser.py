@@ -9,6 +9,40 @@ from urllib.parse import urlparse
 from playwright.sync_api import Page, expect, sync_playwright
 
 
+def check_email(page: Page, role: str) -> None:
+    """Check manual follow-up and simulate outbox states without creating any mail."""
+    summary = '**/api/v1/email-outbox/summary'
+    page.get_by_role('navigation', name='Admin navigation').get_by_role('link', name='Email').press('Enter')
+    queues = page.get_by_role('navigation', name='Follow-up queues')
+    expect(page.get_by_text('Automatic acknowledgments and staff notifications are off.', exact=False)).to_be_visible()
+    expect(queues.get_by_role('link', name='New inquiries')).to_have_attribute('href', '#/admin/inquiries?status=New')
+    expect(queues.get_by_role('link', name='Overdue replies')).to_have_attribute('href', '#/admin/inquiries?overdue=true')
+    expect(page.get_by_role('heading', name='Email outbox')).to_have_count(int(role == 'Admin'))
+    if role == 'Admin':
+        refresh = page.get_by_role('button', name='Refresh outbox')
+        expect(refresh).to_be_enabled()
+        page.route(summary, lambda route: route.abort(), times=1)
+        refresh.press('Enter')
+        expect(page.get_by_text('Outbox counts are unavailable.', exact=False)).to_be_visible()
+        rows = [{'status': status, 'count': i + 1, 'latestCreatedAt': '2026-12-01T12:00:00Z'}
+                for i, status in enumerate(['unknown', 'accepted', 'delivered'])]
+        page.route(summary, lambda route: route.fulfill(json={'data': rows}), times=1)
+        page.get_by_role('button', name='Retry outbox').press('Enter')
+        expect(page.locator('.outbox-states strong')).to_have_text(
+            ['Outcome uncertain · 1', 'Accepted by provider · 2', 'Delivered · 3'])
+        expect(page.locator('.outbox-states time').first).to_have_attribute('datetime', rows[0]['latestCreatedAt'])
+    refresh_counts = page.get_by_role('button', name='Refresh inquiry counts')
+    expect(refresh_counts).to_be_enabled()
+    expect(queues.locator('a span').first).not_to_have_text('')
+    page.route('**/api/v1/inquiry-summary', lambda route: route.abort(), times=1)
+    refresh_counts.press('Enter')
+    expect(page.get_by_role('button', name='Retry inquiry counts')).to_be_visible()
+    expect(queues.locator('a span')).to_have_text(['', ''])
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    queues.get_by_role('link', name='Overdue replies').press('Enter')
+    expect(page.get_by_role('checkbox', name='Overdue only')).to_be_checked()
+
+
 def check_navigation(page: Page, base: str, role: str) -> None:
     """Follow keyboard navigation through sign-in, the staff menu and draft loading."""
     page.goto(base + '/#/login')
@@ -47,6 +81,8 @@ def check_navigation(page: Page, base: str, role: str) -> None:
     expect(menu.get_by_role('link', name='Field review')).to_have_count(int(can_edit))
     editor = menu.get_by_role('link', name='Website editor')
     expect(editor).to_have_count(int(can_edit))
+    check_email(page, role)
+    toggle.press('Enter')
     if can_edit:
         # An older instance may answer during a rolling release. Its rows must
         # stay hidden, with a retry that does not send the reviewer to sign-in.

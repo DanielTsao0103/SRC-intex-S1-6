@@ -63,6 +63,17 @@ try {
   response = () => Response.json({ data: { ...totals, unrelated: 'omitted' } });
   assert.deepEqual((await inquiries.summary()).data, totals);
   assert.equal(new URL(requests.at(-1).url).pathname, '/api/v1/inquiry-summary');
+  const groups = ['failed', 'unknown', 'queued', 'dispatching', 'suppressed', 'accepted', 'sent', 'delivered', 'captured']
+    .map((status, index) => ({ status, count: index + 1, latestCreatedAt: '2026-12-01T00:00:00Z' }));
+  response = () => Response.json({ data: groups.map(row => ({ ...row, extra: 'omitted' })).reverse() });
+  assert.deepEqual((await inquiries.outboxSummary()).data, groups);
+  assert.equal(new URL(requests.at(-1).url).pathname, '/api/v1/email-outbox/summary');
+  assert.equal(requests.at(-1).init.method, 'GET');
+  for (const data of [null, {}, [groups[0], groups[0]], [{ ...groups[0], count: 0 }],
+    [{ ...groups[0], status: 'other' }], [{ ...groups[0], latestCreatedAt: 'unknown' }]]) {
+    response = () => Response.json({ data });
+    await assert.rejects(inquiries.outboxSummary(), e => e.kind === 'invalid-response');
+  }
   const byStatus = { New: 5, Contacted: 0, 'In conversation': 2, 'Partner/Donor': 1, Closed: 0 };
   response = () => Response.json({ data: { ...totals, byStatus: { ...byStatus, unrelated: 'omitted' } } });
   assert.deepEqual((await inquiries.summary()).data, { ...totals, byStatus });

@@ -147,7 +147,7 @@ export function Admin({ route }: { route: Route }) {
   else if (route.path === '/admin/field-review') page = <FieldReview pendingOnly={route.query.get('status') === 'pending'} />;
   else if (route.path === '/admin/content') page = <Content />;
   else if (route.path === '/admin/consent') page = <Consent />;
-  else if (route.path === '/admin/email') page = <Email />;
+  else if (route.path === '/admin/email') page = <Email admin={user?.role === 'Admin'} />;
   else if (route.path === '/admin/employees') page = <Employees />;
   else if (route.path === '/admin/dashboard') page = <Dashboard />;
   else if (route.path === '/admin/settings' && task === 'account' && user) page = <>

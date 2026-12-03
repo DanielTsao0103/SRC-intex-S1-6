@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { liveInquiries } from '../../data/inquiryApi';
 import { statuses } from '../../fixtures/admin';
 import { InquiryCounts } from './InquiryCounts';
-import { Title } from './shared';
+import { Panel, Title } from './shared';
 import './kpi.css';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -89,7 +89,7 @@ export function KpiDashboard() {
   return <div className="kpi-dashboard">
     <Title>KPI dashboard</Title>
     <h2>Inquiries by status</h2>
-    <p>Open a status to see its inquiries. Overdue replies can appear in any status.</p>
+    <p>Choose a status to see its inquiries. Overdue replies are also included in the status counts.</p>
     <InquiryCounts>{counts =>
       <nav className="settings-list inquiry-queues" aria-label="Inquiry queues">
         {statuses.map(status =>
@@ -100,10 +100,9 @@ export function KpiDashboard() {
         <a href="#/admin/inquiries?overdue=true"><strong>Overdue replies</strong><span>{counts?.overdue}</span></a>
       </nav>}
     </InquiryCounts>
-    <details className="workspace-experiment">
-      <summary>Preview funding and impact charts</summary>
-      <ImpactPreview />
-    </details>
+    <Panel title="Funding and impact reports">
+      <p>Reports are unavailable because this dashboard isn’t connected to verified receipts, expenses or community results.</p>
+    </Panel>
   </div>;
 }
 
@@ -111,7 +110,7 @@ function ImpactPreview() {
   const [range, setRange] = useState<'6' | '12'>('6');
   const labels = range === '6' ? months.slice(6) : months;
   const period = `${labels[0]}–${labels.at(-1)}`;
-  return <div className="kpi-dashboard"><div className="kpi-section-heading"><div><p className="kpi-eyebrow">YOUR IMPACT, IN VIEW</p>{liveInquiries ? <h2>Funding and impact preview</h2> : <Title>KPI dashboard</Title>}<p>Follow the funding. See the opportunities. Build for the long run.</p></div><label className="kpi-period">Reporting window preview<select value={range} onChange={event => setRange(event.target.value as '6' | '12')}><option value="6">6 months · Jul–Dec</option><option value="12">12 months · Jan–Dec</option></select></label></div>
+  return <div className="kpi-dashboard"><div className="kpi-section-heading"><div><p className="kpi-eyebrow">YOUR IMPACT, IN VIEW</p><Title>KPI dashboard</Title><p>Follow the funding. See the opportunities. Build for the long run.</p></div><label className="kpi-period">Reporting window preview<select value={range} onChange={event => setRange(event.target.value as '6' | '12')}><option value="6">6 months · Jul–Dec</option><option value="12">12 months · Jan–Dec</option></select></label></div>
     <p className="kpi-preview-note"><span aria-hidden="true"/>Preview only · no data connected. Zeroes show the layout, not actual results or forecasts. Ratios stay uncalculated until valid inputs exist.</p>
     <FundingChart key={range} labels={labels}/>
     <div className="kpi-chart-grid"><SelfSufficiencyChart period={period}/><FundingMix/></div>

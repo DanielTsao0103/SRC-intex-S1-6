@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Compare visit corrections and show actual operational counts
+
+Keep the visit comparison on demand and tied to the current revision. Show aggregate outbox counts to Admins without exposing message contents. Preserve missing funding and outcome data as unavailable. [Staff operations and verification](handoffs/2026-12-03-staff-operations-readback.md) lists the acceptance checks.
+
 ## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
 
 Send the original HTML with the browser’s preferred supported encoding. Break equal preferences in favor of prebuilt Brotli. Keep the public page API live for consent checks. Deploy both readers and writers of a photo position before letting staff set one. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) covers rollout order and recovery.

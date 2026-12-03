@@ -1994,3 +1994,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T10:35:29Z-daniel-page-delivery-and-photo-compatibility
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/browser-compatibility-and-speed`. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) records public contrast and keyboard checks, existing Home parity, delivery packaging and responsive photo compatibility. The 25 frontend suites, 16 delivery checks, 5 editor, 8 CRUD and 6 field PostgreSQL tests passed. The 58 staff scans had no automated findings and 72 enlarged text checks had no page overflow. Verify the real ZIP and both live instances, then enable staff photo controls in a separate release. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T15:48:18Z-daniel-staff-operations-readback
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/staff-workflows-qa`. [Staff operations and verification](handoffs/2026-12-03-staff-operations-readback.md) covers synthetic PostgreSQL results for five editor, eight CRUD and nine field cases. A real loopback app compared visits in separate sessions and retained unsaved decisions. Ten simulated lost delivery replies produced ten receipts and ten distinct visits. The workflow adds no provider, permission grant or migration. See [status](status.md) and [decisions](decisions.md).

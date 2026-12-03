@@ -69,7 +69,14 @@ test('authenticated field visits persist, replay safely and require independent 
   const reviewBody={revisionId:receipt.revisionId,decision:'approved',reason:'Synthetic independent check'};
   assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,sender,reviewBody)).status,403);
   response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody);assert.equal(response.status,200,await response.clone().text());
-  assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody)).status,200);
+  const approved = await response.json();
+  assert.equal(approved.reviewedBy, 'Synthetic Reviewer');
+  assert.ok(Number.isFinite(Date.parse(approved.reviewedAt)));
+  const replay = await request('POST', `/field-entries/${receipt.entryId}/review`, reviewer, reviewBody);
+  assert.deepEqual(await replay.json(), approved, 'A replay must keep the original decision time');
+  const historyFor = (revision, staff = reviewer) => request('GET',
+    `/field-entries/${revision.entryId}/history?revisionId=${revision.revisionId}`, staff);
+  assert.deepEqual((await (await historyFor(receipt)).json()).versions, []);
   assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,decision:'rejected'})).status,409);
   const pendingQueue = async () => (await (await request('GET','/field-entries?status=pending',reviewer)).json()).entries;
   assert.ok(!(await pendingQueue()).some(row => row.entryId === receipt.entryId));
@@ -81,6 +88,26 @@ test('authenticated field visits persist, replay safely and require independent 
   response=await request('GET','/field-entries',reviewer);assert.equal(response.status,200,await response.clone().text());let list=await response.json();const item=list.entries.find(e=>e.entryId===receipt.entryId);assert.equal(item.reviewStatus,'pending');assert.equal(item.minutes,45);
   assert.equal((await pendingQueue()).find(row => row.entryId === receipt.entryId)?.revisionId, next.revisionId);
   assert.equal((await summary(reviewer)).pending, 1, 'Only the latest revision of a corrected visit counts');
+  await t.test('a pending correction has one private comparison, also visible to the recorder', async () => {
+    assert.equal(item.reviewedAt, null);
+    assert.equal(item.reviewedBy, null);
+    assert.equal('versions' in item, false, 'Queue pages should not preload older notes');
+    const result = await historyFor(next);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('cache-control'), 'no-store');
+    const comparison = await result.json();
+    assert.equal(comparison.staffId, users.Reviewer.id);
+    assert.equal(comparison.entryId, receipt.entryId);
+    assert.equal(comparison.revisionId, next.revisionId);
+    assert.deepEqual(comparison.versions, [{
+      revisionId: receipt.revisionId, version: 1, date: payload.date,
+      latitude: '-9.4000000', longitude: '159.9000000', note: payload.note, minutes: 45,
+      reviewStatus: 'approved', reason: reviewBody.reason,
+      reviewedAt: approved.reviewedAt, reviewedBy: approved.reviewedBy,
+    }]);
+    assert.deepEqual((await (await historyFor(next, sender)).json()).versions, comparison.versions);
+    assert.equal((await historyFor(receipt)).status, 409, 'Superseded selection must be refreshed');
+  });
   response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,revisionId:next.revisionId,decision:'rejected'});assert.equal(response.status,200);
   assert.ok(!(await pendingQueue()).some(row => row.entryId === receipt.entryId));
   assert.equal((await summary(reviewer)).pending, 0);
@@ -101,6 +128,27 @@ test('authenticated field visits persist, replay safely and require independent 
   response=await fetch(restartOrigin+'/api/v1/field-entries/sync',{method:'POST',headers:{...sender,origin:restartOrigin,'content-type':'application/json'},body:JSON.stringify(payload)});
   assert.equal(response.status,200);assert.deepEqual(await response.json(),receipt,'A new server replays the original durable receipt');
   response=await fetch(restartOrigin+'/api/v1/field-entries',{headers:reviewer});assert.equal((await response.json()).entries.find(item=>item.entryId===receipt.entryId).reviewStatus,'rejected');
+  await t.test('history stays bounded while keeping the preceding version, last decision and last approval', async () => {
+    let latest = next;
+    for (let version = 3; version <= 8; version++) {
+      const update = await request('POST', '/field-entries/sync', sender, {
+        ...payload, operationId: randomUUID(), baseRevisionId: latest.revisionId,
+        date: '2026-12-02', minutes: null, latitude: 0, longitude: 0, note: 'Correction ' + version,
+      });
+      assert.equal(update.status, 200);
+      latest = await update.json();
+    }
+    const result = await fetch(restartOrigin + `/api/v1/field-entries/${latest.entryId}/history?revisionId=${latest.revisionId}`,
+      { headers: await login('Reviewer') });
+    assert.equal(result.status, 200);
+    const { versions } = await result.json();
+    assert.deepEqual(versions.map(row => [row.version, row.reviewStatus]),
+      [[7, 'superseded'], [2, 'rejected'], [1, 'approved']]);
+    assert.equal(versions[0].minutes, null);
+    assert.equal(versions[0].reviewedAt, null);
+    assert.equal(versions[1].reviewedBy, 'Synthetic Reviewer');
+    assert.equal(versions[2].reviewedAt, approved.reviewedAt);
+  });
   await database.query('DELETE FROM src_course.account_access_role WHERE account_id=$1',[accountMap[users.Sender.id]]);
   assert.equal((await request('GET','/field/bootstrap',sender)).status,403,'A live staff session cannot override removed domain permissions');
 });
@@ -225,6 +273,19 @@ test('Admin explicitly pairs two training employees for one private visit and in
     const history = await page('/field-entries?before=' + first.nextBefore);
     assert.deepEqual(history.entries.map(entry => entry.reviewStatus), ['pending', 'approved']);
     assert.equal((await request('/field-entries?before=invalid', reviewer.headers)).status, 422);
+  });
+  await t.test('the training recorder sees the independent review on their corrected practice visit', async () => {
+    const update = await submit({ ...item, operationId: randomUUID(), baseRevisionId: receipt.revisionId, minutes: 0 });
+    assert.equal(update.status, 200);
+    const latest = await update.json();
+    const path = `/field-entries/${latest.entryId}/history?revisionId=${latest.revisionId}`;
+    const { versions } = await (await request(path, recorder.headers)).json();
+    assert.equal(versions.length, 1);
+    assert.equal(versions[0].reviewedBy, 'Training reviewer');
+    assert.equal(versions[0].reason, decision.reason);
+    assert.equal(versions[0].minutes, 15);
+    assert.equal(versions[0].revisionId, receipt.revisionId);
+    assert.deepEqual((await (await request(path, reviewer.headers)).json()).versions, versions);
   });
   await t.test('Admin rehearses a single website-only grant and permanent withdrawal', () =>
     verifyConsentPractice({ db, request, admin, recorder, reviewer, login }));
