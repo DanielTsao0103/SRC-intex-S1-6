@@ -11,7 +11,7 @@ type SavedPage = {
   published: PageDocument | null; publishedRevision: number | null;
 };
 type SavedSettings = {
-  version: number; published: SiteSettings | null; revisions: { id: number; document: SiteSettings }[];
+  version: number; published: SiteSettings | null; publishedRevision: number | null; revisions: { id: number; document: SiteSettings }[];
 };
 type Workspace = { pages: SavedPage[]; images: string[]; site: SavedSettings | null; destinations: string[] };
 type PublicResult = { page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
@@ -51,10 +51,36 @@ function siteFromServer(row: SavedSettings | null, destinations: string[]): Site
     draft: latest.document, published: row.published ?? site.published };
 }
 
+type EditorChange =
+  | { version: number; document: PageDocument | SiteSettings; copySource?: EditorPage['copySource'] }
+  | { version: number; revision: number | undefined };
+
+/** A committed save can lose its reply. Verify the exact outcome once, without repeating the write. */
+async function sendChange<Row extends SavedPage | SavedSettings>(
+  id: string, change: EditorChange, expected: PageDocument | SiteSettings,
+  select: (workspace: Workspace) => Row | null | undefined,
+): Promise<Row> {
+  const command = 'revision' in change ? 'publish' : 'draft';
+  try {
+    return await requestJson<Row>('POST', '/pages/' + encodeURIComponent(id) + '/' + command, change);
+  } catch (error) {
+    if (!(error instanceof AuthError && error.code === 'unknown_result')) throw error;
+    const workspace = await requestJson<Workspace>('GET', '/pages').catch(() => null);
+    const row = workspace && select(workspace);
+    const latest = row?.revisions.at(-1);
+    // A newer or different edit belongs to another operation. Keep the local draft intact.
+    if (!row || row.version !== change.version + 1 || !latest ||
+        JSON.stringify(latest.document) !== JSON.stringify(expected)) throw error;
+    if ('revision' in change && (latest.id !== change.revision || row.publishedRevision !== change.revision ||
+        JSON.stringify(row.published) !== JSON.stringify(expected))) throw error;
+    return row;
+  }
+}
+
 export async function sendSettings(site: SiteEditorState, publish: boolean): Promise<void> {
   const version = site.version ?? 0;
   const body = publish ? { version, revision: site.revision } : { version, document: site.draft };
-  const row = await requestJson<SavedSettings>('POST', '/pages/_website/' + (publish ? 'publish' : 'draft'), body);
+  const row = await sendChange('_website', body, publish ? site.saved : site.draft, workspace => workspace.site);
   updateDemo(state => {
     if (state.site !== site) return state;
     const saved = siteFromServer(row, site.destinations ?? []);
@@ -97,9 +123,9 @@ export function useWorkspace() {
 
 export async function sendPage(page: EditorPage, publish: boolean): Promise<void> {
   const version = page.version ?? 0;
-  const command = publish ? 'publish' : 'draft';
   const body = publish ? { version, revision: page.revisions.at(-1)?.id } : { version, document: page.draft, copySource: page.copySource };
-  const row = await requestJson<SavedPage>('POST', '/pages/' + encodeURIComponent(page.id) + '/' + command, body);
+  const row = await sendChange(page.id, body, publish ? page.saved : page.draft,
+    workspace => workspace.pages.find(row => row.id === page.id));
   updateDemo(state => {
     const current = state.editor[page.id];
     // An old response cannot repopulate the workspace after sign-out or a reload.

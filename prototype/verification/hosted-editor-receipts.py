@@ -1,0 +1,121 @@
+"""Exercise lost replies on a disposable loopback HTTPS editor and PostgreSQL fixture.
+
+Use the same STAFF_TEST_URL, STAFF_TEST_USERNAME and STAFF_TEST_PASSWORD as
+hosted-editor-browser.py. This creates and publishes synthetic content locally.
+"""
+import os
+from secrets import token_hex
+from urllib.parse import urlparse
+
+from playwright.sync_api import Page, Route, expect, sync_playwright
+
+
+def check_receipts(page: Page, base: str) -> None:
+    page.goto(base + '/#/login')
+    page.get_by_label('Username', exact=True).fill(os.environ['STAFF_TEST_USERNAME'])
+    page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
+    page.get_by_role('button', name='Log in', exact=True).click()
+    page.get_by_role('link', name='Open website editor', exact=True).click()
+    label = 'Local receipt ' + token_hex(4)
+    page.get_by_label('New page name', exact=True).fill(label)
+    page.get_by_role('button', name='Create page', exact=True).click()
+    headline = page.locator('textarea[name="headline"]')
+    expect(headline).to_have_value(label)
+    path = '**/api/v1/pages/*/*'
+    committed = []
+    writes = []
+    reads = []
+    page.on('request', lambda req: reads.append(req.url) if req.url.endswith('/api/v1/pages') else None)
+    page.on('request', lambda req: writes.append(req.url) if req.method == 'POST' and '/api/v1/pages/' in req.url else None)
+
+    def lose_reply(route: Route) -> None:
+        # Forward the request once and wait for the real transaction to commit.
+        response = route.fetch()
+        assert response.status == 200, response.status
+        committed.append(response.json()['version'])
+        route.abort()
+
+    def lost(button: str, message: str) -> None:
+        before = len(writes)
+        before_reads = len(reads)
+        page.route(path, lose_reply, times=1)
+        page.get_by_role('button', name=button, exact=True).click()
+        expect(page.get_by_role('status').filter(has_text=message)).to_be_visible()
+        assert len(writes) == before + 1, 'Never automatically replay an uncertain write'
+        assert len(reads) == before_reads + 1, 'Read back exactly once'
+
+    lost('Save draft', 'Draft saved privately')
+    lost('Publish', 'Published to the website')
+    headline.fill('Second local revision')
+    lost('Save draft', 'Draft saved privately')
+    lost('Publish', 'Published to the website')
+
+    page.locator('.editor-history summary').filter(has_text='Version history').click()
+    page.get_by_role('button', name='Restore revision 1 to draft').click()
+    expect(headline).to_have_value(label)
+    lost('Save draft', 'Draft saved privately')
+    page.reload()
+    expect(headline).to_have_value(label)
+    public_link = page.get_by_role('link', name='View public page in a new tab')
+    with page.expect_popup() as public:
+        public_link.click()
+    expect(public.value.get_by_role('heading', name='Second local revision', exact=True)).to_be_visible()
+    public.value.close()
+    lost('Publish', 'Published to the website')
+    with page.expect_popup() as public:
+        public_link.click()
+    expect(public.value.get_by_role('heading', name=label, exact=True)).to_be_visible()
+    public.value.close()
+
+    page.get_by_role('link', name='Navigation and footer', exact=True).click()
+    tagline = page.get_by_label('Short tagline', exact=True)
+    tagline.fill(label)
+    lost('Save website settings', 'Website settings saved privately')
+    lost('Publish website settings', 'Website settings published')
+    assert committed == [1, 2, 3, 4, 5, 6, 1, 2]
+    page.reload()
+    expect(tagline).to_have_value(label)
+    expect(page.get_by_role('button', name='Publish website settings', exact=True)).to_be_disabled()
+
+    # If the POST never arrives, the old saved settings are not evidence of success.
+    page.route(path, lambda route: route.abort(), times=1)
+    tagline.fill('Keep this unsaved change')
+    page.get_by_role('button', name='Save website settings', exact=True).click()
+    expect(page.get_by_role('status').filter(has_text='Could not confirm')).to_be_visible()
+    expect(tagline).to_have_value('Keep this unsaved change')
+    expect(page.get_by_role('button', name='Save website settings', exact=True)).to_be_enabled()
+    assert len(writes) == 9
+
+    # A second tab can produce the expected version number with different work.
+    other = page.context.new_page()
+    other.goto(page.url)
+    other.get_by_label('Short tagline', exact=True).fill('Saved by another tab')
+    other.get_by_role('button', name='Save website settings', exact=True).click()
+    expect(other.get_by_role('status').filter(has_text='Website settings saved privately')).to_be_visible()
+    other.close()
+    before_reads = len(reads)
+    page.route(path, lambda route: route.abort(), times=1)
+    tagline.fill('Different work in this tab')
+    save = page.get_by_role('button', name='Save website settings', exact=True)
+    save.click()
+    expect(page.get_by_role('status').filter(has_text='Could not confirm')).to_be_visible()
+    expect(tagline).to_have_value('Different work in this tab')
+    expect(save).to_be_enabled()
+    assert len(reads) == before_reads + 1
+    save.click()
+    expect(page.get_by_role('status').filter(has_text='Another change was saved')).to_be_visible()
+    expect(tagline).to_have_value('Different work in this tab')
+    assert len(reads) == before_reads + 1, 'Known conflicts need no recovery fetch'
+    assert len(writes) == 11
+
+
+if __name__ == '__main__':
+    url = os.environ['STAFF_TEST_URL'].rstrip('/')
+    if urlparse(url).scheme != 'https' or urlparse(url).hostname not in {'localhost', '127.0.0.1', '::1'}:
+        raise ValueError('Use a disposable loopback HTTPS fixture.')
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(channel='chrome')
+        context = browser.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 960})
+        check_receipts(context.new_page(), url)
+        browser.close()
+    print('PASS lost page, restore and settings replies, reload, explicit publication and unsaved failure')
