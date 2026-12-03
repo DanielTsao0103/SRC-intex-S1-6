@@ -4,6 +4,7 @@ import { Landscape } from '../../components/Landscape';
 import { SocialLinks } from '../../components/SocialPresence';
 import { pillars, type InquiryType } from '../../fixtures/public';
 import { Needed, NEEDED, Marked } from '../../components/Needed';
+import { UniversityBoard } from '../../components/UniversityBoard';
 import { ImpactDashboard } from '../../components/ImpactDashboard';
 import '../../styles/story-pages.css';
 
@@ -61,9 +62,10 @@ export function StaticPage({ path }: { path: string }) {
   const pillar = pillars.find(p => path === `/pillars/${p.slug}`);
   if (pillar) return <PillarPage slug={pillar.slug} name={pillar.name}/>;
   // Solomon Islands page is hidden for now (archived); route falls through to not found.
-  if (path === '/university-project-board') return <article className="story-page"><Lead id="university-heading" kicker="University project board" title="Real problems for student teams."><p>SR&amp;C is setting up a project board where university teams can apply to work on open problems in the Solomon Islands. Reviewers score each application, approved teams receive funding at milestones, and each milestone ends with a progress report.</p></Lead>
+  if (path === '/university-project-board') return <article className="story-page"><Lead id="university-heading" kicker="For universities" title="Real problems for student teams."><p>SR&amp;C is setting up a project board where university teams can apply to work on open problems in the Solomon Islands. Reviewers score each application, approved teams receive funding at milestones, and each milestone ends with a progress report.</p></Lead>
     <div className="story-values">{[['01','Apply','Student teams choose an open problem from the board and send an application.',NEEDED+': how and when teams apply, and what an application includes.'],['02','Get reviewed','Reviewers score each application against a rubric.',NEEDED+': the scoring rubric and who the reviewers are.'],['03','Build and report','Approved teams receive funding at milestones and write a progress report at each one.',NEEDED+': milestone amounts, timing and the report format.']].map(([n,title,copy,gap])=><section className="story-value" key={title}><span>{n} / Step</span><h2>{title}</h2><p>{copy}</p><p><Marked text={gap}/></p></section>)}</div>
-    <Pending title="Open problems on the board" items={['The list of open problems, each with a short description','Which problems are open now and which are closed','Eligibility: who can apply (schools, majors, team size)']}/>
+    <UniversityBoard/>
+    <Pending title="Still to add" items={['Eligibility: who can apply (schools, majors, team size)']}/>
     <Facts tint="blue" title="What teams can expect" items={[['Funding at milestones','Approved teams are paid as they reach milestones, not all at once.'],['A reviewer score','Every application is scored, so teams know how they were judged.'],['A progress report each time','Each milestone ends with a report, so donors and SR&C can see what was done.']]}/>
     <div className="story-action-row"><a className="pill pill-dark" href="#/inquiry?type=university">Start a university inquiry <span aria-hidden="true">↗</span></a><a className="text-link" href="#/work-with-us">Back to Work With Us <span aria-hidden="true">→</span></a></div></article>;
   if (path === '/businesses') return <article className="story-page"><Lead id="businesses-heading" kicker="Our businesses" title="A job first, then a business."><p>SR&amp;C is starting small businesses that it owns and staffs with community members. Employees learn to hold a job here before they run a business of their own.</p></Lead><section className="story-feature"><h2>Why we are doing this</h2><p>SR&amp;C made more than 600 microloans to members who had taken the Church’s Starting and Growing a Business class. Most of those businesses did not succeed. Most borrowers had never held a job, and business money often went to family needs. Our new model puts a job first.</p></section>

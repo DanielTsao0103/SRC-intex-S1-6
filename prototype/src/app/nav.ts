@@ -1,5 +1,5 @@
 export const navigation = [
-  ['/', 'Home'], ['/about', 'About'],
+  ['/', 'Home'], ['/about', 'About'], ['/university-project-board', 'Universities'],
   ['/volunteer', 'Volunteer'], ['/impact', 'Accountability'], ['/work-with-us', 'Work With Us'],
 ] as const;
 export const footerLinks = [
