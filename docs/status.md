@@ -886,3 +886,7 @@ Verified during the December 2 check that the production staff setup endpoint re
 ## December 2 live backend audit
 
 **Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
+
+## December 2 inquiry and field patch verification
+
+**Verified result.** The [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31) and [staff field shortcut](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) passed local browser checks. The inquiry test verified the expected rows in disposable PostgreSQL. Both pull requests are open for review. The [audit handoff](handoffs/2026-12-02-live-backend-audit.md#patch-handoff) records the branch results and the pending hosted checks.
