@@ -1,17 +1,13 @@
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from 'react';
-import { AuthError, authMessage, currentUser, login, logout, refreshSession, sessionChecked, subscribeAuth } from '../../data/authApi';
+import { useState, type FormEvent } from 'react';
+import { AuthError, authMessage, login } from '../../data/authApi';
 import '../../styles/login.css';
 
 export function Login() {
-  const user = useSyncExternalStore(subscribeAuth, currentUser);
-  const checked = useSyncExternalStore(subscribeAuth, sessionChecked);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
-  useEffect(() => { refreshSession().catch(() => {}); }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -21,19 +17,6 @@ export function Login() {
     catch (caught) { setError(authMessage(caught)); if (caught instanceof AuthError && caught.code === 'invalid_credentials') setPassword(''); }
     finally { setBusy(false); }
   }
-
-  if (user) return <div className="login-page">
-    <p className="login-back"><a href="#/">&larr; Back to home</a></p>
-    <h1 tabIndex={-1}>You&rsquo;re signed in</h1>
-    <p className="login-lead">Signed in as <strong>{user.displayName || user.username}</strong> ({user.role}).</p>
-    <div className="login-card login-signed-in">
-      <div className="login-actions">
-        <a className="pill pill-dark" href="#/admin">Open staff area <span aria-hidden="true">↗</span></a>
-        {user.role === 'Admin' && <a className="pill pill-white" href="#/admin/employees">Manage employee accounts</a>}
-        <button type="button" className="button-secondary" onClick={() => { logout().catch(() => {}); }}>Sign out</button>
-      </div>
-    </div>
-  </div>;
 
   return <div className="login-page">
     <p className="login-back"><a href="#/">&larr; Back to home</a></p>
@@ -53,7 +36,7 @@ export function Login() {
         <div role="alert" aria-live="assertive">{error && <p id="login-error" className="login-error">{error}</p>}</div>
         <button className="login-submit" type="submit" disabled={busy || !username.trim() || !password}>{busy ? 'Signing in…' : 'Log in'}</button>
       </form>
-      <p className="login-note">{checked ? 'Forgot your password? Ask an administrator to reset it.' : 'Checking for an existing session…'}</p>
+      <p className="login-note">Forgot your password? Ask an administrator to reset it.</p>
     </div>
   </div>;
 }

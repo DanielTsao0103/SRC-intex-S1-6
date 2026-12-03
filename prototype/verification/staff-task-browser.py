@@ -15,16 +15,32 @@ def sign_in(page: Page, base: str, username: str, password: str) -> None:
     """Use the public sign-in form and the staff entry the employee actually sees."""
     page.goto(base + '/#/login')
     page.get_by_label('Username', exact=True).fill(username)
-    page.get_by_label('Password', exact=True).fill(password)
+    page.locator('input[autocomplete="current-password"]').fill(password)
     page.get_by_role('button', name='Log in', exact=True).click()
-    page.get_by_role('link', name='Open staff area').click()
+    expect(page).to_have_url(base + '/#/admin')
     expect(page.get_by_role('heading', name='Staff overview')).to_be_visible()
 
 
 def check_tasks(browser: Browser, base: str, username: str, password: str) -> None:
     """Exercise an administrator, an editor following up inquiries, and a read-only viewer."""
-    admin = browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    admin_context = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    admin = admin_context.new_page()
     sign_in(admin, base, username, password)
+    # A fresh tab must restore the HttpOnly cookie and skip the login screen.
+    returning = admin_context.new_page()
+    returning.goto(base + '/#/')
+    lookups = []
+    returning.route('**/api/v1/session', lambda route: lookups.append(route), times=1)
+    with returning.expect_request('**/api/v1/session'):
+        returning.get_by_role('banner').get_by_role('link', name='SR&C', exact=True).click()
+    expect(returning.get_by_text('Checking your sign-in…')).to_be_visible()
+    expect(returning.get_by_label('Username', exact=True)).to_have_count(0)
+    lookups[0].continue_()
+    expect(returning).to_have_url(base + '/#/admin')
+    expect(returning.get_by_role('heading', name='Staff overview')).to_be_visible()
+    returning.go_back()
+    expect(returning).to_have_url(base + '/#/')
+    returning.close()
     admin.get_by_role('link', name='Add staff member').click()
     form = admin.get_by_role('form', name='Create employee account')
     name = form.get_by_label('Username', exact=True)
@@ -63,7 +79,7 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     apply_role.click()
     expect(admin.locator('.account-status')).to_contain_text('changed to Editor')
     assert len(changes) == 2
-    admin.close()
+    admin_context.close()
 
     # Only demote the throwaway administrator this test created.
     second_admin = browser.new_page()
@@ -71,7 +87,8 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     second_admin.get_by_role('link', name='Add staff member').click()
     second_admin.get_by_label('Role for ' + accounts['Admin'], exact=True).select_option('Editor')
     second_admin.get_by_role('button', name='Apply role for ' + accounts['Admin']).click()
-    expect(second_admin.get_by_role('heading', name='Staff sign in required')).to_be_visible()
+    expect(second_admin.get_by_role('heading', name='Employee log in')).to_be_visible()
+    expect(second_admin.get_by_role('button', name='Create account')).to_have_count(0)
     second_admin.close()
 
     editor = browser.new_page(viewport={'width': 1280, 'height': 844})
@@ -108,6 +125,15 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     brand.fill('Test staff preview')
     editor.get_by_role('button', name='Save website settings').click()
     expect(editor.get_by_role('button', name='Publish website settings')).to_be_enabled()
+    editor.get_by_role('button', name='Sign out', exact=True).click()
+    expect(editor).to_have_url(base + '/#/login')
+    expect(editor.get_by_label('Username', exact=True)).to_be_visible()
+    editor.goto(base + '/#/admin/dashboard')
+    editor.get_by_label('Username', exact=True).fill(accounts['Editor'])
+    editor.locator('input[autocomplete="current-password"]').fill(secret)
+    editor.get_by_role('button', name='Log in', exact=True).click()
+    expect(editor.get_by_role('heading', name='KPI dashboard')).to_be_visible()
+    expect(editor).to_have_url(base + '/#/admin/dashboard')
     editor.close()
 
     viewer = browser.new_page(viewport={'width': 320, 'height': 700})

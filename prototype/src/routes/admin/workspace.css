@@ -20,7 +20,7 @@
 .staff-site .workspace-group a[aria-current="page"] { background: #e1ebfc; color: #194d9c; font-weight: 650; }
 .workspace-profile { display: grid; gap: .2rem; margin: 1rem .5rem .25rem; font-size: .82rem; overflow-wrap: anywhere; }
 .workspace-profile span { color: var(--color-muted); }
-.workspace-profile a { width: fit-content; }
+.workspace-profile button { width: fit-content; min-height: 44px; }
 .workspace-demo-controls { margin: .5rem; }
 .staff-workspace-shell .workspace-demo-controls summary { font-size: .8rem; }
 .workspace-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; margin-block: 1rem 2rem; }

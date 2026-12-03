@@ -1,20 +1,41 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
-import { currentUser, refreshSession, sessionChecked, subscribeAuth } from '../../data/authApi';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { focusAdminHeading } from '../../app/focusAdminHeading';
+import { currentUser, refreshSession, subscribeAuth } from '../../data/authApi';
+import { Login } from '../public/Login';
 
 // The staff area needs a real signed-in employee. Production verification builds set
 // VITE_REQUIRE_STAFF_LOGIN=false so the demo suites can exercise the synthetic pages.
 const required = import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false';
 
-export function StaffGate({ children }: { children: ReactNode }) {
+export function StaffGate({ children }: { children?: ReactNode }) {
+  const loginRoute = children === undefined;
+  const checkSession = required || loginRoute;
   const user = useSyncExternalStore(subscribeAuth, currentUser);
-  const checked = useSyncExternalStore(subscribeAuth, sessionChecked);
-  useEffect(() => { if (required) refreshSession().catch(() => {}); }, []);
-  if (!required || user) return <>{children}</>;
-  return <div className="login-page">
-    <h1 tabIndex={-1}>{checked ? 'Staff sign in required' : 'Checking your sign in'}</h1>
-    {checked
-      ? <><p className="login-lead">The staff area is for SR&amp;C employees. Sign in with the account an Admin created for you.</p>
-        <div className="login-card login-signed-in"><div className="login-actions"><a className="pill pill-dark" href="#/login">Go to employee log in</a></div></div></>
-      : <p className="login-lead" role="status">One moment.</p>}
-  </div>;
+  const [checked, setChecked] = useState(false);
+  const showedForm = useRef(false);
+  useEffect(() => {
+    if (!checkSession) return;
+    let active = true;
+    void refreshSession().catch(() => {}).finally(() => { if (active) setChecked(true); });
+    return () => { active = false; };
+  }, [checkSession]);
+
+  useEffect(() => {
+    // Replace the login entry so Back returns to the page visited before sign-in.
+    if (!checked) return;
+    if (loginRoute && user) {
+      window.location.replace('#/admin');
+      return;
+    }
+    // A session check can change the page heading without changing its hash.
+    const heading = document.querySelector('main h1');
+    if (heading) document.title = `${heading.textContent} | SR&C prototype`;
+    if (user && showedForm.current) focusAdminHeading();
+    showedForm.current = !user;
+  }, [loginRoute, checked, user]);
+
+  if (!checkSession) return <>{children}</>;
+  if (!checked) return <p className="login-page" role="status">Checking your sign-in…</p>;
+  if (!user) return <Login />;
+  return <>{children}</>;
 }

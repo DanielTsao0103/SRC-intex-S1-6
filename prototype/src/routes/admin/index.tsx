@@ -9,7 +9,7 @@ import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools
 import { Control, Title } from './shared';
 import './admin.css';
 import './workspace.css';
-import { currentUser, subscribeAuth } from '../../data/authApi';
+import { authMessage, currentUser, logout, subscribeAuth } from '../../data/authApi';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
 const navigation = [
   { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['field-review', 'Field review']] },
@@ -55,6 +55,14 @@ export function Admin({ route }: { route: Route }) {
   const sidebar = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const user = useSyncExternalStore(subscribeAuth, currentUser);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+  async function signOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    try { await logout(); window.location.replace('#/login'); }
+    catch (error) { setSignOutError(authMessage(error)); setSigningOut(false); }
+  }
   const state = useDemoState();
   // Signed-in staff use their assigned role throughout the sample workflows.
   useLayoutEffect(() => {
@@ -127,7 +135,9 @@ export function Admin({ route }: { route: Route }) {
         )}</nav>
         {user && <div className="workspace-profile">
           <strong>{user.displayName || user.username}</strong>
-          <span>{user.role}</span><a href="#/login">My account</a>
+          <span>{user.role}</span>
+          <button type="button" className="button-secondary" disabled={signingOut} onClick={signOut}>Sign out</button>
+          {signOutError && <p role="alert">{signOutError}</p>}
         </div>}
         {!user && <details className="workspace-demo-controls" open>
           <summary>Demo controls</summary>
