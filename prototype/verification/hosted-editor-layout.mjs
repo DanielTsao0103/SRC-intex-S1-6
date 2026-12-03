@@ -45,7 +45,7 @@ const harness = `
 `;
 const output = await build({
   stdin: { contents: harness, resolveDir: fileURLToPath(new URL('../', import.meta.url)), loader: 'tsx' },
-  write: false, bundle: true, jsx: 'automatic', loader: { '.css': 'empty' },
+  write: false, bundle: true, jsx: 'automatic', loader: { '.css': 'empty', '.png': 'dataurl' },
   define: { 'import.meta.env': JSON.stringify({ BASE_URL: '/', VITE_WEBSITE_API: 'true' }) },
 });
 

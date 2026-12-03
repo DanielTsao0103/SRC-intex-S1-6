@@ -2299,9 +2299,29 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 - The AWS workflow completed stable release health, database readiness, and staff setup checks. The public field page returned 200 and included the new navigation and confirmed-send text. The link was emailed to the requester.
 - Open: the existing workspace requires staff sign-in and its offline passphrase. Confirm the School Fee Support delivery receipt from the authenticated workspace and check whether a separate authorized staff account can open it.
 
+## 2026-12-03T22:35:22Z - daniel-authenticator-store-codes
+
+- Daniel Tsao requested scannable store links for staff using a computer. Codex implemented the [decision](decisions.md#december-3-2026---authenticator-installation) on `daniel/authenticator-store-codes`. The live signed-out guide had two links and no install images.
+- Updated `Login.tsx`, two local PNGs, `login.css` and the [staff guide](backend/staff-cognito-mfa.md#first-time-installation). Each public store link now wraps its own QR image. The private pairing code stays separate. No authentication or server changes.
+- [Local results](status.md#december-3-2026---authenticator-store-codes) include 16 successful screenshot decodes against the official store URLs. Updated the staff browser test for QR images, the current login link and the practice-only notice. The hosted layout test now loads PNGs. The normal build, all 27 frontend suites and synthetic staff browser checks passed.
+- Daniel and the release owner still need to review, release and confirm scanning on physical phones. The [two-step sign-in card](https://trello.com/c/0KgQobji) belongs to Seth and was left unchanged.
+
 ## 2026-12-03T22:39:00Z-seth-public-ticker-aws-release
 
 Seth asked Codex to apply migration 104 through the production owner path, deploy PR #80 to AWS, and compare both public tickers in a fresh browser with redacted PostgreSQL. The work used `codex/measurement-ticker-preview` and merged `main` at `3ca7005`. The owner transaction verified the preceding ledger, applied 104 with restricted app grants and confirmed ledger entry 38. The [deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47216680137) succeeded and Beanstalk reached Ready/Green. Fresh Home and Impact tabs showed both empty states. The app API returned HTTP 200 and matched the independent read-only production query with an empty donations list and null inquiry range. No production releases were created. The [release handoff](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback) and [status](status.md) record the evidence. Staff disclosure approval and a populated production comparison are pending. Site-wide program figures are separate checklist work.
+
+## 2026-12-03T22:41:21Z - daniel-device-aware-authenticator
+
+- Daniel Tsao asked Codex to simplify the store chooser and detect phone, tablet or computer. On `daniel/authenticator-store-codes`, the [revised decision](decisions.md#december-3-2026---device-aware-authenticator-installation) supersedes showing both download codes together.
+- Changed `Login.tsx`, `login.css`, the [browser test](../prototype/verification/staff-mfa-browser.py), [staff instructions](backend/staff-cognito-mfa.md#first-time-installation), AGENTS.md and [status](status.md#december-3-2026---one-store-at-a-time). Choose one store on desktop, open the matching listing directly on mobile or switch devices. On mobile the setup key option comes first when available. The install guide hides private pairing while open.
+- Verified the build, all 27 frontend suites, keyboard access, synthetic staff flows and five emulated device profiles. All 16 rendered download codes decoded to the selected URL at 320, 390, 768 and 1280 pixels across login and pairing. Four mobile profiles opened their expected URLs with store requests intercepted locally.
+- Local only. The prior public push was blocked by automatic approval review. Daniel owns publication approval. Hardware scans, native store launches, installation and deployment remain unverified.
+
+## 2026-12-03T22:50:30Z - daniel-pairing-preview
+
+- Daniel asked Codex to show the website with the account QR first and a separate way to install the app. On `daniel/authenticator-store-codes`, synced main at `fadba83` and retained both concurrent log entries. The [decision](decisions.md#december-3-2026---pairing-qr-first) supersedes the key-first mobile view.
+- Updated the pairing section of `Login.tsx`, `login.css`, the [browser test](../prototype/verification/staff-mfa-browser.py), AGENTS.md and [setup guide](backend/staff-cognito-mfa.md#first-time-installation). The store chooser is below the private QR and temporarily replaces the account controls.
+- [Verified locally](status.md#december-3-2026---pairing-preview) with a normal build, synthetic sign-in tests on desktop and five mobile profiles, 16 download QR decodes and four intercepted mobile store destinations. Opened the local site with a non-enrolling sample QR. No real account was used. Daniel owns publication approval after the previous public push was blocked. Physical device checks and live release remain open.
 
 ## 2026-12-03T22:51:00Z-seth-home-approved-program-figures
 
