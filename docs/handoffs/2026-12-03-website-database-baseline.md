@@ -41,3 +41,9 @@ Antigravity independently reviewed the earlier field release checkout at `ddd947
 ## Open acceptance checks
 
 Authenticated workflows, restricted SQL row matching, labeled demo persistence, and fully API-backed hosted public content remain open. The existing Education empty state passes the observed browser check for released field observations. Protected client figures and photo approvals require source evidence before they can be included in a publication change.
+
+## First implementation change on `codex/education-approved-results`
+
+The hosted Education page uses the released field-results API and displays its empty state when no observations are eligible. The labeled, bundled project cards, story and placeholder photographs appear in the standalone prototype. The existing historical figures still need the separate approved-data cutover.
+
+Verified with mocked empty publication and field-results responses in local Chrome at 320, 390 and 1280 px. A focused DOM check exercised both build modes and confirmed that the hosted Education route requests the public page and field-results APIs, while the standalone route still shows labeled sample content. The branch has no schema or runtime configuration changes. Hosted verification follows review and release.

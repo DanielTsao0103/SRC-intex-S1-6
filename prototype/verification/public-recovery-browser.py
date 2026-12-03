@@ -18,6 +18,7 @@ ORIGIN = 'https://preview.test/'
 def check_page(page: Page, width: int) -> None:
     """Repeat a failed publication read, recover on the same route, then check hidden pages."""
     attempts = 0
+    hide_education = True
 
     def serve(route: Route) -> None:
         nonlocal attempts
@@ -31,8 +32,12 @@ def check_page(page: Page, width: int) -> None:
                 if attempts < 3:
                     route.fulfill(status=503, json={'code': 'unavailable'})
                     return
-            route.fulfill(json={'page': None, 'hidden': ['about', 'education'],
+            hidden = ['about', 'education'] if hide_education else ['about']
+            route.fulfill(json={'page': None, 'hidden': hidden,
                                 'site': None, 'destinations': ['/', '/work-with-us']})
+        elif url.path == '/api/v1/public/field/results':
+            assert parse_qs(url.query) == {'pillar': ['EDU']}
+            route.fulfill(json={'asOf': None, 'entries': [], 'monthly': [], 'truncated': False})
         else:
             asset = DIST / (url.path.lstrip('/') or 'index.html')
             if asset.is_file() and DIST in asset.resolve().parents:
@@ -73,7 +78,12 @@ def check_page(page: Page, width: int) -> None:
 
     page.goto(ORIGIN + '#/mentorship')
     expect(heading).to_contain_text('Mentoring helps')
-    print(f'PASS {width}px repeat failure, keyboard retry, hidden and archived routes, mentorship')
+    hide_education = False
+    page.goto(ORIGIN + '#/pillars/education')
+    expect(heading).to_have_text('Keeping children in school.')
+    expect(page.get_by_text('No released observations in this view.')).to_be_visible()
+    expect(page.locator('main .sample-badge')).to_have_count(0)
+    print(f'PASS {width}px public recovery, hidden routes, mentorship, and Education without samples')
 
 
 if __name__ == '__main__':
