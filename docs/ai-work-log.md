@@ -1611,3 +1611,10 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-03T01:12:10Z - Daniel - independent database build verification
 
 Daniel asked Codex to verify and start building the application database. Comparing the live PostgreSQL catalog and migration ledger to main showed the full checked-in schema was already installed. Codex ran a reversible live write as the migration owner and rebuilt from scratch on local PostgreSQL using the restricted runtime login for verification. No live DDL or grant changes were needed. The inquiry feature owner still needs to verify the deployed browser workflow. Documentation only on main. [Live receipt and test scope](handoffs/2026-12-02-live-db-migration.md) · [Current status](status.md)
+
+## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
+
+- **Requester and scope.** Daniel asked Codex to validate website workflows, database fields, CRUD reliability and delivery from GitHub to AWS.
+- **Verified result.** Checked the live Beanstalk version, load balancer, certificate, S3 object checksum, every packaged public asset and 31 signed-out browser routes. Rebuilt and verified all 35 migrations. Tested employee management from the packaged UI against restricted PostgreSQL, reran PR 23's retry-to-archive browser journey, and ran the separate local application's full default regression and 118-table lifecycle check.
+- **Evidence and files.** The [workflow matrix](handoffs/2026-12-02-aws-vertical-slice-validation.md) maps observed behavior to fields and distinguishes the deployed commit, inquiry PR and local development build. [Current status](status.md). Context-only writeback on `main`. No new requirement or architecture decision.
+- **Open work.** The course DNS operator and AWS operator own certificate validation and the HTTPS listener. The inquiry owner owns review and hosted acceptance of PR 23. Public authenticated CRUD and real external-provider delivery remain unverified.

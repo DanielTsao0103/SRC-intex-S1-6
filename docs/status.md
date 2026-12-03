@@ -846,3 +846,7 @@ The team CRUD integration branch imports the applied migration sources and grant
 ## 2026-12-03T01:12:10Z - Live database build verified
 
 The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
+
+## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
+
+**Verified result.** Beanstalk is serving commit `8018a3c`. All 38 public assets match the deployed artifact, private database readiness passes, and the public hostname goes directly to the load balancer. Its only listener is HTTP. Employee account and session changes passed in a disposable browser-to-PostgreSQL test of the packaged release. The hosted inquiries, editor, field workflows and dashboards still use demo data. The inquiry branch passed its submission, retry, update and archive test separately. [Workflow matrix, database fields, delivery evidence and HTTPS dependency](handoffs/2026-12-02-aws-vertical-slice-validation.md)
