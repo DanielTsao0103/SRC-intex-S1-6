@@ -1,0 +1,13 @@
+{
+  "name": "src-staff-mfa-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node local.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "otpauth": "9.6.0",
+    "qrcode": "1.5.4"
+  }
+}

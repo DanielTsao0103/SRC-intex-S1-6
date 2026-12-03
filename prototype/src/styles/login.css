@@ -11,6 +11,30 @@
 .login-card .login-submit:disabled { opacity: .6; cursor: progress; }
 .login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; }
 .login-note { margin: 18px 0 0; font-size: 13px; color: #516078; line-height: 1.5; }
+.login-managed { padding: clamp(20px, 5vw, 32px); color: #0a1a33; }
+.login-managed p { margin: 0 0 16px; line-height: 1.5; }
+.login-managed :is(.login-submit, .login-setup) { width: 100%; padding: 12px 16px; line-height: 1.3; }
+.login-enroll { margin-top: 24px; padding-top: 22px; border-top: 1px solid #d8e4f2; }
+.login-enroll h2 { margin: 0 0 8px; font-size: 21px; line-height: 1.2; letter-spacing: -.02em; }
+.login-enroll p, .login-help p { color: #405570; font-size: 15px; }
+.login-guide { margin: 0 0 18px; background: #f2f7fc; border-radius: 14px; padding: 0 16px; }
+.login-guide summary { padding: 14px 0; font-size: 16px; font-weight: 700; color: #174d79; cursor: pointer; }
+.login-guide[open] { padding-bottom: 16px; }
+.login-guide ol { padding-inline-start: 1.3em; margin: 0; line-height: 1.45; }
+.login-guide li { margin-bottom: 18px; }
+.login-guide li::marker { color: #174d79; font-weight: 700; }
+.login-guide li p { margin: 6px 0 10px; }
+.login-guide > p { border-top: 1px solid #c4d8ec; padding-top: 12px; margin: 0; }
+.login-stores { display: grid; gap: 8px; }
+.login-stores a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; text-align: center; border-radius: 12px; background: #fff; border: 1px solid #6a8fab; color: #174d79; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; font-weight: 700; }
+.login-stores a:hover { background: #e6f1ff; }
+.login-guide a:focus-visible { outline: 3px solid #174d79; outline-offset: 2px; }
+.login-setup { min-height: 48px; border: 1px solid #386b96; border-radius: 100px; background: white; font: 700 16px Figtree, sans-serif; color: #174d79; cursor: pointer; }
+.login-setup:hover { background: #eff7ff; }
+.login-help { margin-top: 14px; }
+.login-help summary { padding: 12px 0; color: #174d79; font-size: 15px; font-weight: 700; cursor: pointer; }
+.login-help p:last-child { margin-bottom: 0; }
+.login-managed :is(button, summary):focus-visible { outline: 3px solid #174d79; outline-offset: 3px; }
 .account-manager { margin-top: 32px; }
 .account-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: end; margin: 16px 0; }
 .account-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }

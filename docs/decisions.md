@@ -1,5 +1,53 @@
 # Decision register
 
+## December 3, 2026 - Guide new staff before they start authentication
+
+**Confirmed decision.** Daniel requested help for staff without an authenticator and authorized merging once ready and tested. **Implementation choice.** Offer one free example with official store links in an expandable guide before the Cognito redirect. Keep compatible apps usable and distinguish new invitations from approved phone replacements. Merging the code leaves the active password configuration in place until production identities and enrollment are ready. See [setup and release checks](backend/staff-cognito-mfa.md#first-time-installation).
+
+## December 3, 2026 - Authorize one recovery test invitation
+
+**Confirmed decision.** Daniel approved the [second staging invitation](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) for the separate Viewer. Keep the administrator’s authenticator intact and limit the replacement rehearsal to the Viewer.
+
+## December 3, 2026 - Keep recovery testing separate from the staging administrator
+
+**Implementation choice.** The local staging server can optionally map a second approved Cognito identity to a Viewer for the [recovery rehearsal](backend/staff-cognito-mfa.md#recovery-rehearsal). This lets the administrator verify session revocation without losing access. The mapping is off by default. No new invitation or production access is implied.
+
+## December 3, 2026 - Separate setup from everyday staff sign-in
+
+**Implementation choice.** The [staff page](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) offers first-time setup and returning sign-in in Cognito mode. This extends the earlier local demo choice to the application source. Both paths require signed MFA evidence before granting access. Staff can read lost-phone instructions, while the identity administrator retains control of factor removal. These changes remain local and require review before deployment.
+
+## December 3, 2026 - Replace the local Cognito test client
+
+**Implementation choice.** Keep the same staging user and invitation. Use a [separate client with initial authentication enabled](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) because the original client was configured for refresh alone and our role cannot update it. Opt the local demo into a separate enrollment route to let Cognito register the first factor. Keep the signed MFA checks on both callbacks, the hosted client and production unchanged.
+
+## December 2, 2026 - Staging enrollment and local testing
+
+**Confirmed decision.** Daniel authorized a single personal staging invitation. **Implementation choice.** Use a dedicated public loopback client with PKCE and a disposable staff database for the [local test](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app). Keep production configuration separate. Individual work-email invitations for future hires and operator-assisted recovery are proposals.
+
+## December 2, 2026 - Authenticator app selected for staging
+
+**Confirmed decision.** Daniel selected password plus an authenticator-app code for the first release. Passkeys are deferred. The [staging access request](handoffs/2026-12-02-staff-mfa-staging-access.md) proposes administrator provisioning and a temporary pool-scoped test role. Daniel has not authorized a live cutover.
+
+## December 2, 2026 - Simplest staff MFA rollout
+
+**Assistant proposal.** Finish the existing password and authenticator flow first if the project administrator can provision Cognito. The local demo already covers enrollment, repeat sign-in and recovery. Codes work without roaming service after setup. Passkeys are easier for daily use, but the standalone test still needs account linking and recovery. Prefer [Cognito's verified passkeys](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html) as a later option under the same provider. This refines the [prototype proposal](#december-2-2026---passkey-implementation-proposal) and leaves the team's production decision open.
+
+## December 2, 2026 - Passkey implementation proposal
+
+Daniel asked whether device unlock requires an external service. Codex verified a local browser and server flow with a virtual device. The proposal uses one passkey button and a free server library for the local prototype. The team can use Cognito's built-in passkeys if it retains managed identity. Production ownership and account recovery remain open. [Passkey feasibility](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)
+
+## December 2, 2026 - Staff travel and low-connectivity sign-in
+
+Daniel prioritizes ease of use for US employees traveling to the Solomon Islands. His proposed geographic limit conflicts with the assignment's staff-wide wording if local employees also have staff access. Codex recommends same-device, user-verified passkeys as the target experience with authenticator codes available as a fallback. The current build uses TOTP. [Options, scope and evidence](backend/staff-cognito-mfa.md#staff-travel-and-weak-coverage)
+
+## December 2, 2026 - Test staff MFA locally before release
+
+Daniel requested a separate staging or local environment for staff phone enrollment and recovery before considering a production merge. Both AWS connections use the same project deployer role, which lacks permission to create the pool. The [local phone demo](backend/staff-cognito-mfa.md#local-phone-demo-december-2) uses real TOTP codes and a disposable local identity. A single-use demo recovery key models the administrator's approval. The proposed Cognito rollout retains operator-assisted recovery.
+
+## Staff Cognito MFA integration, December 2, 2026
+
+**Confirmed direction from Seth:** staff and Admin accounts use Cognito for MFA and cookies for app sessions. **Implementation choice:** use Managed Login for the password and authenticator code, link the Cognito issuer and subject to existing staff accounts, and keep database roles as the source of staff permissions. An explicit Cognito mode supports a staged cutover. In that mode the API rejects the old password flow and its sessions. [Implementation and rollout](backend/staff-cognito-mfa.md)
+
 ## December 3 browser startup and release verification
 
 **Implementation decision for review.** Keep the website entry script and style in one response. Negotiate compression for this static HTML only. Retain the original uncompressed response for clients that request it. Verify the exact deployed version and AWS health independently of browser readiness, with a bounded recovery window. A healthy API cannot prove that an uncached page starts, and a failed workflow can occur after a version starts serving. [Evidence and rollback](handoffs/2026-12-03-rolling-release-qa.md)
@@ -585,6 +633,10 @@ Next: restore a working scoped migration login through the existing administrato
 ## 2026-12-03T03:39:21Z - Staff login destination
 
 **Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.
+
+## December 2, 2026 - Staff MFA release method
+
+Daniel requested investigation and implementation. The course requires MFA for Admin, Editor and Viewer. Codex recommends Cognito Essentials with a staff password and authenticator code, building on Seth's PR 18. The shared allowance can cover staff user-pool fees and codes work offline. User-verified passkeys remain a future option. Production activation awaits staging enrollment and recovery evidence. [Decision details and cost assumptions](backend/staff-cognito-mfa.md)
 
 ## 2026-12-03T04:46:00Z — Website editor publication boundary
 

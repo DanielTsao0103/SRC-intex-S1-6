@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
-export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: () => void; editor?: boolean; staff?: boolean }) {
+export function DemoBanner({ onReset, editor=false, staff=false, login=false }: { onReset: () => void; editor?: boolean; staff?: boolean; login?: boolean }) {
   const banner = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     // Text wrapping and zoom change the notice height; measure instead of reserving 11rem.
@@ -15,7 +15,7 @@ export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: ()
     return () => observer.disconnect();
   }, []);
   return <aside ref={banner} className="demo-banner" aria-label="Demo notice">
-    <p>{hostedEditor ? (editor ? 'Save draft keeps edits private. Publish updates the public website.' : 'Staff accounts, website pages and submitted inquiries use the database.') : editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
+    <p>{hostedEditor ? (editor ? 'Save draft keeps edits private. Publish updates the public website.' : 'Staff accounts, website pages and submitted inquiries use the database.') : login ? 'Reset demo clears sample data only. Your staff password and authenticator stay the same.' : editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
     {!hostedEditor && <button type="button" onClick={onReset}>Reset demo</button>}
   </aside>;
 }

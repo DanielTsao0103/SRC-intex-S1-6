@@ -1,6 +1,6 @@
 # Proposed API contract and frontend cutover map
 
-The app serves staff session and account endpoints. The [Work With Us release handoff](../handoffs/2026-12-02-work-with-us-crud.md) records the first domain CRUD slice and its separate live-release status. The [hosted page editor handoff](../handoffs/2026-12-03-hosted-page-publishing.md) describes the versioned draft and publish requests under review. The remaining domain routes below are feature contracts. See [Add a database-backed feature](aws-intex-db-integration.md) for the shared implementation and verification path.
+The [staff MFA handoff](staff-cognito-mfa.md) covers the Cognito redirect, callback and sign-in method. The app serves staff session and account endpoints. The [Work With Us release handoff](../handoffs/2026-12-02-work-with-us-crud.md) records the first domain CRUD slice and its separate live-release status. The [hosted page editor handoff](../handoffs/2026-12-03-hosted-page-publishing.md) describes the versioned draft and publish requests under review. The remaining domain routes below are feature contracts. See [Add a database-backed feature](aws-intex-db-integration.md) for the shared implementation and verification path.
 
 The [architecture review](architecture-review.md) refines deployment/auth defaults. Drew’s public-account and overlapping institution-role decisions on main must be integrated with the draft ERD before implementing the proposed routes below; the current adapters cover neither public identity nor organization authorization.
 

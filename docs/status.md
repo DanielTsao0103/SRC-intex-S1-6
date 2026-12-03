@@ -1,5 +1,43 @@
 # Project status
 
+**December 3 recovery test passed.** The [recovered Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-returning-sign-in-after-recovery) signed out and signed back in with the replacement authenticator. Chrome retained Viewer access after reload. [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) includes a [first-time installation guide](backend/staff-cognito-mfa.md#first-time-installation). This supersedes the pending staging sign-in checks below. Production still uses password login.
+
+**December 3 replacement enrollment passed.** The [staging Viewer regained access](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-replacement-enrollment-verified). A separate repeat login with the replacement is pending. [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) adds an [authenticator installation guide](backend/staff-cognito-mfa.md#first-time-installation), reconciles the latest staff, editor and inquiry work, and keeps the existing production login mode. Local checks passed. GitHub checks, merge and deployment need separate verification.
+
+**December 3 staging reset succeeded.** The [Viewer reset](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) ended the old app session even after access was restored. Cognito removed only the Viewer’s authenticator. The Admin stayed signed in. Replacement enrollment and a new regular Viewer sign-in are pending. Production was unchanged.
+
+**December 3 recovery Viewer enrolled.** [AWS verification and the Viewer dashboard reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-enrolled) passed. The separate administrator must sign back in after the demo restart. Session revocation, replacement enrollment and a fresh Viewer sign-in are pending.
+
+**December 3 recovery invitation delivered.** The [separate staging Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) is mapped in the restarted local demo. Both password prompts passed. Viewer enrollment, role verification and replacement are pending. The administrator’s factor and production are unchanged.
+
+**December 3 repeat staging sign-in passed.** Daniel confirmed a fresh sign-in and the [second dashboard survived a reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-repeat-staff-sign-in-verified). This supersedes the pending phone-code check below. An optional separate Viewer mapping and [recovery rehearsal](backend/staff-cognito-mfa.md#recovery-rehearsal) are ready locally. Both frontend builds, browser tests, simulated replacement and the PostgreSQL session-revocation test passed. A second staging invitation, supervised Cognito recovery and release review remain open. The original administrator and production are unchanged.
+
+**December 3 first staging sign-in passed.** Daniel completed authenticator setup and the [local dashboard survived a reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-first-staff-sign-in-verified). This supersedes the pending first-login entries below. Separate setup and sign-in buttons, recovery guidance and a single sign-out redirect are local. Both frontend builds, 11 authentication tests, responsive browser checks and simulated recovery passed. A separate staging browser reached the returning password prompt. A fresh phone code, supervised recovery and release review remain open. No production change.
+
+**December 3 staging client changed.** The [replacement client](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) permits initial sign-in. The level 4 request blocked the invited username before password entry. [First-time setup](http://127.0.0.1:4191/auth/enroll) now reaches the password screen. Password change and authenticator enrollment remain pending.
+
+**December 3 staging recheck.** The staging pool has an active Managed Login domain, two branded clients and an invited demo user. The [local enrollment attempt](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-enrollment-recheck) stopped before a password change. Real MFA enrollment, a second login and recovery are pending.
+
+**December 2 staging login ready for phone enrollment.** Seth created the pool. The [ten scoped permissions](handoffs/2026-12-02-staff-mfa-staging-access.md#staging-access-verified) are verified. The [local app](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) reaches the real Managed Login form. The demo invitation arrived. Physical enrollment, authenticated dashboard and recovery remain unverified. Production was unchanged by this work.
+
+**December 2 rollout decision.** Daniel selected the authenticator app. The earlier account and pool blockers below were superseded by Seth's provisioning. The staging app runs locally on the Mac.
+
+## Local passkey feasibility, December 2, 2026
+
+A virtual authenticator passed enrollment and sign-in in an isolated Chromium test using WebAuthn and Node. The phone demo still uses authenticator codes. Real-device testing, enrollment, recovery and staff session integration remain open. [Evidence and options](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)
+
+## Travel sign-in recommendation, December 2, 2026
+
+The local demo uses an authenticator app. Same-device passkeys are proposed for simpler travel sign-in. The team still needs to verify provider support, recovery and slow-network performance. [Travel and coverage](backend/staff-cognito-mfa.md#staff-travel-and-weak-coverage)
+
+## Local staff phone demo available, December 2, 2026
+
+The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-december-2) cover a first QR scan, repeat sign-in, lost-phone recovery and authenticator replacement. Chromium exercised the flow using a software QR reader. All 14 backend tests also passed. AWS denied the staging pool creation request under the project deployer role. The local demo uses a simulated provider. Real pool enrollment and a phone trial remain open.
+
+## Staff MFA integration ready for staging review, December 2, 2026
+
+The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. At initial review the region had zero pools and the deployed login advertised the legacy password flow. The staging update above supersedes that inventory. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
+
 ## Our work navigation review
 
 **Verified on the hosted site.** [Release 76659a7](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-76659a7) kept all 24 focused actions fully visible across four viewport sizes. The rollout recorded 1,140 successful fresh HTTP checks, 130 successful donor journeys and 69 landscape rounds. Only the 40 rounds on the prior version showed clipping. The earlier archived inquiry still appeared once with its original details. Physical-device and screen-reader acceptance remain open.
@@ -55,6 +93,10 @@ The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F
 ## 2026-12-02T20:55:00Z - Ivy - Real client content on the public site; gh-pages updated
 
 Original client content from the founders bio, company profile and BYU briefing now replaces placeholder copy across the public pages. Every missing requirement is marked ADDITIONAL INFO NEEDED (search the repo or the site). A reserved impact map spot with a text fallback is on the Impact page. gh-pages was rebuilt with the staff login gate off, as for earlier static demos. 18 verification suites pass. Details and open conflicts (110 vs about 115 employees, Lindley family vs Orchard Charities as funder, legal status wording): [work log](ai-work-log.md#2026-12-02t205500z-ivy-real-content-pass).
+
+## Staff Cognito MFA integration branch, December 2, 2026
+
+The branch adds a Cognito Managed Login callback, shared PostgreSQL cookie sessions and a TypeScript integration example for Ivy's employee login. Cognito mode requires signed proof of password plus authenticator code before issuing a session. The login page wiring, Cognito pool configuration, migration application and live HTTPS acceptance check remain rollout work. [Implementation and rollout](backend/staff-cognito-mfa.md)
 
 ## Live GitHub-source release published through AWS Core - 2026-12-02T18:21:21Z
 

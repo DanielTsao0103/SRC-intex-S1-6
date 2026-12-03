@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
+import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
@@ -99,11 +100,12 @@ const pool = dbConfigured ? new pg.Pool({
 }) : null;
 pool?.on('error', () => console.error(JSON.stringify({ event: 'postgres_pool_error' })));
 const database = pool ? createDatabase(pool) : null;
+const cognito = readStaffAuthConfig(process.env);
 const setup = { state: 'pending', code: null };
 let setupTimer;
 async function refreshStaffSetup() {
   try {
-    Object.assign(setup, await checkStaffSetup(database.query));
+    Object.assign(setup, await checkStaffSetup(database.query, cognito?.issuer));
   } catch (error) {
     Object.assign(setup, { state: 'failed', code: error.code ?? 'probe_failed' });
   }
@@ -111,16 +113,24 @@ async function refreshStaffSetup() {
 }
 if (database) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
-app.use('/api/v1', database
-  ? createAuthRouter({
-      query: database.query,
-      registerFeatures(router, auth) {
-        registerEditor(router, auth, database);
-        registerField(router, auth, database);
-        registerInquiries(router, auth, database);
-      },
-    })
-  : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
+if (database) {
+  const auth = createAuthRouter({ query: database.query, cognito,
+    registerFeatures(router, guards) {
+      registerEditor(router, guards, database);
+      registerField(router, guards, database);
+      registerInquiries(router, guards, database);
+    },
+  });
+  if (cognito) {
+    mountCognitoStaffRoutes(app, { config: cognito, query: database.query,
+      issueSession: auth.issueCognitoSession, enableEnrollment: true });
+  }
+  app.use('/api/v1', auth);
+} else {
+  const unavailable = (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' });
+  app.get(['/auth/login', '/auth/enroll', '/auth/callback'], unavailable);
+  app.use('/api/v1', unavailable);
+}
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
