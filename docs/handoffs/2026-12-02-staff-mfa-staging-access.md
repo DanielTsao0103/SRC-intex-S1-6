@@ -1,14 +1,25 @@
 # SR&C staff MFA staging access
 
-## Request to send to the AWS administrator
+## Request for Seth
 
-Please set up a dedicated Cognito Essentials user pool for SR&C staff staging in `us-west-1` in the INTEX account. Our `Intex-AppDeployer` role was denied `cognito-idp:CreateUserPool`. We need invite-only accounts, passwords and required authenticator-app codes (TOTP), a Cognito domain, Managed Login v2 and a confidential app client. Please keep the client secret in staging secret storage and share only the pool ID, client ID, login domain and secret reference.
+Hey Seth, I checked our `Intex-AppDeployer` role in `us-west-1`. We can already read Cognito settings. Could you create a dedicated Cognito Essentials pool for SR&C staff staging and give us temporary access to configure it and test authenticator enrollment and lost-phone recovery? If you want us to create the pool, we also need the first action below for setup. Please scope the remaining actions to that staging pool.
 
-Please provide a separate HTTPS staging URL and isolated test database or coordinate those with the deployment owner. Keep the live `intex-web` environment unchanged. Please give the designated tester the [pool-scoped policy below](#staging-test-operator-policy) through a temporary staging role for enrollment and lost-phone recovery tests. If you run those steps with us, the tester needs no AWS administrative access.
+| Task | Missing actions |
+| --- | --- |
+| Create the pool once | `cognito-idp:CreateUserPool` |
+| Configure the client, domain, login screen and MFA | `cognito-idp:CreateUserPoolClient`, `cognito-idp:CreateUserPoolDomain`, `cognito-idp:CreateManagedLoginBranding`, `cognito-idp:SetUserPoolMfaConfig` |
+| Invite and identify test users | `cognito-idp:AdminCreateUser`, `cognito-idp:AdminGetUser` |
+| Rehearse lost-phone recovery | `cognito-idp:AdminDisableUser`, `cognito-idp:AdminEnableUser`, `cognito-idp:AdminDeleteSoftwareToken`, `cognito-idp:AdminUserGlobalSignOut` |
+
+## Permission check
+
+**Verified December 2, 2026 at 10:36 PM Mountain time.** AWS Core confirmed `Intex-AppDeployer` and read all nine managed policy versions and two inline policies. The IAM simulator returned implicit deny for the eleven actions above. Only `INTEX-Inspection` granted any of the requested Cognito actions. It already allows `cognito-idp:DescribeUserPool` and `cognito-idp:GetUserPoolMfaConfig`, as well as listing pools. No other matching grant was conditional on tags. The earlier live pool creation attempt was denied. No write operations were retried.
+
+There were zero pools in the region, so the [IAM simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html) used a representative pool ARN for pool-specific checks. The simulator also allowed `elasticbeanstalk:CreateEnvironment` for `intex/intex-staging` under `INTEX-Deployment`. Only `intex-web` exists. HTTPS, dependent deployment permissions and database isolation still need verification. No blanket Beanstalk grant is requested.
 
 ## What the administrator sets up
 
-**Verified state, December 2.** AWS Core confirmed the current role, zero Cognito pools and only the live Beanstalk environment in `us-west-1`. Pool creation was denied in the earlier attempt. The other actions below are required for the proposed workflow. They have not individually failed. The administrator can use existing privileges to perform setup without adding pool creation or production access to the deployment role.
+If Seth handles all setup, the [test operator policy](#staging-test-operator-policy) below is for a separate role starting without the existing inspection permissions. It includes two reads that the deployment role already has. Keep the live environment unchanged and share only the pool ID, client ID, domain and staging secret reference.
 
 | Owner | Work |
 | --- | --- |

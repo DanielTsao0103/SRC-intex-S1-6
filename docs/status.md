@@ -1,6 +1,6 @@
 # Project status
 
-**December 2 rollout decision.** Daniel selected the authenticator app. AWS still shows no Cognito pool and only the live Beanstalk environment in the project region. [Staging access request and test policy](handoffs/2026-12-02-staff-mfa-staging-access.md)
+**December 2 rollout decision.** Daniel selected the authenticator app. The project role has two of the thirteen requested Cognito permissions. No pool or separate Beanstalk environment exists in the region. Creating a staging environment simulated as allowed, with dependencies still unverified. [Corrected request for Seth](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth)
 
 ## Local passkey feasibility, December 2, 2026
 
