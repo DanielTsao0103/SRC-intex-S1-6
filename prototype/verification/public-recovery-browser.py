@@ -55,7 +55,7 @@ def check_page(page: Page, width: int) -> None:
         expect(heading).to_be_focused()
         assert page.title().startswith('Page could not load')
         assert heading.evaluate("""el => el.getBoundingClientRect().top >=
-            document.querySelector('.site-header').getBoundingClientRect().bottom""")
+            document.querySelector('.public-site > header').getBoundingClientRect().bottom""")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.keyboard.press('Tab')
         expect(retry).to_be_focused()
