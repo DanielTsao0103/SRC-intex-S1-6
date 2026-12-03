@@ -1,0 +1,51 @@
+/** Loopback-only staff app using the dedicated public Cognito test client and PKCE. */
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import { createAuthRouter } from '../auth.mjs';
+import { mountCognitoStaffRoutes } from '../cognito-staff.mjs';
+import { createDemoDatabase } from './demo-database.mjs';
+
+// Keep this separate from both production configuration and the synthetic localhost provider.
+const host = '127.0.0.1';
+const port = 4191;
+const origin = `http://${host}:${port}`;
+const poolId = 'us-west-1_m4bP8nAqx';
+const config = {
+  origin, poolId,
+  issuer: `https://cognito-idp.us-west-1.amazonaws.com/${poolId}`,
+  provider: 'https://src-staff-staging-m4bp8naqx.auth.us-west-1.amazoncognito.com',
+  clientId: '4egla457hhmcdkn06cnnbrpfb4',
+};
+const subject = process.env.STAGING_DEMO_SUB;
+if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(subject ?? '')) {
+  throw new Error('Set STAGING_DEMO_SUB to the invited staging user’s immutable Cognito subject.');
+}
+const dist = new URL('../../../prototype/dist/', import.meta.url);
+await readFile(new URL('index.html', dist));
+const query = await createDemoDatabase(config.issuer, subject);
+const auth = createAuthRouter({ query, cognito: config });
+const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  if (req.get('host') !== `${host}:${port}`) return res.sendStatus(400);
+  res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+  next();
+});
+
+mountCognitoStaffRoutes(app, {
+  config, query, issueSession: auth.issueCognitoSession,
+  // This client has no secret. Send the OAuth client ID and the original one-use PKCE proof.
+  // Keep the production callback's signature, nonce, freshness, MFA and staff mapping checks.
+  fetchToken(url, { body, signal }) {
+    if (url.href !== config.provider + '/oauth2/token' || !body.get('code_verifier')) {
+      throw new Error('Invalid staging token exchange.');
+    }
+    body.set('client_id', config.clientId);
+    return fetch(url, { method: 'POST', redirect: 'error', signal, body });
+  },
+});
+app.use('/api/v1', auth);
+app.use(express.static(fileURLToPath(dist)));
+app.use((_error, _req, res, _next) => res.status(500).send('Staging demo unavailable. Return to staff sign-in.'));
+app.listen(port, host, () => console.log(`Staging demo ready at ${origin}/auth/login`));

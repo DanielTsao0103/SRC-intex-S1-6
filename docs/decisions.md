@@ -1,5 +1,9 @@
 # Decision register
 
+## December 2, 2026 - Staging enrollment and local testing
+
+**Confirmed decision.** Daniel authorized a single personal staging invitation. **Implementation choice.** Use a dedicated public loopback client with PKCE and a disposable staff database for the [local test](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app). Keep production configuration separate. Individual work-email invitations for future hires and operator-assisted recovery are proposals.
+
 ## December 2, 2026 - Authenticator app selected for staging
 
 **Confirmed decision.** Daniel selected password plus an authenticator-app code for the first release. Passkeys are deferred. The [staging access request](handoffs/2026-12-02-staff-mfa-staging-access.md) proposes administrator provisioning and a temporary pool-scoped test role. Daniel has not authorized a live cutover.

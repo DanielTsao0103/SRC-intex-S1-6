@@ -1,5 +1,13 @@
 # SR&C staff MFA staging access
 
+## Staging access verified
+
+Seth created `src-staff-staging` and delegated all ten remaining actions on that pool only in `us-west-1`. On December 2, the project role's inline policy and IAM simulation confirmed the grant. It expires December 5 at 11:12 PM Arizona time (December 6 at 06:12 UTC). The earlier permission request below is historical. AWS Core's two connections pointed to the student account during this check. The AWS Data Analytics connection verified the INTEX account and `Intex-AppDeployer` role before each setup operation. Always check the active identity first.
+
+The [local staging guide](../backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) covers the active Managed Login client, individual invitation and remaining phone checks. No production setup is included.
+
+**Separate Beanstalk check.** Verified rolling with an additional batch, fixed size one and default health path `/health/ready`. The live environment briefly reported Red / Degraded during a recent update with two instances. The follow-up returned Ready / Green, one healthy target and HTTPS readiness 200. No release or environment change was made here. This snapshot does not establish uninterrupted traffic throughout the rollout.
+
 ## Request for Seth
 
 Hey Seth, I checked our `Intex-AppDeployer` role in `us-west-1`. We can already read Cognito settings. Could you create a dedicated Cognito Essentials pool for SR&C staff staging and give us temporary access to configure it and test authenticator enrollment and lost-phone recovery? If you want us to create the pool, we also need the first action below for setup. Please scope the remaining actions to that staging pool.

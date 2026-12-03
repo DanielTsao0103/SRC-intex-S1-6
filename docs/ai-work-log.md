@@ -1730,3 +1730,9 @@ Daniel asked Codex to recheck AWS before contacting Seth. On `daniel/staff-mfa-i
 ## 2026-12-03T06:07:54Z-daniel-seth-staging-request
 
 At Daniel's request, Codex emailed Seth the [eleven missing Cognito actions](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth) and verified the message in Gmail Sent. Seth can create the pool or temporarily delegate creation, then restrict the other ten actions to staging. [Status](status.md) updated locally on `daniel/staff-mfa-integration`. No AWS changes made. Daniel can recheck access once Seth responds.
+
+## 2026-12-03T06:51:10Z-daniel-managed-login-staging
+
+Daniel shared Seth's provisioning update and authorized a personal test invitation. Codex on `daniel/staff-mfa-integration` verified the [pool, permissions, expiration and rollout settings](handoffs/2026-12-02-staff-mfa-staging-access.md#staging-access-verified). Configured the public loopback client and Managed Login branding in staging, created one invited user and verified invitation delivery by message ID. The Cognito user awaits the first password change and authenticator setup. No production deployment, shared migration or permission change by Codex.
+
+The [staging server](../deploy/beanstalk/demo/staging.mjs) and existing demo share an isolated [database helper](../deploy/beanstalk/demo/demo-database.mjs). The [staging browser check](../deploy/beanstalk/demo/verify-staging.py) passed through the real AWS sign-in form. The separate synthetic enrollment, repeat login and recovery suite passed. [Setup](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app), [status](status.md) and [decision](decisions.md) are local. Daniel must complete enrollment on his phone. Confirm dashboard access, repeat login and supervised recovery before considering release.

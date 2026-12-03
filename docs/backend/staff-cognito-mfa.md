@@ -1,10 +1,21 @@
 # Staff two-factor authentication
 
-**Confirmed decision, December 2.** Daniel selected authenticator-app MFA for staging. Start with the [administrator request and scoped test permissions](../handoffs/2026-12-02-staff-mfa-staging-access.md). Passkey research below is deferred.
+**Confirmed decision, December 2.** Daniel selected authenticator-app MFA for staging. Seth provisioned the pool and [temporary access](../handoffs/2026-12-02-staff-mfa-staging-access.md). Passkeys are deferred.
+
+## Real Cognito with the local staff app
+
+**Verified December 2.** The invite-only `src-staff-staging` Essentials pool in `us-west-1` requires passwords and authenticator codes. Its Cognito prefix domain is active with Managed Login v2 and default branding. The separate `src-staff-local-pkce` public client uses an authorization code with PKCE and only the `openid` scope. The test app binds to `127.0.0.1:4191`. The [loopback testing exception](https://docs.aws.amazon.com/cognito/latest/developerguide/authorization-endpoint.html) keeps the callback local. The local server uses the real Cognito verifier and a disposable database. The production HTTPS and confidential-client requirements are unchanged.
+
+1. On the same Mac, open [staging staff login](http://127.0.0.1:4191/auth/login) in Chrome. Enter the username and temporary password from the individual AWS invitation. Set a unique test password and follow the authenticator setup on the AWS page. Scan once and enter a fresh code directly there.
+2. If the first enrollment does not establish both factors, sign in again with the new password and a fresh code. Verify the staff dashboard, sign out, then check a second login. Keep passwords, QR codes and OTPs private. Report only the result or error label. [AWS authentication levels](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html) are rolling out gradually. Do not relax the checks if the required claims are unavailable.
+3. To restart, install and build as for the local demo below. Set `STAGING_DEMO_SUB` in the process environment to the approved test user's immutable Cognito subject. Run `node deploy/beanstalk/demo/staging.mjs` from the repository root. Only that exact subject is mapped to the disposable demo administrator. Stopping this process clears local sessions and data. Cognito enrollment persists. Never use a production account or commit user attributes.
+4. Run `python3 deploy/beanstalk/demo/verify-staging.py` in another terminal to verify the sign-in button and empty AWS form. The test does not complete a real login. The synthetic demo on port 4189 remains independent. Have a separate operator and test identity available before rehearsing lost-phone recovery. After testing, have the owner retire unneeded clients and test users. Expiring temporary permissions does not remove them.
+
+**Proposed ongoing onboarding.** An authorized administrator confirms the employee's role and sends a personal [Cognito invitation](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminCreateUser.html) to their organization-managed inbox. This pool's temporary password lasts seven days and must be changed at first login. Link the immutable subject to a single approved account using the database owner path. Each employee enrolls their own authenticator, completes a second login and tests offline code generation before travel. Maintain separate staging and production identities. Use supervised recovery after an independent identity check. Never distribute shared setup keys.
 
 ## Local phone demo, December 2
 
-**Verified result.** Both connected AWS profiles resolve to the project role `Intex-AppDeployer`. The role listed zero user pools in `us-west-1`. AWS denied `cognito-idp:CreateUserPool` for the requested staging pool. The project administrator still needs to provision an isolated pool and client using the staging steps below, or supply a project connection authorized for that work.
+**Earlier result, superseded above.** AWS originally denied pool creation. The following provider simulation remains available independently of the real staging pool.
 
 For a local trial, start the [demo server](../../deploy/beanstalk/demo/local.mjs) from the repository root. The demo uses the PR's login page, callback, signed-token verification, session guard and two staff migrations. A simulated provider and a disposable PostgreSQL database run on this Mac. The demo directory is outside the Beanstalk package allowlist.
 
@@ -57,7 +68,7 @@ The course brief calls for secure staff login with MFA, lists Admin, Editor and 
 
 Seth's PR introduced the Cognito callback and shared cookie sessions. This integration reconciles that work with the current Beanstalk app, staff database schema, employee directory, field routes and login page. The corresponding backlog entries are PBI-035 and PBI-036, both assigned to Seth. [Original MFA PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/18) · [Team backlog](../backlog/assignment-state.json)
 
-On December 2, 2026, the project's AWS connection returned zero Cognito user pools in the deployment region, `us-west-1`. The deployed site's signed-out session endpoint returned only `{"authenticated":false}`, the password-mode response. The new integration has been tested locally with synthetic identities. A real phone enrollment and repeat sign-in remain staging work. [Production session endpoint](https://solomonriseandcare.1-06.is404.net/api/v1/session)
+Before Seth provisioned staging on December 2, 2026, the project's AWS connection returned zero Cognito user pools in the deployment region, `us-west-1`. The deployed site's signed-out session endpoint returned only `{"authenticated":false}`, the password-mode response. The new integration has been tested locally with synthetic identities. A real phone enrollment and repeat sign-in remain staging work. [Production session endpoint](https://solomonriseandcare.1-06.is404.net/api/v1/session)
 
 ## Method and cost
 

@@ -1,8 +1,8 @@
 # Project status
 
-**December 2 staging request sent.** Dan asked Seth for the [missing Cognito permissions](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth). Gmail confirmed the send. Access is pending verification.
+**December 2 staging login ready for phone enrollment.** Seth created the pool. The [ten scoped permissions](handoffs/2026-12-02-staff-mfa-staging-access.md#staging-access-verified) are verified. The [local app](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) reaches the real Managed Login form. The demo invitation arrived. Physical enrollment, authenticated dashboard and recovery remain unverified. Production was unchanged by this work.
 
-**December 2 rollout decision.** Daniel selected the authenticator app. The project role has two of the thirteen requested Cognito permissions. No pool or separate Beanstalk environment exists in the region. Creating a staging environment simulated as allowed, with dependencies still unverified. [Corrected request for Seth](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth)
+**December 2 rollout decision.** Daniel selected the authenticator app. The earlier account and pool blockers below were superseded by Seth's provisioning. The staging app runs locally on the Mac.
 
 ## Local passkey feasibility, December 2, 2026
 
@@ -18,7 +18,7 @@ The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-dece
 
 ## Staff MFA integration ready for staging review, December 2, 2026
 
-The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. The AWS project region has zero user pools and the deployed login advertises the legacy password flow. The deployment owner still needs to configure a staging pool and verify enrollment and recovery with a real phone. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
+The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. At initial review the region had zero pools and the deployed login advertised the legacy password flow. The staging update above supersedes that inventory. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
 
 ## Wednesday FigJam evidence · December 2, 2026
 
