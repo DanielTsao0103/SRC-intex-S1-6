@@ -17,6 +17,15 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     options: '-c search_path=pg_catalog,staff_auth' });
   t.after(() => pool.end());
   const db = createDatabase(pool);
+  // Observe SELECT results only during the visitor check. The transaction also
+  // sets the isolation level and search path required by the publication view.
+  let visitorReads;
+  const transaction = db.transaction;
+  db.transaction = work => transaction(async query => work(async (...args) => {
+    const result = await query(...args);
+    if (result.command === 'SELECT') visitorReads?.push(result.rows);
+    return result;
+  }));
   const app = express();
   app.use('/api/v1', createAuthRouter({ query: db.query, secureCookie: false,
     registerFeatures: (router, auth) => registerEditor(router, auth, db, { allowLocalHttp: true }) }));
@@ -65,6 +74,12 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await read(copy.meta.slug)).page, null);
   assert.equal((await request('/pages/page-community-copy/publish', editor, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read(copy.meta.slug)).page.document.sections[0].title, 'Community update');
+  visitorReads = [];
+  const visitor = await read('/community');
+  assert.ok(visitor.destinations.includes('/community-copy'));
+  assert.equal(visitorReads.length, 1, 'Read the current page and its navigation in one statement');
+  assert.deepEqual(visitorReads[0].filter(row => row.body).map(row => row.id), ['page-community']);
+  visitorReads = undefined;
   document.sections[0].title = 'Private newer version';
   document.meta.slug = '/new-address';
   const saves = await Promise.all([editor, admin].map(user => request(draft, user, { version: 2, document })));

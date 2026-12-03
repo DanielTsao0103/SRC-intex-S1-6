@@ -15,9 +15,11 @@ class EditorError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
 
+const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
+  AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`;
+
 async function availableImages(query) {
-  const result = await query(`SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
-    AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`);
+  const result = await query(approvedImages);
   return result.rows.map(row => row.image_key);
 }
 
@@ -49,14 +51,29 @@ function validate(id, document, images) {
 const aliases = `ARRAY(SELECT address FROM editor_address a WHERE a.content_page_id=c.content_page_id
   AND a.was_published ORDER BY address)`;
 
-// Only approved public revisions are eligible. An archived or withdrawn replacement
-// also suppresses the original built-in route, without returning its document.
-async function publicPage(query, path, images) {
-  const { rows } = await query(`SELECT c.editor_key AS id, c.archived_at, r.body, ${aliases} AS aliases
+// Use one statement snapshot. Navigation needs every eligible address, but only
+// the requested page and the website settings should cross the database connection.
+// Re-evaluate consent and image availability on every read, including aliases.
+async function publicPage(query, path) {
+  const { rows } = await query(`WITH pages AS MATERIALIZED (
+    SELECT c.editor_key AS id, c.archived_at, r.body, r.body::jsonb AS doc, ${aliases} AS aliases
     FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
     WHERE c.editor_key IS NOT NULL AND EXISTS (
       SELECT FROM content_revision cr JOIN publication p USING(content_revision_id)
-      WHERE cr.content_page_id=c.content_page_id)`);
+      WHERE cr.content_page_id=c.content_page_id)
+  ), eligible AS (
+    SELECT *, doc #>> '{meta,slug}' AS slug,
+      archived_at IS NULL AND body IS NOT NULL AND NOT (doc @> '{"meta":{"archived":true}}')
+      AND NOT EXISTS (
+        SELECT FROM jsonb_array_elements(doc->'sections') section
+        WHERE nullif(section->>'image','') IS NOT NULL
+          AND section->>'image' NOT IN (${approvedImages})
+      ) AS visible
+    FROM pages
+  )
+  SELECT id, slug, aliases, visible,
+    CASE WHEN visible AND (id='_website' OR slug=$1 OR $1=ANY(aliases)) THEN body END AS body
+  FROM eligible`, [typeof path === 'string' ? path : null]);
   const hidden = [];
   const destinations = new Set(Object.values(builtins).filter(item => !item.published.meta.archived)
     .map(item => item.published.meta.slug));
@@ -65,20 +82,19 @@ async function publicPage(query, path, images) {
   for (const row of rows) {
     const document = row.body && JSON.parse(row.body);
     if (row.id === '_website') {
-      if (!row.archived_at && document && !validateSite(document).length) site = document;
+      if (document && !validateSite(document).length) site = document;
       continue;
     }
-    if (row.archived_at || !document || document.meta.archived ||
-        document.sections.some(item => item.image && !images.includes(item.image))) {
+    if (!row.visible) {
       if (Object.hasOwn(builtins, row.id)) {
         hidden.push(row.id);
         destinations.delete(builtins[row.id].published.meta.slug);
       }
       continue;
     }
-    destinations.add(document.meta.slug);
+    destinations.add(row.slug);
     for (const alias of row.aliases) destinations.add(alias);
-    if (document.meta.slug === path || row.aliases.includes(path)) page = { id: row.id, document };
+    if (document) page = { id: row.id, document };
   }
   if (!page && path === practicePath) page = await readPracticePage(query);
   return { page, hidden, site, destinations: [...destinations] };
@@ -87,7 +103,7 @@ async function publicPage(query, path, images) {
 // Keep attribution aligned with public navigation, including published aliases.
 // Draft, archived, withdrawn and exercise-only routes are absent from this list.
 export async function isPublishedDestination(query, path) {
-  const { destinations } = await publicPage(query, null, await availableImages(query));
+  const { destinations } = await publicPage(query, null);
   return destinations.includes(path);
 }
 
@@ -167,7 +183,7 @@ async function writePage(query, req, publish, images) {
     const saved = JSON.parse(latest.body);
     validate(id, saved, images);
     if (settings) {
-      const { destinations } = await publicPage(query, null, images);
+      const { destinations } = await publicPage(query, null);
       if (unavailableLinks(saved, destinations).length) throw new EditorError(422, 'unpublished_link');
     } else {
       if (Object.hasOwn(builtins, id)) await reserve(query, pageId, builtins[id].published.meta.slug, true);
@@ -197,12 +213,12 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
-  const handle = action => wrap(async (req, res) => {
+  const handle = (action, { needsImages = true } = {}) => wrap(async (req, res) => {
     try {
       const result = await db.transaction(async query => {
         if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
         await query('SET LOCAL search_path = pg_catalog, src_course');
-        return action(query, req, await availableImages(query));
+        return action(query, req, needsImages ? await availableImages(query) : undefined);
       });
       res.json(result);
     } catch (error) {
@@ -211,9 +227,10 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
       throw error;
     }
   });
-  router.get('/public/pages', handle((query, req, images) => publicPage(query, req.query.slug, images)));
+  // Keep the scoped search path for the field evidence functions used by the view.
+  router.get('/public/pages', handle((query, req) => publicPage(query, req.query.slug), { needsImages: false }));
   router.get('/pages', secure, requireStaff({ roles }), handle(async (query, _req, images) => {
-    const { destinations } = await publicPage(query, null, images);
+    const { destinations } = await publicPage(query, null);
     return { pages: await drafts(query), site: (await drafts(query, '_website'))[0] ?? null, destinations, images };
   }));
   const change = requireStaff({ roles, write: true });
