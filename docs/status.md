@@ -1,5 +1,9 @@
 # Project status
 
+## Rolling release preparation
+
+**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). AWS accepted the configuration update. The release owner still needs to verify the active settings and measure a live rollout. Configuration validation alone cannot establish availability.
+
 ## Five hosted QA rounds
 
 **Verified result, December 3 UTC.** [Release 1036c8f and five repeatable checks](handoffs/2026-12-03-five-round-hosted-qa.md) supersede the earlier review and pending-hosted notes below for inquiry follow-up, repeat submissions, staff totals, page drafts and field recovery. All six release runs passed. AWS reported Ready / Green and RDS available. Both synthetic inquiry batches were archived and all four testers disabled. The hosted consent list was empty. Withdrawal and linked-copy checks used local fixtures only. Two brief HTTP 502 interruptions recovered after reload. [Release and rollback](handoffs/2026-12-03-five-round-hosted-qa.md#release-history-and-rollback)
