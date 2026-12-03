@@ -2,11 +2,11 @@
 
 ## Fresh connections during rollout
 
-**Verified observation.** During the [Our work rollout](handoffs/2026-12-03-fresh-connection-monitoring.md), a warm HTTP sampler stayed green while 23 new browser rounds failed on the test Mac. Connectivity recovered without another deployment. The root cause remains unconfirmed. The revised monitoring tools passed 48 HTTP samples and six Chrome rounds in a separate check.
+**Verified observation.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
 
 ## Our work navigation review
 
-**Verified locally.** The [navigation checks](handoffs/2026-12-03-our-work-navigation-qa.md) cover both entry points, keyboard focus, touch dismissal after scrolling and three destinations at three sizes. All nine destination checks passed. Hosted and physical-device verification remain open.
+**Verified on the hosted site.** [Release a43180f](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-a43180f) passed six panel return paths and nine destination checks. Further keyboard inspection found clipping in landscape. The [local follow-up](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression) passed all 48 action visibility checks. Hosted confirmation of the follow-up is pending. Physical-device and screen-reader acceptance remain open.
 
 ## Inquiry interface review
 

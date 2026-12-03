@@ -635,3 +635,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 fresh connections during releases
 
 **Implementation choice for review.** Record failed connection attempts separately from HTTP responses. Keep browser and HTTP observations separate, with UTC timestamps, because a previously opened connection can stay usable while a new one fails. A later healthy sample cannot erase an earlier failure. [Incident timeline and limits](handoffs/2026-12-03-fresh-connection-monitoring.md)
+
+## December 3 keyboard focus in an overlaid panel
+
+**Implementation choice for review.** Keep the page header offset for ordinary content. Reset the top scroll margin only on the links inside the Our work dialog, which already covers the header. Check the visible action label as well as the focused element. A link could receive focus with its label still clipped by 16 pixels in landscape. [Measurements and regression](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression)
