@@ -50,3 +50,30 @@ Schema/AWS owners must review and apply prepared forward migrations 102/103 and 
 The earlier automatic approval rejection of private IAM-console access remains in force; it was not bypassed. Live owner work still needs an authorized operator/access. Code preparation and local review continued independently.
 
 Follow the [prior owner/release/rollback runbook](2026-12-02-drew-field-completion.md#owner-activation-runbook). Record exact merged and deployed commit/version, migration IDs, health checks, synthetic hosted admin/database/public journey and rollback. A pushed PR or merged source is not successful deployment or enabled field acceptance.
+
+## Final main integration and verification
+
+**Verified result:** reconciled linearly onto main `6373047`, preserving the latest staff workflow/mobile releases. Conflict resolution retained both field asset handlers, main's public loading/retry/publication behavior, the operational field redirect, and the current paginated staff visit reviewer with its narrow training guard. All 239 current main work-log sections and 132 decision sections were verified unchanged; both newly appended histories remain. Applied migrations 001–101 remain unchanged.
+
+After reconciliation, all **42 backend/release/auth tests passed, zero skipped**, and **all 24 frontend suites passed**. The restricted disposable runtime passed all37 migration hashes, complete catalog comparison and rollback-only privilege/integrity probes. Existing field vault/queue suites passed. Final shipping typecheck/build, actual `releasePage` assembly and root/repository-subpath worker checks pass; raw install size **368,203 bytes**. [Check receipt](../verification/2026-12-03-field/local-checks.json).
+
+The standalone fictional-practice reviewer needed an auth-session refresh after main introduced a current-user subscription. Mount/reconnect/focus refresh with cleanup is implemented and independently reviewed. Its native browser rerun passed after updating the harness to main's automatic visit list and committed review receipt. No capture or publication privilege changed. This targeted browser proof and final shipping typecheck/build verify the correction after the full frontend suite.
+
+The final native operational rerun also signed in a **separate synthetic reviewer**, opened the actual assembled **main admin page**, found every one of the ten expected entry IDs and decoded a private photo there. Exact database counts remained10/10/10 despite the two lost acknowledgments. The quota/recovery/reload/real-logout rerun passed on combined main. Final quality measurements and source publication are recorded below.
+
+Final quality rerun on the shipping build (desktop Chrome158,500kbit/s down/up,400ms latency, cold isolated cache):
+
+| Screen | Readable | Encoded page bytes |
+| --- | ---: | ---: |
+| field initial sign-in | 2,475 ms | 134,175 |
+| /impact | 4,019 ms | 269,081 |
+| /admin/field-review | 3,992 ms | 233,178 |
+| /pillars/education | 3,965 ms | 232,794 |
+| /pillars/basic-needs | 3,959 ms | 232,794 |
+| /pillars/job-creation | 3,966 ms | 232,794 |
+
+All six accessibility snapshots again scored100;320px review layout had no horizontal overflow. Each measured screen stayed below1MB/five seconds to the checked content. This is local browser automation, not full-page LCP, physical Android, screen-reader or hosted acceptance. Earlier measurements in this dated record describe their earlier source snapshot; the linked JSON now contains this final rerun.
+
+## Publication status
+
+Final implementation/evidence is committed on the existing task branch and submitted through [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28). Push/check identifiers follow after actual readback. No main merge, field deployment, live migrations or activation is claimed. Main may automatically deploy after a merge, so schema-owner and release review must precede that action.

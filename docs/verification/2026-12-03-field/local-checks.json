@@ -1,0 +1,34 @@
+{
+  "baseMain": "6373047",
+  "backend": {
+    "tests": 42,
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "engine": "disposable PostgreSQL 18 plus isolated PGlite for nine password-auth tests"
+  },
+  "frontend": {
+    "suites": 24,
+    "passed": 24,
+    "scope": "Combined-main regression before final standalone training auth-refresh correction; subsequent typecheck/build and targeted training browser pass verify that correction"
+  },
+  "schema": {
+    "migrations": 37,
+    "digestAndCatalogMatch": true,
+    "restrictedRuntimeRollbackProbes": true,
+    "liveApplied": false
+  },
+  "build": {
+    "typecheck": true,
+    "normalAndShipping": true,
+    "actualReleasePageAssembly": true,
+    "rawFieldInstallBytes": 368203,
+    "rootAndRepositorySubpathWorker": true
+  },
+  "independentReviews": 3,
+  "physicalAndroid": false,
+  "manualWCAG": false,
+  "independentHumanAcceptance": false,
+  "liveFieldActivated": false,
+  "productionRestore": false
+}
