@@ -932,6 +932,10 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 **Confirmed decision from Daniel.** Show the account QR immediately during enrollment on every device. This supersedes the key-first mobile layout. The setup key remains available. Keep [device-aware installation](#december-3-2026---device-aware-authenticator-installation) behind **Don’t have an authenticator app?** and show only one QR at a time.
 
+## December 3, 2026 - Keep authenticator codes in view
+
+**Implementation decision.** Preserve [pairing first](#december-3-2026---pairing-qr-first). On the login page let the logo scroll and show the cookie notice below the card. Keep both cookie choices, saved preferences and other public pages unchanged. Reveal an off-screen code or store link without taking keyboard focus. See the [first-visit evidence](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).
+
 ## December 3 tailored partnership questions
 
 **Daniel/team request.** Improve the confirmation and ask for details specific to each prospective partner. Daniel confirmed receiving the earlier samples.
@@ -948,8 +952,4 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 ## December 3 sender domain authorization
 
-**Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [AWS release and remaining activation checks](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).
-
-## December 3, 2026 - Keep authenticator codes in view
-
-**Implementation decision.** Preserve [pairing first](#december-3-2026---pairing-qr-first). On the login page let the logo scroll and show the cookie notice below the card. Keep both cookie choices, saved preferences and other public pages unchanged. Reveal an off-screen code or store link without taking keyboard focus. See the [first-visit evidence](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).
+**Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [DNS and sender verification](handoffs/2026-12-03-inquiry-email-plan.md#dns-and-sender-verification) records the implementation and links it to the remaining activation steps.

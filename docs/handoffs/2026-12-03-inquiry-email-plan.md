@@ -2,17 +2,29 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## DNS and sender verification
+
+**Verified December 3.** Daniel asked Codex to use the existing course access instructions and publish the approved email records. All three new SES signing CNAMEs were active after reloading the DNS portal. Cloudflare and Google public DNS each returned the exact AWS targets for all three records. All ten original records, including the website and TLS records, were unchanged. This resolves the earlier DNS sign-in blocker. No login details belong in the repository.
+
+The approved sender is `no-reply@solomonriseandcare.1-06.is404.net`. The live `intex-web` configuration now specifies this address, `src-inquiry-transactional` and `us-west-1`. The configuration update started on `gh-11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e-47227961484-1`. Sending remains off. No database migration or permission change was part of this update.
+
+**Hosted checks.** Beanstalk reported a successful update at 23:46 UTC. A temporary version and capacity warning cleared after the extra instance rotated out. The environment returned to Ready/Green with one healthy instance and the three settings present. Both readiness endpoints returned HTTP 200 and ready. The six inquiry topics still required a valid email, the privacy notice was present and the private page rejected a missing invitation. Browser writes were blocked.
+
+**Production access.** At 23:48 UTC SES still reported DKIM pending and the domain was unverified for sending. The AWS account remains in the sandbox. The AWS owner must confirm the team can handle bounce and complaint notifications and sends only requested messages before making the [production access request](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html). The suppression list alone does not demonstrate a monitored process.
+
+**Rollback.** Leave delivery disabled. For a configuration regression, first compare the current environment with this receipt. Remove only the three newly added settings if they are still unchanged and no later release depends on them. Recheck site readiness. Keep the existing website and certificate records intact.
+
 ## AWS release and email activation
 
 **Verified December 3.** Daniel approved live publication. [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` after [four checks passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47225955119). The first main job skipped a superseded package. The [successor release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513) contains the merge plus only a social-preview CSS change. The `intex-web` environment in us-west-1 deployed `gh-88a2cb08a55192e9ec52857efbf98d0440c0fc08-47226665513-1`. Its recorded prior version was `gh-2765753fc8e3fb6ffc22d14ffa094a9142903cf6-47224989042-1`. Preserve the database and audit history in any rollback. Check for newer releases before changing the environment.
 
 During rotation, fresh browsers briefly saw a mix of old and new forms. After completion the [live inquiry](https://solomonriseandcare.1-06.is404.net/#/inquiry) showed email autofill and handled missing, malformed and valid single addresses for all six topics. The partnership page without a key showed an unavailable notice, no answers and a contact link. The privacy notice described the link. Browser writes were blocked. No live test inquiry, delivery or saved partnership response was created. Database readiness and staff setup returned HTTP 200 and ready. The environment recovered to Ready/Green and the deployment workflow passed its final health checks.
 
-**Activation still pending.** Daniel explicitly authorized the website subdomain, its verification records and its no-reply sender. AWS created the domain identity and configuration set `src-inquiry-transactional` with bounce and complaint suppression. At this check, DKIM was pending, the course DNS portal required sign-in and SES remained in the sandbox. No Gmail sender was configured. The application flag stays off. Do not treat registration as sender verification.
+**At initial release.** Daniel explicitly authorized the website subdomain, its verification records and its no-reply sender. AWS created the domain identity and configuration set `src-inquiry-transactional` with bounce and complaint suppression. At this check, DKIM was pending, the course DNS portal required sign-in and SES remained in the sandbox. No Gmail sender was configured. The application flag stays off. Do not treat registration as sender verification.
 
-1. The course DNS operator publishes the three SES CNAME entries for the site subdomain and verifies DKIM. Keep the existing website and TLS records in place.
+1. [DNS publication and sender configuration](#dns-and-sender-verification) supersede the original sign-in blocker. Check SES verification independently of public DNS.
 2. The database operator reviews and installs 105 and 106 plus runtime grants from the [owner package](../../ops/database/README.md). No owner installation was performed in this release. The separate private operator connection is required. The upgrade from 104, all 40 migration digests and the restricted application probe passed on disposable PostgreSQL.
-3. The AWS owner confirms a monitored bounce and complaint process, SES production access and send permissions. Configure the no-reply sender, configuration set and stable invitation secret through the approved server configuration. Test acceptance, delivery, private form submission and staff readback before enabling public sending. The two-second goal remains unverified on AWS.
+3. The AWS owner confirms a monitored bounce and complaint process, SES production access and send permissions. Store a stable invitation signing secret through the approved server configuration. Test acceptance, delivery, private form submission and staff readback before enabling public sending. The two-second goal remains unverified on AWS.
 
 ## No-reply release
 
