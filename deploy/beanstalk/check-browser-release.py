@@ -1,13 +1,25 @@
 """Exercise real page startup during a release. Requires Playwright and Chrome."""
 import argparse
 import json
+import signal
 import time
 from datetime import datetime, timezone
+from threading import Event
 from typing import Any
+from urllib.parse import urlsplit
 
-from playwright.sync_api import Browser, Error, expect, sync_playwright
+from playwright.sync_api import Browser, Error, Request, TimeoutError, expect, sync_playwright
 
 SITE = "https://solomonriseandcare.1-06.is404.net/"
+
+
+# Never copy unrecognized browser errors, URLs or query strings into release evidence.
+NETWORK_ERRORS = {
+    "net::ERR_CONNECTION_CLOSED", "net::ERR_CONNECTION_RESET", "net::ERR_CONNECTION_REFUSED",
+    "net::ERR_CONNECTION_TIMED_OUT", "net::ERR_TIMED_OUT", "net::ERR_NAME_NOT_RESOLVED",
+    "net::ERR_NAME_RESOLUTION_FAILED", "net::ERR_DNS_TIMED_OUT", "net::ERR_EMPTY_RESPONSE",
+    "net::ERR_INTERNET_DISCONNECTED", "net::ERR_NETWORK_CHANGED", "net::ERR_ADDRESS_UNREACHABLE",
+}
 
 
 def check_page(browser: Browser) -> dict[str, Any]:
@@ -16,23 +28,36 @@ def check_page(browser: Browser) -> dict[str, Any]:
     page = context.new_page()
     page.set_default_timeout(8000)
     failures: list[str] = []
+    http_errors: set[Request] = set()
     started = datetime.now(timezone.utc).isoformat()
 
     def observe(response: Any) -> None:
         if response.url.startswith(SITE) and response.status >= 400:
-            path = response.url[len(SITE):].split("?")[0]
-            failures.append(f"{response.status} {path}")
+            http_errors.add(response.request)
+            failures.append(f"{response.status} {urlsplit(response.url).path}")
+
+    def network_failure(request: Request) -> None:
+        # Chrome may also report a failed resource after a 502. Keep the HTTP status once.
+        if request.url.startswith(SITE) and request not in http_errors:
+            code = request.failure if request.failure in NETWORK_ERRORS else "network-error"
+            failures.append(f"{code} {urlsplit(request.url).path}")
 
     page.on("response", observe)
+    page.on("requestfailed", network_failure)
     page.on("pageerror", lambda _: failures.append("uncaught browser error"))
     try:
         page.goto(SITE + "#/work-with-us", wait_until="domcontentloaded")
         page.get_by_role("link", name="Start a donor inquiry").first.click()
         expect(page.locator("#type")).to_have_value("donor")
         expect(page.locator('input[name="sourcePage"]')).to_have_value("#/work-with-us")
-    except (Error, AssertionError) as error:
-        failures.append(type(error).__name__)
+    except (TimeoutError, AssertionError) as error:
+        failures.append("TimeoutError" if isinstance(error, TimeoutError) else "AssertionError")
+    except Error:
+        if not failures:
+            failures.append("browser-error")
     finally:
+        # Closing a successful round may cancel outstanding optional resources.
+        page.remove_listener("requestfailed", network_failure)
         context.close()
     return {"at": started, "failures": failures}
 
@@ -44,22 +69,22 @@ def main() -> int:
     if not 1 <= args.seconds <= 7200:
         parser.error("duration must be between 1 and 7200 seconds")
     total = failed = 0
+    # Ctrl+C requests a stop between rounds. Do not close Chrome during a navigation.
+    stop = Event()
+    signal.signal(signal.SIGINT, lambda *_: stop.set())
     with sync_playwright() as driver:
-        browser = driver.chromium.launch(channel="chrome", headless=True)
+        browser = driver.chromium.launch(channel="chrome", headless=True, handle_sigint=False)
         end = time.monotonic() + args.seconds
         try:
-            while time.monotonic() < end:
+            while not stop.is_set() and time.monotonic() < end:
                 result = check_page(browser)
                 total += 1
                 failed += bool(result["failures"])
                 print(json.dumps(result), flush=True)
-                time.sleep(max(0, min(5, end - time.monotonic())))
-        except KeyboardInterrupt:
-            # Ctrl+C also reaches Playwright's driver. Its context manager
-            # handles shutdown even when the browser pipe has already closed.
-            pass
-        else:
-            browser.close()
+                stop.wait(max(0, min(5, end - time.monotonic())))
+        finally:
+            if browser.is_connected():
+                browser.close()
     print(json.dumps({"checks": total, "failed": failed}))
     return int(failed > 0 or total == 0)
 

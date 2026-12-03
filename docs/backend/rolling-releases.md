@@ -61,6 +61,12 @@ For up to five minutes the verifier checks database and staff readiness, then re
 3. Continue sampling through the return to steady capacity. Recheck **Ready / Green**, healthy targets, the saved settings and the exact deployed label `gh-<commit>-<run ID>-<attempt>`. Verify the workflow's database and staff readiness checks. Open the site and field app in a fresh browser and test the changed workflow using synthetic data.
 4. Record the UTC observation window, sample counts and failures by route, release and rollback labels, steady capacity and any outstanding checks. A zero-failure sample describes the observed window only. The workflow's preflight and final readiness checks alone cannot show what happened during deployment.
 
+## Check new connections
+
+The standalone Node monitor requests a fresh socket for each sample. The browser monitor finishes the active round before printing its summary on Ctrl+C. Compare the HTTP samples with the browser rounds over the same UTC window. A reused connection can keep returning 200 while a new browser cannot connect. Record DNS, connection and timeout failures separately from HTTP status codes. Count a 502 only when a response carries that status. A new connection can still use cached name resolution.
+
+If the checks disagree, preserve the failure window. Compare fresh browser results with the local resolver, independent DNS observations and the load balancer request and new-connection counts in the same minutes. Record where and when each check ran. Later success cannot establish the cause of an earlier interruption. See the [December 3 incident timeline](../handoffs/2026-12-03-fresh-connection-monitoring.md).
+
 ## Recover safely
 
 - **New batch fails health checks.** Pause further releases. Read Beanstalk events and target health before taking action. Check the database probe and version on the serving targets. Keep healthy capacity available. Do not force unhealthy instances into service.

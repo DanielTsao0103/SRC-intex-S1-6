@@ -1,5 +1,9 @@
 # Project status
 
+## Fresh connections during rollout
+
+**Verified observation.** During the [Our work rollout](handoffs/2026-12-03-fresh-connection-monitoring.md), a warm HTTP sampler stayed green while 23 new browser rounds failed on the test Mac. Connectivity recovered without another deployment. The root cause remains unconfirmed. The revised monitoring tools passed 48 HTTP samples and six Chrome rounds in a separate check.
+
 ## Our work navigation review
 
 **Verified locally.** The [navigation checks](handoffs/2026-12-03-our-work-navigation-qa.md) cover both entry points, keyboard focus, touch dismissal after scrolling and three destinations at three sizes. All nine destination checks passed. Hosted and physical-device verification remain open.
