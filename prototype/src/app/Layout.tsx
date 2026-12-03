@@ -1,4 +1,5 @@
 import { SocialLinks } from '../components/SocialPresence';
+import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
 import { navigation, footerLinks } from './nav';
@@ -127,7 +128,11 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     </div>}
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
-      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" onClick={() => setWorkOpen(true)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => <a key={`${href}-${index}`} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in (demo)' : 'Staff sign-in'}</a></div></div></div>
+      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" onClick={() => setWorkOpen(true)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
+        path === '/inquiry' && href === '#/privacy'
+          ? <InquiryPrivacyLink key={index} label={label} />
+          : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
+      ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in (demo)' : 'Staff sign-in'}</a></div></div></div>
       <div className="footer-bottom"><p>{isPublic ? settings.tagline : 'Rising Together, Caring Forever'}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
       {isPublic && <><p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p></>}
     </footer>
