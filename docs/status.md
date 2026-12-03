@@ -1,5 +1,9 @@
 # Project status
 
+## Rolling release and browser checks
+
+**Verified on the course site.** [Pending field visits and inquiry sources](handoffs/2026-12-03-rolling-release-qa.md#hosted-functional-readback) passed independent readback. The first rolling deployment had browser startup failures despite successful server checks. The next [application release](handoffs/2026-12-03-rolling-release-qa.md#browser-startup-and-aws-health) reached visitors and matched the reviewed ZIP. Its workflow failed on an AWS Red health reading after deployment. The [follow-up changes](handoffs/2026-12-03-rolling-release-qa.md#compression-and-recovery-checks-under-review) address the large uncompressed response and end-of-release checks. Hosted verification remains open for those changes.
+
 ## Public and staff startup during release
 
 **Verified defect on 6036a68 rollout.** A real browser saw HTTP 404 on versioned JavaScript in 13 of 30 fresh profiles across the sampled window. Both the old and new filenames failed during the overlap. The [package change and browser check](backend/rolling-releases.md#check-the-browser-through-the-whole-release) passed isolated verification and await a monitored rollout.

@@ -55,8 +55,10 @@ def main() -> int:
                 print(json.dumps(result), flush=True)
                 time.sleep(max(0, min(5, end - time.monotonic())))
         except KeyboardInterrupt:
+            # Ctrl+C also reaches Playwright's driver. Its context manager
+            # handles shutdown even when the browser pipe has already closed.
             pass
-        finally:
+        else:
             browser.close()
     print(json.dumps({"checks": total, "failed": failed}))
     return int(failed > 0 or total == 0)
