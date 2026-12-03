@@ -1,5 +1,9 @@
 # Project status
 
+## Privacy page draft — 2026-12-03
+
+The `/privacy` route now has separate copy for the AWS live application and the static demo. The live draft reflects the merged inquiry flow, archive-with-history behavior, staff sessions, and the offline field app’s local storage; it does not claim field records sync in the hosted release. Retention periods, AWS log/backup settings, named privacy contact, and approved effective date remain open. The page is visibly marked as a draft until SR&C review. See the [internal data inventory](privacy/data-inventory.md) and the [implementation work log](ai-work-log.md).
+
 ## Field app entry under review
 
 The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
