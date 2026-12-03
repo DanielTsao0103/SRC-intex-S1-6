@@ -75,6 +75,7 @@ jobs:
           npm ci
           node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs editor.integration.test.mjs website-entry.test.mjs
           node --test cognito-staff.test.mjs
+          node --test --test-concurrency=1 ai.test.mjs ai.integration.test.mjs
 
   frontend:
     name: Verify frontend workflows
