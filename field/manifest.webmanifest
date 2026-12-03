@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "SR&C Field notes",
+  "short_name": "Field notes",
+  "description": "Record SR&C project visits and results in the field.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "en",
+  "background_color": "#f2f7fc",
+  "theme_color": "#173f63",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
