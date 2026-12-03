@@ -1,0 +1,37 @@
+# AI integration into the connected staff app
+
+Owner/requester: Drew. Branch: `codex/ai-live-integration`. Codex implementation dated December 3, 2026.
+
+## Requirement basis and implementation
+
+**Original client / project brief:** inquiry classification, possible-spam detection, suggested staff routing, editable email drafts and donor updates from approved field records. See the [authoritative PRD](../INTEX_Team_1-06_PRD.html). **Confirmed direction from Drew:** OpenRouter cloud models, backend-only credentials, beneficiary personal information removed, human approval, logged corrections, manual fallback and a target of about $5/month subject to usage and the approved budget. Evaluate competing models on at least 30 realistic inquiries before production activation. These are project decisions, not additional course rules.
+
+**Implemented candidate:** the real inquiry detail has an AI assistance panel for Admin/Editor. The live Email page offers Admin donor drafts by month. Generation, edits, reasons and approvals persist through the existing restricted PostgreSQL pool using `ai_run`, `ai_override`, `ai_source`, `ai_public_source` and `audit_event`. No migration, new dependency, separate database or locally loaded model is required. Viewer access is denied. Session, CSRF, current source revision and version checks apply. Staff select the actual owner through existing inquiry controls. The application does not send email: staff copy an approved draft, choose the recipient and send through their email tool. No automatic publishing is added.
+
+**Privacy tradeoff:** only fixed vocabulary selections and boolean message signals leave the backend. Names, emails, phones, raw messages, photos and private field stories are excluded. The model has no tools or database access. Reply drafts are deliberately generic first acknowledgements; the model cannot fully answer a raw inquiry it has never seen. Donor prose is a generic introduction. Exact figures and citations come from the existing SQL view and immutable source snapshots; numbers and links are rejected in the generated introduction. Copy checks approval and source clearance again. An already sent email cannot be recalled if a source is later withdrawn; the public verification link stops serving it.
+
+**Activation gate:** no key was present in the inspected AWS environment. Manual mode works without one. Automatic post-intake triage requires both a configured key and `AI_AUTO_TRIAGE=true`; default is off. Intake commits before optional generation, so a provider failure cannot lose it. This best-effort hook is not a durable background queue: an interrupted generation remains pending and staff can generate a new draft. Review required before external use is enforced at the copy workflow; any staff member can still manually copy visible text outside that workflow.
+
+## Configuration and budget
+
+Use the existing Daniel project environment: account `754947719325`, region `us-west-1`, Elastic Beanstalk `intex-web`, application `intex`. Store `OPENROUTER_API_KEY` through an approved AWS secret/environment reference, never in a Vite variable, browser or Git. Reuse the existing application role only if it already has the required secret access; permission expansion needs separate approval.
+
+Optional backend settings: `OPENROUTER_MODEL` (default `anthropic/claude-haiku-5.5`), `OPENROUTER_PROVIDERS` (default `google-vertex`; comma-separated explicit allowlist), `AI_AUTO_TRIAGE` (default off). The provider request requires supported structured output, no provider fallback, denied data collection and zero data retention. SR&C must verify the provider/account terms and ownership; a request setting alone does not establish contractual compliance.
+
+The service allows 300 nonmanual generations per database calendar month, including failed reservations, with two concurrent requests per process, a 20-second provider timeout and a 1,000-token output limit. This request cap is **not a dollar guarantee**: prices, inputs and token use vary. Set the OpenRouter key/account spend limit to the approved budget and monitor reported costs. Manual drafts bypass inference and its quota. No extra AWS resource was provisioned for this candidate.
+
+## Verification and model readiness
+
+**Verified locally:** all 26 frontend verification suites and production public/field builds passed. The real PostgreSQL 18 restricted-runtime suite passed 21 existing checks, followed by all four new AI unit/integration checks. Coverage includes authentication, CSRF, omitted personal text, repeat requests, correction audit, stale version conflicts, immutable approval, provider failure, quota, manual fallback, approved donor sources, and withdrawal blocking copy and public verification. A JSDOM interaction check covers request contents, correction-before-approval and approved-copy behavior. This is not physical-device, manual accessibility or hosted staff acceptance testing. The disposable database was stopped to release memory.
+
+**Verified live provider, synthetic inputs only:** [recorded evaluation](../verification/ai-private-signals-2026-12-03.json), [30 fixed fixtures](../verification/ai-synthetic-fixtures.mjs). Haiku via Google returned valid structured output on 30/30, but matched all four proposed expected labels on **21/30 (70%)** with deliberately empty declared form fields. These labels are proposed expectations, not client-reviewed ground truth. Most misses involve university/business routing and ambiguous pillars after information reduction. One reply and one donor introduction also passed output validation. Total reported provider cost for the 32 calls was approximately **$0.006748**. This does not establish monthly cost or sufficient accuracy. The older raw-text harness results do not validate this privacy-filtered integration.
+
+To repeat with another approved model/provider, load the key through a local ignored environment file, set `OPENROUTER_MODEL` and `OPENROUTER_PROVIDERS`, then run `node --env-file=/absolute/path/to/ignored.env docs/verification/evaluate-ai.mjs /absolute/path/to/new-results.json`. Each run makes 32 paid requests. Never pass the key on the command line. Keep independent result files; the script refuses to overwrite one.
+
+**Open before activation:** compare competing available models under approved privacy routes on at least these 30 cases; review expected labels and actual intake field coverage; agree an acceptance threshold; verify provider terms, SR&C account ownership and budget. Do not enable automatic triage based on the 70% result. No real production contact or beneficiary data was sent for evaluation.
+
+## Release record
+
+Prepared against main `5dc0b74`; subsequent team commits must be retained before merge. AWS read-only inspection observed Daniel's assumed `Intex-AppDeployer/student-admin` session and the successful `gh-8b47ca8014d052b6bd63459f9757321260fc9540-47174976782-1` rollout. CloudShell previously could not retrieve credentials. No AWS credential, IAM or database setting was changed during that inspection. Source publication, CI, deployment version, health and hosted acceptance must be recorded separately below when verified.
+
+Rollback: redeploy the previous successful application version through the established release workflow. No schema rollback is needed. Existing AI records remain private and retained. For an inference outage, remove/disable the backend key and leave `AI_AUTO_TRIAGE` off; staff can continue manual intake, assignment and draft review.

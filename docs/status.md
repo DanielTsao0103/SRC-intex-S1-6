@@ -1070,3 +1070,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
 
 **Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.
+# December 3 AI integration candidate
+
+**Verified locally; activation pending.** Drew requested integration into Daniel's connected AWS app. The [AI handoff](handoffs/2026-12-03-ai-live-integration.md) describes real inquiry triage/reply review, Admin donor drafts, persisted corrections/approvals and manual fallback using the existing database. All 26 frontend suites, 21 existing PostgreSQL checks and four AI checks passed. A privacy-filtered live Haiku test returned valid JSON on 30/30 synthetic inquiries but matched all expected labels on 21/30. Competing-model evaluation, privacy/account approval and hosted acceptance remain open. Automatic triage defaults off; no AWS key or IAM change has been made. Source, merge and deployment status must be recorded separately from these local checks.
+
