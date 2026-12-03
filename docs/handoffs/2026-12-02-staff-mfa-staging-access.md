@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 enrollment recheck
+
+Seth's forwarded note described the pool before client setup. A fresh read under the INTEX deployment role confirmed the active Managed Login v2 domain, mandatory software-token MFA and two branded clients. Keep `src-staff-local-pkce` for the Mac demo. The separate `src-staff-staging-web` uses an HTTPS callback. No additional domain, user or invitation is needed.
+
+The first local sign-in returned an invalid-parameter message. CloudTrail recorded HTTP 400 with a generic exception. Subsequent hosted-client activity does not verify the local flow. Cognito still reported the invited account awaiting a first password change with no TOTP enrolled. The app's one-time login state expires in ten minutes. Start a [fresh local sign-in](http://127.0.0.1:4191/auth/login) after a delay. Confirm phone enrollment, a second login and supervised recovery separately. Never remove an enrolled factor from the tester's account without arranging the replacement.
+
 ## Staging access verified
 
 Seth created `src-staff-staging` and delegated all ten remaining actions on that pool only in `us-west-1`. On December 2, the project role's inline policy and IAM simulation confirmed the grant. It expires December 5 at 11:12 PM Arizona time (December 6 at 06:12 UTC). The earlier permission request below is historical. AWS Core's two connections pointed to the student account during this check. The AWS Data Analytics connection verified the INTEX account and `Intex-AppDeployer` role before each setup operation. Always check the active identity first.

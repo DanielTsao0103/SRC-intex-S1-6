@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 staging recheck.** The staging pool has an active Managed Login domain, two branded clients and an invited demo user. The [local enrollment attempt](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-enrollment-recheck) stopped before a password change. Real MFA enrollment, a second login and recovery are pending.
+
 **December 2 staging login ready for phone enrollment.** Seth created the pool. The [ten scoped permissions](handoffs/2026-12-02-staff-mfa-staging-access.md#staging-access-verified) are verified. The [local app](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) reaches the real Managed Login form. The demo invitation arrived. Physical enrollment, authenticated dashboard and recovery remain unverified. Production was unchanged by this work.
 
 **December 2 rollout decision.** Daniel selected the authenticator app. The earlier account and pool blockers below were superseded by Seth's provisioning. The staging app runs locally on the Mac.
