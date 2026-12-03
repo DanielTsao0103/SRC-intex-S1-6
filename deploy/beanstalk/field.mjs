@@ -1,3 +1,5 @@
+import { registerFieldSecurity } from './fieldSecurity.mjs';
+import { registerFieldWorkflow } from './fieldWorkflow.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { enroll, projectRef, readPair, setupStatus, trainingAccess } from './field-training.mjs';
 
@@ -53,7 +55,7 @@ function readAccountMap() {
   } catch { return {}; }
 }
 export function registerField(router, { requireStaff, fail }, database, { enabled = process.env.FIELD_CONNECTION_ENABLED === 'true', accountMap = readAccountMap(),
-  trainingEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' } = {}) {
+  trainingEnabled = process.env.FIELD_TRAINING_ENABLED === 'true', security = {} } = {}) {
   // General operator mapping takes precedence. Never mix a training visit into the operational inbox.
   const practice = !enabled && trainingEnabled;
   const prefix = practice ? 'field-training:' : 'field-web:';
@@ -62,8 +64,9 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     const who = await actor(query, staff, training?.map ?? accountMap, write);
     return { who, training };
   }
-  const gate = requireStaff({roles:['Admin','Editor']});
-  const writeGate = requireStaff({roles:['Admin','Editor'],write:true});
+  const baseGate = requireStaff({roles:['Admin','Editor']});
+  const baseWriteGate = requireStaff({roles:['Admin','Editor'],write:true});
+
   const handle = fn => async(req,res) => {
     if (!enabled && !practice) return fail(res,503,'field_connection_disabled');
     if (req.method!=='GET' && req.get('x-field-staff-id')!==req.session.user.id) return fail(res,409,'field_account_changed');
@@ -86,6 +89,9 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     const pair = await database.transaction(query => enroll(query, req.body, req.session.user.id, problem));
     res.json(setupStatus(true, pair));
   }));
+  const protection=registerFieldSecurity(router,{requireStaff,fail},database,{actor,accountMap,enabled,handle,...security});
+  const operationalGate=[baseGate,protection.requireVerified],operationalWriteGate=[baseWriteGate,protection.requireVerified];
+  const gate=practice?[baseGate]:operationalGate,writeGate=practice?[baseWriteGate]:operationalWriteGate;
   router.get('/field/bootstrap', gate, handle(async(req,res)=> {
     const { who: actorId, training } = await access(database.query,req.session.user);
     if (training) return res.json({ actorId, staffId:req.session.user.id, trainingRole:training.role,
@@ -212,4 +218,5 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     });
     res.json(result);
   }));
+  registerFieldWorkflow(router, { requireStaff, fail }, database, { handle, gate:operationalGate, writeGate:operationalWriteGate, accountMap, actor, audit, targetExists:(query,body)=>targetExists(query,body,false), projectRef, enabled, security });
 }

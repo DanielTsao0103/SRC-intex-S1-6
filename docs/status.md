@@ -103,6 +103,9 @@ Two concurrent requests reproduced duplicate contacts. With the fix, six local b
 ## Field app entry under review
 
 The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
+## Full field app implementation — December 2, 2026
+
+**Verified local result:** four-type encrypted offline capture, resumable private photos, independent consent/review, preserved conflicts, Admin release/public projections and session MFA now connect to the existing PostgreSQL model on `codex/field-complete-checklist`. Ten offline photos survived native desktop Chrome close/reopen and delivered exactly once after lost ACKs; six Lighthouse screens scored100; compressed field content was readable in2.6 seconds under the recorded throttle. Prepared migrations102/103 are owner-review drafts, not live schema changes. Android is unavailable; hosted activation, independent tester, manual accessibility, all-screen cold audits and production restore remain open. [Current evidence/owner handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance register](backend/field-acceptance.md), [user guide](field-app-guide.md). No final DONE or deployed-service claim.
 
 ## Wednesday FigJam evidence · December 2, 2026
 

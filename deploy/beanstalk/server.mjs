@@ -1,3 +1,4 @@
+import {compressedBuildFiles} from './staticFiles.mjs';
 import { readFileSync } from 'node:fs';
 import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
@@ -134,6 +135,7 @@ if (database) {
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
+app.use(compressedBuildFiles(fileURLToPath(new URL('./dist/', import.meta.url))));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
 const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {

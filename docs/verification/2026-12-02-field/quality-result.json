@@ -1,0 +1,44 @@
+{
+  "browser": "Chrome/158.0.8127.89",
+  "loads": [
+    {
+      "screen": "field initial sign-in",
+      "profile": "500 kbit/s down/up, 400 ms request latency, cold browser cache, desktop CPU",
+      "readableMs": 2615,
+      "encodedPageBytes": 124223
+    }
+  ],
+  "scores": [
+    {
+      "name": "Field sign-in",
+      "score": 100,
+      "failures": []
+    },
+    {
+      "name": "Public reviewed results",
+      "score": 100,
+      "failures": []
+    },
+    {
+      "name": "Unlocked records",
+      "score": 100,
+      "failures": []
+    },
+    {
+      "name": "Private entry form",
+      "score": 100,
+      "failures": []
+    },
+    {
+      "name": "Delivery queue",
+      "score": 100,
+      "failures": []
+    },
+    {
+      "name": "Connected staff review",
+      "score": 100,
+      "failures": []
+    }
+  ],
+  "scope": "Local desktop Chrome; no physical Android, production TLS/network, manual WCAG or deployed proof."
+}
