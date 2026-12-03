@@ -16,8 +16,14 @@ Drew must sign in to the project AWS account with an authorized database-owner/o
 
 After sign-in: verify actual identity/target/health/ledger and recovery snapshot; obtain the required exact schema review/approval; apply approved102/103/runtime grants through the owner path and verify37 digests/catalog/runtime probes; confirm explicit same-person staff mappings and protected MFA setup; merge the exact checked PR through repository rules; verify the AWS release/health/version; enable the field service only after prerequisites; exercise synthetic capture/admin/review/public/withdrawal and rollback checks. Preserve existing staff auth mode and other client work. Do not create guessed staff mappings or publish real/unreviewed data.
 
-The present blocker is an unauthenticated AWS console. Keep credentials and key material in the approved private systems.
+The initial sign-in blocker is superseded by the account-mismatch follow-up below. Keep credentials and key material in the approved private systems.
 
 ## Current state
 
-Release request recorded on the implementation branch/PR. No source merge, live migration, IAM/security change, secret/configuration/mapping change, field activation, deployment or production data write occurred in this request. The existing database readiness probe is not migration/deployment proof. AWS owner sign-in is the next required action.
+Release request recorded on the implementation branch/PR. No source merge, live migration, IAM/security change, secret/configuration/mapping change, field activation, deployment or production data write occurred in this request. The existing database readiness probe is not migration/deployment proof. Access to the verified project account through an authorized owner identity is the next required action.
+
+## Sign-in follow-up — December 3, 16:55:22 UTC
+
+**Verified result:** Drew returned after sign-in. Console Home shows an authenticated AWS account ending **2406**, in us-east-1. This differs from the project account **754947719325** pinned in the release workflow's `role-to-assume`, `allowed-account-ids` and Beanstalk artifact bucket, as well as the database-owner guide. Existing application target remains `intex-db` / `intex` in us-west-1. Authentication is established for the other account; access to the actual project account/owner path is still unverified.
+
+Opened the standard **Switch Role** form and filled only the known project account ID. No role name was guessed, no role switch submitted and no permissions were granted. Drew must sign directly into the project account or use an existing approved database-owner role there. No migration, snapshot, secret/configuration, production data, merge or deployment change occurred. The previous generic sign-in blocker is superseded by this concrete account mismatch. Do not move the deployment target or provision a replacement database in the newly signed-in account.

@@ -1,6 +1,6 @@
 # Project status
 
-**December 3 — Drew requested live field integration.** [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28) is mergeable and its four checks passed. [Current release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md): existing AWS readiness is healthy, but RDS console requires sign-in and no local AWS owner session is available. Awaiting an authorized owner login before snapshot/ledger/migration and release verification. No merge, live migration/configuration or deployment yet; all device/manual/human acceptance limits remain.
+**December 3 — Drew requested live field integration.** [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28) is mergeable and its four checks passed. [Current release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md): existing AWS readiness is healthy. Drew signed in, but the current console account ends in2406, while the release pins project account754947719325/us-west-1. Awaiting project-account owner access before snapshot/ledger/migration and release verification. No merge, live migration/configuration or deployment yet; all device/manual/human acceptance limits remain.
 
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
 

@@ -747,3 +747,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 — Drew authorized field release integration
 
 **Confirmed decision — Drew:** merge the reviewed field app into the AWS database/admin release. Supersedes the unanswered proceed/owner-availability question; authenticated owner access is still required, and physical/manual/independent-human gates are not waived. Follow the existing separate owner migration/snapshot path and current PR/deployment rules. **Verified starting state:** PR28 mergeable/all four CI jobs pass; public existing DB readiness healthy; owner console sign-in required. [Release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md). No live state change is inferred from authorization or a readiness probe.
+
+## December 3 — Retain the verified AWS field-release target
+
+**Verified result / existing target retained:** after Drew completed sign-in, the visible account ends in2406; it is not project account754947719325 pinned by the release workflow and owner guide. Keep `intex-db`/`intex` in us-west-1 as the target. Do not infer approval to migrate to the other account or create replacement resources. The standard role-switch form is prepared with the project account only; an approved owner role or direct project login is still needed. [Access handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc). No live/source release change.
