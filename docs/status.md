@@ -1,10 +1,6 @@
 # Project status
 
-**December 3 · [Authenticator QR visibility](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).** A fresh browser could show the cookie notice over a download code. The login-only fix passed 12 local viewport scans. AWS verification is pending.
-
-**December 3 · [Interactive Zeffy release](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).** The deployment candidate makes the form interactive and shows the nonprofit setup requirement. Zeffy currently blocks payments. No gift or receipt has been verified.
-
-**December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.
+**December 3 · [Zeffy form deployed](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness).** The link above volunteering opens the [interactive form](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Zeffy requires SR&C to link its bank before accepting payments. Recheck the suggested amounts before launch. No donation or receipt was tested.
 
 **December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).
 
@@ -19,6 +15,8 @@
 **December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
 
 **December 3 · Drew’s field app handoff verified locally.** The connected app on `main` already contains Drew’s connected field implementation and a newer public results view. The local `codex/drew-field-presentation` branch carries over the original Records layout and shows queued entries and server-confirmed delivery receipts separately. See the [handoff investigation and verification](ai-work-log.md#2026-12-03t215505z-seth-drew-field-presentation). Native Chrome verified ten synthetic offline entries, resumed delivery and independent staff access. Seth’s hosted School Fee Support receipt and independent review remain unverified.
+
+**December 3 · [Authenticator QR visibility](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).** The login-only fix passed all 29 frontend suites, 12 viewport scans and five simulated phone and tablet profiles. AWS verification is pending.
 
 **December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
 

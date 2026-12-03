@@ -2488,3 +2488,9 @@ Daniel asked Codex to test and finish the deployments. On `daniel/authenticator-
 ## 2026-12-03T23:42:02Z-daniel-release-viewer-check
 
 **Verified integration finding.** During Daniel’s deployment request, all four checks passed for the original [PR #93](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/93) head, then [main failed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47229276223/job/144691744852) after the editor gained three display controls. Codex integrated main on `daniel/authenticator-qr-visibility` and updated prototype/verification/admin-checks.mjs to require the exact Simple, Advanced and Before and after buttons with the view-only marker. Field review and consent still allow zero enabled buttons. The local admin suite passed. No editor permissions or application behavior changed in this test adjustment. Codex will verify the combined build before deployment. [Release handoff](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).
+
+## 2026-12-03T23:42:07Z-daniel-zeffy-aws-release
+
+Daniel Tsao asked Codex to test and deploy the direct donation flow. [PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) merged as `1185305`. On `daniel/zeffy-deployment-record`, updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness) with the verified version, rollback and remaining checks.
+
+**Verified results.** [All five jobs passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47227961484). The hosted form, frequency changes, explicit amounts, external link and donor inquiry opened on production. Zeffy still requires SR&C to link its bank and check an inconsistent initial mobile amount. Keep the setup notice until confirmed. No payment or receipt was tested.

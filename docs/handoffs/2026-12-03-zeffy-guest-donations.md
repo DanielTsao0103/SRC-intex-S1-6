@@ -84,3 +84,13 @@ Daniel requested a functional form, testing and deployment. The connected HTTPS 
 **Provider check, December 3.** The [public campaign](https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care) identified SR&C and allowed switching between one-time and monthly amounts. Zeffy explicitly said the nonprofit must complete account setup before it can accept payments. No personal or payment details were entered. The setup notice is informational. If SR&C activates its account and publishes the same campaign, Zeffy can start taking payments independently of a website release.
 
 **Local checks.** The 22 Chromium cases cover hosted, live, read-only and disabled configurations with simulated network responses. The release checks cover packaging, monitoring and AWS readiness. A successful link or successful release can never stand in for a completed donation or receipt.
+
+## AWS release and payment readiness
+
+[PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) merged as `11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e`. On December 3 [run 47227961484](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47227961484) deployed `gh-11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e-47227961484-1` to Elastic Beanstalk `intex-web`. All five jobs passed. Two consecutive Green checks confirmed database readiness and staff setup. The independent release monitor saw 138 successful requests out of 138. No migration was needed. This supersedes the draft and pending release notes above.
+
+**Production checks.** From Work With Us, the link above volunteering opened the [donation view](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Chrome loaded the campaign at desktop and simulated phone widths. Switching between one-time and monthly and explicitly selecting amounts worked. The external link opened the same campaign and the inquiry path preselected Donor. The in-app browser initially could not reach Zeffy, then loaded both frequency options on retry.
+
+**Before accepting gifts.** Zeffy says SR&C must link its bank. On one 390-pixel load the provider highlighted $400 while its field showed $300. Explicit selection synchronized the field. SR&C should verify the suggested amounts in Zeffy and confirm the setup warning is gone before the web team changes the site to live mode. No donor details, payment or receipt were submitted or verified.
+
+**Rollback.** The previous version was `gh-88a2cb08a55192e9ec52857efbf98d0440c0fc08-47226665513-1`. Check for later releases before restoring it. For an isolated donation issue, package current main with `./deploy/beanstalk/package-bundle.ps1 -ZeffyMode off` and redeploy the resulting bundle to preserve inquiries, then verify the page and readiness checks.
