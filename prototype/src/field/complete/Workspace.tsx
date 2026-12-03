@@ -4,6 +4,7 @@ import {providerLogoutDestination} from './logout';
 import {EntryForm} from './EntryForm';
 import {PublicResults} from './PublicResults';
 import {ReviewWorkspace} from './ReviewWorkspace';
+import {SavedRecordCard} from './SavedRecordCard';
 import {SecurityPanel} from './SecurityPanel';
 import {draftIssues,newDraft,type Draft,type FieldRecord,type Options,type QueueJob} from './model';
 import {activate,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFor,pause,restoreQueue,retry,runQueue,session,request,switchAccount,adoptResolution,retireRejected} from './queue';
@@ -48,8 +49,41 @@ export function FieldWorkspace(){
  async function chooseLocal(row:Stored<FieldRecord>){if(!vault||!row.value.conflictOf)return;setBusy(true);try{const original=records.find(item=>item.value.id===row.value.conflictOf);if(!original)throw new Error('The original local version is unavailable. Keep both copies and ask staff.');const backup={...original.value,id:crypto.randomUUID(),archived:true};await saveItem(vault,'record:'+backup.id,backup,null);await saveItem(vault,original.id,{...row.value,id:original.value.id,conflictOf:undefined,status:'draft'},original.version);for(const item of records.filter(item=>item.value.conflictOf===original.value.id&&!item.value.archived))await saveItem(vault,item.id,{...item.value,archived:true},item.version);await refresh(vault);setNotice('Chosen local version saved. The other copies remain in Trash.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function backup(){if(!vault)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Encrypted backup prepared. Keep its offline passphrase separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  const active=records.filter(row=>!row.value.archived),trash=records.filter(row=>row.value.archived);
- return <><a className="skip" href="#main">Skip to main content</a><header><a className="brand" href="./">SR&amp;C <span>Field notes</span></a><nav aria-label="Field navigation">{(['records','new','queue','review','results'] as View[]).map(next=><a key={next} onClick={event=>{if(next==='new'&&vault&&loaded){event.preventDefault();startNew();}}} href={next==='records'?'#/field':'#/field/'+next} aria-current={view===next?'page':undefined}>{({records:'Records',new:'New entry',queue:'Review & send',review:'Staff review',results:'Public results'})[next]}</a>)}</nav></header>
- <main className="records" id="main" tabIndex={-1}><h1 ref={heading} tabIndex={-1}>{({records:'Your field records',new:'New field entry',queue:'Review & send',review:'Staff review',results:'Reviewed public results'})[view]}</h1><p>{online?'Connection detected':'Offline'} · {offlineReady}</p>
+ const latestJobs = new Map<string, QueueJob>();
+ for (const job of jobs) {
+   const previous = latestJobs.get(job.recordId);
+   if (!previous || job.queuedAt > previous.queuedAt) latestJobs.set(job.recordId, job);
+ }
+ const pendingCount = active.filter(row => {
+   const job = latestJobs.get(row.value.id);
+   return job && !['delivered', 'resolved', 'cancelled'].includes(job.state);
+ }).length;
+
+ return <>
+   <a className="skip" href="#main" onClick={event => {
+     event.preventDefault();
+     document.getElementById('main')?.focus();
+   }}>Skip to main content</a>
+   <header>
+     <a className="brand" href="./">SR&amp;C <span>Field notes</span></a>
+     <nav className="workspace-links" aria-label="Workspace shortcuts">
+       <a href="#/field/review" aria-current={view === 'review' ? 'page' : undefined}>Staff review</a>
+       <a href="../">Main website <span aria-hidden="true">↗</span></a>
+     </nav>
+   </header>
+ <main className="records" id="main" tabIndex={-1}>
+   <h1 ref={heading} tabIndex={-1}>{({records:'Records',new:'New field entry',queue:'Review & send',review:'Staff review',results:'Reviewed public results'})[view]}</h1>
+   {view === 'records' && <p className="intro">Capture visits and other field entries, then check what is ready to send.</p>}
+   {view !== 'results' && <section className="status" aria-labelledby="offline-title">
+     <h2 id="offline-title">Your field workspace</h2>
+     <p className="connection"><span className={online ? 'connection-dot' : 'connection-dot is-offline'} aria-hidden="true"/>{online ? 'Connection detected' : 'Offline'}</p>
+     <p role="status">{offlineReady}</p>
+   </section>}
+   <nav className="field-navigation" aria-label="Field navigation">
+     <a href="#/field" aria-current={view === 'records' ? 'page' : undefined}>Records</a>
+     <a href="#/field/queue" aria-description={vault && !hidden && pendingCount > 0 ? pendingCount + ' awaiting delivery' : undefined} aria-current={view === 'queue' ? 'page' : undefined}>Review &amp; send{vault && !hidden && pendingCount > 0 && <span className="field-queue-count" aria-hidden="true">{pendingCount}</span>}</a>
+     <a href="#/field/results" aria-current={view === 'results' ? 'page' : undefined}>Public results</a>
+   </nav>
  {view==='results'?<PublicResults/>:<>
  {!vault?<section><p>Sign in online once, verify your authenticator, then set an offline passphrase. Existing workspaces can be unlocked without signal. Initial installation and reference-data setup require a connection.</p>
  {(showSignIn||!profiles.length)&&<SecurityPanel onReady={async value=>{await switchAccount(value.staffId);const channel=new BroadcastChannel('src-field-account');channel.postMessage({switchTo:value.staffId});channel.close();setPending(value);setSelected(value.staffId);setShowSignIn(false);setNotice('Staff identity verified. Unlock or create your encrypted offline workspace.');}}/>}
@@ -59,11 +93,38 @@ export function FieldWorkspace(){
  {hidden&&<section className="workspace-lock"><h2>Workspace hidden on this shared device</h2><p>Unlock again to show private records. Authorized background retries may continue until you lock or sign out.</p><form onSubmit={event=>{event.preventDefault();void unhide();}}><label>Offline passphrase<input type="password" autoComplete="off" value={passphrase} onChange={event=>setPassphrase(event.target.value)}/></label><button disabled={busy}>Show my workspace</button></form><button disabled={busy} onClick={()=>void lockWorkspace()}>Lock and pause delivery</button></section>}
  <div hidden={hidden}><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p><div className="field-actions"><button disabled={busy||saving} onClick={()=>void lockWorkspace()}>Lock and pause delivery</button><button disabled={busy||saving} onClick={()=>void lockWorkspace(true)}>Sign out {online?'online':'/ lock offline'}</button><button disabled={busy||saving} onClick={()=>void backup()}>Download encrypted backup</button><button disabled={busy||saving} onClick={()=>void lockWorkspace().then(()=>{if(!vaultRef.current)setShowSignIn(true);})}>Renew sign in / MFA</button></div>
  {!loaded?<><p role="alert">Saved records could not be read. This does not mean the workspace is empty. Writes are paused.</p><button onClick={()=>void refresh(vault)}>Retry reading workspace</button></>:<>
- {view==='records'&&<><button disabled={busy||dirty} onClick={startNew}>New entry</button><ul className="saved-records">{active.map(row=><li key={row.id}><h2>{options?.targets.find(t=>`${t.kind}:${t.id}:${t.pillar}`===row.value.draft.target)?.name??'Unfinished entry'}</h2><p>{row.value.draft.entryType.replaceAll('_',' ')} · {row.value.draft.date} · {row.value.status==='queued'?'Queued locally':'Saved draft'}</p><p>{row.value.draft.note}</p>{row.value.conflictOf&&<><p>A competing local version is preserved. Open both copies to compare before choosing.</p><button disabled={busy||dirty} onClick={()=>void chooseLocal(row)}>Use this local copy; retain the others in Trash</button></>}<button disabled={busy||dirty} onClick={()=>{setEditing(row);setDraft(row.value.draft);setDirty(false);setSaveLabel('Saved draft loaded.');navigate('new');}}>Open saved entry</button><button disabled={busy||dirty} onClick={()=>void archive(row,true)}>Move to Trash</button></li>)}</ul>{!active.length&&<p>No saved entries in this unlocked workspace.</p>}
- <details><summary>Trash ({trash.length})</summary>{trash.map(row=><div key={row.id}><p>{row.value.draft.entryType} · {row.value.draft.date} · {row.value.draft.note}</p><button disabled={busy||dirty} onClick={()=>void archive(row,false)}>Restore entry {row.value.id}</button></div>)}</details></>}
+ {view === 'records' && <>
+   <button className="new-entry-link" type="button" aria-label="New entry" disabled={busy || dirty} onClick={startNew}>+ New</button>
+   {active.length ? <ul className="saved-records">{active.map(row =>
+     <SavedRecordCard key={row.id} record={row.value} options={options}
+       job={latestJobs.get(row.value.id)} reviewStatus={serverStates[row.value.clientId]?.reviewStatus}>
+       {row.value.conflictOf && <>
+         <p>A competing local version is preserved. Open both copies to compare before choosing.</p>
+         <button disabled={busy || dirty} onClick={() => void chooseLocal(row)}>Use this local copy; retain the others in Trash</button>
+       </>}
+       <button disabled={busy || dirty} onClick={() => {
+         setEditing(row);
+         setDraft(row.value.draft);
+         setDirty(false);
+         setSaveLabel('Saved draft loaded.');
+         navigate('new');
+       }}>Open saved entry</button>
+       <button disabled={busy || dirty} onClick={() => void archive(row, true)}>Move to Trash</button>
+     </SavedRecordCard>
+   )}</ul> : <p>No saved entries in this unlocked workspace.</p>}
+   <details>
+     <summary>Trash ({trash.length})</summary>
+     {trash.length > 0 && <ul className="saved-records">{trash.map(row =>
+       <SavedRecordCard key={row.id} record={row.value} options={options}
+         job={latestJobs.get(row.value.id)} reviewStatus={serverStates[row.value.clientId]?.reviewStatus}>
+         <button disabled={busy || dirty} onClick={() => void archive(row, false)}>Restore entry {row.value.id}</button>
+       </SavedRecordCard>
+     )}</ul>}
+   </details>
+ </>}
  {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} draft={draft} options={options} onChange={change} onSave={()=>void saveDraft()} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
  {view==='queue'&&options&&<><button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button><p role="status">{serverLabel}</p><p>Entry delivery, each photo’s progress and staff review are separate states. A delivery receipt is not approval.</p><label className="check"><input type="checkbox" checked={background} onChange={event=>{setBackground(event.target.checked);void activate(vault,true,event.target.checked);}}/>Allow supported background retries while this account remains signed in</label><p>Browsers may suspend work, especially after force-stop. Opening this workspace resumes from the server-confirmed bytes. Locking or signing out stops this device’s future attempts and retains encrypted drafts.</p><button disabled={queueBusy||busy||dirty} onClick={()=>void drive()}>Check delivery now</button>
- <ul className="saved-records">{active.map(row=>{const job=jobs.filter(item=>item.recordId===row.value.id).sort((a,b)=>b.queuedAt.localeCompare(a.queuedAt))[0],issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <li key={row.id}><h2>{row.value.draft.entryType.replaceAll('_',' ')} · {row.value.draft.date}</h2><p>{row.value.draft.note}</p>{issues.length>0&&<details><summary>Needs attention ({issues.length})</summary><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></details>}{job&&<><p>Current server review: {serverStates[row.value.clientId]?.reviewStatus??'Not checked'}{serverStates[row.value.clientId]?.reason?' · '+serverStates[row.value.clientId].reason:''}</p><p>Delivery: {job.state} {job.delivery?'· receipt '+job.delivery.revisionId:''}</p><ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(drive).catch(fail)}>Retry retained snapshot</button>}</>}
+ <ul className="saved-records">{active.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <li key={row.id}><h2>{row.value.draft.entryType.replaceAll('_',' ')} · {row.value.draft.date}</h2><p>{row.value.draft.note}</p>{issues.length>0&&<details><summary>Needs attention ({issues.length})</summary><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul></details>}{job&&<><p>Current server review: {serverStates[row.value.clientId]?.reviewStatus??'Not checked'}{serverStates[row.value.clientId]?.reason?' · '+serverStates[row.value.clientId].reason:''}</p><p>Delivery: {job.state} {job.delivery?'· receipt '+job.delivery.revisionId:''}</p><ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(drive).catch(fail)}>Retry retained snapshot</button>}</>}
  <button disabled={busy||dirty||issues.length>0||Boolean(row.value.conflictOf)||other||Boolean(job&&!['delivered','resolved','cancelled'].includes(job.state))} onClick={()=>void queue(row)}>Queue this saved version</button><button disabled={busy||dirty} onClick={()=>{setEditing(row);setDraft(row.value.draft);setDirty(false);navigate('new');}}>Edit saved entry</button></li>;})}</ul></>}
  {view==='review'&&options&&<ReviewWorkspace connection={options}/>}
  </>}
