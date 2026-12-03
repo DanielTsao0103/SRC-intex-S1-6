@@ -119,14 +119,16 @@ test('Work With Us persists consented intake, audited status and archive through
     method, headers: { origin, 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const users = {};
+  const users = {}, staff = {};
   for (const role of ['Admin', 'Editor', 'Viewer']) {
     const username = 'Inquiry' + role + randomBytes(3).toString('hex');
     const password = randomBytes(24).toString('hex');
     assert.equal((await createAccount(db.query, { username, password, role })).ok, true);
     const logged = await request('POST', '/session/login', {}, { username, password });
     assert.equal(logged.status, 200);
-    users[role] = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': (await logged.json()).csrfToken };
+    const login = await logged.json();
+    users[role] = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': login.csrfToken };
+    staff[role] = login.user;
   }
   const payload = { type: 'university', name: 'Synthetic tester', email: 'test@example.invalid', phone: '',
     country: 'Solomon Islands', individual: false, organization: 'Test org and role', pillars: ['Education'],
@@ -182,4 +184,82 @@ test('Work With Us persists consented intake, audited status and archive through
   const businessRef = (await business.json()).data.id;
   const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
+  await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
+    await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
+  });
 });
+
+async function checkFollowUp({ request, db, users, staff, ref, original }) {
+  const path = '/inquiries/' + ref;
+  const read = async role => (await (await request('GET', path, users[role])).json()).data;
+  const start = await request('GET', path, users.Admin);
+  const { data: initial } = await start.json();
+  assert.ok(initial.owners.some(person => person.id === staff.Editor.id));
+  assert.ok(!initial.owners.some(person => person.id === staff.Viewer.id));
+  let version = start.headers.get('etag');
+  const write = async (role, method, suffix, body, expected = 200, key = randomBytes(20).toString('hex'), match = version) => {
+    const response = await request(method, path + suffix, { ...users[role], 'if-match': match, 'idempotency-key': key }, body);
+    assert.equal(response.status, expected, await response.clone().text());
+    if (response.ok) version = response.headers.get('etag');
+    return expected === 200 ? (await response.json()).data : null;
+  };
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 422);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
+  const assigned = await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
+  assert.equal(assigned.owner, staff.Editor.username);
+  assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
+  const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
+  assert.ok((await list.json()).data.items.some(item => item.id === ref));
+  assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
+  const note = { text: '  Follow up next week.  ' };
+  await write('Viewer', 'POST', '/notes', note, 403);
+  await write('Editor', 'POST', '/notes', { text: '   ' }, 422);
+  await write('Editor', 'POST', '/notes', { ...note, actor: 'Other' }, 422);
+  const initialVersion = version, noteKey = randomBytes(20).toString('hex');
+  await write('Editor', 'POST', '/notes', note, 200, noteKey);
+  const afterNote = version;
+  const retry = await write('Editor', 'POST', '/notes', note, 200, noteKey, initialVersion);
+  assert.equal(afterNote, version);
+  assert.equal(retry.notes.length, 1);
+  assert.equal(retry.notes[0].actor, staff.Editor.username);
+  assert.ok(Number.isFinite(Date.parse(retry.notes[0].at)));
+  await write('Editor', 'POST', '/notes', { text: 'Other' }, 409, noteKey);
+  await write('Admin', 'POST', '/notes', { text: 'New entry' }, 412, undefined, initialVersion);
+  await write('Admin', 'POST', '/notes', { text: 'Scheduled' });
+  const contact = { name: 'Fictional coordinator', email: ' Test2@Example.invalid ', phone: ' 000-555 ' };
+  await write('Editor', 'POST', '/contacts', { name: ' ' }, 422);
+  await write('Editor', 'POST', '/contacts', { ...contact, email: 'invalid' }, 422);
+  const contactVersion = version, contactKey = randomBytes(20).toString('hex');
+  await write('Editor', 'POST', '/contacts', contact, 200, contactKey);
+  const saved = await write('Editor', 'POST', '/contacts', contact, 200, contactKey, contactVersion);
+  assert.equal(saved.contacts.length, 1);
+  const [person] = saved.contacts;
+  assert.deepEqual(person, { ...contact, id: person.id, email: 'test2@example.invalid', phone: '000-555', archived: false });
+  const link = '/contacts/' + person.id;
+  await write('Editor', 'PATCH', link, { archived: true }, 403);
+  await write('Admin', 'PATCH', link, { archived: true });
+  assert.deepEqual((await read('Editor')).contacts, []);
+  assert.equal((await read('Admin')).contacts[0].archived, true);
+  await write('Admin', 'PATCH', link, { archived: false });
+  assert.deepEqual((await read('Editor')).contacts, [person]);
+  const viewer = await read('Viewer');
+  for (const field of ['contacts','notes','owners','history','ownerStaffId','original']) assert.equal(viewer[field], undefined);
+  await write('Admin', 'DELETE', '', undefined, 204);
+  await write('Editor', 'POST', '/notes', { text: 'After archive' }, 409);
+  const archived = await read('Admin');
+  assert.equal(archived.original.message, original);
+  assert.equal(archived.owner, staff.Admin.username);
+  assert.deepEqual(archived.notes.map(n => [n.number, n.text]), [[1, 'Follow up next week.'], [2, 'Scheduled']]);
+  assert.deepEqual(archived.contacts, [person]);
+  assert.deepEqual(archived.history.map(event => event.action), ['Status: New', 'Assigned to ' + staff.Editor.username,
+    'Returned to intake queue', 'Assigned to ' + staff.Admin.username, 'Note added', 'Note added',
+    'Additional contact added', 'Additional contact archived', 'Additional contact restored', 'Archived']);
+  const { rows } = await db.query(`SELECT
+    a.auth_subject AS owner, a.disabled_at IS NOT NULL AS reference_only,
+    (SELECT count(*)::int FROM src_course.inquiry_contact c WHERE c.inquiry_id=q.inquiry_id) AS contacts,
+    (SELECT count(*)::int FROM src_course.inquiry_note n WHERE n.inquiry_id=q.inquiry_id) AS notes,
+    (SELECT count(*)::int FROM src_course.inquiry_revision r WHERE r.inquiry_id=q.inquiry_id) AS revisions
+    FROM src_course.inquiry q JOIN src_course.account a ON a.account_id=q.owner_account_id WHERE q.inquiry_ref=$1`, [ref]);
+  assert.deepEqual(rows, [{ owner: 'staff_auth:' + staff.Admin.id, reference_only: true, contacts: 1, notes: 2, revisions: 1 }]);
+}

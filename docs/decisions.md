@@ -520,6 +520,10 @@ Next: restore a working scoped migration login through the existing administrato
 
 
 
+## Inquiry staff follow-up — 2026-12-03
+
+**Implementation choice for review.** Extend the initial Work With Us status workflow with active Admin and Editor ownership, append-only dated notes and inquiry-specific contact links. Reuse the disabled domain identity for staff attribution, preserving existing staff permissions and the visitor’s original answers. Keep contact retirement reversible for administrators. [Implementation and verification](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up)
+
 ## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
 
 **Confirmed request:** Drew authorizes setting up the field connection and reports no known teammate building its submission/photo API. **Implemented local choice:** reuse the existing staff router, pool, schema and grants; begin with text-only visit delivery and private independent review. The server stays disabled until the owner supplies an explicit one-to-one staff/domain-account map and enables the test configuration. This mapping is an implementation proposal requiring owner verification before enablement, not a new approved identity schema or a claim of deployed support. Keep other capture types/media blocked until their contracts are mapped; preserve the original complete acceptance checklist. [Details](handoffs/2026-12-02-drew-field-database-connection.md).
