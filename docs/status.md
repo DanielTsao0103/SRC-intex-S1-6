@@ -889,6 +889,10 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 **Verified locally.** Two dedicated staff Editors can exercise text-only delivery and review in a private project after Admin setup. The normal field mappings remain separate. See [access and recovery](handoffs/field-training-access.md). The course release still needs hosted verification.
 
+## Hosted field training verified
+
+**Verified December 2, Mountain time.** The recorder and reviewer independently reopened the same private Education visit, approval and reason on `c83a4e5`. Both practice accounts are disabled and their pairing is retained. The six archived test inquiries survived the deployment. General field operations and media delivery remain open. [Access guide](handoffs/field-training-access.md) · [Live evidence and remaining review work](handoffs/2026-12-02-live-backend-audit.md#hosted-field-training-verified)
+
 ## Direct staff login is live
 
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
