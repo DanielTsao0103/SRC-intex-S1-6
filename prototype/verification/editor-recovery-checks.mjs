@@ -12,6 +12,16 @@ try {
  await build({ stdin:{contents:"export * from './src/editor/actions'; export * from './src/demo/state';",resolveDir:resolve('prototype'),loader:'ts'},outfile,bundle:true,platform:'node',format:'esm',logLevel:'silent' });
  const api = await import(pathToFileURL(outfile).href), state=()=>api.getDemoState(), page=id=>state().editor[id], clone=value=>structuredClone(value);
  const initialSite=clone(state().site.published);
+ // Reverting to a version saved before picture overrides existed must remove every override.
+ const pictures = { 'header-logo': 'upload-' + 'a'.repeat(32), 'work-education': 'shoreline' };
+ api.changeSite({ pictures });
+ assert.ok(api.saveSite());
+ assert.deepEqual(state().site.published, initialSite);
+ api.revertSiteDraft('published');
+ assert.deepEqual(state().site.draft, initialSite);
+ api.travelSite('undo');
+ assert.deepEqual(state().site.draft.pictures, pictures);
+ api.resetDemoState();
  api.changeSite({brand:'Changed name'}); api.changeSite({navigation:[...state().site.draft.navigation,{label:'Contact',href:'#/contact'}]});
  assert.equal(state().site.past.length,2); api.travelSite('undo'); assert.equal(state().site.draft.navigation.length,initialSite.navigation.length); assert.equal(state().site.draft.brand,'Changed name');
  api.travelSite('redo'); assert.equal(state().site.draft.navigation.length,initialSite.navigation.length+1); assert.deepEqual(state().site.published,initialSite);

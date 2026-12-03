@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
+
 **December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Seth reports production Cognito, scoped permissions and migrations 002 and 003 are complete. Linked employees remain 0 of 4, including 0 of 3 Admins. The isolated HTTPS rehearsal is pending. Keep [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) in draft. Local integration checks do not establish live readiness.
 
 **December 3 · Staff MFA release remains on hold.** Seth reports that production Cognito now exists. The [staging runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) covers an earlier hosted sign-in. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) still needs verified production employee links and a separate HTTPS rehearsal of its in-app flow. See the [readiness review](decisions.md#december-3-2026---staff-mfa-readiness-review).

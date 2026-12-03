@@ -117,7 +117,6 @@ def check(browser: Browser, origin: str) -> None:
     expect(before.locator(HEADER + ' .brand-symbol')).to_be_visible()
     decoded(before.locator(HERO), 'images/group-house.webp')
     decoded(before.locator(PILLAR), 'images/education-kids.webp')
-    before.close()
     print('PASS saved header and page drafts stay private in a fresh visitor browser')
 
     button('Publish website settings').click()
@@ -128,7 +127,6 @@ def check(browser: Browser, origin: str) -> None:
     button('Publish').click()
     expect(page.locator('.editor-notice')).to_contain_text('Published to the website')
     decoded(other_tab.locator(HERO), '/api/v1/public/images/' + photo_id)
-    other_tab.close()
     print('PASS open website tab updates on each publication without reloading')
     published = visitor()
     for width in [1440, 390]:
@@ -149,7 +147,6 @@ def check(browser: Browser, origin: str) -> None:
       const alpha = pixels.filter((_, i) => i % 4 === 3)
       return alpha.includes(0) && alpha.includes(255)
     }"""), 'Expected a visible shell with a transparent background'
-    published.close()
     print('PASS fresh visitors decode the published header, hero and card at desktop and phone widths')
 
     page.locator('.section-outline').get_by_text('Three pillars', exact=True).click()
@@ -176,8 +173,6 @@ def check(browser: Browser, origin: str) -> None:
     expect(restored.locator(HEADER + ' img')).to_have_count(0)
     decoded(restored.locator(HERO), 'images/island-coast.webp')
     decoded(restored.locator(PILLAR), 'images/education-kids.webp')
-    restored.close()
-    staff.close()
     assert not errors, errors
     print('PASS replaced upload, restored card and header, and verified a new signed-out visit')
 

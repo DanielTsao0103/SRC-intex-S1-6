@@ -1,4 +1,4 @@
-import { FrameContext, needsHostInput } from './FrameSurface';
+import { FrameContext, needsHostInput, openSharedPicture } from './FrameSurface';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -51,12 +51,9 @@ export function PreviewFrame({
   useEffect(() => {
     if (!inspect || !target || import.meta.env?.VITE_WEBSITE_API !== 'true') return;
     function selectSharedPicture(event: MouseEvent) {
-      const mark = (event.target as HTMLElement)?.closest<HTMLElement>('[data-site-picture]');
-      const slot = mark?.dataset.sitePicture;
-      if (!slot) return;
+      if (!openSharedPicture(event.target as Element)) return;
       event.preventDefault();
       event.stopPropagation();
-      window.location.hash = '/admin/settings?task=website&media=' + encodeURIComponent(slot);
     }
     target.addEventListener('click', selectSharedPicture, true);
     return () => target.removeEventListener('click', selectSharedPicture, true);

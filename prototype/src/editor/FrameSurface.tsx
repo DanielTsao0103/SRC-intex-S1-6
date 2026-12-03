@@ -13,6 +13,15 @@ import { readElement, type useCanvasTransform } from './CanvasTransform';
 
 export const FrameContext = createContext<HTMLIFrameElement | null>(null);
 
+// Navigate from the host document. In WebKit a synthetic click inside the
+// sandbox can be ignored even when the mark is visible and correctly targeted.
+export function openSharedPicture(target: Element | null): boolean {
+  const slot = target?.closest<HTMLElement>('[data-site-picture]')?.dataset.sitePicture;
+  if (!slot || import.meta.env?.VITE_WEBSITE_API !== 'true') return false;
+  window.location.hash = '/admin/settings?task=website&media=' + encodeURIComponent(slot);
+  return true;
+}
+
 /** Some browsers also silence the parent app's React listeners inside a
  * sandboxed preview. Keep the sandbox and use controls in the host document. */
 export function needsHostInput(doc: Document): boolean {
@@ -80,12 +89,7 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
   function choose(event: MouseEvent) {
     if (marquee.consumeClick() || transform.consumeClick()) return;
     const node = hit(event);
-    const mark = node?.closest<HTMLElement>('[data-site-picture]');
-    if (mark && editing.inspect && import.meta.env?.VITE_WEBSITE_API === 'true') {
-      // Delegate to the same capture handler as a direct click in the preview.
-      mark.click();
-      return;
-    }
+    if (editing.inspect && openSharedPicture(node ?? null)) return;
     const section = node?.closest<HTMLElement>('[data-section-id]')?.dataset.sectionId;
     const element = node?.closest<HTMLElement>('[data-edit-id]');
     const details = node?.closest('summary')?.closest('details');

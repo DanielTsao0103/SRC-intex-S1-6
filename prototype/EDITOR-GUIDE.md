@@ -10,6 +10,14 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
 
+## Replace a logo or picture
+
+1. Open **Logos and menu photos** for header, footer, partner or menu artwork. You can also select a logo in the preview. For a page photo, click it on the canvas or select it from **Elements**. If another item covers the image, select the section first.
+2. Choose a reviewed image or select **Upload logo** or **Upload photo**. Use a PNG, JPEG or WebP up to 12 MB. Enter a short name, meaningful alt text, credit or owner, and the photo location. Use a verified Solomon Islands location and include source and license information with the credit. Only use permitted artwork and photos without identifiable people. Choose **Upload and use**. The file stays in the staff library even if you later undo the change.
+3. If the editor lists photos needing review, replace each one or choose **Use approved replacements** to preview landscapes in those positions. **Undo** restores the previous choices. Check the crop, credits and contrast at desktop and phone sizes.
+4. Choose **Save & publish** to make the entire current page or settings draft live. To work privately, choose **Save draft** or **Save website settings**. Later, choose **Publish** or **Publish website settings**. Page edits and shared settings publish separately. Review any existing draft before publishing.
+5. Wait for confirmation and check **View public page**. If confirmation fails, reload the public address and compare it with the saved draft before trying again. To remove a shared mark, choose **Restore original** and publish again.
+
 ## Animate an element
 
 Select an item on the canvas or in **Elements**, then open **Animation** in the inspector. On a phone, tap the item to open the inspector.
