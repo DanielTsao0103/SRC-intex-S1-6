@@ -28,8 +28,10 @@ The [architecture review](architecture-review.md) refines deployment/auth defaul
 | `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |
 | `POST /api/v1/inquiries` | Anonymous create | Validated submission and consent; guest policy remains open. For authenticated institutional submissions validate acting account and affiliation server-side; return ID/time/New only. The existing form DTO does not yet carry an approved organization-context contract |
 | `GET /api/v1/inquiries`, `GET /api/v1/inquiries/:id` | Staff read, scoped/masked per role | Paginate, filter, no email-based enumeration by anonymous clients |
-| `PATCH /api/v1/inquiries/:id` | Authorized staff update | Status/owner/type/spam only; transition and owner validation; immutable original submission |
-| `POST /api/v1/inquiries/:id/notes` | Authorized append | Audited author/time from session; note correction uses explicit policy |
+| `PATCH /api/v1/inquiries/:id` | Admin or Editor | Send exactly one of `status`, `ownerStaffId` or `staffResponse: true`. Use an active Admin or Editor ID or null for the intake queue. The response flag records a reply already made outside the site and keeps the current status. The original submission stays immutable. Type and spam edits remain proposed. |
+| `POST /api/v1/inquiries/:id/notes` | Admin or Editor | Send `text` of 1–1,500 characters. The server records the author and timestamp. Append a new note for corrections. |
+| `POST /api/v1/inquiries/:id/contacts` | Admin or Editor | Send a required `name` and optional `email` and `phone`. Create a separate contact linked to this inquiry. |
+| `PATCH /api/v1/inquiries/:id/contacts/:contactId` | Admin | Set `archived` to true or false to archive or restore a contact link. The person and the original submission remain intact. |
 | `DELETE /api/v1/inquiries/:id` | Admin archive under retention policy | Do not cascade-delete audit/contact history; reviewed hard erasure is a separate operation |
 | `/api/v1/contacts`, `/api/v1/organizations` | Staff CRUD according to capability matrix | Stable related IDs, uniqueness and FK checks; no generic “update any table” endpoint |
 | `GET/POST /api/v1/pages` | Staff draft list/create | Creation starts unpublished; known templates and schema version only |

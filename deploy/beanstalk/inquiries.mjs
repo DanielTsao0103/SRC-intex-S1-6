@@ -35,21 +35,126 @@ function validate(body) {
     pillars: [...body.pillars].sort(), support: [...body.support].sort(), newsletter: body.newsletter };
 }
 
+// Each command accepts only its own fields. Authorship and dates always come from the session and database.
+function commandFor(kind, body) {
+  if (kind === 'archive') return { kind };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  const validText = (value, max) => typeof value === 'string' && value.length <= max && !value.includes('\0');
+  if (kind === 'update' && keys.length === 1) {
+    if (body.staffResponse === true) return { kind: 'response' };
+    if (statuses.has(body.status)) return { kind: 'status', status: statuses.get(body.status) };
+    const id = body.ownerStaffId;
+    if (id === null || (typeof id === 'string' && /^[1-9][0-9]{0,18}$/.test(id))) return { kind: 'assign', id };
+  }
+  if (kind === 'note' && keys.length === 1 && validText(body.text, 1500) && body.text.trim()) {
+    return { kind, text: body.text.trim() };
+  }
+  if (kind === 'contact' && keys.every(key => ['name','email','phone'].includes(key))) {
+    const { name, email = '', phone = '' } = body;
+    if (!validText(name, 200) || !name.trim() || !validText(email, 254) || !validText(phone, 80) ||
+        (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) return null;
+    return { kind, name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim() };
+  }
+  if (kind === 'contactState' && keys.length === 1 && typeof body.archived === 'boolean') {
+    return { kind, archived: body.archived };
+  }
+  return null;
+}
+
+async function applyCommand(query, current, user, command) {
+  const audit = async (actor, action, summary) => {
+    await query(`INSERT INTO src_course.audit_event (event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
+      VALUES ($1,$2,$3,'inquiry',$4,now(),$5)`, [randomUUID(), actor, action, current.inquiry_ref, summary]);
+  };
+  const id = current.inquiry_id;
+  let owner = current.owner_account_id;
+  let assignee;
+  if (command.kind === 'assign') {
+    if (command.id !== null) {
+      const { rows } = await query(`
+        SELECT id, username, trim(display_name) AS "displayName" FROM staff_auth.staff_account
+        WHERE id::text=$1 AND active AND role IN ('Admin','Editor') FOR SHARE`, [command.id]);
+      if (!rows.length) return { error: 422 };
+      assignee = rows[0];
+    }
+    if (command.id === current.owner_staff_id && (command.id !== null || owner === null)) return {};
+  }
+  if (command.kind === 'response' && current.recorded_at) return {};
+  if (command.kind === 'status' && command.status === current.status) return {};
+  if (command.kind === 'contactState') {
+    const link = await query(`UPDATE src_course.inquiry_contact c SET archived_at=CASE WHEN $3 THEN now() END
+      FROM src_course.person p WHERE c.person_id=p.person_id AND c.inquiry_id=$1 AND p.person_ref=$2
+      AND (c.archived_at IS NOT NULL) <> $3 RETURNING c.person_id`, [id, command.contactId, command.archived]);
+    if (!link.rowCount) return { error: 404 };
+  }
+
+  // Lock staff references in the same order for simultaneous cross-assignments on different inquiries.
+  const identities = new Map();
+  const people = assignee && assignee.id !== user.id ? [user, assignee].sort((a,b) => a.id.localeCompare(b.id)) : [user];
+  for (const person of people) identities.set(person.id, await actorId(query, person));
+  const actor = identities.get(user.id);
+  switch (command.kind) {
+    case 'response':
+    case 'status':
+      // A manual response keeps the current status. Moving an inquiry to Contacted alone never clears the deadline.
+      await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
+        SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),$4 FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
+      [id, command.status ?? current.status, actor, command.kind === 'response']);
+      break;
+    case 'assign':
+      owner = assignee ? identities.get(assignee.id) : null;
+      await audit(actor, 'assign', assignee ? `Assigned to ${assignee.displayName || assignee.username}` : 'Returned to intake queue');
+      break;
+    case 'note':
+      await query(`INSERT INTO src_course.inquiry_note (inquiry_id,note_no,author_account_id,body,created_at)
+        SELECT $1,coalesce(max(note_no),0)+1,$2,$3,now() FROM src_course.inquiry_note WHERE inquiry_id=$1`,
+      [id, actor, command.text]);
+      await audit(actor, 'add_note', 'Note added');
+      break;
+    case 'contact':
+      await query(`WITH person AS (
+        INSERT INTO src_course.person (person_ref,full_name,email,phone,created_at)
+        VALUES ($1,$2,nullif($3,''),nullif($4,''),now()) RETURNING person_id
+      ) INSERT INTO src_course.inquiry_contact (inquiry_id,person_id,contact_role)
+        SELECT $5,person_id,'additional' FROM person`,
+      ['CONTACT-' + randomUUID(), command.name, command.email, command.phone, id]);
+      await audit(actor, 'add_contact', 'Additional contact added');
+      break;
+    case 'contactState':
+      if (command.archived) await audit(actor, 'archive_contact', 'Additional contact archived');
+      else await audit(actor, 'restore_contact', 'Additional contact restored');
+      break;
+    case 'archive':
+      await audit(actor, 'archive', 'Archived through the staff inbox');
+      break;
+  }
+  await query(`UPDATE src_course.inquiry SET row_version=row_version+1, owner_account_id=$2,
+    archived_at=CASE WHEN $3 THEN now() ELSE archived_at END WHERE inquiry_id=$1`, [id, owner, command.kind === 'archive']);
+  return {};
+}
+
 const readRows = `
   SELECT q.inquiry_id, q.inquiry_ref, q.row_version, q.created_at, q.archived_at, r.inquiry_type_code,
          r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
          r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
-         owner.full_name AS owner_name,
+         coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
+         q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
          coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
                    FROM src_course.inquiry_calendar WHERE singleton), false)
-         AND NOT EXISTS (SELECT FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id AND e.staff_response) AS overdue,
+         AND response.recorded_at IS NULL AS overdue,
          coalesce((SELECT to_status FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') AS status,
          coalesce((SELECT array_agg(pillar_code ORDER BY pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS pillars,
          coalesce((SELECT array_agg(support_code ORDER BY support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS support
   FROM src_course.inquiry q
   JOIN LATERAL (SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+  LEFT JOIN LATERAL (
+    SELECT changed_at AS recorded_at FROM src_course.inquiry_status_event
+    WHERE inquiry_id=q.inquiry_id AND staff_response ORDER BY event_no LIMIT 1
+  ) response ON true
   LEFT JOIN src_course.account owner_account ON owner_account.account_id=q.owner_account_id
-  LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id`;
+  LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id
+  LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
 
 function item(row, user, detail) {
   const viewer = user.role === 'Viewer';
@@ -71,19 +176,35 @@ async function detailItem(query, row, user) {
   const result = item(row, user, true);
   if (!result.original) return result;
   const { rows } = await query(`
-    SELECT person.full_name AS actor, history.at, history.status
+    SELECT person.full_name AS actor, history.at, history.status, history.action
     FROM (
-      SELECT actor_account_id, changed_at AS at, to_status AS status
+      SELECT actor_account_id, changed_at AS at, to_status AS status,
+             CASE WHEN staff_response THEN 'Staff response recorded' END AS action
       FROM src_course.inquiry_status_event WHERE inquiry_id=$1
       UNION ALL
-      SELECT actor_account_id, occurred_at AS at, NULL AS status
-      FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2 AND action='archive'
+      SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
+      FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2
+        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note')
     ) history
     LEFT JOIN src_course.account account ON account.account_id=history.actor_account_id
     LEFT JOIN src_course.person person ON person.person_id=account.person_id
     ORDER BY history.at`, [row.inquiry_id, row.inquiry_ref]);
-  return { ...result, history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
-    action: entry.status ? `Status: ${fromCode(statuses, entry.status)}` : 'Archived' })) };
+  const { rows: notes } = await query(`
+    SELECT n.note_no AS number, n.body AS text, n.created_at AS at, p.full_name AS actor
+    FROM src_course.inquiry_note n JOIN src_course.account a ON a.account_id=n.author_account_id
+    JOIN src_course.person p ON p.person_id=a.person_id WHERE n.inquiry_id=$1 ORDER BY n.note_no`, [row.inquiry_id]);
+  const { rows: contacts } = await query(`
+    SELECT p.person_ref AS id, p.full_name AS name, coalesce(p.email,'') AS email, coalesce(p.phone,'') AS phone,
+      c.archived_at IS NOT NULL AS archived
+    FROM src_course.inquiry_contact c JOIN src_course.person p USING (person_id)
+    WHERE c.inquiry_id=$1 AND (c.archived_at IS NULL OR $2) ORDER BY p.person_id`, [row.inquiry_id, user.role === 'Admin']);
+  const owners = row.archived_at ? [] : (await query(`
+    SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
+    FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
+  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
+    history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
+      action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
 }
 
 async function actorId(query, user) {
@@ -192,44 +313,59 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
       nextCursor: rows.length > 50 ? rows[49].inquiry_id : null } });
   }));
   router.get('/inquiries/:id', tls, staff, wrap(async (req, res) => {
-    const { rows: [row] } = await db.query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
-    if (!row) return fail(res, 404, 'not_found');
-    res.set('ETag', etag(row)).json({ data: await detailItem(db.query, row, req.session.user) });
+    const result = await inquiryTransaction(async query => {
+      // Keep the detail, contacts and notes on the same snapshot as the version returned to the browser.
+      await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+      const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
+      if (row) return { row, data: await detailItem(query, row, req.session.user) };
+    });
+    if (!result) return fail(res, 404, 'not_found');
+    res.set('ETag', etag(result.row)).json({ data: result.data });
   }));
 
-  const mutate = (archive) => wrap(async (req, res) => {
+  const mutate = kind => wrap(async (req, res) => {
     const version = req.get('if-match');
     if (!version) return fail(res, 428, 'precondition_required');
-    const target = req.body?.status;
-    if (!archive && (!statuses.has(target) || Object.keys(req.body).some(key => key !== 'status'))) return fail(res, 422, 'validation');
+    const command = commandFor(kind, req.body);
+    if (!command) return fail(res, 422, 'validation');
+    if (kind === 'contactState') command.contactId = req.params.contactId;
+    const append = kind === 'note' || kind === 'contact';
+    const key = req.get('idempotency-key') ?? '';
+    if (append && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
+    const user = req.session.user;
     const result = await inquiryTransaction(async query => {
       const { rows: [current] } = await query(readRows + ' WHERE q.inquiry_ref=$1 FOR UPDATE OF q', [req.params.id]);
       if (!current) return { error: 404 };
-      if (etag(current) !== version) return { error: 412 };
       if (current.archived_at) return { error: 409 };
-      const status = statuses.get(target);
-      if (!archive && status === current.status) return { row: current, data: await detailItem(query, current, req.session.user) };
-      if (!archive) {
-        const actor = await actorId(query, req.session.user);
-        await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
-          SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),false FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
-        [current.inquiry_id, status, actor]);
+      // A lost reply can be retried with the original version. Store no note or contact text in receipts.
+      const requestKey = append && digest(JSON.stringify([user.id, current.inquiry_ref, kind, key]));
+      const fingerprint = append && digest(JSON.stringify(command));
+      if (append) {
+        const previous = await query(`SELECT fingerprint FROM src_course.request_receipt
+          WHERE scope='inquiry-follow-up' AND request_key=$1`, [requestKey]);
+        if (previous.rowCount) {
+          if (previous.rows[0].fingerprint !== fingerprint) return { error: 409 };
+          return { row: current, data: await detailItem(query, current, user) };
+        }
       }
-      await query(`UPDATE src_course.inquiry SET row_version=row_version+1,
-        archived_at=CASE WHEN $2 THEN now() ELSE archived_at END WHERE inquiry_id=$1`, [current.inquiry_id, archive]);
-      if (archive) {
-        const actor = await actorId(query, req.session.user);
-        await query(`INSERT INTO src_course.audit_event (event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
-          VALUES ($1,$2,'archive','inquiry',$3,now(),'Archived through the staff inbox')`, [randomUUID(), actor, current.inquiry_ref]);
-      }
+      if (etag(current) !== version) return { error: 412 };
+      const outcome = await applyCommand(query, current, user, command);
+      if (outcome.error) return outcome;
+      if (append) await query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
+        VALUES ('inquiry-follow-up',$1,$2,'{}')`, [requestKey, fingerprint]);
       const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
-      return { row, data: archive ? null : await detailItem(query, row, req.session.user) };
+      return { row, data: kind === 'archive' ? null : await detailItem(query, row, user) };
     });
-    if (result.error) return fail(res, result.error, ({ 404: 'not_found', 409: 'archived', 412: 'stale_version' })[result.error]);
+    if (result.error) return fail(res, result.error, ({ 404: 'not_found', 409: 'conflict', 412: 'stale_version', 422: 'validation' })[result.error]);
     res.set('ETag', etag(result.row));
-    if (archive) return res.sendStatus(204);
+    if (kind === 'archive') return res.sendStatus(204);
     res.json({ data: result.data });
   });
-  router.patch('/inquiries/:id', tls, requireStaff({ roles: ['Admin', 'Editor'], write: true }), mutate(false));
-  router.delete('/inquiries/:id', tls, requireStaff({ roles: ['Admin'], write: true }), mutate(true));
+  const edit = requireStaff({ roles: ['Admin', 'Editor'], write: true });
+  const admin = requireStaff({ roles: ['Admin'], write: true });
+  router.patch('/inquiries/:id', tls, edit, mutate('update'));
+  router.post('/inquiries/:id/notes', tls, edit, mutate('note'));
+  router.post('/inquiries/:id/contacts', tls, edit, mutate('contact'));
+  router.patch('/inquiries/:id/contacts/:contactId', tls, admin, mutate('contactState'));
+  router.delete('/inquiries/:id', tls, admin, mutate('archive'));
 }

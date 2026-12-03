@@ -903,6 +903,10 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.
 
+## Inquiry staff follow-up under review
+
+**Verified locally.** The database inbox now supports assigning or clearing an owner, dated staff notes and additional contacts in the [CRM review branch](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up). A separate Editor session read the Admin’s changes. Viewer detail stayed restricted. Repeated requests, concurrent edits, archival and readback passed with disposable PostgreSQL. The overdue flag cleared across staff sessions only when the tester explicitly recorded a manual reply. Review and hosted acceptance remain open.
+
 ## December 2 live backend audit
 
 **Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
