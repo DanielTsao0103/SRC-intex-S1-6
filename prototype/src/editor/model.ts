@@ -11,8 +11,22 @@ export interface MotionStep {
   delay: number;
   distance?: number;
 }
-export interface ElementMotion { enter?: MotionStep; exit?: MotionStep }
-export interface ElementValue { text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
+export interface MotionPoint { x: number; y: number; opacity: number }
+export interface MotionPath {
+  trigger: 'load' | 'enter' | 'threshold' | 'scroll';
+  from: MotionPoint;
+  to: MotionPoint;
+  unit: 'px' | '%';
+  /** Heights from the top of the viewport, measured at the untransformed center. */
+  start: number;
+  end: number;
+  duration: number;
+  delay: number;
+  easing: 'linear' | 'ease-out' | 'ease-in-out';
+}
+// Omitted inherits the template. Explicit false disables the built-in path.
+export interface ElementMotion { enter?: MotionStep; exit?: MotionStep; path?: MotionPath | false }
+export interface ElementValue { copy?: 'text' | 'link'; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
@@ -26,6 +40,7 @@ export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta';
 export interface SectionData {
   id: string; slot: string; name: string; kind: SectionKind; fields: ('title' | 'body' | 'image')[];
   title?: string; body?: string; image?: string; button?: string; href?: string;
+  groups?: string[][];
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
   hidden: boolean; theme: 'original' | 'light' | 'blue'; spacing: 'original' | 'compact' | 'roomy';
 }
@@ -104,10 +119,43 @@ function validMotionStep(value: unknown): value is MotionStep {
     (!Object.hasOwn(value, 'distance') || wholeNumber(value.distance, 4, 120));
 }
 
+function validPathPoint(point: unknown, limit: number): point is MotionPoint {
+  return record(point) && onlyKeys(point, ['x', 'y', 'opacity']) &&
+    wholeNumber(point.x, -limit, limit) && wholeNumber(point.y, -limit, limit) &&
+    wholeNumber(point.opacity, 0, 100);
+}
+
+function validMotionPath(value: unknown): value is MotionPath {
+  if (!record(value) || !onlyKeys(value, ['trigger', 'from', 'to', 'unit', 'start', 'end', 'duration', 'delay', 'easing'])) return false;
+  const limit = value.unit === '%' ? 300 : 2000;
+  return (value.unit === 'px' || value.unit === '%') &&
+    validPathPoint(value.from, limit) && validPathPoint(value.to, limit) &&
+    typeof value.trigger === 'string' && ['load', 'enter', 'threshold', 'scroll'].includes(value.trigger) &&
+    typeof value.easing === 'string' && ['linear', 'ease-out', 'ease-in-out'].includes(value.easing) &&
+    wholeNumber(value.start, 1, 100) && wholeNumber(value.end, 0, 99) &&
+    Number(value.end) < Number(value.start) &&
+    wholeNumber(value.duration, 100, 5000) && wholeNumber(value.delay, 0, 3000);
+}
+
 function validElementMotion(value: unknown): value is ElementMotion {
-  if (!record(value) || !onlyKeys(value, ['enter', 'exit'])) return false;
-  const steps = Object.values(value);
-  return steps.length > 0 && steps.every(validMotionStep);
+  if (!record(value) || !onlyKeys(value, ['enter', 'exit', 'path'])) return false;
+  return Object.keys(value).length > 0 && Object.entries(value).every(([key, step]) =>
+    key === 'path' ? step === false || validMotionPath(step) : validMotionStep(step));
+}
+
+/** A rendered item belongs to at most one group, scoped to its section. */
+function validGroups(groups: unknown, elements: unknown): boolean {
+  if (!Array.isArray(groups) || groups.length > 50) return false;
+  const seen = new Set<string>();
+  for (const group of groups) {
+    if (!Array.isArray(group) || group.length < 2 || group.length > 100) return false;
+    for (const id of group) {
+      if (!safeIdentifier(id) || id === 'field-image' || seen.has(id)) return false;
+      if (id.startsWith('copy-') && (!record(elements) || !Object.hasOwn(elements, id))) return false;
+      seen.add(id);
+    }
+  }
+  return seen.size <= 100;
 }
 
 export const safeIdentifier = (value:unknown):value is string => typeof value==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(value)&&!Object.hasOwn(Object.prototype,value)&&value!=='prototype';
@@ -140,7 +188,7 @@ export function validatePage(value: unknown): string[] {
   if(!record(value.sections[0])||value.sections[0].slot!=='hero'||value.sections[0].hidden)errors.push('Keep the welcome hero visible and first.');
   const ids=new Set<string>();
   for(const s of value.sections){
-    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','button','href','elements','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!['original','light','blue'].includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
+    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','button','href','elements','groups','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!['original','light','blue'].includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
     if(s.kind==='builtin') {
       if(typeof value.template!=='string'||!Object.hasOwn(builtinSlots,value.template)||!builtinSlots[value.template].includes(s.slot))errors.push('This section is not registered for the page template.');
       const defaults=initialEditor();
@@ -154,18 +202,25 @@ export function validatePage(value: unknown): string[] {
     if(s.fields.includes('image')&&!media.some(m=>m.id===s.image))errors.push(`${s.name}: choose a library image.`);
     if(s.href!==undefined&&!safeHref(s.href))errors.push(`${s.name}: invalid link.`);
     if(s.kind==='cta'&&(typeof s.button!=='string'||!s.button.trim()||!safeHref(s.href)))errors.push(`${s.name}: choose a button label and destination.`);
+    if (s.groups !== undefined && !validGroups(s.groups, s.elements))
+      errors.push(`${s.name}: check the items in each group.`);
     if (s.elements !== undefined) {
       if (!record(s.elements) || Object.keys(s.elements).length > 100) {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
-        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion']) ||
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy']) ||
             (v.layout !== undefined && !validElementLayouts(v.layout, id)) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
           errors.push('Invalid element text or layout.');
           continue;
         }
+        if (v.copy !== undefined || id.startsWith('copy-')) {
+          const validKind = v.copy === 'link' ? safeHref(v.href) : v.copy === 'text' && v.href === undefined;
+          if (!/^copy-[a-z0-9-]+$/.test(id) || !validKind || typeof v.text !== 'string' || !v.text.trim())
+            errors.push(`${s.name}: give each copy a label and each copied link a destination.`);
+        }
         if (v.motion !== undefined && !validElementMotion(v.motion))
-          errors.push(`${s.name}: check the animation effect, timing and distance.`);
+          errors.push(`${s.name}: check the animation effect, timing, distance and scroll range.`);
         if (typeof v.text === 'string' && !v.text.trim() && (requiresElementLabel(id) || v.href !== undefined))
           errors.push(`${s.name}: add a visible label.`);
         if (v.href !== undefined && !safeHref(v.href))

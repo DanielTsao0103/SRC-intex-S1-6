@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Prepare the site to read scroll paths, groups and copies
+
+Keep animation paths and group membership in the existing versioned page document. Stage the optional overview video and reader first. The future community film remains a separate deliverable. See [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md).
+
 ## December 3, 2026 - Edit individual entrances and exits in the Website editor
 
 Give authors independent Entrance and Exit settings in a single inspector. Share them across screen sizes and keep ordinary editing still. Respect Reduce Motion during manual and automatic playback. See [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) for the compatibility release and reversal steps.

@@ -1,0 +1,4 @@
+/* Transparent start and end positions must not obscure other controls. Keyboard
+   focus still reaches the item, and immediately restores its visible resting box. */
+.public-site [data-path-hidden],
+.public-site [data-path-hidden] * { pointer-events: none !important; }

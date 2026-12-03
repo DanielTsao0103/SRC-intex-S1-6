@@ -2006,3 +2006,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T16:44:40Z-daniel-animation-inspector
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/animation-inspector`. Daniel requested editable motion for elements entering and leaving the screen. [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) documents the inspector, release dependencies and checks with synthetic data. The guide explains how to play a change, try it by scrolling, save privately and remove one effect. We preserved the existing template, photo permissions and publishing workflow. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T17:55:53Z-daniel-motion-paths
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/motion-workshop`. Daniel requested point-to-point motion and scroll control, a Mission video reveal and multi-selection. [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the changes, media provenance, tests and rollback. The server uses the same validation as the editor. PostgreSQL passed 21 checks. Next, verify the reader release and the new controls separately. See [status](status.md) and [decisions](decisions.md).
