@@ -2407,3 +2407,9 @@ Seth reconnected the private PostgreSQL session for the Home verification. Codex
 
 - Daniel Tsao requested the live rollout of the [pairing-first guide](decisions.md#december-3-2026---pairing-qr-first). Codex reconciled the newer staff browser checks and team log entries on `daniel/authenticator-store-codes`. Build, synthetic sign-in and 16 store QR checks passed. [PR #89](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/89) merged as `78d9c4c`.
 - [Verified live](status.md#december-3-2026---staff-authenticator-setup-live) through [the successor deployment](handoffs/2026-12-03-authenticator-store-release.md). The release receipt records version, health, rollback and browser evidence. Daniel and the team still need to confirm installation on physical devices.
+
+## 2026-12-03T23:22:13Z-daniel-live-picture-publication
+
+Daniel asked Codex to verify CMS01 photo, logo and animation changes on the live site. [PR #87](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/87) from `daniel/editor-live-media-check` shipped with [#88](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/88). Using the [single-picture control](../prototype/EDITOR-GUIDE.md#replace-a-logo-or-picture) kept unrelated private settings out of the public release. An existing Editor session saved, published and restored the header logo. Independent visitors saw only the selected change. All 44 draft fields matched the original after restoration and the synthetic photo and animation page remained archived.
+
+The [release handoff](handoffs/2026-12-03-live-picture-publication.md) records the AWS versions, health, rollback and browser evidence. [Status](status.md#december-3-live-logo-verification) distinguishes the synthetic sign-in checks from the fresh main Admin MFA sign-in still pending with the account holder. This documentation update on `main` records results only.
