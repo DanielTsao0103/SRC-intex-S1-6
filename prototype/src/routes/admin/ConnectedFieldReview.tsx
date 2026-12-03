@@ -30,9 +30,11 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
   const nextFocus = useRef<string | null>(null);
   const entries = page?.entries ?? [];
   const before = page?.nextBefore;
-  // A refresh can confirm a decision whose response was lost. Completed visits no longer need a warning.
-  const hasDraft = entries.some(entry => entry.reviewStatus === 'pending' && reasons[entry.revisionId]?.trim());
-  useDraftWarning(hasDraft, 'Leave and discard unsaved review reasons? Cancel to keep reviewing.');
+  // Paging and interrupted refreshes can hide a draft. Only a confirmed save or explicit discard clears it.
+  const drafts = Object.entries(reasons).filter(([, reason]) => reason.trim());
+  const editableIds = new Set(entries.filter(entry => entry.reviewStatus === 'pending').map(entry => entry.revisionId));
+  const outsideList = drafts.filter(([id]) => !editableIds.has(id));
+  useDraftWarning(drafts.length > 0, 'Leave and discard unsaved review reasons? Cancel to keep reviewing.');
 
   // A completed action can remove the focused button. Move to the newly loaded
   // visit or the next review only after React has rendered the new list.
@@ -79,6 +81,14 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     setRequest({ before });
   }
 
+  function clearReason(revisionId: string) {
+    setReasons(previous => {
+      const next = { ...previous };
+      delete next[revisionId];
+      return next;
+    });
+  }
+
   async function review(entry: ReviewEntry, decision: Decision) {
     const { entryId, revisionId } = entry;
     const reason = reasons[revisionId];
@@ -97,11 +107,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
           ? previous.entries.filter(item => item.revisionId !== revisionId)
           : previous.entries.map(item => item.revisionId === revisionId ? { ...item, reviewStatus: decision, reason } : item),
       });
-      setReasons(previous => {
-        const next = { ...previous };
-        delete next[revisionId];
-        return next;
-      });
+      clearReason(revisionId);
       setMessage(`Revision ${revisionId} ${decision}. This decision is private.`);
       const index = entries.indexOf(entry);
       const target = pendingOnly ? entries[index + 1] ?? entries[index - 1] : entry;
@@ -128,6 +134,17 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     <p id="review-status" ref={status} tabIndex={-1} role="status">{message} {page &&
       `${entries.length} ${pendingOnly ? 'pending ' : ''}${entries.length === 1 ? 'visit' : 'visits'} loaded.`}
       {page?.nextBefore && ' More visits available below.'}</p>
+    {page && !busy && outsideList.length > 0 && <details>
+      <summary>Unsaved review reasons outside this list</summary>
+      <p>These notes are in this tab. Load older visits or check the saved decision before discarding a note.</p>
+      {outsideList.map(([id, reason]) => <div key={id}>
+        <strong>Revision {id}</strong>
+        <p>{reason}</p>
+        <button type="button" onClick={() => {
+          if (window.confirm('Discard this unsaved review reason?')) clearReason(id);
+        }}>Discard note for revision {id}</button>
+      </div>)}
+    </details>}
     {entries.map(entry => <article key={entry.revisionId}>
       <h3 tabIndex={-1} id={'visit-' + entry.revisionId}>{entry.target} · {entry.date}</h3>
       <p>Entry {entry.entryId}, revision {entry.revisionId}, version {entry.version} · {entry.reviewStatus}</p>

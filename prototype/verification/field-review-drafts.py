@@ -71,18 +71,69 @@ def reviewer_draft(browser: Browser, base: str) -> None:
     reason = staff.get_by_role('textbox', name='Review reason', exact=True)
     expect(reason).to_be_visible()
     dialogs = []
-    staff.on('dialog', lambda d: (dialogs.append(d.message), d.dismiss()))
+    allow_discard = False
+
+    def respond(dialog) -> None:
+        dialogs.append(dialog.message)
+        if allow_discard and dialog.message == 'Discard this unsaved review reason?':
+            dialog.accept()
+        else:
+            dialog.dismiss()
+
+    staff.on('dialog', respond)
     reason.fill('Checked the fictional visit.')
     switch = staff.get_by_role('link', name='Switch to all visits')
     switch.press('Enter')
     assert len(dialogs) == 1, 'Switching filters dropped an unsaved review'
     expect(reason).to_have_value('Checked the fictional visit.')
     expect(reason).to_have_attribute('required', '')
+
+    # A failed refresh can temporarily remove every row, including the unsaved one.
+    refresh = staff.get_by_role('button', name='Refresh visits')
+    staff.route('**/api/v1/field-entries?status=pending', lambda route: route.abort(), times=1)
+    refresh.click()
+    expect(staff.locator('#review-status')).to_contain_text('Could not load visits')
+    switch.click()
+    assert len(dialogs) == 2, 'A failed refresh disabled the draft warning'
+    refresh.click()
+    expect(reason).to_have_value('Checked the fictional visit.')
+
+    # Simulate the edited row moving beyond page one after another recorder sends visits.
+    def empty_first_page(route: Route) -> None:
+        response = route.fetch()
+        data = response.json()
+        data.update(entries=[], nextBefore='100')
+        route.fulfill(json=data)
+
+    staff.route('**/api/v1/field-entries?status=pending', empty_first_page, times=1)
+    refresh.click()
+    recovery = staff.get_by_text('Unsaved review reasons outside this list')
+    expect(recovery).to_be_visible()
+    recovery.click()
+    expect(staff.get_by_text('Checked the fictional visit.', exact=True)).to_be_visible()
+    switch.click()
+    assert len(dialogs) == 3, 'A page change disabled the draft warning'
+    refresh.click()
+    expect(reason).to_have_value('Checked the fictional visit.')
+    expect(recovery).to_have_count(0)
+    staff.route('**/api/v1/field-entries?status=pending', empty_first_page, times=1)
+    refresh.click()
+    recovery.click()
+    discard = staff.get_by_role('button', name='Discard note for revision', exact=False)
+    discard.click()
+    expect(discard).to_be_visible()
+    allow_discard = True
+    discard.click()
+    expect(recovery).to_have_count(0)
+    assert dialogs[3:] == ['Discard this unsaved review reason?'] * 2
+    refresh.click()
+    expect(reason).to_have_value('')
+    reason.fill('Checked the fictional visit.')
     staff.get_by_role('button', name='Approve saved visit').click()
     expect(reason).to_have_count(0)
     switch.click()
     expect(staff.get_by_text('Checked the fictional visit.', exact=True)).to_be_visible()
-    assert len(dialogs) == 1, 'A saved review should not trigger another warning'
+    assert len(dialogs) == 5, 'A saved review should not trigger another warning'
     staff.reload()
     expect(staff.get_by_text('Checked the fictional visit.', exact=True)).to_be_visible()
 
