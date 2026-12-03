@@ -1122,3 +1122,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## AI retry: S3 authorization now blocks configuration
 
 **Verified:** the four settings were reapplied with `AI_AUTO_TRIAGE=false` after teammate release `61c3e00` finished. The retry failed at 20:01:14 UTC with CloudFormation `S3 error: Access Denied`; the former `UpdateStack` denial did not recur. [Exact event and Seth handoff](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial) distinguish the likely S3 template-read issue from unconfirmed object/action/principal details. Readiness passed; no IAM changes or live inference occurred. Earlier transient configuration visibility did not establish persistence after failure.
+
+## December 3 website editor workspace
+
+**Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#find-your-way-around-the-canvas) covers the new layer list, direct text and motion toolbar, magnification, focus mode and compact mobile review. The canvas starts at 239 CSS pixels on the tested 390 × 844 screen, previously 396. The preview no longer jumps down for feedback. Selecting an item after animation uses the resting bounds. Browser and release evidence is tracked in the [work log](ai-work-log.md#2026-12-03t203200z-daniel-editor-workspace). Real-device and user acceptance remain open.

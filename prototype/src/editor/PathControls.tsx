@@ -23,6 +23,7 @@ interface Props {
   targets: (phase: keyof ElementMotion) => MotionTarget[];
   showCanvas: () => void;
   showInspector?: () => void;
+  editText?: () => void;
 }
 
 const initial: MotionPath = {
@@ -68,7 +69,7 @@ function convertUnits(path: MotionPath, unit: MotionPath['unit'], node?: HTMLEle
   return { ...path, unit, from: point(path.from), to: point(path.to) };
 }
 
-export function PathControls({ direct, visible, reveal, path: override, defaultPath, change, target, targets, showCanvas, showInspector }: Props) {
+export function PathControls({ direct, visible, reveal, path: override, defaultPath, change, target, targets, showCanvas, showInspector, editText }: Props) {
   const saved = override ?? defaultPath;
   const [origin, setOrigin] = useState<'canvas' | 'inspector'>();
   const [current, setCurrent] = useState<Endpoint>('from');
@@ -197,7 +198,7 @@ export function PathControls({ direct, visible, reveal, path: override, defaultP
   const progress = scrub ?? (canvas && current === 'to' ? 100 : 0);
   const status = scrub !== undefined ? scrub + '%' : playing ? 'Playing' : canvas ? endpoint : 'At rest';
   const launcher = node && !canvas && !playing
-    ? <MotionAnchor node={node} animate={() => edit('canvas')} inspect={showInspector} /> : null;
+    ? <MotionAnchor node={node} animate={() => edit('canvas')} inspect={showInspector} editText={editText} /> : null;
   if (!visible) return launcher;
   return (
     <div className="path-controls">

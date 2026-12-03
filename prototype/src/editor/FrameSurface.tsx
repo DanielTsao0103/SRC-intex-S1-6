@@ -63,7 +63,12 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
     const resize = new ResizeObserver(sync);
     resize.observe(doc.body);
     resize.observe(region);
-    return () => resize.disconnect();
+    // Choosing a layer can scroll the iframe independently of the input surface.
+    view.addEventListener('scroll', sync);
+    return () => {
+      view.removeEventListener('scroll', sync);
+      resize.disconnect();
+    };
   }, [doc, view, frame, editing.selected, editing.page, editing.document, editing.inspect]);
   if (!frame?.parentElement || !doc || !view) return null;
   function hit(event: MouseEvent) {
