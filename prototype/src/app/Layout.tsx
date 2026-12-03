@@ -106,9 +106,16 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     fitMenu();
     return () => { observer?.disconnect(); view.removeEventListener('resize', fitMenu); view.removeEventListener('scroll', fitMenu); };
   }, [menuOpen]);
-  if (path === '/admin'  || path.startsWith('/admin/')) return <div className={`workspace-site staff-site ${path==='/admin/content'?'editor-tab-shell':''}`}>
+  const hostedStaff = hostedEditor && liveInquiries;
+  if (path === '/admin' || path.startsWith('/admin/')) return <div
+    className={`workspace-site staff-site ${path === '/admin/content' ? 'editor-tab-shell' : ''}`}
+    data-hosted={hostedStaff || undefined}>
     <a className="skip-link" href="#main" onClick={event=>{event.preventDefault();(document.querySelector<HTMLElement>('.staff-site main h1') ?? document.getElementById('main'))?.focus();}}>Skip to main content</a>
-    <DemoBanner onReset={onReset} staff editor={path==='/admin/content'}/><header className="staff-header"><a className="logo" href="#/admin/home">SR&amp;C <span>Workspace</span></a><nav aria-label="Workspace shortcuts"><a href="#/">View website ↗</a><a href="./field/">Field app</a></nav></header>
+    {!hostedStaff && <DemoBanner onReset={onReset} staff editor={path === '/admin/content'} />}
+    <header className="staff-header">
+      <a className="logo" href="#/admin/home">SR&amp;C <span>Workspace</span></a>
+      <nav aria-label="Workspace shortcuts"><a href="#/">View website ↗</a><a href="./field/">Field app</a></nav>
+    </header>
     <main id="main" tabIndex={-1}>{children}</main><footer className="staff-footer">SR&amp;C staff workspace</footer>
   </div>;
   if (path === '/field' || path.startsWith('/field/')) return <div className="workspace-site field-site">

@@ -30,7 +30,7 @@ function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; c
       {canManageStaff && <a className="button-secondary" href="#/admin/employees?task=add">Add staff member</a>}
       {state.role !== 'Viewer' && <a className="button-secondary" href="#/admin/content">Open website editor</a>}
       {(liveInquiries || state.role === 'Viewer') && <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>}
-      <a className="button-secondary" href="#/admin/settings">Settings</a>
+      {!(hostedEditor && liveInquiries) && <a className="button-secondary" href="#/admin/settings">Settings</a>}
     </nav>
     <h2>Work queues</h2>
     <InquiryCounts>{counts => <WorkQueues counts={counts} canReadVisits={canReadVisits} />}</InquiryCounts>

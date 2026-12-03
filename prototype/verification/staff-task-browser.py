@@ -32,7 +32,7 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     lookups = []
     returning.route('**/api/v1/session', lambda route: lookups.append(route), times=1)
     with returning.expect_request('**/api/v1/session'):
-        returning.get_by_role('banner').get_by_role('link', name='SR&C', exact=True).click()
+        returning.get_by_role('banner').get_by_role('link', name='SR&C staff sign-in', exact=True).click()
     expect(returning.get_by_text('Checking your sign-in…')).to_be_visible()
     expect(returning.get_by_label('Username', exact=True)).to_have_count(0)
     lookups[0].continue_()
@@ -42,7 +42,7 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     expect(returning).to_have_url(base + '/#/')
     returning.close()
     # Check account navigation on a phone without relying on the collapsed sidebar.
-    admin.get_by_role('navigation', name='Staff shortcuts').get_by_role('link', name='Settings').click()
+    admin.locator('.workspace-settings-shortcut').click()
     admin.get_by_role('link', name='My account', exact=False).click()
     expect(admin.get_by_role('heading', name='My account')).to_be_visible()
     expect(admin.locator('dd')).to_contain_text([username, 'Admin'])

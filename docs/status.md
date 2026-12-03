@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 admin QA, verified locally.** The [mobile staff review](handoffs/2026-12-03-admin-mobile.md) covers the overview, inquiry queue and detail. The hosted build passed 87 role and navigation checks against a disposable database. Live rollout requires a separate receipt.
+
 **December 3 workflow QA, local verification.** The [workflow review](handoffs/2026-12-03-workflow-and-speed.md) covers all inquiry status queues, staff assignment recovery, field paging beyond 100 visits, editor conflicts, navigation, fewer downloads and offline reload. Release verification will follow separately. Field media and business metrics remain device-only. Email delivery and approved financial and impact totals remain open.
 
 **December 3 staff sign-in code deployed.** [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) merged and [release 1b43df7](handoffs/2026-12-03-staff-mfa-release.md) reached Ready and Green. Staging passed authenticator enrollment, replacement and a fresh returning login. The live site still uses passwords. The team must resolve staff coverage and complete the separate production setup before enabling MFA. This supersedes earlier pending merge and deployment notes below.

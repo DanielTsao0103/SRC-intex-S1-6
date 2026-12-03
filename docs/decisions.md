@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Prioritize the admin workspace
+
+**Confirmed direction from Daniel.** Preserve Ivy’s public design. Focus simplification on staff tasks. Keep one Settings entry, identify inbox records at a glance and keep status and owner updates explicit. See the [admin mobile checks](handoffs/2026-12-03-admin-mobile.md).
+
 ## December 3, 2026 - Release only confirmed workflow results
 
 **Implementation choice.** Show actionable inquiry counts first and keep financial previews separate. Page through all pending field work. Preserve unsaved choices on recovery and suppress no-op draft writes. Keep live eligibility checks on each public read and compress only static assets. [Evidence, test steps and remaining limits](handoffs/2026-12-03-workflow-and-speed.md).
