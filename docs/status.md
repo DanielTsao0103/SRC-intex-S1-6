@@ -1,8 +1,12 @@
 # Project status
 
-**December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
+**December 3 · [Interactive Zeffy release](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).** The deployment candidate makes the form interactive and shows the nonprofit setup requirement. Zeffy currently blocks payments. No gift or receipt has been verified.
 
-**December 3 · [Inquiry release #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).** Email remains required across all six paths. No-reply sending stays disabled pending database and SES setup. The packaged app accepted synthetic inquiries on a local copy of schema 104 and after upgrades to 105 and 106. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
+**December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.
+
+**December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).
+
+**December 3 · [Inquiry release #90 live on AWS](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).** Required email validation passed all six hosted paths. The new private page rejects missing invitations. Outbound email remains off pending DNS verification, SES production access, owner migrations 105–106 and final configuration.
 
 **December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
 
@@ -50,19 +54,27 @@
 
 **December 3 · Edit individual entrances and exits in the Website editor.** [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) covers effects, timing, playback, private drafts and publication. Use the linked deployment run and a matching live package to confirm rollout. Existing content keeps its original appearance unless an editor publishes a change.
 
+**December 3 · [Individual donor options](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-inquiries).** [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) keeps the inquiry form and adds an optional Zeffy link for individuals before and after sending. All 25 frontend suites, 16 browser cases and packaged inquiry checks at two widths passed locally. Online giving remains off.
+
 **December 3 · Prepare hosted pages to store and display element motion.** [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) covers animation validation, playback and the rollout order. This compatibility release has no authoring controls. Let it settle across the environment before enabling the inspector.
 
 **December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
 
 **December 3 — Field teammate transfer prepared; AWS work paused.** Drew requested a source ZIP for an authorized teammate to launch. [Transfer instructions](handoffs/2026-12-03-drew-field-teammate-transfer.md) include all tracked frontend/admin/backend/database/deployment dependencies and the existing test evidence. Project account754947719325/us-west-1 is now reached as `Intex-AppDeployer/student-admin`, superseding the earlier account mismatch. CloudShell credential retrieval returned500; Drew approved restarting `intex-daniel-dev-shell`, but AWS denied `cloudshell:StopEnvironment`, so restart did not proceed. [Access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). PR28 now reports conflicts against newer main; reconcile and retest before release. No merge, live migration/configuration or deployment; physical/manual/human acceptance limits remain.
 
+**December 3 · [Work With Us navigation](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck).** The blue button and original homepage link now lead to Work With Us in [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). Direct giving stays on that page. All 25 frontend suites and 12 browser cases passed locally. The preview remains read-only pending SR&C’s Zeffy setup and approval.
+
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
+
+**December 3 morning · [Guest giving draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56).** All 40 overnight recovery cycles passed. After reconciling the editor and inquiry changes through `df20580`, [local checks](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results) again verified all four guest inquiry paths and one record per retry. The preview is read-only. SR&C still needs to complete Zeffy setup.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
 
 **December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
 
 **December 3 inquiry and field recovery.** [PR #55 and follow-up checks](handoffs/2026-12-03-inquiry-and-field-recovery.md) include hosted release verification, inbox return, late submissions and original-visit retries. The follow-up passed local checks and awaits release verification.
+
+**December 3 guest donation candidate.** The [local Zeffy preview](handoffs/2026-12-03-zeffy-guest-donations.md) opens from Donate and keeps prefilled inquiries available to guests. The provider reports incomplete nonprofit setup. No payment was submitted and production remains unchanged. See the handoff for test evidence and limits.
 
 **December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
 

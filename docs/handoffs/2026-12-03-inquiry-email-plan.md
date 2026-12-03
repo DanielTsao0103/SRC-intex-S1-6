@@ -2,6 +2,18 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## AWS release and email activation
+
+**Verified December 3.** Daniel approved live publication. [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` after [four checks passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47225955119). The first main job skipped a superseded package. The [successor release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513) contains the merge plus only a social-preview CSS change. The `intex-web` environment in us-west-1 deployed `gh-88a2cb08a55192e9ec52857efbf98d0440c0fc08-47226665513-1`. Its recorded prior version was `gh-2765753fc8e3fb6ffc22d14ffa094a9142903cf6-47224989042-1`. Preserve the database and audit history in any rollback. Check for newer releases before changing the environment.
+
+During rotation, fresh browsers briefly saw a mix of old and new forms. After completion the [live inquiry](https://solomonriseandcare.1-06.is404.net/#/inquiry) showed email autofill and handled missing, malformed and valid single addresses for all six topics. The partnership page without a key showed an unavailable notice, no answers and a contact link. The privacy notice described the link. Browser writes were blocked. No live test inquiry, delivery or saved partnership response was created. Database readiness and staff setup returned HTTP 200 and ready. The environment recovered to Ready/Green and the deployment workflow passed its final health checks.
+
+**Activation still pending.** Daniel explicitly authorized the website subdomain, its verification records and its no-reply sender. AWS created the domain identity and configuration set `src-inquiry-transactional` with bounce and complaint suppression. At this check, DKIM was pending, the course DNS portal required sign-in and SES remained in the sandbox. No Gmail sender was configured. The application flag stays off. Do not treat registration as sender verification.
+
+1. The course DNS operator publishes the three SES CNAME entries for the site subdomain and verifies DKIM. Keep the existing website and TLS records in place.
+2. The database operator reviews and installs 105 and 106 plus runtime grants from the [owner package](../../ops/database/README.md). No owner installation was performed in this release. The separate private operator connection is required. The upgrade from 104, all 40 migration digests and the restricted application probe passed on disposable PostgreSQL.
+3. The AWS owner confirms a monitored bounce and complaint process, SES production access and send permissions. Configure the no-reply sender, configuration set and stable invitation secret through the approved server configuration. Test acceptance, delivery, private form submission and staff readback before enabling public sending. The two-second goal remains unverified on AWS.
+
 ## No-reply release
 
 **Daniel’s December 3 direction supersedes the monitored reply copy below.** Require an email with every inquiry. Use a no-reply service and do not use the organization’s Gmail address. The public form and API share a single-address validator. The original inquiry retains the address and contact permission. The form linked from email never asks the sender to type the address again.

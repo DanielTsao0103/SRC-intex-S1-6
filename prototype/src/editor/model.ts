@@ -77,7 +77,7 @@ export const media = [
 ];
 const workPaths = {
   title: 'Three ways to work with SR&C.',
-  body: 'Pick the one that fits you. Each button opens the inquiry form with your type already selected.',
+  body: 'Choose a path to start an inquiry with your interests already selected.',
 };
 
 /** Older drafts stored placeholder fields separately from the copy the visitor saw.
@@ -86,7 +86,8 @@ export function displayedSection(section: SectionData): SectionData {
   if (section.kind !== 'builtin' || section.slot !== 'priorities') return section;
   const title = section.title === 'Three connected\npriorities.'
     ? section.elements?.['work-paths-heading']?.text ?? workPaths.title : section.title;
-  const body = section.body === 'Each one helps families stand on their own.'
+  const body = section.body === 'Each one helps families stand on their own.' ||
+    section.body === 'Pick the one that fits you. Each button opens the inquiry form with your type already selected.'
     ? section.elements?.['work-paths-description']?.text ?? workPaths.body : section.body;
   return title === section.title && body === section.body ? section : { ...section, title, body };
 }

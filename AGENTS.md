@@ -130,3 +130,7 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel wants inquiries and their status breakdown first on the KPI dashboard. Keep actual funding, projected funding, estimated burn and runway visible directly below the inquiries. Distinguish verified receipts from estimates and unrestricted cash.
 
 - 2026-12-03 - Daniel clarified that Ivy imported the 11 SR&C website photos through e3676cc. A code co-author is not proof of photo origin. Keep the private confirmation file outside public Git history. Organizational approval and individual or guardian releases are separate records. Retain public license attribution.
+
+- 2026-12-03 — Daniel wants Work With Us to stay blue in the public navigation. Keep the original homepage Donate link pointing to Work With Us. Offer direct giving within that page only, with no extra Donate item in the menu or footer.
+
+- 2026-12-03 — Daniel wants individual donors to have both the inquiry form and optional Zeffy giving. Preserve the inquiry and keep checkout on Work With Us. Sending an inquiry never initiates a donation.

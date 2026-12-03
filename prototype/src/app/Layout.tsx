@@ -1,3 +1,4 @@
+import { DonorPageVisible } from '../config/donations';
 import { SocialLinks } from '../components/SocialPresence';
 import { CookieNotice } from '../components/CookieNotice';
 import { PublicTickers } from '../components/PublicTickers';
@@ -187,7 +188,9 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       })}
     </dialog>}
     <main id="main" tabIndex={-1}>
-      <SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider>
+      <SitePictures.Provider value={settings.pictures}>
+        <DonorPageVisible.Provider value={(!hostedEditor || !!destinations) && visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
+      </SitePictures.Provider>
       {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
     </main>
     <footer>

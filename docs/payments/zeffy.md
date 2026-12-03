@@ -1,5 +1,9 @@
 # Hosted donation handoff — December 1, 2026
 
+**December 3 release update.** The [interactive website handoff](../handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release) supersedes the original URL-only approach below. Zeffy still requires nonprofit setup before it accepts gifts.
+
+**December 3 update.** The [guest donation implementation and launch checklist](../handoffs/2026-12-03-zeffy-guest-donations.md) supersede the original URL-only activation steps below. The campaign reports incomplete nonprofit setup. Only a read-only preview has been exercised with the actual form.
+
 ## Decision and current state
 
 - **Historical at initial research:** SR&C is a US nonprofit and had no payment-provider account at that time. Drew subsequently created a Zeffy account; see the [current client handoff and launch plan](../handoffs/2026-12-01-drew-zeffy-client-handoff.md). The database must eventually hold actual donation records.
