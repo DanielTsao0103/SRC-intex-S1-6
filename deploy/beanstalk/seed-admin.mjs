@@ -1,29 +1,51 @@
-// Creates the first Admin account. Run once, with the credentials supplied in the
-// environment (never put a real password in this file or in Git):
-//   ADMIN_USERNAME=SRCAdmin ADMIN_PASSWORD='...' node seed-admin.mjs
-// Uses the same DB_* environment variables as the server. For a local PostgreSQL only,
-// LOCAL_DATABASE_URL=postgres://localhost/... is accepted instead.
+// Commission the first Admin after ops/database/001-install-staff-auth.sql has run.
+// Supply ADMIN_USERNAME and ADMIN_PASSWORD privately in the environment.
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { createAccount } from './auth.mjs';
+import { checkStaffSetup, createDatabase } from './database.mjs';
 
 const { ADMIN_USERNAME, ADMIN_PASSWORD, LOCAL_DATABASE_URL, DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;
 if (!ADMIN_USERNAME || !ADMIN_PASSWORD) { console.error('Set ADMIN_USERNAME and ADMIN_PASSWORD.'); process.exit(2); }
 
 let config;
 if (LOCAL_DATABASE_URL) {
-  if (!/^postgres(ql)?:\/\/[^/]*(localhost|127\.0\.0\.1)/.test(LOCAL_DATABASE_URL)) { console.error('LOCAL_DATABASE_URL must point at localhost.'); process.exit(2); }
+  let url;
+  try { url = new URL(LOCAL_DATABASE_URL); } catch { /* Use the same safe error for malformed URLs. */ }
+  if (!url || !['postgres:', 'postgresql:'].includes(url.protocol) ||
+      !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.searchParams.has('host')) {
+    console.error('LOCAL_DATABASE_URL must point at localhost.');
+    process.exit(2);
+  }
   config = { connectionString: LOCAL_DATABASE_URL };
 } else {
   const ca = readFileSync(new URL('./certs/us-west-1-bundle.pem', import.meta.url), 'utf8');
   config = { host: DB_HOST, port: Number(DB_PORT ?? 5432), database: DB_NAME, user: DB_USER, password: DB_PASSWORD, ssl: { ca, rejectUnauthorized: true, minVersion: 'TLSv1.2' } };
 }
-const client = new pg.Client(config);
-await client.connect();
+
+const pool = new pg.Pool({ ...config, max: 1 });
 try {
-  await client.query(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
-  const result = await createAccount((text, params) => client.query(text, params), { username: ADMIN_USERNAME, password: ADMIN_PASSWORD, role: 'Admin', displayName: 'Administrator' });
-  if (result.ok) console.log(`Created Admin account "${result.account.username}".`);
-  else if (result.status === 409) console.log(`Account "${ADMIN_USERNAME}" already exists; nothing changed.`);
-  else { console.error('Rejected:', result.errors); process.exitCode = 1; }
-} finally { await client.end(); }
+  const message = await createDatabase(pool).transaction(async query => {
+    await query('SET LOCAL search_path = pg_catalog, staff_auth, pg_temp');
+    // Serialize the empty-table check with other seeders and ordinary account writes.
+    await query('LOCK TABLE staff_auth.staff_account IN SHARE ROW EXCLUSIVE MODE');
+    const setup = await checkStaffSetup(query);
+    if (setup.state === 'ready') return 'Staff setup already has an active Admin.';
+
+    if (setup.code !== 'staff_admin_missing') throw new Error('Check the staff schema permissions.');
+    const existing = await query('SELECT 1 FROM staff_auth.staff_account LIMIT 1');
+    if (existing.rowCount) throw new Error('Existing staff accounts need administrator recovery.');
+
+    const result = await createAccount(query, {
+      username: ADMIN_USERNAME, password: ADMIN_PASSWORD, role: 'Admin', displayName: 'Administrator',
+    });
+    if (!result.ok) throw new Error('Initial account rejected: ' + Object.values(result.errors).join(' '));
+    return `Created Admin account "${result.account.username}".`;
+  });
+  console.log(message);
+} catch (error) {
+  console.error(error.code === '42P01' ? 'Apply the staff-auth migration before commissioning an Admin.' : error.message);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}

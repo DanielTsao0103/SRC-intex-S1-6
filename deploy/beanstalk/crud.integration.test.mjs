@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
 import test from 'node:test';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
@@ -20,7 +23,18 @@ test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', 
   assert.deepEqual(await checkStaffSetup(db.query), { state: 'failed', code: 'staff_admin_missing' });
   const adminPassword = randomBytes(24).toString('hex');
   const viewerPassword = randomBytes(24).toString('hex');
-  assert.equal((await createAccount(db.query, { username: 'CIAdmin', password: adminPassword, role: 'Admin' })).ok, true);
+  const seedFile = fileURLToPath(new URL('./seed-admin.mjs', import.meta.url));
+  const runSeed = (username, password) => promisify(execFile)(process.execPath, [seedFile], {
+    env: { ...process.env, LOCAL_DATABASE_URL: `postgresql://intex_app:intex_ci_only@127.0.0.1:${port}/intex`,
+      ADMIN_USERNAME: username, ADMIN_PASSWORD: password },
+  });
+  await Promise.all([runSeed('CIAdmin', adminPassword), runSeed('CIAlternate', adminPassword)]);
+  const { rows: admins } = await db.query("SELECT username FROM staff_auth.staff_account WHERE role='Admin'");
+  assert.equal(admins.length, 1);
+  const adminName = admins[0].username;
+  assert.ok(['CIAdmin', 'CIAlternate'].includes(adminName));
+  await runSeed(adminName.toLowerCase(), randomBytes(24).toString('hex'));
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM staff_auth.staff_account')).rows[0].n, 1);
   assert.equal((await createAccount(db.query, { username: 'CIViewer', password: viewerPassword, role: 'Viewer' })).ok, true);
   assert.deepEqual(await checkStaffSetup(db.query), { state: 'ready', code: null });
 
@@ -69,7 +83,7 @@ test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', 
   }
 
   assert.equal((await request('GET', '/fixture')).status, 401);
-  const admin = await login('CIAdmin', adminPassword);
+  const admin = await login(adminName, adminPassword);
   const viewer = await login('CIViewer', viewerPassword);
   assert.equal((await request('POST', '/fixture', { headers: { cookie: admin.cookie } })).status, 403);
   assert.equal((await request('POST', '/fixture', { headers: { ...admin, origin: 'https://invalid.example' } })).status, 403);
@@ -90,4 +104,15 @@ test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', 
   await assert.rejects(db.query('UPDATE src_course.android_pairing SET code_hash = $2 WHERE verifier_hash = $1', [key, 'other']), { code: '42501' });
   assert.equal((await request('DELETE', '/fixture', { headers: admin })).status, 204);
   assert.deepEqual(await (await request('GET', '/fixture', { headers: admin })).json(), []);
+
+  // A recovery must be deliberate even when the directory has lost its last active Admin.
+  await db.query('UPDATE staff_auth.staff_account SET active = false WHERE username = $1', [adminName]);
+  try {
+    await assert.rejects(runSeed('CIRecovery', adminPassword), /Existing staff accounts need administrator recovery/);
+    const { rows: [state] } = await db.query(`SELECT count(*)::int AS total, bool_or(active) AS active
+      FROM staff_auth.staff_account WHERE role='Admin'`);
+    assert.deepEqual(state, { total: 1, active: false });
+  } finally {
+    await db.query('UPDATE staff_auth.staff_account SET active = true WHERE username = $1', [adminName]);
+  }
 });

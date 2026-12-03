@@ -846,3 +846,7 @@ The team CRUD integration branch imports the applied migration sources and grant
 ## 2026-12-03T01:12:10Z - Live database build verified
 
 The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
+
+## 2026-12-03T01:57:53Z - Staff setup and inquiry workflow checks
+
+The live staff directory contains one active `SRCAdmin`. The first-admin command and its concurrent-run regression test use the existing owner-installed schema. A disposable browser-to-database test of [PR 23](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/23) confirmed that a retry after a lost reply retained one inquiry and that staff could update and archive it. Hosted acceptance remains pending HTTPS. [Verification and scope](ai-work-log.md)
