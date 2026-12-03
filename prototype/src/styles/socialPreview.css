@@ -7,3 +7,9 @@
 .social-demo-scroll{max-height:calc(94vh - 110px);overflow:auto;border-radius:12px;background:#f6f7f9}
 .social-demo-scroll img{display:block;width:100%;height:auto}
 .social-demo-note{margin:.7rem .4rem .1rem;font-size:.85rem;line-height:1.4}
+.social-platform{font:inherit;text-align:left;cursor:pointer;width:100%}
+.social-platform>span:first-child{display:block;flex:1}
+.footer-social button{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff40;border-radius:999px;min-height:40px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-size:11px;cursor:pointer}
+.footer-social button:hover{background:#ffffff16}
+.story-contact-social .footer-social button{border-color:#9fb5cb;color:#183d5d}
+.story-contact-social .footer-social button:hover{background:#d1e6f9}
