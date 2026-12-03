@@ -7,6 +7,7 @@ import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
+import { consentFixture } from './consent.fixture.mjs';
 import { initialEditor, initialSite, blankSection } from '../../prototype/src/editor/model.ts';
 
 test('editor persists private drafts, explicitly publishes and preserves public aliases', async t => {
@@ -27,8 +28,8 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     method: body ? 'POST' : 'GET', headers: { origin, 'content-type': 'application/json', ...headers },
     body: body && JSON.stringify(body),
   });
-  async function login(role) {
-    const username = 'Publishing' + role;
+  async function login(role, suffix = '') {
+    const username = 'Publishing' + role + suffix;
     const password = randomBytes(24).toString('hex');
     assert.ok((await createAccount(db.query, { username, password, role })).ok);
     const response = await request('/session/login', {}, { username, password });
@@ -100,4 +101,55 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await read('/')).page, null);
   assert.equal((await request('/pages/home/publish', admin, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read('/')).page.document.sections.length, home.sections.length);
+
+  await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {
+    const otherAdmin = await login('Admin', 'Two');
+    const seeded = await consentFixture(db, 'review');
+    const path = '/consents/' + seeded.consent + '/withdraw';
+    const confirmation = { reference: seeded.reference, confirmWithdrawal: true };
+    const list = async user => (await (await request('/consents', user)).json()).items;
+    assert.equal((await read(seeded.slug)).page.document.meta.label, 'Fictional exhibit');
+    assert.equal((await request('/consents')).status, 401);
+    for (const user of [editor, viewer]) {
+      assert.equal((await request('/consents', user)).status, 403);
+      assert.equal((await request(path, user, confirmation)).status, 403);
+    }
+    const items = await list(admin);
+    const grant = items.find(row => row.id === seeded.consent);
+    assert.equal(grant.relationship, 'Parent');
+    assert.equal(grant.images.length, 1);
+    assert.equal(grant.withdrawnAt, null);
+    assert.ok(!JSON.stringify(grant).includes('private-fixture/'));
+    assert.ok(!items.some(row => row.id === seeded.fieldId));
+    assert.equal((await request('/consents/' + seeded.fieldId + '/withdraw', admin, { ...confirmation, reference: seeded.fieldRef })).status, 404);
+    assert.equal((await request(path, admin, { reference: seeded.reference })).status, 422);
+    assert.equal((await request(path, admin, { ...confirmation, reference: seeded.fieldRef })).status, 404);
+    assert.equal((await request(path, { cookie: admin.cookie }, confirmation)).status, 403);
+    const result = await request(path, admin, confirmation);
+    assert.equal(result.status, 200, await result.clone().text());
+    const { item } = await result.json();
+    assert.ok(Number.isFinite(Date.parse(item.withdrawnAt)));
+    assert.equal(item.withdrawnBy, 'PublishingAdmin');
+    assert.deepEqual((await list(otherAdmin)).find(row => row.id === seeded.consent), item);
+    assert.deepEqual((await (await request(path, otherAdmin, confirmation)).json()).item, item);
+    assert.equal((await read(seeded.slug)).page, null);
+    assert.ok(!(await read(seeded.slug)).destinations.includes(seeded.slug));
+    const linked = '/pages/page-consent-review';
+    assert.equal((await request(linked + '/draft', editor, { version: 1, document: seeded.document })).status, 409);
+    assert.equal((await request(linked + '/publish', admin, { version: 1, revision: 1 })).status, 409);
+    // Even a new publication event for the historical revision cannot override withdrawn permission.
+    await db.query(`INSERT INTO src_course.publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+      VALUES($1,2,'publish',$2,clock_timestamp())`, [seeded.content, seeded.reviewer]);
+    assert.equal((await read(seeded.slug)).page, null);
+    const { rows } = await db.transaction(async query => {
+      await query('SET LOCAL search_path=pg_catalog,src_course');
+      return query(`SELECT
+      (SELECT count(*)::int FROM src_course.audit_event WHERE action='withdraw' AND object_type='consent' AND object_ref=$1) AS audits,
+      (SELECT count(*)::int FROM src_course.safe_public_content WHERE content_revision_id=$2) AS visible,
+      (SELECT count(*)::int FROM src_course.content_media WHERE content_revision_id=$2) AS retained,
+      (SELECT count(*)::int FROM src_course.consent WHERE consent_id=$3 AND withdrawn_at IS NULL) AS field_active`,
+      [seeded.reference, seeded.content, seeded.fieldId]);
+    });
+    assert.deepEqual(rows, [{ audits: 1, visible: 0, retained: 1, field_active: 1 }]);
+  });
 });

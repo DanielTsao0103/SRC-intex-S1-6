@@ -545,3 +545,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## 2026-12-03T04:46:00Z — Website editor publication boundary
 
 **Implementation choice for review.** The [hosted editor](handoffs/2026-12-03-hosted-page-publishing.md) uses immutable page revisions, an explicit publication event and the existing safe public view. Unverified photos require an editor's choice of approved replacements. Source-linked pages require the source-aware workflow. This keeps public readback independent of the staff canvas and preserves private revisions across reloads.
+
+## 2026-12-03 — Website media grants
+
+**Implementation choice for review.** Use the existing personal media consent grant for final, audited withdrawal by an Admin. The [scope and tests](handoffs/2026-12-03-media-consent.md) exclude field-linked grants, the operator-managed library and any inference about licensed or previously supplied photos. The public eligibility check must still apply when an old revision is restored.
