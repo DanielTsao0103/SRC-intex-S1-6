@@ -4,7 +4,7 @@
 
 ## What visitors see
 
-**Confirmed decision, December 3.** Daniel kept **Work With Us** as the blue navigation button. The original homepage **Donate** link also opens Work With Us. Choose **Donate** at the top to open Zeffy without signing in or filing an inquiry. The **Donors and funders** card keeps **Start a donor inquiry** and the institutional funder link. Below the cards, **Would you rather donate directly?** appears immediately above the volunteer option. The link reads **Preview the Zeffy form** in preview and **Donate with Zeffy** when live. Both open the embedded form in the same tab. This supersedes the earlier draft’s checkout shortcuts in the menu, footer and homepage. The header has a separate SR&C log in link. **Ask about giving** opens a donor inquiry. Institutional funders, universities and businesses retain their separate inquiry choices.
+**Confirmed decision, December 3.** Daniel kept **Work With Us** as the blue navigation button. The original homepage **Donate** link also opens Work With Us. Choose **Donate** at the top to open Zeffy without signing in or filing an inquiry. The **Donors and funders** card keeps **Start a donor inquiry** and the institutional funder link. Below the cards, **Would you rather donate directly?** appears immediately above the volunteer option. The link reads **Open the Zeffy form** during account setup, **Preview the Zeffy form** in read-only demos and **Donate with Zeffy** after activation. Both open the embedded form in the same tab. This supersedes the earlier draft’s checkout shortcuts in the menu, footer and homepage. The header has a separate SR&C log in link. **Ask about giving** opens a donor inquiry. Institutional funders, universities and businesses retain their separate inquiry choices.
 
 **Original client.** The [brief](../sources/2026-12-01/brief.txt#L17-L26) calls for evidence, governance and a way to make contact. [Get involved](../sources/2026-12-01/brief.txt#L47-L52) calls for prefilled inquiries and assigns MFA to staff. **Team direction.** Drew [allowed guest gifts](../database/normalization-review-2026-12-01.md#L26) and requested [client-controlled activation](2026-12-01-drew-zeffy-client-handoff.md). Daniel asked for an intuitive Zeffy entry point and independent overnight checks. Donations are an additional option. No new account or link to a donor record is created.
 
@@ -32,13 +32,14 @@ Open [the homepage](http://127.0.0.1:4195/#/), choose [Work With Us](http://127.
 | --- | --- |
 | Missing or different URL, unknown mode or unset mode | Inquiry paths only, including when someone pastes the giving URL |
 | Exact campaign URL and `preview` | Read-only form, explicit availability notice and inquiry action |
+| Exact campaign URL and `hosted` | Interactive form with an account setup notice and a direct Zeffy fallback. Same HTTPS and API requirements as live mode. |
 | Exact campaign URL and `live` | Interactive only over HTTPS with both hosted APIs enabled. The standalone practice build keeps inquiries only. |
 
 **Implementation choice.** The [December 1 proposal](../payments/zeffy-integration-plan-2026-12-01.md) suggested a section below the hero. A focused view of the published donor route avoids a second scroll through the photo and inquiry paths. It respects page withdrawal, browser Back and the existing heading focus behavior. The [checkout component](../../prototype/src/components/ZeffyDonation.tsx) uses the campaign’s [provider-hosted frame](https://www.zeffy.com/embed/donation-form/solomon-rise-and-care). This keeps provider scripts outside SR&C’s app and staff workspace. It uses responsive frame height instead of a parent-page resize script. The [official embedding guide](https://support.zeffy.com/how-to-embed-your-zeffy-campaign-on-your-website-km0gv) describes the integration options.
 
 The [campaign destination](../../prototype/src/config/donations.ts) is fixed at build time. The editor, URL query and inquiry inputs cannot choose another recipient. The editor never mounts payment fields. The form sends no referring URL and is requested only on the giving view. Its payment controls and [optional contribution](https://support.zeffy.com/voluntary-contribution-how-to-talk-to-your-donors-about-it-04gaw) belong to Zeffy. A frame load, click, email address or return URL cannot confirm a gift. There is no card input, donor matching, webhook, receipt generation or payment ledger write in this change.
 
-**Recovery.** Live mode always offers the exact campaign in a new tab. Both modes keep an inquiry link, manual reload and slow/offline guidance. Reconnecting never automatically reloads or submits a partially entered gift. Browser frame errors can look like successful loads. If the frame is missing, rely on the alternate path. Confirm a prior submission before trying again.
+**Recovery.** Interactive modes offer the exact campaign in a new tab. All modes keep an inquiry link, manual reload and slow/offline guidance. Reconnecting never automatically reloads or submits a partially entered gift. Browser frame errors can look like successful loads. If the frame is missing, rely on the alternate path. Confirm a prior submission before trying again.
 
 ## Verification
 
@@ -53,8 +54,8 @@ The [campaign destination](../../prototype/src/config/donations.ts) is fixed at 
 
 1. Drew and an authorized SR&C representative confirm control of the organization and campaign. SR&C finishes identity and banking setup privately inside Zeffy and approves currency, amounts, frequency, privacy, contribution wording and receipt settings. No tax eligibility claim is implied.
 2. Review the actual hosted form on desktop and a phone. Complete a provider-authorized test, including confirmation, amount and reporting checks, under separate approval. Use the [client handoff](2026-12-01-drew-zeffy-client-handoff.md) for ownership and reconciliation.
-3. After approval, the release owner supplies the two public Zeffy variables to the frontend build with the hosted website and inquiry APIs enabled. The current release workflow supplies no Zeffy activation. Rebuild and review the package, check the published URLs and verify the actual campaign. A runtime-only variable change will not update an existing Vite bundle.
-4. Clear the mode and rebuild to restore inquiry-only behavior. If fundraising must stop, the organization also pauses the campaign inside Zeffy. Removing website links cannot disable an external URL.
+3. The [Beanstalk packager](../../deploy/beanstalk/package-bundle.ps1) now supplies the public campaign and defaults to `hosted`. This supersedes the initial inquiry-only deployment plan. The website lets the visitor use the form. Zeffy decides whether it can accept money. After confirmed setup and approval, change the packaging default to `live`, rebuild and verify the campaign to remove the setup notice. This switch changes the wording and does not activate a Zeffy account.
+4. Set the packaging default to `off` and rebuild to restore inquiry-only behavior. If fundraising must stop, the organization also pauses the campaign inside Zeffy. Removing website links cannot disable an external URL.
 
 ## Overnight results
 
@@ -75,3 +76,11 @@ After the overnight run, the draft incorporated the team's updates through `df20
 **Confirmed by Daniel, December 3.** Move the second giving link out of the card and match the volunteer row shown in his screenshot. The hero action stays available. With giving disabled only the volunteer row appears. The donation view leaves room for the shared header so the logo clears the form controls.
 
 **Verified locally.** All 29 frontend suites and 16 isolated Chromium cases passed. The tests cover the link label, keyboard activation, header clearance, disabled configurations and the separate inquiry paths. Browser cases use a simulated provider. In a separate local preview, clicking the new link displayed the actual Zeffy one-time and monthly options in read-only mode. No payment was attempted. Release and client approval are still pending.
+
+## Interactive website release
+
+Daniel requested a functional form, testing and deployment. The connected HTTPS build now loads the real campaign on demand, lets a visitor choose a frequency and amount, and opens the same campaign in a new tab if the frame fails. A separate donor inquiry remains available. No account setup, banking changes, payment confirmation logic or database migration is part of this release.
+
+**Provider check, December 3.** The [public campaign](https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care) identified SR&C and allowed switching between one-time and monthly amounts. Zeffy explicitly said the nonprofit must complete account setup before it can accept payments. No personal or payment details were entered. The setup notice is informational. If SR&C activates its account and publishes the same campaign, Zeffy can start taking payments independently of a website release.
+
+**Local checks.** The 22 Chromium cases cover hosted, live, read-only and disabled configurations with simulated network responses. The release checks cover packaging, monitoring and AWS readiness. A successful link or successful release can never stand in for a completed donation or receipt.

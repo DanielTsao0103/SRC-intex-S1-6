@@ -138,7 +138,8 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     expect(frame).to_have_attribute("title", "Donate to Solomon Rise & Care through Zeffy")
     expect(page.locator("main input, main form")).to_have_count(0)
     outside = page.locator("main a[target='_blank']")
-    if state == "live":
+    expect(page.get_by_text("Payments are unavailable until", exact=False)).to_have_count(int(state == "hosted"))
+    if state in ("hosted", "live"):
         expect(outside).to_have_attribute("href", CAMPAIGN)
         expect(outside).to_have_attribute("rel", "noopener noreferrer")
         expect(frame).to_have_attribute("allow", "payment")
@@ -174,7 +175,8 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     expect(page.locator(".work-path-card a[href='" + GIVE + "']")).to_have_count(0)
     expect(volunteer).to_be_visible()
     expect(alternate).to_be_visible()
-    expect(alternate).to_have_accessible_name("Donate with Zeffy" if state == "live" else "Preview the Zeffy form")
+    label = {"hosted": "Open the Zeffy form", "live": "Donate with Zeffy"}
+    expect(alternate).to_have_accessible_name(label.get(state, "Preview the Zeffy form"))
     expect(page.locator(".work-paths-note").first).to_contain_text("Would you rather donate directly?")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for kind in ("university", "business", "funder", "donor"):
@@ -205,7 +207,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     option = page.locator(".donor-giving-option a")
     expect(option).to_have_attribute("href", GIVE)
     expect(option).to_have_attribute("target", "_blank")
-    expect(option).to_contain_text("Donate with Zeffy" if state == "live" else "Preview a Zeffy donation")
+    expect(option).to_contain_text(label.get(state, "Preview a Zeffy donation"))
     expect(page.locator("iframe")).to_have_count(0)
     expect(page.locator("form.inquiry-form")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -283,7 +285,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     hero.click()
     expect(page.locator("#type")).to_have_value("donor")
     expect(option).to_have_count(0)
-    if state == "live":
+    if state in ("hosted", "live"):
         # An insecure parent page must never mount interactive checkout, even with a valid build.
         hidden.clear()
         requests_before = len(frames)
@@ -306,9 +308,12 @@ if __name__ == "__main__":
             ("no-mode", "", CAMPAIGN, True, "off"),
             ("wrong-recipient", "live", CAMPAIGN + "-other", True, "off"),
             ("demo", "live", CAMPAIGN, False, "off"),
+            ("hosted-demo", "hosted", CAMPAIGN, False, "off"),
+            ("off", "off", CAMPAIGN, True, "off"),
             ("preview", "preview", CAMPAIGN, True, "preview"),
             ("demo-preview", "preview", CAMPAIGN, False, "demo-preview"),
-            ("hosted", "live", CAMPAIGN, True, "live"),
+            ("hosted", "hosted", CAMPAIGN, True, "hosted"),
+            ("live", "live", CAMPAIGN, True, "live"),
         ]
         for name, mode, url, hosted, state in variants:
             directory = Path(tmp).resolve() / name

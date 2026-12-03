@@ -1,4 +1,5 @@
 import { createApiClient, isRecord, type ApiClient, type ApiResponse } from './http';
+import { isParticipant, type Partnership } from './partnership';
 import type { InquiryCreated, InquirySubmission } from './inquiries';
 import { currentCsrfToken } from './authApi';
 import { statuses, type HistoryLine, type InquiryStatus } from '../fixtures/admin';
@@ -22,6 +23,9 @@ export interface RelatedInquiry {
 }
 export interface StaffInquiry extends RelatedInquiry {
   // Optional while servers with the previous detail response are still handling requests.
+  hasPartnership?: boolean;
+  partnership?: Partnership | null;
+  messages?: { kind: string; status: string }[];
   related?: { total: number; items: RelatedInquiry[] };
   responseRecordedAt?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
@@ -38,6 +42,16 @@ function decodeItem(value: unknown): StaffInquiry {
   if (!isRecord(value) || !isInquiryReference(value) || typeof value.name !== 'string' || typeof value.owner !== 'string' ||
       typeof value.overdue !== 'boolean' || !Array.isArray(value.pillars) ||
       !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
+  const details = value.partnership;
+  if (details != null && (!isRecord(details) || !isParticipant(details.participant) ||
+    (details.originalAffiliation != null && typeof details.originalAffiliation !== 'string') ||
+    (details.responses !== undefined && (!Array.isArray(details.responses) || !details.responses.every(entry =>
+      isRecord(entry) && typeof entry.label === 'string' && typeof entry.answer === 'string'))) ||
+    typeof details.goal !== 'string' || typeof details.timing !== 'string' ||
+    ![details.organization, details.role, details.details].every(item => item === null || typeof item === 'string') ||
+    typeof details.submittedAt !== 'string' || !Number.isFinite(Date.parse(details.submittedAt)))) throw Error('Invalid partnership details.');
+  if (value.messages !== undefined && (!Array.isArray(value.messages) || !value.messages.every(message =>
+    isRecord(message) && typeof message.kind === 'string' && typeof message.status === 'string'))) throw Error('Invalid email history.');
   const related = value.related;
   if (related !== undefined && (!isRecord(related) || !Array.isArray(related.items) ||
       decodeCount(related.total) < related.items.length || !related.items.every(isInquiryReference))) {

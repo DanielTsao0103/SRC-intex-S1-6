@@ -1,4 +1,8 @@
 import { isPublishedDestination } from './editor.mjs';
+import { registerReviewedMail } from './reviewed-mail.mjs';
+import { recordContactConsent, registerPreferences } from './mail-preferences.mjs';
+import { queueInquiryMail, startInquiryMail } from './inquiry-mail.mjs';
+import { isInquiryEmail, partnershipDetail, registerPartnership } from './partnership.mjs';
 import { actorId } from './database.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -25,7 +29,7 @@ function validate(body) {
     return [key, typeof value === 'string' && value.length <= limit && !value.includes('\0') ? value.trim() : null];
   }));
   if (Object.values(payload).includes(null) || !payload.name || !payload.message || !places.has(payload.country) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) || (!body.individual && !payload.organization)) return null;
+      !isInquiryEmail(payload.email) || (!body.individual && !payload.organization)) return null;
   const gift = ['donor', 'funder'].includes(body.type);
   if ((gift && payload.range !== 'discuss') ||
       (body.type === 'university' && !payload.university)) return null;
@@ -142,6 +146,8 @@ const readRows = `
          r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
          r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
          coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
+         EXISTS (SELECT FROM src_course.audit_event e WHERE e.object_type='inquiry'
+            AND e.action='partnership_details' AND e.object_ref=q.inquiry_ref) AS has_partnership,
          q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
          coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
                    FROM src_course.inquiry_calendar WHERE singleton), false)
@@ -166,6 +172,7 @@ function item(row, user, detail) {
     pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
     owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
     archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
+  if (!viewer && row.has_partnership) result.hasPartnership = true;
   if (!detail || viewer) return result;
   return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
     phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
@@ -177,7 +184,7 @@ function item(row, user, detail) {
 
 const exportLimit = 5000;
 const inboxFilters = new Set(['q', 'type', 'status', 'pillar', 'owner', 'archived', 'overdue']);
-const inboxColumns = 'inquiry_id, inquiry_ref, created_at, archived_at, inquiry_type_code, status, pillars, owner_name, overdue, recorded_at';
+const inboxColumns = 'inquiry_id, inquiry_ref, has_partnership, created_at, archived_at, inquiry_type_code, status, pillars, owner_name, overdue, recorded_at';
 
 // Both paths use the latest revision, the same reply deadline and the same ordering.
 // The export never fetches submitter details from the database into the CSV process.
@@ -268,7 +275,7 @@ async function detailItem(query, row, user) {
       UNION ALL
       SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
       FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2
-        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note')
+        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note','partnership_details')
     ) history
     LEFT JOIN src_course.account account ON account.account_id=history.actor_account_id
     LEFT JOIN src_course.person person ON person.person_id=account.person_id
@@ -285,9 +292,12 @@ async function detailItem(query, row, user) {
   const owners = row.archived_at ? [] : (await query(`
     SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
     FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
-  return { ...result, related, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+  const { rows: messages } = await query(`SELECT kind,status FROM src_course.email_outbox
+    WHERE inquiry_id=$1 AND kind IN ('acknowledgment','staff_notification') ORDER BY email_outbox_id`, [row.inquiry_id]);
+  const partnership = row.has_partnership ? await partnershipDetail(query, row.inquiry_id) : null;
+  return { ...result, related, notes, contacts, owners, partnership, messages, ownerStaffId: row.owner_staff_id,
     hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
-    history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
+    history: rows.map(entry => ({ actor: entry.actor ?? (entry.action === 'Partnership details received' ? 'Submitter' : 'Staff'), at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
 }
 
@@ -314,7 +324,7 @@ async function publicSubmitter(query, id, payload, country, region) {
   return person.person_id;
 }
 
-export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false, onCreated, onAccepted } = {}) {
+export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false, onCreated, onAccepted, mail = null } = {}) {
   const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   const staff = requireStaff();
@@ -347,6 +357,11 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     await query('SET LOCAL search_path = pg_catalog, src_course');
     return work(query);
   });
+  registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, inquiryTransaction, mail);
+  const worker = mail && startInquiryMail(inquiryTransaction, mail);
+  const guards = { tls, originOk, fail, wrap, requireStaff };
+  registerPreferences(router, guards, inquiryTransaction);
+  registerReviewedMail(router, guards, inquiryTransaction, mail, worker);
   router.post('/inquiries', tls, wrap(async (req, res) => {
     if (!originOk(req) || (!allowLocalHttp && !req.get('origin')?.startsWith('https://'))) return fail(res, 403, 'forbidden');
     const key = req.get('idempotency-key') ?? '';
@@ -403,11 +418,15 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
       if (onAccepted) await onAccepted(query, { inquiryRef: id, inquiryRevisionId: revision.inquiry_revision_id });
       const receipt = { id, receivedAt: created.created_at, status: 'New' };
       await query("INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result) VALUES ('work-with-us',$1,$2,$3)", [requestKey, fingerprint, receipt]);
-      return { receipt };
+      await recordContactConsent(query, payload.email, id, revision.inquiry_revision_id);
+      if (mail) await queueInquiryMail(query, mail, created.inquiry_id);
+      return { receipt, createdId: created.inquiry_id };
     });
     if (result.limited) return fail(res.set('Retry-After', '3600'), 429, 'rate_limited');
     if (result.conflict) return fail(res, 409, 'conflict');
     res.status(201).location(`/api/v1/inquiries/${result.receipt.id}`).json({ data: result.receipt });
+    if (!result.createdId) return;
+    worker?.wake();
     // Intake is already committed. AI failure must never lose or block the inquiry.
     if (onCreated) void Promise.resolve().then(() => onCreated(result.receipt.id)).catch(() => console.warn(JSON.stringify({ event: 'inquiry_post_commit_deferred' })));
   }));
@@ -499,4 +518,5 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
   router.post('/inquiries/:id/contacts', tls, edit, mutate('contact'));
   router.patch('/inquiries/:id/contacts/:contactId', tls, admin, mutate('contactState'));
   router.delete('/inquiries/:id', tls, admin, mutate('archive'));
+  return worker;
 }

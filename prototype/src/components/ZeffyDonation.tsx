@@ -33,25 +33,26 @@ export function ZeffyDonation({ config }: { config: Campaign }) {
       <p className="section-kicker">Solomon Rise &amp; Care</p>
       <h1 id="giving-title" tabIndex={-1}>Donate to SR&amp;C</h1>
       <p>Support education, clean water and local jobs in the Solomon Islands.</p>
-      {config.live
-        ? <p className="giving-note">Zeffy processes your gift. You don’t need an SR&amp;C account. Any contribution to Zeffy is optional and separate from your gift.</p>
+      {config.setupPending && <p className="giving-note" role="note"><strong>Payments are unavailable until SR&amp;C finishes setting up Zeffy.</strong> You can explore the form or ask our team about giving.</p>}
+      {config.interactive
+        ? <p className="giving-note">Zeffy handles payments. You don’t need an SR&amp;C account. Any contribution to Zeffy is optional and separate from your gift.</p>
         : <p className="giving-note"><strong>Online giving isn’t open yet.</strong> You can view the Zeffy form here or ask our team about making a gift.</p>}
-      <a className={config.live ? 'text-link' : 'pill pill-dark'} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></a>
+      <a className={config.interactive ? 'text-link' : 'pill pill-dark'} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></a>
     </div>
     <div className="giving-checkout">
       <div className="giving-tools">
-        {config.live
+        {config.interactive
           ? <a href={config.url} target="_blank" rel="noopener noreferrer">Open on Zeffy <span aria-hidden="true">↗</span><span className="visually-hidden"> (new tab)</span></a>
           : <strong>Read-only preview</strong>}
         <button type="button" disabled={offline} onClick={() => { setStatus('loading'); setAttempt(n => n + 1); }}>Reload form</button>
       </div>
       <p role="status">{message}</p>
-      {!message && <p className="giving-help">{config.live
-        ? 'Form missing? Open it on Zeffy. If you already submitted a gift, check your email before trying again.'
+      {!message && <p className="giving-help">{config.interactive
+        ? 'If the form doesn’t load, use “Open on Zeffy” above. Check your email before retrying a payment.'
         : 'If the preview doesn’t appear, reload the form or ask us about giving.'}</p>}
       {/* A frame load event cannot establish payment success or even campaign readiness. */}
       <iframe key={attempt} src={embedUrl} title="Donate to Solomon Rise & Care through Zeffy"
-        inert={!config.live} tabIndex={config.live ? undefined : -1} allow={config.live ? 'payment' : "payment 'none'"} referrerPolicy="no-referrer"
+        inert={!config.interactive} tabIndex={config.interactive ? undefined : -1} allow={config.interactive ? 'payment' : "payment 'none'"} referrerPolicy="no-referrer"
         onLoad={() => setStatus('loaded')} />
     </div>
   </section>;

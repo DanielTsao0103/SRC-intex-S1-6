@@ -8,16 +8,19 @@ export const DonorPageVisible = createContext(true);
 
 export interface Campaign {
   url: string;
-  live: boolean;
+  interactive: boolean;
+  setupPending: boolean;
 }
 
 /** A URL alone cannot switch on checkout. Never enable payments in the local practice app. */
 function donationConfig(): Campaign | null {
   const mode = import.meta.env.VITE_ZEFFY_MODE;
   if (import.meta.env.VITE_ZEFFY_DONATION_URL?.trim() !== campaign) return null;
-  if (mode === 'preview') return { url: campaign, live: false };
+  if (mode === 'preview') return { url: campaign, interactive: false, setupPending: false };
   const hosted = import.meta.env.VITE_WEBSITE_API === 'true' && import.meta.env.VITE_WORK_WITH_US_API === 'true';
-  return mode === 'live' && hosted && window.location.protocol === 'https:' ? { url: campaign, live: true } : null;
+  if (!hosted || window.location.protocol !== 'https:' || (mode !== 'hosted' && mode !== 'live')) return null;
+  // Hosted exposes the actual form while the nonprofit finishes setup with Zeffy.
+  return { url: campaign, interactive: true, setupPending: mode === 'hosted' };
 }
 
 export const giving = donationConfig();

@@ -2268,6 +2268,12 @@ Daniel asked Codex to refine the editor using Claude Design and Framer. Codex an
 
 Seth asked Codex to continue PR #75 through an API-submitted, labeled Education demo and a fresh-browser PostgreSQL match, and relayed a teammate’s site-wide live-metrics direction. **Verified:** isolated PostgreSQL 18.6, normal delivery, independent approval, explicit release, fresh Chrome and redacted `intex_app` readback of seven service instances, province filtering, and API withdrawal. The existing browser suite covers an observed zero. All eight field integration tests passed. **Implementation:** Education reads its count and visible released observations from one snapshot and refreshes every 30 seconds while visible. The hardcoded enrollment result was removed. See [the acceptance receipt](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance), [API contract](backend/api-contract.md) and [measurement direction](decisions.md#december-3-2026---database-backed-website-measurements). Awaiting PR review and hosted release. Donation, inquiry and other site-wide public figures remain open.
 
+## 2026-12-03T20:51:26Z-daniel-inquiry-email-plan
+
+Daniel asked Codex how to acknowledge inquiries, gather more partnership details and choose between internal development and outsourcing. On `daniel/inquiry-email-plan`, Codex checked main at `3ec8012`, the local SES implementation, the live staff Email page, the project SES console, the queued-email card and provider documentation. [Status](status.md#december-3-inquiry-email-readiness) records the observed gaps.
+
+**Assistant proposal.** Keep the form and history in the current app to avoid duplicate conversations. Use managed delivery with a fixed template so AI availability cannot block acknowledgment. The [decision entry](decisions.md#december-3-partnership-follow-up-proposal) and [plan](handoffs/2026-12-03-inquiry-email-plan.md) cover questions, cost, direct email scope and acceptance checks. This was a planning review. Daniel and SR&C own sender, inbox and wording decisions. Implementation, delivery and end-to-end verification remain open.
+
 ## 2026-12-03T21:00:44Z-seth-field-test-access
 
 Seth approved enabling operational field access for his existing Editor account to test School Fee Support under Education. Verified the existing staff-to-domain subject, enabled the matching Editor role through the owner path, and recorded an audit event. PR #77 merged the approved mapping. Beanstalk readback on 92fc5e4 confirmed Ready/Green and the intended mapping alongside the existing two staff mappings. Seth still needs to complete personal field MFA and submit the test visit for independent review.
@@ -2287,6 +2293,16 @@ Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work
 ## 2026-12-03T21:30:08Z-seth-measurement-ticker-preview
 
 Seth asked to start donation and inquiry tickers using the app API and PostgreSQL. On `codex/measurement-ticker-preview`, Codex implemented an Admin dashboard preview backed by a single restricted PostgreSQL read. Antigravity independently identified the canonical gift view and the public eligibility gaps. **Verified locally:** hosted-mode build, all nine real PostgreSQL CRUD tests and a signed-in Chrome readback, including two currencies, a refund, an unapproved gift, inquiry replay and archival. **Proposed public follow-up:** confirm donation basis and reporting period, exclude test records, and agree on inquiry eligibility and a privacy-safe publication cadence. [Contract](backend/api-contract.md#proposed-routes) and [preview handoff](handoffs/2026-12-03-measurement-tickers.md). The ticker branch awaits review.
+
+## 2026-12-03T21:31:15Z-daniel-inquiry-confirmations
+
+**Daniel/team request.** Daniel asked Codex to build and show immediate confirmations, a shared form and AI-assisted participant selection. He requested a two-second send target. On `daniel/inquiry-email-plan`, local implementation `e9d3483` and reconciliation `197e6c2` incorporate main through `32406e9`. This continues the [original planning record](#2026-12-03t205126z-daniel-inquiry-email-plan).
+
+**Implementation choices.** [Email and release handoff](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) records the actual template, seven-day invitation, fixed copy, immediate post-commit dispatch and staff review boundaries. The Beanstalk API, AI projection, SES adapter, package and tests, public form, staff screens and [migration 104](../ops/database/migrations/104_inquiry_partnership.sql) changed together. See [status](status.md), [decision](decisions.md#december-3-inquiry-email-implementation), [API](backend/api-contract.md) and [database guide](../ops/database/README.md).
+
+**Verified locally.** The installer consistency check, fresh PostgreSQL catalog and runtime verification passed with 38 migrations and 122 application tables. All 33 integration and related tests, four AI tests, three Cognito tests, 26 website suites and the hosted-mode build passed. Six synthetic requests reached local confirmation capture in 7–16 ms. A separate HTTPS browser run took 40 ms from click to capture, followed the link, submitted a university response, checked repeat access and staff readback and checked widths from 320 to 1360 pixels. The offline preview opened all six email variants and allowed changing university to individual and submitting. The tests used simulated SES and AI, with no external mail.
+
+**Pending.** Daniel and SR&C need to confirm sender, reply and staff addresses and wording. Database and AWS owners need to review migration 104, sender verification, SES production access, feedback handling and deployment. Real timing, live AI, direct inbox intake, assistive technology, email-client rendering and physical-device acceptance remain unverified. Branch and Trello progress remain local. No shared migration, release or live send occurred.
 
 ## 2026-12-03T21:41:40Z-daniel-editor-header
 
@@ -2315,11 +2331,23 @@ Seth asked Codex to continue PR #80 with verified donation totals, a privacy-saf
 - Verification: TypeScript and the normal release build passed, as did encrypted vault, queue and offline shell tests. Native desktop Chrome at 390px captured and reopened ten synthetic photo entries offline, recovered dropped metadata and photo acknowledgments, and produced ten distinct server receipts and a separate staff review session. This Windows run used a five-minute receipt wait after nine of ten deliveries were complete at the default deadline. The clean UTF-8 PostgreSQL suite passed MFA, independent approval, release and consent withdrawal. A 390px comparison rendered the exact original and connected Records and capture forms. AWS public readiness reported ready and the field page returned HTTP 200. The broad verification command stopped at the AI triage assertion, which reproduced on untouched main. No physical Android or hosted staff capture was exercised.
 - Open: Seth reported syncing a School Fee Support visit. The exact hosted receipt and independent review still need evidence from the hosted application. This branch has not been released to AWS. [Current status](status.md).
 
+## 2026-12-03T22:03:32Z-daniel-reviewed-email
+
+**Daniel/team request.** Daniel asked Codex to read Drew’s SR&C Email System Handoff and begin the implementation. On `daniel/inquiry-email-plan`, `3a05664` adds approved staff and donor sends, recipient preferences, attempt history and bounded dispatch. Merge `b14ceb7` incorporates the team’s MFA and branding through `788dec1`. Drew’s AI runtime, UI and configuration match main. See the [implementation and verification record](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends), [status](status.md), [decision](decisions.md#december-3-staff-email-handoff) and [API contract](backend/api-contract.md).
+
+**Verified locally.** All 27 website suites and 59 backend and release tests passed. Database policy prevented obsolete sends. Browser capture and opt-out passed on the isolated fixture. A locally assembled release passed boot and database checks. Real delivery, hosted MFA and the Windows packaging job were outside this verification. Daniel and SR&C need to confirm sending addresses. Database and AWS owners still need to approve migration 104, SES access, feedback handling and activation. No production mail, cloud changes, external publication or Trello save occurred.
+
 ## 2026-12-03T22:14:25Z-daniel-editor-logo-fit
 
 Daniel asked Codex to verify that editor changes reach the public site. While rechecking the later branding release on behalf of Daniel ([CMS01](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload)), Codex found a regression in `e3676cc`. The visitor view displayed a replacement logo at 600 by 476 pixels in an 84 pixel header, adding 318 pixels of overflow on a 390 pixel screen. This was reproduced using an isolated public response and the production package.
 
 **Fix and evidence.** On `daniel/editor-logo-fit`, the [sizing rule](decisions.md#december-3-uploaded-logo-sizing) targets the editable logo slot. The new assertion in [the public browser check](../prototype/verification/public-recovery-browser.py) failed on the previous package. The fix passed at 320, 390 and 1280 pixels and all 27 verification suites passed. No original logo, staff account, publication or database schema changed. The older local staff fixture could not reach the username field after the separate sign-in change. This check uses the signed-out rendering path and does not verify new staff sign-in. Daniel and Codex will track the deployment on the PR. [Status](status.md#december-3-uploaded-logo-sizing).
+
+## 2026-12-03T22:22:06Z-daniel-inbox-smoke-test
+
+**Daniel’s request.** Send test confirmations to his own inbox. Codex used the local `daniel/inquiry-email-plan` build at `9562855`, isolated PostgreSQL, synthetic university and volunteer submissions and the connected Gmail mailbox. Both staff alerts stayed in local capture. Only the two confirmations went to Daniel. Test-specific subjects, a temporary local-link notice and an embedded logo distinguished the samples from operational mail.
+
+**Verified result.** Request to local capture took 48 ms and 14 ms. The Gmail connector separately sent both examples to the same account. Inbox readback matched both topics, references and links in HTML and plain text. A fresh browser opened each link on the test Mac and confirmed the university and individual selections without submitting either form. No production send, SES timing, external-domain delivery, live deployment or automatic Gmail transport is implied. See [status](status.md). No credentials, message IDs, personal addresses or private links are included. Daniel and the AWS owner still need a verified sender and an authorized end-to-end SES test.
 
 ## 2026-12-03T22:29:21Z — seth — drew-field-aws-release
 
@@ -2346,6 +2374,16 @@ Seth asked Codex to apply migration 104 through the production owner path, deplo
 - Changed `Login.tsx`, `login.css`, the [browser test](../prototype/verification/staff-mfa-browser.py), [staff instructions](backend/staff-cognito-mfa.md#first-time-installation), AGENTS.md and [status](status.md#december-3-2026---one-store-at-a-time). Choose one store on desktop, open the matching listing directly on mobile or switch devices. On mobile the setup key option comes first when available. The install guide hides private pairing while open.
 - Verified the build, all 27 frontend suites, keyboard access, synthetic staff flows and five emulated device profiles. All 16 rendered download codes decoded to the selected URL at 320, 390, 768 and 1280 pixels across login and pairing. Four mobile profiles opened their expected URLs with store requests intercepted locally.
 - Local only. The prior public push was blocked by automatic approval review. Daniel owns publication approval. Hardware scans, native store launches, installation and deployment remain unverified.
+
+## 2026-12-03T22:50:11Z-daniel-tailored-partnership-form
+
+**Requester and owner** Daniel Tsao · Codex · `daniel/inquiry-email-plan` · CRM03 and CRM04. Daniel confirmed receipt of the earlier examples and requested improved formatting and questions tailored to the sender.
+
+**Local implementation for review at `a33c26c`.** Reconciled the team’s durable AI triage with the mail queue in `b1616c1`. The [email and form handoff](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) records the revised templates, two steps, optional answers and reuse of original affiliation. The server and UI use [one question list](../prototype/src/data/partnershipFields.ts) to keep validation consistent. Updated the staff inquiry view, package manifest, integration tests, [API contract](backend/api-contract.md), [database installer and catalog](../ops/database/README.md), [decisions](decisions.md#december-3-tailored-partnership-questions) and [status](status.md). The public ticker occupies migration 104. Local partnership changes use 105 and 106.
+
+**Verified result.** Clean install and catalog checks passed, along with 27 website suites, 68 backend and release tests, builds, local package startup and database readback. Repeating the package test after the intake limit returned 429 as expected. It passed on a separate disposable cluster. Browser checks covered all six sample topics and seven question sets, role changes, five widths, one-time saving and staff readback. The last synthetic click reached local capture in 27 ms. The isolated fixture omitted the unrelated field summary route. Both earlier Gmail links opened the expected questions without being consumed. No new email was sent. Production SES timing and physical-device behavior remain unverified.
+
+**Next.** Daniel and SR&C review wording and questions. Database owner reviews 105 and 106 and grants. The release owner must configure SES and feedback handling, deploy and measure real provider acceptance and delivery. Local only. Trello update pending.
 
 ## 2026-12-03T22:50:30Z - daniel-pairing-preview
 
@@ -2375,6 +2413,12 @@ Daniel asked Codex to replace the list on the staff KPI page with a visual dashb
 - **Pending at review.** Daniel and Codex to verify the deployed single-logo change and restore the original. The current Editor session does not prove a fresh main Admin MFA challenge. The account holder must complete that sign-in privately.
 - **Sign-in regression check.** Updated the [MFA test](../prototype/verification/staff-mfa-browser.py) and [entry instructions](handoffs/2026-12-03-logo-login.md#try-it) to reflect the dedicated login link and optional practice banner. The old check failed on both variants. Synthetic enrollment, retry, cancellation and returning sign-in passed on both after the update. No login behavior changed.
 
+## 2026-12-03T23:11:04Z-daniel-no-reply-release
+
+**Daniel Tsao · Codex · `daniel/inquiry-email-plan`.** Requested live publication and a service-managed no-reply sender. The intake already persisted email. Updated Inquiry.tsx, partnershipFields.ts and the API to align single-address validation and autofill. Updated the SES adapter, follow-up page, confirmation and tests for no-reply delivery. See [decision](decisions.md#december-3-no-reply-confirmations), [handoff](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release) and [status](status.md).
+
+**Verified results.** [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) opened for release. The initial package passed a local inquiry write, retry and readback on schema 104, then passed after owner upgrades to 105–106 with catalog and grant checks. The no-reply update passed the hosted build, six-topic browser preview, required email, matched recipient and mock SES tests. AWS Core reported no verified sender, no configuration set and sandbox status in us-west-1. The release owner needs domain authorization and SES approval. The database owner needs to apply and verify 105–106 using the private owner path. No production mail or database write in this check.
+
 ## 2026-12-03T23:11:27Z-daniel-kpi-runway
 
 Daniel asked Codex to put the four financial KPIs directly beneath inquiries and authorized publishing and deploying the updated branch after checks. On `daniel/kpi-dashboard-overview`, the Admin ticker reads verified gift and expense history by currency. The dashboard shows current gross receipts, a next-month projection, monthly net burn and cash runway. It keeps assumptions in memory and separates restricted or uncertain gifts from reliable income. See [decisions](decisions.md#december-3-2026---staff-kpi-dashboard), [status](status.md), PRD §§21 and 23 and the [API contract](backend/api-contract.md).
@@ -2394,3 +2438,20 @@ Seth reconnected the private PostgreSQL session for the Home verification. Codex
 **Confirmed by Daniel.** Match the volunteer link in his screenshot and go straight to Zeffy. On `daniel/zeffy-guest-donations`, Codex moved the card link above volunteering in Journeys.tsx, matched the row spacing in cirro.css and kept the header clear of checkout in donations.css. The inquiry card stays focused on contact. Reconciled the current site and privacy updates through `f312b82`. See [decision](decisions.md#december-3-2026---direct-giving-below-the-inquiry-cards), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
 
 **Verified locally.** All 29 frontend suites and 16 simulated cases in zeffy-browser.py passed. The real embedded form opened read-only from the new link. Updated [Daniel’s Trello card](https://trello.com/c/kBMZim3z). Daniel owns [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C still controls campaign setup and approval. No payment or deployment occurred.
+
+## 2026-12-03T23:22:11Z - daniel-authenticator-rollout
+
+- Daniel Tsao requested the live rollout of the [pairing-first guide](decisions.md#december-3-2026---pairing-qr-first). Codex reconciled the newer staff browser checks and team log entries on `daniel/authenticator-store-codes`. Build, synthetic sign-in and 16 store QR checks passed. [PR #89](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/89) merged as `78d9c4c`.
+- [Verified live](status.md#december-3-2026---staff-authenticator-setup-live) through [the successor deployment](handoffs/2026-12-03-authenticator-store-release.md). The release receipt records version, health, rollback and browser evidence. Daniel and the team still need to confirm installation on physical devices.
+
+## 2026-12-03T23:22:13Z-daniel-live-picture-publication
+
+Daniel asked Codex to verify CMS01 photo, logo and animation changes on the live site. [PR #87](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/87) from `daniel/editor-live-media-check` shipped with [#88](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/88). Using the [single-picture control](../prototype/EDITOR-GUIDE.md#replace-a-logo-or-picture) kept unrelated private settings out of the public release. An existing Editor session saved, published and restored the header logo. Independent visitors saw only the selected change. All 44 draft fields matched the original after restoration and the synthetic photo and animation page remained archived.
+
+The [release handoff](handoffs/2026-12-03-live-picture-publication.md) records the AWS versions, health, rollback and browser evidence. [Status](status.md#december-3-live-logo-verification) distinguishes the synthetic sign-in checks from the fresh main Admin MFA sign-in still pending with the account holder. This documentation update on `main` records results only.
+
+## 2026-12-03T23:26:32Z-daniel-zeffy-interactive-release
+
+**Confirmed request.** Daniel asked Codex to make Zeffy usable, test and deploy. On `daniel/zeffy-guest-donations` the Beanstalk packager now selects the fixed campaign in hosted mode. Updated the donation configuration, checkout, public journeys, inquiry links, FAQ, privacy copy and browser checks. Preserved the new inquiry email rules. See [decision](decisions.md#december-3-2026---interactive-zeffy-form-during-setup), [status](status.md) and [deployment handoff](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
+
+**Verified locally.** All 29 frontend suites, 22 isolated Chromium cases and 11 release checks passed. The public Zeffy campaign allowed switching frequencies but reported incomplete nonprofit setup. SR&C owns verification and payment approval. No funds, receipt, campaign administration or database changes. Track deployment separately from [PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56).

@@ -123,7 +123,7 @@ function AccountabilitySection() {
 
 export function Home({ headline }: { headline: string }) {
   const visible = useContext(DonorPageVisible);
-  const live = visible && giving?.live === true;
+  const live = visible && giving?.interactive === true && !giving.setupPending;
   return <div className="cirro-home"><PageComposer page="home">
     <section className="island-hero" aria-label="Welcome to SR&C">
       <EditableImage fallback="group-house" eager className="hero-landscape" />

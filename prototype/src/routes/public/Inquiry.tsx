@@ -1,5 +1,6 @@
 import type { InquiryCreated, InquirySubmission } from '../../data/inquiries';
 import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inquiryApi';
+import { isInquiryEmail } from '../../data/partnershipFields';
 import { ApiError } from '../../data/http';
 import { StaffDemoNotice } from './Pages';
 import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
@@ -19,7 +20,7 @@ function DonorGivingOption({ completed = false }: { completed?: boolean }) {
   return <aside className="donor-giving-option" aria-label="Optional donation">
     <p>{completed ? 'No donation was made with this inquiry.' : 'You can send a message without making a donation.'}</p>
     <a href={givingPath} target={completed ? undefined : '_blank'} rel={completed ? undefined : 'noopener noreferrer'}>
-      {giving.live ? 'Donate with Zeffy' : 'Preview a Zeffy donation'}{!completed && ' (opens in a new tab)'}
+      {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview a Zeffy donation'}{!completed && ' (opens in a new tab)'}
     </a>
   </aside>;
 }
@@ -41,7 +42,7 @@ function validate(data: InquiryData): FormErrors {
   const errors: FormErrors = {};
   if (!data.type) errors.type = 'Choose an inquiry type.';
   if (!data.name.trim()) errors.name = `Enter a ${sample}name.`;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errors.email = `Enter a valid ${sample}email address.`;
+  if (!isInquiryEmail(data.email.trim())) errors.email = `Enter a valid ${sample}email address.`;
   if (!data.individual && !data.organization.trim()) errors.organization = 'Enter your organization and role.';
   if (!data.country) errors.country = 'Choose a country / state.';
   if (!data.pillars.length) errors.pillars = 'Choose at least one pillar of interest.';
@@ -96,7 +97,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     setFailure('');
     setAttempt(value => value + 1);
     if (!Object.keys(validate(data)).length && data.type) {
-      const submission = { ...data, type: data.type, source,
+      const submission = { ...data, email: data.email.trim(), type: data.type, source,
         organization: data.individual ? '' : data.organization,
         range: ['donor', 'funder'].includes(data.type) ? data.range : '',
         university: data.type === 'university' ? data.university : '',
@@ -132,11 +133,11 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   const described = (id: string): string | undefined => errors[id] ? `${id}-error` : undefined;
   function textInput(id: 'name' | 'email' | 'phone' | 'organization' | 'university', label: string, required = true) {
-    return <Field id={id} label={label} required={required} error={errors[id]}><input id={id} name={id} type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'} inputMode={id === 'phone' ? 'tel' : undefined} value={data[id]} required={required} aria-invalid={Boolean(errors[id])} aria-describedby={described(id)} maxLength={liveInquiries ? (id === 'phone' ? 80 : id === 'email' ? 254 : 200) : 300} onChange={event => update(id, event.target.value)} /></Field>;
+    return <Field id={id} label={label} required={required} error={errors[id]}><input id={id} name={id} type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'} autoComplete={id === 'email' ? 'email' : undefined} autoCapitalize={id === 'email' ? 'none' : undefined} inputMode={id === 'phone' ? 'tel' : id === 'email' ? 'email' : undefined} value={data[id]} required={required} aria-invalid={Boolean(errors[id])} aria-describedby={described(id)} maxLength={liveInquiries ? (id === 'phone' ? 80 : id === 'email' ? 254 : 200) : 300} onChange={event => update(id, event.target.value)} /></Field>;
   }
   if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
   return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
-    {liveInquiries ? <p>SR&amp;C staff use your details to review and respond to your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
+    {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
       <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">

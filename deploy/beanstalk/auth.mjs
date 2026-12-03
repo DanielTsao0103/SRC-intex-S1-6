@@ -87,7 +87,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   const parseFieldBody = express.json({ limit: '1mb' });
   router.use((req, res, next) => {
     const field = req.path === '/field/records' || req.path.startsWith('/field/records/');
-    const parser = field ? parseFieldBody : req.method === 'POST' && req.path === '/inquiries' ? parseInquiryBody : parseStaffBody;
+    const parser = field ? parseFieldBody : req.method === 'POST' && ['/inquiries', '/inquiry-partnership'].includes(req.path) ? parseInquiryBody : parseStaffBody;
     return parser(req, res, next);
   });
   router.use((error, _req, res, next) => error ? res.status(error.status === 413 ? 413 : 400).json({ status: 'error', code: 'bad_request' }) : next());
