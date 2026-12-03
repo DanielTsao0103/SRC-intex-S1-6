@@ -46,7 +46,14 @@ await set(labeled('Filter by status'),'Closed');assert.equal(d.querySelectorAll(
 await set(labeled('Filter by status'),'');await set(labeled('Filter by type'),'');await set(labeled('Filter by pillar'),'Job creation');assert.equal(d.querySelectorAll('tbody tr').length,0);await set(labeled('Filter by pillar'),'');
 await set(labeled('Filter by owner'),'Demo Editor');assert.equal(d.querySelectorAll('tbody tr').length,1);await set(labeled('Filter by owner'),'');await set(labeled('View as'),'Editor');assert.equal(button('Export CSV'),undefined);assert.ok(text().includes('Editor cannot export'));
 await set(labeled('View as'),'Viewer');await route('/admin/inquiries/INQ-B');assert.ok(text().includes('restricted field'));assert.ok(!text().includes('REPEAT@'));assert.ok(!text().includes('additional@example.com'));assert.equal(button('Add note (demo)'),undefined);assert.ok(labeled('Status').disabled);assert.ok(labeled('Reply draft').readOnly);
-for(const path of ['/admin/field-review','/admin/content','/admin/consent']){await route(path);assert.equal(d.querySelectorAll('.admin-workspace button:not(:disabled)').length,0);}
+for (const path of ['/admin/field-review', '/admin/content', '/admin/consent']) {
+  await route(path);
+  const enabled = [...d.querySelectorAll('.admin-workspace button:not(:disabled)')];
+  // Only the three display controls are available to a Viewer in the demo editor.
+  const allowed = path === '/admin/content' ? ['Advanced', 'Before and after', 'Simple'] : [];
+  assert.deepEqual(enabled.map(control => control.textContent.trim()).sort(), allowed, path);
+  assert.ok(enabled.every(control => control.closest('[data-view-only]')), path);
+}
 await route('/admin/settings');assert.ok(labeled('Enable proposed mentorship').disabled);await set(labeled('View as'),'Admin');
 console.log('PASS illustrative Admin/Editor/Viewer controls and contact masking; Viewer has no editing actions.');
 await route('/admin/field-review');assert.ok(button('Approve entry (demo)').disabled);await click(button('Use phone version (demo)'));assert.ok(text().includes('Preserved conflict versions'));assert.ok(text().includes('follow-up was scheduled.'));await click(button('Approve entry (demo)'));
