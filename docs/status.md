@@ -1,5 +1,9 @@
 # Project status
 
+## Staff MFA integration ready for staging review, December 2, 2026
+
+The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. The AWS project region has zero user pools and the deployed login advertises the legacy password flow. The deployment owner still needs to configure a staging pool and verify enrollment and recovery with a real phone. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
+
 ## Wednesday FigJam evidence · December 2, 2026
 
 The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06?node-id=8405-364) contains the team's backlog, burndown, sprint goal, peer feedback, and five page evaluations. The hosted landing page and four signed-in local admin pages each scored 100/100 on desktop Lighthouse accessibility. The team still needs a deployed save confirmation and matching redacted database row for the working-page demo.
@@ -7,6 +11,10 @@ The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F
 ## 2026-12-02T20:55:00Z - Ivy - Real client content on the public site; gh-pages updated
 
 Original client content from the founders bio, company profile and BYU briefing now replaces placeholder copy across the public pages. Every missing requirement is marked ADDITIONAL INFO NEEDED (search the repo or the site). A reserved impact map spot with a text fallback is on the Impact page. gh-pages was rebuilt with the staff login gate off, as for earlier static demos. 18 verification suites pass. Details and open conflicts (110 vs about 115 employees, Lindley family vs Orchard Charities as funder, legal status wording): [work log](ai-work-log.md#2026-12-02t205500z-ivy-real-content-pass).
+
+## Staff Cognito MFA integration branch, December 2, 2026
+
+The branch adds a Cognito Managed Login callback, shared PostgreSQL cookie sessions and a TypeScript integration example for Ivy's employee login. Cognito mode requires signed proof of password plus authenticator code before issuing a session. The login page wiring, Cognito pool configuration, migration application and live HTTPS acceptance check remain rollout work. [Implementation and rollout](backend/staff-cognito-mfa.md)
 
 ## Live GitHub-source release published through AWS Core - 2026-12-02T18:21:21Z
 

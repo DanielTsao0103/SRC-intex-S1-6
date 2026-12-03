@@ -52,7 +52,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -c "CREATE ROLE intex_app LOGIN NOINHERIT PASSWORD 'intex_ci_only'"
           psql -X -v ON_ERROR_STOP=1 -f ops/database/prepare-owner.psql \
             -c 'SET ROLE intex_migration_owner' -f ops/database/create.sql \
-            -f ops/database/runtime-grants.sql -f ops/database/001-install-staff-auth.sql
+            -f ops/database/runtime-grants.sql -f ops/database/001-install-staff-auth.sql \
+            -f ops/database/002-install-staff-cognito.sql
           export PGUSER=intex_app PGPASSWORD=intex_ci_only
           python3 ops/database/verify_catalog.py
           psql -X -v ON_ERROR_STOP=1 -f ops/database/verify.sql
@@ -63,6 +64,7 @@ jobs:
         run: |
           npm ci
           node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs
+          node --test cognito-staff.test.mjs
 
   package:
     name: Build the Beanstalk ZIP

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
+import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
 const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '' };
 const usernameHint = '3–32 characters. Use letters, numbers, dots, dashes or underscores.';
@@ -19,6 +19,7 @@ function AccountField({ id, label, hint, error, children }: {
 
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
+  const localPasswords = useSyncExternalStore(subscribeAuth, staffSignInMethod) === 'password';
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [search, setSearch] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
@@ -105,7 +106,7 @@ export function AccountManager() {
 
   return <section className="account-manager">
     <h2>Add staff member</h2>
-    <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
+    {localPasswords ? <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
         <input id="staff-username" name="username" value={form.username} autoComplete="off" autoCapitalize="none"
           spellCheck={false} required aria-describedby="staff-username-help" aria-invalid={Boolean(fields.username)}
@@ -128,7 +129,7 @@ export function AccountManager() {
           onChange={event => editField('password', event.target.value)} />
       </AccountField>
       <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
-    </form>
+    </form> : <p id="staff-enrollment-help" tabIndex={-1}>Ask your staff identity administrator to add an employee or recover a sign-in. You can manage roles and access below.</p>}
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
     <h2>Staff directory</h2>
     <label className="admin-control directory-search">Search staff
@@ -159,8 +160,8 @@ export function AccountManager() {
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
-          <button type="button" className="button-secondary" onClick={() => setResetFor(resetFor?.id === account.id ? null : { id: account.id, password: '' })}>Reset password</button>
-          {resetFor?.id === account.id && <form className="inline-reset" onSubmit={event => { event.preventDefault(); void run(() => updateAccount(account.id, { password: resetFor.password }), `Password reset for "${account.username}". They were signed out.`).then(done => { if (done) setResetFor(null); }); }}>
+          {localPasswords && <button type="button" className="button-secondary" onClick={() => setResetFor(resetFor?.id === account.id ? null : { id: account.id, password: '' })}>Reset password</button>}
+          {localPasswords && resetFor?.id === account.id && <form className="inline-reset" onSubmit={event => { event.preventDefault(); void run(() => updateAccount(account.id, { password: resetFor.password }), `Password reset for "${account.username}". They were signed out.`).then(done => { if (done) setResetFor(null); }); }}>
             <input type="password" aria-label={`New password for ${account.username}`} autoComplete="new-password" value={resetFor.password} onChange={event => setResetFor({ id: account.id, password: event.target.value })} />
             <button type="submit" className="button-secondary" disabled={busy || resetFor.password.length < 8}>Save</button>
           </form>}

@@ -74,7 +74,10 @@ export function Admin({ route }: { route: Route }) {
     if (route.path !== '/admin/employees' || user?.role !== 'Admin') return;
     const id = task === 'add' ? 'staff-username' : task === 'directory' ? 'staff-directory-search' : null;
     if (!id) return;
-    const frame = requestAnimationFrame(() => document.getElementById(id)?.focus());
+    const frame = requestAnimationFrame(() => {
+      const target = document.getElementById(id) ?? document.getElementById('staff-enrollment-help');
+      target?.focus();
+    });
     return () => cancelAnimationFrame(frame);
   }, [route.key, route.path, task, user?.role]);
   const section = route.path.split('/')[2] || 'home';

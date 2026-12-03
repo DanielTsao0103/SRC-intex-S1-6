@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
-import { currentUser, refreshSession, subscribeAuth } from '../../data/authApi';
+import { currentUser, refreshSession, subscribeAuth, takeStaffDestination } from '../../data/authApi';
 import { Login } from '../public/Login';
 
 // The staff area needs a real signed-in employee. Production verification builds set
@@ -24,7 +24,7 @@ export function StaffGate({ children }: { children?: ReactNode }) {
     // Replace the login entry so Back returns to the page visited before sign-in.
     if (!checked) return;
     if (loginRoute && user) {
-      window.location.replace('#/admin');
+      window.location.replace(takeStaffDestination());
       return;
     }
     // A session check can change the page heading without changing its hash.

@@ -14,3 +14,5 @@ The process opens one verified TLS connection per probe, sets its default transa
 ## Staff login: one-time database setup
 
 The login pool uses `staff_auth` for staff data. `/api/v1/setup-status` checks for the commissioned tables and an active administrator. For a fresh database, the database operator applies [the staff migration](../../ops/database/001-install-staff-auth.sql) and provisions an initial administrator privately before opening the app. Preserve existing staff accounts when releasing to `intex-web`. Use HTTPS for credential entry.
+
+For required staff MFA, see [Cognito setup, pricing and staging checks](../../docs/backend/staff-cognito-mfa.md).
