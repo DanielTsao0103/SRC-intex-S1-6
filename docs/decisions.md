@@ -1,5 +1,9 @@
 # Decision register
 
+## Inquiry page attribution
+
+**Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival.
+
 ## Pending field visits
 
 **Proposed implementation.** Apply the [pending queue filter](handoffs/2026-12-03-field-queue-filter.md) to the latest revision of each visit before the 100-row limit. Preserve the ordinary all-status view for reading saved decisions.

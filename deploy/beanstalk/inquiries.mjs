@@ -1,3 +1,4 @@
+import { isPublishedDestination } from './editor.mjs';
 import { actorId } from './database.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -8,7 +9,8 @@ const support = new Map([['funding', 'FUND'], ['student projects', 'STUDENT'], [
 const statuses = new Map([['New', 'new'], ['Contacted', 'contacted'], ['In conversation', 'in_conversation'], ['Partner/Donor', 'partner_donor'], ['Closed', 'closed']]);
 const places = new Map([['United States', ['US', '']], ['United States — Utah', ['US', 'Utah']],
   ['Solomon Islands', ['SB', '']], ['Other', ['ZZ', '']]]);
-const sources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/businesses', '#/mentorship']);
+// Older receipts normalized every other route to direct entry before hashing.
+const legacySources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/businesses', '#/mentorship']);
 const fieldLimits = { name: 200, email: 254, phone: 80, organization: 200, country: 80, range: 40, university: 200, message: 3000, source: 200 };
 const inputFields = new Set([...Object.keys(fieldLimits), 'type', 'individual', 'pillars', 'support', 'newsletter', 'consent']);
 const digest = (value) => createHash('sha256').update(value).digest('hex');
@@ -32,7 +34,7 @@ function validate(body) {
   if (!choices(body.pillars, pillars) || !choices(body.support, support)) return null;
   return { ...payload, type: body.type, email: payload.email.toLowerCase(), individual: body.individual,
     organization: body.individual ? '' : payload.organization, university: body.type === 'university' ? payload.university : '',
-    range: gift ? payload.range : '', source: sources.has(payload.source) ? payload.source : 'Direct entry',
+    range: gift ? payload.range : '',
     pillars: [...body.pillars].sort(), support: [...body.support].sort(), newsletter: body.newsletter };
 }
 
@@ -256,13 +258,18 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const key = req.get('idempotency-key') ?? '';
     const payload = validate(req.body);
     if (!payload || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
-    const fingerprint = digest(JSON.stringify(payload));
+    // Fingerprint the submitted path, independent of changes to the site between retries.
+    const fingerprint = 'v2:' + digest(JSON.stringify(payload));
     const result = await inquiryTransaction(async query => {
       const requestKey = digest(key);
       await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['inquiry:' + requestKey]);
       const previous = await query("SELECT fingerprint,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$1", [requestKey]);
       if (previous.rowCount) {
-        return previous.rows[0].fingerprint === fingerprint ? { receipt: previous.rows[0].result } : { conflict: true };
+        const saved = previous.rows[0];
+        const expected = saved.fingerprint.startsWith('v2:') ? fingerprint : digest(JSON.stringify({
+          ...payload, source: legacySources.has(payload.source) ? payload.source : 'Direct entry',
+        }));
+        return saved.fingerprint === expected ? { receipt: saved.result } : { conflict: true };
       }
       // A retry of an already accepted submission returns its receipt even when new intake is limited.
       const bucket = 'inquiry:' + digest(req.ip);
@@ -272,6 +279,9 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         ON CONFLICT (bucket,period_start) DO UPDATE SET hits=src_course.intake_window.hits+1
         WHERE src_course.intake_window.hits < 20 RETURNING hits`, [bucket]);
       if (!rate.rowCount) return { limited: true };
+      // Mentorship is a separate public route outside the page editor.
+      const source = payload.source === '#/mentorship' || (payload.source.startsWith('#/') &&
+        await isPublishedDestination(query, payload.source.slice(1))) ? payload.source : 'Direct entry';
       const id = 'INQ-' + randomUUID();
       const [country, region] = places.get(payload.country);
       const personId = await publicSubmitter(query, id, payload, country, region);
@@ -291,7 +301,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
           CASE WHEN $10 <> '' THEN 'See submitted university and program' END,$11,$12,now(),CASE WHEN $13 THEN now() END,now())
         RETURNING inquiry_revision_id`,
       [created.inquiry_id, types.get(payload.type), payload.name, payload.email, payload.phone, payload.organization,
-        country, region, payload.range, payload.university, payload.message, payload.source, payload.newsletter]);
+        country, region, payload.range, payload.university, payload.message, source, payload.newsletter]);
       await query('INSERT INTO src_course.inquiry_pillar SELECT $1,unnest($2::text[])', [revision.inquiry_revision_id, payload.pillars.map(p => pillars.get(p))]);
       await query('INSERT INTO src_course.inquiry_support SELECT $1,unnest($2::text[])', [revision.inquiry_revision_id, payload.support.map(s => support.get(s))]);
       await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)

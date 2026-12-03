@@ -968,3 +968,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## Field review shortcut under review
 
 **Verified locally.** [Pending field visits](handoffs/2026-12-03-field-queue-filter.md) now excludes completed decisions from the connected queue. Chrome and PostgreSQL checks retained the full decision history in the ordinary view. Hosted verification remains open.
+
+## Inquiry source fix under review
+
+**Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.

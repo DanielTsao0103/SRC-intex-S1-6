@@ -1786,3 +1786,7 @@ Dan asked Codex to address the missing consent exercise and deployment interrupt
 ## 2026-12-03T06:14:19Z-daniel-pending-queue
 
 Dan requested broader regression testing. Codex reproduced an approved visit appearing in the pending queue in separate Chrome sessions. On `daniel/functional-regressions` the connected field review now requests only pending latest revisions when reached from the shortcut. [Local test evidence](handoffs/2026-12-03-field-queue-filter.md), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the scope. All 11 database feature checks passed. The release owner still needs to review and verify hosted behavior.
+
+## 2026-12-03T06:17:06Z-daniel-inquiry-sources
+
+Dan requested broader regression testing. Codex confirmed that the hosted form supplied the right page but PostgreSQL marked both About and a new page as direct entries. Branch `daniel/functional-regressions` now uses the editor’s published destinations for new inquiries and preserves older receipt matching. [Chrome and database checks](handoffs/2026-12-03-inquiry-sources.md), [decision](decisions.md#inquiry-page-attribution) and [status](status.md#inquiry-source-fix-under-review) record the result. All 12 local feature checks passed. The release owner still needs to review and verify the hosted workflow.
