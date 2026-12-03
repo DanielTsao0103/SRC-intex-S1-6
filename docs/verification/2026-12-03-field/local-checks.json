@@ -35,11 +35,15 @@
   "liveFieldActivated": false,
   "productionRestore": false,
   "githubCI": {
-    "previousPassedRun": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080220543",
-    "previousImplementation": "11dc4ff2b2dab2560b00c415ad487b7d10a9cb2a",
-    "previousBase": "5464032",
-    "currentScope": "Frozen d49159d release candidate; current checks tracked on PR28",
-    "deploy": "not requested"
+    "run": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47149386348",
+    "implementationCommit": "fe0664104d87b9effc303d6e574642353a0560a6",
+    "base": "d49159d",
+    "database": "success",
+    "frontend": "success",
+    "windowsPackage": "success",
+    "extractedPackageRuntime": "success",
+    "deploy": "skipped",
+    "receiptFollowup": "Documentation-only followup; application inputs unchanged"
   },
   "restoreValidation": {
     "unitPassed": 3,
