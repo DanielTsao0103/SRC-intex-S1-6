@@ -116,3 +116,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel requested direct control in the Website editor and preservation of Ivy’s public design. Compare the default public routes before changing editor registration. Test real pointer, keyboard, touch scrolling, saved drafts and an independent visitor before judging the preview complete.
 
 - 2026-12-03 — Daniel confirmed that every new staff sign-in requires an authenticator, including manually added Admin accounts. Require enrollment on first use or after recovery, then a fresh code on later sign-ins. Preserve the dedicated SR&C login page and keep guest access independent.
+
+- 2026-12-03 — Daniel confirmed employee username sign-in only. The SR&C logo opens Ivy’s login page directly. Keep public registration and email login out of that flow. Work email delivers private invitations. Every new employee sign-in requires an authenticator.

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Employee sign-in only
+
+**Confirmed by Daniel.** The SR&C logo opens the employee username and password form directly. This supersedes the public email sign-in, account creation and profile demo for this release. Administrators still send invitations privately to work email. Keep authenticator setup and code entry on the same page. Guest inquiries and giving remain available without an account. [Current entry flow](handoffs/2026-12-03-logo-login.md) and [production requirements](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).
+
 ## December 3, 2026 - Require MFA on every new staff sign-in
 
 **Confirmed by Daniel.** Admin-created accounts must enroll an authenticator before first access and provide a fresh code on every subsequent login. This supersedes the optional password rollout and earlier US-only idea. The rule follows all staff roles regardless of location. Existing verified sessions can continue until sign-out, revocation or expiry. Guest inquiries and donations remain open. [Decision, evidence and rollout](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).
