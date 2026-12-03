@@ -1994,3 +1994,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T10:35:29Z-daniel-page-delivery-and-photo-compatibility
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/browser-compatibility-and-speed`. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) records public contrast and keyboard checks, existing Home parity, delivery packaging and responsive photo compatibility. The 25 frontend suites, 16 delivery checks, 5 editor, 8 CRUD and 6 field PostgreSQL tests passed. The 58 staff scans had no automated findings and 72 enlarged text checks had no page overflow. Verify the real ZIP and both live instances, then enable staff photo controls in a separate release. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T15:49:03Z-daniel-intermittent-gateways
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/monitor-gateway-readback`. [Incident evidence and follow-up](handoffs/2026-12-03-intermittent-gateways.md) compares the original and independent clients, separates the intermittent 502s and documents how to investigate them. Nine local monitor tests passed. This change stays out of the application ZIP. It improves evidence collection and makes no claim that the runtime fault is fixed. See [status](status.md) and [decisions](decisions.md).

@@ -1,6 +1,9 @@
 // Public, read-only deployment sampler. Keep this outside the application bundle.
+import https from 'node:https';
+import { buffer } from 'node:stream/consumers';
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 
 const origin = 'https://solomonriseandcare.1-06.is404.net';
 const checks = {
@@ -12,7 +15,47 @@ const checks = {
   },
 };
 
-// Node fetch wraps DNS and transport failures in TypeError with a lower-level cause.
+// Read to completion before validating. A truncated body must fail even if its
+// first chunk happens to look like a complete page or readiness response.
+async function readText(response) {
+  const bytes = await buffer(response);
+  switch (response.headers['content-encoding']) {
+    case 'br': return brotliDecompressSync(bytes).toString('utf8');
+    case 'gzip': return gunzipSync(bytes).toString('utf8');
+    default: return bytes.toString('utf8');
+  }
+}
+
+// A response can pass through several intermediaries. Keep only a bounded hint
+// for correlation with service metrics. Never persist raw headers or versions.
+function gatewayHint(server) {
+  if (typeof server !== 'string') return 'unknown';
+  if (/^awselb(?:\/[0-9.]+)?$/i.test(server)) return 'load-balancer';
+  if (/^nginx(?:\/[0-9.]+)?$/i.test(server)) return 'web-proxy';
+  return 'unknown';
+}
+
+// Connection: close requests closure after the response. Disabling the agent
+// also makes each probe start on its own socket, independently of previous rounds.
+function freshRequest(url, { headers, signal }) {
+  return new Promise((resolve, reject) => {
+    const request = https.get(url, {
+      agent: false, signal,
+      headers: { ...headers, 'Accept-Encoding': 'gzip, br', 'Cache-Control': 'no-cache' },
+    }, response => {
+      // Expose the status before reading the body so a broken 502 is still a 502.
+      resolve({
+        status: response.statusCode,
+        headers: response.headers,
+        body: { cancel: () => response.destroy() },
+        text: () => readText(response),
+      });
+    });
+    request.on('error', reject);
+  });
+}
+
+// Injected fetch clients may wrap a transport failure in a lower-level cause.
 // Record only fixed classes, never the exception name, message, hostname or stack.
 function classifyError(error) {
   const code = error?.cause?.code ?? error?.code;
@@ -20,31 +63,40 @@ function classifyError(error) {
   if (['ENOTFOUND', 'EAI_AGAIN', 'EAI_FAIL'].includes(code)) return 'dns';
   if (error?.name === 'TimeoutError' ||
       ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(code)) return 'timeout';
-  if (['UND_ERR_SOCKET', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE'].includes(code)) return 'connection';
+  if (['UND_ERR_SOCKET', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE',
+    'ERR_STREAM_PREMATURE_CLOSE'].includes(code)) return 'connection';
   return 'request-error';
 }
 
 /** Preserve HTTP errors even if the error body is malformed. Never log response bodies. */
-export async function sample(path, request = fetch) {
+export async function sample(path, request = freshRequest) {
   const start = performance.now();
+  const signal = AbortSignal.timeout(8000);
   let status = null;
   let error = null;
+  let hint;
   try {
     const response = await request(origin + path, {
-      // A warm socket can conceal failures that affect a new visitor.
-      headers: { Connection: 'close' }, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(8000),
+      headers: { Connection: 'close' }, redirect: 'manual', cache: 'no-store', signal,
     });
     status = response.status;
     if (status !== 200) {
       error = 'http';
+      if (status === 502) {
+        const headers = response.headers;
+        hint = gatewayHint(headers?.get?.('server') ?? headers?.server);
+      }
       await response.body?.cancel();
     } else if (!checks[path](await response.text())) {
       error = 'unexpected-body';
     }
   } catch (cause) {
-    error ??= classifyError(cause);
+    // A deadline during body consumption can surface as a socket reset.
+    error ??= classifyError(signal.aborted ? signal.reason : cause);
   }
-  return { path, status, error, ms: Math.round(performance.now() - start) };
+  const result = { path, status, error, ms: Math.round(performance.now() - start) };
+  if (hint) result.gatewayHint = hint;
+  return result;
 }
 
 async function monitor(seconds) {
