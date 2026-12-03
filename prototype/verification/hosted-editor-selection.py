@@ -125,6 +125,7 @@ def verify(browser: Browser, base: str, persist: bool) -> None:
     expect(clipboard).to_have_count(2)
     expect(clipboard.first).to_have_attribute('href', '#/about')
     expect(clipboard.last).to_have_attribute('href', '#/work-with-us')
+    expect(frame.locator('.cms-copies [data-selected-member]')).to_have_count(2)
     expect(button('Ungroup')).to_be_visible()
     host.focus()
     page.keyboard.press('Control+d')

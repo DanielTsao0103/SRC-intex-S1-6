@@ -198,10 +198,15 @@ function EditorCanvas({ images }: { images?: string[] }) {
   // Undo can restore a group after just one of its members was selected.
   // Resolve membership from the current draft so the next drag moves the whole group.
   const activeIds = element ? [element.id, ...additional] : [];
-  const peers = new Set(activeIds.flatMap(id => members(selected, id)));
-  const selectedItems = element ? independent([
-    element, ...catalog.filter(item => item.id !== element.id && peers.has(item.id)),
-  ]) : [];
+  const peers = new Set([...activeIds, ...activeIds.flatMap(id => members(selected, id))]);
+  const selectedItems = independent(Array.from(peers).flatMap((id): ElementSelection[] => {
+    const item = catalog.find(layer => layer.id === id);
+    if (item) return [item];
+    // New copies already exist in the draft before the iframe publishes its next catalog.
+    const value = selected.elements?.[id];
+    if (value?.copy) return [{ id, text: value.text ?? '', href: value.href, kind: 'text' }];
+    return element?.id === id ? [element] : [];
+  }));
   const selectionIds = selectedItems.map(item => item.id);
   const missingLabel =
     !!element &&
@@ -495,7 +500,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
     return () => window.removeEventListener('keydown', handler);
   }, [pageId, editable, inline]);
   useEffect(() => {
-    if (element && !catalog.some((item) => item.id === element.id)) setElement(null);
+    // A resize observer can deliver the previous catalog during paste. Keep the
+    // draft selection until both the model and the canvas have dropped the copy.
+    if (element && !selected.elements?.[element.id]?.copy &&
+        !catalog.some((item) => item.id === element.id)) setElement(null);
   }, [catalog]);
   function arrangeElements(request: ArrangeRequest): void {
     if (!editable) return;
