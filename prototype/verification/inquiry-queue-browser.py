@@ -1,13 +1,76 @@
 """Run against a local HTTPS hosted build with a synthetic staff login and one active New inquiry.
 
 Use the same STAFF_TEST_URL, STAFF_TEST_USERNAME and STAFF_TEST_PASSWORD as staff-task-browser.py.
-The fixture needs an empty archive. This check reads inquiries without editing them.
+Use an empty archive and an Editor or Admin. Intercept the failed update locally before it reaches the fixture.
 """
 import os
 import re
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Page, Route, expect, sync_playwright
+
+
+def check_giving(page: Page, base: str) -> None:
+    """The only hosted giving option requires no interaction. Contact still requires consent."""
+    page.goto(base + '/#/inquiry?type=donor')
+    for kind in ('donor', 'other', 'funder'):
+        page.locator('#type').select_option(kind)
+        if kind == 'other':
+            expect(page.locator('#range')).to_have_count(0)
+        else:
+            expect(page.locator('#range')).to_have_value('discuss')
+            expect(page.locator('#range')).to_be_disabled()
+    page.get_by_role('button', name='Submit inquiry').click()
+    expect(page.locator('#consent-error')).to_be_visible()
+    expect(page.locator('#range-error')).to_have_count(0)
+
+
+def check_recovery(page: Page, base: str) -> None:
+    """Split a synthetic queue into short pages to exercise retry with just one seeded record."""
+    cursors = []
+
+    def short_pages(route: Route) -> None:
+        cursor = parse_qs(urlparse(route.request.url).query).get('cursor', [None])[0]
+        cursors.append(cursor)
+        if cursor == '1' and cursors.count('1') == 1:
+            route.abort()
+            return
+        # Read the original fixture row for the final detail link. Other rows only test pagination.
+        row = route.fetch(url=base + '/api/v1/inquiries?status=New').json()['data']['items'][0]
+        if cursor != '1':
+            row['id'] = 'INQ-page-' + (cursor or '3')
+        next_cursor = {None: '2', '2': '1', '1': None}[cursor]
+        route.fulfill(json={'data': {'items': [row], 'nextCursor': next_cursor}})
+
+    pattern = '**/api/v1/inquiries?*'
+    page.route(pattern, short_pages)
+    page.goto(base + '/#/admin/inquiries?status=New')
+    more = page.get_by_role('button', name='Load more inquiries')
+    more.click()
+    rows = page.locator('tbody th a')
+    expect(rows).to_have_count(2)
+    more.click()
+    page.get_by_role('button', name='Retry loading more inquiries').click()
+    expect(rows).to_have_count(3)
+    expect(page.get_by_role('alert')).to_have_count(0)
+    assert cursors == [None, '2', '1', '1']
+    page.unroute(pattern, short_pages)
+
+    rows.last.click()
+    status = page.get_by_label('Status', exact=True)
+    owner = page.get_by_label('Owner', exact=True)
+    status.select_option('Contacted')
+    current = owner.input_value()
+    choices = owner.locator('option:enabled').evaluate_all('options => options.map(option => option.value)')
+    other = next(value for value in choices if value != current)
+    owner.select_option(other)
+    page.route('**/api/v1/inquiries/*', lambda route: route.fulfill(status=412), times=1)
+    page.get_by_role('button', name='Update status').click()
+    with page.expect_response(lambda response: '/api/v1/inquiries/' in response.url):
+        page.get_by_role('button', name='Reload inquiry').click()
+    expect(page.get_by_role('button', name='Update status')).to_be_enabled()
+    expect(status).to_have_value('Contacted')
+    expect(owner).to_have_value(other)
 
 
 def check_queue(page: Page, base: str) -> None:
@@ -73,6 +136,9 @@ if __name__ == '__main__':
         raise ValueError('Use a disposable loopback HTTPS fixture.')
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='chrome')
-        check_queue(browser.new_page(ignore_https_errors=True, reduced_motion='reduce'), url)
+        tab = browser.new_page(ignore_https_errors=True, reduced_motion='reduce')
+        check_giving(tab, url)
+        check_queue(tab, url)
+        check_recovery(tab, url)
         browser.close()
-    print('PASS hosted inquiry filters, both return paths, keyboard reset and mobile archive')
+    print('PASS hosted giving, queue filters, both return paths, keyboard reset, mobile archive and retries')

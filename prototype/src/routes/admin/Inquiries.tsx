@@ -88,6 +88,7 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
   const [failure, setFailure] = useState('');
   const [refresh, setRefresh] = useState(0);
   const generation = useRef(0);
+  const previousText = useRef({ search, owner });
   const filters = { q: search.trim(), type, status, pillar, owner: owner.trim(), overdue: overdue ? 'true' : '' };
   const filterQuery = new URLSearchParams(Object.entries({ ...filters, archived: archived ? 'true' : '' }).filter(([, value]) => value));
   const advancedCount = [type, status, pillar, filters.owner].filter(Boolean).length;
@@ -108,18 +109,23 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
     setRows([]);
     setNext(null);
     setFailure('');
+    // Route links, dropdowns, clearing and retry can fetch immediately.
+    const typing = (search !== previousText.current.search && search.trim() !== '') ||
+      (owner !== previousText.current.owner && owner.trim() !== '');
+    previousText.current = { search, owner };
     const wait = setTimeout(() => {
       liveInquiryApi().list(archived, undefined, controller.signal, { q: search.trim(), type, status, pillar, owner: owner.trim(), overdue: overdue ? 'true' : '' }).then(({ data }) => {
         if (!controller.signal.aborted) { setRows(data.items); setNext(data.nextCursor); }
       }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); })
         .finally(() => { if (!controller.signal.aborted) setPending(false); });
-    }, 200);
+    }, typing ? 200 : 0);
     return () => { clearTimeout(wait); controller.abort(); };
   }, [archived, search, type, status, pillar, owner, overdue, refresh]);
 
   async function more() {
     if (!next || pending) return;
     const version = generation.current;
+    setFailure('');
     setPending(true);
     try {
       const { data } = await liveInquiryApi().list(archived, next, undefined, filters);
@@ -146,7 +152,7 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
       <Control label="Filter by pillar"><select value={pillar} onChange={e => setPillar(e.target.value)}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
       <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setOwner(e.target.value)} /></Control>
     </div></details>
-    {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
+    {failure && !next && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
     <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
       rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
       hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
@@ -158,7 +164,10 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
         <td>{row.name}</td><td>{typeLabels[row.type]}</td><td>{row.status}</td><td>{row.owner}</td><td>{timestamp(row.received)}</td>
         <td>{row.overdue ? <StatusBadge>Overdue</StatusBadge> : 'None'}</td></tr>)}
     </Table>}
-    {next && <button type="button" disabled={pending} onClick={more}>Load more inquiries</button>}
+    {next && failure && <p role="alert">{failure} Your loaded inquiries are still here.</p>}
+    {next && <button type="button" disabled={pending} onClick={more}>
+      {failure ? 'Retry loading more inquiries' : 'Load more inquiries'}
+    </button>}
   </>;
 }
 
@@ -168,8 +177,10 @@ const selectedOwner = (item: StaffInquiry) => item.ownerStaffId ?? (item.hasOwne
 function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [record, setRecord] = useState<ApiResponse<StaffInquiry> | null>(null);
-  const [status, setStatus] = useState<DemoInquiry['status']>('New');
-  const [owner, setOwner] = useState('');
+  // Only store unsaved choices. Untouched fields follow the latest server record.
+  // An empty owner means an explicit request to unassign, so null means untouched.
+  const [draftStatus, setDraftStatus] = useState<DemoInquiry['status'] | null>(null);
+  const [draftOwner, setDraftOwner] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [contact, setContact] = useState<ContactDetails>(emptyContact);
   // Keep separate retry keys so an uncertain note never gets duplicated by an intervening contact save.
@@ -189,16 +200,27 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [responded, setResponded] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const back = '#/admin/inquiries' + (query.size ? '?' + query : '');
+  function applyRecord(next: ApiResponse<StaffInquiry>) {
+    setRecord(next);
+    // A reload may confirm that a write succeeded after its response was lost.
+    setDraftStatus(value => value === next.data.status ? null : value);
+    setDraftOwner(value => value === selectedOwner(next.data) ? null : value);
+  }
   useEffect(() => {
     if (!secureInquiries()) return;
     const controller = new AbortController();
     setFailure('');
+    setBusy(true);
     liveInquiryApi().get(id, controller.signal).then(next => {
-      if (!controller.signal.aborted) { setRecord(next); setStatus(next.data.status); setOwner(selectedOwner(next.data)); }
-    }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); });
+      if (!controller.signal.aborted) applyRecord(next);
+    }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); })
+      .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [id, refresh]);
   const item = record?.data;
+  const status = draftStatus ?? item?.status ?? 'New';
+  const owner = draftOwner ?? (item ? selectedOwner(item) : '');
+  const ownerUnavailable = Boolean(draftOwner && !item?.owners?.some(option => option.id === draftOwner));
   async function save(change: InquiryChange | { kind: 'archive' }) {
     if (!record?.etag || busy) return;
     setBusy(true); setFailure(''); setNotice('');
@@ -211,10 +233,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         setNotice('Inquiry archived. Its submission and history are retained.');
       } else {
         const result = await liveInquiryApi().update(id, change, record.etag);
-        setRecord(result);
-        // Preserve unsaved selections on other forms when a separate write succeeds.
-        if (change.kind === 'status' || status === record.data.status) setStatus(result.data.status);
-        if (change.kind === 'owner' || owner === selectedOwner(record.data)) setOwner(selectedOwner(result.data));
+        applyRecord(result);
         if (change.kind === 'notes') { setNote(''); delete retries.current.notes; }
         if (change.kind === 'contacts') { setContact(emptyContact); delete retries.current.contacts; }
         setNotice({ status: 'Inquiry status saved.', owner: 'Owner saved.', notes: 'Note added.', response: 'Staff response recorded.',
@@ -234,22 +253,34 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       <p>{item.name} · {typeLabels[item.type]} · {item.status}</p>
       {item.archived && <StatusBadge>Archived</StatusBadge>}
       {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
-      <Panel title="Status and owner"><p>{item.owner}</p>{canEdit && <>
-        <Control label="Status"><select disabled={busy} value={status} onChange={e => setStatus(e.target.value as DemoInquiry['status'])}>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
+      <Panel title="Status and owner"><p>Current owner: {item.owner}</p>{canEdit && <>
+        {refresh > 0 && !failure && !busy && (draftStatus !== null || draftOwner !== null) &&
+          <p role="status">Review your unsaved choices against the latest status and owner before updating.</p>}
+        <Control label="Status">
+          <select disabled={busy} value={status} onChange={e => {
+            const choice = e.target.value as DemoInquiry['status'];
+            setDraftStatus(choice === item.status ? null : choice);
+          }}>
+            {statuses.map(s => <option key={s}>{s}</option>)}
+          </select>
+        </Control>
         <button type="button" disabled={busy || status === item.status} onClick={() => save({ kind: 'status', status })}>Update status</button>
-        <Control label="Owner"><select value={owner} disabled={busy} onChange={e => setOwner(e.target.value)}>
+        <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
+          setDraftOwner(e.target.value === selectedOwner(item) ? null : e.target.value);
+        }}>
           <option value="">Unassigned intake queue</option>
+          {ownerUnavailable && <option disabled value={owner}>Owner unavailable. Choose another.</option>}
           {item.hasOwner && !item.owners?.some(o => o.id === item.ownerStaffId) &&
             <option disabled value={selectedOwner(item)}>{item.owner} (current owner)</option>}
           {item.owners?.map(o => <option key={o.id} value={o.id}>{o.name} · Staff #{o.id}</option>)}
         </select></Control>
-        <button type="button" disabled={busy || owner === selectedOwner(item) || owner === 'routed'}
+        <button type="button" disabled={busy || ownerUnavailable || owner === selectedOwner(item) || owner === 'routed'}
           onClick={() => save({ kind: 'owner', ownerStaffId: owner || null })}>Update owner</button>
       </>}</Panel>
       {original ? <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">
         {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
           'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
-          'Giving preference': original.range, 'University and program': original.university, Message: original.message,
+          'Giving preference': original.range === 'discuss' ? 'Discuss giving with SR&C' : original.range, 'University and program': original.university, Message: original.message,
           'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
       </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}
