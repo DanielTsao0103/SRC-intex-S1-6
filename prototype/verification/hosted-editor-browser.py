@@ -34,9 +34,10 @@ def check_editor(page: Page, base: str) -> None:
     page.get_by_label('Username', exact=True).fill(os.environ['STAFF_TEST_USERNAME'])
     page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
     page.get_by_role('button', name='Log in', exact=True).click()
-    check_read_retry(page, 'Open website editor', 'Retry loading drafts', 'New page name')
+    check_read_retry(page, 'Open website editor', 'Retry loading drafts', 'Page')
 
     label = 'Local story ' + token_hex(5)
+    page.get_by_text('Manage pages', exact=True).click()
     page.get_by_label('New page name', exact=True).fill(label)
     page.get_by_role('button', name='Create page', exact=True).click()
     headline = page.locator('textarea[name="headline"]')

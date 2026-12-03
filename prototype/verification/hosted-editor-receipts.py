@@ -17,6 +17,7 @@ def check_receipts(page: Page, base: str) -> None:
     page.get_by_role('button', name='Log in', exact=True).click()
     page.get_by_role('link', name='Open website editor', exact=True).click()
     label = 'Local receipt ' + token_hex(4)
+    page.get_by_text('Manage pages', exact=True).click()
     page.get_by_label('New page name', exact=True).fill(label)
     page.get_by_role('button', name='Create page', exact=True).click()
     headline = page.locator('textarea[name="headline"]')

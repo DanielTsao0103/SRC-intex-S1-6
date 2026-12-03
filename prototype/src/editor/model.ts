@@ -21,6 +21,16 @@ export interface SectionData {
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
   hidden: boolean; theme: 'original' | 'light' | 'blue'; spacing: 'original' | 'compact' | 'roomy';
 }
+// Only unchanged template photos can stay in a private draft. Library images
+// are reviewed separately and can be withdrawn at any time.
+const templateOnlyPhotos = new Set(['group-house', 'education-kids', 'beach-gathering', 'volunteer-hero']);
+
+export function retainsTemplatePhoto(section: SectionData, original?: SectionData): boolean {
+  return section.kind === 'builtin' && original?.id === section.id &&
+    original.slot === section.slot && original.image === section.image &&
+    !!section.image && templateOnlyPhotos.has(section.image);
+}
+
 export interface PageDocument { schema: 1; meta?: PageMeta; template?: string; sections: SectionData[] }
 export interface PageRevision { id: number; document: PageDocument; at: string; actor: string }
 export interface EditorPage { version?: number; linked?: boolean; copySource?: { id: string; version: number }; aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }

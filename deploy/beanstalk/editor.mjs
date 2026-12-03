@@ -6,7 +6,7 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, initialEditor, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { blankSection, initialEditor, retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
@@ -15,10 +15,6 @@ const originalRoutes = new Map(Object.values(builtins).map(page => [page.publish
 class EditorError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
-
-// These shipped illustrations are not library options. Never include library
-// keys here, since the library can withdraw an otherwise valid selection.
-const templateOnlyPhotos = new Set(['group-house', 'education-kids', 'beach-gathering', 'volunteer-hero']);
 
 const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
   AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`;
@@ -45,9 +41,7 @@ function validate(id, document, images, { privateDraft = false } = {}) {
       // A private edit may retain an original template photo in its original
       // slot. This never grants publication rights or re-enables withdrawn media.
       const original = builtins[id]?.draft.sections.find(item => item.id === section.id);
-      const retained = privateDraft && section.kind === 'builtin' && original?.slot === section.slot
-        && original.image === section.image && templateOnlyPhotos.has(section.image);
-      if (!retained) throw new EditorError(422, 'unavailable_image');
+      if (!privateDraft || !retainsTemplatePhoto(section, original)) throw new EditorError(422, 'unavailable_image');
     }
     if (section.kind !== 'builtin') continue;
     const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);

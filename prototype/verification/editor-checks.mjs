@@ -94,6 +94,8 @@ await edit('choose-path-action', 'Choose your path', 'Show the options');
 assert.equal(target('choose-path-action').tagName, 'BUTTON');
 assert.equal(target('choose-path-action').querySelector('[aria-hidden="true"]').textContent, '↓');
 await edit('work-paths-heading', 'Three ways to work with SR&C.', 'Three partnerships');
+assert.equal(field('Heading'), undefined, 'Only one copy of the selected heading should be editable');
+await click(button('Section'));
 assert.equal(field('Heading').value, 'Three partnerships');
 await set('Supporting text', 'A synthetic introduction');
 assert.equal(target('work-paths-description').textContent, 'A synthetic introduction');
