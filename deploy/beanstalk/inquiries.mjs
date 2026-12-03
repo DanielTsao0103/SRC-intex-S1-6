@@ -35,95 +35,6 @@ function validate(body) {
     pillars: [...body.pillars].sort(), support: [...body.support].sort(), newsletter: body.newsletter };
 }
 
-const readRows = `
-  SELECT q.inquiry_id, q.inquiry_ref, q.row_version, q.created_at, q.archived_at, r.inquiry_type_code,
-         r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
-         r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
-         coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
-         q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
-         coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
-                   FROM src_course.inquiry_calendar WHERE singleton), false)
-         AND response.recorded_at IS NULL AS overdue,
-         coalesce((SELECT to_status FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') AS status,
-         coalesce((SELECT array_agg(pillar_code ORDER BY pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS pillars,
-         coalesce((SELECT array_agg(support_code ORDER BY support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS support
-  FROM src_course.inquiry q
-  JOIN LATERAL (SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
-  LEFT JOIN LATERAL (
-    SELECT changed_at AS recorded_at FROM src_course.inquiry_status_event
-    WHERE inquiry_id=q.inquiry_id AND staff_response ORDER BY event_no LIMIT 1
-  ) response ON true
-  LEFT JOIN src_course.account owner_account ON owner_account.account_id=q.owner_account_id
-  LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id
-  LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
-
-function item(row, user, detail) {
-  const viewer = user.role === 'Viewer';
-  const type = fromCode(types, row.inquiry_type_code);
-  const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
-    pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
-    owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
-    archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
-  if (!detail || viewer) return result;
-  return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
-    phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
-    country: [...places].find(([, [country, region]]) => country === row.country_code && region === row.region)?.[0] ?? row.country_code,
-    pillars: result.pillars, support: row.support.map(code => fromCode(support, code)), range: row.giving_range ?? '',
-    university: row.university_name ?? '', message: row.message, newsletter: Boolean(row.newsletter_opt_in_at),
-    consent: Boolean(row.contact_consent_at), source: row.source_page } };
-}
-
-async function detailItem(query, row, user) {
-  const result = item(row, user, true);
-  if (!result.original) return result;
-  const { rows } = await query(`
-    SELECT person.full_name AS actor, history.at, history.status, history.action
-    FROM (
-      SELECT actor_account_id, changed_at AS at, to_status AS status,
-             CASE WHEN staff_response THEN 'Staff response recorded' END AS action
-      FROM src_course.inquiry_status_event WHERE inquiry_id=$1
-      UNION ALL
-      SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
-      FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2
-        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note')
-    ) history
-    LEFT JOIN src_course.account account ON account.account_id=history.actor_account_id
-    LEFT JOIN src_course.person person ON person.person_id=account.person_id
-    ORDER BY history.at`, [row.inquiry_id, row.inquiry_ref]);
-  const { rows: notes } = await query(`
-    SELECT n.note_no AS number, n.body AS text, n.created_at AS at, p.full_name AS actor
-    FROM src_course.inquiry_note n JOIN src_course.account a ON a.account_id=n.author_account_id
-    JOIN src_course.person p ON p.person_id=a.person_id WHERE n.inquiry_id=$1 ORDER BY n.note_no`, [row.inquiry_id]);
-  const { rows: contacts } = await query(`
-    SELECT p.person_ref AS id, p.full_name AS name, coalesce(p.email,'') AS email, coalesce(p.phone,'') AS phone,
-      c.archived_at IS NOT NULL AS archived
-    FROM src_course.inquiry_contact c JOIN src_course.person p USING (person_id)
-    WHERE c.inquiry_id=$1 AND (c.archived_at IS NULL OR $2) ORDER BY p.person_id`, [row.inquiry_id, user.role === 'Admin']);
-  const owners = row.archived_at ? [] : (await query(`
-    SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
-    FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
-  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
-    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
-    history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
-      action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
-}
-
-async function actorId(query, user) {
-  const subject = `staff_auth:${user.id}`;
-  // A disabled identity binds audit rows to the existing staff login without creating a second usable account.
-  await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [subject]);
-  const existing = await query('SELECT account_id FROM src_course.account WHERE auth_subject=$1 AND disabled_at IS NOT NULL', [subject]);
-  if (existing.rowCount) return existing.rows[0].account_id;
-  const { rows: [row] } = await query(`
-    WITH person AS (
-      INSERT INTO src_course.person (person_ref,full_name,created_at) VALUES ($1,$2,now()) RETURNING person_id
-    )
-    INSERT INTO src_course.account (person_id,auth_subject,login_email,created_at,disabled_at)
-    SELECT person_id,$1,$3,now(),now() FROM person RETURNING account_id`,
-  [subject, user.displayName || user.username, `staff-auth-${user.id}@system.invalid`]);
-  return row.account_id;
-}
-
 // Each command accepts only its own fields. Authorship and dates always come from the session and database.
 function commandFor(kind, body) {
   if (kind === 'archive') return { kind };
@@ -221,6 +132,95 @@ async function applyCommand(query, current, user, command) {
   await query(`UPDATE src_course.inquiry SET row_version=row_version+1, owner_account_id=$2,
     archived_at=CASE WHEN $3 THEN now() ELSE archived_at END WHERE inquiry_id=$1`, [id, owner, command.kind === 'archive']);
   return {};
+}
+
+const readRows = `
+  SELECT q.inquiry_id, q.inquiry_ref, q.row_version, q.created_at, q.archived_at, r.inquiry_type_code,
+         r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
+         r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
+         coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
+         q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
+         coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
+                   FROM src_course.inquiry_calendar WHERE singleton), false)
+         AND response.recorded_at IS NULL AS overdue,
+         coalesce((SELECT to_status FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') AS status,
+         coalesce((SELECT array_agg(pillar_code ORDER BY pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS pillars,
+         coalesce((SELECT array_agg(support_code ORDER BY support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS support
+  FROM src_course.inquiry q
+  JOIN LATERAL (SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+  LEFT JOIN LATERAL (
+    SELECT changed_at AS recorded_at FROM src_course.inquiry_status_event
+    WHERE inquiry_id=q.inquiry_id AND staff_response ORDER BY event_no LIMIT 1
+  ) response ON true
+  LEFT JOIN src_course.account owner_account ON owner_account.account_id=q.owner_account_id
+  LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id
+  LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
+
+function item(row, user, detail) {
+  const viewer = user.role === 'Viewer';
+  const type = fromCode(types, row.inquiry_type_code);
+  const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
+    pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
+    owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
+    archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
+  if (!detail || viewer) return result;
+  return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
+    phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
+    country: [...places].find(([, [country, region]]) => country === row.country_code && region === row.region)?.[0] ?? row.country_code,
+    pillars: result.pillars, support: row.support.map(code => fromCode(support, code)), range: row.giving_range ?? '',
+    university: row.university_name ?? '', message: row.message, newsletter: Boolean(row.newsletter_opt_in_at),
+    consent: Boolean(row.contact_consent_at), source: row.source_page } };
+}
+
+async function detailItem(query, row, user) {
+  const result = item(row, user, true);
+  if (!result.original) return result;
+  const { rows } = await query(`
+    SELECT person.full_name AS actor, history.at, history.status, history.action
+    FROM (
+      SELECT actor_account_id, changed_at AS at, to_status AS status,
+             CASE WHEN staff_response THEN 'Staff response recorded' END AS action
+      FROM src_course.inquiry_status_event WHERE inquiry_id=$1
+      UNION ALL
+      SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
+      FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2
+        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note')
+    ) history
+    LEFT JOIN src_course.account account ON account.account_id=history.actor_account_id
+    LEFT JOIN src_course.person person ON person.person_id=account.person_id
+    ORDER BY history.at`, [row.inquiry_id, row.inquiry_ref]);
+  const { rows: notes } = await query(`
+    SELECT n.note_no AS number, n.body AS text, n.created_at AS at, p.full_name AS actor
+    FROM src_course.inquiry_note n JOIN src_course.account a ON a.account_id=n.author_account_id
+    JOIN src_course.person p ON p.person_id=a.person_id WHERE n.inquiry_id=$1 ORDER BY n.note_no`, [row.inquiry_id]);
+  const { rows: contacts } = await query(`
+    SELECT p.person_ref AS id, p.full_name AS name, coalesce(p.email,'') AS email, coalesce(p.phone,'') AS phone,
+      c.archived_at IS NOT NULL AS archived
+    FROM src_course.inquiry_contact c JOIN src_course.person p USING (person_id)
+    WHERE c.inquiry_id=$1 AND (c.archived_at IS NULL OR $2) ORDER BY p.person_id`, [row.inquiry_id, user.role === 'Admin']);
+  const owners = row.archived_at ? [] : (await query(`
+    SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
+    FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
+  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
+    history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
+      action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
+}
+
+async function actorId(query, user) {
+  const subject = `staff_auth:${user.id}`;
+  // A disabled identity binds audit rows to the existing staff login without creating a second usable account.
+  await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [subject]);
+  const existing = await query('SELECT account_id FROM src_course.account WHERE auth_subject=$1 AND disabled_at IS NOT NULL', [subject]);
+  if (existing.rowCount) return existing.rows[0].account_id;
+  const { rows: [row] } = await query(`
+    WITH person AS (
+      INSERT INTO src_course.person (person_ref,full_name,created_at) VALUES ($1,$2,now()) RETURNING person_id
+    )
+    INSERT INTO src_course.account (person_id,auth_subject,login_email,created_at,disabled_at)
+    SELECT person_id,$1,$3,now(),now() FROM person RETURNING account_id`,
+  [subject, user.displayName || user.username, `staff-auth-${user.id}@system.invalid`]);
+  return row.account_id;
 }
 
 export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false } = {}) {
