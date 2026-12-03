@@ -114,14 +114,18 @@ export function CanvasPath({ node, peers, path, current, select, draft, preview,
   const other = position(displayed[current === 'from' ? 'to' : 'from']);
   const compact = box.hostWidth < 400;
   const width = Math.min(box.hostWidth - 10, compact ? 346 : 382);
+  const visibleRight = box.left + box.hostWidth;
   // A floating bar at End can cover the entire animation. During playback
   // keep just Stop at the edge farther from the path, then restore the bar.
   const toolbar = playing
-    ? { right: 6, top: (here.y + other.y) / 2 > (box.top + box.bottom) / 2
-        ? box.top + 6 : Math.max(box.top + 6, box.bottom - 56) }
+    ? {
+        left: visibleRight - 6, width: 'max-content', transform: 'translateX(-100%)',
+        top: (here.y + other.y) / 2 > (box.top + box.bottom) / 2
+          ? box.top + 6 : Math.max(box.top + 6, box.bottom - 56),
+      }
     : { ...anchor(box, here.x, here.y, width, compact ? 88 : 72), width };
   const same = here.x === other.x && here.y === other.y;
-  const offscreen = here.x < 0 || here.x > box.hostWidth || here.y < box.top || here.y > box.bottom;
+  const offscreen = here.x < box.left || here.x > visibleRight || here.y < box.top || here.y > box.bottom;
   const label = current === 'from' ? 'Start' : 'End';
   const hint = offscreen ? 'Drag ' + label + ' to bring it back' : 'Drag the element to set ' + label;
 

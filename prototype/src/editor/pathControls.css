@@ -43,7 +43,7 @@
   box-shadow: none; cursor: pointer; touch-action: manipulation; transition: none;
 }
 .staff-site .visual-editor .motion-anchor .motion-launch { color: #164fa6; }
-.staff-site .visual-editor .motion-anchor .motion-edit { display: none; }
+.staff-site .visual-editor .motion-anchor .motion-edit { gap: 5px; }
 .staff-site .visual-editor .motion-bar-row select {
   flex: 1; background: #f1f4f8; padding-inline: 5px; text-overflow: ellipsis;
 }
@@ -80,7 +80,6 @@
 }
 .path-points [data-active=true] > span { color: #134d9d; font-weight: 700; }
 @media (max-width:900px) {
-  .staff-site .visual-editor .motion-anchor .motion-edit { display: inline-flex; }
   .staff-site .visual-editor :is(.motion-bar,.motion-anchor) :is(button,select) { min-height: 42px; }
 }
 .editor-frame-space { container-type: inline-size; }

@@ -2,6 +2,14 @@
 
 Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a phone, tap an item to keep it on the canvas. Tap **Edit** for the inspector or **Animate** to move it directly.
 
+## Find your way around the canvas
+
+- **Layers** lists the page sections. Choose a section to see its individual items, then choose a layer to select it on the page. The speaker icon marks text for screen readers. The crossed eye marks a hidden section. Shared artwork and navigation are below the section list.
+- Select visible text to get **Edit text** and **Animate** beside it. On phones, **Edit** opens the inspector. The inspector keeps the selected section and item at the top as you scroll.
+- The three device buttons change the layout you are editing. Use the sliders icon for a specific viewport size, snapping and measurements. **Preview** lets you see the page without editing handles.
+- The bottom toolbar has **Select**, **Box select**, zoom and focus controls. Use minus or plus to zoom. Click the percentage for 100%, or **Fit to width** to fit the available space. Magnification leaves the responsive breakpoint and draft untouched. Changing the preview dimensions resets zoom to fit.
+- Use the four corners at the right of the toolbar to hide the panels for a larger canvas. Press the same button to bring them back. On phones this also makes room by hiding the save controls and review strip. Bring them back to save or review photos.
+
 ## Change a page without publishing it
 
 1. Select a title, paragraph, link, photo or decoration. Double-click text to type directly, then choose **Apply**. Escape cancels. Use **Element text** in the inspector for longer changes or touch screens.
@@ -14,7 +22,7 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 
 1. Open **Logos and menu photos** for header, footer, partner or menu artwork. You can also select a logo in the preview. For a page photo, click it on the canvas or select it from **Elements**. If another item covers the image, select the section first.
 2. Choose a reviewed image or select **Upload logo** or **Upload photo**. Use a PNG, JPEG or WebP up to 12 MB. Enter a short name, meaningful alt text, credit or owner, and the photo location. Use a verified Solomon Islands location and include source and license information with the credit. Only use permitted artwork and photos without identifiable people. Choose **Upload and use**. The file stays in the staff library even if you later undo the change.
-3. If the editor lists photos needing review, replace each one or choose **Use approved replacements** to preview landscapes in those positions. **Undo** restores the previous choices. Check the crop, credits and contrast at desktop and phone sizes.
+3. On a phone, expand the photo review count first. If the editor lists photos needing review, replace each one or choose **Use approved replacements** to preview landscapes in those positions. **Undo** restores the previous choices. Check the crop, credits and contrast at desktop and phone sizes.
 4. Choose **Save & publish** to make the entire current page or settings draft live. To work privately, choose **Save draft** or **Save website settings**. Later, choose **Publish** or **Publish website settings**. Page edits and shared settings publish separately. Review any existing draft before publishing.
 5. Wait for confirmation and check **View public page**. If confirmation fails, reload the public address and compare it with the saved draft before trying again. To remove a shared mark, choose **Restore original** and publish again.
 
@@ -59,7 +67,7 @@ To edit the homepage example, choose **Home → Our purpose → Animate text** o
 
 ## Select, group and copy
 
-Choose **Box select** above the canvas and drag across items in one section. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
+Choose **Box select** (the dashed square) below the canvas and drag across items in one section. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
 
 | Action | Mac | Windows |
 | --- | --- | --- |
@@ -82,7 +90,7 @@ A phone can have a different focus from a desktop. **Use desktop**, **Use tablet
 
 1. Click a heading, text, button or bubble, or choose it in **Elements**.
 2. After selecting a text element, press Enter to edit it or use the arrow keys to move it. Hold Shift for ten pixels. Escape leaves the selection or cancels an active drag. Drag the handle to move. Pink guides snap visible edges and centers to nearby elements in the same section or the containing layout. **Snap** starts on; hold **Alt** to bypass it. **Grid snap** adds a 4, 8, 16, 24 or 32 pixel grid as a fallback.
-3. **Distances** shows dimensions and nearest horizontal/vertical empty gaps. Overlapping or diagonal objects are not reported as empty space.
+3. **Distances** shows dimensions and nearest horizontal/vertical empty gaps while moving or resizing. Overlapping or diagonal objects are not reported as empty space.
 4. In **Align & space**, select the containing layout, entire section, selection bounds or another element as reference. Choose Left, Center, Right, Top, Middle or Bottom.
 5. Expand **Arrange several elements** to include others in this section. Distribute requires three items and keeps the outer two fixed. Exact gaps require two items and keep the first fixed. Each action is one Undo step. Match width/height uses a chosen element as reference.
 6. **Size & position** accepts numeric offsets, dimensions, text size, rotation, opacity, corner radius and layer. Arrow keys on the Move handle nudge one pixel; Shift nudges ten. Corner handles resize; Escape cancels.
