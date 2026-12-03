@@ -823,3 +823,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## AI retry authorization finding
 
 **Verified result / proposal distinguished:** reapplying the approved four AI settings passed the former CloudFormation action denial but failed with generic S3 Access Denied. Ask Seth to identify the actual template object and effective principal, then scope the fix; `s3:GetObject` is a troubleshooting candidate, not a confirmed complete permission list. Preserve `AI_AUTO_TRIAGE=false`. [Evidence and guidance](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial). No broad IAM grant is approved by this finding.
+
+## December 3 canvas tools and responsive editing
+
+**Confirmed direction from Daniel.** Refine the staff editor using [Claude Design's direct editing and contextual toolbar](https://support.claude.com/en/articles/14604416-get-started-with-claude-design) and [Framer's canvas controls](https://www.framer.com/help/articles/how-to-use-the-canvas/) as interaction references. Preserve Ivy’s public design. **Implementation choice.** Zoom scales the preview without rewriting device dimensions. Focus mode hides surrounding panels without dropping the selection. Page settings, consent review, publication and version recovery retain their existing contracts. This builds on [direct motion](ai-work-log.md#2026-12-03t195634z-daniel-direct-motion).

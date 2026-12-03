@@ -61,7 +61,9 @@ function selectionBounds(nodes: HTMLElement[]) {
 }
 /** Keep transient pointer movement out of history; commit exactly once on pointer-up. */
 export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,HTMLDivElement>) {
- const [guides,setGuides]=useState<Guide[]>([]);const [gaps,setGaps]=useState<Gap[]>([]);
+ const [guides,setGuides]=useState<Guide[]>([]);
+ // An active drag can show dimensions even when there are no measurable gaps.
+ const [gaps, setGaps] = useState<Gap[] | null>(null);
  const options=editing?.canvasOptions||defaultCanvasOptions;
  const [rect,setRect]=useState<Rect|null>(null);const [target,setTarget]=useState<HTMLElement|null>(null);
  const cancel=useRef<null|(()=>void)>(null);const active=useRef(false);const suppressClick=useRef(false);
@@ -74,28 +76,44 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
      .filter(node => ids.includes(node.dataset.editId!));
  }
  function measure(element: HTMLElement) {
+   const { changingPath, playingMotion } = element.ownerDocument.body.dataset;
+   if (changingPath || playingMotion) return;
    const group = layers(element);
    const r = selectionBounds(group);
    setRect({ left:r.left, top:r.top, width:r.width, height:r.height });
+   if (!active.current || !options.measurements) {
+     setGaps(null);
+     return;
+   }
    const section = element.closest<HTMLElement>('[data-section-id]');
-   setGaps(group.length === 1 && options.measurements && section
+   setGaps(group.length === 1 && section
      ? measureGaps(r, peerElements(element, section).map(p=>p.getBoundingClientRect()), contentBox(element, section)) : []);
  }
  useLayoutEffect(()=>{
   cancel.current?.();
   const element=editing?.inspect&&editing.element?nodes.get(editing.selected)?.querySelector<HTMLElement>(`[data-edit-id="${editing.element}"]`):null;
-  if(element?.dataset.editKind==='image'){setTarget(null);setRect(null);setGaps([]);return;}
-  setTarget(element||null);setGuides([]);if(!element){setRect(null);setGaps([]);return;}
+  if(element?.dataset.editKind==='image'){setTarget(null);setRect(null);setGaps(null);return;}
+  setTarget(element||null);setGuides([]);if(!element){setRect(null);setGaps(null);return;}
   const view=element.ownerDocument.defaultView!;const update=()=>measure(element);update();
   const scroll=()=>{cancel.current?.();update();};
   const resize=()=>{cancel.current?.();update();};
   view.addEventListener('scroll',scroll,true);view.addEventListener('resize',resize);
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(update):null;const group = layers(element);
+  // Canceling the preview transform restores the element without a resize event.
+  const motion = new MutationObserver(update);
+  motion.observe(element.ownerDocument.body, { attributeFilter: ['data-changing-path', 'data-playing-motion'] });
   for (const node of group) {
     observer?.observe(node);
     if (group.length > 1) node.dataset.selectedMember = 'true';
   }
-  return()=>{for (const node of group) delete node.dataset.selectedMember;cancel.current?.();view.removeEventListener('scroll',scroll,true);view.removeEventListener('resize',resize);observer?.disconnect();};
+  return () => {
+    motion.disconnect();
+    observer?.disconnect();
+    for (const node of group) delete node.dataset.selectedMember;
+    cancel.current?.();
+    view.removeEventListener('scroll', scroll, true);
+    view.removeEventListener('resize', resize);
+  };
  },[editing?.page,editing?.selected,editing?.element,editing?.inspect,editing?.breakpoint,editing?.document,JSON.stringify(options),ids.join(',')]);
  useLayoutEffect(()=>{if(target&&!active.current)measure(target);},[editing?.document,target]);
  function begin(event:ReactPointerEvent,sectionId:string,element:HTMLElement,mode:'move'|'resize',edge='se') {
@@ -214,6 +232,6 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
   return () => host.removeEventListener('keydown', onKey);
  });
  useLayoutEffect(()=>{const view=target?.ownerDocument.defaultView||nodes.get(editing?.selected||'')?.ownerDocument.defaultView;if(!view||!editing?.inspect)return;const history=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(el?.closest?.('dialog,input,textarea,select,[contenteditable=true]'))return;if(isHistoryShortcut(e)){e.preventDefault();cancel.current?.();editing.history?.(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');}};view.addEventListener('keydown',history);return()=>view.removeEventListener('keydown',history);},[target,editing?.history,editing?.inspect,editing?.selected]);
- const overlay=editing?.inspect&&target&&rect&&createPortal(<><div className="canvas-guide-layer" aria-hidden="true" data-canvas-ui="true">{guides.map((g,i)=><div key={`guide-${i}`} className={`canvas-smart-guide guide-${g.axis}`} style={g.axis==='x'?{left:g.at,top:g.from,height:g.to-g.from}:{left:g.from,top:g.at,width:g.to-g.from}}/>)}{options.measurements&&gaps.map((g,i)=><div key={`gap-${i}`} className={`canvas-gap gap-${g.axis}`} style={g.axis==='x'?{left:g.from,top:g.at,width:g.to-g.from}:{left:g.at,top:g.from,height:g.to-g.from}}><span>{formatMeasure(g.distance,options.unit)}</span></div>)}</div><div className="canvas-transform" style={rect} data-canvas-ui="true"><button className="canvas-move-handle" aria-label="Move selected element" title="Drag to move. Arrow keys nudge; Shift moves 10px. Escape cancels." onPointerDown={e=>begin(e,editing.selected,target,'move')} onKeyDown={e=>selectionKey(e.nativeEvent)}>{ids.length > 1 ? ids.length + ' selected' : target.dataset.editKind==='decoration'?'Layer':target.dataset.editField==='title'?'Heading':'Element'} <span aria-hidden="true">↔</span></button>{options.measurements&&<span className="canvas-size-label" aria-hidden="true">{formatMeasure(rect.width,options.unit)} × {formatMeasure(rect.height,options.unit)}</span>}{ids.length < 2 && ['nw','ne','sw','se'].map(edge=><button key={edge} className={`canvas-resize-handle handle-${edge}`} aria-label={`Resize selected element ${edge}`} title="Drag to resize. Arrow keys adjust size." onPointerDown={e=>begin(e,editing.selected,target,'resize',edge)} onKeyDown={e=>selectionKey(e.nativeEvent,true)}/>)}</div></>,target.ownerDocument.body);
+ const overlay=editing?.inspect&&target&&rect&&createPortal(<><div className="canvas-guide-layer" aria-hidden="true" data-canvas-ui="true">{guides.map((g,i)=><div key={`guide-${i}`} className={`canvas-smart-guide guide-${g.axis}`} style={g.axis==='x'?{left:g.at,top:g.from,height:g.to-g.from}:{left:g.from,top:g.at,width:g.to-g.from}}/>)}{gaps?.map((g,i)=><div key={`gap-${i}`} className={`canvas-gap gap-${g.axis}`} style={g.axis==='x'?{left:g.from,top:g.at,width:g.to-g.from}:{left:g.at,top:g.from,height:g.to-g.from}}><span>{formatMeasure(g.distance,options.unit)}</span></div>)}</div><div className="canvas-transform" style={rect} data-canvas-ui="true"><button className="canvas-move-handle" aria-label="Move selected element" title="Drag to move. Arrow keys nudge; Shift moves 10px. Escape cancels." onPointerDown={e=>begin(e,editing.selected,target,'move')} onKeyDown={e=>selectionKey(e.nativeEvent)}>{ids.length > 1 ? ids.length + ' selected' : target.dataset.editKind==='decoration'?'Layer':target.dataset.editField==='title'?'Heading':'Element'} <span aria-hidden="true">↔</span></button>{gaps&&<span className="canvas-size-label" aria-hidden="true">{formatMeasure(rect.width,options.unit)} × {formatMeasure(rect.height,options.unit)}</span>}{ids.length < 2 && ['nw','ne','sw','se'].map(edge=><button key={edge} className={`canvas-resize-handle handle-${edge}`} aria-label={`Resize selected element ${edge}`} title="Drag to resize. Arrow keys adjust size." onPointerDown={e=>begin(e,editing.selected,target,'resize',edge)} onKeyDown={e=>selectionKey(e.nativeEvent,true)}/>)}</div></>,target.ownerDocument.body);
  return {begin,overlay,refresh:()=>{if(target)measure(target);},consumeClick:()=>{const result=suppressClick.current;suppressClick.current=false;return result;}};
 }

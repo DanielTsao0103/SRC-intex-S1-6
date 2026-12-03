@@ -28,6 +28,7 @@ interface Props {
   defaultPath?: MotionPath;
   targets: (phase: keyof ElementMotion) => MotionTarget[];
   showInspector?: () => void;
+  editText?: () => void;
   target: () => HTMLElement | null | undefined;
   showCanvas: () => void;
 }
@@ -64,7 +65,7 @@ function NumberField({ name, value, commit }: { name: Timing; value: number; com
   );
 }
 
-export function MotionInspector({ motion, disabled, direct, change, target, targets, showCanvas, showInspector, defaultPath }: Props) {
+export function MotionInspector({ motion, disabled, direct, change, target, targets, showCanvas, showInspector, editText, defaultPath }: Props) {
   const path = motion?.path ?? defaultPath;
   const [pathTab, setPathTab] = useState(!!path);
   const [open, setOpen] = useState(false);
@@ -77,7 +78,11 @@ export function MotionInspector({ motion, disabled, direct, change, target, targ
     // Scroll only the inspector. The selected item must stay under the pointer.
     requestAnimationFrame(() => {
       const sheet = panel.current?.closest('.editor-inspector');
-      if (sheet && panel.current) sheet.scrollTop += panel.current.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+      if (sheet && panel.current) {
+        const header = sheet.querySelector('.inspector-heading');
+        sheet.scrollTop += panel.current.getBoundingClientRect().top - sheet.getBoundingClientRect().top
+          - (header?.getBoundingClientRect().height ?? 0);
+      }
     });
   }
   const [phase, setPhase] = useState<Phase>(motion?.exit && !motion.enter ? 'exit' : 'enter');
@@ -178,7 +183,7 @@ export function MotionInspector({ motion, disabled, direct, change, target, targ
         </div>
         <PathControls path={motion?.path} defaultPath={defaultPath} change={updatePath}
           visible={open && pathTab} direct={direct && !disabled} reveal={revealPath}
-          target={target} targets={targets} showCanvas={showCanvas} showInspector={showInspector} />
+          target={target} targets={targets} showCanvas={showCanvas} showInspector={showInspector} editText={editText} />
         {!pathTab && (
         <>
         <label className="editor-field">
