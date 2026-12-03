@@ -19,6 +19,7 @@ def check_page(page: Page, width: int) -> None:
     """Repeat a failed publication read, recover on the same route, then check hidden pages."""
     attempts = 0
     hide_education = True
+    education_results = {'asOf': None, 'entries': [], 'monthly': [], 'truncated': False}
 
     def serve(route: Route) -> None:
         nonlocal attempts
@@ -36,8 +37,8 @@ def check_page(page: Page, width: int) -> None:
             route.fulfill(json={'page': None, 'hidden': hidden,
                                 'site': None, 'destinations': ['/', '/work-with-us']})
         elif url.path == '/api/v1/public/field/results':
-            assert parse_qs(url.query) == {'pillar': ['EDU']}
-            route.fulfill(json={'asOf': None, 'entries': [], 'monthly': [], 'truncated': False})
+            assert parse_qs(url.query)['pillar'] == ['EDU']
+            route.fulfill(json=education_results)
         else:
             asset = DIST / (url.path.lstrip('/') or 'index.html')
             if asset.is_file() and DIST in asset.resolve().parents:
@@ -82,8 +83,22 @@ def check_page(page: Page, width: int) -> None:
     page.goto(ORIGIN + '#/pillars/education')
     expect(heading).to_have_text('Keeping children in school.')
     expect(page.get_by_text('No released observations in this view.')).to_be_visible()
+    expect(page.get_by_text('No released education service counts yet.')).to_be_visible()
+    expect(page.get_by_text('977', exact=True)).to_have_count(0)
     expect(page.locator('main .sample-badge')).to_have_count(0)
-    print(f'PASS {width}px public recovery, hidden routes, mentorship, and Education without samples')
+    education_results = {
+        'asOf': '2026-12-03', 'hasServiceObservations': True, 'serviceInstances': 0,
+        'serviceDefinition': 'Service instances: repeat service may count again.',
+        'entries': [{'id': 'demo-release', 'title': 'DEMO zero service count', 'summary': '',
+                     'pillar': 'EDU', 'province': 'SB-GU', 'date': '2026-12-03',
+                     'mediaId': None, 'entryType': 'people_served'}],
+        'monthly': [], 'truncated': False,
+    }
+    page.get_by_label('Filter by public province').select_option('SB-GU')
+    expect(page.get_by_text('Recorded education service instances')).to_be_visible()
+    expect(page.locator('.field-public-results dd').first).to_have_text('0')
+    expect(page.get_by_text('No released education service counts yet.')).to_have_count(0)
+    print(f'PASS {width}px public recovery, hidden routes, mentorship, and Education service counts')
 
 
 if __name__ == '__main__':

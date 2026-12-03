@@ -79,7 +79,7 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   for(const row of records)row.capture=await deliver(row.body);
   const count=await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=ANY($1::uuid[])',[records.map(row=>row.body.clientId)]);assert.equal(count.rows[0].n,10);
   const revisions=await db.query('SELECT count(*)::int AS n FROM src_course.field_revision WHERE client_operation_uuid=ANY($1::uuid[])',[records.map(row=>row.body.operationId)]);assert.equal(revisions.rows[0].n,10);
-  const pending=await (await call('GET','/public/field/results')).json();assert.equal(pending.serviceInstances,0);
+  const pending=await (await call('GET','/public/field/results')).json();assert.equal(pending.serviceInstances,0);assert.equal(pending.hasServiceObservations,false);
   for(const row of records){
     const id=row.capture.revisionId;
     await call('POST','/field/records/'+id+'/review',owner,{decision:'approved',reason:'Synthetic'},403);
@@ -90,8 +90,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     assert.ok((await call('GET','/public/field/photos/'+row.release)).headers.get('cache-control').includes('no-store'));
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
-  const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
-  const jobs=await (await call('GET','/public/field/results?pillar=JOB&province=SB-GU')).json();assert.equal(jobs.paidEmployees,7);assert.equal(jobs.serviceInstances,0);assert.ok(jobs.monthly.length>0&&jobs.monthly.every(row=>row.pillar==='JOB'&&row.province==='SB-GU'));
+  const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.equal(education.hasServiceObservations,true);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
+  const jobs=await (await call('GET','/public/field/results?pillar=JOB&province=SB-GU')).json();assert.equal(jobs.paidEmployees,7);assert.equal(jobs.serviceInstances,0);assert.equal(jobs.hasServiceObservations,false);assert.ok(jobs.monthly.length>0&&jobs.monthly.every(row=>row.pillar==='JOB'&&row.province==='SB-GU'));
   const emptyProvince=await (await call('GET','/public/field/results?province=SB-ML')).json();assert.equal(emptyProvince.monthly.length,0);assert.equal(emptyProvince.paidEmployees,0);assert.equal(emptyProvince.serviceInstances,0);
   await call('GET','/public/field/results?pillar=forged',{},undefined,422);
   // Rejected immutable operations may be retired, never silently rewritten or replayed.
