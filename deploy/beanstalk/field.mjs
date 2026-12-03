@@ -137,6 +137,11 @@ export function registerField(router, { requireStaff, fail }, database, { enable
   }));
   // The dashboard counts the same latest revisions that the reviewer can page through.
   const pageSize = 100;
+  // Read the recorded decision, including the same reviewer and timestamp on retry.
+  const reviewStamp = `q.reviewed_at AS "reviewedAt",
+    (SELECT reviewer.full_name FROM src_course.account a
+     JOIN src_course.person reviewer ON reviewer.person_id=a.person_id
+     WHERE a.account_id=q.reviewed_by) AS "reviewedBy"`;
   const visitRows = `
       FROM src_course.field_entry e JOIN LATERAL(SELECT * FROM src_course.field_revision v WHERE v.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true
       JOIN src_course.account a ON a.account_id=e.recorded_by JOIN src_course.person p ON p.person_id=a.person_id
@@ -169,7 +174,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     // or a correction removed that revision from the pending list between requests.
     const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
       r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
-      coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
+      coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,${reviewStamp},
       EXISTS(SELECT 1 FROM src_course.field_media m WHERE m.field_revision_id=r.field_revision_id) OR
       EXISTS(SELECT 1 FROM src_course.field_consent c WHERE c.field_revision_id=r.field_revision_id) AS "hasProtectedAttachments"
       ${visitRows}
@@ -183,6 +188,44 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       entries: entries.slice(0, pageSize),
       nextBefore: entries.length > pageSize ? entries[pageSize - 1].revisionId : null,
     });
+  }));
+  // Look up comparisons only when requested. Anchor all versions to the same
+  // visible latest row so a newer correction cannot silently change the comparison.
+  router.get('/field-entries/:id/history', gate, handle(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const { training } = await access(database.query, req.session.user);
+    const { revisionId } = req.query;
+    if (!id(req.params.id) || !id(revisionId)) problem(422, 'invalid_revision');
+    // UNION adds at most three distinct prior versions, even if the last approval
+    // was followed by many rejections or superseded, never-reviewed submissions.
+    const { rows: versions } = await database.query(`
+      WITH current_visit AS (
+        SELECT e.field_entry_id, r.field_revision_id, r.version_no ${visitRows}
+          AND e.field_entry_id=$4 AND r.field_revision_id=$5
+      ), earlier AS NOT MATERIALIZED (
+        SELECT v.field_revision_id, v.version_no, review.decision
+        FROM current_visit c JOIN src_course.field_revision v USING(field_entry_id)
+        LEFT JOIN src_course.field_review review ON review.field_revision_id=v.field_revision_id
+        WHERE v.version_no < c.version_no
+      ), chosen AS (
+        SELECT field_revision_id FROM current_visit
+        UNION
+        (SELECT field_revision_id FROM earlier ORDER BY version_no DESC LIMIT 1)
+        UNION
+        (SELECT field_revision_id FROM earlier WHERE decision IS NOT NULL ORDER BY version_no DESC LIMIT 1)
+        UNION
+        (SELECT field_revision_id FROM earlier WHERE decision='approved' ORDER BY version_no DESC LIMIT 1)
+      )
+      SELECT r.field_revision_id::text AS "revisionId", r.version_no AS version, r.occurred_on::text AS date,
+        r.latitude::text, r.longitude::text, r.note, d.minutes,
+        coalesce(q.decision,'superseded') AS "reviewStatus", q.reason, ${reviewStamp}
+      FROM chosen JOIN src_course.field_revision r USING(field_revision_id)
+      LEFT JOIN src_course.field_visit_duration d USING(field_revision_id)
+      LEFT JOIN src_course.field_review q USING(field_revision_id)
+      ORDER BY r.version_no DESC`, [...visitParams(training, false), req.params.id, revisionId]);
+    // The current row distinguishes a first version (empty history) from a stale selection.
+    if (!versions.length) problem(409, 'revision_conflict');
+    res.json({ staffId: req.session.user.id, entryId: req.params.id, revisionId, versions: versions.slice(1) });
   }));
   router.post('/field-entries/:id/review',writeGate,handle(async(req,res)=> {
     const body=req.body;
@@ -198,17 +241,20 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       if(entry.owner===who) problem(403,'independent_review_required');
       const {rows:[revision]}=await query(`SELECT field_revision_id::text AS id FROM src_course.field_revision WHERE field_entry_id=$1 ORDER BY version_no DESC LIMIT 1`,[req.params.id]);
       if(revision?.id!==body.revisionId) problem(409,'revision_conflict');
-      const {rows:[existing]}=await query(`SELECT decision,reason,reviewed_by::text AS actor FROM src_course.field_review WHERE field_revision_id=$1`,[body.revisionId]);
+      const {rows:[existing]}=await query(`SELECT decision,reason,reviewed_by::text AS actor, ${reviewStamp} FROM src_course.field_review q WHERE field_revision_id=$1`,[body.revisionId]);
       if(existing) {
         if(existing.decision!==body.decision || existing.reason!==body.reason || existing.actor!==who) problem(409,'already_reviewed');
-        return {revisionId:body.revisionId,reviewStatus:existing.decision};
+        return { revisionId: body.revisionId, reviewStatus: existing.decision,
+          reviewedAt: existing.reviewedAt, reviewedBy: existing.reviewedBy };
       }
       const {rows:[attachments]}=await query(`SELECT EXISTS(SELECT 1 FROM src_course.field_media WHERE field_revision_id=$1)
         OR EXISTS(SELECT 1 FROM src_course.field_consent WHERE field_revision_id=$1) AS present`,[body.revisionId]);
       if(attachments.present) problem(422,'unsupported_attachments');
-      await query(`INSERT INTO src_course.field_review(field_revision_id,decision,reviewed_by,reviewed_at,reason) VALUES($1,$2,$3,clock_timestamp(),$4)`,[body.revisionId,body.decision,who,body.reason]);
+      const { rows: [stamp] } = await query(`INSERT INTO src_course.field_review AS q
+        (field_revision_id, decision, reviewed_by, reviewed_at, reason) VALUES($1,$2,$3,clock_timestamp(),$4)
+        RETURNING ${reviewStamp}`, [body.revisionId, body.decision, who, body.reason]);
       await audit(query,who,'field.visit.'+body.decision,body.revisionId);
-      return {revisionId:body.revisionId,reviewStatus:body.decision};
+      return { revisionId: body.revisionId, reviewStatus: body.decision, ...stamp };
     });
     res.json(result);
   }));

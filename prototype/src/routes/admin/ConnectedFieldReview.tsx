@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { api, ConnectionError, type Bootstrap, type ReviewEntry } from '../../field/connection';
 import { useDraftWarning } from '../../editor/useDraftWarning';
+import { ReviewAttribution, VisitHistory, type ReviewStamp } from './VisitHistory';
 import { FieldTrainingSetup } from './FieldTrainingSetup';
 
 interface VisitPage extends Pick<Bootstrap, 'actorId' | 'staffId' | 'trainingRole'> {
-  entries: ReviewEntry[];
+  entries: (ReviewEntry & ReviewStamp)[];
   nextBefore: string | null;
 }
 type Decision = 'approved' | 'rejected';
@@ -95,7 +96,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     setBusy(true);
     setMessage('Saving decision…');
     try {
-      const saved = await api<{ revisionId: string; reviewStatus: Decision }>(
+      const saved = await api<ReviewStamp & { revisionId: string; reviewStatus: Decision }>(
         `/field-entries/${entryId}/review`, { revisionId, decision, reason }, staffId);
       if (saved.revisionId !== revisionId || saved.reviewStatus !== decision) {
         throw Error('Could not confirm the decision. Refresh visits before trying again.');
@@ -105,7 +106,9 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         ...previous,
         entries: pendingOnly
           ? previous.entries.filter(item => item.revisionId !== revisionId)
-          : previous.entries.map(item => item.revisionId === revisionId ? { ...item, reviewStatus: decision, reason } : item),
+          : previous.entries.map(item => item.revisionId === revisionId ? {
+            ...item, reviewStatus: decision, reason, reviewedAt: saved.reviewedAt, reviewedBy: saved.reviewedBy,
+          } : item),
       });
       clearReason(revisionId);
       setMessage(`Revision ${revisionId} ${decision}. This decision is private.`);
@@ -145,7 +148,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         }}>Discard note for revision {id}</button>
       </div>)}
     </details>}
-    {entries.map(entry => <article key={entry.revisionId}>
+    {entries.map(entry => <article className="visit-review" key={entry.revisionId}>
       <h3 tabIndex={-1} id={'visit-' + entry.revisionId}>{entry.target} · {entry.date}</h3>
       <p>Entry {entry.entryId}, revision {entry.revisionId}, version {entry.version} · {entry.reviewStatus}</p>
       <dl>
@@ -155,8 +158,11 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         <dd>{entry.latitude}, {entry.longitude}</dd>
         <dt>Visit minutes</dt><dd>{entry.minutes ?? 'Not supplied'}</dd>
         <dt>Note</dt><dd>{entry.note || 'None'}</dd>
-        <dt>Review reason</dt><dd>{entry.reason || 'Awaiting review'}</dd>
+        <ReviewAttribution {...entry} />
+        <dt>Review reason</dt><dd>{entry.reason || (entry.reviewStatus === 'pending' ? 'Awaiting review' : 'Not supplied')}</dd>
       </dl>
+      {entry.version > 1 && <VisitHistory entry={entry} staffId={staffId} training={!!page?.trainingRole}
+        busy={busy} refresh={() => load()} />}
       {page?.trainingRole !== 'recorder' && entry.reviewStatus === 'pending' && (
         entry.recorderId === page?.actorId ? <p>Another staff member must review your entry.</p>
           : entry.hasProtectedAttachments ? <p>This visit has protected attachments and needs the full consent/media review workflow.</p>
