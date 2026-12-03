@@ -85,3 +85,76 @@ test('authenticated field visits persist, replay safely and require independent 
   await database.query('DELETE FROM src_course.account_access_role WHERE account_id=$1',[accountMap[users.Sender.id]]);
   assert.equal((await request('GET','/field/bootstrap',sender)).status,403,'A live staff session cannot override removed domain permissions');
 });
+
+test('Admin explicitly pairs two training employees for one private visit and independent review', async t => {
+  const port = Number(process.env.INTEX_TEST_PGPORT);
+  assert.ok(Number.isInteger(port) && port > 0, 'Use the disposable PostgreSQL fixture');
+  const pool = new pg.Pool({ host: '127.0.0.1', port, database: 'intex', user: 'intex_app', password: 'intex_ci_only',
+    options: '-c search_path=pg_catalog,staff_auth' });
+  t.after(() => pool.end());
+  const db = createDatabase(pool);
+  const app = express();
+  for (const [name, trainingEnabled] of [['practice', true], ['off', false]]) {
+    app.use('/' + name, createAuthRouter({ query: db.query, secureCookie: false, registerFeatures: (router, auth) =>
+      registerField(router, auth, db, { enabled: false, trainingEnabled }) }));
+  }
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  await once(server, 'listening');
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const request = (path, headers, body, mode = 'practice') => fetch(origin + '/' + mode + path, {
+    method: body ? 'POST' : 'GET', headers: { origin, 'content-type': 'application/json', ...headers },
+    body: body && JSON.stringify(body),
+  });
+  async function login(label, role) {
+    const username = label + '.' + randomUUID().slice(0, 8);
+    const password = randomUUID();
+    const { account } = await createAccount(db.query, { username, password, role });
+    const response = await request('/session/login', {}, { username, password });
+    assert.equal(response.status, 200);
+    const headers = { cookie: response.headers.get('set-cookie').split(';')[0],
+      'x-csrf-token': (await response.json()).csrfToken, 'x-field-staff-id': account.id };
+    return { id: account.id, headers };
+  }
+  const admin = await login('Supervisor', 'Admin');
+  const recorder = await login('training.recorder', 'Editor');
+  const reviewer = await login('training.reviewer', 'Editor');
+  const other = await login('Employee', 'Editor');
+  const pair = { recorderId: recorder.id, reviewerId: reviewer.id };
+  const setup = '/field-training';
+  assert.equal((await request(setup, admin.headers, pair, 'off')).status, 503);
+  assert.equal((await request(setup, admin.headers, { ...pair, reviewerId: other.id })).status, 422);
+  assert.equal((await request(setup, admin.headers, { ...pair, reviewerId: recorder.id })).status, 422);
+  assert.equal((await request(setup, admin.headers)).status, 200);
+  const justSaved = await Promise.all([request(setup, admin.headers, pair), request(setup, admin.headers, pair)]);
+  for (const res of justSaved) assert.equal(res.status, 200, await res.clone().text());
+  const persisted = await (await request(setup, admin.headers)).json();
+  assert.deepEqual(persisted, { enabled: true, configured: true, ...pair, project: 'Field training only · Education' });
+  assert.equal((await request(setup, admin.headers, { recorderId: reviewer.id, reviewerId: recorder.id })).status, 409);
+  const info = await (await request('/field/bootstrap', recorder.headers)).json();
+  assert.equal(info.trainingRole, 'recorder');
+  assert.equal(info.targets.length, 1);
+  assert.equal(info.targets[0].name, persisted.project);
+  const item = { clientId: randomUUID(), operationId: randomUUID(), baseRevisionId: null, targetKind: 'project',
+    targetId: info.targets[0].id, pillar: 'EDU', date: '2026-12-02', capturedAt: '2026-12-02T01:00:00.000Z',
+    latitude: 0, longitude: 0, minutes: 15, note: '[Training] Fictional visit' };
+  const submit = body => request('/field-entries/sync', recorder.headers, body);
+  assert.equal((await submit({ ...item, latitude: 5 })).status, 422);
+  const delivered = await submit(item);
+  assert.equal(delivered.status, 200, await delivered.clone().text());
+  const receipt = await delivered.json();
+  assert.deepEqual(await (await submit(item)).json(), receipt);
+  const list = async staff => (await (await request('/field-entries', staff.headers)).json()).entries;
+  const pending = await list(reviewer);
+  assert.equal(pending.length, 1);
+  assert.equal(pending[0].reviewStatus, 'pending');
+  const decision = { revisionId: receipt.revisionId, decision: 'approved', reason: 'Fictional training record checked' };
+  const reviewUrl = '/field-entries/' + receipt.entryId + '/review';
+  assert.equal((await request(reviewUrl, reviewer.headers, decision)).status, 200);
+  assert.equal((await list(recorder))[0].reviewStatus, 'approved');
+  const { rows: [row] } = await db.query(`SELECT
+    (SELECT count(*)::int FROM src_course.audit_event WHERE action='field.training.enroll') AS enrollments,
+    (SELECT count(*)::int FROM src_course.field_review WHERE field_revision_id=$1) AS reviews,
+    (SELECT count(*)::int FROM src_course.field_public_release WHERE field_revision_id=$1) AS releases`, [receipt.revisionId]);
+  assert.deepEqual(row, { enrollments: 1, reviews: 1, releases: 0 });
+});

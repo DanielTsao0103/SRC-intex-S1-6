@@ -1,9 +1,9 @@
 import type { LocalRecord } from './storage';
 export interface Target { kind: 'project' | 'business'; id: string; name: string; pillar: string }
-export interface Bootstrap { staffId: string; actorId: string; targets: Target[]; supportedTypes: string[]; mediaSupported: boolean }
+export interface Bootstrap { staffId: string; actorId: string; targets: Target[]; supportedTypes: string[]; mediaSupported: boolean; trainingRole?: 'recorder' | 'reviewer' }
 export interface VisitPayload { clientId: string; operationId: string; baseRevisionId: string | null; targetKind: 'project' | 'business'; targetId: string; pillar: string; date: string; capturedAt: string; latitude: number; longitude: number; minutes: number | null; note: string }
 export interface Receipt { clientId: string; operationId: string; entryId: string; revisionId: string; version: number; reviewStatus: 'pending' }
-export interface VisitJob { recordId: string; staffId: string; signature: string; target: Target; payload: VisitPayload; receipt?: Receipt }
+export interface VisitJob { recordId: string; staffId: string; signature: string; target: Target; payload: VisitPayload; receipt?: Receipt; training?: boolean }
 export interface ReviewEntry { entryId: string; revisionId: string; clientId: string; version: number; date: string; latitude: string; longitude: string; note: string; recorder: string; recorderId: string; target: string; pillar: string; minutes: number | null; reviewStatus: string; reason: string | null; hasProtectedAttachments: boolean }
 const messages: Record<string,string> = {
   field_connection_disabled: 'The database connection is not enabled on this server yet.',
@@ -12,6 +12,7 @@ const messages: Record<string,string> = {
   unauthenticated: 'Sign in on the main website, then check the connection again.', forbidden: 'Your account is not permitted to use this field connection.',
   revision_conflict: 'The server has a newer revision. Your local work is retained; ask staff to compare versions.',
   operation_reused: 'This delivery identifier was used with different information. Your local work is retained.',
+  invalid_training_visit: 'Queue a new training visit with the assigned Education project and fictional location.',
   invalid_target: 'That project/business and pillar are no longer available. Refresh the connection.',
   entry_identity_changed: 'A delivered entry keeps its original project/business and pillar. Make a separate entry for another target.',
   independent_review_required: 'A different staff member must review this entry.', already_reviewed: 'This revision was already reviewed. Refresh the queue.',
@@ -41,7 +42,18 @@ export async function api<T>(path: string, body?: unknown, expectedStaffId?: str
   finally {clearTimeout(timer);}
 }
 export const bootstrap = () => api<Bootstrap>('/field/bootstrap');
-export const captureSignature = (record: LocalRecord) => JSON.stringify({data:record.data,location:record.location,photos:record.photos?.map(p=>p.id),consent:record.consentEvidence});
+export const captureSignature = (record: LocalRecord) => JSON.stringify({data:record.data,location:record.location,photos:record.photos?.map(p=>p.id),consent:record.consentEvidence,training:record.training});
+
+export function trainingTarget(info: Bootstrap): Target | undefined {
+  const [target] = info.targets;
+  if (info.trainingRole === 'recorder' && info.targets.length === 1 && target.kind === 'project' && target.pillar === 'EDU') return target;
+}
+
+export function matchesConnection(record: LocalRecord, info: Bootstrap): boolean {
+  if (!record.training) return info.trainingRole === undefined && !record.data.note.startsWith('[Training] ');
+  const target = trainingTarget(info);
+  return !!target && record.training.staffId === info.staffId && record.training.projectId === target.id;
+}
 export function visitPayload(record: LocalRecord, target: Target, operationId: string, baseRevisionId: string|null): VisitPayload {
   if(record.trashedAt || record.status!=='queued' || record.conflictOf || record.data.entryType!=='visit' || (record.photos?.length??0)>0 || record.data.consents.some(p=>p.person.trim()) || record.location?.status!=='captured') throw new Error('This first connection supports queued visits with GPS and no photos or depicted people. Other entries stay saved locally.');
   const hours=record.data.hours.trim(); const minutes=hours ? Math.round(Number(hours)*60) : null;
@@ -71,13 +83,21 @@ async function changeJob(recordId:string, update:(old:VisitJob|undefined)=>Visit
 }
 export async function sendVisit(record:LocalRecord,target:Target):Promise<VisitJob> {
   const info=await bootstrap();
+  if (!matchesConnection(record, info)) throw new Error('Check the connection again with the original recorder and project.');
+  if (record.training && (target.kind !== 'project' || target.id !== record.training.projectId || target.pillar !== 'EDU' ||
+      record.data.pillar !== 'Education' || !record.data.note.startsWith('[Training] ') ||
+      record.location?.status !== 'captured' || record.location.latitude !== 0 || record.location.longitude !== 0)) {
+    throw new Error('Queue a new training visit using the assigned Education project and fictional location.');
+  }
   const signature=captureSignature(record);
   const job=await changeJob(record.id,old=> {
     if(old && old.staffId!==info.staffId) throw new Error('This entry is bound to another staff login. Sign in as its original sender.');
+    if (old && (Boolean(old.training) !== Boolean(record.training) || (record.training && old.signature !== signature)))
+      throw new Error('The training record changed. Reopen the original visit before retrying.');
     if(old && (!old.receipt || old.signature===signature)) return old;
     const effectiveTarget=old?.target??target;
     if(!info.targets.some(item=>item.kind===effectiveTarget.kind&&item.id===effectiveTarget.id&&item.pillar===effectiveTarget.pillar)) throw new Error('Refresh the connection and select a valid target.');
-    return {recordId:record.id,staffId:info.staffId,signature,target:effectiveTarget,payload:visitPayload(record,effectiveTarget,crypto.randomUUID(),old?.receipt?.revisionId??null)};
+    return {recordId:record.id,staffId:info.staffId,signature,training:!!record.training,target:effectiveTarget,payload:visitPayload(record,effectiveTarget,crypto.randomUUID(),old?.receipt?.revisionId??null)};
   });
   if(job.receipt) return job;
   const receipt=await api<Receipt>('/field-entries/sync',job.payload,job.staffId);

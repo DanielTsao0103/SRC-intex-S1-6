@@ -885,6 +885,10 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 **Verified locally.** The staff entry change passed all 24 prototype verification suites and the Chromium staff task test against disposable PostgreSQL. The browser covered cookie restoration in another tab, sign-in, sign-out, revoked sessions and protected bookmarks. See the [work log](ai-work-log.md#2026-12-03t033921z-daniel-staff-login-redirect) for release verification.
 
+## Private field practice
+
+**Verified locally.** Two dedicated staff Editors can exercise text-only delivery and review in a private project after Admin setup. The normal field mappings remain separate. See [access and recovery](handoffs/field-training-access.md). The course release still needs hosted verification.
+
 ## Direct staff login is live
 
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).

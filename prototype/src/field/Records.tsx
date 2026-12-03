@@ -190,7 +190,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
     {view === 'queue' && <div>
       <h2>Review before sending</h2><p>Check saved information and resolve missing fields before adding a draft to the local queue. Queuing does not submit it for staff review.</p>
       <p className="testing">Full delivery is still under development. The separate connection below supports text-only test visits; other entries remain local.</p>
-      <VisitConnection records={records} disabled={loading || readFailed || dirty || busy || processing} />
+      <VisitConnection records={records} onQueued={applySave} disabled={loading || readFailed || dirty || busy || processing} />
       {loading ? <p>Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records to review.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} onQueue={() => void queue(record)} />)}</ul>}
     </div>}
     <div hidden={view !== 'new'}>
