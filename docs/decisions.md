@@ -875,3 +875,7 @@ Use the same published destination check for the header button and its menu entr
 ## December 3 uploaded logo sizing
 
 Size only images within the editor's header logo slot. Preserve the original aspect ratio, cap width on phones and leave the built-in brand symbol alone. Test the actual image bounds within the header after loading a published response. A successful image download alone missed the regression. [Work log](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit).
+
+## December 3, 2026 - Authenticator installation
+
+**Daniel/team decision.** Offer a scannable [Google Authenticator download](backend/staff-cognito-mfa.md#first-time-installation) for each store. Keep the direct links for people already on their phones. Use the camera for installation and the app for account pairing. This changes the guide only.

@@ -83,15 +83,28 @@ def verify() -> None:
                     ("iPhone · App Store", "https://apps.apple.com/us/app/google-authenticator/id388497605"),
                     ("Android · Google Play", "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"),
                 ]
+                def check_install_codes() -> None:
+                    """Both public download codes stay inside their own store links."""
+                    urls = []
+                    for label, href in stores:
+                        link = page.get_by_role("link", name=label)
+                        expect(link).to_have_attribute("href", href)
+                        image = link.locator("img")
+                        expect(image).to_be_visible()
+                        expect(image).to_have_js_property("complete", True)
+                        assert image.evaluate("img => img.naturalWidth > 0 && img.width >= 120")
+                        urls.append(image.get_attribute("src"))
+                    assert urls[0] != urls[1]
+
                 expect(page.get_by_text("Scan a QR code", exact=True)).to_be_hidden()
                 guide.focus()
                 page.keyboard.press("Enter")
+                check_install_codes()
                 expect(page.get_by_text("Scan a QR code", exact=True)).to_be_visible()
                 expect(page.get_by_text("Enter a setup key", exact=True)).to_be_visible()
                 expect(page.get_by_text("Keep your QR code, setup key", exact=False)).to_be_visible()
-                for label, href in stores:
+                for label, _ in stores:
                     link = page.get_by_role("link", name=label)
-                    expect(link).to_have_attribute("href", href)
                     expect(link).to_have_attribute("target", "_blank")
                     expect(link).to_have_attribute("rel", "noopener noreferrer")
                     page.keyboard.press("Tab")
@@ -114,7 +127,9 @@ def verify() -> None:
                 setup.click()
                 expect(page).to_have_url(f"{origin}/auth/enroll")
                 page.goto(f"{origin}/#/login?staffAuth=mfa_required")
-                expect(page.get_by_text("Your password and authenticator stay the same.", exact=False)).to_be_visible()
+                # Only practice builds render the reset notice.
+                if page.get_by_role("button", name="Reset demo", exact=True).count():
+                    expect(page.get_by_text("Your password and authenticator stay the same.", exact=False)).to_be_visible()
                 expect(page.get_by_role("alert")).to_contain_text("authenticator app")
                 page.get_by_role("button", name="Continue to staff sign-in").click()
                 expect(page).to_have_url(f"{origin}/auth/login")
@@ -165,7 +180,7 @@ def verify() -> None:
                 page.route("**/api/v1/session/challenge", challenge)
                 page.goto(f"{origin}/#/")
                 page.reload()
-                page.locator("header a.logo").click()
+                page.get_by_role("link", name="SR&C log in", exact=True).click(timeout=5000)
                 expect(page).to_have_url(f"{origin}/#/login")
                 expect(page.get_by_label("Username", exact=True)).to_be_visible()
                 expect(page.locator('input[type="email"], dialog[open], [role="dialog"]')).to_have_count(0)
@@ -173,6 +188,9 @@ def verify() -> None:
                 expect(page.get_by_text("Staff log in", exact=True)).to_have_count(0)
                 expect(page.get_by_role("heading", name="Employee log in")).to_be_visible()
                 expect(guide).to_be_visible()
+                guide.click()
+                check_install_codes()
+                guide.click()
                 def enter_password() -> None:
                     page.get_by_label("Username", exact=True).fill("SyntheticAdmin")
                     page.get_by_label("Password", exact=True).fill("Synthetic fixture only")
@@ -190,6 +208,8 @@ def verify() -> None:
                     page.set_viewport_size({"width": width, "height": 844})
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
                     expect(page).to_have_url(f"{origin}/#/login")
+                    check_install_codes()
+                    expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
                 digits = page.get_by_label("Six-digit code", exact=True)
                 verify_button = page.get_by_role("button", name="Verify and log in")
                 expect(digits).to_have_attribute("autocomplete", "one-time-code")

@@ -2298,3 +2298,10 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 - Verified [AWS workflow 47215290353](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353), commit c4ad12d76428c88d57c47c931eb1147dc5b7d073 and version gh-c4ad12d76428c88d57c47c931eb1147dc5b7d073-47215290353-1 on intex-web in us-west-1. Prior rollback version was gh-e3676ccf49be477eba500a8b1d663abdd21ef147-47213199766-1. This field UI release required no live schema change.
 - The AWS workflow completed stable release health, database readiness, and staff setup checks. The public field page returned 200 and included the new navigation and confirmed-send text. The link was emailed to the requester.
 - Open: the existing workspace requires staff sign-in and its offline passphrase. Confirm the School Fee Support delivery receipt from the authenticated workspace and check whether a separate authorized staff account can open it.
+
+## 2026-12-03T22:35:22Z - daniel-authenticator-store-codes
+
+- Daniel Tsao requested scannable store links for staff using a computer. Codex implemented the [decision](decisions.md#december-3-2026---authenticator-installation) on `daniel/authenticator-store-codes`. The live signed-out guide had two links and no install images.
+- Updated `Login.tsx`, two local PNGs, `login.css` and the [staff guide](backend/staff-cognito-mfa.md#first-time-installation). Each public store link now wraps its own QR image. The private pairing code stays separate. No authentication or server changes.
+- [Local results](status.md#december-3-2026---authenticator-store-codes) include 16 successful screenshot decodes against the official store URLs. Updated the staff browser test for QR images, the current login link and the practice-only notice. The hosted layout test now loads PNGs. The normal build, all 27 frontend suites and synthetic staff browser checks passed.
+- Daniel and the release owner still need to review, release and confirm scanning on physical phones. The [two-step sign-in card](https://trello.com/c/0KgQobji) belongs to Seth and was left unchanged.

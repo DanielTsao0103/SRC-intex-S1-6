@@ -1158,3 +1158,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 uploaded logo sizing
 
 The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit) passes locally with zero horizontal overflow. During the branding rollout some browsers also received a 404 on the new default logo. The prior package lacked that file. When adding a new public asset, ship the asset before switching references so both versions can serve it during rotation.
+
+## December 3, 2026 - Authenticator store codes
+
+**Verified locally.** Both [installation links](backend/staff-cognito-mfa.md#first-time-installation) now include QR codes. Browser screenshots decoded to the correct store on both login and pairing screens at 320, 390, 768 and 1280 CSS pixels. Pending review, deployment and physical phone installation checks.

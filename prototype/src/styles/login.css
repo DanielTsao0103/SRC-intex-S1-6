@@ -24,9 +24,11 @@
 .login-guide li { margin-bottom: 18px; }
 .login-guide li::marker { color: #00306f; font-weight: 700; }
 .login-guide li p { margin: 6px 0 10px; }
-.login-guide > p { border-top: 1px solid #c4d5ec; padding-top: 12px; margin: 0; }
-.login-stores { display: grid; gap: 8px; }
-.login-stores a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; text-align: center; border-radius: 12px; background: #fff; border: 1px solid #6a86ab; color: #00306f; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; font-weight: 700; }
+.login-guide > p:last-child { border-top: 1px solid #c4d5ec; padding-top: 12px; margin: 0; }
+.login-guide > p:first-of-type { margin: 0 0 12px; }
+.login-stores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 154px), 1fr)); gap: 10px; margin-bottom: 16px; }
+.login-stores img { display: block; width: min(100%, 135px); height: auto; image-rendering: pixelated; }
+.login-stores a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 12px; text-align: center; border-radius: 12px; background: #fff; border: 1px solid #6a86ab; color: #00306f; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; font-weight: 700; }
 .login-stores a:hover { background: #e6f1ff; }
 .login-guide a:focus-visible { outline: 3px solid #00306f; outline-offset: 2px; }
 .login-setup { min-height: 48px; border: 1px solid #386196; border-radius: 100px; background: white; font: 700 16px Figtree, sans-serif; color: #00306f; cursor: pointer; }
@@ -66,6 +68,6 @@
 .login-in-app .login-help, .login-in-app .login-pair, .login-in-app .login-guide { font-size: 15px; line-height: 1.5; color: #405570; }
 .login-in-app .login-guide p { margin: 6px 0; }
 .login-in-app .login-pair { margin-bottom: 20px; }
-.login-pair img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
+.login-pair > img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
 .login-pair summary { padding-block: 12px; cursor: pointer; color: #00356f; font-weight: 700; }
 .login-pair code { display: block; user-select: all; background: #f2f6fc; padding: 12px; margin-bottom: 12px; border-radius: 12px; }

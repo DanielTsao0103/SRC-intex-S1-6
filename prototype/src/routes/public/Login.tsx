@@ -1,37 +1,45 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { AuthError, authMessage, login, refreshSession, requestJson, staffSignInError, staffSignInMethod, startStaffSignIn, subscribeAuth } from '../../data/authApi';
+import appStoreQr from './authenticator-app-store.png';
+import googlePlayQr from './authenticator-google-play.png';
 import '../../styles/login.css';
 
-function AuthenticatorGuide({ inApp = false }: { inApp?: boolean }) {
+function AuthenticatorGuide({ mode }: { mode: 'managed' | 'login' | 'pairing' }) {
+  const inApp = mode !== 'managed';
   return <details className="login-guide">
     <summary>I need an authenticator app</summary>
-    <ol>
-      <li>
-        <strong>Install the free app on your phone.</strong>
-        <p>Search your phone’s app store for <strong>Google Authenticator</strong> by Google LLC, or use a link below. You can use it without a Google account.</p>
-        <div className="login-stores">
-          <a href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">iPhone · App Store<span className="visually-hidden"> (opens in a new tab)</span></a>
-          <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">Android · Google Play<span className="visually-hidden"> (opens in a new tab)</span></a>
-        </div>
-      </li>
-      <li>
-        <strong>Connect your account.</strong>
-        <p>{inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
-        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, use your staff username as the label, and enter the key as time-based. You can also open this page on a computer.</p>
-      </li>
-      <li>
-        <strong>Confirm the six-digit code.</strong>
-        <p>Return to the sign-in page and enter the code beside your account. If it changes, use the new code. {inApp ? 'Next time, open the app for a fresh code after entering your password.' : <>Next time, choose <strong>Continue to staff sign-in</strong> and open the app for a fresh code.</>}</p>
-      </li>
-    </ol>
-    <p>Keep your QR code, setup key and six-digit codes private. If you can’t install an app, contact SR&amp;C for help before starting.</p>
+    <p>Use your phone’s camera to scan the code for your store, or tap the link on your phone. Install <strong>Google Authenticator</strong> by Google LLC. You can use it without a Google account.</p>
+    <div className="login-stores">
+      <a href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">
+        <img src={appStoreQr} alt="" width="135" height="135" />
+        iPhone · App Store<span className="visually-hidden"> (opens in a new tab)</span>
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">
+        <img src={googlePlayQr} alt="" width="135" height="135" />
+        Android · Google Play<span className="visually-hidden"> (opens in a new tab)</span>
+      </a>
+    </div>
+    {mode === 'pairing' ? <p>Once installed, open the app and scan the private account code below.</p> : <>
+      <ol>
+        <li>
+          <strong>Connect your account.</strong>
+          <p>{inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When your private account QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
+          <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, use your staff username as the label, and enter the key as time-based. You can also open this page on a computer.</p>
+        </li>
+        <li>
+          <strong>Confirm the six-digit code.</strong>
+          <p>Return to the sign-in page and enter the code beside your account. If it changes, use the new code. {inApp ? 'Next time, open the app for a fresh code after entering your password.' : <>Next time, choose <strong>Continue to staff sign-in</strong> and open the app for a fresh code.</>}</p>
+        </li>
+      </ol>
+      <p>Keep your QR code, setup key and six-digit codes private. If you can’t install an app, contact SR&amp;C for help before starting.</p>
+    </>}
   </details>;
 }
 
 function Pairing({ qr, setupKey }: { qr?: string; setupKey?: string }) {
   return <div className="login-pair">
-    <AuthenticatorGuide inApp />
-    <p>Tap <strong>+</strong> in your authenticator, choose <strong>Scan a QR code</strong> and point your camera here.</p>
+    <AuthenticatorGuide mode="pairing" />
+    <p><strong>Connect your account.</strong> In your authenticator, tap <strong>+</strong>, choose <strong>Scan a QR code</strong> and scan this private code.</p>
     <img alt="Authenticator enrollment QR code" width="216" height="216" src={qr} />
     <details><summary>Using just this phone?</summary>
       <p>Choose <strong>Enter a setup key</strong> in your app. Use your staff username as the label, choose <strong>Time based</strong> and enter this private key.</p>
@@ -75,7 +83,7 @@ export function Login() {
         <section className="login-enroll" aria-labelledby="login-enroll-title">
           <h2 id="login-enroll-title">First time or replacing a phone?</h2>
           <p>An authenticator app makes six-digit codes on your phone, even without cell service. If you already have one, you can use it here.</p>
-          <AuthenticatorGuide />
+          <AuthenticatorGuide mode="managed" />
           <p><strong>New staff</strong> use the temporary password in the invitation. <strong>After an approved reset</strong>, use your current password.</p>
           <button className="login-setup" type="button" onClick={() => startStaffSignIn('enroll')}>Set up authenticator</button>
         </section>
@@ -225,7 +233,7 @@ function EmployeeSignIn() {
         <button className="login-submit" disabled={busy || !value || (first && !username.trim()) || (code && value.length !== 6)}
           type="submit">{busy ? 'Checking…' : code ? 'Verify and log in' : first ? 'Log in' : 'Save and continue'}</button>
       </form>
-      {first && <AuthenticatorGuide inApp />}
+      {first && <AuthenticatorGuide mode="login" />}
       <details className="login-help"><summary>Need help signing in?</summary>
         <p>Lost your phone, forgot your password or have an expired invitation? Ask your staff administrator to verify your identity and help you regain access.</p>
         <p>Codes work offline. The device opening this website needs an internet connection.</p>
