@@ -7,8 +7,8 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, homePictures, imageReferences, initialEditor, isUploadId, logos, menuPhotos,
-  retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { blankSection, homePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
+  retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks, withSitePicture } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const originalRoutes = new Map(Object.values(builtins).map(page => [page.published.meta.slug, page.id]));
@@ -207,6 +207,69 @@ async function lockEditable(query, id, version) {
   return page.content_page_id;
 }
 
+async function appendRevision(query, pageId, number, title, document, actor) {
+  const { rows: [row] } = await query(`INSERT INTO content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+    VALUES($1,$2,$3,$4,$5,clock_timestamp()) RETURNING content_revision_id`,
+  [pageId, number, title, JSON.stringify(document), actor]);
+  return row.content_revision_id;
+}
+
+async function recordPublication(query, revisionId, actor, action) {
+  await query(`INSERT INTO publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+    SELECT $1,coalesce(max(event_no),0)+1,$2,$3,clock_timestamp() FROM publication WHERE content_revision_id=$1`,
+  [revisionId, action, actor]);
+}
+
+/** Publish just one saved picture. Neither settings nor an image ID come from the request. */
+async function publishPicture(query, req) {
+  const { version, revision, slot } = req.body ?? {};
+  if (!Number.isSafeInteger(version) || version < 1 || !Number.isSafeInteger(revision) || revision < 1 ||
+      !(logos.includes(slot) || menuPhotos.includes(slot)) || Object.keys(req.body).length !== 3)
+    throw new EditorError(422, 'invalid_settings');
+
+  await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
+  const pageId = await lockEditable(query, '_website', version);
+  const { rows: [latest] } = await query(`SELECT d.content_revision_id, d.version_no, d.body,
+    p.content_revision_id AS public_id, p.body AS published
+    FROM content_revision d LEFT JOIN safe_public_content p USING(content_page_id)
+    WHERE d.content_page_id=$1 ORDER BY d.version_no DESC LIMIT 1`, [pageId]);
+  if (!latest || latest.version_no !== revision) throw new EditorError(409, 'stale_page');
+  const draft = JSON.parse(latest.body);
+  const published = latest.published && JSON.parse(latest.published);
+  const { site, destinations } = await publicPage(query, null);
+  // An unavailable picture can suppress an entire settings document. Do not revive it.
+  if (!isDeepStrictEqual(site, published)) throw new EditorError(422, 'unavailable_image');
+  const defaults = initialSite().published;
+  const baseline = published ?? defaults;
+  const image = draft.pictures?.[slot];
+  if (baseline.pictures?.[slot] === image) throw new EditorError(422, 'invalid_settings');
+  const candidate = withSitePicture(baseline, slot, image);
+  const withdraw = !image && isDeepStrictEqual(candidate, defaults);
+  if (!withdraw) {
+    await validate(query, '_website', candidate, await availableImages(query));
+    if (unavailableLinks(candidate, destinations).length) throw new EditorError(422, 'unpublished_link');
+  }
+
+  const actor = await actorId(query, req.session.user);
+  if (withdraw) {
+    await recordPublication(query, latest.public_id, actor, 'withdraw');
+  } else {
+    let publicId = latest.content_revision_id;
+    if (!isDeepStrictEqual(candidate, draft)) {
+      // The editor reads the highest revision as its private draft. Keep it last,
+      // even when a different document must be published in this transaction.
+      publicId = await appendRevision(query, pageId, revision + 1, 'Website settings', candidate, actor);
+      await appendRevision(query, pageId, revision + 2, 'Website settings', draft, actor);
+    }
+    await recordPublication(query, publicId, actor, 'publish');
+  }
+  await query('UPDATE content_page SET editor_version=editor_version+1 WHERE content_page_id=$1', [pageId]);
+  const [saved] = await drafts(query, '_website');
+  if (!isDeepStrictEqual(saved.published, withdraw ? null : candidate) ||
+      !isDeepStrictEqual(saved.revisions.at(-1).document, draft)) throw new EditorError(422, 'protected_content');
+  return saved;
+}
+
 async function writePage(query, req, publish, images) {
   const { id } = req.params;
   const settings = id === '_website';
@@ -252,9 +315,7 @@ async function writePage(query, req, publish, images) {
       await reserve(query, pageId, saved.meta.slug, true);
       await query('UPDATE content_page SET slug=$2 WHERE content_page_id=$1', [pageId, saved.meta.slug]);
     }
-    await query(`INSERT INTO publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
-      SELECT $1,coalesce(max(event_no),0)+1,'publish',$2,clock_timestamp() FROM publication WHERE content_revision_id=$1`,
-      [latest.content_revision_id, actor]);
+    await recordPublication(query, latest.content_revision_id, actor, 'publish');
     if (!(await query('SELECT FROM safe_public_content WHERE content_revision_id=$1', [latest.content_revision_id])).rowCount)
       throw new EditorError(422, 'protected_content');
   } else {
@@ -262,23 +323,37 @@ async function writePage(query, req, publish, images) {
       await query('DELETE FROM editor_address WHERE content_page_id=$1 AND NOT was_published AND address<>$2', [pageId, document.meta.slug]);
       await reserve(query, pageId, document.meta.slug, false);
     }
-    await query(`INSERT INTO content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
-      VALUES($1,$2,$3,$4,$5,clock_timestamp())`, [pageId, (latest?.version_no ?? 0) + 1, settings ? 'Website settings' : document.meta.label, JSON.stringify(document), actor]);
+    await appendRevision(query, pageId, (latest?.version_no ?? 0) + 1,
+      settings ? 'Website settings' : document.meta.label, document, actor);
   }
   if (version) await query('UPDATE content_page SET editor_version=editor_version+1 WHERE content_page_id=$1', [pageId]);
   return (await drafts(query, id))[0];
 }
 
 /** Check the committed revision, even if another editor has since saved a newer one. */
-async function confirmDraft(query, req, saved) {
+async function confirmDraft(db, req, saved) {
   const revision = saved.revisions.at(-1);
-  const { rows: [stored] } = await query(`SELECT r.body FROM src_course.content_page c
+  const { rows: [stored] } = await db.query(`SELECT r.body FROM src_course.content_page c
     JOIN src_course.content_revision r USING (content_page_id)
     WHERE c.editor_key=$1 AND r.version_no=$2`, [req.params.id, revision.id]);
   // A no-op save can have different JSON key ordering. An uncertain result uses
   // the existing 503 recovery path so the browser can check without writing twice.
   if (!stored || !isDeepStrictEqual(JSON.parse(stored.body), req.body.document))
     throw new Error('Draft readback did not match the submitted document');
+}
+
+/** Verify both surfaces from one independent, committed snapshot before acknowledging the change. */
+async function confirmPicture(db, _req, saved) {
+  await db.transaction(async query => {
+    await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    await query('SET LOCAL search_path = pg_catalog, src_course');
+    const { site } = await publicPage(query, null);
+    const [row] = await drafts(query, '_website');
+    if (row?.version !== saved.version || row.publishedRevision !== saved.publishedRevision ||
+        !isDeepStrictEqual(site, saved.published) ||
+        !isDeepStrictEqual(row.revisions.at(-1), saved.revisions.at(-1)))
+      throw new Error('Website picture publication readback did not match');
+  });
 }
 
 export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false,
@@ -294,7 +369,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
         await query('SET LOCAL search_path = pg_catalog, src_course');
         return action(query, req, needsImages ? await availableImages(query) : undefined);
       });
-      if (afterCommit) await afterCommit(db.query, req, result);
+      if (afterCommit) await afterCommit(db, req, result);
       if (binary) {
         if (!result) return fail(res, 404, 'unavailable_image');
         return res.type(result.type).set('X-Content-Type-Options', 'nosniff').send(result.bytes);
@@ -326,6 +401,8 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   { needsImages: false, binary: true });
   router.get('/pages/images/:id', secure, requireStaff({ roles }), imageRoute());
   router.get('/public/images/:id', imageRoute(publicPages));
+  router.post('/pages/_website/publish-picture', secure, change, handle(publishPicture,
+    { needsImages: false, afterCommit: confirmPicture }));
   router.post('/pages/:id/draft', secure, change, handle(
     (query, req, images) => writePage(query, req, false, images), { afterCommit: confirmDraft }));
   router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
