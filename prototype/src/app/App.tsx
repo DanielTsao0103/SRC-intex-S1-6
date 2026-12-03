@@ -19,6 +19,9 @@ export function App() {
   const route = useRoute();
   const publication = usePublication(route.path);
   const demo = useDemoState();
+  // Use the same publication for the page content and its surrounding layout.
+  const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
+    item.publishedRevision > 0 && (item.published.meta?.slug === route.path || item.aliases?.includes(route.path)));
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [resetNotice, setResetNotice] = useState<string>('');
@@ -56,8 +59,6 @@ export function App() {
 
     // Only an active publication may render an editable template. A missing
     // or withdrawn document must never fall through to a static copy.
-    const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
-      item.publishedRevision > 0 && (item.published.meta?.slug === path || item.aliases?.includes(path)));
     if (page?.published.meta?.archived) return <PublicPageNotice title="Page unavailable" />;
     if (page) return <RenderEditorPage id={page.id} document={page.published} />;
 
@@ -81,7 +82,7 @@ export function App() {
   }
 
   return <ImageLibraryProvider uploads={publication.uploads}><Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
-    destinations={publication.destinations} onReset={reset}>
+    publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}
   </Layout></ImageLibraryProvider>;
