@@ -38,6 +38,8 @@ def cluster(folder: Path) -> Iterator[dict]:
     try:
         if Path(run(env, *PSQL, "-c", "SHOW data_directory")).resolve() != Path(data).resolve():
             raise RuntimeError("Unexpected PostgreSQL cluster")
+        version = run(env, *PSQL, "-c", "SHOW server_version")
+        log(f"{folder.name.capitalize()} server runs PostgreSQL {version}")
         run(env, *PSQL, "-c", "CREATE ROLE intex_app LOGIN NOINHERIT")
         yield env
     finally:

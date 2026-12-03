@@ -27,6 +27,8 @@ Keep the UTC output and the Git commit with the release evidence. Require a zero
 
 PostgreSQL 16.15 passed from 09:17:35.664 to 09:17:38.437 UTC. Starting the second cluster, restoring and checking it took 1.14 seconds on this machine. All 123 tables matched, including 118 domain tables, four staff tables and the ledger. The comparison covered 93 rows and 58 sequences. Both databases passed 35 migration digests, 728 domain columns, 223 foreign keys and 27 views. The inquiry history was new then contacted. A different editor approved the 45-minute visit and it had no public release. The image SHA-256 was `431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460`. All four tests passed, including the altered target.
 
+PostgreSQL 18.7 passed from 09:28:02.714 to 09:28:05.816 UTC with the same data, schema and attachment checks. The target took 1.28 seconds to initialize, restore and verify. Both servers reported 18.7 and all four tests passed. To choose this major version on a Mac with Postgres.app installed, put `/Applications/Postgres.app/Contents/Versions/18/bin` first on `PATH` for the two commands above. The hosted database uses 18.3, so the local drill establishes only the same major version.
+
 ## Remaining launch evidence
 
 This exercise cannot establish hosted recovery time, data loss, point-in-time restore, availability after failover, or recovery of media stored outside PostgreSQL. An authorized operator still needs to record the hosted backup and restore timestamps, compare expected records on an isolated restored copy, verify a sample of separately stored attachments, and confirm cleanup. Keep the original environment unchanged and exclude private data from reports.
