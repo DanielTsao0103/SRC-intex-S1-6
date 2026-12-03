@@ -2010,3 +2010,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T17:55:53Z-daniel-motion-paths
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/motion-workshop`. Daniel requested point-to-point motion and scroll control, a Mission video reveal and multi-selection. [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the changes, media provenance, tests and rollback. The server uses the same validation as the editor. PostgreSQL passed 21 checks. Next, verify the reader release and the new controls separately. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T18:07:38Z-daniel-mission-studio
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/mission-studio`. Daniel requested editable scroll and timed paths, the Mission text and video transition, a selection box, groups and copying. [Mission and editor verification](handoffs/2026-12-03-mission-studio.md) documents the implementation, compatible reader, QA procedure and limits. Synthetic draft and publication checks ran on disposable PostgreSQL. The author guide includes shortcuts and the homepage settings. Check the release PR for deployment evidence. See [status](status.md) and [decisions](decisions.md).

@@ -10,6 +10,10 @@ import {
   type Box,
   type AlignAction,
 } from './alignment';
+import { getDefaultPath } from './missionMotion';
+import { readElement } from './CanvasTransform';
+import { useSelectionTools } from './SelectionTools';
+import { applyMotion, applyPositions, canCombine, independent, members, moveLayers } from './layerSelection';
 import { MotionInspector } from './MotionInspector';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
@@ -124,7 +128,14 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const [feedback, setFeedback] = useState<{ message: string; saved?: boolean }>({ message: '' });
   const setNotice = (message: string) => setFeedback({ message });
   const [height, setHeight] = useState(() => (narrowCanvas() ? 844 : 900));
-  const [selection, setElement] = useState<ElementSelection | null>(null);
+  const [selection, setPrimary] = useState<ElementSelection | null>(null);
+  const [additional, setAdditional] = useState<string[]>([]);
+  const [marquee, setMarquee] = useState(false);
+  function setElement(item: ElementSelection | null) {
+    setPrimary(item);
+    setAdditional([]);
+    setMarquee(false);
+  }
   const [catalog, setCatalog] = useState<ElementSelection[]>([]);
   // Keep selection by stable ID. Undo may remove both overrides, at which
   // point the original text and link are available in the fresh canvas catalog.
@@ -179,14 +190,22 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const originalSelection = page.draft.sections.find((s) => s.id === selectedId) || page.draft.sections[0];
   const selected = displayedSection(originalSelection);
   const index = page.draft.sections.indexOf(originalSelection);
-  const protectedText = (section: SectionData) =>
-    hostedEditor &&
+  const protectedSource = (section: SectionData) =>
     section.kind === 'builtin' &&
     (['accountability', 'evidence'].includes(section.slot) || page.draft.template === 'impact');
+  const protectedText = (section: SectionData) => hostedEditor && protectedSource(section);
   const override = element && selected.elements?.[element.id];
+  // Undo can restore a group after just one of its members was selected.
+  // Resolve membership from the current draft so the next drag moves the whole group.
+  const activeIds = element ? [element.id, ...additional] : [];
+  const peers = new Set(activeIds.flatMap(id => members(selected, id)));
+  const selectedItems = element ? independent([
+    element, ...catalog.filter(item => item.id !== element.id && peers.has(item.id)),
+  ]) : [];
+  const selectionIds = selectedItems.map(item => item.id);
   const missingLabel =
     !!element &&
-    (requiresElementLabel(element.id) || element.href !== undefined) &&
+    (requiresElementLabel(element.id) || element.href !== undefined || !!override?.copy) &&
     override?.text?.trim() === '';
   const invalidLink = override?.href !== undefined && !safeHref(override.href);
   const dirty = current.changed;
@@ -266,11 +285,56 @@ function EditorCanvas({ images }: { images?: string[] }) {
     setPhotoId(item.id);
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor-media summary')?.focus());
   }
-  function selectItem(section: string, item: ElementSelection) {
+  function chooseItems(section: string, items: ElementSelection[]) {
+    const [first, ...rest] = independent(items);
     setSelectedId(section);
-    setElement(item);
-    setPhotoId(item.kind === 'image' ? section : null);
-    if (narrowCanvas()) setPanel('inspector');
+    setElement(first ?? null);
+    setAdditional(rest.map(item => item.id));
+    setPhotoId(first?.kind === 'image' ? section : null);
+    if (first && narrowCanvas()) setPanel('inspector');
+  }
+  function selectMany(section: string, items: ElementSelection[], additive: boolean) {
+    const row = page.draft.sections.find(s => s.id === section);
+    if (!row) return;
+    const next = new Map<string, ElementSelection>();
+    if (additive && section === selected.id) {
+      for (const item of selectedItems.filter(canCombine)) next.set(item.id, item);
+    }
+    for (const item of items) {
+      next.set(item.id, item);
+      if (!canCombine(item)) continue;
+      for (const id of members(row, item.id)) {
+        if (next.has(id)) continue;
+        const node = previewDocument()?.querySelector<HTMLElement>(
+          `[data-section-id="${section}"] [data-edit-id="${id}"]`,
+        );
+        if (!node) continue;
+        const peer = readElement(node);
+        if (canCombine(peer)) next.set(id, peer);
+      }
+    }
+    chooseItems(section, [...next.values()]);
+  }
+  function selectItem(section: string, item: ElementSelection) {
+    selectMany(section, [item], false);
+  }
+  function animateMission(item: ElementSelection) {
+    selectItem(selected.id, item);
+    // Wait for the new inspector to mount before moving keyboard focus into it.
+    requestAnimationFrame(() => {
+      const panel = document.querySelector<HTMLDetailsElement>('.editor-inspector .motion-inspector');
+      if (!panel) return;
+      panel.open = true;
+      panel.querySelector('summary')?.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function toggleElement(section: string, item: ElementSelection) {
+    if (!canCombine(item) || section !== selected.id) return selectItem(section, item);
+    if (selectionIds.includes(item.id)) {
+      const remove = members(selected, item.id);
+      chooseItems(section, selectedItems.filter(layer => !remove.includes(layer.id)));
+    } else selectMany(section, [item], true);
   }
   function editText(section: string, item: ElementSelection) {
     const target = previewDocument()?.querySelector<HTMLElement>(
@@ -394,27 +458,18 @@ function EditorCanvas({ images }: { images?: string[] }) {
       setNotice('Draft changed during the gesture. Please try again.');
       return;
     }
-    const breakpoint = breakpointFor(width);
-    changePage(pageId, (doc) => ({
-      ...doc,
-      sections: doc.sections.map((s) =>
-        s.id !== sectionId
-          ? s
-          : {
-              ...s,
-              elements: {
-                ...s.elements,
-                [elementId]: {
-                  ...s.elements?.[elementId],
-                  layout: {
-                    ...s.elements?.[elementId]?.layout,
-                    [breakpoint]: { ...s.elements?.[elementId]?.layout?.[breakpoint], ...patch },
-                  },
-                },
-              },
-            },
-      ),
-    }));
+    const bp = breakpointFor(width);
+    const row = expected.sections.find(s => s.id === sectionId);
+    if (!row) return;
+    let patches = { [elementId]: patch };
+    if (selectionIds.length > 1 && selectionIds.includes(elementId) && sectionId === selected.id) {
+      const start = effectiveLayout(row.elements?.[elementId]?.layout, bp);
+      const delta: ElementLayout = {};
+      if (patch.x !== undefined) delta.x = patch.x - (start.x ?? 0);
+      if (patch.y !== undefined) delta.y = patch.y - (start.y ?? 0);
+      patches = moveLayers(row, selectionIds, bp, delta);
+    }
+    update({ elements: applyPositions(row, bp, patches) });
     setNotice('Position and size updated in draft. Undo is available.');
   }
   const history = (direction: 'undo' | 'redo') => {
@@ -526,35 +581,21 @@ function EditorCanvas({ images }: { images?: string[] }) {
       }
       patches[id] = patch;
     }
-    changePage(pageId, (current) => ({
-      ...current,
-      sections: current.sections.map((item) =>
-        item.id !== selected.id
-          ? item
-          : {
-              ...item,
-              elements: {
-                ...item.elements,
-                ...Object.fromEntries(
-                  Object.entries(patches).map(([id, patch]) => [
-                    id,
-                    {
-                      ...item.elements?.[id],
-                      layout: {
-                        ...item.elements?.[id]?.layout,
-                        [bp]: { ...item.elements?.[id]?.layout?.[bp], ...patch },
-                      },
-                    },
-                  ]),
-                ),
-              },
-            },
-      ),
-    }));
+    update({ elements: applyPositions(selected, bp, patches) });
     setNotice(
       `${chosen.length} element${chosen.length === 1 ? '' : 's'} arranged for ${bp}. Undo reverses the whole action.`,
     );
   }
+  const selectionTools = useSelectionTools({
+    section: selected,
+    selected: selectedItems,
+    protectedContent: protectedSource(selected),
+    enabled: editable && inspect && !inline && !selected.hidden,
+    update,
+    choose: items => chooseItems(selected.id, items),
+    notify: setNotice,
+    preview: previewDocument,
+  });
   function move(from: number, to: number): void {
     if (from < 1 || to < 1 || to >= page.draft.sections.length) return;
     changePage(pageId, (doc) => {
@@ -926,11 +967,22 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 </button>
               ))}
             </div>
+            {inspect && editable && (
+              <button
+                type="button"
+                className="box-select"
+                aria-pressed={marquee}
+                title="Drag over elements in one section. Shift-click adds or removes an item."
+                onClick={() => setMarquee(!marquee)}
+              >
+                Box select
+              </button>
+            )}
             <button
               className="preview-toggle"
               disabled={busy || state.role === 'Viewer'}
               aria-pressed={!inspect}
-              onClick={() => setInspect(!inspect)}
+              onClick={() => { setMarquee(false); setInspect(!inspect); }}
             >
               {inspect ? 'Preview mode' : 'Back to editing'}
             </button>
@@ -966,6 +1018,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   setPhotoId(null);
                   setPanel('inspector');
                 },
+                marquee,
+                selectionIds,
+                selectMany,
+                toggleElement,
                 selectElement: selectItem,
                 editText,
               }}
@@ -988,9 +1044,13 @@ function EditorCanvas({ images }: { images?: string[] }) {
           <p className="canvas-caption">
             {!inspect
               ? 'Preview only: navigation stays in the editor.'
-              : element && element.kind !== 'image'
+              : marquee
+                ? 'Drag across items in one section. Choose Box select again to cancel.'
+                : selectionIds.length > 1
+                  ? 'Drag to move together. Shift-click to change the selection. Ctrl or ⌘ + G groups it.'
+                  : element && element.kind !== 'image'
                 ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
-                : 'Select to style. Double-click text to edit. Drag the handle to move.'}
+                : 'Double-click text to edit. Shift-click or drag a box to select several items.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
@@ -1011,6 +1071,15 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </button>
             )}
           </div>
+          {selected.slot === 'intro' && page.draft.template === 'home' && !element && editable && inspect && !selected.hidden && (
+            <div className="mission-shortcuts" role="group" aria-label="Mission animation">
+              {catalog.filter(item => item.id === 'mission-copy' || item.id === 'mission-video').map(item => (
+                <button type="button" key={item.id} className="button-secondary" onClick={() => animateMission(item)}>
+                  {item.id === 'mission-copy' ? 'Animate text' : 'Animate video'}
+                </button>
+              ))}
+            </div>
+          )}
           {!!catalog.length && (
             <label className="editor-field">
               Elements
@@ -1036,21 +1105,35 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </select>
             </label>
           )}
+          {selectionTools}
           {element && !element.screenReaderOnly && (
             <MotionInspector
               key={[pageId, selected.id, element.id].join('/')}
               motion={override?.motion}
+              defaultPath={getDefaultPath(pageId, selected.slot, element.id)}
               disabled={!editable}
+              showInspector={() => { if (narrowCanvas()) setPanel('inspector'); }}
+              targets={(phase) => {
+                // Preview the coordinated row without selecting or editing the other column.
+                const ids = phase === 'path' && selectionIds.length === 1 &&
+                  getDefaultPath(pageId, selected.slot, element.id)
+                  ? ['mission-copy', 'mission-video']
+                  : selectionIds;
+                return ids.flatMap(id => {
+                  const node = previewDocument()?.querySelector<HTMLElement>(
+                    `[data-section-id="${selected.id}"] [data-edit-id="${id}"]`,
+                  );
+                  if (!node) return [];
+                  const motion = selected.elements?.[id]?.motion;
+                  const path = motion?.path ?? getDefaultPath(pageId, selected.slot, id);
+                  return [{ node, motion: { ...motion, path } }];
+                });
+              }}
               showCanvas={() => { if (narrowCanvas()) setPanel('canvas'); }}
               target={() => previewDocument()?.querySelector<HTMLElement>(
                 `[data-section-id="${selected.id}"] [data-edit-id="${element.id}"]`,
               )}
-              change={(motion) => {
-                const next = { ...override };
-                if (motion) next.motion = motion;
-                else delete next.motion;
-                setOverride(element.id, next);
-              }}
+              change={(motion, phase) => update({ elements: applyMotion(selected, selectionIds, motion, phase) })}
             />
           )}
           {element && element.kind !== 'image' && (
@@ -1059,6 +1142,9 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 <p className="editor-hint">
                   You can adjust the layout. Evidence and its links stay with the approved source.
                 </p>
+              )}
+              {selectionIds.length > 1 && (
+                <p className="editor-hint">Movement and animation apply to the selection. Text and appearance below apply to the primary element.</p>
               )}
               {!protectedText(selected) && element.kind !== 'decoration' && (
                 <label className="editor-field">
@@ -1111,14 +1197,28 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 value={selected.elements?.[element.id]}
                 breakpoint={breakpointFor(width)}
                 readOnly={!editable}
-                change={(value) => setOverride(element.id, value)}
+                change={(value) => {
+                  const bp = breakpointFor(width);
+                  const patch = value.layout?.[bp];
+                  const prior = override?.layout?.[bp];
+                  if (selectionIds.length > 1 && patch &&
+                      ((patch.x !== undefined && prior?.x !== patch.x) ||
+                       (patch.y !== undefined && prior?.y !== patch.y))) {
+                    transformElement(selected.id, element.id, {
+                      x: prior?.x !== patch.x ? patch.x : undefined,
+                      y: prior?.y !== patch.y ? patch.y : undefined,
+                    }, page.draft);
+                  } else setOverride(element.id, value);
+                }}
               />
               <details className="inspector-fold">
                 <summary>Align & space</summary>
                 <AlignmentTools
                   key={`${pageId}-${selected.id}-${element.id}`}
                   element={element}
-                  catalog={catalog.filter((item) => item.kind !== 'image')}
+                  catalog={catalog.filter(canCombine)}
+                  ids={selectionIds}
+                  toggle={item => toggleElement(selected.id, item)}
                   readOnly={!editable}
                   arrange={arrangeElements}
                 />
@@ -1127,7 +1227,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 className="button-secondary"
                 disabled={!editable || !selected.elements?.[element.id]}
                 onClick={() => {
-                  setOverride(element.id);
+                  const value = selected.elements?.[element.id];
+                  setOverride(element.id, value?.copy
+                    ? { copy: value.copy, text: value.text, ...(value.href ? { href: value.href } : {}) }
+                    : undefined);
                   setElement(null);
                 }}
               >
