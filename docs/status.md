@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open.
+
 **December 3 · On-canvas animation editing.** The [interaction and test notes](handoffs/2026-12-03-direct-motion.md) cover dragging Start and End, live inspector values, phone controls and the local save-to-visitor check. See the associated PR for release status.
 
 **December 3 · Field app deployed to Beanstalk.** Migrations 102/103 are installed. Operational delivery remains disabled pending eligible accounts, MFA configuration and an approved project or business. See the [production release receipt](ai-work-log.md#2026-12-03t194200z-seth-field-production-release).
