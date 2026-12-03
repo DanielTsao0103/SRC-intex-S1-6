@@ -15,7 +15,8 @@ const config = {
   origin, poolId,
   issuer: `https://cognito-idp.us-west-1.amazonaws.com/${poolId}`,
   provider: 'https://src-staff-staging-m4bp8naqx.auth.us-west-1.amazoncognito.com',
-  clientId: '4egla457hhmcdkn06cnnbrpfb4',
+  // The staging client must permit initial user sign-in as well as token refresh.
+  clientId: '3iqq4u9co6hqsnlqoom271gq5q',
 };
 const subject = process.env.STAGING_DEMO_SUB;
 if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(subject ?? '')) {
@@ -34,7 +35,7 @@ app.use((req, res, next) => {
 });
 
 mountCognitoStaffRoutes(app, {
-  config, query, issueSession: auth.issueCognitoSession,
+  config, query, issueSession: auth.issueCognitoSession, enableEnrollment: true,
   // This client has no secret. Send the OAuth client ID and the original one-use PKCE proof.
   // Keep the production callback's signature, nonce, freshness, MFA and staff mapping checks.
   fetchToken(url, { body, signal }) {
@@ -48,4 +49,4 @@ mountCognitoStaffRoutes(app, {
 app.use('/api/v1', auth);
 app.use(express.static(fileURLToPath(dist)));
 app.use((_error, _req, res, _next) => res.status(500).send('Staging demo unavailable. Return to staff sign-in.'));
-app.listen(port, host, () => console.log(`Staging demo ready at ${origin}/auth/login`));
+app.listen(port, host, () => console.log(`First-time setup: ${origin}/auth/enroll   Sign in: ${origin}/auth/login`));

@@ -56,7 +56,7 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   const verifier = CognitoJwtVerifier.create({ userPoolId: config.poolId, tokenUse: 'id', clientId: config.clientId });
   verifier.cacheJwks({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' }] });
   let claims, challenge, exchanges = 0;
-  mountCognitoStaffRoutes(app, { config, query, issueSession: auth.issueCognitoSession,
+  mountCognitoStaffRoutes(app, { config, query, issueSession: auth.issueCognitoSession, enableEnrollment: true,
     verifier,
     fetchToken: async (url, options) => {
       exchanges++;
@@ -87,11 +87,11 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   });
   const cookie = (response, name) => response.headers.getSetCookie().find(value => value.startsWith(`${name}=`));
   const hasSessionCookie = (response) => Boolean(cookie(response, '__Host-src_session'));
-  async function begin(overrides = {}) {
-    const response = await fetchApp('/auth/login');
+  async function begin(overrides = {}, start = '/auth/login') {
+    const response = await fetchApp(start);
     assert.equal(response.status, 303);
     const authorize = new URL(response.headers.get('location'));
-    assert.equal(authorize.searchParams.get('acr_values'), 'urn:cognito:loa:4');
+    assert.equal(authorize.searchParams.get('acr_values'), start === '/auth/enroll' ? null : 'urn:cognito:loa:4');
     challenge = authorize.searchParams.get('code_challenge');
     claims = { nonce: authorize.searchParams.get('nonce'), sub: 'staff-subject',
       iss: config.issuer, aud: config.clientId, token_use: 'id', exp: Math.floor(Date.now() / 1000) + 60,
@@ -118,6 +118,12 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
     const response = await (await begin(inadequate)).complete();
     assert.equal(hasSessionCookie(response), false);
   }
+  // First-time setup may finish with only password assurance. Require a new MFA login then.
+  const setup = await begin({ acr: 'urn:cognito:loa:1', amr: ['pwd'] }, '/auth/enroll');
+  const setupResult = await setup.complete();
+  assert.equal(hasSessionCookie(setupResult), false);
+  assert.equal(setupResult.headers.get('location'), '/#/login?staffAuth=mfa_required');
+  assert.equal(hasSessionCookie(await (await begin({}, '/auth/enroll')).complete()), true);
   const approved = await begin();
   const before = exchanges;
   assert.equal(hasSessionCookie(await approved.complete('')), false);

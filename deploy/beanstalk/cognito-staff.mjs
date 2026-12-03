@@ -36,7 +36,7 @@ export function readStaffAuthConfig(env) {
   };
 }
 
-export function mountCognitoStaffRoutes(app, { config, query, issueSession, now = Date.now,
+export function mountCognitoStaffRoutes(app, { config, query, issueSession, now = Date.now, enableEnrollment = false,
   fetchToken = fetch, verifier = CognitoJwtVerifier.create({
     userPoolId: config.poolId, tokenUse: 'id', clientId: config.clientId,
   }) }) {
@@ -51,7 +51,7 @@ export function mountCognitoStaffRoutes(app, { config, query, issueSession, now 
     }
   };
 
-  app.get('/auth/login', route(async (_req, res) => {
+  const begin = (enrolling) => route(async (_req, res) => {
     const state = random(), browserToken = random(), nonce = random(), verifierSecret = random();
     const created = new Date(now());
     await query(`WITH cleanup AS (DELETE FROM staff_cognito_flow WHERE expires_at <= $5)
@@ -63,11 +63,15 @@ export function mountCognitoStaffRoutes(app, { config, query, issueSession, now 
       response_type: 'code', client_id: config.clientId, redirect_uri: redirectUri, scope: 'openid',
       state, nonce, code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifierSecret).digest('base64url'),
-      acr_values: ACR, prompt: 'login', max_age: String(TTL),
+      // A new invitee cannot satisfy a step-up request until Cognito has registered
+      // the first authenticator. Both paths still require signed MFA proof below.
+      ...(enrolling ? {} : { acr_values: ACR }), prompt: 'login', max_age: String(TTL),
     }).toString();
     res.cookie(COOKIE, browserToken, { ...flowFlags, maxAge: TTL * 1000 });
     res.redirect(303, url.toString());
-  }));
+  });
+  app.get('/auth/login', begin(false));
+  if (enableEnrollment) app.get('/auth/enroll', begin(true));
 
   app.get('/auth/callback', route(async (req, res) => {
     const fail = (reason) => res.redirect(303, `${LOGIN_PAGE}?staffAuth=${reason}`);

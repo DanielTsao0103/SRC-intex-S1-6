@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Replace the local Cognito test client
+
+**Implementation choice.** Keep the same staging user and invitation. Use a [separate client with initial authentication enabled](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) because the original client was configured for refresh alone and our role cannot update it. Opt the local demo into a separate enrollment route to let Cognito register the first factor. Keep the signed MFA checks on both callbacks, the hosted client and production unchanged.
+
 ## December 2, 2026 - Staging enrollment and local testing
 
 **Confirmed decision.** Daniel authorized a single personal staging invitation. **Implementation choice.** Use a dedicated public loopback client with PKCE and a disposable staff database for the [local test](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app). Keep production configuration separate. Individual work-email invitations for future hires and operator-assisted recovery are proposals.

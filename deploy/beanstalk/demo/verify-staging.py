@@ -1,4 +1,5 @@
-"""Check the running loopback app through the blank Cognito form. No credentials are entered."""
+"""Verify the staging login form without submitting a password or enrolling any device."""
+from os import environ
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -20,13 +21,33 @@ def verify() -> None:
             page.get_by_text("Continue to staff sign-in", exact=True).click()
         params = parse_qs(urlsplit(authorization.value.url).query)
         assert params["response_type"] == ["code"] and params["scope"] == ["openid"]
-        assert params["client_id"] == ["4egla457hhmcdkn06cnnbrpfb4"]
+        assert params["client_id"] == ["3iqq4u9co6hqsnlqoom271gq5q"]
         assert params["redirect_uri"] == [f"{BASE}/auth/callback"]
         assert params["acr_values"] == ["urn:cognito:loa:4"]
         assert params["code_challenge_method"] == ["S256"]
         assert all(params.get(key) for key in ("state", "nonce", "code_challenge"))
         page.wait_for_url(f"{PROVIDER}/login**")
-        expect(page.locator('input[type="password"]').first).to_be_visible()
+        # Invited users must be able to register TOTP before requesting a step-up.
+        with page.expect_request(f"{PROVIDER}/oauth2/authorize?*") as enrollment:
+            page.goto(f"{BASE}/auth/enroll")
+        setup = parse_qs(urlsplit(enrollment.value.url).query)
+        assert "acr_values" not in setup
+        for key in ("client_id", "redirect_uri", "scope", "response_type", "code_challenge_method", "prompt"):
+            assert setup[key] == params[key]
+        for key in ("state", "nonce", "code_challenge"):
+            assert setup[key] and setup[key] != params[key]
+        page.wait_for_url(f"{PROVIDER}/login**")
+        username = page.get_by_role("textbox", name="Username", exact=True)
+        next_step = page.get_by_role("button", name="Next", exact=True)
+        expect(username).to_be_visible()
+        expect(next_step).to_be_enabled()
+        if demo_name := environ.get("STAGING_DEMO_USERNAME"):
+            origin = urlsplit(page.url)
+            assert f"{origin.scheme}://{origin.netloc}" == PROVIDER
+            username.fill(demo_name)
+            next_step.click()
+            expect(page.locator('input[type="password"]').first).to_be_visible(timeout=12000)
+            print("PASS invited username advanced to the password step.")
         browser.close()
         print("PASS staging staff button, authorization code, PKCE, MFA request and Cognito form.")
 

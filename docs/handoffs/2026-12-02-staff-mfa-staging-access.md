@@ -1,8 +1,18 @@
 # SR&C staff MFA staging access
 
+## December 3 local sign-in correction
+
+The original client permitted only refresh-token authentication in its explicit flow list. The invited account remained enabled and within its seven-day window. AWS reported a generic HTTP 400 on first sign-in, which did not establish whether the password was incorrect. The IAM simulator allowed creating a staging client and denied updating an existing one. The local server now uses `src-staff-local-signin-pkce` with `ALLOW_USER_AUTH`, `ALLOW_USER_SRP_AUTH`, refresh support and a ten-minute authentication session. This supersedes the earlier local client choice below. [AWS managed login methods](https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flows-selection-managedlogin.html)
+
+AWS readback verified the new settings, default branding and loopback callback. The server redirects to the new client with S256 PKCE and level 4 assurance. Use the [first-time setup page](http://127.0.0.1:4191/auth/enroll) to register the initial factor. Confirm the password change, authenticator enrollment and repeat login before treating the error as resolved. The old client remains in the pool for the owner to retire after validation. No invitations were reissued.
+
+**Confirmed blocker and fix.** Even with initial sign-in enabled, the level 4 request returned “Requested authentication level cannot be satisfied” immediately after the username, before any password was entered. The local demo now enables a separate first-time route. It leaves initial factor registration to the pool's mandatory MFA policy. The regular route continues to request level 4. Both callbacks require signed password and TOTP evidence before issuing staff sessions. Only the local demo opts into this route. The hosted client and production settings are unchanged.
+
+The Chromium test reached the password field for the invited account through first-time setup. Both PostgreSQL callback tests passed, including rejection of a password-only setup result. A real password change, QR enrollment, repeat sign-in and recovery still require confirmation.
+
 ## December 3 enrollment recheck
 
-Seth's forwarded note described the pool before client setup. A fresh read under the INTEX deployment role confirmed the active Managed Login v2 domain, mandatory software-token MFA and two branded clients. Keep `src-staff-local-pkce` for the Mac demo. The separate `src-staff-staging-web` uses an HTTPS callback. No additional domain, user or invitation is needed.
+Seth's forwarded note described the pool before client setup. A fresh read under the INTEX deployment role confirmed the active Managed Login v2 domain, mandatory software-token MFA and two branded clients. At this earlier check the Mac demo used `src-staff-local-pkce`, since superseded above. The separate `src-staff-staging-web` uses an HTTPS callback. No additional domain, user or invitation is needed.
 
 The first local sign-in returned an invalid-parameter message. CloudTrail recorded HTTP 400 with a generic exception. Subsequent hosted-client activity does not verify the local flow. Cognito still reported the invited account awaiting a first password change with no TOTP enrolled. The app's one-time login state expires in ten minutes. Start a [fresh local sign-in](http://127.0.0.1:4191/auth/login) after a delay. Confirm phone enrollment, a second login and supervised recovery separately. Never remove an enrolled factor from the tester's account without arranging the replacement.
 
