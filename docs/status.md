@@ -2,6 +2,8 @@
 
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 
+**December 3 · Education API and PostgreSQL acceptance.** PR #75 removes the bundled enrollment figure and refreshes released Education service instances from PostgreSQL. A labeled synthetic observation passed normal API capture, independent approval and release, fresh Chrome readback, redacted SQL comparison, and withdrawal in isolated PostgreSQL 18.6. [Evidence and site-wide follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance). AWS deployment and the donation and inquiry tickers remain open.
+
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open.
 
 **December 3 · On-canvas animation editing.** The [interaction and test notes](handoffs/2026-12-03-direct-motion.md) cover dragging Start and End, live inspector values, phone controls and the local save-to-visitor check. See the associated PR for release status.
