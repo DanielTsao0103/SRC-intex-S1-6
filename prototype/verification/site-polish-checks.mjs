@@ -65,6 +65,16 @@ try {
       }
     }
   });
+  await check('keyboard users can reach the narrow impact table', async () => {
+    await route('/impact');
+    const region = d.querySelector('.idash-table-wrap');
+    assert.ok(region?.querySelector('table caption'));
+    assert.equal(region.getAttribute('role'), 'region');
+    assert.ok(accessibleName(region));
+    assert.equal(region.tabIndex, 0);
+    region.focus();
+    assert.equal(d.activeElement, region);
+  });
   await check('the inquiry phone field requests a telephone keypad', async () => {
     await route('/inquiry'); assert.equal(d.getElementById('phone').type, 'tel'); assert.equal(d.getElementById('phone').inputMode, 'tel');
   });
