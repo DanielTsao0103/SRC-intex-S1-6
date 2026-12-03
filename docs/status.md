@@ -846,3 +846,8 @@ The team CRUD integration branch imports the applied migration sources and grant
 ## 2026-12-03T01:12:10Z - Live database build verified
 
 The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
+
+
+## 2026-12-03T02:22:17Z — Drew — initial field database connection (local)
+
+Implemented a disabled-by-default, linked-staff connection for text-only GPS visits: durable local send snapshots/receipts, real PostgreSQL revision/idempotency/audit writes, and persisted independent admin review. Based on main 32f0a4b in a separate worktree; existing dirty capture/AI work preserved. PostgreSQL 18 restricted-role API tests and focused client recovery checks pass. No live configuration, schema, database or deployment changed. Photos/stories/counts/business metrics/public projections and full account-isolated/Android acceptance remain open. [Enablement, evidence and limitations](handoffs/2026-12-02-drew-field-database-connection.md). Local/unpushed/unmerged/undeployed.

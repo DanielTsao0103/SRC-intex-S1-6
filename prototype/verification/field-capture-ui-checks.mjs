@@ -1,0 +1,189 @@
+// Built-UI integration with deterministic IDB/codec/GPS doubles. Real-device checks are separate.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+const html = readFileSync(new URL('../dist/field/index.html', import.meta.url), 'utf8');
+const asset = html.match(/<script[^>]*src="([^"]+)"/)?.[1];
+assert.ok(asset, 'Built field entry script is required');
+const source = readFileSync(new URL(asset, new URL('../dist/field/', import.meta.url)), 'utf8');
+const rows = new Map();
+let failSave = false, failRead = false, w, d, dom;
+const settle = () => new Promise(resolve => setTimeout(resolve, 25));
+async function until(check) {
+  const end = Date.now() + 3000;
+  while (!check()) { assert.ok(Date.now() < end, 'UI did not settle before timeout'); await settle(); }
+}
+async function open() {
+  dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/field/', runScripts: 'outside-only', pretendToBeVisual: true });
+  w = dom.window; d = w.document;
+  w.Blob = Blob;
+  w.fetch = () => { throw new Error('Capture must not send network requests'); };
+  w.navigator.geolocation = { getCurrentPosition(_success, failure) { queueMicrotask(() => failure({ code: 1 })); } };
+  w.URL.createObjectURL = () => 'blob:synthetic-preview'; w.URL.revokeObjectURL = () => {};
+  w.createImageBitmap = async () => ({ width: 1600, height: 1200, close() {} });
+  w.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {}, drawImage() {} });
+  w.HTMLCanvasElement.prototype.toBlob = function(callback, type) { callback(new Blob(['compressed-test-photo'], { type })); };
+  w.indexedDB = { open() {
+    const db = { close() {}, transaction() {
+      const tx = { abort() { tx.cancelled = true; queueMicrotask(() => tx.onabort()); }, objectStore() { return {
+        getAll() { if (failRead) tx.readFailed = true; return { result: [...rows.values()].map(row => structuredClone(row)) }; },
+        get(id) { const request = { result: structuredClone(rows.get(id)) }; queueMicrotask(() => request.onsuccess()); return request; },
+        put(record) { tx.record = structuredClone(record); },
+      }; } };
+      setTimeout(() => {
+        if (tx.cancelled) return;
+        if (tx.readFailed) { tx.error = new Error('Device read failed'); tx.onabort(); }
+        else if (tx.record && failSave) { tx.error = new Error('Quota exceeded'); tx.onabort(); }
+        else { if (tx.record) rows.set(tx.record.id, tx.record); tx.oncomplete(); }
+      }, 0);
+      return tx;
+    } };
+    const request = { result: db }; queueMicrotask(() => request.onsuccess()); return request;
+  } };
+  w.eval(source); await settle(); await until(() => !d.body.textContent.includes('Reading saved records'));
+}
+function button(text) { const found = [...d.querySelectorAll('button')].find(el => el.textContent === text); assert.ok(found, text); return found; }
+function input(label) { const found = [...d.querySelectorAll('label')].find(el => el.textContent.startsWith(label))?.querySelector('input,select,textarea'); assert.ok(found, label); return found; }
+async function set(el, value) {
+  const proto = el.tagName === 'SELECT' ? w.HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
+  el.dispatchEvent(new w.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); await settle();
+}
+async function click(el) { assert.ok(!el.disabled); el.click(); await settle(); await until(() => !d.body.textContent.includes('Saving…')); }
+await open();
+w.location.hash = '/field/new'; await settle();
+await set(d.querySelector('[name="project"]'), 'Fictional project A');
+await set(d.querySelector('[name="pillar"]'), 'Education');
+await set(d.querySelector('[name="entryType"]'), 'people served');
+await set(d.querySelector('[name="peopleServed"]'), '0');
+const picker = d.querySelector('input[type="file"]');
+Object.defineProperty(picker, 'files', { configurable: true, value: [new File(['source-photo'], 'test.png', { type: 'image/png' })] });
+picker.dispatchEvent(new w.Event('change', { bubbles: true })); await settle();
+assert.equal(d.querySelectorAll('.photo-preview').length, 1);
+assert.match(d.body.textContent, /permission was denied/);
+await set(input('Person '), 'Fictional child');
+await click(input('Person is a child'));
+await set(input('Consent giver'), 'Fictional guardian');
+await set(input('Consent date'), '2026-12-01');
+await set(input('Consent scope'), 'Synthetic testing only');
+await set(input('Guardian name'), 'Fictional guardian');
+await click(input('Consent given'));
+await click(input('Guardian consent recorded'));
+await click(input('I listed every'));
+await click(button('Save on this browser'));
+assert.equal(rows.size, 1);
+const original = [...rows.values()][0];
+assert.equal(original.data.peopleServed, '0');
+assert.equal(original.photos[0].blob.type, 'image/jpeg');
+assert.equal(await original.photos[0].blob.text(), 'compressed-test-photo');
+assert.equal(original.consentEvidence[0].date, '2026-12-01');
+assert.equal(original.location.status, 'unresolved');
+assert.match(d.body.textContent, /Saved on this browser/);
+dom.window.close();
+await open(); await click(button('Edit saved record'));
+assert.equal(d.querySelectorAll('.photo-preview').length, 1);
+assert.equal(input('Guardian name').value, 'Fictional guardian');
+assert.equal(input('Consent date').value, '2026-12-01');
+assert.equal(d.querySelector('[name="peopleServed"]').value, '0');
+await set(input('Note'), 'Preserve this after quota failure');
+failSave = true; await click(button('Save on this browser'));
+assert.match(d.body.textContent, /Could not save/);
+assert.equal(input('Note').value, 'Preserve this after quota failure');
+assert.equal(rows.get(original.id).data.note, '');
+assert.equal(rows.get(original.id).photos.length, 1);
+failSave = false; await click(button('Save on this browser'));
+assert.equal(rows.size, 1, 'resave/retry must retain draft ID');
+assert.equal(rows.get(original.id).data.note, 'Preserve this after quota failure');
+assert.equal(rows.get(original.id).photos.length, 1);
+assert.equal(d.querySelector('h1').textContent, 'Records');
+// Two tabs editing one saved record must keep the losing edit durably, not last-write-wins.
+await click(button('Edit saved record'));
+await set(input('Note'), 'This tab alternative');
+rows.set(original.id, { ...rows.get(original.id), localVersion: 'other-tab-version', data: { ...rows.get(original.id).data, note: 'Other tab version' } });
+await click(button('Save on this browser'));
+assert.equal(rows.size, 2);
+assert.equal(rows.get(original.id).data.note, 'Other tab version');
+const fork = [...rows.values()].find(record => record.conflictOf === original.id);
+assert.equal(fork.data.note, 'This tab alternative');
+assert.equal(await fork.photos[0].blob.text(), 'compressed-test-photo');
+assert.match(d.body.textContent, /neither version was overwritten/);
+assert.equal(d.querySelectorAll('.conflict-comparison').length, 2);
+// A page change preserves unfinished inputs, rather than unmounting the capture form.
+await click(button('Edit saved record'));
+await set(input('Note'), 'Unsaved navigation test');
+w.location.hash = '/field/queue'; await settle();
+assert.equal(d.querySelector('h1').textContent, 'Review & send');
+assert.match(d.body.textContent, /You have unsaved work/);
+w.location.hash = '/field/new'; await settle();
+assert.equal(input('Note').value, 'Unsaved navigation test');
+dom.window.close();
+// Local queue preparation is durable but never represents server delivery.
+rows.clear();
+for (let i = 0; i < 10; i++) rows.set(`queue-${i}`, { ...structuredClone(original), id: `queue-${i}`, localVersion: `seed-${i}`, location: { status: 'captured', latitude: -9.43, longitude: 159.95, accuracy: 10, capturedAt: '2026-12-02T00:00:00Z' } });
+await open(); w.location.hash = '/field/queue'; await settle();
+assert.ok(button('Check database connection'));
+assert.ok(![...d.querySelectorAll('button')].some(el => el.textContent === 'Send test visit'), 'No send control before explicit authenticated connection');
+failSave = true; await click(button('Add to local queue'));
+assert.match(d.body.textContent, /Could not update the local queue/);
+assert.equal([...rows.values()].filter(record => record.status === 'queued').length, 0);
+failSave = false;
+for (let i = 0; i < 10; i++) await click(button('Add to local queue'));
+assert.equal([...rows.values()].filter(record => record.status === 'queued').length, 10);
+assert.equal(rows.size, 10);
+// A second tab with the same pre-queue snapshot can repeat staging without a duplicate fork.
+const queuedSnapshot = structuredClone(rows.get('queue-0'));
+const sourceStorage = readFileSync(new URL('../src/field/storage.ts', import.meta.url), 'utf8');
+const ts = await import('typescript');
+const { outputText: storageJs } = ts.transpileModule(sourceStorage, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
+const { saveVersionedRecord, setRecordTrashed } = await import('data:text/javascript;base64,' + Buffer.from(storageJs).toString('base64'));
+globalThis.indexedDB = w.indexedDB;
+const repeatedQueue = await saveVersionedRecord(queuedSnapshot, 'seed-0');
+delete globalThis.indexedDB;
+assert.equal(repeatedQueue.record.id, 'queue-0'); assert.equal(rows.size, 10);
+dom.window.close();
+await open(); w.location.hash = '/field/queue'; await settle();
+assert.equal(d.querySelectorAll('.delivery-wait').length, 10);
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(10\)/);
+for (const row of rows.values()) assert.equal(await row.photos[0].blob.text(), 'compressed-test-photo');
+await click(button('Edit saved record')); await set(input('Note'), 'Correction after local queuing'); await click(button('Save on this browser'));
+assert.equal(rows.size, 10);
+assert.equal([...rows.values()].filter(record => record.status === 'queued').length, 9, 'editing a queued record must invalidate local queue readiness');
+dom.window.close();
+failRead = true; await open();
+assert.match(d.body.textContent, /does not mean they are missing/);
+assert.ok(!d.body.textContent.includes('No saved records yet.'));
+assert.equal(d.querySelector('form > fieldset').disabled, true);
+failRead = false; await click(button('Retry reading saved records'));
+await until(() => !d.body.textContent.includes('Reading saved records'));
+assert.equal(d.querySelector('form > fieldset').disabled, false);
+assert.equal(rows.size, 10);
+dom.window.close();
+// Recoverable Trash preserves photos, drops queue readiness and survives reopening.
+await open();
+const target = [...d.querySelectorAll('.saved-records > li')].find(card => rows.get(card.querySelector('.record-id').textContent)?.status === 'queued');
+const targetId = target.querySelector('.record-id').textContent;
+const move = [...target.querySelectorAll('button')].find(button => button.textContent === 'Move to Trash');
+failSave = true; await click(move);
+assert.equal(rows.get(targetId).trashedAt, undefined, 'failed trash action must leave the entry active');
+failSave = false; await click(move);
+assert.ok(rows.get(targetId).trashedAt);
+assert.equal(rows.get(targetId).status, 'local-draft');
+assert.equal(rows.get(targetId).queuedAt, undefined);
+assert.equal(await rows.get(targetId).photos[0].blob.text(), 'compressed-test-photo');
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(8\)/);
+dom.window.close(); await open();
+assert.match(d.querySelector('.trash-records summary').textContent, /Trash \(1\)/);
+await click(button('Restore entry'));
+assert.equal(rows.get(targetId).trashedAt, undefined);
+assert.equal(rows.get(targetId).status, 'local-draft');
+assert.equal(rows.size, 10);
+assert.equal(await rows.get(targetId).photos[0].blob.text(), 'compressed-test-photo');
+globalThis.indexedDB = w.indexedDB;
+await assert.rejects(setRecordTrashed(targetId, 'stale-version', true), /changed in another tab/);
+delete globalThis.indexedDB;
+assert.equal(rows.get(targetId).trashedAt, undefined);
+dom.window.close();
+console.log('PASS Trash/Restore: failed write preserves active record; queued entry removed from queue, photos retained across reopen/restore; stale trash action rejected.');
+console.log('PASS built field UI: GPS denial, photo/zero/consent persistence, failed-save recovery, stable IDs, separate views preserve inputs and conflicting edits persist both photo-bearing versions. API/codec/IDB doubles only.');
+console.log('PASS ten photo-bearing drafts queued/reopened locally, queue failure leaves saved work intact, queued edits return to draft; photo delivery remains unavailable. Test doubles, not airplane-mode/server acceptance.');
+console.log('PASS failed reads do not pretend storage is empty, pause writes and recover on retry without deleting records.');

@@ -514,3 +514,8 @@ Next: restore a working scoped migration login through the existing administrato
 ## Team CRUD release path — 2026-12-02T23:10:00Z
 
 **Confirmed Seth direction.** Teammates add feature-specific CRUD in the shared GitHub repository. Beanstalk performs parameterized SQL over its existing private RDS connection as `intex_app`. Schema and grant revisions are applied separately by the database owner. **Implementation submitted for review.** Publish the owner’s operational migration sources and catalog with a server transaction interface, shared staff role/CSRF checks, and disposable PostgreSQL 18 PR checks. The owner retains existing data, runtime grants and AWS settings. [Contributor guide](backend/aws-intex-db-integration.md).
+
+
+## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
+
+**Confirmed request:** Drew authorizes setting up the field connection and reports no known teammate building its submission/photo API. **Implemented local choice:** reuse the existing staff router, pool, schema and grants; begin with text-only visit delivery and private independent review. The server stays disabled until the owner supplies an explicit one-to-one staff/domain-account map and enables the test configuration. This mapping is an implementation proposal requiring owner verification before enablement, not a new approved identity schema or a claim of deployed support. Keep other capture types/media blocked until their contracts are mapped; preserve the original complete acceptance checklist. [Details](handoffs/2026-12-02-drew-field-database-connection.md).

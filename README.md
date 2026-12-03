@@ -68,3 +68,8 @@ Review the [original paper sketches and frontend prototype brief](docs/prototype
 ## Reviewed website and current context — December 1, 2026
 
 The current prototype includes the reviewed public redesign, full-tab visual editor, responsive manipulation, donor/volunteer journeys, prospective collaborator strip, chart-first KPI previews and sample social platform access points. Daniel authorized pushing this source and research to main after review; earlier local-only statements are historical. See the [release handoff](docs/handoffs/2026-12-01-daniel-reviewed-site-release.md), [research brief](docs/research/solomon-islands-story-context-2026-12-01.md) and [work log](docs/ai-work-log.md). A main source push does not update the separate gh-pages demo or deploy AWS. Production data/authentication/persistence and original course acceptance remain open.
+
+
+## Local field database connection work
+
+The `codex/field-db-connection` branch adds the isolated offline `/field/` app plus an initial text-visit submission/private staff-review connection. It is disabled by default and has not been deployed. `npm run build --prefix prototype` builds both public/admin and field entries. See [owner enablement and test scope](docs/handoffs/2026-12-02-drew-field-database-connection.md). Other observation types, photos and public-result integration remain pending.
