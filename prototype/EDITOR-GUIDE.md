@@ -10,6 +10,19 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
 
+## Animate an element
+
+Select an item on the canvas or in **Elements**, then open **Animation** in the inspector. On a phone, tap the item to open the inspector.
+
+1. Choose **Entrance** or **Exit**. Each has its own settings. For example, choose **Slide up** for the entrance and **Fade** for the exit.
+2. Choose an effect and adjust **Duration** for speed or **Delay** for how long to wait. Both use milliseconds. A slide also has a **Distance** in pixels. Press Enter or leave a field to apply it.
+3. Choose **Play entrance** or **Play exit** to see that movement in place. Try **Preview mode** and scroll to see when it plays. On a phone, Play switches back to the canvas.
+4. Choose **Save draft** to keep the change private. Publish after review. To clear one effect, select its phase and choose **Remove**. **Undo** restores it.
+
+An entrance plays when the item first appears. An exit plays near the edge as you scroll past. With both set, the entrance replays when the item comes back into view. If you stop scrolling partway through an exit, the item returns so it stays readable. If Reduce Motion is on, the item stays still.
+
+Animations apply across screen sizes. Choosing **Page default** restores the original entrance, which can include movement built into the template. Choosing **None** clears the exit.
+
 ## Frame a photo
 
 Select a supported photo whose frame crops part of the original. Under **Photo framing**, tap or drag the point on the full image. The outline shows what fits. You can also use arrow keys, press Enter to center, or enter exact X and Y percentages. The picker stays hidden while the image loads and when the entire picture already fits. This keeps the original image file intact.
