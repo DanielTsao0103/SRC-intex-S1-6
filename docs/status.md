@@ -1,6 +1,8 @@
 # Project status
 
-**December 3 in-app staff MFA is in staging development.** The [production handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records a separate staging API client, a local login using the employee design, the tested owner linking scripts and a locally checked production template. AWS denied pool creation. Real in-app phone verification, production provisioning and approved employee links are pending. The hosted login remains unchanged.
+**December 3 in-app staff MFA is in staging development.** The [production handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records a separate staging API client, a local login using the employee design, the tested owner linking scripts and a locally checked production template. AWS denied pool creation. The [real in-app Viewer sign-in](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) passed after a retry. A separate first-time enrollment invitation was delivered. Production provisioning and approved employee links remain pending. The hosted login remains unchanged.
+
+**December 3 admin QA, verified locally.** The [mobile staff review](handoffs/2026-12-03-admin-mobile.md) covers the overview, inquiry queue and detail. The hosted build passed 87 role and navigation checks against a disposable database. Live rollout requires a separate receipt.
 
 **December 3 workflow QA, local verification.** The [workflow review](handoffs/2026-12-03-workflow-and-speed.md) covers all inquiry status queues, staff assignment recovery, field paging beyond 100 visits, editor conflicts, navigation, fewer downloads and offline reload. Release verification will follow separately. Field media and business metrics remain device-only. Email delivery and approved financial and impact totals remain open.
 

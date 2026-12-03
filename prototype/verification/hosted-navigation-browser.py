@@ -17,6 +17,13 @@ def check_navigation(page: Page, base: str, role: str) -> None:
     page.get_by_role('button', name='Log in', exact=True).press('Enter')
     expect(page.get_by_role('heading', name='Staff overview')).to_be_focused()
 
+    # A narrow phone must still show actionable work before the first scroll.
+    expect(page.locator('.admin-count').first).to_be_visible()
+    expect(page.locator('a[href="#/admin/settings"]:visible')).to_have_count(1)
+    assert page.locator('.staff-header a, .workspace-actions a').evaluate_all(
+        'links => links.every(link => link.getBoundingClientRect().height >= 44)')
+    assert page.locator('.admin-metrics section').evaluate_all(
+        'rows => rows.filter(row => row.getBoundingClientRect().bottom <= innerHeight).length >= 3')
     can_edit = role in {'Admin', 'Editor'}
     field_link = page.locator('.admin-metrics a[href*="field-review"]')
     expect(field_link).to_have_count(int(can_edit))

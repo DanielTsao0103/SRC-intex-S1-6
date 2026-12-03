@@ -1,0 +1,52 @@
+/* Hosted staff queues keep native table headers and links at every width. */
+.live-inbox, .live-inquiry { container-type: inline-size; }
+.staff-site .staff-workspace-shell .live-inbox .inbox-filters { gap: .25rem 1rem; }
+.staff-site .live-inbox .check-label { gap: .5rem; }
+.staff-site .live-inbox .inbox-advanced { margin-block: .25rem .5rem; }
+.staff-site .live-inbox > [role="status"] { margin-block: .5rem; }
+.staff-site .live-inbox .admin-table-scroll { margin-block: .5rem 1rem; }
+.staff-site .live-inbox table { table-layout: fixed; }
+.staff-site .live-inbox caption { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
+.staff-site .live-inbox thead th:first-child { width: 34%; }
+.staff-site .live-inbox thead th:nth-child(2) { width: 19%; }
+.staff-site .live-inbox :is(th, td) { min-width: 0; vertical-align: middle; }
+.staff-site .live-inbox th[scope="row"] { white-space: normal; }
+.staff-site .live-inbox tbody th a {
+  display: flex; flex-direction: column; align-items: start; justify-content: center; white-space: normal;
+  min-height: 44px; text-decoration: none; line-height: 1.4;
+}
+.live-inbox .inquiry-name { text-decoration: underline; text-underline-offset: .18em; }
+.live-inbox .inquiry-meta, .live-inbox .inquiry-compact {
+  color: #465770; font-weight: 400; font-size: .8125rem; margin-top: .15rem;
+}
+.live-inbox .inquiry-compact { display: none; }
+.live-inbox .inquiry-name, .staff-site .live-inquiry h1 {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; max-width: 100%;
+}
+.staff-site .live-inquiry h1 { margin-block: .4rem; }
+.staff-site .live-inquiry .inquiry-summary { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin-block: .4rem; }
+.live-inquiry .inquiry-summary time { color: #465770; font-size: .875rem; align-self: center; }
+.staff-site .live-inquiry .inquiry-original { margin-top: 0; border-top: 0; }
+.live-inquiry .inquiry-reference {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  color: #465770; font-size: .8125rem; margin-bottom: .5rem;
+}
+.live-inquiry .inquiry-reference code { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.live-inquiry .inquiry-updates { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem .5rem; }
+.live-inquiry .inquiry-updates p { grid-column: 1 / -1; }
+.live-inquiry .inquiry-updates .admin-control { min-width: 0; margin: 0; }
+.staff-site .live-inquiry .inquiry-updates button, .staff-site .live-inquiry .inquiry-reference button { min-height: 44px; }
+@container (max-width: 40rem) {
+  /* Keep owner and receipt time with their respective cells instead of forcing horizontal scrolling. */
+  .staff-site .live-inbox tr > :nth-child(n + 3) { display: none; }
+  .staff-site .live-inbox thead th:first-child { width: 59%; }
+  .staff-site .live-inbox thead th:nth-child(2) { width: 41%; }
+  .staff-site .live-inbox .admin-table-scroll :is(th, td) { padding: .625rem; }
+  .live-inbox .inquiry-compact { display: block; }
+  .live-inquiry .inquiry-reference code { flex: 1 1 8rem; }
+}
+@container (min-width: 44rem) {
+  .live-inquiry .inquiry-updates { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
+  .live-inquiry .inquiry-updates button:first-of-type { margin-right: 1rem; }
+}

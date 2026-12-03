@@ -6,7 +6,15 @@
 
 **Verified result.** In the project account, `Intex-AppDeployer` could list one pool in `us-west-1`, the staging pool. AWS denied `cognito-idp:CreateUserPool` and `cloudformation:ValidateTemplate`. A follow-up inventory still showed only staging. The [production template](../../ops/cognito/staff-production.json) passed local cfn-lint for us-west-1. No production pool, staff invitations, database changes, links or live settings were made.
 
-A separate public test client named `src-staff-local-in-app` was created and read back in the existing staging pool. It allows `ALLOW_USER_PASSWORD_AUTH` only, with ten-minute challenges and no OAuth redirects. Existing test identities were confirmed. The earlier [release](2026-12-03-staff-mfa-release.md) tested real phone enrollment and recovery through Managed Login. The new API flow needs independent real phone testing.
+A separate public test client named `src-staff-local-in-app` was created and read back in the existing staging pool. It allows `ALLOW_USER_PASSWORD_AUTH` only, with ten-minute challenges and no OAuth redirects. Existing test identities were confirmed. The earlier [release](2026-12-03-staff-mfa-release.md) tested real phone enrollment and recovery through Managed Login. Returning sign-in on the new API flow passed with a real phone as recorded below.
+
+## Returning sign-in on December 3
+
+**Verified result.** Daniel completed the in-app staging login. CloudTrail for the dedicated client recorded sign-in at 08:42:37 UTC, a code mismatch at 08:42:49 and a successful software-token response at 08:43:00. The local app showed the expected Viewer in a fresh tab and after reload. No new enrollment was required. This verifies the returning flow on the public staging client. The confidential production client still needs a separate rehearsal.
+
+The code field now accepts keyboard input immediately on the returning screen and after a retry. First-time setup keeps focus above the QR instructions. Automated browser checks verified an empty focused field after a mismatch, preservation of pairing help and keyboard-only verification.
+
+**Separate enrollment test.** Daniel authorized one additional staging invitation. The operator checked the staging pool and confirmed the test username was unused before creating it. Cognito returned the initial password-change state and Gmail showed a matching invitation. The two existing accounts were left intact. Run `node deploy/beanstalk/demo/staging.mjs --onboarding` with the approved `STAGING_DEMO_SUB` and distinct `STAGING_ONBOARDING_SUB` to reproduce the [isolated onboarding demo](http://onboarding.localhost:4193/#/login). The new identity maps to a disposable Viewer. Do not store invitation contents in the repository.
 
 ## Staging test
 
@@ -28,6 +36,6 @@ Run the existing staging app with `node deploy/beanstalk/demo/staging.mjs --in-a
 
 ## Verification and limits
 
-Local tests passed for the owner link and counts, 41 initial backend and release checks (43 after incorporating PR #51), both frontend builds, 24 frontend verification suites, and browser checks at 320, 390, 768 and 1280 px. The in-app tests used simulated AWS responses for enrollment, returning login and retry. The existing synthetic phone demo and Managed Login staging form checks also passed. Physical app installation, screen-reader acceptance, a real in-app challenge, production mapping and activation remain outstanding.
+Local tests passed for the owner link and counts, 41 initial backend and release checks (43 after incorporating PR #51), both frontend builds, 24 frontend verification suites, and browser checks at 320, 390, 768 and 1280 px. The in-app tests used simulated AWS responses for enrollment, returning login and retry. The existing synthetic phone demo and Managed Login staging form checks also passed. Physical app installation, screen-reader acceptance, first-time in-app enrollment, production mapping and activation remain outstanding.
 
 The application server transiently handles passwords and passcodes in this mode. Keep request body logging off. Each challenge uses a short-lived database record and a browser-bound HttpOnly cookie. The existing flow table holds challenge metadata and the provider session in its nonce and verifier fields. The pairing key and QR are delivered only for setup and generated locally without a third-party QR service. AWS tokens remain on the server. The existing signed [MFA assurance checks](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html) and active issuer/subject mapping still gate app sessions.

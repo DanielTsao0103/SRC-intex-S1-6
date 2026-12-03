@@ -117,6 +117,7 @@ function EmployeeSignIn() {
   const [error, setError] = useState('');
   const [value, setValue] = useState('');
   const heading = useRef<HTMLHeadingElement>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
   const step = challenge?.step ?? 'password';
   const code = step === 'code' || step === 'setup';
   const first = step === 'password';
@@ -125,9 +126,12 @@ function EmployeeSignIn() {
     setChallenge(null); setValue(''); setShow(false); setError(message);
   }
   useEffect(() => {
-    heading.current?.focus();
+    // Keep the QR and setup instructions in view on the first pairing screen.
+    // Returning staff and anyone retrying a code can start typing immediately.
+    if (step === 'code' || (step === 'setup' && challenge?.retry)) codeInput.current?.focus();
+    else heading.current?.focus();
     document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
-  }, [step, first]);
+  }, [challenge, step]);
   useEffect(() => {
     if (!challenge) return;
     const timer = window.setTimeout(() => reset('Your sign-in expired. Enter your password again.'), challenge.expiresIn * 1000);
@@ -170,7 +174,7 @@ function EmployeeSignIn() {
       <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>
     <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
       step === 'setup' ? 'Set up your app' : 'Enter your code'}</h1>
-    <p className="login-lead">{first ? 'Use your staff username and password. New here? Use the temporary password in your invitation.' :
+    <p className="login-lead" id="login-instructions">{first ? 'Use your staff username and password. New here? Use the temporary password in your invitation.' :
       step === 'new-password' ? 'Replace your temporary password with one only you know.' :
       step === 'setup' ? 'Connect your authenticator once. It can then make codes without cell service.' :
       <>Open your authenticator app and find the six-digit code for <strong>{username.trim()}</strong>.</>}</p>
@@ -191,10 +195,10 @@ function EmployeeSignIn() {
             value={username} disabled={busy} onChange={event => setUsername(event.target.value)} />
         </label>}
         {code ? <label className="login-field">Six-digit code
-          <input className="login-digits" type="text" inputMode="numeric" autoComplete="one-time-code" name="code"
+          <input ref={codeInput} className="login-digits" type="text" inputMode="numeric" autoComplete="one-time-code" name="code"
             required pattern="[0-9]{6}" placeholder="000 000" spellCheck={false} value={value} disabled={busy}
             onChange={event => setValue(event.target.value.replace(/\s/g, '').replace(/[^0-9]/g, '').slice(0, 6))}
-            aria-invalid={Boolean(error)} aria-describedby="login-code-help login-error" />
+            aria-invalid={Boolean(error)} aria-describedby="login-instructions login-code-help login-error" />
         </label> : <div className="login-field">
           <label htmlFor="employee-password">{first ? 'Password' : 'New password'}</label>
           <span className="login-password">

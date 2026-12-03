@@ -9,10 +9,12 @@ import { createDemoDatabase } from './demo-database.mjs';
 
 // Keep this separate from both production configuration and the synthetic localhost provider.
 const host = '127.0.0.1';
-const inApp = process.argv.includes('--in-app');
-const port = inApp ? 4192 : 4191;
-// Use a different browser host so the two staging apps do not share cookies.
-const origin = `http://${inApp ? 'localhost' : host}:${port}`;
+const onboarding = process.argv.includes('--onboarding');
+const inApp = onboarding || process.argv.includes('--in-app');
+const port = onboarding ? 4193 : inApp ? 4192 : 4191;
+// Cookies are host-specific, not port-specific. Isolate each disposable database.
+const browserHost = onboarding ? 'onboarding.localhost' : inApp ? 'localhost' : host;
+const origin = `http://${browserHost}:${port}`;
 const poolId = 'us-west-1_m4bP8nAqx';
 const config = {
   origin, poolId, inApp,
@@ -22,18 +24,19 @@ const config = {
   clientId: inApp ? '5luendgc7oul51f2vejj0p00vf' : '3iqq4u9co6hqsnlqoom271gq5q',
 };
 const subject = process.env.STAGING_DEMO_SUB;
-const recoverySubject = process.env.STAGING_RECOVERY_SUB;
+const recoverySubject = onboarding ? process.env.STAGING_ONBOARDING_SUB : process.env.STAGING_RECOVERY_SUB;
+if (onboarding && !recoverySubject) throw new Error('The onboarding demo requires a separate invited Viewer.');
 const subjectPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 if (!subjectPattern.test(subject ?? '')) {
   throw new Error('Set STAGING_DEMO_SUB to the invited staging user’s immutable Cognito subject.');
 }
 if (recoverySubject !== undefined && (!subjectPattern.test(recoverySubject)
     || recoverySubject.toLowerCase() === subject.toLowerCase())) {
-  throw new Error('STAGING_RECOVERY_SUB must identify a separate staging test user.');
+  throw new Error('The Viewer must identify a separate staging test user.');
 }
 const dist = new URL('../../../prototype/dist/', import.meta.url);
 await readFile(new URL('index.html', dist));
-const query = await createDemoDatabase(config.issuer, subject, recoverySubject);
+const query = await createDemoDatabase(config.issuer, subject, recoverySubject, { onboarding });
 const auth = createAuthRouter({ query, cognito: config,
   challenge: inApp ? createStaffChallenge({ config, query }) : null });
 const app = express();

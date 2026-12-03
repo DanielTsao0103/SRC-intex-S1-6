@@ -1964,3 +1964,15 @@ Daniel requested production preparation, employee links and MFA inside the curre
 ## 2026-12-03T08:36:39Z-daniel-in-app-integration
 
 For Daniel's production preparation, Codex reconciled [draft PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) on `daniel/staff-cognito-in-app` with the navigation and server updates in [PR #51](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/51). Preserved both work logs, decisions and status updates. The combined build, 43 backend and release checks, link checks, in-app browser simulation and Managed Login form passed. [Real in-app phone verification and production setup](handoffs/2026-12-03-in-app-staff-mfa.md) are still pending for Daniel and the infrastructure owners. No live changes from this branch.
+
+## 2026-12-03T08:41:00Z-daniel-admin-mobile
+
+Daniel asked Codex to focus on the admin pages and preserve Ivy’s homepage. On `daniel/staff-first-screen`, the staff layout, overview and inquiry pages now put useful actions earlier and keep the narrow inbox readable. The [staff QA handoff](handoffs/2026-12-03-admin-mobile.md), status and decision register record the scope and evidence.
+
+**Verified locally.** Synthetic data passed the dashboard, editor and role checks, including 87 navigation checks. Four queues fit on the narrow phone screen, up from one. Test doubles covered clipboard success. Physical devices and live verification remain separate. Daniel’s release owner should confirm AWS and record the readback after deployment.
+
+## 2026-12-03T08:49:39Z-daniel-in-app-viewer
+
+Daniel confirmed sign-in and authorized a single additional first-time setup invitation. Codex on `daniel/staff-cognito-in-app` confirmed the [returning Viewer session](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) and successful Cognito retry. Improved [code entry](../prototype/src/routes/public/Login.tsx) and [keyboard coverage](../prototype/verification/staff-mfa-browser.py), reconciled PR #53, and isolated the new test in the staging demo and demo database. [Status](status.md) and [decision](decisions.md) distinguish the enrollment test from production.
+
+**Verified result.** Both builds, 24 frontend suites, in-app browser checks, the Managed Login form and the synthetic phone rehearsal passed. Confirmed one staging invitation and a separate local Viewer mapping. [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) stays in draft for Daniel's first-time test. Production remains blocked on the AWS owner and verified employee mapping.

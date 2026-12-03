@@ -102,12 +102,27 @@ def check_queue(page: Page, base: str) -> None:
     status.select_option('New')
     row = page.locator('.admin-workspace tbody th a').first
     expect(row).to_have_attribute('href', re.compile(r'\?status=New$'))
-    inquiry_id = row.inner_text()
+    inquiry_id = row.get_attribute('href').split('?')[0].split('/')[-1]
+    name = row.locator('.inquiry-name').text_content()
+    assert name and name != inquiry_id
+    expect(row).to_contain_text(inquiry_id[:12])
+    page.set_viewport_size({'width': 320, 'height': 740})
+    assert page.locator('.admin-table-scroll').evaluate('el => el.scrollWidth <= el.clientWidth')
+    # Keep clipboard verification isolated to the test page.
+    page.evaluate('''Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: {writeText: async value => {window.testCopy = value}}
+    })''')
     search.fill(inquiry_id)
     expect(page.locator('.admin-workspace tbody tr')).to_have_count(1)
     for use_browser_back in (False, True):
         row.press('Enter')
-        expect(page.get_by_role('heading', name='Inquiry ' + inquiry_id, exact=True)).to_be_visible()
+        expect(page.locator('main h1')).to_have_text(name)
+        expect(page.locator('.inquiry-reference code')).to_have_text(inquiry_id)
+        expect(page.get_by_label('Status', exact=True)).to_have_value('New')
+        page.get_by_role('button', name='Copy ID').press('Enter')
+        expect(page.get_by_text('ID copied.', exact=True)).to_be_visible()
+        assert page.evaluate('window.testCopy') == inquiry_id
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         if use_browser_back:
             page.go_back()
         else:
@@ -115,7 +130,7 @@ def check_queue(page: Page, base: str) -> None:
         expect(search).to_have_value(inquiry_id)
         expect(status).to_be_visible()
         expect(status).to_have_value('New')
-        expect(row).to_have_text(inquiry_id)
+        expect(row.locator('.inquiry-name')).to_have_text(name)
 
     page.set_viewport_size({'width': 360, 'height': 800})
     page.get_by_label('Archived inquiries', exact=True).press('Space')

@@ -1,8 +1,16 @@
 # Decision register
 
+## December 3 first-time in-app enrollment test
+
+**Confirmed decision.** Daniel authorized one new [staging invitation](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) to test onboarding without resetting either existing factor. Keep this Viewer in its own loopback app and disposable database. The approval covers this staging test only.
+
 ## December 3 in-app employee authentication
 
 **Confirmed decision.** Daniel wants Cognito setup and codes inside the employee login screen. The [in-app flow](handoffs/2026-12-03-in-app-staff-mfa.md) replaces the planned production redirect with server-side Cognito challenges, while retaining the earlier Managed Login test. The app server now handles credentials transiently in this optional mode. Keep it disabled on production until the real flow, account mappings and cutover have been verified.
+
+## December 3, 2026 - Prioritize the admin workspace
+
+**Confirmed direction from Daniel.** Preserve Ivy’s public design. Focus simplification on staff tasks. Keep one Settings entry, identify inbox records at a glance and keep status and owner updates explicit. See the [admin mobile checks](handoffs/2026-12-03-admin-mobile.md).
 
 ## December 3, 2026 - Release only confirmed workflow results
 
