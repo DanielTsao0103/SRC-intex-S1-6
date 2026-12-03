@@ -1,3 +1,4 @@
+import { participantLabels } from '../../data/partnership';
 import { AiInquiryPanel } from './AiReview';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { inquiryTypes, pillars, typeLabels } from '../../fixtures/public';
@@ -233,6 +234,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
               <span className="inquiry-name">{viewer ? reference : row.name}</span>
               <span className="inquiry-meta">{typeLabels[row.type]}{!viewer && ` · ${reference}`}</span>
             </a>
+            {row.hasPartnership && !viewer && <StatusBadge>Partnership details</StatusBadge>}
             <span className="inquiry-compact">{received}</span>
           </th>
           <td>{row.status}
@@ -373,6 +375,23 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         <span>{original && `${typeLabels[item.type]} · `}<strong>{item.status}</strong></span>
         <time dateTime={item.received}>{timestamp(item.received)}</time>
       </p>
+      {original && canReadContact && item.messages?.length ? <p className="inquiry-summary">
+        {item.messages.map(message => <span key={message.kind}>
+          {message.kind === 'acknowledgment' ? 'Confirmation' : 'Staff alert'} · {message.status === 'captured' ? 'Local preview' :
+            message.status === 'accepted' ? 'Accepted by email provider' : message.status === 'unknown' ? 'Check delivery before retrying' : message.status}
+        </span>)}
+      </p> : null}
+      {original && canReadContact && item.partnership && <Panel title="Partnership details">
+        <p>Received {timestamp(item.partnership.submittedAt)}</p>
+        <dl className="admin-details">
+          <div><dt>Representing</dt><dd>{item.partnership.participant === 'person' ? 'Individual' : participantLabels[item.partnership.participant]}</dd></div>
+          {item.partnership.organization && <div><dt>Organization</dt><dd>{item.partnership.organization}</dd></div>}
+          {item.partnership.role && <div><dt>Role</dt><dd>{item.partnership.role}</dd></div>}
+          <div><dt>Goal</dt><dd>{item.partnership.goal}</dd></div>
+          <div><dt>Start time</dt><dd>{item.partnership.timing}</dd></div>
+          {item.partnership.details && <div><dt>More information</dt><dd>{item.partnership.details}</dd></div>}
+        </dl>
+      </Panel>}
       <div className="inquiry-reference">
         <code>{item.id}</code>
         <button type="button" className="button-secondary" onClick={() => copyReference(item.id)}>Copy ID</button>

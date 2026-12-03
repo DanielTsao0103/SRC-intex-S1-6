@@ -1,4 +1,4 @@
--- Effective application privileges at migration 101. Run as the migration owner.
+-- Effective application privileges at migration 104. Run as the migration owner.
 BEGIN;
 SET LOCAL search_path=pg_catalog;
 DO $guard$
@@ -86,6 +86,7 @@ GRANT insert ON
   src_course.inquiry_authentication,
   src_course.inquiry_contact,
   src_course.inquiry_note,
+  src_course.inquiry_partnership,
   src_course.inquiry_pillar,
   src_course.inquiry_revision,
   src_course.inquiry_routing,

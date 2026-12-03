@@ -10,7 +10,7 @@ const serialize=row=>({id:row.run_ref,purpose:row.purpose,status:row.status,vers
   createdAt:row.created_at,reviewedAt:row.reviewed_at,model:row.model,provider:row.provider,
   ...safeJson(row.output_text),reviewHistory:row.review_history ?? [],
   suggestedOwnerQueue:row.purpose==='triage' ? (safeJson(row.output_text)?.output?.potentialSpam ? 'general' : aiQueues[safeJson(row.output_text)?.output?.inquiryType] ?? 'general') : null});
-const inquirySql=`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,
+const inquirySql=`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,r.submitted_organization,
   coalesce((SELECT array_agg(pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS pillars,
   coalesce((SELECT array_agg(support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS support
   FROM src_course.inquiry q JOIN LATERAL(SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE q.inquiry_ref=$1`;
@@ -51,7 +51,7 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
       });
       if(prepared.existing)return serialize(prepared.existing);
       let result;
-      if(manual)result={ok:true,output:purpose==='triage'?{inquiryType:'other',pillar:'unknown',likelyValue:'unknown',potentialSpam:false,reason:'Manual recommendation awaiting staff completion.'}:purpose==='reply_draft'?{subject:'Thank you for your interest in SR&C',body:'Thank you for getting in touch. A staff member will review your inquiry.'}:{body:'Here is an update drawn from approved field records.'},provider:'manual',model:'manual',costUsd:0};
+      if(manual)result={ok:true,output:purpose==='triage'?{participantType:'unknown',inquiryType:'other',pillar:'unknown',likelyValue:'unknown',potentialSpam:false,reason:'Manual recommendation awaiting staff completion.'}:purpose==='reply_draft'?{subject:'Thank you for your interest in SR&C',body:'Thank you for getting in touch. A staff member will review your inquiry.'}:{body:'Here is an update drawn from approved field records.'},provider:'manual',model:'manual',costUsd:0};
       else result=await provider.generate(purpose,prepared.projection);
       return tx(async query=>{
         const {rows:[row]}=await query(`UPDATE src_course.ai_run SET output_text=$2,status=$3,model=$4,provider=$5,row_version=row_version+1

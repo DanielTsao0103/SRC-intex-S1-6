@@ -4195,6 +4195,78 @@
       "default_value": null
     },
     {
+      "table_name": "inquiry_partnership",
+      "column_name": "inquiry_id",
+      "position": 1,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "participant_type",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "organization_name",
+      "position": 3,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "contact_role",
+      "position": 4,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "goal",
+      "position": 5,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "timing",
+      "position": 6,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "details",
+      "position": 7,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership",
+      "column_name": "submitted_at",
+      "position": 8,
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": "clock_timestamp()"
+    },
+    {
       "table_name": "inquiry_pillar",
       "column_name": "inquiry_revision_id",
       "position": 1,
@@ -11520,6 +11592,109 @@
       "target_table": null,
       "target_columns": null,
       "definition": "PRIMARY KEY (inquiry_note_id)"
+    },
+    {
+      "constraint_name": "inquiry_partnership_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "participant_type",
+        "organization_name",
+        "contact_role"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (\nCASE\n    WHEN (participant_type = 'person'::text) THEN ((organization_name IS NULL) AND (contact_role IS NULL))\n    ELSE ((organization_name IS NOT NULL) AND (contact_role IS NOT NULL))\nEND)"
+    },
+    {
+      "constraint_name": "inquiry_partnership_contact_role_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "contact_role"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(contact_role)) >= 1) AND (length(btrim(contact_role)) <= 120)))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_details_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "details"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(details)) >= 1) AND (length(btrim(details)) <= 1000)))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_goal_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "goal"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(goal)) >= 1) AND (length(btrim(goal)) <= 1000)))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_inquiry_id_fkey",
+      "kind": "f",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "inquiry_id"
+      ],
+      "target_table": "inquiry",
+      "target_columns": [
+        "inquiry_id"
+      ],
+      "definition": "FOREIGN KEY (inquiry_id) REFERENCES inquiry(inquiry_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "inquiry_partnership_organization_name_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "organization_name"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(organization_name)) >= 1) AND (length(btrim(organization_name)) <= 200)))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_participant_type_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "participant_type"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((participant_type = ANY (ARRAY['person'::text, 'university'::text, 'business'::text, 'institution'::text])))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_pkey",
+      "kind": "p",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "inquiry_id"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (inquiry_id)"
+    },
+    {
+      "constraint_name": "inquiry_partnership_timing_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "timing"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(timing)) >= 1) AND (length(btrim(timing)) <= 160)))"
     },
     {
       "constraint_name": "inquiry_pillar_fk1",

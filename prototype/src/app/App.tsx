@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
 import { navigate, useRoute } from './router';
 import { PublicPageNotice, StaticPage } from '../routes/public/Pages';
+import { Partnership } from '../routes/public/Partnership';
 import { Inquiry, InquiryDone, type InquiryReceipt } from '../routes/public/Inquiry';
 import { Admin } from '../routes/admin';
 import { StaffGate } from '../routes/admin/StaffGate';
@@ -49,6 +50,7 @@ export function App() {
   }
   function renderRoute() {
     const { path } = route;
+    if (path === '/inquiry/partnership') return <Partnership key={route.key} token={route.query.get('key') ?? ''} />;
     if (publication.loading) return <p className="public-notice" role="status">Loading page…</p>;
     if (publication.failed) return <PublicPageNotice title="Page could not load">
       <button type="button" className="pill pill-dark" onClick={publication.retry}>Try again</button>

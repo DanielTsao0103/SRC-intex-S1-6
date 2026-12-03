@@ -5,7 +5,8 @@ import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPane
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { MediaConsent } from './MediaConsent';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { mailMode } from '../../data/partnership';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
 import { History, Panel, Table, Title } from './shared';
@@ -73,14 +74,33 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     </details>
   </>;
 }
+function InquiryDelivery() {
+  const [mode, setMode] = useState('loading');
+  useEffect(() => {
+    const controller = new AbortController();
+    mailMode(controller.signal).then(({ data }) => setMode(data)).catch(() => {
+      if (!controller.signal.aborted) setMode('unavailable');
+    });
+    return () => controller.abort();
+  }, []);
+  const descriptions: Record<string, string> = {
+    loading: 'Checking the email service…',
+    unavailable: 'Delivery status is unavailable. Check the inbox for new inquiries.',
+    off: 'Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.',
+    capture: 'Local preview only. Confirmations and staff alerts go to the test mailbox.',
+    ses: 'New inquiries queue a confirmation with a private form and an alert for staff. Open an inquiry to see its delivery status.',
+  };
+  return <Panel title="Inquiry emails">
+    <p role="status">{descriptions[mode]}</p>
+    <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>
+  </Panel>;
+}
+
 export function Email() {
   if (liveInquiries) return <>
     <Title>Email</Title>
+    <InquiryDelivery />
     <AiDonorUpdates />
-    <Panel title="Manual follow-up">
-      <p>Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.</p>
-      <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>
-    </Panel>
   </>;
   return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>;
 }

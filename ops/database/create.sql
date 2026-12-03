@@ -52,6 +52,7 @@ INSERT INTO pg_temp.src_expected VALUES (34, '100_staff_enrollment.sql', '9eb18f
 INSERT INTO pg_temp.src_expected VALUES (35, '101_android_pairing.sql', '6bf813ff51e1a7b7e2687476fe61f183f8f0c0c87a58621e7a387a4c80faacfa');
 INSERT INTO pg_temp.src_expected VALUES (36, '102_field_verified_photo_release.sql', 'c62b6db2f07d91ab14f9adc8df43fdb4abe7090a53f7443874fcf7d0a23e8c60');
 INSERT INTO pg_temp.src_expected VALUES (37, '103_field_session_stepup.sql', '3c87e864698caddee3dcb137f1de99c7bd6667b063c103ab0b467fa8ead73da3');
+INSERT INTO pg_temp.src_expected VALUES (38, '104_inquiry_partnership.sql', '355676be4aa84dffdf23d2c44d7fb48415b0758e80ac2539557d4fdcab14430d');
 
 DO $history$
 BEGIN
@@ -3240,6 +3241,30 @@ GRANT SELECT,INSERT,UPDATE ON field_mfa_enrollment,field_mfa_proof TO intex_app;
 GRANT SELECT,INSERT,DELETE ON field_mfa_recovery TO intex_app;
 $migration$;
     INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='103_field_session_stepup.sql';
+  END IF;
+END $apply$;
+
+-- 104_inquiry_partnership.sql
+DO $apply$
+BEGIN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='104_inquiry_partnership.sql') THEN
+    EXECUTE $migration$-- A guest may complete an invitation once. Keep the original contact and inquiry unchanged.
+CREATE TABLE inquiry_partnership (
+  inquiry_id bigint PRIMARY KEY REFERENCES inquiry(inquiry_id) ON DELETE RESTRICT,
+  participant_type text NOT NULL CHECK (participant_type IN ('person','university','business','institution')),
+  organization_name text CHECK (length(btrim(organization_name)) BETWEEN 1 AND 200),
+  contact_role text CHECK (length(btrim(contact_role)) BETWEEN 1 AND 120),
+  goal text NOT NULL CHECK (length(btrim(goal)) BETWEEN 1 AND 1000),
+  timing text NOT NULL CHECK (length(btrim(timing)) BETWEEN 1 AND 160),
+  details text CHECK (length(btrim(details)) BETWEEN 1 AND 1000),
+  submitted_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  CHECK (CASE WHEN participant_type='person' THEN organization_name IS NULL AND contact_role IS NULL
+              ELSE organization_name IS NOT NULL AND contact_role IS NOT NULL END)
+);
+CREATE TRIGGER partnership_history BEFORE UPDATE OR DELETE ON inquiry_partnership
+  FOR EACH ROW EXECUTE FUNCTION reject_history_mutation();
+$migration$;
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='104_inquiry_partnership.sql';
   END IF;
 END $apply$;
 COMMIT;

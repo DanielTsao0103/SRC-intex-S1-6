@@ -68,7 +68,7 @@ export function createPage(label:string,slug:string,source?:PageId): string | nu
 }
 export function availableSlug(slug:string,id:string):boolean {
   if(typeof slug!=='string'||(id==='home'&&slug!=='/')||(!safeSlug(slug)&&slug!=='/'&&!/^\/pillars\/[a-z-]+$/.test(slug)))return false;
-  if(['/inquiry','/inquiry/done','/admin','/field','/mentorship','/our-work'].includes(slug))return false;
+  if(['/inquiry','/inquiry/done','/inquiry/partnership','/admin','/field','/mentorship','/our-work'].includes(slug))return false;
   return !Object.entries(getDemoState().editor).some(([key,p])=>key!==id&&(p.draft.meta?.slug===slug||p.published.meta?.slug===slug||p.aliases?.includes(slug)));
 }
 /** Deletion is recoverable until the user explicitly empties that item from trash. */

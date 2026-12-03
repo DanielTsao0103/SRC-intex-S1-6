@@ -29,7 +29,7 @@ function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
   }
   return <Panel title={donor?'Donor update drafts':'AI assistance'}>
     <p>{donor?'Uses approved, publicly cleared field figures for the selected month. Figures and source references are added by the application.':'Uses selected inquiry fields and coarse message signals. Names, contact details, raw messages, photos and private notes are never sent to the model.'}</p>
-    <p>Suggestions can be wrong. Staff review is required. Nothing is emailed or published automatically.</p>
+    <p>Review AI suggestions before using them. Staff must approve each draft.</p>
     {!configured&&<p>The AI service is not configured. Manual drafts remain available.</p>}
     {donor&&<Control label="Reporting month"><input type="month" required value={month} onChange={event=>setMonth(event.target.value)} /></Control>}
     <div className="admin-filters">
@@ -65,6 +65,13 @@ function AiRunReview({row,onChange}:{row:AiRun;onChange:(row:AiRun)=>void}){
     {row.output&&<>
       {row.purpose==='triage'?<>
         {([['inquiryType','Suggested category',['donor','funder','university','business','volunteer/mentor','other']],['pillar','Suggested pillar',['education','basic-needs','job-creation','unknown']],['likelyValue','Opportunity fit',['low','medium','high','unknown']]] as const).map(([key,label,values])=><Control key={key} label={label}><select disabled={!editable||busy} value={String(output[key])} onChange={e=>change(key,e.target.value)}>{values.map(value=><option key={value}>{value}</option>)}</select></Control>)}
+        {typeof output.participantType === 'string' && <Control label="Suggested affiliation">
+          <select disabled={!editable || busy} value={output.participantType} onChange={e => change('participantType', e.target.value)}>
+            <option value="unknown">Unclear</option><option value="person">Individual</option>
+            <option value="university">University or college</option><option value="business">Business</option>
+            <option value="institution">Other organization</option>
+          </select>
+        </Control>}
         <label><input type="checkbox" disabled={!editable||busy} checked={output.potentialSpam===true} onChange={e=>change('potentialSpam',e.target.checked)} />Possible spam</label>
         <Control label="Triage explanation"><textarea maxLength={600} disabled={!editable||busy} value={String(output.reason??'')} onChange={e=>change('reason',e.target.value)} /></Control>
         <p>Suggested queue: {row.suggestedOwnerQueue}. Choose an actual staff owner using the inquiry’s manual assignment controls.</p>

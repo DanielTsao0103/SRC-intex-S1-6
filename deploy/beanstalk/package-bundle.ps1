@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'inquiry-mail.mjs', 'partnership.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
         'website-entry.mjs', '.ebextensions/10-db-target.config', '.ebextensions/20-field-operations.config', '.ebextensions/30-ai-assistance.config', 'certs/us-west-1-bundle.pem')) {
 
         $file = Join-Path $PSScriptRoot $entry
