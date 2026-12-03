@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Field app deployed to Beanstalk.** Migrations 102/103 are installed. Operational delivery remains disabled pending eligible accounts, MFA configuration and an approved project or business. See the [production release receipt](ai-work-log.md#2026-12-03t194200z-seth-field-production-release).
+
 **December 3 · AWS field release candidate reconciled.** The existing Beanstalk environment is healthy and serves the practice field app. The complete field release remains pending schema-owner review, verified live migration/configuration and hosted acceptance. See the [release preflight](ai-work-log.md#2026-12-03t184504z-seth-field-aws-release-preflight).
 
 **December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
