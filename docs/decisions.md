@@ -1,5 +1,9 @@
 # Decision register
 
+## Staff database failure diagnostics
+
+Confirmed request from Seth on December 2, 2026. Use small inline alerts at the staff actions backed by PostgreSQL. Implementation decision: expose a safe outage message and a request reference, and write timestamped, structured diagnostics to the Beanstalk web process's standard output. A reason and driver code identify failures without exposing the private RDS connection or staff data. Preserve the existing readiness and runtime access model. [Work log](ai-work-log.md#20261203t010124z-seth-database-failure-alerts)
+
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
 **Confirmed user direction:** continue beyond Seth's completed checkpoint using browser control/AWS CLI, preserving existing resources. This supersedes user-operated-only guidance for this continuation, not the existing course-demo architecture or evidence requirements. **Verified access limit:** available browser is signed into a different account; correct project identity is required. **Implementation boundary:** source publication or serving the current frontend does not establish real backend/database functionality. [Continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).

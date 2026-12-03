@@ -1,5 +1,9 @@
 # Project status
 
+## Staff database outage alerts
+
+On `codex/database-failure-alerts`, employee sign-in, session checks, sign-out, and account management show an inline alert when the staff database request fails. Staff can use the reference in the alert to find the corresponding event in the [Beanstalk application log](../deploy/beanstalk/README.md#troubleshoot-database-failures). See the [work log](ai-work-log.md#20261203t010124z-seth-database-failure-alerts) for verification and release status.
+
 ## Wednesday FigJam evidence · December 2, 2026
 
 The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06?node-id=8405-364) contains the team's backlog, burndown, sprint goal, peer feedback, and five page evaluations. The hosted landing page and four signed-in local admin pages each scored 100/100 on desktop Lighthouse accessibility. The team still needs a deployed save confirmation and matching redacted database row for the working-page demo.

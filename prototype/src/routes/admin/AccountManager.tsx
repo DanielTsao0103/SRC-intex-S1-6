@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
-import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
+import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, sessionChecked, sessionError, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
 const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '' };
 const usernameHint = '3–32 characters. Use letters, numbers, dots, dashes or underscores.';
@@ -20,8 +20,10 @@ function AccountField({ id, label, hint, error, children }: {
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
+  const checkError = useSyncExternalStore(subscribeAuth, sessionError);
   const [search, setSearch] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [fields, setFields] = useState<FieldErrors>({});
   const [form, setForm] = useState(emptyForm);
@@ -31,16 +33,18 @@ export function AccountManager() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    try { setAccounts(await listAccounts()); }
+    try { setAccounts(await listAccounts()); setLoadError(null); }
     catch (error) {
-      setStatus({ kind: 'error', text: authMessage(error) });
+      setLoadError(authMessage(error));
       if (error instanceof AuthError && error.status === 401) await refreshSession().catch(() => {});
     }
   }, []);
-  useEffect(() => { refreshSession().catch(() => {}); }, []);
+  useEffect(() => { if (!sessionChecked()) refreshSession().catch(() => {}); }, []);
   useEffect(() => { if (user?.role === 'Admin') void load(); }, [user?.role, user?.id, load]);
 
-  if (!user) return <section className="account-manager"><h2>Employee accounts</h2><p>Sign in with an Admin account to create employees and set their roles. <a href="#/login">Go to log in</a></p></section>;
+  if (!user) return <section className="account-manager"><h2>Employee accounts</h2>
+    {checkError && <p className="login-error" role="alert">{checkError}</p>}
+    <p>Sign in with an Admin account to create employees and set their roles. <a href="#/login">Go to log in</a></p></section>;
   if (user.role !== 'Admin') return <section className="account-manager"><h2>Employee accounts</h2><p>Only an Admin can create accounts or change roles. You are signed in as {user.username} ({user.role}).</p></section>;
 
   async function run(action: () => Promise<unknown>, success: string, onFieldErrors?: (errors: FieldErrors) => void) {
@@ -129,8 +133,14 @@ export function AccountManager() {
       </AccountField>
       <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
     </form>
-    <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
+    {status?.kind === 'error'
+      ? <p className="account-status login-error" role="alert">{status.text}</p>
+      : <p className="account-status" role="status">{status?.text}</p>}
     <h2>Staff directory</h2>
+    {loadError && <div className="account-status">
+      <p className="login-error" role="alert">{loadError}</p>
+      <button type="button" className="button-secondary" disabled={busy} onClick={() => void load()}>Reload staff directory</button>
+    </div>}
     <label className="admin-control directory-search">Search staff
       <input id="staff-directory-search" type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
     </label>
@@ -167,6 +177,6 @@ export function AccountManager() {
         </td>
       </tr>)}</tbody>
     </table></div>
-    {term && !matches.length && <p role="status">No staff match your search.</p>}
+    {!loadError && term && !matches.length && <p role="status">No staff match your search.</p>}
   </section>;
 }

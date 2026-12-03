@@ -9,7 +9,7 @@
 .login-card .login-submit { background: #59aeea; color: #06203d; border: 0; border-radius: 100px; min-height: 52px; font: 700 16px/1 Figtree, sans-serif; cursor: pointer; transition: background-color 200ms ease, transform 200ms ease; }
 .login-card .login-submit:hover:not(:disabled) { background: #3f9ee0; }
 .login-card .login-submit:disabled { opacity: .6; cursor: progress; }
-.login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; }
+.login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; overflow-wrap: anywhere; }
 .login-note { margin: 18px 0 0; font-size: 13px; color: #516078; line-height: 1.5; }
 .login-signed-in { display: grid; gap: 16px; }
 .login-signed-in .login-actions { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -18,7 +18,7 @@
 .account-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 .account-form .field-error { color: #8a1f17; font-weight: 400; margin: 0; }
 .account-status { margin: 12px 0; font-size: 14px; }
-.account-status[data-kind="error"] { color: #8a1f17; }
+.account-status > .button-secondary { margin-top: 8px; }
 .account-table td, .account-table th { vertical-align: middle; }
 .account-table select { min-height: 36px; }
 .account-table .inline-reset { display: flex; gap: 8px; margin-top: 8px; }
