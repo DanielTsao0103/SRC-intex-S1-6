@@ -8,6 +8,7 @@ import { useDraftWarning } from '../../editor/useDraftWarning';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { liveInquiries, liveInquiryApi, secureInquiries, type ContactDetails, type InquiryChange, type StaffInquiry } from '../../data/inquiryApi';
 import { ApiError, type ApiResponse } from '../../data/http';
+import { InquiryExport } from './InquiryExport';
 import './inquiries.css';
 
 export interface InboxPosition { id: string; index: number; pages: number; query: string }
@@ -205,11 +206,15 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
     </div></details>
     {failure && !next && <p role="alert">{failure} <button type="button" ref={retry} onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
-    <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
-      rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
-      hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
-      archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}
-      {missing && ' The previous inquiry is no longer in the loaded results.'}</p>
+    <div className="inbox-summary">
+      <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
+        rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
+        hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
+        archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}
+        {missing && ' The previous inquiry is no longer in the loaded results.'}</p>
+      {readers?.role === 'Admin' && rows.length > 0 && !failure && !pending &&
+        <InquiryExport key={filterQuery.toString()} query={filterQuery.toString()} />}
+    </div>
     {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received']}>
       {rows.map((row, index) => {
         const reference = row.id.slice(0, 12);

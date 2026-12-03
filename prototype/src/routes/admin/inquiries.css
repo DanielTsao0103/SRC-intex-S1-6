@@ -3,7 +3,17 @@
 .staff-site .staff-workspace-shell .live-inbox .inbox-filters { gap: .25rem 1rem; }
 .staff-site .live-inbox .check-label { gap: .5rem; }
 .staff-site .live-inbox .inbox-advanced { margin-block: .25rem .5rem; }
-.staff-site .live-inbox > [role="status"] { margin-block: .5rem; }
+.staff-site .live-inbox .inbox-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+.staff-site .live-inbox .inbox-summary p { margin: 0; }
+.inbox-export-notice:not(:empty) { flex-basis: 100%; }
+.inbox-export-notice:empty { position: absolute; }
 .staff-site .live-inbox .admin-table-scroll { margin-block: .5rem 1rem; }
 .staff-site .live-inbox table { table-layout: fixed; }
 .staff-site .live-inbox caption { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; padding: 0; }
