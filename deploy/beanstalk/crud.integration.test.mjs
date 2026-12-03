@@ -173,7 +173,7 @@ async function checkRepeatIntake(request, db, users, payload) {
   assert.notEqual(separate, extra);
 }
 
-async function inquiryFixture(t) {
+async function inquiryFixture(t, options = {}) {
   const port = Number(process.env.INTEX_TEST_PGPORT);
   assert.ok(Number.isInteger(port) && port > 0, 'Use the disposable PostgreSQL fixture');
   const pool = new pg.Pool({
@@ -190,7 +190,8 @@ async function inquiryFixture(t) {
   app.use('/api/v1', createAuthRouter({
     query: db.query, secureCookie: false,
     registerFeatures: (router, auth) => {
-      registerInquiries(router, auth, db, { allowLocalHttp: true });
+      const worker = registerInquiries(router, auth, db, { allowLocalHttp: true, ...options });
+      if (worker) t.after(() => worker.stop());
       registerEditor(router, auth, db, { allowLocalHttp: true });
       registerMeasurementTickers(router, auth, db);
     },
@@ -700,6 +701,156 @@ test('inquiry CSV matches every filtered inbox page and records an Admin audit',
   assert.match(audit.rows[2].summary, /1 archived/);
   assert.match(audit.rows.at(-1).summary, /5000 active/);
   assert.ok(audit.rows.every(row => !row.summary.includes(marker) && !row.summary.includes('training')));
+});
+
+test('all inquiry paths send a matched email pair and accept a single private follow-up', async t => {
+  const { createAiService } = await import('./ai.mjs');
+  const { setTimeout: delay } = await import('node:timers/promises');
+  const captures = [];
+  const mail = {
+    mode: 'capture', origin: 'https://example.invalid', secret: randomBytes(32), staffEmail: 'staff@example.invalid',
+    async send(message) {
+      captures.push({ ...message, at: performance.now() });
+      if (message.to.startsWith('timeout-')) throw Error('Simulated uncertain delivery');
+      return { state: 'captured' };
+    },
+  };
+  const { db, request } = await inquiryFixture(t, { mail });
+  const { readyMail } = await import('./inquiry-mail.mjs');
+  assert.equal(await readyMail(db.query, mail), mail);
+  const users = {};
+  for (const role of ['Admin', 'Viewer']) {
+    const username = 'Mail' + role + randomBytes(4).toString('hex'), password = randomBytes(24).toString('hex');
+    assert.ok((await createAccount(db.query, { username, password, role })).ok);
+    const login = await request('POST', '/session/login', {}, { username, password });
+    users[role] = { cookie: login.headers.get('set-cookie').split(';')[0] };
+  }
+  const cases = [
+    ['university', 'university', 'your university project'],
+    ['business', 'business', 'business partnership'],
+    ['funder', 'institution', 'a funding opportunity'],
+    ['donor', 'person', 'supporting our work'],
+    ['volunteer/mentor', 'person', 'volunteering or mentoring'],
+    ['other', 'institution', 'getting involved'],
+  ];
+  const invitations = new Set();
+  const elapsed = [];
+  const follow = (token, answers) => request('POST', '/inquiry-partnership', {}, { token, answers });
+  const suffix = randomBytes(6).toString('hex');
+  const client = '192.0.2.' + (1 + randomBytes(1)[0] % 254);
+  const submit = (key, payload) => request('POST', '/inquiries', { 'idempotency-key': key, 'x-forwarded-for': client }, payload);
+  let last;
+  for (const [type, participant, snippet] of cases) {
+    const individual = participant === 'person';
+    const email = [type === 'other' ? 'university' : type.replace('/', '-'), suffix].join('-') + '@example.invalid';
+    const payload = { type, email, name: 'Private Sender', individual, organization: individual ? '' : 'Sample organization',
+      phone: '', university: type === 'university' ? 'Sample College' : '', message: 'Private inquiry text',
+      range: ['funder', 'donor'].includes(type) ? 'discuss' : '', country: 'Solomon Islands', pillars: ['Education'],
+      support: ['expertise'], newsletter: false, consent: true, source: '#/work-with-us' };
+    const key = randomBytes(20).toString('hex');
+    for (const invalid of [undefined, '', 'a..b@sample.org', 'two@sample.org,other@sample.org', 'a@bad..org']) {
+      assert.equal((await submit(key, { ...payload, email: invalid })).status, 422);
+    }
+    const start = performance.now();
+    const [res, again] = await Promise.all([submit(key, payload), submit(key, payload)]);
+    assert.equal(res.status, 201, await res.clone().text());
+    const receipt = (await res.json()).data;
+    assert.deepEqual((await again.json()).data, receipt);
+    const count = invitations.size * 2;
+    while (captures.length < count + 2 && performance.now() - start < 2000) await delay(5);
+    const pair = captures.slice(count);
+    assert.equal(pair.length, 2);
+    const message = pair.find(m => m.to === email);
+    assert.ok(message && message.html.includes(snippet) && message.text.includes(snippet));
+    assert.ok(message.at - start < 2000);
+    elapsed.push(Math.ceil(message.at - start));
+    const token = message.text.match(/partnership\?key=([\w-]{43})/)[1];
+    assert.ok(message.html.includes(token) && !invitations.has(token));
+    invitations.add(token);
+    const staff = pair.find(m => m.to === mail.staffEmail);
+    assert.ok(staff.text.endsWith(receipt.id) && !staff.text.includes(token));
+    assert.ok(message.text.includes(receipt.id) && message.html.includes(receipt.id));
+    assert.ok(!message.text.includes(payload.message) && !JSON.stringify(receipt).includes(token));
+    const invitation = (await (await follow(token)).json()).data;
+    assert.deepEqual(invitation, { complete: false, participant, type, canReuse: !individual });
+    if (type === 'other') {
+      const provider = { configured: true, provider: 'fixture', model: 'test', async generate(_purpose, signals) {
+        assert.ok(!JSON.stringify(signals).includes(payload.organization));
+        return { ok: true, output: { inquiryType: 'university', potentialSpam: false,
+          pillar: 'education', likelyValue: 'unknown', reason: 'Synthetic suggestion' } };
+      } };
+      await createAiService(db, { provider }).generate({ inquiryRef: receipt.id, purpose: 'triage', requestId: key });
+      assert.equal((await (await follow(token)).json()).data.participant, 'university');
+    }
+    const keyForTopic = { university: 'team', business: 'capacity', funder: 'fundingCriteria',
+      donor: 'projectFocus', 'volunteer/mentor': 'skills', other: 'mission' };
+    const answers = { participant, goal: 'Sample goal ' + type, timing: 'Next term', details: 'Remote',
+      useOriginal: !individual, [keyForTopic[type]]: 'Sample answer ' + type, nextStep: 'Reply by email' };
+    assert.equal((await follow(token, { ...answers, participant: 'business', useOriginal: false })).status, 422);
+    assert.equal((await follow(token, { ...answers, nextStep: 'Made up' })).status, 422);
+    assert.equal((await follow(token, { ...answers, [keyForTopic[type]]: 'x'.repeat(301) })).status, 422);
+    assert.equal((await follow(token, { ...answers, [type === 'university' ? 'skills' : 'team']: 'Wrong path' })).status, 422);
+    if (individual) assert.equal((await follow(token, { ...answers, useOriginal: true })).status, 422);
+    const saved = await Promise.all([follow(token, answers), follow(token, answers)]);
+    const responses = await Promise.all(saved.map(async result => (await result.json()).data));
+    assert.deepEqual(responses.map(x => x.alreadySaved).sort(), [false, true]);
+    assert.deepEqual((await (await follow(token)).json()).data, { complete: true, alreadySaved: true });
+    const path = '/inquiries/' + receipt.id;
+    const detail = (await (await request('GET', path, users.Admin)).json()).data;
+    assert.equal(detail.partnership.goal, answers.goal);
+    assert.ok(detail.history.some(entry => entry.actor === 'Submitter' && entry.action === 'Partnership details received'));
+    assert.equal(detail.partnership.participant, participant);
+    assert.equal(detail.partnership.originalAffiliation, individual ? null : payload.organization);
+    assert.equal(detail.partnership.responses.length, 2);
+    assert.ok(detail.partnership.responses.some(entry => entry.answer === 'Sample answer ' + type && entry.label.endsWith('?')));
+    assert.ok(detail.partnership.responses.some(entry => entry.answer === 'Reply by email'));
+    assert.equal(detail.original.message, payload.message);
+    assert.equal(detail.responseRecordedAt, null);
+    assert.equal(detail.status, 'New');
+    assert.equal(detail.messages.length, 2);
+    const restricted = (await (await request('GET', path, users.Viewer)).json()).data;
+    assert.ok(!restricted.partnership && !restricted.original && !restricted.messages);
+    last = { token, payload, id: receipt.id };
+  }
+  t.diagnostic(`Request to local confirmation capture, ms: ${elapsed.join(', ')}`);
+  assert.equal((await follow('x'.repeat(43))).status, 404);
+  await db.query('UPDATE src_course.inquiry SET archived_at=now() WHERE inquiry_ref=$1', [last.id]);
+  assert.equal((await follow(last.token)).status, 404);
+  const timeout = await submit(randomBytes(20).toString('hex'), { ...last.payload, email: 'timeout-' + suffix + '@example.invalid' });
+  const { data } = await timeout.json();
+  const status = async () => (await db.query(`SELECT status,attempt_count FROM src_course.email_outbox
+    JOIN src_course.inquiry USING(inquiry_id) WHERE inquiry_ref=$1 AND kind='acknowledgment'`, [data.id])).rows[0];
+  for (let tries = 0; tries < 100 && (await status()).status !== 'unknown'; tries++) await delay(10);
+  assert.deepEqual(await status(), { status: 'unknown', attempt_count: 1 });
+});
+
+test('SES sends both formats from a no-reply address without redirecting replies', async () => {
+  const { sesTransport, configuredMail, confirmation, renderConfirmation } = await import('./inquiry-mail.mjs');
+  assert.equal(configuredMail({}), null);
+  const attempts = [];
+  const client = { async send(command) {
+    attempts.push(command.input);
+    if (attempts.length === 2) throw Object.assign(Error(), { name: 'TooManyRequestsException' });
+    if (attempts.length === 3) throw Error('Timeout after handoff');
+    return { MessageId: 'test-receipt' };
+  } };
+  const send = sesTransport(client, { from: 'no-reply@sample.org', configurationSet: 'fixture' });
+  const message = { ...renderConfirmation(confirmation('donor'), 'https://sample.org', 'sample-key'), to: 'visitor@sample.org' };
+  assert.deepEqual(await send(message, 'attempt'), { state: 'accepted', messageId: 'test-receipt' });
+  assert.deepEqual(attempts[0].Destination, { ToAddresses: [message.to] });
+  assert.equal(attempts[0].FromEmailAddress, 'no-reply@sample.org');
+  assert.equal(attempts[0].ReplyToAddresses, undefined);
+  for (const body of [message.html, message.text]) assert.match(body, /Replies to this email aren’t monitored/);
+  const env = { MAIL_DELIVERY_ENABLED: 'true', APP_ORIGIN: 'https://sample.org', AWS_REGION: 'us-west-1',
+    SES_FROM_ADDRESS: 'no-reply@sample.org', SES_CONFIGURATION_SET: 'fixture', INQUIRY_LINK_SECRET: randomBytes(32).toString('hex') };
+  assert.equal(configuredMail(env)?.mode, 'ses');
+  assert.equal(configuredMail({ ...env, SES_FROM_ADDRESS: 'team@sample.org' }), null);
+  assert.equal(attempts[0].Content.Simple.Body.Html.Data, message.html);
+  assert.equal(attempts[0].Content.Simple.Body.Text.Data, message.text);
+  assert.equal((await send(message, 'attempt2')).state, 'throttled');
+  assert.equal((await send(message, 'attempt3')).state, 'unknown');
+  assert.equal((await send({ ...message, to: 'synthetic@example.invalid' }, 'attempt4')).state, 'suppressed');
+  assert.equal(attempts.length, 3);
 });
 
 test('public tickers allow only selected verified gifts and an immutable delayed inquiry range', async (t) => {

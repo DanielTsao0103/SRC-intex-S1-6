@@ -173,7 +173,7 @@ export function safeHref(value:unknown):value is string {
 }
 // Both the workshop and the server use this validator before reserving an address.
 const reservedPages = new Set(['/admin', '/field', '/inquiry', '/mentorship', '/our-work',
-  '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
+  '/get-involved', '/staff', '/account', '/me', '/login', '/register', '/email-preferences']);
 export const safeSlug = (v:unknown): v is string => typeof v==='string' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && !reservedPages.has(v);
 // Registered actions and disclosure labels must keep a visible name. Include
 // pre-existing action IDs so older documents need no data migration.

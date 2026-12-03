@@ -43,7 +43,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'staff-invitations.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'staff-invitations.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'inquiry-mail.mjs', 'mail-preferences.mjs', 'reviewed-mail.mjs', 'partnership.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
         'website-entry.mjs', 'ai-budget.mjs', 'ai-intake.mjs', '.ebextensions/10-db-target.config', '.ebextensions/20-field-operations.config', '.ebextensions/30-ai-assistance.config', '.ebextensions/40-staff-mfa.config', 'certs/us-west-1-bundle.pem')) {
 
         $file = Join-Path $PSScriptRoot $entry
@@ -51,6 +51,8 @@ try {
     }
     # Keep the compressed copy outside the static tree. The app negotiates the representation.
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, ($releasePage + '.br'), 'website.br')
+    $questions = Join-Path $prototype 'src/data/partnershipFields.ts'
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $questions, 'partnershipFields.ts')
     foreach ($name in @('model.ts', 'elementLayout.ts', 'registryData.ts')) {
         $source = Join-Path $prototype "src/editor/$name"
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "editor/$name")

@@ -2,6 +2,14 @@
 
 **December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
 
+**December 3 · [Inquiry release #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).** Email remains required across all six paths. No-reply sending stays disabled pending database and SES setup. The packaged app accepted synthetic inquiries on a local copy of schema 104 and after upgrades to 105 and 106. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
+
+**December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
+
+**December 3 · Two Gmail examples received.** The [inbox check](ai-work-log.md#2026-12-03t222206z-daniel-inbox-smoke-test) verified locally generated university and volunteer confirmations, sent separately through the requester’s Gmail. Both temporary forms opened with the correct selection. The deployed service and SES remain untested by this check.
+
+**December 3 · Reviewed email workflow built locally.** [Drew’s handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends) cover staff previews, protected donor updates, preferences, delivery attempts and retry limits. Live sending is off. Database and SES activation remain pending.
+
 **December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
 
 **December 3 · Drew’s field app handoff verified locally.** The connected app on `main` already contains Drew’s connected field implementation and a newer public results view. The local `codex/drew-field-presentation` branch carries over the original Records layout and shows queued entries and server-confirmed delivery receipts separately. See the [handoff investigation and verification](ai-work-log.md#2026-12-03t215505z-seth-drew-field-presentation). Native Chrome verified ten synthetic offline entries, resumed delivery and independent staff access. Seth’s hosted School Fee Support receipt and independent review remain unverified.
@@ -9,6 +17,8 @@
 **December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
 
 **December 3 · [Mandatory staff MFA](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).** [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) replaces password-only onboarding with an Admin invitation and requires authenticator verification on every new sign-in. The local Admin-to-Admin test passed with simulated Cognito and disposable PostgreSQL. Keep production on hold pending the project pool, permissions, migrations, verified existing staff links and a real invitation rehearsal.
+
+**December 3 · Inquiry confirmations built locally.** All six website inquiry types have a confirmation and private follow-up form. Admin and Editor can see the saved details. [Local verification and release steps](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) update the earlier proposal. SES is off. Partnership migrations 105 and 106, sender setup, production access, deployment and real delivery tests remain open.
 
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 
@@ -1150,6 +1160,10 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 website editor workspace
 
 **Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#find-your-way-around-the-canvas) covers the new layer list, direct text and motion toolbar, magnification, focus mode and compact mobile review. The canvas starts at 239 CSS pixels on the tested 390 × 844 screen, previously 396. The preview no longer jumps down for feedback. Selecting an item after animation uses the resting bounds. Browser and release evidence is tracked in the [work log](ai-work-log.md#2026-12-03t203200z-daniel-editor-workspace). Real-device and user acceptance remain open.
+
+## December 3 inquiry email readiness
+
+**Verified result.** The live staff Email page reported manual follow-up and unconfigured AI. Project SES in Northern California showed sandbox access and zero sender identities. The database queue design and local sending prototype provide a starting point. Daniel and SR&C still need to confirm a sender domain, reply inbox and form wording. See the [rollout proposal and checks](handoffs/2026-12-03-inquiry-email-plan.md).
 
 ## December 3 editor save and publication checks
 

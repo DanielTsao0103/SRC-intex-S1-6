@@ -7,6 +7,7 @@ import pg from 'pg';
 import {createAccount} from './auth.mjs';
 import {createAuthRouter} from './fixture-login.mjs';
 import {createDatabase} from './database.mjs';
+import {startInquiryMail} from './inquiry-mail.mjs';
 import {registerInquiries} from './inquiries.mjs';
 import {registerAi,createAiService} from './ai.mjs';
 
@@ -24,10 +25,28 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
     return {ok:true,output:purpose==='triage'?triage:purpose==='reply_draft'?{subject:'Thank you',body:'Thank you for your interest in SR&C.'}:{body:'Here is an update from approved field records.'},model:'test/model',provider:'fixture',costUsd:0.001};
   }};
   const app=express();
-  app.use('/api/v1',createAuthRouter({query:db.query,secureCookie:false,registerFeatures(router,auth){registerInquiries(router,auth,db,{allowLocalHttp:true});registerAi(router,auth,db,{provider});}}));
+  const captures=[];
+  const mail={mode:'capture',origin:'https://example.invalid',secret:randomUUID(),staffEmail:'staff@example.invalid',
+    send:async message=>{captures.push(message);return {state:'captured'};}};
+  let worker;
+  app.use('/api/v1',createAuthRouter({query:db.query,secureCookie:false,registerFeatures(router,auth){worker=registerInquiries(router,auth,db,{allowLocalHttp:true,mail});registerAi(router,auth,db,{provider});}}));
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});
   const origin=`http://127.0.0.1:${server.address().port}`;
   const request=(method,path,user={},body)=>fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json',...user},body:body===undefined?undefined:JSON.stringify(body)});
+  // Advance two independent workers explicitly to exercise changes between queue and handoff.
+  await worker.stop();
+  const tx=work=>db.transaction(async query=>{await query('SET LOCAL search_path=pg_catalog,src_course');return work(query);});
+  const drain=async (transport=mail)=>{
+    const workers=[startInquiryMail(tx,transport),startInquiryMail(tx,transport)];
+    try {
+      for(let tries=0;tries<150;tries++){
+        await new Promise(resolve=>setTimeout(resolve,15));
+        const result=await db.query("SELECT 1 FROM src_course.email_outbox WHERE status IN ('queued','dispatching') AND recipient_email LIKE '%@example.invalid'");
+        if(!result.rowCount)return;
+      }
+      assert.fail('Queue did not drain');
+    }finally{await Promise.all(workers.map(w=>w.stop()));}
+  };
   const users={};
   for(const role of ['Admin','Editor','Viewer']){
     const username='Ai'+role+randomUUID().slice(0,8),password=randomUUID();
@@ -36,6 +55,7 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
     users[role]={cookie:login.headers.get('set-cookie').split(';')[0],'x-csrf-token':data.csrfToken};
   }
   const payload={type:'donor',name:'PRIVATE_FIXTURE_NAME',email:'private-fixture@example.invalid',phone:'555-123-4567',country:'Solomon Islands',individual:true,organization:'',pillars:['Education'],support:['funding'],range:'discuss',university:'',message:'PRIVATE_FIXTURE_NAME would like to donate toward school supplies.',newsletter:false,consent:true,source:'#/work-with-us'};
+  payload.email=randomUUID()+'@example.invalid';
   const created=await request('POST','/inquiries',{'idempotency-key':randomUUID()},payload);assert.equal(created.status,201,await created.clone().text());
   const id=(await created.json()).data.id,path=`/inquiries/${id}/ai`,key=randomUUID();
   assert.equal((await request('GET',path)).status,401);
@@ -60,7 +80,51 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
   const {rows:[saved]}=await db.query('SELECT reviewed_by,reviewed_at FROM src_course.ai_run WHERE run_ref=$1',[row.id]);assert.ok(saved.reviewed_by);assert.ok(saved.reviewed_at);
   const reply=await request('POST',path,users.Editor,{purpose:'reply_draft',requestId:randomUUID()});assert.equal(reply.status,200);const draft=(await reply.json()).data;
   assert.equal((await request('GET',`/ai-runs/${draft.id}/approved-copy`,users.Editor)).status,409);
-  await request('PATCH',`/ai-runs/${draft.id}`,users.Editor,{action:'approve',version:draft.version});
+  const preview=(body,user=users.Editor)=>request('POST','/mail/preview',user,body);
+  const queue=(body,user=users.Editor)=>request('POST','/mail/queue',user,body);
+  const choice={run:draft.id,version:draft.version};
+  assert.equal((await preview(choice)).status,409);
+  assert.equal((await queue(choice)).status,409);
+  assert.equal((await preview(choice,users.Viewer)).status,403);
+  assert.equal((await preview(choice,{cookie:users.Editor.cookie})).status,403);
+  const approvedReply=await request('PATCH',`/ai-runs/${draft.id}`,users.Editor,{action:'approve',version:draft.version});
+  choice.version=(await approvedReply.json()).data.version;
+  assert.equal((await preview({...choice,recipient:'other@example.invalid'})).status,422);
+  const proofResponse=await preview(choice);
+  assert.equal(proofResponse.status,200,await proofResponse.clone().text());
+  const proof=(await proofResponse.json()).data;
+  assert.equal(proof.recipient,payload.email);
+  assert.equal(proof.subject,'Thank you');
+  assert.ok(proof.text.startsWith('Thank you for your interest')&&!proof.text.includes('costUsd'));
+  assert.equal((await queue({...choice,proof:'changed'})).status,409);
+  const saves=await Promise.all([queue({...choice,proof:proof.proof}),queue({...choice,proof:proof.proof})]);
+  for (const save of saves) assert.equal(save.status,200,await save.clone().text());
+  assert.deepEqual((await Promise.all(saves.map(async r=>(await r.json()).data.duplicate))).sort(),[false,true]);
+  const detail=async()=> (await (await request('GET','/inquiries/'+id,users.Editor)).json()).data;
+  assert.equal((await detail()).responseRecordedAt,null);
+  await drain();
+  assert.equal((await detail()).responseRecordedAt,null,'capture cannot clear the reminder');
+  const replies=captures.filter(m=>m.to===payload.email&&m.subject==='Thank you');
+  assert.equal(replies.length,1);
+  assert.equal(replies[0].to,payload.email);
+  const preferenceToken=replies[0].text.match(/email-preferences\?token=([0-9a-f]{64})/)[1];
+  assert.equal(replies[0].text,proof.text.replace('[private link]',preferenceToken));
+  const workspace=await request('GET','/mail/workspace?inquiry='+id,users.Editor);
+  assert.equal(workspace.status,200);
+  assert.equal((await workspace.json()).data.history.find(m=>m.subject==='Thank you').events[0].state,'captured');
+  assert.equal((await request('GET','/mail/workspace',users.Editor)).status,403);
+  const makeReply=async()=>{
+    const another=(await (await request('POST',path,users.Editor,{purpose:'reply_draft',requestId:randomUUID()})).json()).data;
+    const approved=await request('PATCH','/ai-runs/'+another.id,users.Editor,{action:'approve',version:another.version});
+    const item={run:another.id,version:(await approved.json()).data.version};
+    const response=await preview(item);
+    assert.equal(response.status,200);
+    return {...item,proof:(await response.json()).data.proof};
+  };
+  const accepted=await makeReply();
+  assert.equal((await queue(accepted)).status,200);
+  await drain({...mail,send:async()=>({state:'accepted',messageId:randomUUID()})});
+  assert.ok((await detail()).responseRecordedAt,'provider acceptance records a staff response');
   assert.equal((await request('GET',`/ai-runs/${draft.id}/approved-copy`,users.Editor)).status,200);
   failNext=true;const failed=(await (await request('POST',path,users.Editor,{purpose:'reply_draft',requestId:randomUUID()})).json()).data;assert.equal(failed.status,'failed');
   const manual=(await (await request('POST',path,users.Editor,{purpose:'reply_draft',requestId:randomUUID(),manual:true})).json()).data;assert.equal(manual.provider,'manual');assert.equal(manual.status,'draft');
@@ -101,11 +165,60 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
   assert.ok(!JSON.stringify(projections.at(-1)).includes('7 service instances'),'model does not calculate or rewrite source figures');
   assert.equal((await request('PATCH',`/ai-runs/${donor.id}`,users.Admin,{version:donor.version,action:'approve'})).status,200);
   assert.equal((await request('GET',`/ai-runs/${donor.id}/approved-copy`,users.Admin)).status,200);
+  const subscriber=randomUUID()+'@example.invalid';
+  const grant=(await tx(query=>query(`INSERT INTO src_course.communication_preference_event
+    (request_ref,recipient_email,purpose,action,occurred_at,received_at,source,evidence_version_id)
+    SELECT $1,$2,'newsletter','grant',now(),now(),'synthetic consent',evidence_version_id
+    FROM src_course.current_communication_permission WHERE recipient_email=$3 AND purpose='inquiry_followup'
+    RETURNING communication_preference_event_id AS id`,[randomUUID(),subscriber,payload.email]))).rows[0];
+  const recipient={run:donor.id,version:donor.version+1,subscriber:grant.id};
+  assert.equal((await preview(recipient)).status,403);
+  const donorPreview=await preview(recipient,users.Admin);
+  assert.equal(donorPreview.status,200,await donorPreview.clone().text());
+  const newsletter=(await donorPreview.json()).data;
+  assert.equal(newsletter.recipient,subscriber);
+  assert.ok(newsletter.text.includes('7 service instances')&&newsletter.text.includes('/#/impact?source='+fixture.release));
+  assert.equal((await queue({...recipient,proof:newsletter.proof},users.Admin)).status,200);
+  await drain();
+  const donorMessage=captures.find(m=>m.to===subscriber);
+  assert.match(donorMessage.text,/7 service instances/);
+  assert.ok(donorMessage.text.includes('/#/impact?source='+fixture.release));
+  assert.ok(!donorMessage.text.includes('costUsd'));
+  const pending=await makeReply();
+  assert.equal((await queue(pending)).status,200);
+  await tx(query=>query(`WITH changed AS (INSERT INTO src_course.inquiry_revision(inquiry_id,version_no,inquiry_type_code,
+    submitted_name,submitted_email,country_code,region,giving_range,message,source_page,contact_consent_at,created_at)
+    SELECT inquiry_id,2,inquiry_type_code,submitted_name,submitted_email,country_code,region,giving_range,
+      'New information',source_page,now(),now() FROM src_course.inquiry_revision JOIN src_course.inquiry USING(inquiry_id)
+      WHERE inquiry_ref=$1 AND version_no=1 RETURNING inquiry_revision_id),
+      support AS (INSERT INTO src_course.inquiry_support SELECT inquiry_revision_id,'FUND' FROM changed)
+      INSERT INTO src_course.inquiry_pillar SELECT inquiry_revision_id,'EDU' FROM changed`,[id]));
+  assert.equal((await preview(pending)).status,409,'newer revision blocks preview');
+  const more=(await (await request('POST','/donor-drafts',users.Admin,{month:'2026-12',requestId:randomUUID()})).json()).data;
+  const reviewed=await request('PATCH','/ai-runs/'+more.id,users.Admin,{action:'approve',version:more.version});
+  const second={run:more.id,version:(await reviewed.json()).data.version,subscriber:grant.id};
+  const extraProof=await preview(second,users.Admin);
+  assert.equal((await queue({...second,proof:(await extraProof.json()).data.proof},users.Admin)).status,200);
   await owner.query("SET search_path=pg_catalog,src_course");
   await owner.query('INSERT INTO src_course.field_public_release(release_ref,field_revision_id,version_no,actor_account_id) VALUES($1,$2,2,$3)',[randomUUID(),fixture.revision,fixture.reviewer]);
   assert.equal((await request('GET',`/ai-runs/${donor.id}/approved-copy`,users.Admin)).status,409,'withdrawal prevents copying an old approved update');
   assert.equal((await request('GET',`/ai/sources/${fixture.release}`)).status,404,'withdrawn source is not public');
-  // Archive is a deterministic source revocation and must block copying old replies.
+  assert.equal((await preview(recipient,users.Admin)).status,409);
+  await drain();
+  assert.equal(captures.filter(m=>m.to===subscriber).length,1,'withdrawn figures block queued delivery');
+  assert.equal(captures.filter(m=>m.to===payload.email&&m.subject==='Thank you').length,1,'changed inquiry blocks queued reply');
+  const statuses=(await db.query(`SELECT status FROM src_course.email_outbox WHERE recipient_email IN ($1,$2)
+    AND status='suppressed'`,[subscriber,payload.email])).rows;
+  assert.equal(statuses.length,2);
+  const withdraw=()=>request('POST','/email-preferences/withdraw',{}, {token:preferenceToken,purpose:'inquiry_followup'});
+  assert.equal((await withdraw()).status,200);
+  assert.equal((await withdraw()).status,200);
+  assert.equal((await request('POST','/inquiries',{'idempotency-key':randomUUID()},payload)).status,201);
+  const permissions=await db.query('SELECT purpose,action FROM src_course.current_communication_permission WHERE recipient_email=$1',[payload.email]);
+  assert.deepEqual(permissions.rows,[{purpose:'inquiry_followup',action:'withdraw'}]);
+  await drain();
+  assert.equal(captures.filter(m=>m.to===payload.email&&m.html).length,1,'guest resubmission preserves withdrawal');
   await db.query('UPDATE src_course.inquiry SET archived_at=now() WHERE inquiry_ref=$1',[id]);
+  // Archive also prevents copying the old reply.
   assert.equal((await request('GET',`/ai-runs/${draft.id}/approved-copy`,users.Editor)).status,409);
 });

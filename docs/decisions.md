@@ -872,6 +872,16 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 
 **Confirmed direction from Daniel.** Refine the staff editor using [Claude Design's direct editing and contextual toolbar](https://support.claude.com/en/articles/14604416-get-started-with-claude-design) and [Framer's canvas controls](https://www.framer.com/help/articles/how-to-use-the-canvas/) as interaction references. Preserve Ivy’s public design. **Implementation choice.** Zoom scales the preview without rewriting device dimensions. Focus mode hides surrounding panels without dropping the selection. Page settings, consent review, publication and version recovery retain their existing contracts. This builds on [direct motion](ai-work-log.md#2026-12-03t195634z-daniel-direct-motion).
 
+## December 3 partnership follow-up proposal
+
+**Daniel/team idea.** Invite people who submit inquiries to add partnership details. **Assistant proposal for CRM03 and CRM04.** Send a fixed acknowledgment through Amazon SES with a private, optional form selected by inquiry type. Store answers on the same inquiry and keep AI drafts under staff review. The provider choice and mailbox connection await confirmation. See the [draft email and form questions](handoffs/2026-12-03-inquiry-email-plan.md).
+
+## December 3 inquiry email implementation
+
+**Daniel/team decision.** Build the confirmation and optional follow-up for all website inquiries, with a two-second send target and an editable suggestion of who the sender represents. This advances the [earlier proposal](#december-3-partnership-follow-up-proposal).
+
+**Implementation choices for review.** Keep a single form and the original inquiry together. Start SES delivery after the database commit so the response never waits for AI. Use fixed, topic-specific wording and a seven-day invitation. Staff still review generated replies. [Local results and remaining launch decisions](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) include the unverified delivery target and sender setup. No production change was approved here.
+
 ## December 3 editor save and publication checks
 
 **Confirmed direction from Daniel, CMS01.** Staff need assurance that edits survive reload and reach the actual website only when published. Preserve Ivy’s public design and the existing review rules.
@@ -881,6 +891,10 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 published header links
 
 Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).
+
+## December 3 staff email handoff
+
+**Daniel/team request and implementation choices.** Daniel asked to begin integrating Drew’s handoff. Reuse the existing email queue and approved AI record. Keep Drew’s AI contract unchanged. Only a deliberate send of an approved version can become a staff reply, and the reminder stays active until provider acceptance. Admin sends donor updates to one eligible subscriber at a time. [Verification and remaining activation work](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends).
 
 ## December 3 uploaded logo sizing
 
@@ -898,6 +912,16 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 **Confirmed decision from Daniel.** Show the account QR immediately during enrollment on every device. This supersedes the key-first mobile layout. The setup key remains available. Keep [device-aware installation](#december-3-2026---device-aware-authenticator-installation) behind **Don’t have an authenticator app?** and show only one QR at a time.
 
+## December 3 tailored partnership questions
+
+**Daniel/team request.** Improve the confirmation and ask for details specific to each prospective partner. Daniel confirmed receiving the earlier samples.
+
+**Assistant implementation for review.** Keep a single invitation, let the sender correct the suggested role and reuse the original affiliation, then ask optional questions from a [shared list](../prototype/src/data/partnershipFields.ts). The chosen topic takes priority for volunteering, giving and funding. The sender controls the answers. Preserve the label alongside each answer so later wording changes leave earlier submissions readable. This updates the original form proposal. See the [handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form). Production wording and deployment remain pending.
+
 ## December 3 single-picture publication
 
 **Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).
+
+## December 3 no-reply confirmations
+
+**Confirmed direction from Daniel.** Release the site with required email collection. Use a service-managed no-reply sender and exclude the organization’s Gmail account. This supersedes earlier monitored-reply copy. Use the private form for details. Staff alerts are optional when no suitable address is available. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).

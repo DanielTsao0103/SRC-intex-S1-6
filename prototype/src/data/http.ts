@@ -53,7 +53,7 @@ export function createApiClient(options: {
     const url = new URL(input.path, origin);
     for (const [key, value] of Object.entries(input.query ?? {})) if (value !== undefined) url.searchParams.set(key, String(value));
     if (method === 'GET' && input.body !== undefined) throw new Error('GET requests cannot have a body.');
-    if (input.publicInquiry && !(method === 'POST' && input.path === '/api/v1/inquiries')) throw new Error('Public writes are limited to inquiry intake.');
+    if (input.publicInquiry && !(method === 'POST' && ['/api/v1/inquiries', '/api/v1/inquiry-partnership', '/api/v1/email-preferences/withdraw'].includes(input.path))) throw new Error('Public writes are limited to inquiry intake and email opt-out.');
     const headers = new Headers({ Accept: 'application/json' });
     if (input.body !== undefined) headers.set('Content-Type', 'application/json');
     if (['PATCH', 'PUT', 'DELETE'].includes(method) && !input.etag) throw new Error('Updates and deletes require a version.');

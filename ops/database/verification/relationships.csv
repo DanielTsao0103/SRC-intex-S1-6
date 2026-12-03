@@ -225,3 +225,8 @@ R223,work_revision_fk2,work_revision,recorded_by,account,account_id,1,0..many
 R224,field_mfa_enrollment_account_id_fkey,field_mfa_enrollment,account_id,account,account_id,1,0..1
 R225,field_mfa_proof_account_id_fkey,field_mfa_proof,account_id,field_mfa_enrollment,account_id,1,0..many
 R226,field_mfa_recovery_account_id_fkey,field_mfa_recovery,account_id,field_mfa_enrollment,account_id,1,0..many
+R227,inquiry_partnership_inquiry_id_fkey,inquiry_partnership,inquiry_id,inquiry,inquiry_id,1,0..1
+R228,inquiry_partnership_answer_inquiry_id_fkey,inquiry_partnership_answer,inquiry_id,inquiry_partnership,inquiry_id,1,0..many
+R229,public_ticker_gift_changed_by_fkey,public_ticker_gift,changed_by,account,account_id,1,0..many
+R230,public_ticker_gift_donation_id_fkey,public_ticker_gift,donation_id,donation,donation_id,1,0..1
+R231,public_ticker_inquiry_month_published_by_fkey,public_ticker_inquiry_month,published_by,account,account_id,1,0..many

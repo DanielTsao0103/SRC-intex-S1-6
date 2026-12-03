@@ -1,6 +1,6 @@
 # Application data dictionary
 
-This catalog was read from a clean database after draft migration 103 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
+This catalog was read from a clean database after draft migration 106 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
 
 ## Views
 
@@ -1255,6 +1255,45 @@ This catalog was read from a clean database after draft migration 103 (disposabl
 - `inquiry_note_note_no_check` uses `CHECK ((note_no > 0))`.
 - `inquiry_note_pkey` uses `PRIMARY KEY (inquiry_note_id)`.
 
+## inquiry_partnership
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `inquiry_id` | `bigint` | No |  |
+| `participant_type` | `text` | No |  |
+| `organization_name` | `text` | Yes |  |
+| `contact_role` | `text` | Yes |  |
+| `goal` | `text` | No |  |
+| `timing` | `text` | No |  |
+| `details` | `text` | Yes |  |
+| `submitted_at` | `timestamp with time zone` | No | `clock_timestamp()` |
+| `use_original_organization` | `boolean` | No | `false` |
+
+- `inquiry_partnership_contact_role_check` uses `CHECK (((length(btrim(contact_role)) >= 1) AND (length(btrim(contact_role)) <= 120)))`.
+- `inquiry_partnership_details_check` uses `CHECK (((length(btrim(details)) >= 1) AND (length(btrim(details)) <= 1000)))`.
+- `inquiry_partnership_goal_check` uses `CHECK (((length(btrim(goal)) >= 1) AND (length(btrim(goal)) <= 1000)))`.
+- `inquiry_partnership_inquiry_id_fkey` uses `FOREIGN KEY (inquiry_id) REFERENCES inquiry(inquiry_id) ON DELETE RESTRICT`.
+- `inquiry_partnership_organization_name_check` uses `CHECK (((length(btrim(organization_name)) >= 1) AND (length(btrim(organization_name)) <= 200)))`.
+- `inquiry_partnership_participant_type_check` uses `CHECK ((participant_type = ANY (ARRAY['person'::text, 'university'::text, 'business'::text, 'institution'::text])))`.
+- `inquiry_partnership_pkey` uses `PRIMARY KEY (inquiry_id)`.
+- `inquiry_partnership_timing_check` uses `CHECK (((length(btrim(timing)) >= 1) AND (length(btrim(timing)) <= 160)))`.
+- `partnership_affiliation` uses `CHECK ( CASE WHEN (participant_type = 'person'::text) THEN ((NOT use_original_organization) AND (organization_name IS NULL) AND (contact_role IS NULL)) WHEN use_original_organization THEN ((organization_name IS NULL) AND (contact_role IS NULL)) ELSE ((organization_name IS NOT NULL) AND (contact_role IS NOT NULL)) END)`.
+
+## inquiry_partnership_answer
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `inquiry_id` | `bigint` | No |  |
+| `question_code` | `text` | No |  |
+| `question_label` | `text` | No |  |
+| `answer` | `text` | No |  |
+
+- `inquiry_partnership_answer_answer_check` uses `CHECK (((length(btrim(answer)) >= 1) AND (length(btrim(answer)) <= 300)))`.
+- `inquiry_partnership_answer_inquiry_id_fkey` uses `FOREIGN KEY (inquiry_id) REFERENCES inquiry_partnership(inquiry_id) ON DELETE RESTRICT`.
+- `inquiry_partnership_answer_pkey` uses `PRIMARY KEY (inquiry_id, question_code)`.
+- `inquiry_partnership_answer_question_code_check` uses `CHECK ((question_code ~ '^[a-zA-Z]{1,40}$'::text))`.
+- `inquiry_partnership_answer_question_label_check` uses `CHECK (((length(btrim(question_label)) >= 1) AND (length(btrim(question_label)) <= 160)))`.
+
 ## inquiry_pillar
 
 | Column | PostgreSQL type | Nullable | Generated value or default |
@@ -1791,6 +1830,33 @@ This catalog was read from a clean database after draft migration 103 (disposabl
 - `provider_identity_issuer_account_id_key` uses `UNIQUE (issuer, account_id)`.
 - `provider_identity_lock_anchor_check` uses `CHECK (lock_anchor)`.
 - `provider_identity_pkey` uses `PRIMARY KEY (issuer, subject)`.
+
+## public_ticker_gift
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `donation_id` | `bigint` | No |  |
+| `included` | `boolean` | No |  |
+| `changed_by` | `bigint` | No |  |
+| `changed_at` | `timestamp with time zone` | No | `statement_timestamp()` |
+
+- `public_ticker_gift_changed_by_fkey` uses `FOREIGN KEY (changed_by) REFERENCES account(account_id)`.
+- `public_ticker_gift_donation_id_fkey` uses `FOREIGN KEY (donation_id) REFERENCES donation(donation_id)`.
+- `public_ticker_gift_pkey` uses `PRIMARY KEY (donation_id)`.
+
+## public_ticker_inquiry_month
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `reporting_month` | `date` | No |  |
+| `lower_bound` | `integer` | No |  |
+| `published_by` | `bigint` | No |  |
+| `published_at` | `timestamp with time zone` | No | `statement_timestamp()` |
+
+- `public_ticker_inquiry_month_lower_bound_check` uses `CHECK (((lower_bound >= 10) AND ((lower_bound % 5) = 0)))`.
+- `public_ticker_inquiry_month_pkey` uses `PRIMARY KEY (reporting_month)`.
+- `public_ticker_inquiry_month_published_by_fkey` uses `FOREIGN KEY (published_by) REFERENCES account(account_id)`.
+- `public_ticker_inquiry_month_reporting_month_check` uses `CHECK ((EXTRACT(day FROM reporting_month) = (1)::numeric))`.
 
 ## publication
 

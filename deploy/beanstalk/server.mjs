@@ -11,6 +11,7 @@ import { createStaffChallenge } from './cognito-in-app.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
+import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
 import { registerMeasurementTickers } from './measurement-tickers.mjs';
@@ -32,6 +33,7 @@ let readyAt = 0;
 let previousResult;
 let timer;
 let stopping = false;
+let mailWorker;
 
 function report(result) {
   if (result === previousResult) return;
@@ -119,6 +121,7 @@ async function refreshStaffSetup() {
 if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
+  const mail = await readyMail(database.query, configuredMail());
   const auth = createAuthRouter({ query: database.query, cognito,
     inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,
     challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
@@ -128,7 +131,7 @@ if (database) {
       registerMeasurementTickers(router, guards, database);
       const ai = registerAi(router, guards, database);
       automaticTriage = ai.automatic;
-      registerInquiries(router, guards, database, { onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });
+      mailWorker = registerInquiries(router, guards, database, { mail, onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });
       automaticTriage.start();
     },
   });
@@ -159,7 +162,7 @@ async function shutdown() {
   clearTimeout(timer);
   const closed = new Promise(resolve => server.close(resolve));
   clearTimeout(setupTimer);
-  await automaticTriage?.stop();
+  await Promise.allSettled([automaticTriage?.stop(), mailWorker?.stop()]);
   await closed;
   await pool?.end().catch(() => {});
 }
