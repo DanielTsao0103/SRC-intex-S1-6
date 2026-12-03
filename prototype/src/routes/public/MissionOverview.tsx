@@ -39,7 +39,7 @@ function OverviewPlayer() {
               <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5Z" fill="currentColor" /></svg>
             </span>
             <span className="visually-hidden">Play </span>
-            <span className="mission-label"><span>Our mission</span>{' '}<span>0:18</span></span>
+            <span className="mission-label"><span>Our mission</span>{' '}<span>0:20</span></span>
             <span className="visually-hidden"> silent overview</span>
           </button>
         )}
@@ -51,10 +51,10 @@ function OverviewPlayer() {
         <details>
           <summary>Transcript and credits</summary>
           {poster && <p>Video poster · {pictureCredit(poster)}</p>}
-          <p>Over views of Uepi and Marovo Lagoon, the SR&amp;C shell appears with the following words. There is no audio.</p>
-          <p>Solomon Rise and Care. Uplifting families in the Solomon Islands.</p>
-          <p>Education. Helping children stay in school. Basic human needs. Clean water and safer homes. Job creation. Creating opportunities for local work.</p>
-          <p>Uepi by Yvonne Green / DFAT. Marovo Lagoon by Xplore Dive. Both photographs are licensed under CC BY 2.0 and cropped with text overlays. <a href={import.meta.env.BASE_URL + 'images/credits.txt'}>Photo sources and licenses</a></p>
+          <p>Over photos of the Solomon Islands and the SR&amp;C team, the following words appear. There is no audio.</p>
+          <p>Rising Together, Caring Forever.</p>
+          <p>To uplift families in the Solomon Islands by bridging the gap between need and opportunity, empowering lives of dignity, faith, and self-reliance. Educational support from nursery to Form 7. Tanks, sinks, and sanitation for healthier living. Strong families are the foundation of strong communities. Sustainable change, one family at a time.</p>
+          <p>Photos supplied by the SR&amp;C team. Photographer, people, location, consent and license to be confirmed. <a href={import.meta.env.BASE_URL + 'images/credits.txt'}>Photo sources and licenses</a></p>
         </details>
       </figcaption>
     </figure>

@@ -30,7 +30,7 @@ def check(page: Page, base: str, width: int, reduce: bool, engine: str) -> None:
     mission = page.locator('.mission-pair')
     expect(mission).to_be_attached()
     page.evaluate("document.fonts.ready")
-    play = mission.get_by_role('button', name='Play Our mission 0:18 silent overview')
+    play = mission.get_by_role('button', name='Play Our mission 0:20 silent overview')
     def shot(name: str) -> None:
         if os.getenv('MISSION_SHOTS'):
             page.screenshot(path=Path(os.environ['MISSION_SHOTS']) / f'{engine}-{width}-{name}.png')
@@ -58,7 +58,7 @@ def check(page: Page, base: str, width: int, reduce: bool, engine: str) -> None:
     shot('reduced' if reduce else 'pair')
     assert not movies, 'No video transfer before a deliberate play action'
     mission.get_by_text('Transcript and credits').click()
-    expect(mission.get_by_text('Over views of Uepi', exact=False)).to_be_visible()
+    expect(mission.get_by_text('Over photos of the Solomon Islands', exact=False)).to_be_visible()
     if width > 900:
         assert position(page, 78)['x'] == finish['x'], 'Keep transcript at rest while open'
     mission.get_by_text('Transcript and credits').click()
@@ -67,7 +67,7 @@ def check(page: Page, base: str, width: int, reduce: bool, engine: str) -> None:
     play.click()
     video = mission.locator('video')
     page.wait_for_function("document.querySelector('.mission-film video').currentTime > 0.15", timeout=15000)
-    assert movies and video.evaluate('el=>el.controls && el.playsInline && el.duration === 18')
+    assert movies and video.evaluate('el=>el.controls && el.playsInline && el.duration === 20')
     if width > 900:
         assert position(page, 72)['x'] == finish['x'], 'Keep the player at rest after starting'
     assert not errors, errors
