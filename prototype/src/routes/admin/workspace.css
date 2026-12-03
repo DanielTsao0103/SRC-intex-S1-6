@@ -178,6 +178,13 @@
   display: flex; align-items: center; gap: .75rem; margin-block: .5rem 1rem;
 }
 .staff-site .inquiry-summary-controls p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.staff-site .outbox-controls { flex-wrap: wrap; }
+.outbox-states { max-width: 46rem; padding: 0; list-style: none; }
+.outbox-states li {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem;
+  padding-block: .65rem; border-top: 1px solid var(--workspace-border); font-variant-numeric: tabular-nums;
+}
+.outbox-states span { color: var(--color-muted); font-size: .875rem; text-wrap: pretty; }
 .staff-site .inquiry-summary-controls button,
 .staff-site[data-hosted] .admin-metrics .field-count-refresh {
   flex: none; min-height: 44px; font-size: .875rem; color: var(--workspace-blue);

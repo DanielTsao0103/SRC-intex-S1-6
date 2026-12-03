@@ -264,6 +264,14 @@ test('Work With Us persists consented intake, audited status and archive through
       (SELECT count(*)::int FROM src_course.audit_event WHERE object_ref=q.inquiry_ref AND action='archive' AND actor_account_id IS NOT NULL) AS audits
     FROM src_course.inquiry q JOIN src_course.inquiry_revision r USING (inquiry_id) WHERE q.inquiry_ref=$1`, [receipt.id]);
   assert.deepEqual(persisted, { archived: true, row_version: 3, message: payload.message, events: 2, audits: 1 });
+  // No transport is configured. Reading the summary must leave the disposable outbox empty.
+  const outbox = '/email-outbox/summary';
+  for (const role of ['Editor', 'Viewer']) assert.equal((await request('GET', outbox, users[role])).status, 403);
+  const mail = await request('GET', outbox, users.Admin);
+  assert.equal(mail.status, 200);
+  assert.match(mail.headers.get('cache-control'), /no-store/);
+  assert.deepEqual(await mail.json(), { data: [] });
+  assert.deepEqual((await db.query('SELECT count(*)::int AS count FROM src_course.email_outbox')).rows, [{ count: 0 }]);
   assert.equal((await request('GET', '/inquiry-summary')).status, 401);
   const empty = { New: 0, Contacted: 0, 'In conversation': 0, 'Partner/Donor': 0, Closed: 0 };
   async function summary(user) {

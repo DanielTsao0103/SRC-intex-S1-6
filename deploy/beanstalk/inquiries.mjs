@@ -319,6 +319,15 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     ? next() : fail(res, 426, 'https_required');
   const staff = requireStaff();
 
+  // A creation time is available for every record. It is not a delivery or status-change time.
+  router.get('/email-outbox/summary', tls, requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
+    const { rows } = await db.query(`
+      SELECT status, count(*)::int AS count, max(created_at) AS "latestCreatedAt"
+      FROM src_course.email_outbox
+      GROUP BY status ORDER BY status`);
+    res.set('Cache-Control', 'no-store').json({ data: rows });
+  }));
+
   // Count the entire active inbox using the same latest revision and reply deadline as its filters.
   router.get('/inquiry-summary', tls, staff, wrap(async (_req, res) => {
     const { rows } = await db.query(`

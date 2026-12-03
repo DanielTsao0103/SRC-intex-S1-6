@@ -4,6 +4,8 @@ import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPane
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { MediaConsent } from './MediaConsent';
+import { InquiryCounts } from './InquiryCounts';
+import { OutboxSummary } from './OutboxSummary';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -72,13 +74,19 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     </details>
   </>;
 }
-export function Email() {
+export function Email({ admin }: { admin: boolean }) {
   if (liveInquiries) return <>
     <Title>Email</Title>
     <Panel title="Manual follow-up">
-      <p>Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.</p>
-      <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>
+      <p>Automatic acknowledgments and staff notifications are off. Staff send replies outside this site and record them in the inbox.</p>
+      <InquiryCounts>{counts =>
+        <nav className="settings-list inquiry-queues" aria-label="Follow-up queues">
+          <a href="#/admin/inquiries?status=New"><strong>New inquiries</strong><span>{counts?.byStatus?.New}</span></a>
+          <a href="#/admin/inquiries?overdue=true"><strong>Overdue replies</strong><span>{counts?.overdue}</span></a>
+        </nav>}
+      </InquiryCounts>
     </Panel>
+    {admin && <OutboxSummary />}
   </>;
   return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>;
 }

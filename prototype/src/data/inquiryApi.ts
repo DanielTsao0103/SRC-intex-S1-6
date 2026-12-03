@@ -61,6 +61,31 @@ export interface InquirySummary {
   byStatus?: Record<InquiryStatus, number>;
 }
 
+// Surface failed and uncertain outcomes first even when the server groups alphabetically.
+const mailStates = ['failed', 'unknown', 'queued', 'dispatching', 'suppressed', 'accepted', 'sent', 'delivered', 'captured'] as const;
+export interface OutboxGroup {
+  status: typeof mailStates[number];
+  count: number;
+  latestCreatedAt: string;
+}
+
+function decodeOutbox(value: unknown): OutboxGroup[] {
+  if (!Array.isArray(value) || value.length > mailStates.length) throw new Error('Invalid outbox summary.');
+  const seen = new Set<string>();
+  const groups = value.map(row => {
+    if (!isRecord(row)) throw new Error('Invalid outbox group.');
+    const status = mailStates.find(state => row.status === state);
+    const count = decodeCount(row.count);
+    if (!status || seen.has(status) || count === 0 || typeof row.latestCreatedAt !== 'string' ||
+        !Number.isFinite(Date.parse(row.latestCreatedAt))) {
+      throw new Error('Invalid outbox group.');
+    }
+    seen.add(status);
+    return { status, count, latestCreatedAt: row.latestCreatedAt };
+  });
+  return groups.sort((a, b) => mailStates.indexOf(a.status) - mailStates.indexOf(b.status));
+}
+
 function decodeCount(value: unknown): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid inquiry count.');
   return value;
@@ -68,6 +93,9 @@ function decodeCount(value: unknown): number {
 
 export function createInquiryApi(client: ApiClient) {
   return {
+    outboxSummary(signal?: AbortSignal): Promise<ApiResponse<OutboxGroup[]>> {
+      return client.request({ path: '/api/v1/email-outbox/summary', signal, decode: decodeOutbox });
+    },
     summary(signal?: AbortSignal): Promise<ApiResponse<InquirySummary>> {
       return client.request({ path: '/api/v1/inquiry-summary', signal, decode: value => {
         if (!isRecord(value)) throw new Error('Invalid inquiry summary.');
