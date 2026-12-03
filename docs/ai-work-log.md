@@ -2306,6 +2306,10 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 - [Local results](status.md#december-3-2026---authenticator-store-codes) include 16 successful screenshot decodes against the official store URLs. Updated the staff browser test for QR images, the current login link and the practice-only notice. The hosted layout test now loads PNGs. The normal build, all 27 frontend suites and synthetic staff browser checks passed.
 - Daniel and the release owner still need to review, release and confirm scanning on physical phones. The [two-step sign-in card](https://trello.com/c/0KgQobji) belongs to Seth and was left unchanged.
 
+## 2026-12-03T22:39:00Z-seth-public-ticker-aws-release
+
+Seth asked Codex to apply migration 104 through the production owner path, deploy PR #80 to AWS, and compare both public tickers in a fresh browser with redacted PostgreSQL. The work used `codex/measurement-ticker-preview` and merged `main` at `3ca7005`. The owner transaction verified the preceding ledger, applied 104 with restricted app grants and confirmed ledger entry 38. The [deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47216680137) succeeded and Beanstalk reached Ready/Green. Fresh Home and Impact tabs showed both empty states. The app API returned HTTP 200 and matched the independent read-only production query with an empty donations list and null inquiry range. No production releases were created. The [release handoff](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback) and [status](status.md) record the evidence. Staff disclosure approval and a populated production comparison are pending. Site-wide program figures are separate checklist work.
+
 ## 2026-12-03T22:41:21Z - daniel-device-aware-authenticator
 
 - Daniel Tsao asked Codex to simplify the store chooser and detect phone, tablet or computer. On `daniel/authenticator-store-codes`, the [revised decision](decisions.md#december-3-2026---device-aware-authenticator-installation) supersedes showing both download codes together.
