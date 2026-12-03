@@ -66,12 +66,16 @@ test('authenticated field visits persist, replay safely and require independent 
   response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody);assert.equal(response.status,200,await response.clone().text());
   assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody)).status,200);
   assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,decision:'rejected'})).status,409);
+  const pendingQueue = async () => (await (await request('GET','/field-entries?status=pending',reviewer)).json()).entries;
+  assert.ok(!(await pendingQueue()).some(row => row.entryId === receipt.entryId));
   const nextPayload={...payload,operationId:randomUUID(),baseRevisionId:receipt.revisionId,note:'Synthetic correction'};
   response=await request('POST','/field-entries/sync',sender,nextPayload);assert.equal(response.status,200,await response.clone().text());const next=await response.json();assert.equal(next.version,2);
   assert.equal((await request('POST','/field-entries/sync',sender,{...nextPayload,operationId:randomUUID()})).status,409);
   assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody)).status,409);
   response=await request('GET','/field-entries',reviewer);assert.equal(response.status,200,await response.clone().text());let list=await response.json();const item=list.entries.find(e=>e.entryId===receipt.entryId);assert.equal(item.reviewStatus,'pending');assert.equal(item.minutes,45);
+  assert.equal((await pendingQueue()).find(row => row.entryId === receipt.entryId)?.revisionId, next.revisionId);
   response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,revisionId:next.revisionId,decision:'rejected'});assert.equal(response.status,200);
+  assert.ok(!(await pendingQueue()).some(row => row.entryId === receipt.entryId));
   const {rows:history}=await database.query(`SELECT decision FROM src_course.field_review q JOIN src_course.field_revision r USING(field_revision_id) WHERE field_entry_id=$1 ORDER BY version_no`,[receipt.entryId]);assert.deepEqual(history.map(row=>row.decision),['approved','rejected']);
   const {rows:[audit]}=await database.query(`SELECT count(*)::int AS n FROM src_course.audit_event WHERE object_type='field_revision' AND object_ref=ANY($1::text[])`,[[receipt.revisionId,next.revisionId]]);assert.equal(audit.n,4);
   // Public release is a separate workflow; private approval never inserts a release.
@@ -163,6 +167,15 @@ test('Admin explicitly pairs two training employees for one private visit and in
     (SELECT count(*)::int FROM src_course.field_review WHERE field_revision_id=$1) AS reviews,
     (SELECT count(*)::int FROM src_course.field_public_release WHERE field_revision_id=$1) AS releases`, [receipt.revisionId]);
   assert.deepEqual(row, { enrollments: 1, reviews: 1, releases: 0 });
+  await t.test('pending review excludes completed visits while the full list retains decisions', async () => {
+    const submitted = await submit({ ...item, clientId: randomUUID(), operationId: randomUUID() });
+    assert.equal(submitted.status, 200);
+    const second = await submitted.json();
+    const queue = await request('/field-entries?status=pending', reviewer.headers);
+    assert.equal(queue.status, 200);
+    assert.deepEqual((await queue.json()).entries.map(entry => entry.revisionId), [second.revisionId]);
+    assert.deepEqual((await list(reviewer)).map(entry => entry.reviewStatus), ['pending', 'approved']);
+  });
   await t.test('Admin rehearses a single website-only grant and permanent withdrawal', () =>
     verifyConsentPractice({ db, request, admin, recorder, reviewer, login }));
 });

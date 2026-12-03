@@ -137,6 +137,9 @@ export function registerField(router, { requireStaff, fail }, database, { enable
   }));
   router.get('/field-entries',gate,handle(async(req,res)=> {
     const { training } = await access(database.query,req.session.user);
+    const pendingOnly = req.query.status === 'pending';
+    if (req.query.status !== undefined && !pendingOnly) problem(422,'invalid_status');
+    // Choose each visit's latest revision first, then filter before the 100-visit limit.
     const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
       r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
       coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
@@ -147,7 +150,8 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       LEFT JOIN src_course.project pr USING(project_id) LEFT JOIN src_course.business b USING(business_id)
       LEFT JOIN src_course.field_visit_duration d USING(field_revision_id) LEFT JOIN src_course.field_review q USING(field_revision_id)
       WHERE e.entry_ref LIKE $1 AND e.entry_type='visit' AND ($2::bigint IS NULL OR e.project_id=$2)
-      ORDER BY r.created_at DESC LIMIT 100`, [prefix+'%', training?.target.id ?? null]);
+        AND (NOT $3::boolean OR q.field_revision_id IS NULL)
+      ORDER BY r.created_at DESC, r.field_revision_id DESC LIMIT 100`, [prefix+'%', training?.target.id ?? null, pendingOnly]);
     res.json({entries});
   }));
   router.post('/field-entries/:id/review',writeGate,handle(async(req,res)=> {

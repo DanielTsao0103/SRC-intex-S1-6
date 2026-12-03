@@ -1,5 +1,9 @@
 # Decision register
 
+## Pending field visits
+
+**Proposed implementation.** Apply the [pending queue filter](handoffs/2026-12-03-field-queue-filter.md) to the latest revision of each visit before the 100-row limit. Preserve the ordinary all-status view for reading saved decisions.
+
 ## One synthetic consent exercise
 
 **Proposed implementation for CONS01.** Keep [the exercise](handoffs/2026-12-03-consent-practice.md) explicit and Admin-only in course mode. Use the two existing fictional domain identities, one unlisted text page and the ordinary withdrawal path. Preserve the withdrawal permanently so retrying a demonstration cannot restore withdrawn content.

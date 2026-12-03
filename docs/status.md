@@ -964,3 +964,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## Consent exercise under review
 
 **Verified locally.** The [one-time Admin exercise](handoffs/2026-12-03-consent-practice.md) retained its withdrawal on reload and removed the text page from independent visitor reads. Hosted verification and direct file revocation remain open.
+
+## Field review shortcut under review
+
+**Verified locally.** [Pending field visits](handoffs/2026-12-03-field-queue-filter.md) now excludes completed decisions from the connected queue. Chrome and PostgreSQL checks retained the full decision history in the ordinary view. Hosted verification remains open.
