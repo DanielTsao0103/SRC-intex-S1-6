@@ -69,16 +69,3 @@
 .login-pair img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
 .login-pair summary { padding-block: 12px; cursor: pointer; color: #174d79; font-weight: 700; }
 .login-pair code { display: block; user-select: all; background: #f2f7fc; padding: 12px; margin-bottom: 12px; border-radius: 12px; }
-
-/* The public entry uses Ivy's existing page and card. Only the account actions are new. */
-.public-account .account-options { display: flex; justify-content: space-between; align-items: center; gap: 0 12px; flex-wrap: wrap; margin-top: 8px; }
-.public-account .account-link { background: none; border: none; padding: 0; font: 600 14px/1.35 Figtree, sans-serif; color: #174d79; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.public-account .account-demo { color: #516078; line-height: 1.4; margin: 16px 0 0; font-size: 13px; }
-.public-account fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
-.public-account legend { padding: 0; font-weight: 600; margin-bottom: 6px; }
-.public-account .account-choice { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
-.public-account .account-choice input { accent-color: #174d79; width: 20px; height: 20px; margin: 0; flex: none; }
-.public-account fieldset .login-field { margin: 4px 0 12px 30px; }
-.public-account .login-card h2 { font-size: 24px; margin: 0; }
-.public-account .login-setup { display: block; width: 100%; margin-top: 20px; }
-.public-account .login-card > .account-link { margin-top: 10px; margin-right: 20px; }

@@ -135,7 +135,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href="#/login" title="Log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> log in</span></a>
+      <a className="logo" href="#/login" title="Staff log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> staff sign-in</span></a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
       <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>

@@ -58,7 +58,7 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
-export function createAuthRouter({ query, registerFeatures, publicAccounts = false, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
+export function createAuthRouter({ query, registerFeatures, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
   cognito = null, challenge = null, inviteStaff = null, fixtureLogin = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
   // Only the isolated integration-test harness supplies this adapter. It is absent from the ZIP.
@@ -116,7 +116,7 @@ export function createAuthRouter({ query, registerFeatures, publicAccounts = fal
     if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
     return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
-  const signedOut = () => ({ authenticated: false, ...(publicAccounts && { publicAccounts: true }), ...(!fixture && { signInMethod: !cognito ? 'unavailable' : cognito.inApp ? 'cognito-app' : 'cognito' }) });
+  const signedOut = () => ({ authenticated: false, ...(!fixture && { signInMethod: !cognito ? 'unavailable' : cognito.inApp ? 'cognito-app' : 'cognito' }) });
   const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf,
     ...(inviteStaff && session.user.role === 'Admin' && { canInviteStaff: true }) });
   const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });

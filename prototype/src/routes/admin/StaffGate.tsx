@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
-import { currentUser, publicAccountsEnabled, refreshSession, subscribeAuth, takeStaffDestination } from '../../data/authApi';
-import { PublicAccount } from '../public/PublicAccount';
+import { currentUser, refreshSession, subscribeAuth, takeStaffDestination } from '../../data/authApi';
 import { Login } from '../public/Login';
 
 // The staff area needs a real signed-in employee. Production verification builds set
@@ -11,7 +10,6 @@ const required = import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false';
 export function StaffGate({ children }: { children?: ReactNode }) {
   const loginRoute = children === undefined;
   const checkSession = required || loginRoute;
-  const publicAccounts = useSyncExternalStore(subscribeAuth, publicAccountsEnabled);
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [checked, setChecked] = useState(false);
   const showedForm = useRef(false);
@@ -38,8 +36,6 @@ export function StaffGate({ children }: { children?: ReactNode }) {
 
   if (!checkSession) return <>{children}</>;
   if (!checked) return <p className="login-page" role="status">Checking your sign-in…</p>;
-  // Only the general login page offers registration. Admin bookmarks always require an employee.
-  if (!user && loginRoute && publicAccounts) return <PublicAccount />;
   if (!user) return <Login />;
   return <>{children}</>;
 }

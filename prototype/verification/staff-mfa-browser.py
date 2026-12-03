@@ -35,6 +35,9 @@ def verify() -> None:
                     body = {"authenticated": authenticated}
                     if mode in ("cognito", "cognito-app"):
                         body["signInMethod"] = mode
+                    if mode == "cognito-app":
+                        # Even a stale preview server must open the employee form directly.
+                        body["publicAccounts"] = True
                     if authenticated:
                         body.update(user=staff, csrfToken="synthetic-csrf", canInviteStaff=mode == "cognito-app")
                     route.fulfill(json=body)
@@ -160,7 +163,14 @@ def verify() -> None:
                         route.fulfill(json={"step": "complete"})
 
                 page.route("**/api/v1/session/challenge", challenge)
+                page.goto(f"{origin}/#/")
                 page.reload()
+                page.locator("header a.logo").click()
+                expect(page).to_have_url(f"{origin}/#/login")
+                expect(page.get_by_label("Username", exact=True)).to_be_visible()
+                expect(page.locator('input[type="email"], dialog[open], [role="dialog"]')).to_have_count(0)
+                expect(page.get_by_text("Create an account", exact=True)).to_have_count(0)
+                expect(page.get_by_text("Staff log in", exact=True)).to_have_count(0)
                 expect(page.get_by_role("heading", name="Employee log in")).to_be_visible()
                 expect(guide).to_be_visible()
                 def enter_password() -> None:

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { AuthError, authMessage, login, refreshSession, requestJson, staffSignInError, staffSignInMethod, startStaffSignIn, subscribeAuth } from '../../data/authApi';
 import '../../styles/login.css';
 
-function AuthenticatorGuide({ inApp = false, visitor = false }: { inApp?: boolean; visitor?: boolean }) {
+function AuthenticatorGuide({ inApp = false }: { inApp?: boolean }) {
   return <details className="login-guide">
     <summary>I need an authenticator app</summary>
     <ol>
@@ -16,8 +16,8 @@ function AuthenticatorGuide({ inApp = false, visitor = false }: { inApp?: boolea
       </li>
       <li>
         <strong>Connect your account.</strong>
-        <p>{visitor ? 'Keep this window open.' : inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
-        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, use your email or username as the label, and enter the key as time-based. You can also open this page on a computer.</p>
+        <p>{inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
+        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, use your staff username as the label, and enter the key as time-based. You can also open this page on a computer.</p>
       </li>
       <li>
         <strong>Confirm the six-digit code.</strong>
@@ -28,21 +28,20 @@ function AuthenticatorGuide({ inApp = false, visitor = false }: { inApp?: boolea
   </details>;
 }
 
-export function Pairing({ qr, setupKey, visitor = false }: { qr?: string; setupKey?: string; visitor?: boolean }) {
+function Pairing({ qr, setupKey }: { qr?: string; setupKey?: string }) {
   return <div className="login-pair">
-    <AuthenticatorGuide inApp visitor={visitor} />
+    <AuthenticatorGuide inApp />
     <p>Tap <strong>+</strong> in your authenticator, choose <strong>Scan a QR code</strong> and point your camera here.</p>
     <img alt="Authenticator enrollment QR code" width="216" height="216" src={qr} />
     <details><summary>Using just this phone?</summary>
-      <p>Choose <strong>Enter a setup key</strong> in your app. Use your email or username as the label, choose <strong>Time based</strong> and enter this private key.</p>
+      <p>Choose <strong>Enter a setup key</strong> in your app. Use your staff username as the label, choose <strong>Time based</strong> and enter this private key.</p>
       <code>{setupKey}</code>
     </details>
     <p className="login-note">Keep this QR code and key private. Support will never ask for them.</p>
   </div>;
 }
 
-type LoginOptions = { onBack?: () => void };
-export function Login({ onBack }: LoginOptions = {}) {
+export function Login() {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
   const providerError = staffSignInError();
   const [username, setUsername] = useState('');
@@ -60,11 +59,10 @@ export function Login({ onBack }: LoginOptions = {}) {
     finally { setBusy(false); }
   }
 
-  if (method === 'cognito-app') return <EmployeeSignIn onBack={onBack} />;
+  if (method === 'cognito-app') return <EmployeeSignIn />;
 
   return <div className="login-page">
-    <p className="login-back">{onBack ? <button type="button" onClick={onBack}>← Back to log in</button> :
-      <a href="#/">&larr; Back to home</a>}</p>
+    <p className="login-back"><a href="#/">&larr; Back to home</a></p>
     <h1 tabIndex={-1}>{method === 'cognito' ? 'Staff sign-in' : 'Employee log in'}</h1>
     <p className="login-lead">{method === 'cognito'
       ? 'Use your SR&C account to open the staff dashboard.'
@@ -124,7 +122,7 @@ type Challenge = {
   retry?: boolean;
 };
 
-function EmployeeSignIn({ onBack }: LoginOptions) {
+function EmployeeSignIn() {
   const [username, setUsername] = useState('');
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
@@ -185,11 +183,11 @@ function EmployeeSignIn({ onBack }: LoginOptions) {
   }
 
   return <div className="login-page login-in-app">
-    <p className="login-back">{first && !onBack ? <a href="#/">&larr; Back to home</a> :
-      <button type="button" disabled={busy} onClick={first ? onBack : cancel}>&larr; Back to log in</button>}</p>
+    <p className="login-back">{first ? <a href="#/">&larr; Back to home</a> :
+      <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>
     <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
       step === 'setup' ? 'Set up your app' : 'Enter your code'}</h1>
-    <p className="login-lead" id="login-instructions">{first ? 'Use your staff username and password. Your manager sends your first sign-in details by email.' :
+    <p className="login-lead" id="login-instructions">{first ? 'Enter your staff username and password. New employees can find them in their invitation.' :
       step === 'new-password' ? 'Replace your temporary password with one only you know.' :
       step === 'setup' ? 'Connect your authenticator once. It can then make codes without cell service.' :
       <>Open your authenticator app and find the six-digit code for <strong>{username.trim()}</strong>.</>}</p>

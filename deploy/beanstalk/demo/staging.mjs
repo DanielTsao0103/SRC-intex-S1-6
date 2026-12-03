@@ -6,16 +6,16 @@ import { createAuthRouter } from '../auth.mjs';
 import { mountCognitoStaffRoutes } from '../cognito-staff.mjs';
 import { createStaffChallenge } from '../cognito-in-app.mjs';
 import { createDemoDatabase } from './demo-database.mjs';
-import { registerPublicDemo } from './public-accounts.mjs';
 
 // Keep this separate from both production configuration and the synthetic localhost provider.
 const host = '127.0.0.1';
-const accounts = process.argv.includes('--accounts');
+// Keep the original preview address for existing employee bookmarks.
+const employeePreview = process.argv.includes('--accounts');
 const onboarding = process.argv.includes('--onboarding');
-const inApp = accounts || onboarding || process.argv.includes('--in-app');
-const port = accounts ? 4194 : onboarding ? 4193 : inApp ? 4192 : 4191;
+const inApp = employeePreview || onboarding || process.argv.includes('--in-app');
+const port = employeePreview ? 4194 : onboarding ? 4193 : inApp ? 4192 : 4191;
 // Cookies are host-specific, not port-specific. Isolate each disposable database.
-const browserHost = accounts ? 'accounts.localhost' : onboarding ? 'onboarding.localhost' : inApp ? 'localhost' : host;
+const browserHost = employeePreview ? 'accounts.localhost' : onboarding ? 'onboarding.localhost' : inApp ? 'localhost' : host;
 const origin = `http://${browserHost}:${port}`;
 const poolId = 'us-west-1_m4bP8nAqx';
 const config = {
@@ -40,7 +40,6 @@ const dist = new URL('../../../prototype/dist/', import.meta.url);
 await readFile(new URL('index.html', dist));
 const query = await createDemoDatabase(config.issuer, subject, recoverySubject, { onboarding });
 const auth = createAuthRouter({ query, cognito: config,
-  publicAccounts: accounts, registerFeatures: accounts ? registerPublicDemo : undefined,
   challenge: inApp ? createStaffChallenge({ config, query }) : null });
 const app = express();
 app.disable('x-powered-by');
