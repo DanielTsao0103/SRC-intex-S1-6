@@ -44,16 +44,31 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : footerLinks.map(([href, label]) => ({ href: `#${href}`, label }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); setWorkOpen(false); }, [path]);
-  useEffect(() => {
-    if (!workOpen) return;
-    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setWorkOpen(false); };
-    document.addEventListener('keydown', close);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', close); document.body.style.overflow = previous; };
-  }, [workOpen]);
   const headerRef = useRef<HTMLElement>(null);
+  const panelRef = useRef<HTMLDialogElement>(null);
+  const workOpener = useRef<HTMLButtonElement>(null);
+  function openWork(opener: HTMLButtonElement) {
+    workOpener.current = opener;
+    setMenuOpen(false);
+    setWorkOpen(true);
+  }
+  useEffect(() => { setMenuOpen(false); setWorkOpen(false); }, [path]);
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!workOpen || !panel) return;
+    const opener = workOpener.current;
+    const body = panel.ownerDocument.body;
+    const previous = body.style.overflow;
+    body.style.overflow = 'hidden';
+    panel.showModal();
+    return () => {
+      panel.close();
+      body.style.overflow = previous;
+      // On narrow screens the opener is inside the now-collapsed navigation.
+      const target = opener?.getClientRects().length ? opener : headerRef.current?.querySelector<HTMLButtonElement>('.menu-toggle');
+      target?.focus({ preventScroll: true });
+    };
+  }, [workOpen]);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
@@ -115,20 +130,34 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     }}>
       <a className="logo" href={isPublic ? '#/login' : '#/'} title={isPublic ? 'Staff log in' : settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
-    {isPublic && workOpen && <div id="work-panel" className="work-panel" role="region" aria-label="Our work, three pillars">
+    {isPublic && workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
+      onCancel={event => { event.preventDefault(); setWorkOpen(false); }}
+      onKeyDown={event => {
+        if (event.key !== 'Tab') return;
+        // Native modal dialogs isolate the page, but Tab at either end can still enter browser chrome.
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }}>
+      <button type="button" className="work-panel-close pill pill-white" onClick={() => setWorkOpen(false)}>
+        Close <span aria-hidden="true">×</span>
+      </button>
       {workPillars.filter(pillar => visibleLink(pillar.href)).map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)`, backgroundPosition: pillar.position }}>
         <span className="work-panel-shade" aria-hidden="true" /><span className="work-panel-copy"><strong>{pillar.label}</strong><span>{pillar.line}</span><span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span></span>
       </a>)}
-    </div>}
+    </dialog>}
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
-      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" onClick={() => setWorkOpen(true)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
+      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>

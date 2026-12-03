@@ -1,0 +1,72 @@
+"""Exercise the public Our work dialog on a local build with the default navigation."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+
+from playwright.sync_api import Page, expect, sync_playwright
+
+
+def check_panel(page: Page, width: int, base: str) -> None:
+    """Both openers must return focus and scroll, including the collapsed mobile navigation."""
+    page.goto(base + '/#/about', wait_until='networkidle')
+    menu = page.locator('header .menu-toggle')
+    panel = page.get_by_role('dialog', name='Our work')
+    close = panel.get_by_role('button', name='Close', exact=True)
+    links = panel.get_by_role('link')
+    for area, selector in [('header', '.nav-work-button'), ('footer', '.footer-work-button')]:
+        opener = page.locator(selector)
+        for keyboard in (True, False):
+            compact = area == 'header' and menu.is_visible()
+            if compact:
+                menu.press('Enter') if keyboard else menu.tap()
+            opener.scroll_into_view_if_needed()
+            position = page.evaluate('window.scrollY')
+            overflow = page.evaluate('document.body.style.overflow')
+            opener.press('Enter') if keyboard else opener.tap()
+            expect(close).to_be_focused()
+            expect(links).to_have_count(3)
+            assert panel.evaluate('el => el.matches(":modal") && el.scrollWidth <= el.clientWidth')
+            assert page.evaluate('document.body.style.overflow === "hidden"')
+            if keyboard:
+                for key, expected in [('Shift+Tab', links.last), ('Tab', close), ('Tab', links.first),
+                                      ('Tab', links.nth(1)), ('Tab', links.last), ('Tab', close)]:
+                    page.keyboard.press(key)
+                    expect(expected).to_be_focused()
+                page.keyboard.press('Escape')
+            else:
+                page.wait_for_load_state('networkidle')
+                if folder := os.environ.get('WORK_PANEL_SCREENSHOTS'):
+                    page.screenshot(path=Path(folder) / f'panel-{width}-{area}.png')
+                panel.evaluate('el => el.scrollTop = el.scrollHeight')
+                expect(close).to_be_in_viewport()
+                close.tap()
+            expect(panel).to_have_count(0)
+            expect(menu if compact else opener).to_be_focused()
+            assert page.evaluate('document.body.style.overflow') == overflow
+            assert abs(page.evaluate('window.scrollY') - position) <= 1
+    for i, slug in enumerate(['education', 'basic-needs', 'job-creation']):
+        page.locator('.footer-work-button').click()
+        link = links.nth(i)
+        link.press('Enter') if i % 2 == 0 else link.click()
+        expect(page).to_have_url(base + '/#/pillars/' + slug)
+        expect(panel).to_have_count(0)
+        expect(page.locator('main h1').first).to_be_visible()
+        assert page.evaluate('document.body.style.overflow') == overflow
+    print(f'PASS {width}px header, footer, focus loop, Escape, touch, scroll and all pillar links')
+
+
+if __name__ == '__main__':
+    base_url = os.environ['WORK_PANEL_TEST_URL'].rstrip('/')
+    if urlparse(base_url).hostname not in {'localhost', '127.0.0.1', '::1'}:
+        raise ValueError('Use a local test build.')
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel='chrome')
+        for size in (320, 390, 1280):
+            tab = browser.new_page(viewport={'width': size, 'height': 760}, has_touch=True,
+                                   ignore_https_errors=True, reduced_motion='reduce')
+            tab.set_default_timeout(6000)
+            check_panel(tab, size, base_url)
+            tab.close()
+        browser.close()
