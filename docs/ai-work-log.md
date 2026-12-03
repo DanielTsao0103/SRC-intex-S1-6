@@ -1651,3 +1651,6 @@ Final verification: all 24 frontend verification suites passed via the corrected
 
 ## 2026-12-03T02:50:00Z-ivy-logo-login
 - Public header: the logo now opens the staff login page (#/login). The separate "Log in" pill is gone, and Work With Us takes the blue pill style at the end of the nav. The login page (both the form and the signed-in view) has a "Back to home" link to the main site. Verification: all 18 suites pass.
+
+## 2026-12-03T03:05:00Z-ivy-nav-order
+- Header order is now Home, About, Our work, Volunteer, Accountability, Work With Us (last, as the blue pill). Verification: all 18 suites pass.
