@@ -48,6 +48,19 @@ export function PreviewFrame({
   useEffect(() => {
     target?.classList.toggle('canvas-inspecting', inspect);
   }, [target, inspect]);
+  useEffect(() => {
+    if (!inspect || !target || import.meta.env?.VITE_WEBSITE_API !== 'true') return;
+    function selectSharedPicture(event: MouseEvent) {
+      const mark = (event.target as HTMLElement)?.closest<HTMLElement>('[data-site-picture]');
+      const slot = mark?.dataset.sitePicture;
+      if (!slot) return;
+      event.preventDefault();
+      event.stopPropagation();
+      window.location.hash = '/admin/settings?task=website&media=' + encodeURIComponent(slot);
+    }
+    target.addEventListener('click', selectSharedPicture, true);
+    return () => target.removeEventListener('click', selectSharedPicture, true);
+  }, [inspect, target]);
   const scale = Math.min(1, Math.max(available, 1) / width);
   return (
     <div

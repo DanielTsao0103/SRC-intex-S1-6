@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
@@ -271,6 +272,133 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal((await save(2)).status, 200);
     assert.equal((await release(3, 2)).status, 200);
     assert.deepEqual((await read('/about')).page.document, story);
+  });
+
+  await t.test('uploaded photos and logos follow published slots, visibility and archive state', async () => {
+    const webp = readFileSync(new URL('../../prototype/public/images/shoreline.webp', import.meta.url));
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgENX7DwABvwFLzrhCKAAAAABJRU5ErkJggg==', 'base64');
+    const input = { kind: 'photo', name: 'Shore', alt: 'Shoreline', place: 'Solomon Islands', credit: 'Library',
+      noPeople: true, approved: true, data: 'data:image/webp;base64,' + webp.toString('base64') };
+    const upload = (changes = {}, user = editor) => request('/pages/images', user, { ...input, ...changes });
+    const visitorImage = id => request('/public/images/' + id);
+    const staffImage = (id, user) => request('/pages/images/' + id, user);
+    const workspace = async () => (await request('/pages', admin)).json();
+    const checkImage = async (response, type, expected) => {
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), type);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
+    };
+    assert.equal((await upload({}, viewer)).status, 403);
+    assert.equal((await upload({}, { cookie: editor.cookie })).status, 403);
+    for (const patch of [{ approved: false }, { noPeople: false }, { credit: '' }, { kind: 'other' },
+      { data: input.data.slice(0, -8) }, { data: 'data:image/png;base64,' + webp.toString('base64') },
+      { data: 'data:image/webp;base64,' + Buffer.alloc(300 * 1024 + 1).toString('base64') }]) {
+      assert.equal((await upload(patch)).status, 422);
+    }
+    assert.equal((await upload({ data: 'a'.repeat(441 * 1024) })).status, 413);
+    const uploaded = await upload();
+    assert.equal(uploaded.status, 201);
+    const photo = await uploaded.json();
+    assert.match(photo.id, /^upload-[a-f0-9]{32}$/);
+    assert.deepEqual(Object.keys(photo).sort(), ['alt', 'context', 'credit', 'id', 'kind', 'name', 'place']);
+    const logoResponse = await upload({ kind: 'logo', name: 'Mark', alt: 'Blue square',
+      place: 'Organization artwork', data: 'data:image/png;base64,' + png.toString('base64') }, admin);
+    assert.equal(logoResponse.status, 201);
+    const logo = await logoResponse.json();
+    const listed = await workspace();
+    assert.deepEqual(listed.uploads, [logo, photo]);
+    assert.ok(listed.images.includes(photo.id) && !listed.images.includes(logo.id));
+    assert.ok(!JSON.stringify(listed).includes(webp.toString('base64')));
+    assert.equal((await staffImage(photo.id)).status, 401);
+    assert.equal((await staffImage(photo.id, viewer)).status, 403);
+    await checkImage(await staffImage(photo.id, admin), 'image/webp', webp);
+    await checkImage(await staffImage(logo.id, editor), 'image/png', png);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const page = structuredClone(publishedHome);
+    page.meta = { label: 'Island', slug: '/island', archived: false };
+    const pillars = page.sections.find(section => section.slot === 'pillars');
+    const save = version => request('/pages/page-island/draft', editor, { version, document: page });
+    const release = (version, revision) => request('/pages/page-island/publish', admin, { version, revision });
+    for (const pictures of [{ 'gallery-school': photo.id }, { 'pillar-education': logo.id },
+      { 'pillar-education': 'education-kids' }, { 'pillar-education': 'upload-' + '0'.repeat(32) }]) {
+      pillars.pictures = pictures;
+      assert.equal((await save(0)).status, 422);
+    }
+    pillars.pictures = { 'pillar-education': photo.id, 'pillar-basic-needs': 'palm-island' };
+    assert.equal((await save(0)).status, 200);
+    assert.deepEqual((await workspace()).pages.find(p => p.id === 'page-island').revisions[0].document, page);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    assert.equal((await release(1, 1)).status, 200);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    assert.deepEqual((await read('/island')).uploads, [photo]);
+    assert.deepEqual((await read('/about')).uploads, []);
+    pillars.hidden = true;
+    assert.equal((await save(2)).status, 200);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual((await read('/island')).uploads, []);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    page.meta.slug = '/islands';
+    page.sections[0].image = photo.id;
+    assert.equal((await save(4)).status, 200);
+    assert.equal((await release(5, 3)).status, 200);
+    assert.deepEqual((await read('/island')).page.document, page);
+    assert.deepEqual((await read('/islands')).uploads, [photo]);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    page.meta.archived = true;
+    assert.equal((await save(6)).status, 200);
+    assert.equal((await release(7, 4)).status, 200);
+    assert.equal((await read('/island')).page, null);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const site = initialSite().draft;
+    const saveLayout = version => request('/pages/_website/draft', admin, { version, document: site });
+    site.pictures = { 'header-logo': photo.id };
+    assert.equal((await saveLayout(listed.site.version)).status, 422);
+    site.pictures = { 'header-logo': logo.id, 'work-education': photo.id };
+    const draftLayout = await (await saveLayout(listed.site.version)).json();
+    assert.equal((await visitorImage(logo.id)).status, 404);
+    assert.equal((await publishSite(draftLayout.version, draftLayout.revisions.at(-1).id)).status, 200);
+    const published = await read('/');
+    assert.deepEqual(published.site, site);
+    assert.deepEqual(new Set(published.uploads), new Set([logo, photo]));
+    await checkImage(await visitorImage(logo.id), 'image/png', png);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    site.pictures = { 'work-education': 'shoreline' };
+    const replaced = await (await saveLayout(draftLayout.version + 1)).json();
+    await checkImage(await visitorImage(logo.id), 'image/png', png);
+    assert.equal((await publishSite(replaced.version, replaced.revisions.at(-1).id)).status, 200);
+    assert.equal((await visitorImage(logo.id)).status, 404);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    await checkImage(await staffImage(logo.id, admin), 'image/png', png);
+
+    const volunteer = initialEditor().volunteer.draft;
+    for (const section of volunteer.sections) if (section.image) section.image = 'island-coast';
+    volunteer.sections.find(section => section.slot === 'gallery').pictures = {
+      'gallery-classroom': photo.id, 'gallery-business': 'palm-island',
+      'gallery-office': photo.id, 'gallery-school': 'shoreline',
+    };
+    const saveVolunteer = version => request('/pages/volunteer/draft', editor, { version, document: volunteer });
+    const publishVolunteer = (version, revision) => request('/pages/volunteer/publish', admin, { version, revision });
+    assert.equal((await saveVolunteer(1)).status, 200);
+    assert.equal((await publishVolunteer(2, 2)).status, 200);
+    assert.deepEqual((await read('/volunteer')).uploads, [photo]);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    volunteer.meta.archived = true;
+    assert.equal((await saveVolunteer(3)).status, 200);
+    assert.equal((await publishVolunteer(4, 3)).status, 200);
+    assert.ok((await read('/volunteer')).hidden.includes('volunteer'));
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const stored = await db.query(`SELECT c.editor_key, r.version_no, p.action, pg_column_size(r.body) AS bytes
+      FROM src_course.content_page c JOIN src_course.content_revision r USING(content_page_id)
+      LEFT JOIN src_course.publication p USING(content_revision_id) WHERE c.slug=$1`, ['@editor-image/' + photo.id]);
+    assert.equal(stored.rowCount, 1);
+    const { bytes, ...asset } = stored.rows[0];
+    assert.deepEqual(asset, { editor_key: null, version_no: 1, action: null });
+    t.diagnostic('Stored ' + webp.length + ' WebP bytes in ' + bytes + ' bytes of revision body.');
   });
 
   await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {

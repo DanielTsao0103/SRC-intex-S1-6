@@ -56,6 +56,7 @@ import { timestamp, Title } from '../routes/admin/shared';
 import { CanvasSettings } from './CanvasSettings';
 import { PhotoFraming } from './PhotoFraming';
 import { replacePhoto } from './photoFrame';
+import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
 import './editor.css';
@@ -103,10 +104,11 @@ function Workspace() {
         )}
       </>
     );
-  return <EditorCanvas images={workspace?.images} />;
+  return <ImageLibraryProvider workspace={workspace}><EditorCanvas /></ImageLibraryProvider>;
 }
 
-function EditorCanvas({ images }: { images?: string[] }) {
+function EditorCanvas() {
+  const { images, uploading } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
@@ -172,7 +174,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
   useDraftWarning(hostedEditor && pages.some((option) => option.unsaved));
   const page = state.editor[pageId] || state.editor.home;
   const current = pages.find((p) => p.id === pageId) || pages[0];
-  const editable = state.role !== 'Viewer' && !busy && !page.linked;
+  const editable = state.role !== 'Viewer' && !busy && !uploading && !page.linked;
   const choosePage = (id: string) => {
     // Remember just this tab's selection. Reload still fetches the authorized draft from the server.
     if (hostedEditor) window.history.replaceState({ ...window.history.state, editorPage: id }, '');
@@ -246,22 +248,39 @@ function EditorCanvas({ images }: { images?: string[] }) {
     : page.publishedRevision && page.published.meta?.archived
       ? 'archived version'
       : 'published version';
-  const unapproved = page.draft.sections.filter(
-    (section) => section.image && images && !images.includes(section.image),
-  );
+  const unavailable = (id?: string) => !!id && !!images && !images.includes(id);
+  const unapproved = page.draft.sections.filter(section =>
+    unavailable(section.image) || Object.values(section.pictures ?? {}).some(unavailable));
+  const replacements = ['island-coast', 'shoreline', 'palm-island'].filter(id => images?.includes(id));
+  function replacePending() {
+    let index = 0;
+    changePage(pageId, doc => ({
+      ...doc,
+      sections: doc.sections.map(section => {
+        if (!unapproved.some(item => item.id === section.id)) return section;
+        const next = () => replacements[index++ % replacements.length];
+        const patch = unavailable(section.image) ? replacePhoto(section, next()) : {};
+        const pictures = section.pictures && Object.fromEntries(Object.entries(section.pictures)
+          .map(([key, id]) => [key, unavailable(id) ? next() : id]));
+        return { ...section, ...patch, pictures };
+      }),
+    }));
+    setNotice('Reviewed landscapes added to your draft. Preview them before publishing, or undo to restore the originals.');
+  }
   const pending = unapproved.filter((section) => {
     const original = originals[pageId]?.draft.sections.find((row) => row.id === section.id);
-    return retainsTemplatePhoto(section, original);
+    return retainsTemplatePhoto(section, original) && !Object.values(section.pictures ?? {}).some(unavailable);
   });
   if (unapproved.length !== pending.length)
     errors.push('Replace unavailable photos before saving this draft.');
   const canSave = editable && !errors.length && !savedWithoutChanges;
+  const saveFirst = hostedEditor && current.unsaved;
   const canPublish =
     editable &&
-    !dirty &&
+    (!dirty || saveFirst) &&
     !errors.length &&
     !unapproved.length &&
-    (!hostedEditor || (!!page.version && !latestPublished));
+    (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
   function focusSection(id: string) {
     setSelectedId(id);
     setElement(null);
@@ -430,8 +449,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
     setBusy(true);
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
-      await sendPage(page, publish);
-      const published = page.saved.meta?.archived
+      await sendPage(page, publish, publish && saveFirst);
+      const published = page.draft.meta?.archived
         ? 'Archived. This page is hidden from visitors.'
         : 'Published to the website.';
       setFeedback({
@@ -670,6 +689,11 @@ function EditorCanvas({ images }: { images?: string[] }) {
             Back to workspace
           </a>
           {hostedEditor && (
+            <a className="editor-site-link" href="#/admin/settings?task=website&media=header-logo">
+              Logos and menu photos
+            </a>
+          )}
+          {hostedEditor && (
             <a className="editor-site-link" href="#/admin/settings?task=website">
               Navigation and footer
             </a>
@@ -786,7 +810,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
               setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
             }}
           >
-            {hostedEditor ? 'Publish' : 'Publish (demo)'}
+            {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
           </button>
         </div>
       </div>
@@ -796,6 +820,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}{' '}
             before publishing
           </span>
+          {!!replacements.length && <button type="button" disabled={!editable} onClick={replacePending}
+            title="Replace only the listed photos with reviewed landscapes in this draft">
+            Use approved replacements
+          </button>}
           {unapproved.map((s) => (
             <button type="button" key={s.id} disabled={!editable} onClick={() => reviewPhoto(s)}>
               {s.name}
@@ -1339,13 +1367,25 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 change={(value) => setOverride(element.id, value)}
               />
             )}
-          {(!element || element.kind === 'image') &&
+          {catalog.filter(item => item.kind === 'image' && item.id !== 'field-image' &&
+            (!element || item.id === element.id)).map(item => (
+            <ImagePicker key={[pageId, selected.id, item.id, !!element].join('/')}
+              kind="photo" label={item.text || item.id} disabled={!editable} defaultOpen={!!element}
+              value={selected.pictures?.[item.id]} onChange={image => {
+                const pictures = { ...selected.pictures };
+                if (image) pictures[item.id] = image;
+                else delete pictures[item.id];
+                update({ pictures: Object.keys(pictures).length ? pictures : undefined });
+                setNotice('Picture updated in the draft. Publish to show it on the website.');
+              }} />
+          ))}
+          {(!element || element.id === 'field-image') &&
             (selected.fields.includes('image') ||
-              catalog.some((item) => item.kind === 'image') ||
+              catalog.some((item) => item.id === 'field-image') ||
               !!selected.image) && (
               <details
                 className="editor-media"
-                key={selected.id}
+                key={pageId + '/' + selected.id}
                 open={photoId === selected.id}
                 onToggle={(e) => {
                   if (e.currentTarget.open) setPhotoId(selected.id);

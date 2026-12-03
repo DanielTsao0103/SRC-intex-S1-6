@@ -80,6 +80,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     next();
   });
   router.post('/pages/:id/draft', express.json({ limit: '84kb' }));
+  router.post('/pages/images', express.json({ limit: '440kb' }));
   const parseStaffBody = express.json({ limit: '4kb' });
   const parseInquiryBody = express.json({ limit: '24kb' });
   router.use((req, res, next) => (req.method === 'POST' && req.path === '/inquiries' ? parseInquiryBody : parseStaffBody)(req, res, next));

@@ -80,6 +80,12 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
   function choose(event: MouseEvent) {
     if (marquee.consumeClick() || transform.consumeClick()) return;
     const node = hit(event);
+    const mark = node?.closest<HTMLElement>('[data-site-picture]');
+    if (mark && editing.inspect && import.meta.env?.VITE_WEBSITE_API === 'true') {
+      // Delegate to the same capture handler as a direct click in the preview.
+      mark.click();
+      return;
+    }
     const section = node?.closest<HTMLElement>('[data-section-id]')?.dataset.sectionId;
     const element = node?.closest<HTMLElement>('[data-edit-id]');
     const details = node?.closest('summary')?.closest('details');

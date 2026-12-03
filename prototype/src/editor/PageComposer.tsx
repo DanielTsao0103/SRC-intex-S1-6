@@ -1,3 +1,4 @@
+import { useMediaLibrary } from './ImageLibrary';
 import { useMarquee } from './useMarquee';
 import { CopiedElements } from './CopiedElements';
 import { useElementMotion } from './elementMotion';
@@ -9,7 +10,7 @@ import { useCanvasTransform, readElement } from './CanvasTransform';
 import { elementRules, type ElementLayout } from './elementLayout';
 import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes } from 'react';
 import { useDemoState } from '../demo/state';
-import { displayedSection, media, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
+import { displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
 
 export interface ElementSelection { id:string; text:string; parents?:string[]; control?:boolean; screenReaderOnly?:boolean; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
@@ -21,7 +22,7 @@ export interface EditingPreview {
   canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void; editText?:(section:string,element:ElementSelection)=>void }
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);
-const SectionContext=createContext<SectionData|null>(null);
+export const SectionContext=createContext<SectionData|null>(null);
 const slots:Record<string,string[]>={home:['hero','intro','collaborators','pillars','islands','support','accountability','gallery','faq','social','closing'],donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect']};
 /** Explicitly registered presentation fields preserve React rendering and escape all text. */
 type EditableProps = HTMLAttributes<HTMLElement> & {
@@ -59,14 +60,16 @@ export function EditableText({field,children}:{field:'title'|'body';children:Rea
 }
 export function EditableImage({fallback,eager=false,className='',children}:{fallback:string;eager?:boolean;className?:string;children?:ReactNode}) {
  const section=useContext(SectionContext);
+ const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
- const asset=media.find(m=>m.id===(section?.image||fallback));if(!asset)return null;
- return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
+ const asset=resolve(section?.image||fallback);if(!asset)return null;
+ return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={asset.src} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
 }
 export function MediaCredit({fallback,children}:{fallback:string;children?:ReactNode}) {
  const section=useContext(SectionContext);
+ const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
- const asset=media.find(m=>m.id===(section?.image||fallback));return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
+ const asset=resolve(section?.image||fallback);return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
 function AddedSection({section}:{section:SectionData}) {const Heading=section.slot==='hero'?'h1':'h2';return <section className={`cms-added cms-added-${section.kind} section-space`}><Reveal><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading>{section.kind==='photo'&&<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>}<p><EditableText field="body">{section.body}</EditableText></p>{section.kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}</Reveal></section>;}
 function rules(selector:string,s:ResponsiveStyle,staticPage=false):string {
  let css='';const put=(target:string,key:string,value:unknown)=>{if(value!==undefined)css+=`${selector}${target}{${key}:${typeof value==='number'?`${value}px`:value}!important}`;};
