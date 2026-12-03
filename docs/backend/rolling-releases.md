@@ -2,6 +2,8 @@
 
 Use this guide for the existing **intex-web** environment in **us-west-1**. The operator checks the environment settings. The release owner verifies the build, watches the public site and records the result. [GitHub Actions](../../.github/workflows/intex-beanstalk.yml) deploys an application version. The rollout policy and load balancer health path live in Beanstalk.
 
+**Proposed configuration.** The initial combined update rolled back. Check the active policy and health path independently before assuming either change is in effect.
+
 ## Why the policy matters
 
 Two requests returned HTTP 502 during the [previous releases](../handoffs/2026-12-03-five-round-hosted-qa.md#coverage-and-remaining-work). With one healthy instance, updating it in place can leave the load balancer without a working target. This environment is **load balanced** with enhanced health and a minimum of one instance. A Beanstalk environment of type `SingleInstance` cannot use this procedure.
