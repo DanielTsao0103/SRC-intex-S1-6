@@ -780,3 +780,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 # December 3 AI privacy and activation
 
 **Confirmed direction from Drew:** integrate OpenRouter into the existing AWS staff application with backend credentials, human review, source-linked donor figures, logged overrides and manual fallback. **Implementation choice for review:** transmit fixed selections and boolean inquiry signals only; keep raw personal text and field stories inside the app. This limits reply specificity and classification accuracy. Default automatic intake triage off until competing models, expected labels, privacy terms and budget are reviewed. The [handoff](handoffs/2026-12-03-ai-live-integration.md) records the 21/30 synthetic result and the remaining production gate; it does not approve a model or claim the $5 target is guaranteed.
+
+# December 3 AI testing credential scope
+
+**Confirmed decision from Drew:** permit the existing local OpenRouter key to be stored in Daniel's AWS app for staff-triggered testing, including account access and charges. Keep automatic triage off. This does not settle SR&C production account ownership, model acceptance, privacy terms or the competing-model evaluation. [Release and remaining setup](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key). The successful deployment contains no key or IAM change.
