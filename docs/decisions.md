@@ -879,3 +879,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3, 2026 - Authenticator installation
 
 **Daniel/team decision.** Offer a scannable [Google Authenticator download](backend/staff-cognito-mfa.md#first-time-installation) for each store. Keep the direct links for people already on their phones. Use the camera for installation and the app for account pairing. This changes the guide only.
+
+## December 3, 2026 - Device-aware authenticator installation
+
+**Confirmed decision from Daniel.** Simplify the [first design](#december-3-2026---authenticator-installation). Show only the selected store code on computers. Suggest the matching direct store link on phones and tablets, with a manual choice when using a different device. Browser detection guides the interface only. Private enrollment stays separate.

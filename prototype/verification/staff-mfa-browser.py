@@ -80,37 +80,50 @@ def verify() -> None:
                 setup = page.get_by_role("button", name="Set up authenticator")
                 expect(setup).to_be_visible()
                 stores = [
-                    ("iPhone · App Store", "https://apps.apple.com/us/app/google-authenticator/id388497605"),
-                    ("Android · Google Play", "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"),
+                    ("Apple", "App Store", "https://apps.apple.com/us/app/google-authenticator/id388497605"),
+                    ("Android", "Google Play", "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"),
                 ]
+
                 def check_install_codes() -> None:
-                    """Both public download codes stay inside their own store links."""
+                    """Switch platforms without leaving a second QR or store destination."""
                     urls = []
-                    for label, href in stores:
-                        link = page.get_by_role("link", name=label)
+                    for platform, name, href in stores:
+                        button = page.get_by_role("button", name=platform, exact=True)
+                        button.click()
+                        expect(button).to_have_attribute("aria-pressed", "true")
+                        expect(page.locator(".login-guide [aria-pressed=true]")).to_have_count(1)
+                        expect(page.locator(".login-guide a")).to_have_count(1)
+                        link = page.get_by_role("link", name=f"Open {name}")
                         expect(link).to_have_attribute("href", href)
-                        image = link.locator("img")
+                        expect(link).to_have_attribute("target", "_blank")
+                        expect(link).to_have_attribute("rel", "noopener noreferrer")
+                        expect(page.locator(".login-guide img")).to_have_count(1)
+                        image = page.get_by_alt_text(f"{name} download QR code")
                         expect(image).to_be_visible()
                         expect(image).to_have_js_property("complete", True)
                         assert image.evaluate("img => img.naturalWidth > 0 && img.width >= 120")
                         urls.append(image.get_attribute("src"))
                     assert urls[0] != urls[1]
 
-                expect(page.get_by_text("Scan a QR code", exact=True)).to_be_hidden()
                 guide.focus()
                 page.keyboard.press("Enter")
-                check_install_codes()
+                expect(page.locator(".login-guide img, .login-guide a")).to_have_count(0)
+                for platform, name, _ in stores:
+                    page.keyboard.press("Tab")
+                    expect(page.get_by_role("button", name=platform, exact=True)).to_be_focused()
+                    page.keyboard.press("Enter")
+                    expect(page.get_by_alt_text(f"{name} download QR code")).to_be_visible()
+                page.keyboard.press("Tab")
+                expect(page.get_by_role("link", name="Open Google Play")).to_be_focused()
+                page.keyboard.press("Tab")
+                expect(page.get_by_text("How to connect your account", exact=True)).to_be_focused()
+                page.keyboard.press("Enter")
                 expect(page.get_by_text("Scan a QR code", exact=True)).to_be_visible()
                 expect(page.get_by_text("Enter a setup key", exact=True)).to_be_visible()
                 expect(page.get_by_text("Keep your QR code, setup key", exact=False)).to_be_visible()
-                for label, _ in stores:
-                    link = page.get_by_role("link", name=label)
-                    expect(link).to_have_attribute("target", "_blank")
-                    expect(link).to_have_attribute("rel", "noopener noreferrer")
-                    page.keyboard.press("Tab")
-                    expect(link).to_be_focused()
                 page.keyboard.press("Tab")
                 expect(setup).to_be_focused()
+                check_install_codes()
                 help_link = page.get_by_text("Need help signing in?", exact=True)
                 help_link.focus()
                 page.keyboard.press("Enter")
@@ -120,8 +133,8 @@ def verify() -> None:
                     page.set_viewport_size({"width": width, "height": 844})
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
                     assert setup.bounding_box()["height"] >= 44
-                    for label, _ in stores:
-                        box = page.get_by_role("link", name=label).bounding_box()
+                    for label, _, _ in stores:
+                        box = page.get_by_role("button", name=label, exact=True).bounding_box()
                         assert box["height"] >= 44 and 0 <= box["x"] <= width - box["width"], width
                 page.set_viewport_size({"width": 390, "height": 844})
                 setup.click()
@@ -200,7 +213,7 @@ def verify() -> None:
                 page.get_by_label("New password", exact=True).fill("New fixture only 2!")
                 page.get_by_role("button", name="Save and continue").click()
                 expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
-                page.get_by_text("Using just this phone?", exact=True).click()
+                page.get_by_text("Use a setup key instead", exact=True).click()
                 expect(page.locator(".login-pair code")).to_have_text("SYNTHETICKEYFORLAYOUTONLY")
                 guide.focus()
                 page.keyboard.press("Enter")
@@ -209,7 +222,11 @@ def verify() -> None:
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
                     expect(page).to_have_url(f"{origin}/#/login")
                     check_install_codes()
-                    expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                    expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_hidden()
+                page.get_by_role("button", name="Continue to account setup").click()
+                expect(guide).to_be_focused()
+                expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                expect(page.locator(".login-guide img")).to_be_hidden()
                 digits = page.get_by_label("Six-digit code", exact=True)
                 verify_button = page.get_by_role("button", name="Verify and log in")
                 expect(digits).to_have_attribute("autocomplete", "one-time-code")
@@ -248,6 +265,53 @@ def verify() -> None:
                 expect(page.get_by_role("status").filter(has_text="Invitation sent")).to_be_visible()
                 assert invitations == [{"username": "InvitedAdmin", "role": "Admin", "displayName": "", "email": "admin@example.invalid"}]
                 assert in_app_steps == ["password", "new-password", "setup", "setup", "password", "cancel", "password", "code"]
+                # Device profiles change browser hints as well as screen size.
+                authenticated = False
+                for profile, kind, index in [
+                    ("iPhone 13", "phone", 0), ("Pixel 7", "phone", 1),
+                    ("iPad Pro 11", "tablet", 0), ("Galaxy Tab S4", "tablet", 1),
+                    ("iPad desktop mode", "tablet", 0),
+                ]:
+                    options = dict(playwright.devices["iPad Pro 11" if profile == "iPad desktop mode" else profile])
+                    if profile == "iPad desktop mode":
+                        options["user_agent"] = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Safari/605.1.15"
+                    mobile = browser.new_page(**options)
+                    if profile == "iPad desktop mode":
+                        mobile.add_init_script("Object.defineProperty(navigator, 'maxTouchPoints', {value: 5})")
+                    mobile.route("**/api/v1/session", session)
+                    mobile.route("**/api/v1/session/challenge", lambda route: route.fulfill(json={
+                        "step": "setup", "flow": "mobile", "expiresIn": 600, "key": "SYNTHETICKEYFORLAYOUTONLY",
+                        "qr": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=",
+                    }))
+                    mobile.goto(f"{origin}/#/login")
+                    install = mobile.get_by_text("I need an authenticator app", exact=True)
+                    install.click()
+                    _, name, href = stores[index]
+                    expect(mobile.locator(".login-guide a")).to_have_count(1)
+                    expect(mobile.get_by_role("link", name=f"Open {name}")).to_have_attribute("href", href)
+                    expect(mobile.locator(".login-guide img")).to_have_count(0)
+                    mobile.get_by_role("button", name="Install on another device").click()
+                    other, other_name, other_href = stores[1 - index]
+                    mobile.get_by_role("button", name=other, exact=True).click()
+                    expect(mobile.get_by_alt_text(f"{other_name} download QR code")).to_be_visible()
+                    expect(mobile.locator(".login-guide a")).to_have_attribute("href", other_href)
+                    mobile.get_by_role("button", name=f"Install on this {kind}").click()
+                    expect(mobile.locator(".login-guide img")).to_have_count(0)
+                    expect(mobile.locator(".login-guide a")).to_have_attribute("href", href)
+                    install.click()
+                    mobile.get_by_label("Username", exact=True).fill("SyntheticAdmin")
+                    mobile.get_by_label("Password", exact=True).fill("Synthetic fixture only")
+                    mobile.get_by_role("button", name="Log in", exact=True).click()
+                    expect(mobile.get_by_alt_text("Authenticator enrollment QR code")).to_be_hidden()
+                    mobile.get_by_text(f"Show setup key for this {kind}", exact=True).click()
+                    expect(mobile.locator(".login-pair code")).to_have_text("SYNTHETICKEYFORLAYOUTONLY")
+                    mobile.get_by_text("Scan with another device", exact=True).click()
+                    expect(mobile.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                    install.click()
+                    expect(mobile.locator(".login-guide a")).to_have_attribute("href", href)
+                    expect(mobile.locator(".login-pair code")).to_be_hidden()
+                    assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth"), profile
+                    mobile.close()
                 browser.close()
         finally:
             server.shutdown()

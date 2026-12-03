@@ -1162,3 +1162,7 @@ The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-
 ## December 3, 2026 - Authenticator store codes
 
 **Verified locally.** Both [installation links](backend/staff-cognito-mfa.md#first-time-installation) now include QR codes. Browser screenshots decoded to the correct store on both login and pairing screens at 320, 390, 768 and 1280 CSS pixels. Pending review, deployment and physical phone installation checks.
+
+## December 3, 2026 - One store at a time
+
+**Verified locally.** The [revised guide](backend/staff-cognito-mfa.md#first-time-installation) supersedes the two-code layout. Both platform choices decoded correctly at four desktop browser widths in login and pairing. Synthetic tests passed for iPhone, Android phone, iPad, iPad desktop mode and Android tablet, including switching devices and returning to enrollment. Public review and deployment are pending. Native store handoff and installation on physical devices remain unverified.
