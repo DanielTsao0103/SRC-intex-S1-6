@@ -1,0 +1,22 @@
+{
+  "Ivy": {
+    "cards": 44,
+    "hours": 48.75,
+    "points": 154
+  },
+  "Seth": {
+    "cards": 50,
+    "hours": 48.75,
+    "points": 157
+  },
+  "Daniel": {
+    "cards": 43,
+    "hours": 48.5,
+    "points": 157
+  },
+  "Drew": {
+    "cards": 41,
+    "hours": 49.25,
+    "points": 160
+  }
+}
