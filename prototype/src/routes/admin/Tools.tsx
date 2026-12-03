@@ -49,7 +49,7 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     <nav className="settings-list" aria-label="Settings destinations">
       <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>
       {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees, change roles and reset passwords</span></a>}
-      {user && <a href="#/login"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
+      {user && <a href="#/admin/settings?task=account"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
     </nav>
     <details className="workspace-experiment"><summary>Mentorship hub preview</summary>
       <p>Try the proposed hub for this session. Enrollment is closed.</p>

@@ -41,8 +41,21 @@ function decodeItem(value: unknown): StaffInquiry {
   )) throw new Error('Invalid inquiry follow-up.');
   return value as unknown as StaffInquiry;
 }
+export interface InquirySummary { volunteers: number; giving: number; overdue: number }
+
+function decodeCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid inquiry count.');
+  return value;
+}
+
 export function createInquiryApi(client: ApiClient) {
   return {
+    summary(signal?: AbortSignal): Promise<ApiResponse<InquirySummary>> {
+      return client.request({ path: '/api/v1/inquiry-summary', signal, decode: value => {
+        if (!isRecord(value)) throw new Error('Invalid inquiry summary.');
+        return { volunteers: decodeCount(value.volunteers), giving: decodeCount(value.giving), overdue: decodeCount(value.overdue) };
+      } });
+    },
     submit(submission: InquirySubmission, idempotencyKey: string, signal?: AbortSignal): Promise<ApiResponse<InquiryCreated>> {
       return client.request({ path: '/api/v1/inquiries', method: 'POST', publicInquiry: true,
         body: submission, idempotencyKey, signal, decode: value => {

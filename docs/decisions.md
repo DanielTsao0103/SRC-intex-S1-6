@@ -546,6 +546,10 @@ Next: restore a working scoped migration login through the existing administrato
 
 **Confirmed decision.** Daniel authorized publishing the course DNS validation record and enabling HTTPS for the live staff site. The deployment readiness check now uses the public HTTPS hostname. The DNS validation record stays in place for certificate renewal. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
 
+## Staff queue counts and account navigation
+
+**Implementation choice for review, December 2.** Use the same active inquiry rows, status and reply-deadline rules for queue links and counts. Show no estimated field count until that source is connected. Keep the existing direct sign-in destination and give My account its own settings view. CRM04 still needs team confirmation of the business calendar.
+
 ## 2026-12-03T03:39:21Z - Staff login destination
 
 **Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.
