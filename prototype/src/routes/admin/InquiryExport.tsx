@@ -9,15 +9,22 @@ export function InquiryExport({ query }: { query: string }) {
   useEffect(() => () => request.current?.abort(), []);
 
   async function download() {
-    if (request.current) return;
+    if (request.current) {
+      // Cancel the browser download in place without making staff change a filter.
+      request.current.abort('cancelled');
+      return;
+    }
     const controller = new AbortController();
     request.current = controller;
     setBusy(true);
-    setNotice('');
+    setNotice('Preparing CSV…');
     const deadline = setTimeout(() => controller.abort(), 15_000);
     try {
       const response = await fetch('/api/v1/exports/inquiries' + (query ? '?' + query : ''), {
-        credentials: 'same-origin', cache: 'no-store', signal: controller.signal, headers: { Accept: 'text/csv' },
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: controller.signal,
+        headers: { Accept: 'text/csv' },
       });
       if (response.status === 413) {
         setNotice('More than 5,000 matches. Narrow the filters and try again.');
@@ -27,7 +34,10 @@ export function InquiryExport({ query }: { query: string }) {
         setNotice('Sign in as an Admin to export inquiries.');
         return;
       }
-      if (response.status !== 200 || response.headers.get('content-type')?.split(';')[0].trim() !== 'text/csv') {
+      if (
+        response.status !== 200 ||
+        response.headers.get('content-type')?.split(';')[0].trim() !== 'text/csv'
+      ) {
         throw Error('Expected CSV');
       }
       const file = await response.blob();
@@ -44,7 +54,11 @@ export function InquiryExport({ query }: { query: string }) {
         setTimeout(() => URL.revokeObjectURL(link.href), 30_000);
       }
     } catch {
-      setNotice('Could not download the CSV. Check your connection and try again.');
+      setNotice(
+        controller.signal.reason === 'cancelled'
+          ? 'CSV download cancelled.'
+          : 'Could not download the CSV. Check your connection and try again.',
+      );
     } finally {
       clearTimeout(deadline);
       request.current = null;
@@ -52,10 +66,22 @@ export function InquiryExport({ query }: { query: string }) {
     }
   }
 
-  return <>
-    <button className="button-secondary" type="button" disabled={busy} onClick={download}
-      aria-describedby="inquiry-export-scope">{busy ? 'Preparing CSV…' : 'Export CSV'}</button>
-    <span id="inquiry-export-scope" className="visually-hidden">All matching inquiries, including unloaded pages. Contact details and messages are excluded.</span>
-    <span aria-live="polite" className="inbox-export-notice">{notice}</span>
-  </>;
+  return (
+    <>
+      <button
+        className="button-secondary"
+        type="button"
+        onClick={download}
+        aria-describedby="inquiry-export-scope"
+      >
+        {busy ? 'Cancel download' : 'Export CSV'}
+      </button>
+      <span id="inquiry-export-scope" className="visually-hidden">
+        All matching inquiries, including unloaded pages. Contact details and messages are excluded.
+      </span>
+      <span aria-live="polite" className="inbox-export-notice">
+        {notice}
+      </span>
+    </>
+  );
 }

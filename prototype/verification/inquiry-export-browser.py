@@ -46,16 +46,28 @@ def check(page: Page, base: str) -> None:
     expect(page.get_by_text('Could not download the CSV.', exact=False)).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
+    # The same button cancels without changing the queue or losing keyboard focus.
+    paused = []
+    page.route(endpoint, lambda route: paused.append(route))
+    with page.expect_request(endpoint):
+        export.press('Enter')
+    cancel = page.get_by_role('button', name='Cancel download', exact=True)
+    expect(cancel).to_be_focused()
+    cancel.press('Enter')
+    expect(page.get_by_text('CSV download cancelled.')).to_be_visible()
+    expect(export).to_be_focused()
+    paused[0].fulfill(status=200, content_type='text/csv', body='cancelled,selection')
+    assert not downloads
+
     # Navigating or changing a filter must cancel a slow download for the previous selection.
-    waiting = []
-    page.route(endpoint, lambda route: waiting.append(route), times=1)
     with page.expect_request(endpoint):
         export.click()
-    expect(page.get_by_role('button', name='Preparing CSV…')).to_be_disabled()
+    expect(cancel).to_be_enabled()
     page.get_by_label('Search inquiries').fill('No matching inquiry here')
     expect(page.get_by_text('No inquiries match these filters.', exact=False)).to_be_visible()
     expect(export).to_have_count(0)
-    waiting[0].fulfill(status=200, content_type='text/csv', body='wrong,selection')
+    assert len(paused) == 2, len(paused)
+    paused[1].fulfill(status=200, content_type='text/csv', body='wrong,selection')
     page.get_by_role('button', name='Clear filters').click()
     expect(export).to_be_enabled()
     assert not downloads
