@@ -53,7 +53,7 @@ export function publishPage(id: PageId): void {
 }
 
 /** Creating and renaming a page only affects its draft until explicit publication. */
-export function createPage(label:string,slug:string,source?:PageId): string | null {
+export function createPage(label:string,slug:string,source?:PageId,hosted=false): string | null {
   const old=getDemoState(); if(old.role==='Viewer'||Object.keys(old.editor).length>=40||(source!==undefined&&!Object.hasOwn(old.editor,source)))return null;
   const id=`page-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
   const original = source ? old.editor[source] : undefined;
@@ -64,11 +64,12 @@ export function createPage(label:string,slug:string,source?:PageId): string | nu
   const hero={...blankSection('text','hero'),slot:'hero',name:'Welcome hero',title:label};
   const doc:PageDocument={schema:1,template:base?.template||'generic',meta:{label,slug,archived:false},sections:base?base.sections.map((s,i)=>({...s,id:i===0?'hero':`${id}-${i}`})):[hero]};
   if(validatePage(doc).length||!availableSlug(slug,id))return null;
-  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,copySource,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${s.role}`}],past:[],future:[],publishedRevision:0}}}));return id;
+  // Hosted history starts with the first committed revision, never a demo actor.
+  const revisions = hosted ? [] : [{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${old.role}`}];
+  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,copySource,draft:doc,saved:doc,published:doc,revisions,past:[],future:[],publishedRevision:0}}}));return id;
 }
 export function availableSlug(slug:string,id:string):boolean {
   if(typeof slug!=='string'||(id==='home'&&slug!=='/')||(!safeSlug(slug)&&slug!=='/'&&!/^\/pillars\/[a-z-]+$/.test(slug)))return false;
-  if(['/inquiry','/inquiry/done','/admin','/field','/mentorship','/our-work'].includes(slug))return false;
   return !Object.entries(getDemoState().editor).some(([key,p])=>key!==id&&(p.draft.meta?.slug===slug||p.published.meta?.slug===slug||p.aliases?.includes(slug)));
 }
 /** Deletion is recoverable until the user explicitly empties that item from trash. */

@@ -18,7 +18,8 @@ type PublicResult = { uploads?: ImageMetadata[]; page: { id: string; document: P
 
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const messages: Record<string, string> = {
-  published_unconfirmed: 'The server accepted publication, but the live version could not be verified. Open the website to check before retrying.',
+  publish_unknown: 'Could not confirm publication. Reload and check the live page before trying again.',
+  published_unconfirmed: 'The live version could not be verified. Check again without republishing.',
   invalid_settings: 'Check your website labels and links.',
   unpublished_link: 'A linked page is unavailable. Refresh and choose a published destination.',
   invalid_page: 'Check the page name, address, size and sections.',
@@ -56,55 +57,80 @@ type EditorChange =
   | { version: number; document: PageDocument | SiteSettings; copySource?: EditorPage['copySource'] }
   | { version: number; revision: number | undefined };
 
+function draftVersionMatches(before: number, after?: number): boolean {
+  return after === before + 1 || (before > 0 && after === before);
+}
+
 /** A committed save can lose its reply. Verify the exact outcome once, without repeating the write. */
 async function sendChange<Row extends SavedPage | SavedSettings>(
   id: string, change: EditorChange, expected: PageDocument | SiteSettings,
   select: (workspace: Workspace) => Row | null | undefined,
 ): Promise<Row> {
   const command = 'revision' in change ? 'publish' : 'draft';
+  function matches(row: Row | null | undefined): row is Row {
+    const latest = row?.revisions?.at(-1);
+    if (!row || !latest || !same(latest.document, expected)) return false;
+    // Identical drafts leave the existing revision and version in place.
+    if ('document' in change ? !draftVersionMatches(change.version, row.version) : row.version !== change.version + 1)
+      return false;
+    if ('id' in row ? row.id !== id : id !== '_website') return false;
+    return !('revision' in change) || (latest.id === change.revision &&
+      row.publishedRevision === change.revision && same(row.published, expected));
+  }
   try {
-    return await requestJson<Row>('POST', '/pages/' + encodeURIComponent(id) + '/' + command, change);
+    const receipt = await requestJson<Row>('POST', '/pages/' + encodeURIComponent(id) + '/' + command, change);
+    // A successful HTTP response alone cannot identify which edit was stored.
+    if (!matches(receipt)) throw new AuthError('unknown_result', 0);
+    return receipt;
   } catch (error) {
     if (!(error instanceof AuthError && error.code === 'unknown_result')) throw error;
     const workspace = await requestJson<Workspace>('GET', '/pages').catch(() => null);
     const row = workspace && select(workspace);
-    const latest = row?.revisions.at(-1);
     // A newer or different edit belongs to another operation. Keep the local draft intact.
-    if (!row || row.version !== change.version + 1 || !latest ||
-        JSON.stringify(latest.document) !== JSON.stringify(expected)) throw error;
-    if ('revision' in change && (latest.id !== change.revision || row.publishedRevision !== change.revision ||
-        JSON.stringify(row.published) !== JSON.stringify(expected))) throw error;
+    if (!matches(row)) {
+      if ('revision' in change) throw new AuthError('publish_unknown', 0);
+      throw error;
+    }
     return row;
   }
 }
 
 const publicationChannel = 'sr-website-published';
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** Compare the JSON that crosses the wire, ignoring object key order but preserving array order. */
+function same(a: unknown, b: unknown): boolean {
+  const ordered = (_key: string, value: unknown) => value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value).sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0))
+    : value;
+  return JSON.stringify(a, ordered) === JSON.stringify(b, ordered);
+}
 
 /** Read the visitor endpoint independently, even after recovering a lost publish reply. */
-async function confirmPublication(id: string, document: PageDocument | SiteSettings) {
+export async function confirmPublication(id: string, document: PageDocument | SiteSettings) {
   const page = 'sections' in document ? document : null;
   const slug = page?.meta?.slug ?? '/';
   const result = await requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(slug)).catch(() => null);
   const confirmed = result && (page
     ? page.meta?.archived
-      ? !result.page && !result.destinations.includes(slug) && (!Object.hasOwn(builtins, id) || result.hidden.includes(id))
+      ? result.page === null && Array.isArray(result.destinations) && !result.destinations.includes(slug) &&
+        (!Object.hasOwn(builtins, id) || result.hidden?.includes(id))
       : result.page?.id === id && same(result.page.document, page)
     : same(result.site, document));
   if (!confirmed) throw new AuthError('published_unconfirmed', 0);
   // Only send an invalidation signal. No private content crosses tabs.
-  if (typeof BroadcastChannel !== 'undefined') {
+  // A browser may restrict cross-tab messaging even when the visitor read succeeded.
+  try {
     const channel = new BroadcastChannel(publicationChannel);
     channel.postMessage('refresh');
     channel.close();
-  }
+  } catch { /* Other tabs can still refresh normally. */ }
 }
 
 export async function sendSettings(site: SiteEditorState, publish: boolean, saveFirst = false): Promise<void> {
   if (publish && saveFirst) {
     await sendSettings(site, false);
     const fresh = getDemoState().site;
-    if (fresh.version !== (site.version ?? 0) + 1 || !same(fresh.saved, site.draft) || fresh.draft !== fresh.saved)
+    if (fresh === site || !draftVersionMatches(site.version ?? 0, fresh.version) ||
+        !same(fresh.saved, site.draft) || fresh.draft !== fresh.saved)
       throw new AuthError('stale_page', 409);
     return sendSettings(fresh, true);
   }
@@ -156,7 +182,8 @@ export async function sendPage(page: EditorPage, publish: boolean, saveFirst = f
   if (publish && saveFirst) {
     await sendPage(page, false);
     const fresh = getDemoState().editor[page.id];
-    if (fresh?.version !== (page.version ?? 0) + 1 || !same(fresh.saved, page.draft) || fresh.draft !== fresh.saved)
+    if (!fresh || fresh === page || !draftVersionMatches(page.version ?? 0, fresh.version) ||
+        !same(fresh.saved, page.draft) || fresh.draft !== fresh.saved)
       throw new AuthError('stale_page', 409);
     return sendPage(fresh, true);
   }

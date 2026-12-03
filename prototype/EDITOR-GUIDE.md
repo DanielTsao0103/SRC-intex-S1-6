@@ -18,6 +18,14 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
 
+## Verify a save or publication
+
+- **Saved privately** shows the saved revision number. Reload the editor to reopen that draft. Visitors keep seeing the last public version. A new page stays off the site until published.
+- **Save & publish** saves the current page and publishes that revision. **Publish** sends an already saved revision. Wait for **Live page verified**, then choose **View public page** to inspect the result. If photos need review, choose approved replacements and review the preview first.
+- To verify again, open **Version history** and choose **Check live version**. It reads the published page without changing your draft. A later edit can remain unsaved while you check.
+- **Live status unknown** means the editor could not confirm what visitors see. Choose **Check live version** if offered. If the editor offers **Reload editor** or **Reload settings**, copy any new unsaved work first. Reload to see the server version before deciding whether to publish again.
+- Shared logos and navigation have their own save and publish controls under **Navigation and footer**. Publishing a page leaves those settings alone.
+
 ## Replace a logo or picture
 
 1. Open **Logos and menu photos** for header, footer, partner or menu artwork. You can also select a logo in the preview. For a page photo, click it on the canvas or select it from **Elements**. If another item covers the image, select the section first.

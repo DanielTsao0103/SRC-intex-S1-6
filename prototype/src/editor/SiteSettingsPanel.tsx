@@ -1,7 +1,8 @@
 import { editorMessage, hostedEditor, sendSettings, useWorkspace } from './hosted';
 import { useDraftWarning } from './useDraftWarning';
+import { useEditorDelivery } from './useEditorDelivery';
 import { useId, useState } from 'react';
-import { useDemoState } from '../demo/state';
+import { getDemoState, useDemoState } from '../demo/state';
 import { changeSite, publishSite, saveSite, travelSite, revertSiteDraft, siteDestinationErrors } from './actions';
 import { validateSite, type SiteSettings } from './model';
 import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
@@ -89,19 +90,26 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
   const listId = useId();
   const settings = state.site.draft;
   const requested = standalone ? new URLSearchParams(window.location.hash.split('?')[1]).get('media') : null;
-  const [busy, setBusy] = useState(false);
+  const delivery = useEditorDelivery('_website', state.site.published);
+  const { busy, unconfirmed } = delivery;
   const { uploading } = useMediaLibrary();
   const disabled = readOnly || state.role === 'Viewer' || busy || uploading;
   async function persist(publish: boolean, saveFirst = false) {
-    setBusy(true);
     setNotice(publish ? 'Publishing website settings…' : 'Saving website settings…');
     try {
-      await sendSettings(state.site, publish, saveFirst);
-      setNotice(publish ? 'Website settings published.' : 'Website settings saved privately. Publish when ready.');
+      await delivery.write(publish, () => sendSettings(state.site, publish, saveFirst));
+      setNotice(publish ? 'Website settings published. Live settings verified.' : 'Website settings saved privately. Publish when ready.');
+    } catch (error) {
+      const savedFirst = saveFirst && getDemoState().site.version === (state.site.version ?? 0) + 1;
+      setNotice((savedFirst ? 'Website settings saved. ' : '') + editorMessage(error));
+    }
+  }
+  async function recheck() {
+    try {
+      await delivery.recheck();
+      setNotice('Live website settings verified.');
     } catch (error) {
       setNotice(editorMessage(error));
-    } finally {
-      setBusy(false);
     }
   }
   const errors = validateSite(settings);
@@ -113,7 +121,8 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
     (page.publishedRevision > 0 && !page.published.meta?.archived && page.published.meta?.slug === page.draft.meta?.slug)) ? 'Published' : 'Draft' }));
   const patch = (value: Partial<SiteSettings>): void => { if (!disabled) { changeSite(value); setNotice('Website settings changed in draft. Save when ready.'); } };
   const Container = standalone ? 'section' : 'details';
-  const saveState = unsaved ? 'Unsaved changes' : unpublished ? 'Ready to publish' : 'Up to date';
+  const saveState = delivery.pending || (unsaved ? 'Unsaved changes' : unconfirmed ? 'Live status unknown' :
+    unpublished ? 'Ready to publish' : 'Up to date');
   return <Container className="editor-history site-settings-panel" {...(standalone ? {} : { open: true })}>
     {standalone ? <p className="settings-save-state">{saveState}</p> : <summary>Website settings <span>{saveState}</span></summary>}
     <p className="editor-hint">Logos, navigation and footer settings apply across the website. Edit page photos on the canvas.</p>
@@ -135,12 +144,14 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
       <label className="editor-field">Button destination<input disabled={disabled} list={listId} maxLength={500} value={settings.actionHref} onChange={event => patch({ actionHref: event.target.value })} /></label>
     </details>
     <div className="arrange-buttons settings-save-actions">
-      {unsaved && <button type="button" disabled={disabled || errors.length > 0 || destinationErrors.length > 0}
+      {delivery.reloadRequired ? <button type="button" className="button-secondary" disabled={busy} onClick={() => window.location.reload()}>Reload settings</button> :
+        unconfirmed && <button type="button" className="button-secondary" disabled={busy} onClick={recheck}>Check live version</button>}
+      {unsaved && <button type="button" disabled={disabled || delivery.reloadRequired || errors.length > 0 || destinationErrors.length > 0}
         onClick={() => hostedEditor ? void persist(true, true) : setNotice(saveSite() && publishSite() ? 'Website settings published to this local demo.' : 'Settings could not be published. Check the fields above.')}>
         Save &amp; publish
       </button>}
       <button type="button" className="button-secondary settings-private" disabled={disabled || errors.length > 0 || !unsaved} onClick={() => hostedEditor ? void persist(false) : setNotice(saveSite() ? 'Website settings saved. Publish to apply them to the local website.' : 'Settings could not be saved. Check the fields above.')}>Save website settings</button>
-      {!unsaved && <button type="button" className="button-secondary" disabled={disabled || errors.length > 0 || destinationErrors.length > 0 || !unpublished} onClick={() => hostedEditor ? void persist(true) : setNotice(publishSite() ? 'Website settings published to this local demo.' : 'Save your changes before publishing.')}>Publish website settings</button>}
+      {!unsaved && <button type="button" className="button-secondary" disabled={disabled || delivery.reloadRequired || errors.length > 0 || destinationErrors.length > 0 || !unpublished} onClick={() => hostedEditor ? void persist(true) : setNotice(publishSite() ? 'Website settings published to this local demo.' : 'Save your changes before publishing.')}>Publish website settings</button>}
     </div>
     <p className="editor-hint" role="status">{notice || (unsaved ? 'Save your draft or publish all website settings.' : unpublished ? 'Saved settings are ready to publish.' : hostedEditor ? 'Save a private draft or publish changes to visitors.' : 'Changes stay in this session; Reset or reload clears them.')}</p>
     <details className="settings-recovery"><summary>Undo or revert website settings</summary><p className="editor-hint">These controls restore the header, navigation and footer draft together. Reverting can be undone. Public settings stay unchanged until you save and publish.</p><div className="arrange-buttons">

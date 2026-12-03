@@ -1,9 +1,11 @@
 import { SocialLinks } from '../components/SocialPresence';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
 import { useDemoState } from '../demo/state';
-import { safeHref, type SiteSettings } from '../editor/model';
+import { pages, safeHref, type SiteSettings } from '../editor/model';
+import { PreviewContext } from '../editor/PageComposer';
+import { additionalPages } from '../editor/registryData';
 import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
 import { useMediaLibrary } from '../editor/ImageLibrary';
@@ -15,8 +17,20 @@ const workPillars = [
   { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
-export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
+interface LayoutProps {
+  path: string;
+  onReset: () => void;
+  children: ReactNode;
+  preview?: boolean;
+  publishedTemplate?: string;
+  publishedSite?: SiteSettings | null;
+  destinations?: string[];
+  hiddenPages?: string[];
+}
+
+export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
   const state = useDemoState();
+  const canvas = useContext(PreviewContext);
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
   const { resolve } = useMediaLibrary();
   const headerLogo = resolve(settings.pictures?.['header-logo']);
@@ -41,7 +55,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     if (entries.some(page => page.draft.meta?.slug === target || page.published.meta?.slug === target)) return false;
     return false;
   }
-  const customButton = publishedSite && (settings.actionHref !== '#/work-with-us' || settings.actionLabel !== 'Get involved');
+  const customButton = settings.actionHref !== '#/work-with-us' || settings.actionLabel !== 'Get involved';
   const buttonHref = customButton ? settings.actionHref : '#/work-with-us';
   const headerMenu = customButton
     ? [...settings.navigation.filter(link => link.href !== buttonHref), { label: settings.actionLabel, href: buttonHref }]
@@ -129,8 +143,14 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     <DemoBanner onReset={onReset}/><header className="field-site-header"><a href="#/field" className="logo">SR&amp;C <span>Field notes</span></a><nav aria-label="Field workspace shortcuts"><a href="#/admin/field-review">Staff review</a><a href="#/">View website <span aria-hidden="true">↗</span></a></nav></header>
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
-  const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'} page-${path === '/' ? 'home' : path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-')}`}>
+  // Template CSS follows the design through copies, renames and aliases. Links still use the actual route.
+  const template = preview ? canvas?.document.template : publishedTemplate;
+  const stylePath = pages.find(item => item.id === template)?.href.slice(1)
+    ?? additionalPages.find(([id]) => id === template)?.[2] ?? path;
+  const layout = stylePath === '/' ? 'public-home'
+    : ['/work-with-us', '/volunteer'].includes(stylePath) ? 'public-journey' : 'public-inner';
+  const pageClass = stylePath === '/' ? 'home' : stylePath.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${layout} page-${pageClass}`}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>

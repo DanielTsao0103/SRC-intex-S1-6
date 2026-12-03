@@ -2182,3 +2182,11 @@ Daniel asked Codex to refine the editor using Claude Design and Framer. Codex an
 ## 2026-12-03T21:00:44Z-seth-field-test-access
 
 Seth approved enabling operational field access for his existing Editor account to test School Fee Support under Education. Verified the existing staff-to-domain subject, enabled the matching Editor role through the owner path, and recorded an audit event. PR #77 merged the approved mapping. Beanstalk readback on 92fc5e4 confirmed Ready/Green and the intended mapping alongside the existing two staff mappings. Seth still needs to complete personal field MFA and submit the test visit for independent review.
+
+## 2026-12-03T21:25:00Z-daniel-editor-save-proof
+
+Daniel asked Codex to refine the editor and prove that a saved change reaches the database and the published website. Daniel owns CMS01 on [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload). Codex and independent reviewers used `daniel/editor-save-proof`.
+
+**Decision and implementation.** Follow [Workflow C](prd-readable.md) with [two separate checks](decisions.md#december-3-editor-save-and-publication-checks). The Beanstalk editor reads back the committed revision. The client checks returned content, keeps new history empty until save, explains uncertain publication and offers safe recovery. Preview and public rendering now use the same template when a page is renamed or copied. No database migration or permission change.
+
+**Verified locally.** The [test handoff](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks) covers database and browser failures, independent visitor checks and the limits of this proof. [Current status](status.md#december-3-editor-save-and-publication-checks). The release owner will attach deployment status, a reversible hosted QA publication and cleanup evidence to the PR. A release does not publish staff drafts. Physical-device and human acceptance remain with the team.

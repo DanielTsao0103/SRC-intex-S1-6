@@ -110,7 +110,10 @@ try {
   assert.equal(page(duplicate).publishedRevision, 0); assert.equal(page(duplicate).draft.template, 'home');
   changeTitle(duplicate, 'Copied headline'); assert.notEqual(page('home').draft.sections[0].title, 'Copied headline');
   assert.equal(api.createPage('Collision', '/about'), null);
-  for (const slug of ['/admin', '/field', '/inquiry', '/mentorship', '/', '/bad/address']) assert.equal(api.createPage('Reserved', slug), null, slug);
+  for (const slug of ['/admin', '/field', '/inquiry', '/mentorship', '/', '/bad/address', '/our-work',
+    '/get-involved', '/staff', '/account', '/me', '/login', '/register']) {
+    assert.equal(api.createPage('Reserved', slug), null, slug);
+  }
   assert.equal(api.deletePage(created), false);
   api.changePage(created, doc => ({ ...doc, meta: { ...doc.meta, archived: true } }));
   assert.equal(page(created).published.meta.archived, false);
