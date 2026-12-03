@@ -152,6 +152,36 @@ def check(browser: Browser, origin: str) -> None:
     expect(mast).to_have_css('font-weight', '600')
     print('PASS appearance, contrast warnings, pending measurement saved with Ctrl+S, private reload and visitor isolation')
 
+    # This first saved revision already contains our changes. The template
+    # must still be recoverable after reload, when the Undo stack is empty.
+    state = page.locator('.editor-save-state')
+    menu = page.locator('.editor-restore-menu summary')
+    template = page.get_by_role('button', name='Restore original template', exact=True)
+    writes = []
+    page.on('request', lambda req: writes.append(req.url) if req.method == 'POST' and '/api/v1/pages/' in req.url else None)
+    expect(state).to_contain_text('Saved privately')
+    expect(undo).to_be_disabled()
+    menu.click()
+    template.click()
+    cancel_restore = page.get_by_role('button', name='Cancel restore', exact=True)
+    expect(cancel_restore).to_be_focused()
+    cancel_restore.press('Enter')
+    expect(menu).to_be_focused()
+    expect(mast).to_have_text(replacement)
+    menu.click()
+    template.click()
+    page.get_by_role('button', name='Restore draft', exact=True).click()
+    expect(menu).to_be_focused()
+    expect(mast).to_have_text(original)
+    expect(save).to_be_enabled()
+    expect(publish).to_be_disabled()
+    undo.click()
+    expect(mast).to_have_text(replacement)
+    expect(mast).to_have_css('font-size', '56px')
+    expect(save).to_be_disabled()
+    assert not writes, 'Restoring and undoing must stay in the draft until an explicit save'
+    print('PASS original template recovery after first save, cancel, keyboard focus and Undo without a write')
+
     # Focus review on each affected section. No automatic replacement.
     for section, photo in [('Welcome hero', 'Uepi aerial'), ('The people we serve', 'Nggatokae shoreline')]:
         page.locator('.editor-review').get_by_role('button', name=section, exact=True).click()
@@ -163,6 +193,11 @@ def check(browser: Browser, origin: str) -> None:
     expect(publish).to_be_enabled()
     publish.click()
     expect(notice).to_contain_text('Published to the website')
+    expect(state).to_contain_text('Published version 2')
+    menu.click()
+    expect(template).to_have_count(0)
+    expect(page.get_by_role('button', name='Restore published version')).to_be_disabled()
+    menu.click()
     visitor.reload()
     expect(public).to_have_text(replacement)
     expect(public).to_have_css('font-size', '56px')
