@@ -17,7 +17,7 @@ function donationConfig(): Campaign | null {
   if (import.meta.env.VITE_ZEFFY_DONATION_URL?.trim() !== campaign) return null;
   if (mode === 'preview') return { url: campaign, live: false };
   const hosted = import.meta.env.VITE_WEBSITE_API === 'true' && import.meta.env.VITE_WORK_WITH_US_API === 'true';
-  return mode === 'live' && hosted ? { url: campaign, live: true } : null;
+  return mode === 'live' && hosted && window.location.protocol === 'https:' ? { url: campaign, live: true } : null;
 }
 
 export const giving = donationConfig();

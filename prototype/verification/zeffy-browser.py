@@ -167,6 +167,14 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     page.goto(SITE + "#/")
     expect(hero).to_have_attribute("href", "#/inquiry?type=donor")
     expect(page.locator("a[href='" + GIVE + "']")).to_have_count(0)
+    if state == "live":
+        # An insecure parent page must never mount interactive checkout, even with a valid build.
+        hidden.clear()
+        requests_before = len(frames)
+        page.goto("http://preview.test/" + GIVE)
+        expect(page.locator(".journey-hero")).to_be_visible()
+        expect(page.locator("iframe")).to_have_count(0)
+        assert len(frames) == requests_before
     assert not errors and not unexpected, (errors, unexpected)
     page.close()
 
