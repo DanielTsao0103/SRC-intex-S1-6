@@ -88,3 +88,27 @@ python3 deploy/beanstalk/check-browser-release.py 1200
 ```
 
 Each round uses a fresh browser profile, opens Work With Us, follows a donor link and verifies the type and source. It submits nothing. A missing file, page error, wrong prefill or timeout fails the run. Record the affected paths and UTC window. Continue until the release is stable. A manual interruption can end the sample early, so match the last timestamp against deployment completion.
+
+## December 3 release checks
+
+A green ZIP build used to mean that packaging finished. The updated workflow also runs the full frontend suite and exercises the uploaded ZIP on a different operating system. The Windows build sets both API modes and staff login explicitly. Vite records those three booleans only. Packaging an existing demo build fails. Manual operators should run the full package script whenever source or configuration changes.
+
+On Linux, the runtime job downloads the same artifact used by deployment. It extracts outside the checkout, installs production dependencies from the lockfile and starts the packaged server without AWS settings. Liveness must report OK and database readiness must return 503 in this deliberately disconnected process. The test compares the served website and field app with the files in the ZIP. It also checks compression, offline resources and the field HTML digest in the service worker.
+
+A second process loads the packaged feature modules against an isolated PostgreSQL 18 service. It reads the public page, submits the same synthetic inquiry twice and checks for a single committed record and initial status through a separate database connection. The local HTTP option applies only to this disposable fixture. The production server retains its RDS configuration and the release verifier still checks readiness and staff setup after the AWS update.
+
+### When builds finish out of order
+
+The deployment lock now uses [GitHub’s pending queue](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency). Once a job acquires that lock, it compares the built revision with the current main branch. Changes limited to the documented push exclusions can proceed. Application changes cause the old job to skip AWS and write a summary. A history or comparison error stops the job. For an intentional rollback use the previously verified Beanstalk version. A skipped job has no deployment receipt.
+
+### Field app during instance rotation
+
+First deploy the combined field document with the previous JavaScript and CSS unchanged. Older HTML can still load those files from the new instance. Later releases can change the field UI without relying on a second request for the matching script and stylesheet. The worker checks the digest of the complete HTML before caching it. It attempts up to three reads for matching bytes while servers rotate. If all fail, the installed worker stays in place. A first-time visitor should reload online after the rollout before relying on offline access.
+
+Test the two field builds with `python3 prototype/verification/field-rotation-browser.py PREVIOUS_DIST/field CANDIDATE_DIST/field` from the repository root. Use two distinct builds. Check both directions, a real saved draft and an offline Chromium restart. A compatible transition from an already installed field app does not prove future migrations of local data are safe.
+
+### Evidence for the candidate
+
+On December 3 the local candidate passed all 25 frontend suites, 15 server, packaging and monitoring tests and four mixed-build Chromium restarts. A separate three-mismatch test kept the prior offline cache and saved visit. The locally assembled package fixture passed twice against PostgreSQL 18.7. Four submissions produced two records using two request keys. Removing a required server import, removing the worker or switching off connected inquiries stopped the package check. Six synthetic Git cases covered current source, documentation-only changes, mixed pushes and unexpected ancestry. Installed actionlint 1.7.12 predates the queue property and raised one schema warning. All other lint checks passed. Verify GitHub’s interpretation on the PR before merging.
+
+See the [database recovery drill](../../ops/database/recovery/README.md) and [release and rollback evidence](../handoffs/2026-12-03-overnight-staff-readiness.md). A synthetic restore on PostgreSQL 18.7 does not establish the recoverability of the hosted 18.3 database.

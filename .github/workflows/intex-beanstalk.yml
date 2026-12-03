@@ -177,6 +177,7 @@ jobs:
       id-token: write
     concurrency:
       group: intex-web-deploy
+      queue: max
       cancel-in-progress: false
     env:
       READY_URL: ${{ vars.INTEX_READY_URL }}
@@ -184,19 +185,41 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.sha }}
+          # Read main after acquiring the deployment lock. Build jobs may finish out of order.
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
-          sparse-checkout: deploy/beanstalk/verify-deployment.mjs
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v6
+      - name: Skip a superseded package before touching AWS
+        id: freshness
+        shell: bash
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          # Match the push exclusions above. Documentation can land while a good build is queued.
+          if git diff --quiet --no-renames "$GITHUB_SHA" HEAD -- . \
+            ':(exclude)docs/**' ':(exclude,glob)*.md' \
+            ':(exclude)deploy/beanstalk/monitor-release.mjs' \
+            ':(exclude)deploy/beanstalk/monitor-release.test.mjs' \
+            ':(exclude)deploy/beanstalk/check-browser-release.py'; then
+            git checkout --detach "$GITHUB_SHA"
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ $status != 1 ]]; then exit "$status"; fi
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+            echo 'A newer release changed application inputs. No AWS changes made.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.freshness.outputs.deploy == 'true'
+        uses: actions/setup-node@v6
         with:
           node-version: '26'
           package-manager-cache: false
-      - uses: actions/download-artifact@v7
+      - if: steps.freshness.outputs.deploy == 'true'
+        uses: actions/download-artifact@v7
         with:
           name: intex-web-bundle
 
-      - name: Confirm the configured live readiness endpoint
+      - if: steps.freshness.outputs.deploy == 'true'
+        name: Confirm the configured live readiness endpoint
         shell: bash
         run: |
           if [[ ! "$READY_URL" =~ ^https?://[^[:space:]]+/health/ready$ ]]; then
@@ -206,14 +229,16 @@ jobs:
           curl --fail --silent --show-error --max-time 20 "$READY_URL" |
             jq -e '.status == "ready"'
 
-      - uses: aws-actions/configure-aws-credentials@v6.3.1
+      - if: steps.freshness.outputs.deploy == 'true'
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: arn:aws:iam::754947719325:role/IntexGitHubBeanstalkDeploy
           aws-region: us-west-1
           allowed-account-ids: '754947719325'
           role-session-name: intex-github-${{ github.run_id }}
 
-      - name: Verify the existing environment and record the rollback version
+      - if: steps.freshness.outputs.deploy == 'true'
+        name: Verify the existing environment and record the rollback version
         shell: bash
         run: |
           env_json=$(aws elasticbeanstalk describe-environments \
@@ -225,7 +250,8 @@ jobs:
           printf 'Previous Beanstalk version: %s\n' "$previous_version" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "DEPLOY_STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
 
-      - name: Upload the ZIP and deploy
+      - if: steps.freshness.outputs.deploy == 'true'
+        name: Upload the ZIP and deploy
         uses: aws-actions/aws-elasticbeanstalk-deploy@26fdabf779d6a7607a4996513ed8d342a0734baa # v1
         with:
           aws-region: us-west-1
@@ -241,7 +267,8 @@ jobs:
           wait-for-deployment: 'true'
           wait-for-environment-recovery: 'false'
 
-      - name: Verify stable release health, database readiness, and staff setup
+      - if: steps.freshness.outputs.deploy == 'true'
+        name: Verify stable release health, database readiness, and staff setup
         timeout-minutes: 6
         shell: bash
         run: |

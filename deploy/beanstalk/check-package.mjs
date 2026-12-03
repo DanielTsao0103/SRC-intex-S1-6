@@ -2,6 +2,7 @@
 // No database or AWS configuration is passed to the packaged server.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -50,12 +51,22 @@ try {
   assert.ok(entry === read('dist/index.html'), 'The served website differs from the ZIP');
   assert.ok(entry.includes('<script type="module">') && entry.includes('<style>'), 'Missing inline website resources');
 
-  const field = await (await get('/field/')).text();
+  const fieldResponse = await get('/field/');
+  assert.match(fieldResponse.headers.get('content-encoding') ?? '', /^(br|gzip)$/);
+  const field = await fieldResponse.text();
   assert.ok(field === read('dist/field/index.html'), 'The served field app differs from the ZIP');
-  const files = [...field.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => new URL(match[1], origin + '/field/').pathname);
-  assert.ok(files.some(path => path.endsWith('.js')) && files.some(path => path.endsWith('.css')));
-  for (const path of new Set([...files, '/field/sw.js', '/field/manifest.webmanifest', '/field/icon.svg'])) {
-    assert.ok(path.startsWith('/field/'));
+  assert.ok(field === await (await get('/field/index.html')).text(), 'Field entry URLs disagree');
+  // Look for references only in the markup and CSS. The inline app itself
+  // contains link templates and should never drive extra test requests.
+  const markup = field.replace(/<script type="module">[\s\S]+?<\/script>/, '');
+  assert.ok(markup !== field && markup.includes('<style>'), 'Missing standalone field app');
+  assert.doesNotMatch(markup, /<script\b|rel="stylesheet"/);
+  const digest = createHash('sha256').update(field).digest('base64');
+  assert.ok(read('dist/field/sw.js').includes('sha256-' + digest), 'Offline worker and field HTML differ');
+  const fonts = new Set([...markup.matchAll(/url\(["']?\.\/(assets\/[\w-]+\.woff2)/g)].map(match => match[1]));
+  assert.equal(fonts.size, 2, 'Both offline fonts should be present');
+  for (const file of [...fonts, 'sw.js', 'manifest.webmanifest', 'icon.svg']) {
+    const path = '/field/' + file;
     const served = Buffer.from(await (await get(path)).arrayBuffer());
     assert.ok(served.length && served.equals(readFileSync(join(root, 'dist', path))), path);
   }
