@@ -1150,3 +1150,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 published header links
 
 **Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.
+
+## December 3 uploaded logo sizing
+
+The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit) passes locally with zero horizontal overflow. During the branding rollout some browsers also received a 404 on the new default logo. The prior package lacked that file. When adding a new public asset, ship the asset before switching references so both versions can serve it during rotation.

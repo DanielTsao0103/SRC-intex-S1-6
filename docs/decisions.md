@@ -869,3 +869,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 published header links
 
 Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).
+
+## December 3 uploaded logo sizing
+
+Size only images within the editor's header logo slot. Preserve the original aspect ratio, cap width on phones and leave the built-in brand symbol alone. Test the actual image bounds within the header after loading a published response. A successful image download alone missed the regression. [Work log](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit).
