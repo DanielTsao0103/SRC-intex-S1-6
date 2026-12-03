@@ -1,12 +1,12 @@
 # Project status
 
-## Fresh connections during rollout
-
-**Verified observation.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
-
 ## Our work navigation review
 
-**Verified on the hosted site.** [Release a43180f](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-a43180f) passed six panel return paths and nine destination checks. Further keyboard inspection found clipping in landscape. The [local follow-up](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression) passed all 48 action visibility checks. Hosted confirmation of the follow-up is pending. Physical-device and screen-reader acceptance remain open.
+**Verified on the hosted site.** [Release 76659a7](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-76659a7) kept all 24 focused actions fully visible across four viewport sizes. The rollout recorded 1,140 successful fresh HTTP checks, 130 successful donor journeys and 69 landscape rounds. Only the 40 rounds on the prior version showed clipping. The earlier archived inquiry still appeared once with its original details. Physical-device and screen-reader acceptance remain open.
+
+## Fresh connections during rollout
+
+**Verified observation on #48.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
 
 ## Inquiry interface review
 

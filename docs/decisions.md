@@ -639,3 +639,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 keyboard focus in an overlaid panel
 
 **Implementation choice for review.** Keep the page header offset for ordinary content. Reset the top scroll margin only on the links inside the Our work dialog, which already covers the header. Check the visible action label as well as the focused element. A link could receive focus with its label still clipped by 16 pixels in landscape. [Measurements and regression](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression)
+
+## December 3 landscape release verification
+
+**Verified result.** [Release 76659a7](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-76659a7) confirmed that the scoped scroll margin kept focused labels visible in both keyboard directions. Record browser observations by served version during rotation. The 40 earlier-version rounds reproduced the existing defect and all 29 corrected-version rounds cleared it. Keep those checks separate from HTTP availability and the earlier connection incident.
