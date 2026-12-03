@@ -1,5 +1,9 @@
 # Project status
 
+## Inquiry interface review
+
+**Verified locally.** The [public and staff checks](handoffs/2026-12-03-inquiry-interface-qa.md) cover privacy links, validation feedback, previously hidden queue filters and empty results. The public form stays open while visitors read privacy information in a separate tab. The review introduces no draft storage. Hosted verification of these UI changes is pending. [The 48-run review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) traced two failed workflows to health readings after application delivery. The latest successful application at that snapshot was `fa7488f`.
+
 ## Rolling release and browser checks
 
 **Verified release, December 3 UTC.** [Build fa7488f](handoffs/2026-12-03-rolling-release-qa.md#verified-release-on-fa7488f) passed 987 HTTP checks and 214 completed fresh-browser rounds. The workflow waited through five Red observations and required two consecutive Ready / Green checks on the deployed version. All eight test inquiries were archived with zero active. The [offline field checks](handoffs/2026-12-03-rolling-release-qa.md#offline-field-checks) cover device storage and queue behavior.

@@ -449,6 +449,38 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-inner form button[type="submit"] { border-radius: 100px; background: #0a1a33; border-color: #0a1a33; color: #fff; padding-inline: 24px; }
 .public-inner form .check-label { align-items: flex-start; line-height: 1.5; }
 .public-inner form .check-label input { margin-top: 1px; }
+
+/* Make corrections easy to find without reusing the large editorial headings. */
+.page-inquiry .error-summary {
+  max-width: 750px;
+  border-radius: 18px;
+  padding: clamp(16px, 4vw, 24px);
+  background: #fff9f5;
+}
+.page-inquiry .error-summary h2 {
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  margin: 0 0 8px;
+}
+.page-inquiry .error-summary ul { margin: 0; padding-left: 20px; }
+.page-inquiry .error-summary li { margin: 0; }
+.page-inquiry .error-summary a, .inquiry-form .inquiry-privacy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.4;
+  color: #134e85;
+}
+.page-inquiry .error-summary:focus, .page-inquiry main :focus-visible { outline-color: #135990; }
+.inquiry-form .inquiry-privacy { margin: 4px 0 16px; }
+.inquiry-form .inquiry-contact > * { min-width: 0; }
+@media (min-width: 760px) {
+  .inquiry-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+}
+@media (max-width: 560px) {
+  .public-inner .inquiry-form button[type="submit"] { width: 100%; }
+}
 .public-inner form > :last-child { margin-bottom: 0; }
 @media (max-width: 809px) {
   .public-site .menu-toggle { min-height: 44px; }

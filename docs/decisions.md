@@ -619,3 +619,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 confirmed release checks
 
 **Verified result.** The [monitored rollout](handoffs/2026-12-03-rolling-release-qa.md#release-availability) confirmed the bounded recovery check on the expected version. Five Red observations with successful HTTP probes preceded two Green rounds. Keep the HTTP, browser and AWS results separate in future handoffs. An HTTP response alone missed the earlier mixed-version script failure. The [website response](handoffs/2026-12-03-rolling-release-qa.md#browser-and-staff-checks) now supports compression without changing the public document or field assets.
+
+## December 3 inquiry navigation and queue context
+
+**Implementation choice for review.** Open both privacy links on the inquiry page in a separate tab with a visible explanation. This keeps unfinished text in the original form without storing contact information elsewhere. Clearing staff filters removes the search criteria and keeps the current active or archived queue. Preserve filters when returning from an inquiry detail. [Findings, checks and limitations](handoffs/2026-12-03-inquiry-interface-qa.md)
