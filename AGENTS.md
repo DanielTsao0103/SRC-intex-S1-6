@@ -122,3 +122,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel found that logos and photos could not be changed. Check shared artwork and page images separately. Prove a private reload and a fresh visitor read after publication. Never publish an unrelated pending draft as a QA shortcut.
 
 - 2026-12-03 — Daniel found the animation controls too dependent on trips to the inspector. Verify direct manipulation by checking the actual item and both inspector axes while the pointer is still down. On phones, keep the item selected on the canvas and verify that changing endpoints after a drag does not tap the underlying page.
+
+- 2026-12-03 — Daniel wants inquiries and their status breakdown first on the KPI dashboard. Keep actual funding, projected funding, estimated burn and runway visible directly below the inquiries. Distinguish verified receipts from estimates and unrestricted cash.

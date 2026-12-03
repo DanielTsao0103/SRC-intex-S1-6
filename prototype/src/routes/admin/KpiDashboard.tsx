@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { currentUser } from '../../data/authApi';
-import { MeasurementTickers } from './MeasurementTickers';
+import { FinancialOverview, MeasurementTickers } from './MeasurementTickers';
+import { useDemoState } from '../../demo/state';
 import { InquiryCharts } from './InquiryCharts';
 import { liveInquiries } from '../../data/inquiryApi';
 import { InquiryCounts } from './InquiryCounts';
@@ -87,13 +88,17 @@ export function KpiOverview() {
 }
 
 export function KpiDashboard() {
+  const demo = useDemoState();
   return <div className="kpi-dashboard">
     <div className="kpi-snapshot">
       <Title>KPI dashboard</Title>
       <InquiryCounts autoRefresh>{counts => <InquiryCharts counts={counts} />}</InquiryCounts>
       {liveInquiries && currentUser()?.role === 'Admin' && <MeasurementTickers />}
+      {!liveInquiries && demo.role === 'Admin' && <section className="kpi-panel kpi-donations">
+        <FinancialOverview demo />
+      </section>}
     </div>
-    <details className="workspace-experiment" open={!liveInquiries}>
+    <details className="workspace-experiment">
       <summary>Preview funding and impact charts</summary>
       <ImpactPreview />
     </details>
@@ -109,7 +114,7 @@ function ImpactPreview() {
     <FundingChart key={range} labels={labels}/>
     <div className="kpi-chart-grid"><SelfSufficiencyChart period={period}/><FundingMix/></div>
     <ImpactChart labels={labels}/><FundingFlow/>
-    <section className="kpi-planning-inputs" aria-labelledby="kpi-planning-title"><div><p className="kpi-eyebrow">PLAN WITH CONFIDENCE</p><h2 id="kpi-planning-title">The next pieces of the picture.</h2></div><dl><div><dt>Employees sustainable</dt><dd>Not calculated<small>Needs a funding horizon and local employment costs.</small></dd></div><div><dt>Funding runway</dt><dd>Not calculated<small>Needs available unrestricted cash and a valid net burn rate.</small></dd></div><div><dt>Allocation by pillar</dt><dd>No records connected<small>Education, basic human needs and job creation.</small></dd></div></dl></section>
+    <section className="kpi-planning-inputs" aria-labelledby="kpi-planning-title"><div><p className="kpi-eyebrow">PLAN WITH CONFIDENCE</p><h2 id="kpi-planning-title">The next pieces of the picture.</h2></div><dl><div><dt>Employees sustainable</dt><dd>Not calculated<small>Needs a funding horizon and local employment costs.</small></dd></div><div><dt>Allocation by pillar</dt><dd>No records connected<small>Education, basic human needs and job creation.</small></dd></div></dl></section>
     <details className="kpi-definitions"><summary>How these measures will work</summary><dl><dt>Actual funding received</dt><dd>Approved receipts reconciled to the ledger in one reporting currency and period. Separate restrictions, fees and internal transfers.</dd><dt>Projected funding</dt><dd>A dated scenario for the same months as the actual series, based on recurring support, dated commitments and stated assumptions. A forecast is never cash received. No forecast is calculated in this preview.</dd><dt>Operating-cost coverage</dt><dd>Earned resources available for operations plus reliable unrestricted recurring support, without double-counting, divided by operating costs for the same period and multiplied by 100. Missing or non-positive costs leave the ratio uncalculated. Confirm classifications with the team before using real values.</dd><dt>Long-term self-sufficiency</dt><dd>The aim is for locally generated income to cover operating costs. Recurring giving contributes to financial resilience but is not the same as independence from donations. Show earned-income coverage separately when records are connected. No target date or projected trajectory is claimed.</dd><dt>People helped / local jobs supported</dt><dd>Approved, deduplicated counts with a defined period. People and visits, new jobs and existing jobs, and local payroll and external placements remain distinct.</dd><dt>Funding runway</dt><dd>Available unrestricted cash divided by positive monthly net cash burn. Missing inputs mean not calculated; zero or negative burn means no finite runway under those assumptions, not zero months.</dd></dl><p>PRD §21/§23 concepts. Live data, confirmed currency/year, forecast assumptions, allocation rules, source drill-down and production permissions are not connected.</p></details>
   </div>;
 }

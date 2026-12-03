@@ -206,7 +206,7 @@ async function inquiryFixture(t) {
   return { db, request, origin };
 }
 
-async function addTickerGiftFixtures(db) {
+async function addTickerGiftFixtures(db, historical = false) {
   return db.transaction(async query => {
     await query('SET LOCAL search_path=pg_catalog,src_course');
     const token = randomBytes(12).toString('hex');
@@ -231,6 +231,16 @@ async function addTickerGiftFixtures(db) {
        VALUES ($1,1,$2,repeat('1',64),'text/plain',$3,now()) RETURNING document_version_id`,
       [document.document_id, 'ticker-fixture/' + token, accounts.editor.id]);
     const references = {};
+    if (historical) {
+      const { rows: [project] } = await query(`INSERT INTO src_course.project(project_ref,name,description,status)
+        VALUES ($1,'Test project','Synthetic spending','active') RETURNING project_id`, [token]);
+      await query(`INSERT INTO src_course.expenditure_record(source_system,source_transaction_ref,revision_no,
+        project_id,paid_on,currency_code,amount,description,record_state,evidence_version_id,recorded_by,verified_by,verified_at)
+        SELECT 'fixture', $1 || offset_month::text, 1, $2, date_trunc('month',now() AT TIME ZONE 'Pacific/Guadalcanal')
+          - offset_month * interval '1 month', 'USD', 90, 'Fixture expense','paid',$3,$4,$5,now()
+        FROM generate_series(0,3) offset_month`,
+        [token, project.project_id, evidence.document_version_id, accounts.editor.id, accounts.admin.id]);
+    }
     for (const { currency, suffix, approved } of [
       { currency: 'SBD', suffix: 'sbd', approved: true },
       { currency: 'USD', suffix: 'usd', approved: true },
@@ -246,8 +256,9 @@ async function addTickerGiftFixtures(db) {
       const { rows: [revision] } = await query(
         `INSERT INTO src_course.donation_revision(donation_id,version_no,received_on,currency_code,gross_amount,
          fee_amount,evidence_version_id,recorded_by,created_at)
-         VALUES ($1,1,current_date,$2,100.25,1.10,$3,$4,now()) RETURNING donation_revision_id`,
-        [gift.donation_id, currency, evidence.document_version_id, accounts.editor.id]);
+         VALUES ($1,1,(now() AT TIME ZONE 'Pacific/Guadalcanal')::date - $5::int * interval '1 month',
+           $2,100.25,1.10,$3,$4,now()) RETURNING donation_revision_id`,
+        [gift.donation_id, currency, evidence.document_version_id, accounts.editor.id, historical ? 3 : 0]);
       if (!approved) continue;
       await query("INSERT INTO src_course.donation_review(donation_revision_id,decision,reviewed_by,reviewed_at) VALUES ($1,'approved',$2,now())",
         [revision.donation_revision_id, accounts.admin.id]);
@@ -288,11 +299,12 @@ test('Work With Us persists consented intake, audited status and archive through
     assert.ok(Number.isFinite(new Date(data.asOf).valueOf()));
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Pacific/Guadalcanal' }).format(new Date(data.asOf));
     const [year, month] = today.split('-').map(Number);
-    const { rows: [fixture] } = await db.query("SELECT to_char(current_date, 'YYYY-MM') AS month");
+    assert.deepEqual(data.planning, data.donations.map(({ currency }) =>
+      ({ currency, projectedFunding: null, monthlyCosts: null })));
     assert.deepEqual(data.monthly, data.donations.flatMap(({ currency }) =>
       Array.from({ length: 6 }, (_, i) => {
         const key = new Date(Date.UTC(year, month - 6 + i, 1)).toISOString().slice(0, 7);
-        return { currency, month: key, grossAmount: key === fixture.month ? '100.25' : '0' };
+        return { currency, month: key, grossAmount: i === 5 ? '100.25' : '0' };
       })));
     return { inquiries: data.inquiries, donations: data.donations };
   }
@@ -345,6 +357,12 @@ test('Work With Us persists consented intake, audited status and archive through
     { currency: 'SBD', grossAmount: '100.25', adjustedAmount: '87.10' },
     { currency: 'USD', grossAmount: '100.25', adjustedAmount: '99.15' },
   ] });
+  await addTickerGiftFixtures(db, true);
+  const snapshot = await (await request('GET', tickerPath, users.Admin)).json();
+  assert.deepEqual(snapshot.data.planning, [
+    { currency: 'SBD', projectedFunding: '33.42', monthlyCosts: null },
+    { currency: 'USD', projectedFunding: '33.42', monthlyCosts: '90.00' },
+  ], 'Three closed months exclude current activity and pending gifts, keeping currency totals independent');
   const { rows: [persisted] } = await db.query(`
     SELECT q.archived_at IS NOT NULL AS archived, q.row_version, r.message,
       (SELECT count(*)::int FROM src_course.inquiry_status_event WHERE inquiry_id=q.inquiry_id) AS events,

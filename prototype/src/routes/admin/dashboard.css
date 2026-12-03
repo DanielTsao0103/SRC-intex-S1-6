@@ -81,7 +81,7 @@
 .kpi-receipts dd + dt { margin-top: 18px; }
 .kpi-receipts dd:last-child { color: var(--teal); }
 .kpi-receipts figure { min-width: 0; }
-.staff-site .kpi-snapshot .kpi-receipts ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.staff-site .kpi-snapshot .kpi-receipts ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
 .kpi-receipts li { display: grid; grid-template-rows: 90px auto 1fr; text-align: center; font-size: .79rem; color: #475f78; gap: 5px; }
 .kpi-receipts li strong { color: #152c49; }
 .kpi-receipts li > i { grid-row: 1; width: min(65%, 46px); justify-self: center; display: flex; align-items: end; background: #f0f5fa; border-radius: 5px 5px 0 0; }
@@ -103,7 +103,7 @@
 @container dashboard (max-width: 665px) {
   .kpi-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-donations { grid-template-columns: minmax(0, 1fr); }
-  .staff-site .kpi-snapshot .kpi-receipts ol { grid-template-columns: 1fr; }
+  .staff-site .kpi-snapshot .kpi-receipts ol { grid-auto-flow: row; grid-template-columns: 1fr; }
   .kpi-receipts li { grid-template: auto / 4rem 1fr minmax(4rem, auto); align-items: center; min-height: 26px; text-align: left; }
   .kpi-receipts li strong { text-align: right; }
   .kpi-receipts li > i { grid-column: 2; width: 100%; height: 10px; border-radius: 5px; }
@@ -120,4 +120,40 @@
 }
 @container dashboard (max-width: 340px) {
   .kpi-totals svg { display: none; }
+}
+
+.kpi-financials, .kpi-assumptions .kpi-inputs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+}
+.kpi-financials > div {
+  display: grid; grid-template-rows: auto 1fr auto; gap: 8px;
+  padding: clamp(12px, 1.5cqi, 20px); border-radius: 12px; background: #f1f6ff;
+}
+.kpi-financials > div:nth-child(2) { background: #eaf8f5; }
+.kpi-financials > div:nth-child(3) { background: #fff4ea; }
+.kpi-financials > div:last-child { color: white; background: #15395f; }
+.staff-site .kpi-financials dt { font-weight: 600; color: inherit; font-size: .95rem; }
+.kpi-financials dd:first-of-type { font-size: clamp(1.25rem, 2.2cqi, 2rem); letter-spacing: -.03em; font-weight: 600; line-height: 1.15; }
+.kpi-financials dd + dd { font-size: .81rem; color: #475f78; line-height: 1.35; }
+.kpi-financials > div:last-child dd + dd { color: #dbebfc; }
+.kpi-receipts li.kpi-projected i i { background: repeating-linear-gradient(135deg, #087970 0 4px, #b7e3d9 4px 7px); }
+.kpi-assumptions { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.kpi-assumptions > div:first-child { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+.staff-site .kpi-assumptions h3 { margin: 0; }
+.staff-site .admin-shell .kpi-assumptions button { min-height: 44px; font-size: .875rem; }
+.kpi-assumptions .kpi-inputs { align-items: start; margin-block: 6px; }
+.kpi-inputs label { font-size: .875rem; font-weight: 600; line-height: 1.35; }
+.staff-site .admin-shell .kpi-inputs input { padding: 10px; min-height: 44px; color: #152c49; font-weight: 400; }
+.kpi-inputs input::placeholder { color: #586b80; opacity: 1; }
+.kpi-inputs small { color: #94381a; }
+@container dashboard (max-width: 870px) {
+  .kpi-financials, .kpi-assumptions .kpi-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container dashboard (max-width: 540px) {
+  .kpi-assumptions .kpi-inputs { grid-template-columns: minmax(0, 1fr); }
+  .kpi-financials { gap: 8px; }
+  .kpi-financials dd:first-of-type { font-size: 1.12rem; }
+}
+@container dashboard (max-width: 315px) {
+  .kpi-financials { grid-template-columns: minmax(0, 1fr); }
 }
