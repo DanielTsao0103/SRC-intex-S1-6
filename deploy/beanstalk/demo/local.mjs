@@ -50,7 +50,7 @@ mountDemoProvider(app, {
   },
 });
 mountCognitoStaffRoutes(app, {
-  config, query, verifier, issueSession: auth.issueCognitoSession,
+  config, query, verifier, issueSession: auth.issueCognitoSession, enableEnrollment: true,
   async fetchToken(_url, { body }) {
     const code = body.get('code');
     const grant = grants.get(code);

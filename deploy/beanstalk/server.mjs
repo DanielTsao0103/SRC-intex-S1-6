@@ -114,12 +114,13 @@ if (database) {
   const auth = createAuthRouter({ query: database.query, cognito,
     registerFeatures: (router, guards) => registerField(router, guards, database) });
   if (cognito) {
-    mountCognitoStaffRoutes(app, { config: cognito, query: database.query, issueSession: auth.issueCognitoSession });
+    mountCognitoStaffRoutes(app, { config: cognito, query: database.query,
+      issueSession: auth.issueCognitoSession, enableEnrollment: true });
   }
   app.use('/api/v1', auth);
 } else {
   const unavailable = (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' });
-  app.get(['/auth/login', '/auth/callback'], unavailable);
+  app.get(['/auth/login', '/auth/enroll', '/auth/callback'], unavailable);
   app.use('/api/v1', unavailable);
 }
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));

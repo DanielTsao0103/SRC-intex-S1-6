@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Separate setup from everyday staff sign-in
+
+**Implementation choice.** The [staff page](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) offers first-time setup and returning sign-in in Cognito mode. This extends the earlier local demo choice to the application source. Both paths require signed MFA evidence before granting access. Staff can read lost-phone instructions, while the identity administrator retains control of factor removal. These changes remain local and require review before deployment.
+
 ## December 3, 2026 - Replace the local Cognito test client
 
 **Implementation choice.** Keep the same staging user and invitation. Use a [separate client with initial authentication enabled](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) because the original client was configured for refresh alone and our role cannot update it. Opt the local demo into a separate enrollment route to let Cognito register the first factor. Keep the signed MFA checks on both callbacks, the hosted client and production unchanged.

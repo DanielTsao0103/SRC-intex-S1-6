@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 first staging sign-in passed.** Daniel completed authenticator setup and the [local dashboard survived a reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-first-staff-sign-in-verified). This supersedes the pending first-login entries below. Separate setup and sign-in buttons, recovery guidance and a single sign-out redirect are local. Both frontend builds, 11 authentication tests, responsive browser checks and simulated recovery passed. A separate staging browser reached the returning password prompt. A fresh phone code, supervised recovery and release review remain open. No production change.
+
 **December 3 staging client changed.** The [replacement client](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) permits initial sign-in. The level 4 request blocked the invited username before password entry. [First-time setup](http://127.0.0.1:4191/auth/enroll) now reaches the password screen. Password change and authenticator enrollment remain pending.
 
 **December 3 staging recheck.** The staging pool has an active Managed Login domain, two branded clients and an invited demo user. The [local enrollment attempt](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-enrollment-recheck) stopped before a password change. Real MFA enrollment, a second login and recovery are pending.

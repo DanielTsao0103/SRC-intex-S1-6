@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 first staff sign-in verified
+
+**Verified result.** Daniel completed first-time setup on his phone. The staging user became enabled and confirmed. At 07:21:58 UTC CloudTrail recorded successful software-token verification for the test identity and a successful MFA submission for the loopback client. The token exchange succeeded a second later. The local app opened the linked demo administrator dashboard and retained the session through reload. This supersedes the first-login blockers below.
+
+**Remaining checks.** The user lookup did not list MFA settings. A separate clean browser reached the password field via the regular level 4 request, which had previously stopped at the username. Daniel must still complete [regular sign-in](http://127.0.0.1:4191/auth/login) with his new password and a fresh code. If asked to enroll again, stop and coordinate with the pool owner. The simulated recovery check passed. For real recovery use a separate disposable identity with an independent operator, leaving this working authenticator intact. No shared database or production change.
+
 ## December 3 local sign-in correction
 
 The original client permitted only refresh-token authentication in its explicit flow list. The invited account remained enabled and within its seven-day window. AWS reported a generic HTTP 400 on first sign-in, which did not establish whether the password was incorrect. The IAM simulator allowed creating a staging client and denied updating an existing one. The local server now uses `src-staff-local-signin-pkce` with `ALLOW_USER_AUTH`, `ALLOW_USER_SRP_AUTH`, refresh support and a ten-minute authentication session. This supersedes the earlier local client choice below. [AWS managed login methods](https://docs.aws.amazon.com/cognito/latest/developerguide/authentication-flows-selection-managedlogin.html)

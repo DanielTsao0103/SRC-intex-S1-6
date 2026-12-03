@@ -40,32 +40,67 @@ def verify() -> None:
                     route.fulfill(json=body)
 
                 page.route("**/api/v1/session", session)
+                def sign_out(route: Route) -> None:
+                    nonlocal authenticated
+                    authenticated = False
+                    route.fulfill(json={"authenticated": False, "signInMethod": mode,
+                                        "redirectTo": f"{origin}/provider/logout"})
+
+                page.route("**/api/v1/session/logout", sign_out)
+                page.route("**/provider/logout", lambda route: route.fulfill(
+                    status=303, headers={"Location": f"{origin}/#/login"}, body=""))
                 page.route("**/api/v1/staff-accounts", lambda route: route.fulfill(json={"accounts": [staff]}))
                 page.route("**/auth/login", lambda route: route.fulfill(body="Local stand-in for provider navigation"))
+                page.route("**/auth/enroll", lambda route: route.fulfill(body="Local stand-in for first-time setup"))
                 page.goto(f"{origin}/#/login")
                 expect(page.get_by_role("button", name="Try again")).to_be_visible()
                 expect(page.get_by_label("Password", exact=True)).to_have_count(0)
                 mode = "password"
                 page.get_by_role("button", name="Try again").click()
                 expect(page.get_by_label("Password", exact=True)).to_be_visible()
+                expect(page.get_by_role("button", name="Set up authenticator")).to_have_count(0)
                 mode = "cognito"
                 bookmark = "#/admin/employees"
                 page.goto(f"{origin}/{bookmark}")
                 page.reload()
                 expect(page.get_by_label("Password", exact=True)).to_have_count(0)
-                page.get_by_role("button", name="Continue to staff sign-in").click()
-                expect(page).to_have_url(f"{origin}/auth/login")
+                setup = page.get_by_role("button", name="Set up authenticator")
+                expect(setup).to_be_visible()
+                help_link = page.get_by_text("Need help signing in?", exact=True)
+                help_link.focus()
+                page.keyboard.press("Enter")
+                expect(page.get_by_text("Lost your phone?", exact=True)).to_be_visible()
+                expect(page.get_by_text("Limited coverage?", exact=True)).to_be_visible()
+                for width in (320, 390, 768, 1280):
+                    page.set_viewport_size({"width": width, "height": 844})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+                    assert setup.bounding_box()["height"] >= 44
+                page.set_viewport_size({"width": 390, "height": 844})
+                setup.click()
+                expect(page).to_have_url(f"{origin}/auth/enroll")
                 page.goto(f"{origin}/#/login?staffAuth=mfa_required")
                 expect(page.get_by_role("alert")).to_contain_text("authenticator app")
                 page.get_by_role("button", name="Continue to staff sign-in").click()
+                expect(page).to_have_url(f"{origin}/auth/login")
                 authenticated = True
                 page.goto(f"{origin}/#/login")
                 expect(page).to_have_url(f"{origin}/{bookmark}")
                 expect(page.get_by_role("heading", name="Staff directory")).to_be_visible()
+                page.get_by_text("Help an employee replace a lost phone", exact=True).click()
+                expect(page.get_by_text("Ask the identity administrator", exact=False)).to_be_visible()
                 expect(page.get_by_role("button", name="Reset password")).to_have_count(0)
                 expect(page.get_by_role("button", name="Create account")).to_have_count(0)
                 page.goto(f"{origin}/#/login")
                 expect(page).to_have_url(f"{origin}/#/admin")
+                expect(page.get_by_role("heading", name="Staff overview")).to_be_visible()
+                # An app-only redirect must not cancel Managed Login's own sign-out.
+                menu = page.get_by_role("button", name="Staff navigation", exact=True)
+                if menu.is_visible():
+                    menu.click()
+                with page.expect_request(f"{origin}/provider/logout", timeout=5000):
+                    page.get_by_role("button", name="Sign out", exact=True).click(timeout=4500)
+                expect(page).to_have_url(f"{origin}/#/login")
+                expect(setup).to_be_visible()
                 browser.close()
         finally:
             server.shutdown()

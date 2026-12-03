@@ -60,7 +60,7 @@ export function Admin({ route }: { route: Route }) {
   async function signOut() {
     setSigningOut(true);
     setSignOutError('');
-    try { await logout(); window.location.replace('#/login'); }
+    try { window.location.replace(await logout()); }
     catch (error) { setSignOutError(authMessage(error)); setSigningOut(false); }
   }
   const state = useDemoState();

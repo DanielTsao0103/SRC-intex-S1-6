@@ -105,7 +105,7 @@ export function AccountManager() {
   );
 
   return <section className="account-manager">
-    <h2>Add staff member</h2>
+    <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
     {localPasswords ? <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
         <input id="staff-username" name="username" value={form.username} autoComplete="off" autoCapitalize="none"
@@ -129,7 +129,19 @@ export function AccountManager() {
           onChange={event => editField('password', event.target.value)} />
       </AccountField>
       <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
-    </form> : <p id="staff-enrollment-help" tabIndex={-1}>Ask your staff identity administrator to add an employee or recover a sign-in. You can manage roles and access below.</p>}
+    </form> : <div id="staff-enrollment-help" tabIndex={-1}>
+      <p>Ask your identity administrator to invite the employee and link their staff account.
+        The employee chooses <strong>Set up authenticator</strong> on the sign-in page and uses their invitation.</p>
+      <details className="login-help">
+        <summary>Help an employee replace a lost phone</summary>
+        <ol>
+          <li>Have another administrator verify the employee’s identity. Choose <strong>Disable</strong> below to end their staff sessions.</li>
+          <li>Ask the identity administrator to sign the employee out of Cognito and remove the lost authenticator.</li>
+          <li>After the reset is confirmed, restore access and choose <strong>Enable</strong>. Have the employee select <strong>Set up authenticator</strong> and verify a new code on their own device.</li>
+        </ol>
+        <p>Keep passwords, QR codes and verification codes private. Disabling an account here does not remove its authenticator.</p>
+      </details>
+    </div>}
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
     <h2>Staff directory</h2>
     <label className="admin-control directory-search">Search staff

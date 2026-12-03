@@ -56,7 +56,8 @@ def verify(base: str) -> None:
             expect(page.get_by_role("heading", name="Staff overview")).to_be_visible()
             expect(page).to_have_url(base + "/#/admin")
 
-        page.goto(base + "/auth/login")
+        page.goto(base + "/#/login")
+        click("Set up authenticator")
         original = scan(page)
         page.get_by_label("Choose a demo password").fill(password)
         page.get_by_label("Six-digit code").fill(digits(original, -1))

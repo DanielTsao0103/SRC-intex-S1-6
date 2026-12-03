@@ -48,14 +48,14 @@ export const staffSignInMethod = () => signInMethod;
 const staffDestinationKey = 'src-staff-return';
 const isStaffBookmark = (hash: string) => /^#\/admin(?:\/[a-z0-9-]+)*(?:\?[^#]*)?$/.test(hash);
 
-export function startStaffSignIn(): void {
+export function startStaffSignIn(flow: 'login' | 'enroll' = 'login'): void {
   // Only remember staff routes in this tab. The provider always uses the registered callback.
   try {
     const hash = window.location.hash;
     if (isStaffBookmark(hash)) sessionStorage.setItem(staffDestinationKey, hash);
     else if (!staffSignInError()) sessionStorage.removeItem(staffDestinationKey);
   } catch { /* A browser that blocks storage can still sign in. */ }
-  window.location.assign('/auth/login');
+  window.location.assign(flow === 'enroll' ? '/auth/enroll' : '/auth/login');
 }
 
 export function takeStaffDestination(): string {
@@ -71,7 +71,7 @@ export function staffSignInError(hash = window.location.hash): string | null {
   const error = new URLSearchParams(hash.split('?')[1]).get('staffAuth');
   switch (error) {
     case 'restart': return 'Sign-in was interrupted. Start again.';
-    case 'mfa_required': return 'Sign in with your password and authenticator app.';
+    case 'mfa_required': return 'Sign in again with your password and a fresh six-digit code from your authenticator app.';
     case 'staff_access': return 'This account does not have staff access. Contact your administrator.';
     case 'unavailable': return 'Staff sign-in is temporarily unavailable. Try again.';
     default: return null;
@@ -120,7 +120,8 @@ export async function login(username: string, password: string): Promise<StaffUs
   pendingRefresh = null;
   return apply(data);
 }
-export async function logout(): Promise<void> {
+/** Return one destination so the local login page cannot interrupt Cognito sign-out. */
+export async function logout(): Promise<string> {
   let result: SessionResponse | null = null;
   try { result = await call<SessionResponse>('POST', '/session/logout', {}); }
   catch (error) {
@@ -129,11 +130,11 @@ export async function logout(): Promise<void> {
     pendingRefresh = null;
     apply(null);
     await refreshSession().catch(() => {});
-    return;
+    return '#/login';
   }
   pendingRefresh = null;
   apply(result);
-  if (result.signInMethod === 'cognito' && result.redirectTo) window.location.assign(result.redirectTo);
+  return result.signInMethod === 'cognito' && result.redirectTo ? result.redirectTo : '#/login';
 }
 export async function listAccounts(): Promise<StaffAccount[]> { return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts')).accounts; }
 export async function createAccount(input: { username: string; displayName: string; role: StaffRole; password: string }): Promise<StaffAccount> {

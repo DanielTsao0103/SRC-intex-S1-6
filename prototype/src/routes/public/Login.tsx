@@ -22,14 +22,26 @@ export function Login() {
 
   return <div className="login-page">
     <p className="login-back"><a href="#/">&larr; Back to home</a></p>
-    <h1 tabIndex={-1}>Employee log in</h1>
-    <p className="login-lead">For SR&amp;C staff. Accounts are created by an administrator, so there is no sign up.</p>
-    <div className="login-card">
+    <h1 tabIndex={-1}>{method === 'cognito' ? 'Staff sign-in' : 'Employee log in'}</h1>
+    <p className="login-lead">{method === 'cognito'
+      ? 'Use your SR&C account to open the staff dashboard.'
+      : 'For SR&C staff. Accounts are created by an administrator, so there is no sign up.'}</p>
+    <div className={method === 'cognito' ? 'login-card login-managed' : 'login-card'}>
       {method === 'cognito' ? <>
-        <p>Use your staff password and the six-digit code from your authenticator app.</p>
         {providerError && <p role="alert" className="login-error">{providerError}</p>}
-        <button className="login-submit" type="button" onClick={startStaffSignIn}>Continue to staff sign-in</button>
-        <p className="login-note">Lost your authenticator? Contact your staff administrator.</p>
+        <p>Enter your password, then get a fresh six-digit code from your authenticator app.</p>
+        <button className="login-submit" type="button" onClick={() => startStaffSignIn()}>Continue to staff sign-in</button>
+        <section className="login-enroll" aria-labelledby="login-enroll-title">
+          <h2 id="login-enroll-title">First time signing in?</h2>
+          <p>Use the temporary password in your invitation. You’ll choose a new password and scan a QR code with your phone.</p>
+          <button className="login-setup" type="button" onClick={() => startStaffSignIn('enroll')}>Set up authenticator</button>
+        </section>
+        <details className="login-help">
+          <summary>Need help signing in?</summary>
+          <p><strong>Limited coverage?</strong> Your app generates codes offline. You still need internet on the device you’re signing in with.</p>
+          <p><strong>Lost your phone?</strong> Contact your staff administrator to verify your identity and reset your authenticator. Once approved, choose Set up authenticator with your existing password.</p>
+          <p><strong>Invitation expired?</strong> Ask your administrator for a new one. Keep your QR code and sign-in codes private.</p>
+        </details>
       </> : method === null ? <>
         <p role="alert">Staff sign-in is temporarily unavailable.</p>
         <button className="login-submit" type="button" disabled={busy} onClick={async () => {
