@@ -4,13 +4,12 @@ import { createDemoId } from './id';
 import { useSyncExternalStore } from 'react';
 import { fieldOfficer, freshFieldDraft, freshQueuedFieldEntries } from '../fixtures/field';
 import type { FieldEntryData } from '../fixtures/admin';
-import { defaultHeadline, freshConsents, freshFieldEntries, freshInquiries, makeInquiry, type DemoRole, type FieldEntry, type HistoryLine, type Submission } from '../fixtures/admin';
+import { freshConsents, freshFieldEntries, freshInquiries, makeInquiry, type DemoRole, type FieldEntry, type HistoryLine, type Submission } from '../fixtures/admin';
 export type { FieldEntry, FieldEntryData } from '../fixtures/admin';
 
 function initialState() {
   return { site: initialSite(), editor: {...initialEditor(),...staticEditorPages()}, role: 'Admin' as DemoRole, inquiries: freshInquiries(), fieldEntries: [...freshFieldEntries(), ...freshQueuedFieldEntries()], fieldDraft: freshFieldDraft(),
-    fieldSimulation: { online: true, failSend: false, notice: '' }, consents: freshConsents(), mentorship: false,
-    content: { draft: defaultHeadline, savedDraft: defaultHeadline, published: defaultHeadline, revisions: [{ text: defaultHeadline, actor: 'Demo fixture', at: new Date().toISOString(), action: 'Initial published headline' }], history: [] as HistoryLine[] } };
+    fieldSimulation: { online: true, failSend: false, notice: '' }, consents: freshConsents(), mentorship: false };
 }
 export type DemoState = ReturnType<typeof initialState>;
 let state = initialState();

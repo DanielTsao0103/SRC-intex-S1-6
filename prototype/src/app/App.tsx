@@ -4,7 +4,7 @@ import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
 import { navigate, useRoute } from './router';
-import { Home, About, WorkWithUs, Volunteer, StaticPage } from '../routes/public/Pages';
+import { PublicPageNotice, StaticPage } from '../routes/public/Pages';
 import { Inquiry, InquiryDone, type InquiryReceipt } from '../routes/public/Inquiry';
 import { Admin } from '../routes/admin';
 import { StaffGate } from '../routes/admin/StaffGate';
@@ -19,19 +19,21 @@ export function App() {
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [resetNotice, setResetNotice] = useState<string>('');
-  const previousView = useRef({ key: route.key, resetVersion });
+  const previousView = useRef({ key: route.key, resetVersion, failed: false });
   useEffect(() => {
     if (publication.loading) return;
     const heading = document.querySelector<HTMLHeadingElement>('main h1');
     document.title = `${heading?.textContent || 'Page'} | SR&C prototype`;
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
-    if (previousView.current.key !== route.key || previousView.current.resetVersion !== resetVersion) {
+    const previous = previousView.current;
+    // An in-place retry replaces the focused button without changing the URL.
+    if (publication.failed || previous.failed || previous.key !== route.key || previous.resetVersion !== resetVersion) {
       // The admin menu is already collapsed in the destination render.
       if (route.path.startsWith('/admin')) focusAdminHeading();
       else { heading?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     }
-    previousView.current = { key: route.key, resetVersion };
-  }, [route.key, resetVersion, publication.loading]);
+    previousView.current = { key: route.key, resetVersion, failed: publication.failed };
+  }, [route.key, resetVersion, publication.loading, publication.failed]);
   const resetNavigation = useRef(false);
   useEffect(() => {
     if (resetNavigation.current) resetNavigation.current = false;
@@ -42,19 +44,40 @@ export function App() {
     // Strip any prefill as well as typed values so reset really means pristine.
     if (route.path.startsWith('/inquiry') && route.key !== '/inquiry') { resetNavigation.current = true; navigate('/inquiry'); }
   }
-  const activePage=hostedEditor ? publication.active : Object.values(demo.editor).find(p=>p.publishedRevision>0&&(p.published.meta?.slug===route.path||p.aliases?.includes(route.path)));
-  const knownOriginal=['/','/about','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/university-project-board','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
-  const content = publication.loading ? <p role="status">Loading page…</p> :
-    publication.failed ? <p role="alert">The website could not load this page. Please refresh to try again.</p> :
-    activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
-    route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
-    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => { if (!liveInquiries) addInquiry(value);
-      setReceipt({ type: value.type, source: value.source, created });
-      navigate('/inquiry/done');
-      if (created) window.history.replaceState({ inquiryReference: created.id }, ''); }} /> :
-    route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <StaffGate><Admin key={resetVersion} route={route} /></StaffGate> :
-    route.path === '/login' ? <StaffGate /> :
-    route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
-    (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
-  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site} destinations={publication.destinations} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;
+  function renderRoute() {
+    const { path } = route;
+    if (publication.loading) return <p className="public-notice" role="status">Loading page…</p>;
+    if (publication.failed) return <PublicPageNotice title="Page could not load">
+      <button type="button" className="pill pill-dark" onClick={publication.retry}>Try again</button>
+    </PublicPageNotice>;
+
+    // Only an active publication may render an editable template. A missing
+    // or withdrawn document must never fall through to a static copy.
+    const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
+      item.publishedRevision > 0 && (item.published.meta?.slug === path || item.aliases?.includes(path)));
+    if (page?.published.meta?.archived) return <PublicPageNotice title="Page unavailable" />;
+    if (page) return <RenderEditorPage id={page.id} document={page.published} />;
+
+    if (path === '/inquiry') return <Inquiry key={`${route.key}-${resetVersion}`}
+      initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => {
+        if (!liveInquiries) addInquiry(value);
+        setReceipt({ type: value.type, source: value.source, created });
+        navigate('/inquiry/done');
+        if (created) window.history.replaceState({ inquiryReference: created.id }, '');
+      }} />;
+    if (path === '/inquiry/done') return <InquiryDone receipt={receipt} />;
+    if (path === '/admin' || path.startsWith('/admin/')) {
+      return <StaffGate><Admin key={resetVersion} route={route} /></StaffGate>;
+    }
+    if (path === '/login') return <StaffGate />;
+    if (path === '/mentorship') return demo.mentorship ? <Mentorship /> : <StaticPage path={path} />;
+    if (path === '/field' || path.startsWith('/field/')) return <FieldApp key={resetVersion} path={path} />;
+    return <PublicPageNotice title="Page not found" />;
+  }
+
+  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
+    destinations={publication.destinations} onReset={reset}>
+    <p className="reset-notice" role="status">{resetNotice}</p>
+    {renderRoute()}
+  </Layout>;
 }

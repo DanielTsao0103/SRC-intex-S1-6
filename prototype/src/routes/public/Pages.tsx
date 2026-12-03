@@ -2,21 +2,22 @@ import type { ReactNode } from 'react';
 import { EditableElement } from '../../editor/PageComposer';
 import { Landscape } from '../../components/Landscape';
 import { SocialLinks } from '../../components/SocialPresence';
-import { pillars, type InquiryType } from '../../fixtures/public';
+import { pillars } from '../../fixtures/public';
 import { Needed, NEEDED, Marked } from '../../components/Needed';
 import { UniversityBoard } from '../../components/UniversityBoard';
 import { ImpactDashboard } from '../../components/ImpactDashboard';
 import { liveInquiries } from '../../data/inquiryApi';
 import '../../styles/story-pages.css';
 
-export function InquiryLink({ type, children }: { type?: InquiryType; children: ReactNode }) {
-  return <a className="cta-link" href={`#/inquiry${type ? `?type=${encodeURIComponent(type)}` : ''}`}>{children} <span aria-hidden="true">→</span></a>;
-}
 export function StaffDemoNotice() {
   return <p className="staff-demo-notice">Staff demo connection: successful demo submissions remain in memory in the staff queue until Reset or reload, including after leaving the form. Use fictional inputs only; nothing is sent or durably saved.</p>;
 }
-export { Home } from './Home';
-export { WorkWithUs, Volunteer } from './Journeys';
+export function PublicPageNotice({ title, children }: { title: string; children?: ReactNode }) {
+  return <section className="public-notice">
+    <h1 tabIndex={-1}>{title}</h1>
+    {children ?? <a className="pill pill-dark" href="#/">Return home</a>}
+  </section>;
+}
 
 function Lead({id,kicker,title,children}:{id:string;kicker:string;title:string;children:ReactNode}) {
   return <header className="story-lead"><p className="section-kicker">{kicker}</p><EditableElement id={id} as="h1" tabIndex={-1}>{title}</EditableElement><div className="story-deck">{children}</div></header>;
@@ -25,7 +26,7 @@ function Pending({title,items}:{title:string;items:string[]}) {return <section c
 function Facts({title,items,tint}:{title:string;items:string[][];tint?:'sand'|'blue'}) {return <section className={`story-block${tint?` story-tint-${tint}`:''}`}><h2>{title}</h2><div className="story-card-grid">{items.map(([head,copy])=><article key={head} className="story-card"><h3>{head}</h3><p><Marked text={copy}/></p></article>)}</div></section>;}
 function Results({title='Results',items,asOf='As of November 2026 · Source: SR&C program data'}:{title?:string;items:string[][];asOf?:string}) {return <section className="story-block story-tint-blue"><h2>{title}</h2><div className="story-results">{items.map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}</div><p className="story-caption">{asOf}</p></section>;}
 const contactDetails=<address className="story-contact-details"><strong>Solomon Rise and Care Association</strong><br/>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands<br/>Postal address: PO Box 739, Honiara, Solomon Islands<br/>Phone: <a href="tel:+6777150132">+677 715 0132</a> or <a href="tel:+6777566868">+677 756 6868</a><br/>Email: <a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></address>;
-export function ImpactMap() {
+function ImpactMap() {
   return <section className="impact-map" id="impact-map" aria-labelledby="impact-map-heading"><h2 id="impact-map-heading">Impact map</h2><p>A map of the Solomon Islands showing SR&amp;C projects and businesses, with photos and details for each. Only entries that SR&amp;C staff have recorded in the field and approved will appear here. <Needed>Approved project and business locations, with photos and details, to replace the sample data.</Needed></p>
     <ImpactDashboard/></section>;
 }
@@ -80,5 +81,5 @@ export function StaticPage({ path }: { path: string }) {
      <><section className="story-feature"><h2>What this demo does</h2><StaffDemoNotice/><p>Reset or reload clears session inputs. No real submission, account, payment or email is created.</p></section><Pending title="Privacy policy" items={['Published privacy policy text','Data retention and access rules','Named privacy contact']}/><p className="story-caption">The text above describes the current demo. It is not SR&amp;C’s final privacy policy.</p></>}
   </article>;
   if (path === '/contact') return <article className="story-page"><Lead id="contact-heading" kicker="Contact" title="Get in touch with SR&amp;C."><p>Questions about our work, a partnership, or volunteering? Reach the team in Honiara or send an inquiry.</p></Lead>{contactDetails}<Pending title="Who to contact" items={['Named contact person(s), with role and email']}/><div className="story-contact-options"><a href="#/inquiry?type=donor"><h2>Support the work</h2><p>Funding, resources or an organizational connection.</p><span>Open the inquiry form ↗</span></a><a href="#/inquiry?type=volunteer%2Fmentor"><h2>Share your time</h2><p>Skills, mentoring or volunteer interests.</p><span>Open the inquiry form ↗</span></a></div><section className="story-feature story-contact-social"><h2>Social media</h2><p><Needed>Official SR&amp;C social media accounts.</Needed> Until they exist, these links open each platform’s home page.</p><SocialLinks/></section></article>;
-  return <article className="story-page"><header className="story-lead"><p className="section-kicker">A little detour</p><h1 tabIndex={-1}>Page not found</h1><p className="story-deck">This page isn’t part of the prototype. Let’s get you back to the story.</p></header><a className="pill pill-dark" href="#/">Return home <span aria-hidden="true">→</span></a></article>;
+  return <PublicPageNotice title="Page not found" />;
 }

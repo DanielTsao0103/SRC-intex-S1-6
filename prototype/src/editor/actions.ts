@@ -1,4 +1,4 @@
-import { historyLine, updateDemo, getDemoState } from '../demo/state';
+import { updateDemo, getDemoState } from '../demo/state';
 import { blankSection, media, safeIdentifier, safeSlug, validateSite, unavailableLinks, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
 
 /** Built-in page renderers stay attached to their original template. */
@@ -15,10 +15,41 @@ export function travelPage(id: PageId,direction:'undo'|'redo'): void {
   updateDemo(old=>{if(old.role==='Viewer'||!Object.hasOwn(old.editor,id)||!['undo','redo'].includes(direction))return old;const page=old.editor[id],list=direction==='undo'?page.past:page.future;const doc=list.at(-1);if(!doc)return old;return {...old,editor:{...old.editor,[id]:{...page,draft:doc,past:direction==='undo'?page.past.slice(0,-1):[...page.past,page.draft],future:direction==='undo'?[...page.future,page.draft]:page.future.slice(0,-1)}}};});
 }
 export function savePage(id: PageId): void {
-  updateDemo(old=>{const page=Object.hasOwn(old.editor,id)?old.editor[id]:undefined;if(old.role==='Viewer'||!page||validatePage(page.draft).length||!validIdentity(id,page.draft)||!availableSlug(page.draft.meta?.slug||'/',id))return old;const event=historyLine(`${id} page draft saved in memory`);return {...old,editor:{...old.editor,[id]:{...page,saved:page.draft,revisions:[...page.revisions,{id:(page.revisions.at(-1)?.id||0)+1,document:page.draft,at:event.at,actor:event.actor}]}},content:{...old.content,history:[...old.content.history,event]}};});
+  updateDemo(old => {
+    if (old.role === 'Viewer' || !Object.hasOwn(old.editor, id)) return old;
+    const page = old.editor[id];
+    if (validatePage(page.draft).length || !validIdentity(id, page.draft) ||
+        !availableSlug(page.draft.meta?.slug || '/', id)) return old;
+
+    const revision = {
+      id: (page.revisions.at(-1)?.id ?? 0) + 1,
+      document: page.draft,
+      at: new Date().toISOString(),
+      actor: `Demo ${old.role}`,
+    };
+    const saved = { ...page, saved: page.draft, revisions: [...page.revisions, revision] };
+    return { ...old, editor: { ...old.editor, [id]: saved } };
+  });
 }
+
 export function publishPage(id: PageId): void {
-  updateDemo(old=>{const page=Object.hasOwn(old.editor,id)?old.editor[id]:undefined;if(old.role==='Viewer'||!page||!availableSlug(page.saved.meta?.slug||'/',id)||!sameDocument(page.draft,page.saved)||validatePage(page.saved).length||!validIdentity(id,page.saved))return old;const event=historyLine(`${id} saved revision published in demo`);return {...old,editor:{...old.editor,[id]:{...page,aliases:Array.from(new Set([...(page.aliases||[]),...(page.publishedRevision>0&&page.published.meta?.slug!==page.saved.meta?.slug?[page.published.meta!.slug]:[])])),published:page.saved,publishedRevision:page.revisions.at(-1)!.id}},content:{...old.content,...(id==='home'?{published:page.saved.sections[0].title!}:{}),history:[...old.content.history,event]}};});
+  updateDemo(old => {
+    if (old.role === 'Viewer' || !Object.hasOwn(old.editor, id)) return old;
+    const page = old.editor[id];
+    if (!availableSlug(page.saved.meta?.slug || '/', id) || !sameDocument(page.draft, page.saved) ||
+        validatePage(page.saved).length || !validIdentity(id, page.saved)) return old;
+
+    // Keep existing public links working after a rename, including earlier aliases.
+    const aliases = new Set(page.aliases);
+    const previousSlug = page.published.meta?.slug;
+    if (page.publishedRevision > 0 && previousSlug && previousSlug !== page.saved.meta?.slug) {
+      aliases.add(previousSlug);
+    }
+    const published = {
+      ...page, aliases: [...aliases], published: page.saved, publishedRevision: page.revisions.at(-1)!.id,
+    };
+    return { ...old, editor: { ...old.editor, [id]: published } };
+  });
 }
 
 /** Creating and renaming a page only affects its draft until explicit publication. */

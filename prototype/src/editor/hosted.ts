@@ -104,20 +104,23 @@ export async function sendPage(page: EditorPage, publish: boolean): Promise<void
 export function usePublication(path: string) {
   const enabled = hostedEditor && !/^\/(admin|field)(\/|$)/.test(path);
   const needsPage = enabled && !/^\/(login|inquiry|mentorship)(\/|$)/.test(path);
+  const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ path: string; value?: PublicResult } | null>(null);
   useEffect(() => {
-    if (!enabled) { setResult(null); return; }
+    setResult(null);
+    if (!enabled) return;
     let active = true;
     void requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(path))
       .then(value => { if (active) setResult({ path, value }); })
       .catch(() => { if (active) setResult({ path }); });
     return () => { active = false; };
-  }, [path, enabled]);
+  }, [path, enabled, attempt]);
   const current = result?.path === path ? result : null;
   const hidden = current?.value?.hidden ?? [];
   const page = current?.value?.page;
   const original = Object.values(builtins).find(item => item.published.meta?.slug === path && !hidden.includes(item.id));
   return { hidden, site: current?.value?.site, destinations: current?.value?.destinations,
+    retry: () => setAttempt(previous => previous + 1),
     loading: needsPage && !current, failed: needsPage && !!current && !current.value,
     active: page ? { id: page.id, published: page.document } : original };
 }
