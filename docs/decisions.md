@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Edit text, frame photos and recover a first draft
+
+Use the computed size as the starting value of a number control without marking the document changed on focus. A drag or a recovery is one Undo step. Let staff review the original template as a draft when a built-in page has no publication. Keep evidence, consent and transaction data under their source workflows. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) lists the boundaries.
+
 ## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
 
 Send the original HTML with the browser’s preferred supported encoding. Break equal preferences in favor of prebuilt Brotli. Keep the public page API live for consent checks. Deploy both readers and writers of a photo position before letting staff set one. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) covers rollout order and recovery.

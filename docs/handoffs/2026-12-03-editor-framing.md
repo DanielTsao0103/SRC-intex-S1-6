@@ -43,3 +43,16 @@ Deploy this control only after every instance accepts the paired coordinates. Sa
 - Compared production-mode demo bundles with and without these controls in Chromium, using loopback assets only. At 390, 768 and 1420 CSS pixels all 39 comparisons matched for text, links, image paths, labels, alternate text and element bounds rounded to whole pixels. All nine before/after full-page PNG pairs on changed routes were byte-identical with motion disabled.
 - At 390 and 1440 CSS pixels selected and edited all 24 new targets, checked each preview and the resulting session-only public view, and ran Undo and Redo once per page. The test used synthetic values in disposable browser state. Neither a live publication nor an AWS persistence check occurred in this review.
 - TypeScript passed. The complete existing verification runner passed all 25 suites and rebuilt the normal staff-gated artifacts. The default JavaScript bundle grew by 204 bytes in a local gzip comparison.
+
+## Inspector and recovery
+
+- Text size now sits beside weight. Letter spacing and line height appear together. Alignment takes one click. Native number controls start from the rendered or inherited size. Focusing and leaving the field does not create an override. Clear a number to inherit.
+- The earlier keyboard and mouse steppers changed a 100 px title to 8 px. After the correction Chromium incremented the title to 101 px with both controls. WebKit keyboard checks stepped from 100 to 101 and from 40 to 41 in a narrow preview. Measurements remain transient until committed.
+- Selecting a text element in the canvas supports arrow keys to move, Shift for a larger step, Enter to edit and Escape to return to the section. Cancelling a drag also cancels the pending pointer release. Text inputs retain native keyboard behavior.
+- See [first draft recovery](2026-12-03-first-draft-recovery.md) for the missing template recovery flow and corrected published and archived labels. The hosted save and publish actions remain distinct.
+
+## Prior release and open reliability issue
+
+[Inquiry release #59](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47087124398) completed its update at 10:42 UTC. All 17 database and staff checks passed. Green readings at 10:44:59 and 10:45:10 followed interim Red and Yellow readings. All 69 production files matched the reviewed artifact. During the monitored rollout, 2,253 HTTP samples and 534 browser rounds succeeded. The hosted Admin search isolated one archived synthetic row. The live download could not be confirmed when browser control expired. The local CSV test passed, including cancellation and retry.
+
+**Reliability remains open.** Between 12:06 and 15:27 UTC, well after that release, three clients recorded a combined 16 HTTP 502 responses on Home, readiness or published page reads. These are sampled responses and may include concurrent observations. Separate connection failures without an HTTP status are counted separately. Investigate load balancer and target metrics and proxy logs for those minutes before calling this resolved. Alert destinations are unchanged.

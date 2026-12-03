@@ -19,7 +19,7 @@ A phone can have a different focus from a desktop. **Use desktop**, **Use tablet
 ## Place things precisely
 
 1. Click a heading, text, button or bubble, or choose it in **Elements**.
-2. Drag to move. Pink guides snap visible edges and centers to nearby elements in the same section or the containing layout. **Snap** starts on; hold **Alt** to bypass it. **Grid snap** adds a 4, 8, 16, 24 or 32 pixel grid as a fallback.
+2. After selecting a text element, press Enter to edit it or use the arrow keys to move it. Hold Shift for ten pixels. Escape leaves the selection or cancels an active drag. Drag the handle to move. Pink guides snap visible edges and centers to nearby elements in the same section or the containing layout. **Snap** starts on; hold **Alt** to bypass it. **Grid snap** adds a 4, 8, 16, 24 or 32 pixel grid as a fallback.
 3. **Distances** shows dimensions and nearest horizontal/vertical empty gaps. Overlapping or diagonal objects are not reported as empty space.
 4. In **Align & space**, select the containing layout, entire section, selection bounds or another element as reference. Choose Left, Center, Right, Top, Middle or Bottom.
 5. Expand **Arrange several elements** to include others in this section. Distribute requires three items and keeps the outer two fixed. Exact gaps require two items and keep the first fixed. Each action is one Undo step. Match width/height uses a chosen element as reference.
@@ -32,6 +32,7 @@ Choose Desktop, Tablet, Mobile or a named device preset. Desktop is the base; ta
 ## Recover and manage hosted work
 
 - **Undo** and **Redo** apply to the current editing session. Command-Z or Ctrl-Z works outside text inputs. Add Shift to redo. A text input keeps its normal editing shortcuts.
+- For a built-in page without a publication, **Restore original template** brings the original layout back into the draft. Confirm and review it, or choose **Undo**. The option stays hidden on custom and archived pages. See [first draft recovery](../docs/handoffs/2026-12-03-first-draft-recovery.md).
 - Use **Restore** to return to an available saved or published version, or choose an earlier entry in **Version history**. Review the result in the draft. Save it before publishing. If another person saved first, copy any unsaved edits before reloading the latest version. If a save response was interrupted, check the server version before repeating the action.
 - **Manage pages** creates, duplicates, renames and archives pages. Page names, addresses and archive state take effect for visitors after publishing. Home stays available. Use **Restore page to draft** to bring back an archived page. Publish when it should be visible again.
 - A page supports registered content and sections. Edit menus in website settings. Evidence, reporting totals, consent and transaction processing have their own workflows. See the [coverage map](../docs/handoffs/2026-12-03-editor-framing.md) for individual pages.
