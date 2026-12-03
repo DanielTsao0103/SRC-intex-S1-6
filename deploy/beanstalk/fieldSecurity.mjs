@@ -8,7 +8,7 @@ function seal(secret,key,account){const iv=randomBytes(12),cipher=createCipheriv
 function unseal(value,key,account){const [iv,tag,bytes]=value.split('.').map(v=>Buffer.from(v,'base64'));const cipher=createDecipheriv('aes-256-gcm',key,iv);cipher.setAAD(Buffer.from('field-mfa:'+account));cipher.setAuthTag(tag);return Buffer.concat([cipher.update(bytes),cipher.final()]);}
 export function registerFieldSecurity(router,auth,database,{actor,accountMap,enabled,handle,requireMfa=true,sealKey=process.env.FIELD_MFA_SEAL_KEY,now=()=>Date.now()}) {
   const key=Buffer.isBuffer(sealKey)?sealKey:Buffer.from(sealKey??'','base64');const configured=key.length===32;
-  const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write);
+  const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write,req.session.mfaVerified===true);
   const send=(res,status,code)=>auth.fail(res,status,code);
   const requireVerified=async(req,res,next)=>{
     try{
