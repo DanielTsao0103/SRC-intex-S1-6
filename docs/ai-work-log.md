@@ -2167,3 +2167,10 @@ Seth asked Codex to start the final Website Database checklist. **Verified:** on
 ## 2026-12-03T20:22:05Z-seth-education-approved-results
 
 Seth requested the first implementation step from the final Website Database checklist. Codex changed `Pages.tsx` on `codex/education-approved-results` to restrict fictional Education cards to the standalone prototype and extended `public-recovery-browser.py` to cover the empty live response. **Verified locally:** Chrome at 320, 390 and 1280 px plus both renderer modes with mocked responses. No production writes, release or redacted database match. See the [route handoff](handoffs/2026-12-03-website-database-baseline.md#first-implementation-change-on-codexeducation-approved-results) and [status](status.md). Seth coordinates hosted readback after review.
+
+## 2026-12-03T20:22:46Z-seth-field-sync-activation
+
+- Created the active School Fee Support project under Education (EDU), using the existing SR&C education program source in the PRD. No location, results or beneficiary data were added.
+- PR #72 preserved staff audit identity lookup when domain accounts become active. PostgreSQL regression and all PR checks passed. The owner activated the verified Ivy and Drew domain accounts with their matching Admin roles and wrote audit records. Both still need to enroll their personal authenticators.
+- Provisioned a dedicated field MFA seal key in Secrets Manager with approval. Verified the existing Beanstalk role can read that exact secret. After the direct configuration path reported S3 Access Denied, delivered the key reference, the two-account mapping, and the sync flag in PR #74 through the standard release package. No staff login mode change.
+- AWS confirmed effective field settings. The live field page, readiness endpoints and public field results returned 200. The public results had no entries. Signed-out field security and record options returned 401. The two serving instances reported Green on cfb8188. See production workflow 47192456654. Hosted enrollment and the first authenticated capture and review remain pending with Ivy and Drew.
