@@ -2478,3 +2478,9 @@ Daniel authorized Codex to publish the dashboard and deploy after checks. [PR #9
 ## 2026-12-03T23:32:39Z-daniel-inquiry-aws-release
 
 Daniel Tsao asked Codex to release the inquiry form and authorized the site-domain no-reply sender. On `daniel/inquiry-email-release-receipt`, recorded [deployment and rollback](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation), [status](status.md) and [sender decision](decisions.md#december-3-sender-domain-authorization). [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` and [AWS deployed `88a2cb0`](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513). Verified healthy release, six email validation paths, missing-invitation handling and privacy wording without submitting live data. AWS registered the domain and suppression configuration. DNS sign-in, SES approval, owner migrations and application activation remain with the DNS, cloud and database owners. No live email delivery claim.
+
+## 2026-12-03T23:42:07Z-daniel-zeffy-aws-release
+
+Daniel Tsao asked Codex to test and deploy the direct donation flow. [PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) merged as `1185305`. On `daniel/zeffy-deployment-record`, updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness) with the verified version, rollback and remaining checks.
+
+**Verified results.** [All five jobs passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47227961484). The hosted form, frequency changes, explicit amounts, external link and donor inquiry opened on production. Zeffy still requires SR&C to link its bank and check an inconsistent initial mobile amount. Keep the setup notice until confirmed. No payment or receipt was tested.
