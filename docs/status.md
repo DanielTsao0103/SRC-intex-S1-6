@@ -2,7 +2,7 @@
 
 ## Field app entry under review
 
-The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen.
+The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
 
 ## Wednesday FigJam evidence · December 2, 2026
 

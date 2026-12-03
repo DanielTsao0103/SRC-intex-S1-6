@@ -51,7 +51,8 @@ async function set(el, value) {
 }
 async function click(el) { assert.ok(!el.disabled); el.click(); await settle(); await until(() => !d.body.textContent.includes('Saving…')); }
 await open();
-w.location.hash = '/field/new'; await settle();
+assert.equal(d.querySelector('.new-entry-link').textContent, '+ New');
+await click(d.querySelector('.new-entry-link'));
 await set(d.querySelector('[name="project"]'), 'Fictional project A');
 await set(d.querySelector('[name="pillar"]'), 'Education');
 await set(d.querySelector('[name="entryType"]'), 'people served');
@@ -79,7 +80,28 @@ assert.equal(await original.photos[0].blob.text(), 'compressed-test-photo');
 assert.equal(original.consentEvidence[0].date, '2026-12-01');
 assert.equal(original.location.status, 'unresolved');
 assert.match(d.body.textContent, /Saved on this browser/);
+// The primary New action must not reuse a saved record's identity or its captured evidence.
+await click(d.querySelector('.new-entry-link'));
+assert.equal(d.querySelector('#entry-title').textContent, 'New local draft');
+assert.equal(d.querySelector('[name="project"]').value, '');
+assert.equal(d.querySelector('[name="entryType"]').value, 'visit');
+assert.equal(d.querySelectorAll('.photo-preview').length, 0);
+assert.match(d.body.textContent, /Not captured yet/);
+await set(d.querySelector('[name="project"]'), 'Fictional project B');
+await set(d.querySelector('[name="pillar"]'), 'Education');
+await set(input('Note'), 'A separate second visit');
+await click(button('Save on this browser'));
+assert.equal(rows.size, 2);
+const second = [...rows.values()].find(record => record.id !== original.id);
+assert.equal(second.data.note, 'A separate second visit');
+assert.equal(second.photos.length, 0);
+assert.deepEqual(second.consentEvidence, []);
+assert.equal(rows.get(original.id).photos.length, 1);
+dom.window.close(); await open();
+assert.equal(d.querySelectorAll('.saved-records > li').length, 2, 'both records reopen');
+assert.equal(rows.get(original.id).data.peopleServed, '0');
 dom.window.close();
+rows.delete(second.id); // Remaining scenarios continue from the first saved photo.
 await open(); await click(button('Edit saved record'));
 assert.equal(d.querySelectorAll('.photo-preview').length, 1);
 assert.equal(input('Guardian name').value, 'Fictional guardian');
@@ -114,7 +136,9 @@ await set(input('Note'), 'Unsaved navigation test');
 w.location.hash = '/field/queue'; await settle();
 assert.equal(d.querySelector('h1').textContent, 'Review & send');
 assert.match(d.body.textContent, /You have unsaved work/);
-w.location.hash = '/field/new'; await settle();
+w.location.hash = '/field'; await settle();
+assert.equal(d.querySelector('.new-entry-link').textContent, 'Resume unsaved entry');
+await click(d.querySelector('.new-entry-link'));
 assert.equal(input('Note').value, 'Unsaved navigation test');
 dom.window.close();
 // Local queue preparation is durable but never represents server delivery.

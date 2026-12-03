@@ -63,3 +63,7 @@ Rollback reference observed in the deployment log: `gh-754c1dc0d113623165d1d4e0b
 ## Staff shortcut follow-up
 
 A staff member can open the offline field app from the workspace header or follow the link on an older practice bookmark. The field app stores a practice draft on the device. Its Review & send screen checks whether this server accepts text visits from the signed-in employee. A Chromium check followed the staff link and reopened the field shell offline under both the root and repository-prefixed paths. Live delivery still requires operator setup and an independent staff review.
+
+### Consecutive drafts
+
+The deployed capture form retained the previous record ID after a successful save. Choosing + New could then overwrite the last saved visit. The review branch ends the edit after the local write succeeds and resets the capture fields, location, photos and consent. Choosing Edit saved record still updates the selected row, and unsaved work reopens through Resume unsaved entry. The regression test saves a photo-bearing result and a second visit through + New, opens the record list again, and verifies both distinct rows and the original photo.
