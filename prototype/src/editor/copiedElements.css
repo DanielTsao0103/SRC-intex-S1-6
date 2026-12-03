@@ -1,0 +1,17 @@
+.public-site .cms-copies {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px clamp(16px, 5vw, 72px);
+  text-align: center;
+  background: var(--sand, #fcf5e8);
+  color: #0a1a33;
+}
+.public-site .cms-copies > * {
+  display: block;
+  margin: 0;
+  max-width: min(100%, 60ch);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.public-site .cms-copies > a { text-decoration: underline; text-underline-offset: .25em; }

@@ -1,3 +1,4 @@
+import { CopiedElements } from './CopiedElements';
 import { useElementMotion } from './elementMotion';
 import { observeElements } from './observeElements';
 import type { FramedPhoto } from './photoFrame';
@@ -114,5 +115,6 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout):'').join('')}</style>
  {editing?.inspect&&<button className="canvas-select" type="button" aria-label={`Select ${section.name}`} onClick={()=>editing.select(section.id)}>{section.name}</button>}
  {section.kind==='builtin'?builtins[section.slot]:<AddedSection section={section}/>}
+ <CopiedElements section={section}/>
  </div></SectionContext.Provider>;})}{transform.overlay}{editing&&<FrameSurface editing={editing} transform={transform}/>}</>;
 }

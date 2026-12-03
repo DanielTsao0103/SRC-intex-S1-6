@@ -10,7 +10,7 @@ const effects: Record<MotionEffect, string> = {
   right: 'Slide right',
   zoom: 'Zoom',
 };
-type Phase = keyof ElementMotion;
+type Phase = 'enter' | 'exit';
 type Timing = 'duration' | 'delay' | 'distance';
 const fields = {
   duration: ['Duration (ms)', 100, 1200],
@@ -73,7 +73,7 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
     const result = { ...motion };
     if (next) result[phase] = next;
     else delete result[phase];
-    change(result.enter || result.exit ? result : undefined);
+    change(Object.keys(result).length ? result : undefined);
   }
   function choose(effect: MotionEffect | '') {
     if (!effect) return update();
