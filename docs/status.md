@@ -1192,3 +1192,7 @@ The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-
 ## December 3 single-picture publication
 
 The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication) covers a live private save, visitor photo and animation checks, and re-archival of the synthetic page. Single-image publication passed local database and client tests. Hosted logo verification and a fresh main Admin MFA sign-in were still pending when submitted for review.
+
+## December 3, 2026 - Staff authenticator setup live
+
+**Verified production.** [PR #89](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/89) shipped in the [combined release](handoffs/2026-12-03-authenticator-store-release.md). Both signed-out store QR codes and four emulated mobile link checks passed. The pairing view used a simulated challenge. This supersedes the local-only [preview status](#december-3-2026---pairing-preview).

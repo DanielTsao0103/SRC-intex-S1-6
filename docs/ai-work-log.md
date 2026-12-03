@@ -2402,3 +2402,8 @@ Seth asked Codex to merge and deploy PR #86 and verify Home against approved pro
 ## 2026-12-03T23:17:39Z-seth-home-program-postgres-readback
 
 Seth reconnected the private PostgreSQL session for the Home verification. Codex confirmed the production database and TLS, used the existing owner role for a read-only transaction, and rolled it back. The independent redacted query found zero eligible records for each figure. Fresh public browser tabs matched the API's three null aggregates to the three Home empty states. The [release verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [status](status.md) now include the completed database comparison. No production data changed.
+
+## 2026-12-03T23:22:11Z - daniel-authenticator-rollout
+
+- Daniel Tsao requested the live rollout of the [pairing-first guide](decisions.md#december-3-2026---pairing-qr-first). Codex reconciled the newer staff browser checks and team log entries on `daniel/authenticator-store-codes`. Build, synthetic sign-in and 16 store QR checks passed. [PR #89](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/89) merged as `78d9c4c`.
+- [Verified live](status.md#december-3-2026---staff-authenticator-setup-live) through [the successor deployment](handoffs/2026-12-03-authenticator-store-release.md). The release receipt records version, health, rollback and browser evidence. Daniel and the team still need to confirm installation on physical devices.
