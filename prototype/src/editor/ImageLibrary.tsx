@@ -133,11 +133,12 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
   return <fieldset className="picture-upload" disabled={disabled || !!busy}>
     <label className="upload-file">Upload {kind}
       <input type="file" accept="image/jpeg,image/png,image/webp"
-        onChange={e => { void choose(e.target.files?.[0]); e.target.value = ''; }} />
+        onChange={e => void choose(e.target.files?.[0])} />
     </label>
     <small>PNG, JPEG or WebP up to 12 MB</small>
     {data && <>
       <img src={data} alt="Upload preview" />
+      <small>Preview only. Choose Upload and use to add this {kind} to the draft.</small>
       <label>Image name<input value={name} maxLength={100} onChange={e => setName(e.target.value)} /></label>
       <label>Alt text<input value={alt} maxLength={240} placeholder={logo ? 'Organization name' : 'Describe the scene'}
         onChange={e => setAlt(e.target.value)} /></label>

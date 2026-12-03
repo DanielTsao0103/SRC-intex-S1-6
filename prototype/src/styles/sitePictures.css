@@ -67,3 +67,12 @@
   line-height: 1.4;
   color: #334a64;
 }
+.staff-site .workspace-site-settings .settings-save-actions .settings-private:enabled {
+  color: #174681;
+  background: #f0f5ff;
+  border-color: #9cb4d8;
+}
+.staff-site .workspace-site-settings .settings-save-actions .settings-private:enabled:hover {
+  color: #10376b;
+  background: #dce9ff;
+}

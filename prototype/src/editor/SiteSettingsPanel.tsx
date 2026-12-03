@@ -139,7 +139,7 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
         onClick={() => hostedEditor ? void persist(true, true) : setNotice(saveSite() && publishSite() ? 'Website settings published to this local demo.' : 'Settings could not be published. Check the fields above.')}>
         Save &amp; publish
       </button>}
-      <button type="button" disabled={disabled || errors.length > 0 || !unsaved} onClick={() => hostedEditor ? void persist(false) : setNotice(saveSite() ? 'Website settings saved. Publish to apply them to the local website.' : 'Settings could not be saved. Check the fields above.')}>Save website settings</button>
+      <button type="button" className="button-secondary settings-private" disabled={disabled || errors.length > 0 || !unsaved} onClick={() => hostedEditor ? void persist(false) : setNotice(saveSite() ? 'Website settings saved. Publish to apply them to the local website.' : 'Settings could not be saved. Check the fields above.')}>Save website settings</button>
       {!unsaved && <button type="button" className="button-secondary" disabled={disabled || errors.length > 0 || destinationErrors.length > 0 || !unpublished} onClick={() => hostedEditor ? void persist(true) : setNotice(publishSite() ? 'Website settings published to this local demo.' : 'Save your changes before publishing.')}>Publish website settings</button>}
     </div>
     <p className="editor-hint" role="status">{notice || (unsaved ? 'Save your draft or publish all website settings.' : unpublished ? 'Saved settings are ready to publish.' : hostedEditor ? 'Save a private draft or publish changes to visitors.' : 'Changes stay in this session; Reset or reload clears them.')}</p>
