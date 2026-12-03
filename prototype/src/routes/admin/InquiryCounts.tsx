@@ -16,7 +16,7 @@ export function InquiryCounts({ children }: { children: (counts?: InquirySummary
     return () => controller.abort();
   }, [refresh]);
   return <>
-    {liveInquiries ? <>
+    {liveInquiries ? <div className="inquiry-summary-controls">
       <p role="status">{totals === 'loading' ? 'Loading inquiry counts…' : totals === 'failed'
         ? 'Inquiry counts are unavailable. You can still open the inbox.'
         : !totals.byStatus ? 'Status totals are unavailable. You can still open each queue.'
@@ -25,8 +25,8 @@ export function InquiryCounts({ children }: { children: (counts?: InquirySummary
       <button className="button-secondary" disabled={totals === 'loading'} onClick={() => {
         setTotals('loading');
         setRefresh(previous => previous + 1);
-      }}>{totals === 'failed' ? 'Retry inquiry counts' : 'Refresh inquiry counts'}</button>
-    </> : <p>These counts use this session’s sample inquiries and field entries.</p>}
+      }}>{totals === 'failed' ? 'Retry' : 'Refresh'}<span className="visually-hidden"> inquiry counts</span></button>
+    </div> : <p>These counts use this session’s sample inquiries and field entries.</p>}
     {children(typeof totals === 'object' ? totals : undefined)}
   </>;
 }

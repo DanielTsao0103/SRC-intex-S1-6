@@ -172,3 +172,54 @@
   /* The heading already names the page. Keep the menu’s accessible description. */
   #workspace-location { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* Keep the queue status next to its action without shrinking keyboard targets. */
+.staff-site .inquiry-summary-controls {
+  display: flex; align-items: center; gap: .75rem; margin-block: .5rem 1rem;
+}
+.staff-site .inquiry-summary-controls p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.staff-site .inquiry-summary-controls button,
+.staff-site[data-hosted] .admin-metrics .field-count-refresh {
+  flex: none; min-height: 44px; font-size: .875rem; color: var(--workspace-blue);
+}
+
+.staff-site[data-hosted] .staff-header { padding-block: .5rem; }
+.staff-site[data-hosted] .staff-header :is(.logo, nav a) {
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+@media (max-width: 1023px) {
+  .staff-site[data-hosted] .staff-header { padding: 4px 1rem; gap: .5rem; }
+  .staff-site[data-hosted] main:not(:has(.admin-editor-shell)) { padding-top: .5rem; }
+  .staff-site[data-hosted] .staff-workspace-shell:not(.admin-editor-shell) { gap: .75rem; }
+}
+/* Four inquiry shortcuts share a grid. Field visits have an independent status and refresh. */
+@media (min-width: 541px) {
+  .staff-site[data-hosted] .staff-workspace-shell .admin-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .staff-site[data-hosted] .staff-workspace-shell .admin-metrics .admin-panel:has(.field-count-refresh) {
+    grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 1rem;
+  }
+  .staff-site[data-hosted] .admin-metrics .admin-panel:has(.field-count-refresh) :is(h2, p, button) { margin: 0; }
+  .staff-site[data-hosted] .admin-metrics .field-count-refresh { flex-shrink: 0; align-self: center; }
+}
+@media (min-width: 1180px) {
+  .staff-site[data-hosted] .staff-workspace-shell .admin-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .staff-site[data-hosted] .staff-header .logo span { display: none; }
+  .staff-site[data-hosted] .workspace-actions {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .75rem 0 1.25rem;
+  }
+  .staff-site[data-hosted] .workspace-actions a:is(.pill-dark, .button-secondary) {
+    justify-content: center; align-self: stretch; padding: .45rem; border-radius: .75rem;
+    font-size: .875rem; text-align: center; line-height: 1.3; text-wrap: balance;
+  }
+  .staff-site[data-hosted] .workspace-actions a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .staff-site[data-hosted] .staff-workspace-shell .admin-metrics { grid-template-columns: 1fr; gap: .5rem; }
+  .staff-site[data-hosted] .staff-workspace-shell .admin-metrics .admin-panel {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem;
+    min-height: 56px; padding: .75rem 1rem;
+  }
+  .staff-site[data-hosted] .admin-metrics h2 { margin: 0; }
+  .staff-site[data-hosted] .admin-metrics .admin-count { margin: 0; font-size: 1.25rem; }
+  .staff-site[data-hosted] .admin-metrics :is([role="status"], .field-count-refresh) { grid-column: 1 / -1; margin: 0; }
+}
