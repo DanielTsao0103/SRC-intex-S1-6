@@ -1718,3 +1718,7 @@ Daniel asked Codex on `daniel/staff-mfa-integration` about effort and provider r
 ## 2026-12-03T05:20:59Z-daniel-staff-mfa-sequence
 
 Daniel asked Codex which approach is easier for SR&C. On `daniel/staff-mfa-integration`, compared [local evidence](backend/staff-cognito-mfa.md), AWS MFA settings and [offline authenticator support](https://support.google.com/accounts/answer/1066447). The [proposal](decisions.md#december-2-2026---simplest-staff-mfa-rollout) and [status](status.md) favor the existing authenticator flow first and managed passkeys later. An AWS administrator must still enable staging before the team can verify recovery. Local documentation only.
+
+## 2026-12-03T05:24:28Z-daniel-staging-mfa-access
+
+Daniel confirmed authenticator-app MFA and asked Codex what staging permissions to request. On `daniel/staff-mfa-integration`, AWS Core rechecked the role, zero Cognito pools and the single live Beanstalk environment in `us-west-1`. The [access handoff](handoffs/2026-12-02-staff-mfa-staging-access.md) separates administrator setup, temporary test permissions and server access. Updated the [decision](decisions.md), [status](status.md) and [MFA guide](backend/staff-cognito-mfa.md). Verified the eight test actions against the AWS service reference, parsed the JSON and checked pool scopes and links. No permissions granted or AWS resources changed. The AWS and database owners still need to provide isolated staging before Daniel can rehearse enrollment and recovery. Local documentation only.

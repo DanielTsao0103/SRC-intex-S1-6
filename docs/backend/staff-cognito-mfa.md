@@ -1,5 +1,7 @@
 # Staff two-factor authentication
 
+**Confirmed decision, December 2.** Daniel selected authenticator-app MFA for staging. Start with the [administrator request and scoped test permissions](../handoffs/2026-12-02-staff-mfa-staging-access.md). Passkey research below is deferred.
+
 ## Local phone demo, December 2
 
 **Verified result.** Both connected AWS profiles resolve to the project role `Intex-AppDeployer`. The role listed zero user pools in `us-west-1`. AWS denied `cognito-idp:CreateUserPool` for the requested staging pool. The project administrator still needs to provision an isolated pool and client using the staging steps below, or supply a project connection authorized for that work.

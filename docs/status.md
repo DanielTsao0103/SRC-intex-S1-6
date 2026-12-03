@@ -1,6 +1,6 @@
 # Project status
 
-**December 2 rollout recommendation.** Finish the existing authenticator flow first. AWS pool creation remains blocked by permissions. [Comparison and proposed sequence](decisions.md#december-2-2026---simplest-staff-mfa-rollout)
+**December 2 rollout decision.** Daniel selected the authenticator app. AWS still shows no Cognito pool and only the live Beanstalk environment in the project region. [Staging access request and test policy](handoffs/2026-12-02-staff-mfa-staging-access.md)
 
 ## Local passkey feasibility, December 2, 2026
 

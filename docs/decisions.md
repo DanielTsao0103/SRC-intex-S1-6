@@ -1,5 +1,9 @@
 # Decision register
 
+## December 2, 2026 - Authenticator app selected for staging
+
+**Confirmed decision.** Daniel selected password plus an authenticator-app code for the first release. Passkeys are deferred. The [staging access request](handoffs/2026-12-02-staff-mfa-staging-access.md) proposes administrator provisioning and a temporary pool-scoped test role. Daniel has not authorized a live cutover.
+
 ## December 2, 2026 - Simplest staff MFA rollout
 
 **Assistant proposal.** Finish the existing password and authenticator flow first if the project administrator can provision Cognito. The local demo already covers enrollment, repeat sign-in and recovery. Codes work without roaming service after setup. Passkeys are easier for daily use, but the standalone test still needs account linking and recovery. Prefer [Cognito's verified passkeys](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html) as a later option under the same provider. This refines the [prototype proposal](#december-2-2026---passkey-implementation-proposal) and leaves the team's production decision open.
