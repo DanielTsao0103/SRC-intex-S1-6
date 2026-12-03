@@ -2,6 +2,7 @@ import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
+import { MediaConsent } from './MediaConsent';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -9,6 +10,10 @@ import { History, Panel, Table, Title } from './shared';
 
 export { VisualEditor as Content } from '../../editor/VisualEditor';
 export function Consent() {
+  return hostedEditor ? <MediaConsent /> : <DemoConsent />;
+}
+
+function DemoConsent() {
   const state = useDemoState(); const [notice, setNotice] = useState(''); const [confirmId, setConfirmId] = useState<string | null>(null);
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const [focusId, setFocusId] = useState<string | null>(null);

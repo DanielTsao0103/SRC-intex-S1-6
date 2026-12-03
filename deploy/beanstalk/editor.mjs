@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { actorId } from './database.mjs';
+import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
@@ -171,6 +172,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   const roles = ['Admin', 'Editor'];
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
+  registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure);
   const handle = action => wrap(async (req, res) => {
     try {
       const result = await db.transaction(async query => {
