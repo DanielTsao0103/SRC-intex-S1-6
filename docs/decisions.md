@@ -14,6 +14,8 @@
 
 **Proposed follow-up.** Use reviewed donation receipts with explicit currency, reporting period and refund rules. Give public inquiries a separate aggregate contract with an eligibility definition and privacy review. Exclude synthetic records from production metrics. Treat missing data separately from recorded zero. See the [Education evidence and follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance).
 
+**PR #80 implementation choices.** Publish only explicitly included verified donation balances, separately by original currency. The inquiry publication uses a closed Solomon Islands calendar month, a seven-day delay, at least 10 distinct submitters, and a count rounded down to a multiple of five. Each month can be published once. The anonymous endpoint serves the latest published range without filters. [Public ticker policy](handoffs/2026-12-03-measurement-tickers.md#public-ticker-policy).
+
 ## December 3, 2026 - Set motion directly on the selected item
 
 **Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
@@ -883,3 +885,7 @@ Use the same published destination check for the header button and its menu entr
 ## December 3 staff email handoff
 
 **Daniel/team request and implementation choices.** Daniel asked to begin integrating Drew’s handoff. Reuse the existing email queue and approved AI record. Keep Drew’s AI contract unchanged. Only a deliberate send of an approved version can become a staff reply, and the reminder stays active until provider acceptance. Admin sends donor updates to one eligible subscriber at a time. [Verification and remaining activation work](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends).
+
+## December 3 uploaded logo sizing
+
+Size only images within the editor's header logo slot. Preserve the original aspect ratio, cap width on phones and leave the built-in brand symbol alone. Test the actual image bounds within the header after loading a published response. A successful image download alone missed the regression. [Work log](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit).

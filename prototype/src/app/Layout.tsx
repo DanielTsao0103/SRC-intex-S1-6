@@ -1,4 +1,5 @@
 import { SocialLinks } from '../components/SocialPresence';
+import { PublicTickers } from '../components/PublicTickers';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner as PracticeBanner } from './DemoBanner';
@@ -184,7 +185,10 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         </a>;
       })}
     </dialog>}
-    <main id="main" tabIndex={-1}><SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider></main>
+    <main id="main" tabIndex={-1}>
+      <SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider>
+      {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
+    </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
         {footerLogo ? <img className="site-footer-mark" src={footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}
@@ -193,7 +197,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
       ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in (demo)' : 'Staff sign-in'}</a></div></div></div>
-      <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
+      <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
       <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
   </div>;

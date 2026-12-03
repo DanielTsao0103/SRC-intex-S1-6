@@ -19,6 +19,14 @@ def check_page(page: Page, width: int) -> None:
     """Repeat a failed publication read, recover on the same route, then check hidden pages."""
     attempts = 0
     hide_education = True
+    logo_id = 'upload-' + 'a' * 32
+    site = {
+        'brand': 'SR&C', 'tagline': 'Island communities', 'footer': 'SR&C',
+        'actionLabel': 'Get involved', 'actionHref': '#/work-with-us',
+        'navigation': [{'label': 'Work With Us', 'href': '#/work-with-us'}],
+        'footerLinks': [], 'pictures': {'header-logo': logo_id},
+    }
+    logo = {'id': logo_id, 'name': 'Shell', 'alt': 'Uploaded shell', 'kind': 'logo', 'credit': 'SR&C'}
     education_results = {'asOf': None, 'entries': [], 'monthly': [], 'truncated': False}
 
     def serve(route: Route) -> None:
@@ -35,7 +43,9 @@ def check_page(page: Page, width: int) -> None:
                     return
             hidden = ['about', 'education'] if hide_education else ['about']
             route.fulfill(json={'page': None, 'hidden': hidden,
-                                'site': None, 'destinations': ['/', '/work-with-us']})
+                                'site': site, 'uploads': [logo], 'destinations': ['/', '/work-with-us']})
+        elif url.path == '/api/v1/public/images/' + logo_id:
+            route.fulfill(path=DIST / 'brand/shell-black.png')
         elif url.path == '/api/v1/public/field/results':
             assert parse_qs(url.query)['pillar'] == ['EDU']
             route.fulfill(json=education_results)
@@ -66,6 +76,17 @@ def check_page(page: Page, width: int) -> None:
         expect(heading).to_be_focused()
     expect(heading).to_contain_text('Rising Together')
     assert attempts == 3 and page.url == ORIGIN + '#/'
+    # An uploaded logo can decode correctly yet cover the first section at its natural size.
+    mark = page.get_by_alt_text('Uploaded shell', exact=True)
+    expect(mark).to_be_visible()
+    expect(mark).to_have_js_property('complete', True)
+    assert mark.evaluate("""img => {
+        const box = img.getBoundingClientRect()
+        const bar = img.closest('header').getBoundingClientRect()
+        return img.naturalWidth > 0 && box.top >= bar.top && box.bottom <= bar.bottom &&
+            box.left >= 0 && box.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth
+    }"""), f'Published logo does not fit the header at {width}px'
+    print(f'PASS {width}px published logo fits the header')
     assert page.evaluate("performance.getEntriesByType('navigation').length") == 1
     assert page.locator('a[href="#/solomon-islands"]').count() == 0
 

@@ -1,12 +1,10 @@
-/* Reserve space in both the real header and its hidden navigation measurement. */
-.public-site .site-header .site-header-mark {
+/* Constrain uploaded artwork independently of the default brand symbol. */
+.public-site [data-site-picture="header-logo"] .site-header-mark {
   display: block;
-  width: 132px;
-  max-width: 100%;
-  height: 36px;
+  width: auto;
+  max-width: min(200px, 30vw);
+  height: 46px;
   object-fit: contain;
-  object-position: left center;
-  filter: drop-shadow(0 1px 1px #11253c50);
 }
 
 .public-site .site-footer-mark,
