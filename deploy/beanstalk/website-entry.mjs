@@ -1,20 +1,35 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 
-/** Compress the immutable website bundle once per process, outside the request path. */
-export function registerWebsiteEntry(app, html) {
+/** Build the variants once at startup. Each representation gets its own ETag. */
+function registerBundle(app, routes, body, type, cache) {
   const variants = {
-    br: brotliCompressSync(html, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
-    gzip: gzipSync(html),
-    identity: html,
+    br: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
+    gzip: gzipSync(body),
+    identity: body,
   };
 
-  // Only the public/staff shell is static. Leave API data and the field PWA alone.
-  app.get(['/', '/index.html'], (req, res) => {
+  app.get(routes, (req, res) => {
     res.vary('Accept-Encoding');
     const encoding = req.acceptsEncodings('br', 'gzip', 'identity');
     if (!encoding) return res.status(406).end();
     if (encoding !== 'identity') res.set('Content-Encoding', encoding);
-    // Browsers can reuse a matching ETag, but must check for a new release.
-    return res.set('Cache-Control', 'no-cache').type('html').send(variants[encoding]);
+    return res.set('Cache-Control', cache).type(type).send(variants[encoding]);
   });
+}
+
+export function registerWebsiteEntry(app, html) {
+  registerBundle(app, ['/', '/index.html'], html, 'html', 'no-cache');
+}
+
+/** Only Vite's content-hashed field scripts and styles are immutable.
+ * The service worker, manifest, HTML and API keep their existing freshness rules. */
+export function registerFieldAssets(app, directory) {
+  for (const file of readdirSync(directory)) {
+    const match = /^[\w-]+-[\w-]{8,}\.(css|js)$/.exec(file);
+    if (!match) continue;
+    registerBundle(app, '/field/assets/' + file, readFileSync(join(directory, file)), match[1],
+      'public, max-age=31536000, immutable');
+  }
 }
