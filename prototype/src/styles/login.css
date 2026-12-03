@@ -20,14 +20,21 @@
 .login-guide { margin: 0 0 18px; background: #f2f6fc; border-radius: 14px; padding: 0 16px; }
 .login-guide summary { padding: 14px 0; font-size: 16px; font-weight: 700; color: #00306f; cursor: pointer; }
 .login-guide[open] { padding-bottom: 16px; }
-.login-guide ol { padding-inline-start: 1.3em; margin: 0; line-height: 1.45; }
-.login-guide li { margin-bottom: 18px; }
-.login-guide li::marker { color: #00306f; font-weight: 700; }
-.login-guide li p { margin: 6px 0 10px; }
-.login-guide > p { border-top: 1px solid #c4d5ec; padding-top: 12px; margin: 0; }
-.login-stores { display: grid; gap: 8px; }
-.login-stores a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 10px; text-align: center; border-radius: 12px; background: #fff; border: 1px solid #6a86ab; color: #00306f; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; font-weight: 700; }
-.login-stores a:hover { background: #e6f1ff; }
+.login-guide > p:first-of-type { margin: 0 0 12px; }
+.login-platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.login-guide button, .login-store a { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #6a86ab; border-radius: 12px; background: white; color: #00306f; font: 700 15px/1.3 Figtree, sans-serif; text-align: center; cursor: pointer; }
+.login-guide button:hover { background: #e6f1ff; }
+.login-platforms button[aria-pressed="true"], .login-store a { background: #0050b9; border-color: #0050b9; color: white; }
+.login-store a { text-decoration: none; }
+.login-store a:only-child:hover { background: #003b8a; }
+.login-store { text-align: center; }
+.login-guide .login-store p { margin: 14px 0 8px; }
+.login-store img { display: block; width: min(100%, 180px); height: auto; margin: 0 auto 12px; image-rendering: pixelated; }
+.login-store img + a, .login-guide .login-device-switch { border: none; background: transparent; color: #00306f; text-decoration: underline; text-underline-offset: 3px; }
+.login-store img + a:hover { background: #e6f1ff; }
+.login-guide .login-continue, .login-connect { margin-top: 12px; }
+.login-connect { border-top: 1px solid #c4d5ec; }
+.login-guide .login-connect summary { padding-bottom: 6px; font-size: 15px; }
 .login-guide a:focus-visible { outline: 3px solid #00306f; outline-offset: 2px; }
 .login-setup { min-height: 48px; border: 1px solid #386196; border-radius: 100px; background: white; font: 700 16px Figtree, sans-serif; color: #00306f; cursor: pointer; }
 .login-setup:hover { background: #eff6ff; }
@@ -66,6 +73,12 @@
 .login-in-app .login-help, .login-in-app .login-pair, .login-in-app .login-guide { font-size: 15px; line-height: 1.5; color: #405570; }
 .login-in-app .login-guide p { margin: 6px 0; }
 .login-in-app .login-pair { margin-bottom: 20px; }
-.login-pair img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
+/* Keep the public download QR and private account QR on separate steps. */
+.login-pair:has(> .login-guide[open]) > .login-account,
+.login-in-app .login-pair:has(> .login-guide[open]) + form { display: none; }
+.login-account > p:first-child { margin: 0 0 8px; }
+.login-account > .login-note { margin-bottom: 14px; }
+.login-pair > .login-guide { margin-bottom: 0; }
+.login-account img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
 .login-pair summary { padding-block: 12px; cursor: pointer; color: #00356f; font-weight: 700; }
 .login-pair code { display: block; user-select: all; background: #f2f6fc; padding: 12px; margin-bottom: 12px; border-radius: 12px; }

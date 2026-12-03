@@ -876,6 +876,18 @@ Use the same published destination check for the header button and its menu entr
 
 Size only images within the editor's header logo slot. Preserve the original aspect ratio, cap width on phones and leave the built-in brand symbol alone. Test the actual image bounds within the header after loading a published response. A successful image download alone missed the regression. [Work log](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit).
 
+## December 3, 2026 - Authenticator installation
+
+**Daniel/team decision.** Offer a scannable [Google Authenticator download](backend/staff-cognito-mfa.md#first-time-installation) for each store. Keep the direct links for people already on their phones. Use the camera for installation and the app for account pairing. This changes the guide only.
+
+## December 3, 2026 - Device-aware authenticator installation
+
+**Confirmed decision from Daniel.** Simplify the [first design](#december-3-2026---authenticator-installation). Show only the selected store code on computers. Suggest the matching direct store link on phones and tablets, with a manual choice when using a different device. Browser detection guides the interface only. Private enrollment stays separate.
+
+## December 3, 2026 - Pairing QR first
+
+**Confirmed decision from Daniel.** Show the account QR immediately during enrollment on every device. This supersedes the key-first mobile layout. The setup key remains available. Keep [device-aware installation](#december-3-2026---device-aware-authenticator-installation) behind **Don’t have an authenticator app?** and show only one QR at a time.
+
 ## December 3 single-picture publication
 
 **Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).
