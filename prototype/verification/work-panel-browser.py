@@ -1,4 +1,4 @@
-"""Exercise the public Our work dialog on a local build with the default navigation."""
+"""Check the public navigation and homepage on a local build with default content."""
 from __future__ import annotations
 
 import os
@@ -69,6 +69,27 @@ def check_panel(page: Page, width: int, base: str) -> None:
     print(f'PASS {width}px header, footer, focus loop, Escape, touch, scroll and all pillar links')
 
 
+def check_home(page: Page, base: str) -> None:
+    page.goto(base + '/#/about', wait_until='networkidle')
+    page.get_by_role('link', name='SR&C home', exact=True).press('Enter')
+    expect(page).to_have_url(base + '/#/')
+    hero = page.locator('.island-hero')
+    heading = hero.get_by_role('heading', level=1)
+    caption = hero.locator('.hero-bottom')
+    actions = hero.locator('.action-row').get_by_role('link')
+    expect(heading).to_be_focused()
+    expect(actions).to_have_count(2)
+    for scale in (100, 200):
+        page.evaluate("(scale) => document.documentElement.style.fontSize = scale + '%'", scale)
+        for item in (heading, actions.nth(0), actions.nth(1), caption):
+            item.scroll_into_view_if_needed()
+            expect(item).to_be_in_viewport(ratio=1)
+            assert item.evaluate("el => getComputedStyle(el).animationName === 'none'")
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth')
+        assert all(action.bounding_box()['height'] >= 44 for action in actions.all())
+    print('PASS homepage link, heading, actions and credit at default and doubled root text size')
+
+
 if __name__ == '__main__':
     base_url = os.environ['WORK_PANEL_TEST_URL'].rstrip('/')
     if urlparse(base_url).hostname not in {'localhost', '127.0.0.1', '::1'}:
@@ -80,5 +101,7 @@ if __name__ == '__main__':
                                    ignore_https_errors=True, reduced_motion='reduce')
             tab.set_default_timeout(6000)
             check_panel(tab, size, base_url)
+            if size in (320, 390):
+                check_home(tab, base_url)
             tab.close()
         browser.close()

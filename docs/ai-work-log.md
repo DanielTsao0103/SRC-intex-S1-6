@@ -2354,3 +2354,11 @@ Daniel asked Codex to put the four financial KPIs directly beneath inquiries and
 ## 2026-12-03T23:11:48Z-seth-home-program-aws
 
 Seth asked Codex to merge and deploy PR #86 and verify Home against approved production PostgreSQL. PR #86 merged as 1a4bd00. The initial package was superseded before touching AWS. The [successor rollout](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47223320026) includes that commit and served Home with Beanstalk Ready/Green. Fresh signed-out Home and API tabs matched three null public aggregate fields to three empty states. No production records were created or published. Direct read-only PostgreSQL comparison is open because the prior private SQL session expired. The account holder will reconnect in private CloudShell. See the [release evidence](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [current status](status.md).
+
+## 2026-12-03T23:13:35Z — Seth — Homepage navigation and speed
+
+- Entry ID `2026-12-03t23:13:35z-seth-homepage-navigation-speed`. Codex on `codex/homepage-navigation-speed`.
+- Request and confirmed decisions. Repair keyboard navigation and Home entry, check narrow layouts, and meet the original accessibility and loading limits. Seth confirmed the header wordmark, a draft PR and AWS staging handoff, and NVDA on Windows plus VoiceOver on iPhone.
+- Changes and evidence. [Homepage navigation, accessibility and loading](handoffs/2026-12-03-homepage-navigation-speed.md) records the focus behavior, layout and image changes, timings, test limits and affected frontend paths.
+- Verification. Chrome focus, routing, 320 and 390 px layout, CSS-doubled text and asset transfer checked locally. TypeScript, public builds and entry assembly passed. Heading timing exceeds 5 seconds in the samples. Manual and hosted acceptance remain open. The initial verification was performed before publishing.
+- Next owner. Seth and Codex to continue acceptance and staging verification, with the same draft-PR path after local checks.

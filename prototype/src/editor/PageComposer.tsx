@@ -63,7 +63,8 @@ export function EditableImage({fallback,eager=false,className='',children}:{fall
  const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
  const asset=resolve(section?.image||fallback);if(!asset)return null;
- return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={asset.src} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
+ const responsiveHero = eager && asset.id === 'group-house';
+ return <img srcSet={responsiveHero ? `${import.meta.env.BASE_URL}images/group-house-960.webp 960w, ${asset.src} 1800w` : undefined} sizes={responsiveHero ? '100vw' : undefined} data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={asset.src} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
 }
 export function MediaCredit({fallback,children}:{fallback:string;children?:ReactNode}) {
  const section=useContext(SectionContext);

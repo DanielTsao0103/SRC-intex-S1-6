@@ -1178,3 +1178,7 @@ The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-
 ## December 3 single-picture publication
 
 The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication) covers a live private save, visitor photo and animation checks, and re-archival of the synthetic page. Single-image publication passed local database and client tests. Hosted logo verification and a fresh main Admin MFA sign-in were still pending when submitted for review.
+
+## Homepage navigation and speed follow-up
+
+**Local verification in progress.** The header wordmark is named as Home. The Our work focus cycle and return paths passed Chrome at mobile and short landscape widths. The visible heading, actions and photo credit reflowed at 320 and 390 px including doubled root text. A precompressed fixture transferred 472,768 bytes but recorded the heading at 5,512 ms on the slow profile. [Evidence and open checks](handoffs/2026-12-03-homepage-navigation-speed.md).
