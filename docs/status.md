@@ -928,3 +928,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## December 2 live inquiry and offline recorder release
 
 **Verified result.** Hosted build `9f3fbf5` retained all six inquiry types across reloads, staff status changes and archive. All four field draft types, zero values and a synthetic photo survived offline reload. The staff shortcut opens the recorder. Field delivery and review remain disabled, while website publishing, consent changes and mentorship still reset on reload. The dashboard and email workflows remain unfinished. [Release and browser evidence](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up)
+
+### Field recovery after Trash
+
+**Verified locally.** [An unchanged restored visit](handoffs/field-training-access.md#recover-a-delivered-visit) now retains its receipt through offline reload. No server request is needed to recover it. Hosted verification is pending.

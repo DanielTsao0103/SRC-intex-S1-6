@@ -32,7 +32,7 @@ export function RecordCard({ record, receipt, otherVersion, issues, onEdit, onQu
     {issues.length > 0 && <details><summary>Needs attention ({issues.length})</summary><ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul></details>}
     {!receipt && record.status === 'queued' && <p className="delivery-wait">Queued locally. Check the separate database connection and receipts in Review & send.</p>}
     {!record.trashedAt && !record.training && <button type="button" disabled={disabled} onClick={onEdit}>Edit saved record</button>}
-    {!record.trashedAt && onQueue && record.status !== 'queued' && <button type="button" disabled={disabled || issues.length > 0} onClick={onQueue}>Add to local queue</button>}
+    {!record.trashedAt && !receipt && onQueue && record.status !== 'queued' && <button type="button" disabled={disabled || issues.length > 0} onClick={onQueue}>Add to local queue</button>}
     {!record.trashedAt && onTrash && <button type="button" disabled={disabled} onClick={onTrash}>Move to Trash</button>}
     {record.trashedAt && onRestore && <button type="button" disabled={disabled} onClick={onRestore}>Restore entry</button>}
   </li>;
