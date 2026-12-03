@@ -67,3 +67,5 @@ A staff member can open the offline field app from the workspace header or follo
 ### Consecutive drafts
 
 The deployed capture form retained the previous record ID after a successful save. Choosing + New could then overwrite the last saved visit. The review branch ends the edit after the local write succeeds and resets the capture fields, location, photos and consent. Choosing Edit saved record still updates the selected row, and unsaved work reopens through Resume unsaved entry. The regression test saves a photo-bearing result and a second visit through + New, opens the record list again, and verifies both distinct rows and the original photo.
+
+An independent Chromium run against the hosted recorder bundle kept only the last story after four offline saves. The same sequence against the patched build kept all four records after offline reload, including visit, headcount, business metrics and story with a compressed test photo. Until release, use Start another record if + New brings back the previously saved draft.
