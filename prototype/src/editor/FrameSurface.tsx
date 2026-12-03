@@ -7,6 +7,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import type { useMarquee } from './useMarquee';
 import type { EditingPreview } from './PageComposer';
 import { readElement, type useCanvasTransform } from './CanvasTransform';
 
@@ -30,7 +31,7 @@ export function needsHostInput(doc: Document): boolean {
 
 type Transform = ReturnType<typeof useCanvasTransform>;
 
-export function FrameSurface({ editing, transform }: { editing: EditingPreview; transform: Transform }) {
+export function FrameSurface({ editing, transform, marquee }: { editing: EditingPreview; transform: Transform; marquee: ReturnType<typeof useMarquee> }) {
   const frame = useContext(FrameContext);
   const area = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -58,8 +59,9 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
     return doc?.elementFromPoint((event.clientX - rect.left) / scale(), (event.clientY - rect.top) / scale());
   }
   function down(event: PointerEvent) {
-    if (!editing.inspect || event.pointerType === 'touch') return;
+    if (!editing.inspect) return;
     const node = hit(event);
+    if (marquee.start(event, node) || event.shiftKey || event.pointerType === 'touch') return;
     const handle = node?.closest<HTMLElement>('.canvas-transform button');
     if (handle && editing.element) {
       const selected = doc?.querySelector<HTMLElement>(
@@ -76,7 +78,7 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
     if (el && section && el.dataset.editKind !== 'image') transform.begin(event, section, el, 'move');
   }
   function choose(event: MouseEvent) {
-    if (transform.consumeClick()) return;
+    if (marquee.consumeClick() || transform.consumeClick()) return;
     const node = hit(event);
     const section = node?.closest<HTMLElement>('[data-section-id]')?.dataset.sectionId;
     const element = node?.closest<HTMLElement>('[data-edit-id]');
@@ -91,12 +93,14 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
       return;
     }
     const value = readElement(element);
-    if (event.type === 'dblclick') editing.editText?.(section, value);
+    if (event.shiftKey) editing.toggleElement?.(section, value);
+    else if (event.type === 'dblclick') editing.editText?.(section, value);
     else editing.selectElement?.(section, value);
   }
   return createPortal(
     <div
       className="canvas-input"
+      data-box-select={editing.inspect && editing.marquee || undefined}
       ref={area}
       aria-hidden="true"
       onScroll={(e) => {

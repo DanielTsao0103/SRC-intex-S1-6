@@ -1,3 +1,4 @@
+import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
 import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
@@ -51,7 +52,7 @@ export function Home({ headline }: { headline: string }) {
       <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
 
-    <section className="intro-section section-space"><Reveal><EditableElement id="intro-kicker" as="p" className="section-kicker"><span /> Our mission</EditableElement><h2><EditableText field="title">Uplifting families in the Solomon Islands.</EditableText></h2><p><EditableText field="body">Solomon Rise and Care Association bridges the gap between need and opportunity, so families can live with dignity, faith and self-reliance. We keep children in school, provide clean water, repair homes and create jobs for local people.</EditableText></p><EditableElement id="intro-about-action" as="a" className="text-link" href="#/about">Get to know SR&amp;C <span aria-hidden="true">↗</span></EditableElement><small className="content-note">Founded in 2025 · Based in Honiara, Solomon Islands</small></Reveal></section>
+    <MissionOverview />
 
     <ProspectiveCollaborators />
 

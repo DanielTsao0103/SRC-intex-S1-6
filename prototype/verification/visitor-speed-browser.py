@@ -59,6 +59,14 @@ def check(browser: Browser, base: str, route: str, width: int, slow: bool) -> No
         result = measure(page, base, route, slow)
         print(json.dumps(dict(route=route, width=width, slow=slow, **result)), flush=True)
         assert result["overflow"] == 0 and result["bytes"] < 1_000_000
+        if route == "/":
+            poster = page.locator(".mission-play img")
+            # Native lazy loading can still start multiple screens ahead on slow phones.
+            if poster.evaluate("img => img.getBoundingClientRect().top > innerHeight + 320"):
+                assert not poster.get_attribute("src"), "Distant Mission poster competed with the hero"
+            poster.scroll_into_view_if_needed()
+            page.wait_for_function("img => img.naturalWidth > 0", arg=poster.element_handle())
+            assert not page.evaluate("performance.getEntriesByType('resource').some(r => r.name.endsWith('.mp4'))")
         if route == "/field/":
             page.get_by_text("Ready to open offline on this browser.").wait_for()
             context.set_offline(True)

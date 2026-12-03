@@ -1,5 +1,11 @@
 # Project status
 
+**December 3 · Staff MFA release remains on hold.** Seth reports that production Cognito now exists. The [staging runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) covers an earlier hosted sign-in. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) still needs verified production employee links and a separate HTTPS rehearsal of its in-app flow. See the [readiness review](decisions.md#december-3-2026---staff-mfa-readiness-review).
+
+**December 3 · Defer the Mission poster on smaller phones.** [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) records the live workshop check and the follow-up for a slow connection. The video still requires Play.
+
+**December 3 · Edit motion paths and groups on the canvas.** [Mission and editor verification](handoffs/2026-12-03-mission-studio.md) covers the new Home example, authoring controls and release checks. The separate community film remains outstanding.
+
 **December 3 · Prepare the site to read scroll paths, groups and copies.** [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the compatible reader. Verify its release before the editor can write the new fields.
 
 **December 3 · Edit individual entrances and exits in the Website editor.** [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) covers effects, timing, playback, private drafts and publication. Use the linked deployment run and a matching live package to confirm rollout. Existing content keeps its original appearance unless an editor publishes a change.
@@ -1073,4 +1079,3 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 # December 3 AI integration candidate
 
 **Verified locally; activation pending.** Drew requested integration into Daniel's connected AWS app. The [AI handoff](handoffs/2026-12-03-ai-live-integration.md) describes real inquiry triage/reply review, Admin donor drafts, persisted corrections/approvals and manual fallback using the existing database. All 26 frontend suites, 21 existing PostgreSQL checks and four AI checks passed. A privacy-filtered live Haiku test returned valid JSON on 30/30 synthetic inquiries but matched all expected labels on 21/30. Competing-model evaluation, privacy/account approval and hosted acceptance remain open. Automatic triage defaults off; no AWS key or IAM change has been made. Source, merge and deployment status must be recorded separately from these local checks.
-

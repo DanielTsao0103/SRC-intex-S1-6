@@ -1,5 +1,21 @@
 # Decision register
 
+## December 3, 2026 - Staff MFA readiness review
+
+**Team update from Seth, relayed by Daniel.** Seth reports a production staff pool and confidential client. This supersedes the earlier staging-only inventory for planning. Verify the existing resources and runtime permissions before considering any provisioning. Seth’s agent owns the database work. The [course brief](sources/2026-12-01/brief.txt#L90) requires staff MFA. The employee-only form and in-app authenticator are Daniel’s implementation choice.
+
+**Verified result and limits.** The signed-out staging page still offers “Continue to staff sign-in.” Its [runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) describes an older callback build with synthetic staff. Seth reports enrollment, repeat login, recovery, rejection of the old code and sign-out passed there. Repeating that demo is optional. Its temporary recovery access applies to staging only.
+
+**Remaining work from the [production handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner).** Management verifies each active employee’s exact username, role and invitation inbox privately, including the new Admin. The identity administrator verifies the production identity and immutable subject. Seth’s database owner confirms migrations 002 and 003, links existing rows and reports active and linked totals by role with at least one linked Admin. Resolve exceptions without email-only matching or duplicate employees. Confirm server secret access and invitation permissions. On isolated HTTPS, test the release candidate with approved accounts and an independent recovery operator. Cover linked Admin access, invitation, first password change, enrollment, fresh code after sign-out, role permissions, recovery, readiness and an MFA-capable rollback. Daniel owns the launch decision.
+
+## December 3, 2026 - Defer the Mission poster on smaller phones
+
+Use the existing deferred photo component when the Mission poster is more than 320 pixels below the viewport. See [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) for the measured reason and rollback.
+
+## December 3, 2026 - Edit motion paths and groups on the canvas
+
+Keep the Mission scroll effect local to the intro. Use the existing page document for per-layer paths and section groups. Stack columns on smaller screens and keep the player still during use. See [Mission and editor verification](handoffs/2026-12-03-mission-studio.md).
+
 ## December 3, 2026 - Prepare the site to read scroll paths, groups and copies
 
 Keep animation paths and group membership in the existing versioned page document. Stage the optional overview video and reader first. The future community film remains a separate deliverable. See [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md).
@@ -754,4 +770,3 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 # December 3 AI privacy and activation
 
 **Confirmed direction from Drew:** integrate OpenRouter into the existing AWS staff application with backend credentials, human review, source-linked donor figures, logged overrides and manual fallback. **Implementation choice for review:** transmit fixed selections and boolean inquiry signals only; keep raw personal text and field stories inside the app. This limits reply specificity and classification accuracy. Default automatic intake triage off until competing models, expected labels, privacy terms and budget are reviewed. The [handoff](handoffs/2026-12-03-ai-live-integration.md) records the 21/30 synthetic result and the remaining production gate; it does not approve a model or claim the $5 target is guaranteed.
-
