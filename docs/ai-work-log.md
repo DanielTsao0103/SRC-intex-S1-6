@@ -1726,3 +1726,7 @@ Daniel confirmed authenticator-app MFA and asked Codex what staging permissions 
 ## 2026-12-03T05:36:08Z-daniel-cognito-permission-recheck
 
 Daniel asked Codex to recheck AWS before contacting Seth. On `daniel/staff-mfa-integration`, AWS Core verified the project role, nine managed and two inline policies and simulated the thirteen Cognito actions. Two reads are already allowed. Eleven actions lack grants. The Beanstalk creation action simulated as allowed. See [the corrected request, evidence and limits](handoffs/2026-12-02-staff-mfa-staging-access.md#permission-check) and [status](status.md). Seth can create the pool or delegate staging setup. No AWS changes or messages sent. Local documentation only.
+
+## 2026-12-03T06:07:54Z-daniel-seth-staging-request
+
+At Daniel's request, Codex emailed Seth the [eleven missing Cognito actions](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth) and verified the message in Gmail Sent. Seth can create the pool or temporarily delegate creation, then restrict the other ten actions to staging. [Status](status.md) updated locally on `daniel/staff-mfa-integration`. No AWS changes made. Daniel can recheck access once Seth responds.
