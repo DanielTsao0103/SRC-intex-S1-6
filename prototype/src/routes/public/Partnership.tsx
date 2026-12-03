@@ -102,10 +102,10 @@ export function Partnership({ token }: { token: string }) {
     return <section className="partner-result">
       <h1 tabIndex={-1} ref={heading}>{saved ? (state === 'used' ? 'Details already received' : 'Thank you for sharing.')
         : state === 'error' ? 'We couldn’t open the form.' : 'This link is unavailable.'}</h1>
-      <p>{saved ? 'Your partnership details are with your original inquiry. Reply to the confirmation email if you’d like to add anything.'
-        : 'You can reply to your confirmation email to share more with the team.'}</p>
+      <p>{saved ? 'We saved your details with your original inquiry. Our team can follow up at the email address you provided.'
+        : 'If you need help, contact SR&C and include your inquiry reference.'}</p>
       {state === 'error' ? <button className="pill pill-dark" onClick={() => setReload(n => n + 1)}>Try again</button>
-        : <a className="pill pill-dark" href="#/">Return home</a>}
+        : <a className="pill pill-dark" href={saved ? "#/" : "#/contact"}>{saved ? "Return home" : "Contact SR&C"}</a>}
     </section>;
   }
 

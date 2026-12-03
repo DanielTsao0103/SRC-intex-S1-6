@@ -2,6 +2,12 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## No-reply release
+
+**Daniel’s December 3 direction supersedes the monitored reply copy below.** Require an email with every inquiry. Use a no-reply service and do not use the organization’s Gmail address. The public form and API share a single-address validator. The original inquiry retains the address and contact permission. The form linked from email never asks the sender to type the address again.
+
+**Release controls.** The SES adapter requires a verified no-reply sender for actual delivery. It sets no Reply-To header. Confirmations direct recipients to the private form. An owner, backup or configured fallback can receive alerts. When none is available, staff use the existing inbox and no alert is queued. Keep sending off until identity verification, production access, configuration set, feedback processing, secret, send permission, owner migrations and a controlled delivery test are complete. The site release can accept inquiries independently. It never backfills past inquiries.
+
 ## Tailored partnership form
 
 **Daniel’s request, December 3.** After confirming receipt of the Gmail examples, Daniel asked for a clearer email and questions suited to each partner. This local revision supersedes the original single-question form and older sample copy below. It uses the same private link for both steps. The original emails retain their formatting.
@@ -67,9 +73,9 @@ The [server](../../deploy/beanstalk/partnership.mjs) respects the individual sel
 
 **Before enabling real email**
 
-1. Review the templates and confirm a controlled domain, monitored reply address and staff fallback with SR&C. The earlier project check found the SES sandbox with no identities in Northern California. Verify the sender and DKIM, set up bounce and complaint handling, authorize the sending role and obtain SES production access for public recipients.
+1. Review the templates and confirm a controlled sender domain and an optional staff fallback with SR&C. The earlier project check found the SES sandbox with no identities in Northern California. Verify the no-reply sender and DKIM, set up bounce and complaint handling, authorize the sending role and obtain SES production access for public recipients.
 2. Have the database owner review and apply migrations 105 and 106 after the team’s public measurement migration 104, then refresh runtime grants. Deploy the API and website together over HTTPS. The app checks table access at startup and leaves sending off if unavailable. Restart after correcting configuration or database access.
-3. Configure `AWS_REGION`, `APP_ORIGIN`, `SES_FROM_ADDRESS`, `SES_CONFIGURATION_SET`, `INQUIRY_REPLY_TO`, `INQUIRY_STAFF_EMAIL` and a stable random `INQUIRY_LINK_SECRET` of at least 32 bytes in protected server configuration. Set `MAIL_DELIVERY_ENABLED=true` only for an approved send test. Keep the same secret on all instances. AI suggestions additionally need the existing AI provider and automatic triage or a staff-triggered triage run.
+3. Configure `AWS_REGION`, `APP_ORIGIN`, `SES_FROM_ADDRESS`, `SES_CONFIGURATION_SET`, optional `INQUIRY_STAFF_EMAIL` and a stable random `INQUIRY_LINK_SECRET` of at least 32 bytes in protected server configuration. Set `MAIL_DELIVERY_ENABLED=true` only for an approved send test. Keep the same secret on all instances. AI suggestions additionally need the existing AI provider and automatic triage or a staff-triggered triage run.
 4. Test with permitted recipients, including the SES simulator. Check suppression, expiry, owner routing, reply handling and acceptance times under load. Confirm inbox arrival on real test devices. Provider bounce and complaint feedback into the application remains open. To pause new sends, turn off the flag and restart all workers. Existing forms can still save. Reconcile pending and uncertain attempts before resuming.
 
 ## Original proposal

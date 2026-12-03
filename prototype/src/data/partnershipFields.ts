@@ -1,3 +1,13 @@
+// Validate one address on both sides before accepting a request or building an envelope.
+export function isInquiryEmail(value: string): boolean {
+  const [local, domain, extra] = value.split('@');
+  if (!local || !domain || extra !== undefined || value.length > 254 || local.length > 64) return false;
+  if (!/^[a-z0-9.!#$%&'*+/=?^_\x60{|}~-]+$/i.test(local) ||
+      local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+  const labels = domain.split('.');
+  return labels.length >= 2 && labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label));
+}
+
 // The browser and Beanstalk API share these field names, limits and choices.
 type Participant = 'person' | 'university' | 'business' | 'institution';
 export type PartnerQuestion = {

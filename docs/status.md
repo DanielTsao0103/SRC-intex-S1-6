@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Inquiry release #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).** Email remains required across all six paths. No-reply sending stays disabled pending database and SES setup. The packaged app accepted synthetic inquiries on a local copy of schema 104 and after upgrades to 105 and 106. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
+
 **December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
 
 **December 3 · Two Gmail examples received.** The [inbox check](ai-work-log.md#2026-12-03t222206z-daniel-inbox-smoke-test) verified locally generated university and volunteer confirmations, sent separately through the requester’s Gmail. Both temporary forms opened with the correct selection. The deployed service and SES remain untested by this check.

@@ -29,7 +29,7 @@ export function confirmation(type, reference = '', name = '') {
     topic, heading, invite, reference,
     greeting: personal ? 'Thank you, ' + name + '.' : 'Thanks for reaching out.',
     intro: `We received your inquiry about ${topics[type] ?? topics.other}. Our team at Solomon Rise and Care Association will review your message.`,
-    footer: 'This private link is valid for 7 days. You can also reply to this email.',
+    footer: 'This private link is valid for 7 days. Please use the form to share details. Replies to this email aren’t monitored.',
   };
 }
 
@@ -64,12 +64,12 @@ ${copy.reference ? '<p style="margin:20px 0 0;border-top:1px solid #dae5f1;paddi
   return { subject: copy.subject, text, html };
 }
 
-export function sesTransport(client, { from, replyTo, configurationSet }) {
+export function sesTransport(client, { from, configurationSet }) {
   return async (message, attempt) => {
     if (!address(message.to)) return { state: 'suppressed' };
     const part = Data => ({ Charset: 'UTF-8', Data });
     const command = new SendEmailCommand({
-      FromEmailAddress: from, ReplyToAddresses: [replyTo], ConfigurationSetName: configurationSet,
+      FromEmailAddress: from, ConfigurationSetName: configurationSet,
       Destination: { ToAddresses: [message.to] }, EmailTags: [{ Name: 'src_attempt', Value: attempt }],
       Content: { Simple: { Subject: part(message.subject), Body: {
         Text: part(message.text), ...(message.html && { Html: part(message.html) }),
@@ -89,15 +89,16 @@ export function sesTransport(client, { from, replyTo, configurationSet }) {
 
 export function configuredMail(env = process.env) {
   if (env.MAIL_DELIVERY_ENABLED !== 'true') return null;
-  const { APP_ORIGIN: origin, SES_FROM_ADDRESS: from, INQUIRY_REPLY_TO: replyTo,
+  const { APP_ORIGIN: origin, SES_FROM_ADDRESS: from,
     INQUIRY_STAFF_EMAIL: staffEmail, INQUIRY_LINK_SECRET: secret, SES_CONFIGURATION_SET: configurationSet } = env;
-  if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin) || ![from, replyTo, staffEmail].every(address)
+  if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin) || !address(from) || !/^no-?reply@/i.test(from)
+      || (staffEmail && !address(staffEmail))
       || !secret || Buffer.byteLength(secret) < 32 || !configurationSet || !env.AWS_REGION) {
     console.error(JSON.stringify({ event: 'inquiry_mail_configuration_incomplete' }));
     return null;
   }
   const client = new SESv2Client({ region: env.AWS_REGION, maxAttempts: 1, ignoreConfiguredEndpointUrls: true });
-  return { mode: 'ses', origin, secret, staffEmail, send: sesTransport(client, { from, replyTo, configurationSet }) };
+  return { mode: 'ses', origin, secret, staffEmail, send: sesTransport(client, { from, configurationSet }) };
 }
 
 // Keep ordinary intake available during a staged release if the partnership migrations are still pending.
@@ -129,9 +130,13 @@ export async function queueInquiryMail(query, config, id) {
   const alert = `New ${row.inquiry_type_code.replace('_', '/')} inquiry ${row.inquiry_ref} is ready for review.\n\n${config.origin}/#/admin/inquiries/${row.inquiry_ref}`;
   await query(`INSERT INTO src_course.email_outbox
       (inquiry_id,idempotency_key,kind,recipient_email,subject,body_snapshot,status,attempt_count,created_at)
-    VALUES ($1,$2,'acknowledgment',$3,$4,$5,'queued',0,now()),
-           ($1,$6,'staff_notification',$7,'New inquiry for review',$8,'queued',0,now())`,
-    [id, key, row.submitted_email, copy.subject, JSON.stringify(copy), 'staff-v1:' + row.inquiry_ref, recipient, alert]);
+    VALUES ($1,$2,'acknowledgment',$3,$4,$5,'queued',0,now())`,
+    [id, key, row.submitted_email, copy.subject, JSON.stringify(copy)]);
+  // The staff inbox still records the inquiry when no alert address has been assigned.
+  if (recipient) await query(`INSERT INTO src_course.email_outbox
+      (inquiry_id,idempotency_key,kind,recipient_email,subject,body_snapshot,status,attempt_count,created_at)
+    VALUES ($1,$2,'staff_notification',$3,'New inquiry for review',$4,'queued',0,now())`,
+    [id, 'staff-v1:' + row.inquiry_ref, recipient, alert]);
 }
 
 // Only process jobs created by the active application workflow. No historical backfill.

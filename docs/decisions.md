@@ -911,3 +911,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 single-picture publication
 
 **Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).
+
+## December 3 no-reply confirmations
+
+**Confirmed direction from Daniel.** Release the site with required email collection. Use a service-managed no-reply sender and exclude the organization’s Gmail account. This supersedes earlier monitored-reply copy. Use the private form for details. Staff alerts are optional when no suitable address is available. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).

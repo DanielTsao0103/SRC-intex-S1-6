@@ -722,6 +722,9 @@ test('all inquiry paths send a matched email pair and accept a single private fo
       range: ['funder', 'donor'].includes(type) ? 'discuss' : '', country: 'Solomon Islands', pillars: ['Education'],
       support: ['expertise'], newsletter: false, consent: true, source: '#/work-with-us' };
     const key = randomBytes(20).toString('hex');
+    for (const invalid of [undefined, '', 'a..b@sample.org', 'two@sample.org,other@sample.org', 'a@bad..org']) {
+      assert.equal((await submit(key, { ...payload, email: invalid })).status, 422);
+    }
     const start = performance.now();
     const [res, again] = await Promise.all([submit(key, payload), submit(key, payload)]);
     assert.equal(res.status, 201, await res.clone().text());
@@ -795,7 +798,7 @@ test('all inquiry paths send a matched email pair and accept a single private fo
   assert.deepEqual(await status(), { status: 'unknown', attempt_count: 1 });
 });
 
-test('SES handoff uses the intended address, both formats and a monitored reply inbox', async () => {
+test('SES sends both formats from a no-reply address without redirecting replies', async () => {
   const { sesTransport, configuredMail, confirmation, renderConfirmation } = await import('./inquiry-mail.mjs');
   assert.equal(configuredMail({}), null);
   const attempts = [];
@@ -805,11 +808,17 @@ test('SES handoff uses the intended address, both formats and a monitored reply 
     if (attempts.length === 3) throw Error('Timeout after handoff');
     return { MessageId: 'test-receipt' };
   } };
-  const send = sesTransport(client, { from: 'team@sample.org', replyTo: 'inquiries@sample.org', configurationSet: 'fixture' });
+  const send = sesTransport(client, { from: 'no-reply@sample.org', configurationSet: 'fixture' });
   const message = { ...renderConfirmation(confirmation('donor'), 'https://sample.org', 'sample-key'), to: 'visitor@sample.org' };
   assert.deepEqual(await send(message, 'attempt'), { state: 'accepted', messageId: 'test-receipt' });
   assert.deepEqual(attempts[0].Destination, { ToAddresses: [message.to] });
-  assert.deepEqual(attempts[0].ReplyToAddresses, ['inquiries@sample.org']);
+  assert.equal(attempts[0].FromEmailAddress, 'no-reply@sample.org');
+  assert.equal(attempts[0].ReplyToAddresses, undefined);
+  for (const body of [message.html, message.text]) assert.match(body, /Replies to this email aren’t monitored/);
+  const env = { MAIL_DELIVERY_ENABLED: 'true', APP_ORIGIN: 'https://sample.org', AWS_REGION: 'us-west-1',
+    SES_FROM_ADDRESS: 'no-reply@sample.org', SES_CONFIGURATION_SET: 'fixture', INQUIRY_LINK_SECRET: randomBytes(32).toString('hex') };
+  assert.equal(configuredMail(env)?.mode, 'ses');
+  assert.equal(configuredMail({ ...env, SES_FROM_ADDRESS: 'team@sample.org' }), null);
   assert.equal(attempts[0].Content.Simple.Body.Html.Data, message.html);
   assert.equal(attempts[0].Content.Simple.Body.Text.Data, message.text);
   assert.equal((await send(message, 'attempt2')).state, 'throttled');

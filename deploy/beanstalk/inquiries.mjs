@@ -2,7 +2,7 @@ import { isPublishedDestination } from './editor.mjs';
 import { registerReviewedMail } from './reviewed-mail.mjs';
 import { recordContactConsent, registerPreferences } from './mail-preferences.mjs';
 import { queueInquiryMail, startInquiryMail } from './inquiry-mail.mjs';
-import { partnershipDetail, registerPartnership } from './partnership.mjs';
+import { isInquiryEmail, partnershipDetail, registerPartnership } from './partnership.mjs';
 import { actorId } from './database.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 
@@ -29,7 +29,7 @@ function validate(body) {
     return [key, typeof value === 'string' && value.length <= limit && !value.includes('\0') ? value.trim() : null];
   }));
   if (Object.values(payload).includes(null) || !payload.name || !payload.message || !places.has(payload.country) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) || (!body.individual && !payload.organization)) return null;
+      !isInquiryEmail(payload.email) || (!body.individual && !payload.organization)) return null;
   const gift = ['donor', 'funder'].includes(body.type);
   if ((gift && payload.range !== 'discuss') ||
       (body.type === 'university' && !payload.university)) return null;

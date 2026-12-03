@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { invitationKey } from './inquiry-mail.mjs';
 
 // Use the same questions in the packaged server and the public form.
-const { partnershipProfile } = await import(existsSync(new URL('./partnershipFields.ts', import.meta.url))
+export const { partnershipProfile, isInquiryEmail } = await import(existsSync(new URL('./partnershipFields.ts', import.meta.url))
   ? './partnershipFields.ts' : '../../prototype/src/data/partnershipFields.ts');
 const participants = new Set(['person', 'university', 'business', 'institution']);
 const limits = { organization: 200, role: 120, goal: 1000, timing: 160, details: 1000 };
