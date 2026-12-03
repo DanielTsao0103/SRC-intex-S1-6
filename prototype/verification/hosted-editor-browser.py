@@ -104,6 +104,28 @@ def check_editor(page: Page, base: str) -> None:
     expect(page).to_have_url(base + '/#/privacy')
     expect(page.locator('main h1')).to_contain_text('information')
 
+    page.go_back()
+    page.go_back()
+    tagline.fill('Keep while deciding whether to sign out')
+    sign_out = page.get_by_role('button', name='Sign out', exact=True)
+    sign_out_requests = []
+    page.on('request', lambda r: sign_out_requests.append(r.method) if r.url.endswith('/session/logout') else None)
+    confirm_exit(page, sign_out.click)
+    expect(tagline).to_have_value('Keep while deciding whether to sign out')
+    assert not sign_out_requests
+    confirm_exit(page, sign_out.click, discard=True)
+    username = page.get_by_label('Username', exact=True)
+    expect(username).to_be_visible()
+    assert sign_out_requests == ['POST']
+
+    # A new, clean workspace should no longer have a draft warning registered.
+    username.fill(os.environ['STAFF_TEST_USERNAME'])
+    page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
+    page.get_by_role('button', name='Log in', exact=True).click()
+    sign_out.click()
+    expect(username).to_be_visible()
+    assert sign_out_requests == ['POST', 'POST']
+
 
 if __name__ == '__main__':
     url = os.environ['STAFF_TEST_URL'].rstrip('/')
@@ -114,4 +136,4 @@ if __name__ == '__main__':
         context = browser.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 960})
         check_editor(context.new_page(), url)
         browser.close()
-    print('PASS editor and settings read recovery, draft reload, publication, mobile public view, Back, Forward and link exits')
+    print('PASS editor and settings read recovery, draft reload, publication, mobile public view, Back, Forward, links and sign-out')
