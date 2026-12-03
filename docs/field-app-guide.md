@@ -33,7 +33,7 @@ For withdrawal record a reason and use Withdraw consent and public access, or Wi
 - Network/expired login: retain the snapshot; renew the same account’s sign-in/MFA. Chunks resume from server offsets. Lost acknowledgments replay the same operation, not a new entry. Permanent validation/permission errors require attention rather than endless retries.
 - Trash: save first; moving an entry pauses future local attempts and retains its encrypted copy. Restore as a draft. Already delivered server data is retained; Trash does not withdraw public consent.
 - Lost browser data/device/passphrase: restore an encrypted backup if available. Delivered evidence remains on the server, but no general server-to-device draft recovery is promised. Unsent records without usable backups are unrecoverable.
-- Updates: save and back up first, then close/reopen after a reviewed release. The production app does not read the old unauthenticated practice store. Migrate old fictional practice data manually; do not silently import it into a real account.
+- Updates: save and back up first, then close/reopen after a reviewed release. The encrypted operational recorder does not read the old unauthenticated practice store. Migrate old fictional practice data manually; do not silently import it into a real account.
 
 ## Technical setup
 
@@ -42,3 +42,7 @@ Build both entries with `npm run build --prefix prototype`. The static preview a
 IndexedDB `src-field-vault-v2` holds account-bound AES-GCM encrypted records/photos and immutable jobs. PBKDF2-SHA256 (600,000 iterations) wraps a random nonextractable data key with the offline passphrase. An auxiliary nonextractable device key permits authorized background attempts; explicit lock removes that account’s auxiliary queue/key while retaining the passphrase-encrypted source. Same-origin script compromise while unlocked is outside this lock’s protection; use reviewed HTTPS builds and shared-device discipline.
 
 Server photos are bounded immutable PostgreSQL chunks with SHA-256/JPEG completion checks. Existing private media archive/backup operations remain operator-owned. Restore database/media into an isolated environment first; reapply current consent/release withdrawals before public traffic. Never revive withdrawn media by rolling back to an older snapshot. A tested production restore, exact deployed version and rollback receipt remain mandatory acceptance gates.
+
+## Separate fictional course practice
+
+Merged teammate PR36 adds an operator-paired text-visit exercise. Open `/field/?training=1` after ordinary staff sign-in, or the fictional-practice link in Field review. This entry generates its own note and coordinates(0,0); it mounts no GPS/camera or real-data form. It retains only tagged fictional text visits in the older practice store and uses the existing recorder/reviewer pair. It never enables version2 capture or public results. Operational legacy/full routes still require MFA. No training result satisfies the real-app, Android or independent operational acceptance gates. [Pair setup and cleanup](handoffs/field-training-access.md).

@@ -22,7 +22,7 @@ export function registerFieldSecurity(router,auth,database,{actor,accountMap,ena
     }catch(error){if(error.status&&error.code)return send(res,error.status,error.code);return send(res,503,'field_security_unavailable');}
   };
   const gate=auth.requireStaff({roles:['Admin','Editor']});const write=auth.requireStaff({roles:['Admin','Editor'],write:true});
-  const safe=fn=>handle(async(req,res)=>{if(!configured)return send(res,503,'field_mfa_not_configured');return fn(req,res);});
+  const safe=fn=>handle(async(req,res)=>{if(!enabled)return send(res,503,'field_connection_disabled');if(!configured)return send(res,503,'field_mfa_not_configured');return fn(req,res);});
   router.get('/field/security',gate,safe(async(req,res)=>{
     const actorId=await who(database.query,req);
     const {rows:[row]}=await database.query('SELECT enrolled_at FROM src_course.field_mfa_enrollment WHERE account_id=$1',[actorId]);

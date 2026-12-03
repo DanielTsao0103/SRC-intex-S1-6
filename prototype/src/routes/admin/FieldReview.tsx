@@ -1,3 +1,4 @@
+import {ConnectedFieldReview} from './ConnectedFieldReview';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ReviewWorkspace } from '../../field/complete/ReviewWorkspace';
 import type { FieldEntry, FieldEntryData } from '../../demo/state';
@@ -45,7 +46,7 @@ export function FieldReview({ pendingOnly }: { pendingOnly: boolean }) {
   // Filtering can remove the entire reviewed card; its named outcome remains focusable.
   useLayoutEffect(() => { if (notice && document.activeElement === document.body) status.current?.focus(); }, [notice]);
   const entries = state.fieldEntries.filter(e => e.syncStatus === 'synced' && (filter === 'all' || e.reviewStatus === filter));
-  return <><Title>Field review</Title>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false' && <ReviewWorkspace pendingOnly={pendingOnly}/>}<details><summary>Open the separate simulated review example</summary><p>SIMULATED synced-entry queue. Approved data would feed public results only after metric definitions exist. Public pages still show no numbers.</p><p>Unresolved locations stay visible; no coordinates or real observations are invented.</p>
+  return <><Title>Field review</Title>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false' && <><ReviewWorkspace pendingOnly={pendingOnly}/><details><summary>Separate fictional text-visit practice</summary><p>Use only the operator-paired training accounts. This exercise does not collect real GPS, photos or public results.</p><a href={`${import.meta.env.BASE_URL}field/?training=1`}>Open fictional text practice</a><ConnectedFieldReview pendingOnly={pendingOnly}/></details></>}<details><summary>Open the separate simulated review example</summary><p>SIMULATED synced-entry queue. Approved data would feed public results only after metric definitions exist. Public pages still show no numbers.</p><p>Unresolved locations stay visible; no coordinates or real observations are invented.</p>
 
     <Control label="Review status filter"><select value={filter} onChange={e => setFilter(e.target.value)}>{['all', 'pending', 'approved', 'rejected'].map(s => <option key={s} value={s}>{s}</option>)}</select></Control>
     <p ref={status} tabIndex={-1} role="status">{notice}</p><p role="status">{entries.length} matching entries · demo data</p>{state.role === 'Viewer' && <p>Viewer: review queue is read-only.</p>}

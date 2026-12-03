@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './shell.css';
 import { Records, type FieldView } from './Records';
+import { TrainingWorkspace } from './TrainingWorkspace';
 import { FieldWorkspace } from './complete/Workspace';
 
 // Local previews should not send people to the older public-site snapshot in this checkout.
@@ -69,4 +70,4 @@ function FieldShell() {
   </>;
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode>{import.meta.env.VITE_FIELD_PRACTICE === 'true' ? <FieldShell /> : <FieldWorkspace />}</StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode>{import.meta.env.VITE_FIELD_PRACTICE === 'true' ? <FieldShell /> : new URLSearchParams(location.search).get('training')==='1'?<TrainingWorkspace/>:<FieldWorkspace />}</StrictMode>);

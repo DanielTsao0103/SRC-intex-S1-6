@@ -155,6 +155,8 @@ test('Admin explicitly pairs two training employees for one private visit and in
   const persisted = await (await request(setup, admin.headers)).json();
   assert.deepEqual(persisted, { enabled: true, configured: true, ...pair, project: 'Field training only · Education' });
   assert.equal((await request(setup, admin.headers, { recorderId: reviewer.id, reviewerId: recorder.id })).status, 409);
+  assert.equal((await request('/field/records/options',recorder.headers)).status,503,'Training does not enable operational capture');
+  assert.equal((await request('/public/field/results',{})).status,503,'Training does not enable operational public results');
   const info = await (await request('/field/bootstrap', recorder.headers)).json();
   assert.equal(info.trainingRole, 'recorder');
   assert.equal(info.targets.length, 1);

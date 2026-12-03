@@ -4,43 +4,43 @@
     {
       "screen": "field initial sign-in",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold browser cache, desktop CPU",
-      "readableMs": 2318,
-      "encodedPageBytes": 124467
+      "readableMs": 2445,
+      "encodedPageBytes": 131170
     },
     {
       "screen": "/impact",
       "heading": "Where the money goes.",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU",
-      "readableMs": 3715,
-      "encodedPageBytes": 263772
+      "readableMs": 3728,
+      "encodedPageBytes": 263209
     },
     {
       "screen": "/admin/field-review",
       "heading": "Field review",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU",
-      "readableMs": 4155,
-      "encodedPageBytes": 219470
+      "readableMs": 4156,
+      "encodedPageBytes": 222229
     },
     {
       "screen": "/pillars/education",
       "heading": "Keeping children in school.",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU",
-      "readableMs": 3612,
-      "encodedPageBytes": 227485
+      "readableMs": 3681,
+      "encodedPageBytes": 226922
     },
     {
       "screen": "/pillars/basic-needs",
       "heading": "Clean water, safe homes and food support.",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU",
-      "readableMs": 3655,
-      "encodedPageBytes": 227485
+      "readableMs": 3849,
+      "encodedPageBytes": 226922
     },
     {
       "screen": "/pillars/job-creation",
       "heading": "A job first, then a business.",
       "profile": "500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU",
-      "readableMs": 3663,
-      "encodedPageBytes": 227485
+      "readableMs": 3783,
+      "encodedPageBytes": 226922
     }
   ],
   "scores": [

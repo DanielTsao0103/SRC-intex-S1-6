@@ -10,17 +10,17 @@ interface VisitPage extends Pick<Bootstrap, 'actorId' | 'staffId' | 'trainingRol
 }
 type Decision = 'approved' | 'rejected';
 
-export function ConnectedFieldReview({ pendingOnly }: { pendingOnly: boolean }) {
+export function ConnectedFieldReview({pendingOnly=false,trainingOnly=false}:{pendingOnly?:boolean;trainingOnly?:boolean}) {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   if (!user) return null;
   if (user.role === 'Viewer') return <p>Only linked editors and administrators can read database visits.</p>;
   return <>
     {user.role === 'Admin' && <FieldTrainingSetup key={user.id} adminId={user.id} />}
-    <VisitList key={user.id} staffId={user.id} pendingOnly={pendingOnly} />
+    <VisitList key={user.id} staffId={user.id} pendingOnly={pendingOnly} trainingOnly={trainingOnly} />
   </>;
 }
 
-function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: string }) {
+function VisitList({ pendingOnly, staffId,trainingOnly }: { pendingOnly: boolean; staffId: string;trainingOnly:boolean }) {
   const [page, setPage] = useState<VisitPage>();
   const [request, setRequest] = useState<{ before?: string }>({});
   const [busy, setBusy] = useState(true);
@@ -58,6 +58,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         setMessage('The visit list is updating. Choose Refresh visits in a moment.');
         return;
       }
+      if(trainingOnly&&!result.trainingRole)throw new Error('Synthetic text practice is not active in this environment.');
       if (result.staffId !== staffId) throw new ConnectionError('field_account_changed', 409);
       if (request.before) nextFocus.current = result.entries.length ? 'visit-' + result.entries[0].revisionId : 'review-status';
       setPage(previous => request.before && previous
@@ -73,7 +74,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         ? error.message : request.before ? 'Could not load older visits. Try again below.' : 'Could not load visits. Try refreshing.');
     }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
-  }, [pendingOnly, request, staffId]);
+  }, [pendingOnly, request, staffId,trainingOnly]);
 
   function load(before?: string) {
     setBusy(true);

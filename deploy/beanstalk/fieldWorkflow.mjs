@@ -87,14 +87,14 @@ async function photoBytes(query,media) {
 }
 
 export function registerFieldWorkflow(router,auth,database,context) {
-  const {handle,gate,writeGate,accountMap,actor,audit,targetExists}=context;
+  const {handle,gate,writeGate,accountMap,actor,audit,targetExists,projectRef}=context;
   const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write);
-  const feature=fn=>handle(async(req,res)=>{try {await fn(req,res);}catch(error){if(error instanceof CaptureError) return auth.fail(res,error.status,error.code,error.details);throw error;}});
+  const feature=fn=>handle(async(req,res)=>{if(!context.enabled)return auth.fail(res,503,'field_connection_disabled');try {await fn(req,res);}catch(error){if(error instanceof CaptureError) return auth.fail(res,error.status,error.code,error.details);throw error;}});
   const transaction=async(req,work)=>database.transaction(async query=>{await txStart(query);return work(query,await who(query,req,true));});
   router.get('/field/records/options',gate,feature(async(req,res)=>{
     const actorId=await who(database.query,req);
-    const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL
-      UNION ALL SELECT 'business',p.business_id::text,p.name,m.pillar_code FROM src_course.business p JOIN src_course.business_pillar m USING(business_id) WHERE p.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`);
+    const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL AND p.project_ref<>$1
+      UNION ALL SELECT 'business',p.business_id::text,p.name,m.pillar_code FROM src_course.business p JOIN src_course.business_pillar m USING(business_id) WHERE p.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`,[projectRef]);
     res.json({actorId,staffId:req.session.user.id,role:req.session.user.role,displayName:req.session.user.displayName||req.session.user.username,targets,refreshedAt:new Date().toISOString(),schema:2});
   }));
   router.post('/field/records/sync',writeGate,feature(async(req,res)=>{
