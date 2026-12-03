@@ -6,6 +6,8 @@ This directory contains the applied SR&C schema through `101_android_pairing.sql
 
 To implement a feature, consult the [table guide](table-guide.md), [field reference](verification/data-dictionary.md), and [app integration guide](../../docs/backend/aws-intex-db-integration.md).
 
+Migration `104_public_measurement_tickers.sql` is prepared for owner application. It adds explicit public gift decisions and an immutable monthly inquiry range. Apply it with the restricted runtime grants before deploying an app bundle that serves the public tickers. The migration adds no sample or published data.
+
 ## Schema changes
 
 Append forward migrations to [migrations/](migrations/). Preserve the bytes of applied files and regenerate `create.sql` with `python3 build_create.py`. Refresh the [physical catalog](verification/catalog.json) using a disposable PostgreSQL instance and adjust [runtime-grants.sql](runtime-grants.sql) as needed. The PR workflow compares schema metadata and migration digests, then tests PostgreSQL access as the restricted `intex_app` login. Use expand/contract changes to keep the running release compatible while AWS is deploying.

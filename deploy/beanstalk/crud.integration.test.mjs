@@ -182,6 +182,7 @@ async function inquiryFixture(t) {
   t.after(() => pool.end());
   const db = createDatabase(pool);
   const app = express();
+  app.set('trust proxy', 'loopback');
   app.use('/secure-only', createAuthRouter({
     query: db.query, registerFeatures: (router, auth) => registerInquiries(router, auth, db),
   }));
@@ -228,12 +229,14 @@ async function addTickerGiftFixtures(db) {
       `INSERT INTO src_course.document_version(document_id,version_no,object_key,sha256,mime_type,uploaded_by,uploaded_at)
        VALUES ($1,1,$2,repeat('1',64),'text/plain',$3,now()) RETURNING document_version_id`,
       [document.document_id, 'ticker-fixture/' + token, accounts.editor.id]);
+    const references = {};
     for (const { currency, suffix, approved } of [
       { currency: 'SBD', suffix: 'sbd', approved: true },
       { currency: 'USD', suffix: 'usd', approved: true },
       { currency: 'USD', suffix: 'pending', approved: false },
     ]) {
       const reference = token + '-' + suffix;
+      references[suffix] = reference;
       const { rows: [gift] } = await query(
         `INSERT INTO src_course.donation(donation_ref,provider,provider_account_ref,external_transaction_ref,
          recipient_organization_id,donor_person_id,created_at)
@@ -253,6 +256,7 @@ async function addTickerGiftFixtures(db) {
           [gift.donation_id, reference + '-refund', evidence.document_version_id, accounts.admin.id]);
       }
     }
+    return references;
   });
 }
 
@@ -669,4 +673,91 @@ test('inquiry CSV matches every filtered inbox page and records an Admin audit',
   assert.match(audit.rows[2].summary, /1 archived/);
   assert.match(audit.rows.at(-1).summary, /5000 active/);
   assert.ok(audit.rows.every(row => !row.summary.includes(marker) && !row.summary.includes('training')));
+});
+
+test('public tickers allow only selected verified gifts and an immutable delayed inquiry range', async (t) => {
+  const { db, request } = await inquiryFixture(t);
+  const sessions = {};
+  for (const role of ['Admin', 'Viewer']) {
+    const username = 'Ticker' + role + randomBytes(4).toString('hex');
+    const password = randomBytes(20).toString('hex');
+    assert.equal((await createAccount(db.query, { username, password, role })).ok, true);
+    const response = await request('POST', '/session/login', {}, { username, password });
+    assert.equal(response.status, 200);
+    const logged = await response.json();
+    sessions[role] = { cookie: response.headers.get('set-cookie').split(';')[0], 'x-csrf-token': logged.csrfToken };
+  }
+
+  const readPublic = async () => {
+    const response = await request('GET', '/public/tickers');
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.equal(response.headers.get('cache-control'), 'public, max-age=60');
+    return (await response.json()).data;
+  };
+  assert.deepEqual(await readPublic(), { donations: [], inquiries: null });
+  assert.equal((await request('GET', '/public/tickers?month=2026-09')).status, 400);
+
+  const gifts = await addTickerGiftFixtures(db);
+  const donationPath = '/metrics/tickers/public/donations';
+  const gift = (reference, included = true) => ({ giftReference: reference, included });
+  assert.equal((await request('POST', donationPath, {}, gift(gifts.sbd))).status, 401);
+  assert.equal((await request('POST', donationPath, sessions.Viewer, gift(gifts.sbd))).status, 403);
+  assert.equal((await request('POST', donationPath, { cookie: sessions.Admin.cookie }, gift(gifts.sbd))).status, 403);
+  assert.equal((await request('POST', donationPath, sessions.Admin, gift(gifts.pending))).status, 404);
+  for (const reference of [gifts.sbd, gifts.usd]) {
+    const response = await request('POST', donationPath, sessions.Admin, gift(reference));
+    assert.equal(response.status, 200, await response.clone().text());
+  }
+  assert.deepEqual((await readPublic()).donations, [
+    { currency: 'SBD', amount: '87.10' }, { currency: 'USD', amount: '99.15' },
+  ]);
+  assert.equal((await request('POST', donationPath, sessions.Admin, gift(gifts.sbd, false))).status, 200);
+  assert.deepEqual((await readPublic()).donations, [{ currency: 'USD', amount: '99.15' }]);
+  assert.equal((await request('POST', donationPath, sessions.Admin, gift(gifts.sbd))).status, 200);
+
+  const inquiryRefs = [];
+  for (let index = 0; index < 16; index++) {
+    const response = await request('POST', '/inquiries', {
+      'idempotency-key': randomBytes(20).toString('hex'), 'x-forwarded-for': '198.51.100.23',
+    }, {
+      type: 'university', name: 'Synthetic public ticker review', email: `ticker-${index < 13 ? index : 0}@example.invalid`, phone: '',
+      country: 'Solomon Islands', individual: false, organization: 'Synthetic university', pillars: ['Education'],
+      support: ['student projects'], range: '', university: 'Synthetic university and program',
+      message: 'Fictional PostgreSQL ticker fixture', source: '#/work-with-us', newsletter: false, consent: true,
+    });
+    assert.equal(response.status, 201, await response.clone().text());
+    inquiryRefs.push((await response.json()).data.id);
+  }
+  await db.query(`UPDATE src_course.inquiry SET created_at='2026-09-15T12:00:00Z'
+    WHERE inquiry_ref=ANY($1::text[])`, [inquiryRefs]);
+  const archived = inquiryRefs.at(-1);
+  const route = '/inquiries/' + archived;
+  const detail = await request('GET', route, sessions.Admin);
+  assert.equal((await request('DELETE', route, { ...sessions.Admin, 'if-match': detail.headers.get('etag') })).status, 204);
+  const month = '2026-09';
+  const publishPath = '/metrics/tickers/public/inquiries';
+  const publish = (refs, targetMonth = month) => request('POST', publishPath, sessions.Admin,
+    { month: targetMonth, inquiryReferences: refs });
+  assert.equal((await publish(inquiryRefs.slice(0, 9))).status, 422);
+  assert.equal((await publish(Array.from({ length: 120 }, () => 'INQ-' + randomBytes(20).toString('hex')))).status, 422,
+    'a larger bounded cohort reaches validation instead of the normal staff JSON size limit');
+  assert.equal((await publish([...inquiryRefs.slice(0, 8), ...inquiryRefs.slice(13, 15)])).status, 422,
+    'ten distinct inquiries from fewer than ten submitters cannot publish');
+  assert.equal((await publish(Array(10).fill(inquiryRefs[0]))).status, 422);
+  assert.equal((await publish(inquiryRefs)).status, 422);
+  assert.equal((await publish(inquiryRefs.slice(0, 13), '2999-12')).status, 422);
+  assert.equal((await readPublic()).inquiries, null);
+  const released = await publish(inquiryRefs.slice(0, 13));
+  assert.equal(released.status, 201, await released.clone().text());
+  assert.deepEqual(await released.json(), { data: { month, lowerBound: 10 } });
+  assert.equal((await publish(inquiryRefs.slice(0, 15))).status, 409, 'same month cannot be republished at a new threshold');
+  const result = await readPublic();
+  assert.deepEqual(result, {
+    donations: [{ currency: 'SBD', amount: '87.10' }, { currency: 'USD', amount: '99.15' }],
+    inquiries: { month, lowerBound: 10 },
+  });
+  const { rows: [row] } = await db.query(`
+    SELECT to_char(reporting_month, 'YYYY-MM') AS month, lower_bound AS "lowerBound"
+    FROM src_course.public_ticker_inquiry_month WHERE reporting_month='2026-09-01'`);
+  assert.deepEqual(row, result.inquiries);
 });

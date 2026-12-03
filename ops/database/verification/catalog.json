@@ -5842,6 +5842,78 @@
       "default_value": "true"
     },
     {
+      "table_name": "public_ticker_gift",
+      "column_name": "donation_id",
+      "position": 1,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_gift",
+      "column_name": "included",
+      "position": 2,
+      "data_type": "boolean",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_gift",
+      "column_name": "changed_by",
+      "position": 3,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_gift",
+      "column_name": "changed_at",
+      "position": 4,
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": "statement_timestamp()"
+    },
+    {
+      "table_name": "public_ticker_inquiry_month",
+      "column_name": "reporting_month",
+      "position": 1,
+      "data_type": "date",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_inquiry_month",
+      "column_name": "lower_bound",
+      "position": 2,
+      "data_type": "integer",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_inquiry_month",
+      "column_name": "published_by",
+      "position": 3,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_ticker_inquiry_month",
+      "column_name": "published_at",
+      "position": 4,
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": "statement_timestamp()"
+    },
+    {
       "table_name": "publication",
       "column_name": "publication_id",
       "position": 1,
@@ -13075,6 +13147,89 @@
       "target_table": null,
       "target_columns": null,
       "definition": "PRIMARY KEY (issuer, subject)"
+    },
+    {
+      "constraint_name": "public_ticker_gift_changed_by_fkey",
+      "kind": "f",
+      "table_name": "public_ticker_gift",
+      "columns": [
+        "changed_by"
+      ],
+      "target_table": "account",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (changed_by) REFERENCES account(account_id)"
+    },
+    {
+      "constraint_name": "public_ticker_gift_donation_id_fkey",
+      "kind": "f",
+      "table_name": "public_ticker_gift",
+      "columns": [
+        "donation_id"
+      ],
+      "target_table": "donation",
+      "target_columns": [
+        "donation_id"
+      ],
+      "definition": "FOREIGN KEY (donation_id) REFERENCES donation(donation_id)"
+    },
+    {
+      "constraint_name": "public_ticker_gift_pkey",
+      "kind": "p",
+      "table_name": "public_ticker_gift",
+      "columns": [
+        "donation_id"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (donation_id)"
+    },
+    {
+      "constraint_name": "public_ticker_inquiry_month_lower_bound_check",
+      "kind": "c",
+      "table_name": "public_ticker_inquiry_month",
+      "columns": [
+        "lower_bound"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((lower_bound >= 10) AND ((lower_bound % 5) = 0)))"
+    },
+    {
+      "constraint_name": "public_ticker_inquiry_month_pkey",
+      "kind": "p",
+      "table_name": "public_ticker_inquiry_month",
+      "columns": [
+        "reporting_month"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (reporting_month)"
+    },
+    {
+      "constraint_name": "public_ticker_inquiry_month_published_by_fkey",
+      "kind": "f",
+      "table_name": "public_ticker_inquiry_month",
+      "columns": [
+        "published_by"
+      ],
+      "target_table": "account",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (published_by) REFERENCES account(account_id)"
+    },
+    {
+      "constraint_name": "public_ticker_inquiry_month_reporting_month_check",
+      "kind": "c",
+      "table_name": "public_ticker_inquiry_month",
+      "columns": [
+        "reporting_month"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((EXTRACT(day FROM reporting_month) = (1)::numeric))"
     },
     {
       "constraint_name": "publication_action_check",

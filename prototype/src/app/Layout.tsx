@@ -1,4 +1,5 @@
 import { SocialLinks } from '../components/SocialPresence';
+import { PublicTickers } from '../components/PublicTickers';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
@@ -246,7 +247,10 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         </a>;
       })}
     </dialog>}
-    <main id="main" tabIndex={-1}><SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider></main>
+    <main id="main" tabIndex={-1}>
+      <SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider>
+      {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
+    </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
         {footerLogo ? <img className="site-footer-mark" src={footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}

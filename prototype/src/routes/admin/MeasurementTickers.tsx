@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { requestJson } from '../../data/authApi';
+import { useTickerSnapshot } from '../../data/measurementTickers';
+import { PublicTickerPublication } from './PublicTickerPublication';
 
 type TickerData = {
   asOf: string;
@@ -8,50 +8,13 @@ type TickerData = {
 };
 
 export function MeasurementTickers() {
-  const [data, setData] = useState<TickerData | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let pending = false;
-    async function refresh() {
-      if (document.hidden || pending) return;
-      pending = true;
-      try {
-        const result = await requestJson<{ data: TickerData }>('GET', '/metrics/tickers', undefined, controller.signal);
-        if (!controller.signal.aborted) {
-          setData(result.data);
-          setFailed(false);
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setData(null);
-          setFailed(true);
-        }
-      } finally {
-        pending = false;
-      }
-    }
-
-    void refresh();
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      controller.abort();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [attempt]);
+  const { data, failed, retry } = useTickerSnapshot<TickerData>('/metrics/tickers', 30_000);
 
   return <section className="admin-panel" aria-labelledby="measurement-tickers-title">
     <h2 id="measurement-tickers-title">Live donation and inquiry preview</h2>
     {failed ? <>
       <p role="status">Live totals are unavailable.</p>
-      <button type="button" className="button-secondary" onClick={() => {
-        setFailed(false);
-        setAttempt(value => value + 1);
-      }}>Retry loading totals</button>
+      <button type="button" className="button-secondary" onClick={retry}>Retry loading totals</button>
     </> : !data ? <p role="status">Loading live totals…</p> : <>
       <dl>
         <dt>Unarchived inquiries</dt>
@@ -64,5 +27,6 @@ export function MeasurementTickers() {
       </dl>) : <p>No verified donation receipts yet.</p>}
       <p>Updated <time dateTime={data.asOf}>{new Date(data.asOf).toLocaleString()}</time></p>
     </>}
+    <PublicTickerPublication />
   </section>;
 }
