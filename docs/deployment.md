@@ -1,6 +1,10 @@
 # GitHub collaboration and AWS deployment
 Guidance verified against official documentation November 30, 2026.
 
+## SR&C course environment
+
+Follow the [rolling release and rollback guide](backend/rolling-releases.md) for the existing course site. The [release workflow](../.github/workflows/intex-beanstalk.yml) builds the reviewed application and verifies readiness. The early planning notes below are historical.
+
 ## They solve different problems
 GitHub stores the team's source code, docs and revision history. AWS hosts the running application and its resources. Keep the GitHub repo when deploying to AWS: there is no requirement to move the shared brain out of GitHub.
 AWS's EB CLI integrates with Git and can deploy a committed application version. Source: https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/eb3-cli-git.html
