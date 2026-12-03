@@ -93,6 +93,62 @@ test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', 
   assert.deepEqual(await (await request('GET', '/fixture', { headers: admin })).json(), []);
 });
 
+async function checkRepeatIntake(request, db, users, payload) {
+  const email = 'returning@example.invalid';
+  const submit = async (key, changes) => {
+    const response = await request('POST', '/inquiries', { 'idempotency-key': key },
+      { ...payload, type: 'other', university: '', email, ...changes });
+    assert.equal(response.status, 201, await response.clone().text());
+    return (await response.json()).data.id;
+  };
+  const key = () => randomBytes(20).toString('hex');
+  const firstKey = key();
+  const secondKey = key();
+  const first = { email: ' Returning@Example.Invalid ', name: 'First name', message: 'First message', phone: '111' };
+  const second = { name: 'Second name', message: 'Second message', phone: '222' };
+  const [a, b] = await Promise.all([submit(firstKey, first), submit(secondKey, second)]);
+  assert.notEqual(a, b);
+  assert.deepEqual(await Promise.all([submit(firstKey, first), submit(secondKey, second)]), [a, b]);
+  const { rows } = await db.query(`
+    SELECT q.submitter_person_id, p.full_name, p.phone, r.submitted_name, r.submitted_phone, r.message
+    FROM src_course.inquiry q JOIN src_course.person p ON p.person_id=q.submitter_person_id
+    JOIN src_course.inquiry_revision r USING (inquiry_id)
+    WHERE r.submitted_email=$1 ORDER BY q.inquiry_id`, [email]);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].submitter_person_id, rows[1].submitter_person_id, 'repeat intake must reuse one public contact');
+  assert.equal(rows[1].full_name, rows[0].submitted_name);
+  assert.equal(rows[1].phone, rows[0].submitted_phone);
+  assert.deepEqual(rows.map(r => [r.submitted_name, r.submitted_phone, r.message]).sort(),
+    [[first.name, first.phone, first.message], [second.name, second.phone, second.message]]);
+
+  const detail = await request('GET', '/inquiries/' + a, users.Editor);
+  const updated = await request('PATCH', '/inquiries/' + a,
+    { ...users.Editor, 'if-match': detail.headers.get('etag') }, { status: 'Contacted' });
+  assert.equal(updated.status, 200);
+  const other = await request('GET', '/inquiries/' + b, users.Editor);
+  assert.deepEqual((await other.json()).data.history.map(entry => entry.action), ['Status: New']);
+  const otherEmail = 'returning+other@example.invalid';
+  const { rows: [unrelated] } = await db.query(`
+    INSERT INTO src_course.person(person_ref,full_name,email,created_at)
+    VALUES ('CONTACT-' || gen_random_uuid(), 'Unrelated contact', $1, now()) RETURNING person_id`, [otherEmail]);
+  const different = await submit(key(), { email: otherEmail });
+  const personFor = async ref => (await db.query(
+    'SELECT submitter_person_id FROM src_course.inquiry WHERE inquiry_ref=$1', [ref])).rows[0].submitter_person_id;
+  assert.notEqual(await personFor(different), rows[0].submitter_person_id);
+  assert.notEqual(await personFor(different), unrelated.person_id);
+
+  // Model two pre-existing public contacts at a shared address. Neither is safe to select automatically.
+  const legacyEmail = 'shared@example.invalid';
+  const legacy = await personFor(await submit(key(), { email: legacyEmail }));
+  await db.query('UPDATE src_course.person SET email=NULL WHERE person_id=$1', [legacy]);
+  const extra = await personFor(await submit(key(), { email: legacyEmail }));
+  await db.query('UPDATE src_course.person SET email=$2 WHERE person_id=$1', [legacy, legacyEmail]);
+  assert.notEqual(extra, legacy);
+  const separate = await personFor(await submit(key(), { email: legacyEmail }));
+  assert.notEqual(separate, legacy);
+  assert.notEqual(separate, extra);
+}
+
 test('Work With Us persists consented intake, audited status and archive through the API', async (t) => {
   const port = Number(process.env.INTEX_TEST_PGPORT);
   assert.ok(Number.isInteger(port) && port > 0, 'Use the disposable PostgreSQL fixture');
@@ -172,6 +228,9 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await archive.json()).data.items[0].id, receipt.id);
   const active = await request('GET', '/inquiries?q=' + receipt.id, users.Admin);
   assert.deepEqual((await active.json()).data.items, []);
+  await t.test('repeat submissions share only an unambiguous public contact and keep separate histories', async () => {
+    await checkRepeatIntake(request, db, users, payload);
+  });
   const { rows: [persisted] } = await db.query(`
     SELECT q.archived_at IS NOT NULL AS archived, q.row_version, r.message,
       (SELECT count(*)::int FROM src_course.inquiry_status_event WHERE inquiry_id=q.inquiry_id) AS events,
