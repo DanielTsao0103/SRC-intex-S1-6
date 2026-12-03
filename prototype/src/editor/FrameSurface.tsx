@@ -54,7 +54,10 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
     function sync() {
       if (!region || !spacer || !doc || !view) return;
       spacer.style.height = Math.ceil(doc.documentElement.scrollHeight * scale()) + 'px';
-      region.scrollTop = view.scrollY * scale();
+      // WebKit rounds the scaled scroll position. Feeding that fraction back
+      // through onScroll on every edit slowly moves the artwork under the pointer.
+      const top = view.scrollY * scale();
+      if (Math.abs(region.scrollTop - top) >= 1) region.scrollTop = Math.round(top);
     }
     sync();
     const resize = new ResizeObserver(sync);
@@ -114,7 +117,10 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
       ref={area}
       aria-hidden="true"
       onScroll={(e) => {
-        view.scrollTo({ top: e.currentTarget.scrollTop / scale(), behavior: 'instant' });
+        const factor = scale();
+        if (factor && Math.abs(e.currentTarget.scrollTop - view.scrollY * factor) >= 1) {
+          view.scrollTo({ top: e.currentTarget.scrollTop / factor, behavior: 'instant' });
+        }
         transform.refresh();
       }}
       onPointerDown={down}

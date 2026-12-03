@@ -1,6 +1,6 @@
 # Website editor
 
-Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a narrow screen, tap the canvas to select an item. **Inspector** opens with its controls. Return to **Canvas** to see the result.
+Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a phone, tap an item to keep it on the canvas. Tap **Edit** for the inspector or **Animate** to move it directly.
 
 ## Change a page without publishing it
 
@@ -20,7 +20,7 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 
 ## Animate an element
 
-Select an item on the canvas or in **Elements**, then open **Animation** in the inspector. On a phone, tap the item to open the inspector.
+To set positions by dragging, use [Start and End](#set-a-start-and-end-position). For a preset like Fade, select the item and open **Animation** in the inspector. On a phone, tap **Edit** after selecting the item.
 
 1. Choose **Entrance** or **Exit**. Each has its own settings. For example, choose **Slide up** for the entrance and **Fade** for the exit.
 2. Choose an effect and adjust **Duration** for speed or **Delay** for how long to wait. Both use milliseconds. A slide also has a **Distance** in pixels. Press Enter or leave a field to apply it.
@@ -33,16 +33,24 @@ Animations apply across screen sizes. Text intended only for screen readers stay
 
 ## Set a start and end position
 
-Select a visible element and open **Animation → Path**. To edit the homepage example, choose **Home → Our purpose → Animate text** or **Animate video**. Each column has its own settings.
+1. Select an item and choose **Animate** beside it. **Start** is already selected. Drag the item to where it should begin. Release to set that point.
+2. Choose **End** and drag the same item to where it should finish. Leave End in place if it should finish in its normal spot. The solid outline follows the active point and the dashed outline shows the other position.
+3. Choose when to move, then press **Play**. Use **Done** to return to normal editing. **Save draft** keeps the change private. Use **Save & publish** after review.
+
+The coordinates beside the item and in the inspector update as you drag. On a phone, use the numbers next to the item or tap **Inspector** for precise values. Escape cancels a drag. Each completed drag is one **Undo** step. Opening and closing Animate alone leaves the draft unchanged.
+
+If a point is off the canvas, drag the **Start** or **End** button itself to bring it back. Focus either button to nudge with the arrow keys. Hold Shift for ten-unit steps. A faded item stays partly visible while you position it. Playback uses its true opacity.
+
+To edit the homepage example, choose **Home → Our purpose → Animate text** or **Animate video**. Each column has its own settings.
 
 | Movement trigger | When it moves |
 | --- | --- |
-| On page load | Once when the page opens. A layer below the fold can finish before you see it. |
-| On first appearance | Once when the layer first enters the screen. |
-| At a scroll threshold | Once when its center reaches the start line. Use 50% for the middle of the screen. |
+| Page load | Once when the page opens. A layer below the fold can finish before you see it. |
+| On entry | Once when the layer first enters the screen. |
+| At scroll line | Once when its center reaches the start line. Use 50% for the middle of the screen. |
 | While scrolling | As you scroll from the start line to the end line. Scroll back to reverse. |
 
-1. Choose **Edit points on canvas**. Drag **Start** and **End** or focus a handle and use the arrow keys. Shift makes ten-unit steps. Choose **Done**.
+1. For precise adjustments, open **Animation → Path**. Choose **Edit points on canvas** to continue dragging.
 2. Fine-tune X, Y and opacity. Zero means the resting position. Positive X goes right and positive Y goes down. Percentage offsets use the element’s own width and height. Set both end offsets to zero to finish in the normal layout.
 3. For timed movement, choose a duration, delay and easing. For scrolling, use two lines measured from the top of the screen. The start line must be lower on the screen, with a larger percentage. A group uses its shared center.
 4. Drag **Preview** to inspect any point or choose **Play path**. Use **Preview mode** to test actual scrolling. Check phone and desktop and save the draft. **Remove** disables a path. **Restore Mission path** returns a customized Mission column to its template settings.
