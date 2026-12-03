@@ -2164,6 +2164,13 @@ Drew asked Codex to reapply the absent AI settings with automatic triage disable
 
 Seth asked Codex to start the final Website Database checklist. **Verified:** on the AWS site, all 13 advertised public destinations rendered in fresh tabs despite null page and settings responses. Education showed an empty state for released field observations. Compared hosted behavior with merged main at `5bcfab12f744`. **Proposed:** review approved CMS source material and connect the Home and Impact headline figures first, then validate synthetic demo records and signed-in workflows. No app edits, production writes or database row inspection in this pass. The [route baseline](handoffs/2026-12-03-website-database-baseline.md) and [status](status.md) capture the evidence, remaining checks and shared API path. Checklist coordination remains with Seth.
 
+## 2026-12-03T20:22:46Z-seth-field-sync-activation
+
+- Created the active School Fee Support project under Education (EDU), using the existing SR&C education program source in the PRD. No location, results or beneficiary data were added.
+- PR #72 preserved staff audit identity lookup when domain accounts become active. PostgreSQL regression and all PR checks passed. The owner activated the verified Ivy and Drew domain accounts with their matching Admin roles and wrote audit records. Both still need to enroll their personal authenticators.
+- Provisioned a dedicated field MFA seal key in Secrets Manager with approval. Verified the existing Beanstalk role can read that exact secret. After the direct configuration path reported S3 Access Denied, delivered the key reference, the two-account mapping, and the sync flag in PR #74 through the standard release package. No staff login mode change.
+- AWS confirmed effective field settings. The live field page, readiness endpoints and public field results returned 200. The public results had no entries. Signed-out field security and record options returned 401. The two serving instances reported Green on cfb8188. See production workflow 47192456654. Hosted enrollment and the first authenticated capture and review remain pending with Ivy and Drew.
+
 ## 2026-12-03T20:32:00Z-daniel-editor-workspace
 
 Daniel asked Codex to refine the editor using Claude Design and Framer. Codex and an independent reviewer worked on `daniel/editor-workspace`. See the [decision and references](decisions.md#december-3-canvas-tools-and-responsive-editing), [status](status.md#december-3-website-editor-workspace) and [staff guide](../prototype/EDITOR-GUIDE.md#find-your-way-around-the-canvas).
