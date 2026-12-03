@@ -121,7 +121,10 @@
 .accountability-section .section-kicker { justify-content: center; color: #c9d9ee; }
 .accountability-section > .reveal p:not(.section-kicker) { color: #d0def0; font-size: 18px; max-width: 540px; margin: 24px auto; }
 .accountability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 200px; }
-.accountability-grid h3 { font-size: 26px; margin-bottom: 12px; }
+.accountability-figure { display: flex; flex-direction: column; gap: 12px; }
+.accountability-figure dt { color: #fff; }
+.accountability-figure dd { margin: 0; color: #e3edf9; }
+.accountability-figure .accountability-value { order: -1; font-size: 26px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
 .accountability-grid p { color: #b8c9df; font-size: 15px; }
 .accountability-section .content-note { color: #b8c9df; }
 .band-involve { padding-top: 160px; }
@@ -754,9 +757,9 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 
 /* Accountability stats are the point of the section: make them the biggest thing on it. */
 .public-site .accountability-grid { margin-top: 120px; gap: 48px; }
-.public-site .accountability-grid h3 { font-size: clamp(60px, 7.5vw, 108px); line-height: .95; letter-spacing: -.05em; margin-bottom: 16px; color: #fff; }
+.public-site .accountability-value { font-size: clamp(60px, 7.5vw, 108px); line-height: .95; letter-spacing: -.05em; }
 .public-site .accountability-grid p { font-size: 28px; line-height: 1.35; color: #e3edf9; font-weight: 500; }
-@media (max-width: 760px) { .public-site .accountability-grid { margin-top: 72px; gap: 40px; } .public-site .accountability-grid h3 { font-size: 72px; } .public-site .accountability-grid p { font-size: 24px; } }
+@media (max-width: 760px) { .public-site .accountability-grid { margin-top: 72px; gap: 40px; } .public-site .accountability-value { font-size: 72px; } .public-site .accountability-grid p { font-size: 24px; } }
 
 /* People-focused feature: shorter, text over a lighter photo wash */
 .cirro-home .island-feature { min-height: 440px; padding: 40px 48px; }
