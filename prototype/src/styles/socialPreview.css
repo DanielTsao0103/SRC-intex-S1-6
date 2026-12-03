@@ -1,0 +1,9 @@
+.social-demo{border:0;padding:0;background:transparent;width:min(94vw,1100px);max-width:94vw;max-height:94vh;overflow:visible;color:#0e244a}
+.social-demo::backdrop{background:rgba(14,36,74,.72)}
+.social-demo-frame{position:relative;box-sizing:border-box;border:4px dashed #f2b705;border-radius:20px;background:#fff;padding:14px 14px 12px}
+.social-demo-badge{position:absolute;top:-17px;left:22px;z-index:2;padding:.5rem .9rem;border-radius:999px;background:#f2b705;color:#0e244a;font-weight:700;font-size:.8rem;line-height:1;letter-spacing:.1em;text-transform:uppercase}
+.social-demo-close{position:absolute;top:-17px;right:22px;z-index:2;padding:.5rem .9rem;border:0;border-radius:999px;background:#0e244a;color:#fff;font:inherit;font-weight:600;font-size:.85rem;line-height:1;cursor:pointer}
+.social-demo-close:focus-visible{outline:3px solid #59aeea;outline-offset:2px}
+.social-demo-scroll{max-height:calc(94vh - 110px);overflow:auto;border-radius:12px;background:#f6f7f9}
+.social-demo-scroll img{display:block;width:100%;height:auto}
+.social-demo-note{margin:.7rem .4rem .1rem;font-size:.85rem;line-height:1.4}
