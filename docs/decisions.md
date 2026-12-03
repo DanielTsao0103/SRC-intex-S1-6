@@ -1,5 +1,9 @@
 # Decision register
 
+## One synthetic consent exercise
+
+**Proposed implementation for CONS01.** Keep [the exercise](handoffs/2026-12-03-consent-practice.md) explicit and Admin-only in course mode. Use the two existing fictional domain identities, one unlisted text page and the ordinary withdrawal path. Preserve the withdrawal permanently so retrying a demonstration cannot restore withdrawn content.
+
 ## Repeat public submitter matching
 
 **Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
