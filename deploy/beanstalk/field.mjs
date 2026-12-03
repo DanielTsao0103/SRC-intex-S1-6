@@ -1,6 +1,7 @@
 import { registerFieldSecurity } from './fieldSecurity.mjs';
 import { registerFieldWorkflow } from './fieldWorkflow.mjs';
 import { createHash, randomUUID } from 'node:crypto';
+import { actorId } from './database.mjs';
 import { enroll, projectRef, readPair, setupStatus, trainingAccess } from './field-training.mjs';
 
 export class FieldError extends Error {
@@ -56,12 +57,38 @@ function readAccountMap() {
 }
 export function registerField(router, { requireStaff, fail }, database, { enabled = process.env.FIELD_CONNECTION_ENABLED === 'true', accountMap = readAccountMap(),
   trainingEnabled = process.env.FIELD_TRAINING_ENABLED === 'true', security = {} } = {}) {
+  // Staff authentication already verifies the employee and their current role.
+  // Keep explicit historical mappings, but new employees use their stable audit
+  // identity instead of needing a second operator-managed field-account list.
+  const fieldActor=async(query,staff,map,write=false,verifiedStaff=false)=>{
+    if (!verifiedStaff||Object.hasOwn(map,staff.id)) return actor(query,staff,map,write);
+    if (!id(staff.id)||!['Admin','Editor'].includes(staff.role)) problem(403,'forbidden');
+    const resolve=async q=>{
+      const linked=await actorId(q,staff);
+      const {rows:[row]}=await q(`SELECT a.account_id::text AS id,a.disabled_at,a.field_only,
+        EXISTS(SELECT 1 FROM src_course.account_access_role r WHERE r.account_id=a.account_id) AS has_roles,
+        EXISTS(SELECT 1 FROM src_course.audit_event e WHERE e.actor_account_id=a.account_id AND e.action='field.staff.connected') AS was_connected
+        FROM src_course.account a WHERE a.account_id=$1 FOR UPDATE`,[linked]);
+      if (!row||row.field_only||(row.disabled_at&&(row.has_roles||row.was_connected))) problem(403,'forbidden');
+      const initialized=!row.has_roles&&!row.was_connected;
+      // actorId creates an inactive, roleless audit identity. Activate that exact
+      // identity once; never reactivate a previously disabled operational account.
+      if(row.disabled_at)await q('UPDATE src_course.account SET disabled_at=NULL WHERE account_id=$1',[linked]);
+      await q("DELETE FROM src_course.account_access_role WHERE account_id=$1 AND role_code IN ('admin','editor','viewer') AND role_code<>$2",[linked,staff.role.toLowerCase()]);
+      await q(`INSERT INTO src_course.account_access_role(account_id,role_code,granted_at)
+        VALUES($1,$2,clock_timestamp()) ON CONFLICT DO NOTHING`,[linked,staff.role.toLowerCase()]);
+      if(initialized)await q(`INSERT INTO src_course.audit_event(event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
+        VALUES($1,$2::bigint,'field.staff.connected','account',$2::text,clock_timestamp(),'Connected verified staff identity to field workflow')`,[randomUUID(),linked]);
+      return row.id;
+    };
+    return query===database.query?database.transaction(resolve):resolve(query);
+  };
   // General operator mapping takes precedence. Never mix a training visit into the operational inbox.
   const practice = !enabled && trainingEnabled;
   const prefix = practice ? 'field-training:' : 'field-web:';
-  async function access(query, staff, write = false) {
+  async function access(query, staff, write = false, verifiedStaff = false) {
     const training = practice ? await trainingAccess(query, staff, problem, write) : null;
-    const who = await actor(query, staff, training?.map ?? accountMap, write);
+    const who = await (training?actor:fieldActor)(query, staff, training?.map ?? accountMap, write, verifiedStaff);
     return { who, training };
   }
   const baseGate = requireStaff({roles:['Admin','Editor']});
@@ -89,11 +116,11 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     const pair = await database.transaction(query => enroll(query, req.body, req.session.user.id, problem));
     res.json(setupStatus(true, pair));
   }));
-  const protection=registerFieldSecurity(router,{requireStaff,fail},database,{actor,accountMap,enabled,handle,...security});
+  const protection=registerFieldSecurity(router,{requireStaff,fail},database,{actor:fieldActor,accountMap,enabled,handle,...security});
   const operationalGate=[baseGate,protection.requireVerified],operationalWriteGate=[baseWriteGate,protection.requireVerified];
   const gate=practice?[baseGate]:operationalGate,writeGate=practice?[baseWriteGate]:operationalWriteGate;
   router.get('/field/bootstrap', gate, handle(async(req,res)=> {
-    const { who: actorId, training } = await access(database.query,req.session.user);
+    const { who: actorId, training } = await access(database.query,req.session.user,false,req.session.mfaVerified===true);
     if (training) return res.json({ actorId, staffId:req.session.user.id, trainingRole:training.role,
       targets:[training.target], supportedTypes:['visit'], mediaSupported:false });
     const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar
@@ -107,7 +134,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     const fingerprint=createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const result=await database.transaction(async query=> {
       await query('SET LOCAL search_path=src_course,pg_catalog');
-      const { who, training } = await access(query,req.session.user,true);
+      const { who, training } = await access(query,req.session.user,true,req.session.mfaVerified===true);
       if (training && (training.role !== 'recorder' || body.targetKind !== 'project' || body.targetId !== training.target.id ||
           body.pillar !== 'EDU' || body.latitude !== 0 || body.longitude !== 0 || !body.note.startsWith('[Training] ')))
         problem(422,'invalid_training_visit');
@@ -155,7 +182,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     res.set('Cache-Control', 'no-store');
     let training;
     try {
-      ({ training } = await access(database.query, req.session.user));
+      ({ training } = await access(database.query,req.session.user,false,req.session.mfaVerified===true));
     } catch (error) {
       // Unlinked staff can still use their overview without reading any visit data.
       if (error instanceof FieldError && error.code === 'field_identity_unlinked') return res.json({ state: 'unlinked' });
@@ -167,7 +194,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
   }));
   router.get('/field-entries',gate,handle(async(req,res)=> {
     res.set('Cache-Control', 'no-store');
-    const { who: actorId, training } = await access(database.query, req.session.user);
+    const { who: actorId, training } = await access(database.query,req.session.user,false,req.session.mfaVerified===true);
     const { before = null } = req.query;
     if (before !== null && !id(before)) problem(422, 'invalid_cursor');
     const pendingOnly = req.query.status === 'pending';
@@ -196,7 +223,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     if(!id(req.params.id)||!exactKeys(body,['revisionId','decision','reason'])||!id(body.revisionId)||!['approved','rejected'].includes(body.decision)||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>700) problem(422,'invalid_review');
     const result=await database.transaction(async query=> {
       await query('SET LOCAL search_path=src_course,pg_catalog');
-      const { who, training } = await access(query,req.session.user,true);
+      const { who, training } = await access(query,req.session.user,true,req.session.mfaVerified===true);
       if (training && training.role !== 'reviewer') problem(403,'independent_review_required');
       const {rows:[entry]}=await query(`SELECT recorded_by::text AS owner FROM src_course.field_entry
         WHERE field_entry_id=$1 AND entry_type='visit' AND entry_ref LIKE $2
@@ -219,5 +246,5 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     });
     res.json(result);
   }));
-  registerFieldWorkflow(router, { requireStaff, fail }, database, { handle, gate:operationalGate, writeGate:operationalWriteGate, accountMap, actor, audit, targetExists:(query,body)=>targetExists(query,body,false), projectRef, enabled, security });
+  registerFieldWorkflow(router, { requireStaff, fail }, database, { handle, gate:operationalGate, writeGate:operationalWriteGate, accountMap, actor:fieldActor, audit, targetExists:(query,body)=>targetExists(query,body,false), projectRef, enabled, security });
 }

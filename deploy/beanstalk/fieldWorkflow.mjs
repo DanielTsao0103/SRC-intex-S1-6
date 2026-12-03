@@ -99,7 +99,7 @@ async function photoBytes(query,media) {
 
 export function registerFieldWorkflow(router,auth,database,context) {
   const {handle,gate,writeGate,accountMap,actor,audit,targetExists,projectRef}=context;
-  const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write);
+  const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write,req.session.mfaVerified===true);
   const feature=fn=>handle(async(req,res)=>{if(!context.enabled)return auth.fail(res,503,'field_connection_disabled');try {await fn(req,res);}catch(error){if(error instanceof CaptureError) return auth.fail(res,error.status,error.code,error.details);throw error;}});
   const transaction=async(req,work)=>database.transaction(async query=>{await txStart(query);return work(query,await who(query,req,true));});
   router.get('/field/records/options',gate,feature(async(req,res)=>{
