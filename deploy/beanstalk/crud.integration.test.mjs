@@ -176,6 +176,34 @@ test('Work With Us persists consented intake, audited status and archive through
       (SELECT count(*)::int FROM src_course.audit_event WHERE object_ref=q.inquiry_ref AND action='archive' AND actor_account_id IS NOT NULL) AS audits
     FROM src_course.inquiry q JOIN src_course.inquiry_revision r USING (inquiry_id) WHERE q.inquiry_ref=$1`, [receipt.id]);
   assert.deepEqual(persisted, { archived: true, row_version: 3, message: payload.message, events: 2, audits: 1 });
+  assert.equal((await request('GET', '/inquiry-summary')).status, 401);
+  async function summary(user) {
+    const response = await request('GET', '/inquiry-summary', user);
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    return (await response.json()).data;
+  }
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+  const refs = [];
+  for (const type of ['donor', 'funder', 'volunteer/mentor']) {
+    const created = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
+      { ...payload, type, university: '', range: type === 'volunteer/mentor' ? '' : 'discuss' });
+    assert.equal(created.status, 201, await created.clone().text());
+    refs.push('/inquiries/' + (await created.json()).data.id);
+  }
+  assert.deepEqual(await summary(users.Editor), { volunteers: 1, giving: 2, overdue: 0 });
+  await db.query("UPDATE src_course.inquiry SET created_at=now()-interval '14 days' WHERE inquiry_ref=$1",
+    [refs[0].split('/').pop()]);
+  const donor = await request('GET', refs[0], users.Editor);
+  assert.equal((await request('PATCH', refs[0], { ...users.Editor, 'if-match': donor.headers.get('etag') },
+    { status: 'Contacted' })).status, 200);
+  assert.deepEqual(await summary(users.Admin), { volunteers: 1, giving: 1, overdue: 1 });
+  for (const ref of refs) {
+    const detail = await request('GET', ref, users.Admin);
+    assert.equal((await request('DELETE', ref, { ...users.Admin, 'if-match': detail.headers.get('etag') })).status, 204);
+  }
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+
   const business = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
     { ...payload, type: 'business', university: '', source: '#/businesses' });
   assert.equal(business.status, 201);

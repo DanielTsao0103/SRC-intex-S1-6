@@ -1,4 +1,4 @@
-import { liveInquiries } from '../../data/inquiryApi';
+import { liveInquiries, liveInquiryApi, type InquirySummary } from '../../data/inquiryApi';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
@@ -20,11 +20,24 @@ const navigation = [
 
 function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
   const state = useDemoState();
+  const [totals, setTotals] = useState<InquirySummary | 'loading' | 'failed'>('loading');
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    if (!liveInquiries) return;
+    const controller = new AbortController();
+    liveInquiryApi().summary(controller.signal).then(({ data }) => {
+      if (!controller.signal.aborted) setTotals(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setTotals('failed');
+    });
+    return () => controller.abort();
+  }, [refresh]);
+  const counts = typeof totals === 'object' ? totals : undefined;
   const metrics = [
-    { label: 'New volunteer / mentor inquiries', count: state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
-    { label: 'New donor / funder inquiries', count: state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
-    { label: 'Overdue inquiries', count: state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
-    { label: 'Field entries pending review', count: state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length, href: 'field-review?status=pending' },
+    { label: 'New volunteer / mentor inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
+    { label: 'New donor / funder inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
+    { label: 'Overdue inquiries', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
+    { label: 'Field entries pending review', count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length, href: 'field-review?status=pending' },
   ];
   return <>
     <Title>Staff overview</Title>
@@ -37,12 +50,19 @@ function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
       <a className="button-secondary" href="#/admin/settings">Settings</a>
     </nav>
     <h2>Work queues</h2>
-    <p>{liveInquiries ? 'Open a queue to check its current records.' : 'These counts use this session’s sample inquiries and field entries.'}</p>
+    {liveInquiries ? <>
+      <p role="status">{totals === 'loading' ? 'Loading inquiry counts…' : totals === 'failed'
+        ? 'Inquiry counts are unavailable. You can still open the inbox.' : 'Counts include active inquiries only.'}</p>
+      <button className="button-secondary" disabled={totals === 'loading'} onClick={() => {
+        setTotals('loading');
+        setRefresh(previous => previous + 1);
+      }}>{totals === 'failed' ? 'Retry inquiry counts' : 'Refresh inquiry counts'}</button>
+    </> : <p>These counts use this session’s sample inquiries and field entries.</p>}
     <div className="admin-metrics">{metrics.map(metric =>
       <section className="admin-panel" key={metric.label}>
         <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
-        {(!liveInquiries || metric.href.startsWith('field-review')) && <p className="admin-count">{metric.count} <span>demo data</span></p>}
-
+        {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
+        {liveInquiries && metric.href.startsWith('field-review') && <p>Open field review to check the connection and load visits.</p>}
       </section>
     )}</div>
     <KpiOverview />
@@ -112,6 +132,17 @@ export function Admin({ route }: { route: Route }) {
   else if (route.path === '/admin/email') page = <Email />;
   else if (route.path === '/admin/employees') page = <Employees />;
   else if (route.path === '/admin/dashboard') page = <Dashboard />;
+  else if (route.path === '/admin/settings' && task === 'account' && user) page = <>
+    <a className="cta-link" href="#/admin/settings">Back to settings</a>
+    <Title>My account</Title>
+    <dl className="admin-panel">
+      <dt>Display name</dt><dd>{user.displayName || user.username}</dd>
+      <dt>Username</dt><dd>{user.username}</dd>
+      <dt>Role</dt><dd>{user.role}</dd>
+    </dl>
+    <button type="button" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
+    {signOutError && <p role="alert">{signOutError}</p>}
+  </>;
   else if (route.path === '/admin/settings') page = <Settings website={task === 'website'} user={user} />;
   else page = <><Title>Page not found</Title><p>Unknown staff route.</p><a href="#/admin/home">Return to staff home</a></>;
   return <div className={`admin-shell staff-workspace-shell ${section === 'content' ? 'admin-editor-shell' : ''}`}>

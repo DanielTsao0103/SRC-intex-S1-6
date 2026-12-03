@@ -58,6 +58,15 @@ try {
   await assert.rejects(pages.read('page-1'), e => e.kind === 'invalid-response');
   const anonymous = createApiClient({ origin: 'https://example.test', fetcher: async () => { throw Error('Must not send protected mutation'); } });
   await assert.rejects(anonymous.request({ path: '/api/v1/pages', method: 'POST', idempotencyKey: key, decode: x => x }), /CSRF/);
+  const totals = { volunteers: 0, giving: 3, overdue: 1 };
+  const inquiries = createInquiryApi(client);
+  response = () => Response.json({ data: { ...totals, unrelated: 'omitted' } });
+  assert.deepEqual((await inquiries.summary()).data, totals);
+  assert.equal(new URL(requests.at(-1).url).pathname, '/api/v1/inquiry-summary');
+  for (const giving of [-1, 1.2, '1', undefined, null, Number.MAX_SAFE_INTEGER + 1]) {
+    response = () => Response.json({ data: { ...totals, giving } });
+    await assert.rejects(inquiries.summary(), e => e.kind === 'invalid-response');
+  }
   const publicClient = createApiClient({ origin: 'https://example.test', fetcher: async (_url, init) => {
     assert.equal(init.headers.has('X-CSRF-Token'), false);
     return new Response(JSON.stringify({ data: { id: 'inquiry-1', receivedAt: '2026-12-01T00:00:00Z', status: 'New', privateField: 'not returned' } }), { headers: { 'Content-Type': 'application/json' } });

@@ -27,6 +27,7 @@ The [architecture review](architecture-review.md) refines deployment/auth defaul
 | `GET /api/v1/me/inquiries` | Authenticated submitter reads own records | Public projection only; never return internal notes/triage; guest inquiry linking requires a verified flow |
 | `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |
 | `POST /api/v1/inquiries` | Anonymous create | Validated submission and consent; guest policy remains open. For authenticated institutional submissions validate acting account and affiliation server-side; return ID/time/New only. The existing form DTO does not yet carry an approved organization-context contract |
+| `GET /api/v1/inquiry-summary` | Signed-in staff, including Viewer | Active inbox totals for new volunteers/mentors, new donors/funders and overdue inquiries. Uses the same reply deadline and latest status as the list. Returns only counts. |
 | `GET /api/v1/inquiries`, `GET /api/v1/inquiries/:id` | Staff read, scoped/masked per role | Paginate, filter, no email-based enumeration by anonymous clients |
 | `PATCH /api/v1/inquiries/:id` | Authorized staff update | Status/owner/type/spam only; transition and owner validation; immutable original submission |
 | `POST /api/v1/inquiries/:id/notes` | Authorized append | Audited author/time from session; note correction uses explicit policy |

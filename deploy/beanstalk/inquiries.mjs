@@ -106,6 +106,17 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
   const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   const staff = requireStaff();
+
+  // Count the entire active inbox using the same latest revision and reply deadline as its filters.
+  router.get('/inquiry-summary', tls, staff, wrap(async (_req, res) => {
+    const { rows: [data] } = await db.query(`
+      SELECT count(*) FILTER (WHERE status='new' AND inquiry_type_code='volunteer_mentor')::int AS volunteers,
+             count(*) FILTER (WHERE status='new' AND inquiry_type_code IN ('donor','funder'))::int AS giving,
+             count(*) FILTER (WHERE overdue)::int AS overdue
+      FROM (${readRows} WHERE q.archived_at IS NULL) active`);
+    res.set('Cache-Control', 'no-store').json({ data });
+  }));
+
   // Existing domain triggers resolve sibling relations by name. Keep that lookup path inside the feature transaction.
   const inquiryTransaction = (work) => db.transaction(async query => {
     await query('SET LOCAL search_path = pg_catalog, src_course');
