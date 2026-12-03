@@ -14,14 +14,33 @@ export function ServiceGallery() {
     <p className="content-note">Photos supplied by the SR&amp;C team. <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, locations, dates and consent from the people shown.</p>
   </section>;
 }
-const workPaths: { id: string; label: string; title: string; copy: string; points: string[]; type: InquiryType; action: string; extra?: { type: InquiryType; label: string }; read?: { href: string; label: string } }[] = [
-  { id: 'donor', label: 'Donors and funders', title: 'Fund the work.', copy: 'Help pay for school fees, clean water, home repairs and local jobs. Funding so far has come mainly from the Lindley family and Orchard Charities, and SR&C is growing its donor base.', points: ['School fees from nursery to Form 7', 'Water, sanitation and home repair', 'Wages for local crews and staff'], type: 'donor', action: 'Start a donor inquiry', extra: { type: 'funder', label: 'Representing an institutional funder?' } },
-  { id: 'university', label: 'Universities', title: 'Work on real problems.', copy: 'SR&C is setting up a project board where student teams apply to work on open problems. Reviewers score each application, and approved teams receive funding at milestones, with a progress report at each one.', points: ['ADDITIONAL INFO NEEDED: the open problems', 'ADDITIONAL INFO NEEDED: how and when teams apply', 'ADDITIONAL INFO NEEDED: scoring rubric and milestone funding'], type: 'university', action: 'Start a university inquiry', read: { href: '#/university-project-board', label: 'How the project board works' } },
-  { id: 'business', label: 'Businesses and NGOs', title: 'Build it together.', copy: 'Offer expertise, in-kind support or a partnership. SR&C is planning businesses of its own, such as a café and shave ice shop and a farming project, and welcomes partners who can help them grow.', points: ['Expertise and training', 'In-kind support', 'Partnerships for SR&C businesses'], type: 'business', action: 'Start a partner inquiry' },
+const workPaths: { id: string; label: string; title: string; copy: string; points: { text: string; key?: string }[]; type: InquiryType; action: string; extra?: { type: InquiryType; label: string }; read?: { href: string; label: string } }[] = [
+  { id: 'donor', label: 'Donors and funders', title: 'Fund the work.', copy: 'Help pay for school fees, clean water, home repairs and local jobs. Funding so far has come mainly from the Lindley family and Orchard Charities, and SR&C is growing its donor base.', points: [
+    { key: 'fees', text: 'School fees from nursery to Form 7' },
+    { key: 'water', text: 'Water, sanitation and home repair' },
+    { key: 'wages', text: 'Wages for local crews and staff' },
+  ], type: 'donor', action: 'Start a donor inquiry', extra: { type: 'funder', label: 'Representing an institutional funder?' } },
+  { id: 'university', label: 'Universities', title: 'Work on real problems.', copy: 'SR&C is setting up a project board where student teams apply to work on open problems. Reviewers score each application, and approved teams receive funding at milestones, with a progress report at each one.', points: [
+    { text: 'ADDITIONAL INFO NEEDED: the open problems' },
+    { text: 'ADDITIONAL INFO NEEDED: how and when teams apply' },
+    { text: 'ADDITIONAL INFO NEEDED: scoring rubric and milestone funding' },
+  ], type: 'university', action: 'Start a university inquiry', read: { href: '#/university-project-board', label: 'How the project board works' } },
+  { id: 'business', label: 'Businesses and NGOs', title: 'Build it together.', copy: 'Offer expertise, in-kind support or a partnership. SR&C is planning businesses of its own, such as a café and shave ice shop and a farming project, and welcomes partners who can help them grow.', points: [
+    { key: 'training', text: 'Expertise and training' },
+    { key: 'in-kind', text: 'In-kind support' },
+    { key: 'partnerships', text: 'Partnerships for SR&C businesses' },
+  ], type: 'business', action: 'Start a partner inquiry' },
 ];
 function WorkPaths() {
   return <section className="work-paths section-space" id="work-paths" aria-label="Choose your path"><Reveal><EditableElement id="work-paths-kicker" as="p" className="section-kicker">Choose your path</EditableElement><EditableElement id="work-paths-heading" as="h2" field="title">Three ways to work with SR&amp;C.</EditableElement><EditableElement id="work-paths-description" as="p" field="body" className="work-paths-lead">Pick the one that fits you. Each button opens the inquiry form with your type already selected.</EditableElement></Reveal>
-    <div className="work-path-grid">{workPaths.map((path, index) => <Reveal key={path.id}><article className="work-path-card"><span className="work-path-number">Path {index + 1} of {workPaths.length}</span><EditableElement id={`work-path-${path.id}-label`} as="p" className="work-path-label">{path.label}</EditableElement><EditableElement id={`work-path-${path.id}-title`} as="h3">{path.title}</EditableElement><EditableElement id={`work-path-${path.id}-copy`} as="p" className="work-path-copy">{path.copy}</EditableElement><ul>{path.points.map(point => <li key={point}><span aria-hidden="true">↗</span><span><Marked text={point} /></span></li>)}</ul><InquiryAction type={path.type} editId={`work-path-${path.id}-action`}>{path.action}</InquiryAction>{path.read && <EditableElement id={`work-path-${path.id}-read`} as="a" className="text-link" href={path.read.href}>{path.read.label} <span aria-hidden="true">→</span></EditableElement>}{path.extra && <EditableElement id={`work-path-${path.id}-extra`} as="a" className="text-link" href={`#/inquiry?type=${encodeURIComponent(path.extra.type)}`}>{path.extra.label} <span aria-hidden="true">→</span></EditableElement>}</article></Reveal>)}</div>
+    <div className="work-path-grid">{workPaths.map((path, index) => <Reveal key={path.id}><article className="work-path-card"><span className="work-path-number">Path {index + 1} of {workPaths.length}</span><EditableElement id={`work-path-${path.id}-label`} as="p" className="work-path-label">{path.label}</EditableElement><EditableElement id={`work-path-${path.id}-title`} as="h3">{path.title}</EditableElement><EditableElement id={`work-path-${path.id}-copy`} as="p" className="work-path-copy">{path.copy}</EditableElement><ul>
+      {path.points.map(({ key, text }) => <li key={key ?? text}>
+        <span aria-hidden="true">↗</span>
+        {key
+          ? <EditableElement id={`work-path-${path.id}-point-${key}`} as="span" keepDisplay><Marked text={text} /></EditableElement>
+          : <span><Marked text={text} /></span>}
+      </li>)}
+    </ul><InquiryAction type={path.type} editId={`work-path-${path.id}-action`}>{path.action}</InquiryAction>{path.read && <EditableElement id={`work-path-${path.id}-read`} as="a" className="text-link" href={path.read.href}>{path.read.label} <span aria-hidden="true">→</span></EditableElement>}{path.extra && <EditableElement id={`work-path-${path.id}-extra`} as="a" className="text-link" href={`#/inquiry?type=${encodeURIComponent(path.extra.type)}`}>{path.extra.label} <span aria-hidden="true">→</span></EditableElement>}</article></Reveal>)}</div>
     <p className="work-paths-note">Want to volunteer instead? <EditableElement id="work-path-volunteer" as="a" className="text-link" href="#/volunteer">See the volunteer page <span aria-hidden="true">→</span></EditableElement></p>
   </section>;
 }
