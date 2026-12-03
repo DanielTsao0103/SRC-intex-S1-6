@@ -243,7 +243,26 @@ assert.match(card().textContent, /Receipt for revision 9/);
 w.location.hash = '/field/queue'; await settle();
 assert.doesNotMatch(card().textContent, /Queued|Check delivery/);
 dom.window.close();
+// Trash changes only the local state. It must not erase an acknowledged delivery.
+await open();
+await click(button('Move to Trash'));
+dom.window.close();
+await open();
+await click(button('Restore entry'));
+assert.match(card().textContent, /Receipt for revision 9/);
+assert.match(d.body.textContent, /already delivered/i);
+dom.window.close();
+await open();
+w.location.hash = '/field/queue'; await settle();
+assert.match(card().textContent, /Delivered for staff review/);
+assert.doesNotMatch(card().textContent, /Add to local queue|Queued locally/);
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(0\)/);
+assert.equal(jobs.size, 1);
+dom.window.close();
+console.log('PASS restoring an unchanged delivered visit offline preserves the receipt without another send.');
+
 const [savedVisit] = rows.values();
+savedVisit.status = 'queued';
 savedVisit.data.note += ' (newer edit)';
 await open();
 assert.match(card().textContent, /Queued locally/);
