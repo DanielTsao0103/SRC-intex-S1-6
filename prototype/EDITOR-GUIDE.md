@@ -21,7 +21,7 @@ Select an item on the canvas or in **Elements**, then open **Animation** in the 
 
 An entrance plays when the item first appears. An exit plays near the edge as you scroll past. With both set, the entrance replays when the item comes back into view. If you stop scrolling partway through an exit, the item returns so it stays readable. If Reduce Motion is on, the item stays still.
 
-Animations apply across screen sizes. Choosing **Page default** restores the original entrance, which can include movement built into the template. Choosing **None** clears the exit.
+Animations apply across screen sizes. Text intended only for screen readers stays editable without motion controls. When an item has an entrance, its surrounding group no longer fades in over it. Choosing **Page default** restores the original entrance, which can include movement built into the template. Choosing **None** clears the exit.
 
 ## Frame a photo
 

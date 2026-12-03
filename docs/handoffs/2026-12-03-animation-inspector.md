@@ -18,6 +18,10 @@ Use a disposable HTTPS fixture and a fresh database. The [browser check](../../p
 - Save, refresh and confirm a separate visitor still sees the original. Publish the synthetic revision and verify entrance, scroll departure, reversal, reduced motion and phone playback.
 - In WebKit, replay twice, then continue editing. The selection handles must return. Scroll inside Preview mode to test the exit. WebKit can omit the iframe finish event, so cleanup awaits the animation promise. The preview also observes the host scroll surface.
 
+## Short entrances and assistive text
+
+An independent review found that a 100 ms entrance could finish while its template group was still transparent. An authored entrance now replaces the reveal on its enclosing group. Home keeps the neighboring action link’s original timing. Screen-reader-only copy remains editable without motion controls. The browser check covers both cases and verifies that moving keyboard focus does not restart the neighboring link.
+
 ## Release and rollback
 
 The [framing prerequisite](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/61) and [compatible reader](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/64) precede this change. Deploy through the existing workflow to `intex-web`. No database migration, role change or new service is needed. Confirm two healthy readings, database readiness, staff setup and the hosted entry digest. A merge alone does not prove a successful deployment.

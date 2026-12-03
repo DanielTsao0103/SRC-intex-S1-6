@@ -1036,7 +1036,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </select>
             </label>
           )}
-          {element && (
+          {element && !element.screenReaderOnly && (
             <MotionInspector
               key={[pageId, selected.id, element.id].join('/')}
               motion={override?.motion}

@@ -41,6 +41,23 @@ def check(browser: Browser, origin: str) -> None:
         if not panel.evaluate('(el) => el.open'):
             panel.locator('summary').click()
 
+    elements = page.get_by_label('Elements', exact=True)
+    select_title()
+    for item in ('field-title', 'field-body'):
+        elements.select_option(item)
+        expect(page.get_by_label('Element text', exact=True)).to_be_editable()
+        expect(panel).to_have_count(0)
+    print('PASS screen-reader copy stays editable without unusable animation controls')
+
+    # A 100 ms effect must not run behind a transparent template wrapper.
+    elements.select_option('donate-action')
+    panel.locator('summary').click()
+    effect.select_option('down')
+    number(panel, 'Duration (ms)', 100)
+    frame.locator('[data-edit-id="intro-kicker"]').click()
+    panel.locator('summary').click()
+    effect.select_option('fade')
+    number(panel, 'Duration (ms)', 100)
     select_title()
     expect(effect).to_have_value('')
     effect.select_option('up')
@@ -116,6 +133,17 @@ def check(browser: Browser, origin: str) -> None:
     visitor.wait_for_function("document.getAnimations().some(a => a.id === 'editor-exit')", timeout=3000)
     visitor.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     visitor.wait_for_function("!document.getAnimations().some(a => a.id === 'editor-exit')")
+    expect(visitor.locator('.hero-description')).to_have_css('animation-name', 'none')
+    expect(visitor.locator('.intro-section > .reveal')).to_have_css('transition-property', 'none')
+    neighbor = visitor.locator('.hero-description [data-edit-id="learn-more-action"]')
+    expect(neighbor).to_have_css('animation-name', 'arrive')
+    # Its 100 ms delay plus 900 ms arrival can outlast the custom title.
+    neighbor.evaluate("el => Promise.all(el.getAnimations().filter(a => a.animationName === 'arrive').map(a => a.finished))")
+    neighbor.focus()
+    expect(neighbor).to_have_css('opacity', '1')
+    visitor.locator('[data-edit-id="donate-action"]').focus()
+    assert not neighbor.evaluate("el => el.getAnimations().some(a => a.animationName === 'arrive')")
+    print('PASS short entrances are visible without overriding the neighboring link')
     visitor.emulate_media(reduced_motion='reduce')
     visitor.reload()
     expect(public).to_have_attribute('data-custom-entrance', 'true')
