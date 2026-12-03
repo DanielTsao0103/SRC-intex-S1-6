@@ -32,6 +32,17 @@ def check_navigation(page: Page, base: str, role: str) -> None:
     editor = menu.get_by_role('link', name='Website editor')
     expect(editor).to_have_count(int(can_edit))
     if can_edit:
+        # An older instance may answer during a rolling release. Its rows must
+        # stay hidden, with a retry that does not send the reviewer to sign-in.
+        page.route('**/api/v1/field-entries', lambda route: route.fulfill(json={'entries': []}), times=1)
+        menu.get_by_role('link', name='Field review').press('Enter')
+        status = page.locator('#review-status')
+        expect(status).to_contain_text('Choose Refresh visits')
+        expect(status).not_to_contain_text('visits loaded')
+        page.get_by_role('button', name='Refresh visits', exact=True).press('Enter')
+        expect(status).not_to_contain_text('Choose Refresh visits')
+        expect(page.get_by_role('button', name='Refresh visits', exact=True)).to_be_enabled()
+        toggle.press('Enter')
         editor.press('Enter')
         expect(page.locator('.editor-title-row h1')).to_be_focused()
         expect(page).to_have_title('Website editor | SR&C prototype')

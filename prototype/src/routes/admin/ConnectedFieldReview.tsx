@@ -45,6 +45,13 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     if (request.before) params.set('before', request.before);
     void api<VisitPage>('/field-entries' + (params.size ? '?' + params : '')).then(result => {
       if (!active) return;
+      // During a rolling deployment the previous API can still return just {entries}.
+      // Never append a page from a server that did not confirm the reviewer or cursor.
+      if (!result.staffId) {
+        setPage(undefined);
+        setMessage('The visit list is updating. Choose Refresh visits in a moment.');
+        return;
+      }
       if (result.staffId !== staffId) throw new ConnectionError('field_account_changed', 409);
       if (request.before) nextFocus.current = result.entries.length ? 'visit-' + result.entries[0].revisionId : 'review-status';
       setPage(previous => request.before && previous
