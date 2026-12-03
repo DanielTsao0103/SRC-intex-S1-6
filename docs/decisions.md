@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Follow up on repeat inquiries and export filtered results
+
+Use only the saved submitter relationship to link histories. Keep each inquiry’s original responses, notes and status separate. The first export is an operational report capped at 5,000 matching rows with no contact fields. Return a clear limit instead of a partial download. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) explains the choices and cancellation behavior.
+
 ## December 3, 2026 - Edit registered content and keep publication explicit
 
 Daniel requested direct manipulation without replacing Ivy’s public design. Use [the editor controls and shared document rules](handoffs/2026-12-03-visual-editor.md) for responsive layout, text and actions. Allow unchanged original template photos only in private drafts. Keep withdrawn and unreviewed media out of publication. Verify lost write receipts against the exact server version before indicating success.
