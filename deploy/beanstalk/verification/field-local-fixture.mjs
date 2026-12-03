@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {createAccount,createAuthRouter} from '../auth.mjs';
 import {createDatabase} from '../database.mjs';
 import {registerField} from '../field.mjs';
+import {registerInquiries} from '../inquiries.mjs';
 export async function startFieldFixture(){
  if(process.env.INTEX_FIELD_BROWSER_FIXTURE!=='yes')throw new Error('Explicit disposable browser-fixture opt-in required');
  const port=Number(process.env.INTEX_TEST_PGPORT);if(!Number.isInteger(port)||port<1025||port>65535)throw new Error('Disposable localhost PostgreSQL port required');
@@ -24,6 +25,6 @@ export async function startFieldFixture(){
  await database.query("INSERT INTO src_course.project_pillar(project_id,pillar_code) VALUES($1,'EDU')",[project.id]);await database.query("INSERT INTO src_course.business_pillar(business_id,pillar_code) VALUES($1,'JOB')",[business.id]);
  const faults={offline:false,dropMetadata:false,dropChunk:false,droppedMetadata:0,droppedChunks:0};
  const app=express();app.use((req,res,next)=>{if(faults.offline&&req.path.startsWith('/api/'))return res.status(503).json({status:'error',code:'unavailable'});if(req.method==='POST'&&req.path==='/api/v1/field/records/sync'&&faults.dropMetadata){const send=res.json.bind(res);res.json=value=>{if(value?.revisionId){faults.dropMetadata=false;faults.droppedMetadata++;res.destroy();return res;}return send(value);};}else if(req.method==='POST'&&/^\/api\/v1\/field\/records\/\d+\/photos\/\d+$/.test(req.path)&&faults.dropChunk){const send=res.json.bind(res);res.json=value=>{if(value?.offset>0){faults.dropChunk=false;faults.droppedChunks++;res.destroy();return res;}return send(value);};}next();});
- app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap,security:{sealKey}})}));app.use('/api',(_req,res)=>res.status(404).json({code:'not_found'}));app.use(compressedBuildFiles(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));app.use(express.static(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));
+ app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>{registerField(router,auth,database,{enabled:true,accountMap,security:{sealKey}});registerInquiries(router,auth,database);}}));app.use('/api',(_req,res)=>res.status(404).json({code:'not_found'}));app.use(compressedBuildFiles(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));app.use(express.static(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));
  const server=app.listen(0,'127.0.0.1');await once(server,'listening');return {origin:'http://127.0.0.1:'+server.address().port,users,project,business,database,faults,close:async()=>{await new Promise(resolve=>server.close(resolve));await pool.end();}};
 }
