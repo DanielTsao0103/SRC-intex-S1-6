@@ -24,6 +24,15 @@ def check_navigation(page: Page, base: str, role: str) -> None:
         'links => links.every(link => link.getBoundingClientRect().height >= 44)')
     assert page.locator('.admin-metrics section').evaluate_all(
         'rows => rows.filter(row => row.getBoundingClientRect().bottom <= innerHeight).length >= 3')
+    # Enlarging text must not push Settings off screen or leave half-word shortcuts.
+    page.evaluate("document.documentElement.style.fontSize = '200%'")
+    try:
+        expect(page.get_by_role('link', name='Settings', exact=True)).to_be_in_viewport(ratio=1)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.locator('.workspace-actions a').evaluate_all(
+            'links => links.every(link => link.clientWidth >= 200)')
+    finally:
+        page.evaluate("document.documentElement.style.fontSize = ''")
     can_edit = role in {'Admin', 'Editor'}
     field_link = page.locator('.admin-metrics a[href*="field-review"]')
     expect(field_link).to_have_count(int(can_edit))

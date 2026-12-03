@@ -4,6 +4,7 @@ import { owners, statuses, type DemoInquiry, type Triage } from '../../fixtures/
 import { historyLine, isOverdue, normalizedEmail, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Control, History, Panel, Table, timestamp, Title } from './shared';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { liveInquiries, liveInquiryApi, secureInquiries, type ContactDetails, type InquiryChange, type StaffInquiry } from '../../data/inquiryApi';
 import { ApiError, type ApiResponse } from '../../data/http';
@@ -242,6 +243,29 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const status = draftStatus ?? item?.status ?? 'New';
   const owner = draftOwner ?? (item ? selectedOwner(item) : '');
   const ownerUnavailable = Boolean(draftOwner && !item?.owners?.some(option => option.id === draftOwner));
+  // Keep pending work in this tab only. A second staff member may archive the
+  // record while we are editing, so preserve the text even if edits become read-only.
+  const drafts = Object.entries({
+    Status: draftStatus ?? '',
+    Owner: draftOwner === null ? '' : draftOwner ? `Staff #${draftOwner}` : 'Unassigned',
+    'First response': responded && !item?.responseRecordedAt ? 'Replied outside the website' : '',
+    Note: note,
+    'Contact name': contact.name,
+    'Contact email': contact.email,
+    'Contact phone': contact.phone,
+  }).filter(([, value]) => value.trim());
+  const unsaved = drafts.length > 0;
+  useDraftWarning(unsaved, 'Leave and discard unsaved inquiry changes? Cancel to keep editing.');
+
+  function discardDrafts() {
+    setDraftStatus(null);
+    setDraftOwner(null);
+    setResponded(false);
+    setNote('');
+    setContact(emptyContact);
+    retries.current = {};
+  }
+
   async function save(change: InquiryChange | { kind: 'archive' }) {
     if (!record?.etag || busy) return;
     setBusy(true); setFailure(''); setNotice('');
@@ -249,6 +273,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       if (change.kind === 'archive') {
         await liveInquiryApi().archive(id, record.etag);
         setRecord({ data: { ...record.data, archived: true }, etag: null });
+        discardDrafts();
         setConfirmArchive(false);
         setRefresh(value => value + 1);
         setNotice('Inquiry archived. Its submission and history are retained.');
@@ -292,6 +317,13 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       </div>
       {copyResult && <p role="status">{copyResult}</p>}
       {item.archived && <StatusBadge>Archived</StatusBadge>}
+      {item.archived && original && unsaved && <Panel title="Unsaved changes">
+        <p role="alert">This inquiry was archived while you were editing. Copy any work you need before leaving.</p>
+        <dl className="admin-details">
+          {drafts.map(([label, value]) => <div key={label}><dt>{label}</dt>
+            <dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</dd></div>)}
+        </dl>
+      </Panel>}
       {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
       <Panel title="Status and owner">
         {(!canEdit || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
@@ -375,8 +407,12 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       </Panel>}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
       {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
-        {confirmArchive ? <><p>Move this inquiry out of the active queue and keep its history?</p>
-          <button type="button" disabled={busy} onClick={() => save({ kind: 'archive' })}>Confirm archive</button>{' '}
+        {confirmArchive ? <>
+          <p>{unsaved ? 'Archiving will discard your unsaved changes. Cancel to save them first.'
+            : 'Move this inquiry out of the active queue and keep its history?'}</p>
+          <button type="button" disabled={busy} onClick={() => save({ kind: 'archive' })}>
+            {unsaved ? 'Discard changes and archive' : 'Confirm archive'}
+          </button>{' '}
           <button type="button" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button></> :
           <button type="button" onClick={() => setConfirmArchive(true)}>Archive inquiry</button>}
       </Panel>}

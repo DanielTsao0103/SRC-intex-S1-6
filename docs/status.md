@@ -1,5 +1,9 @@
 # Project status
 
+**December 3 first-time staff phone test passed.** [Staging evidence](handoffs/2026-12-03-in-app-staff-mfa.md#first-time-phone-result) confirms enrollment, returning authenticator sign-in and Viewer access. This supersedes earlier pending phone-test notes. Production setup remains open. [Guest giving](decisions.md#december-3-guest-giving-and-optional-donor-profiles) does not require a site account. No public account behavior changed in this review.
+
+**December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.
+
 **December 3 login design correction, local demo.** The [restored logo link and dedicated login page](handoffs/2026-12-03-logo-login.md) supersede the dialog described below. The initial form controls matched Ivy’s build at phone and desktop widths. Synthetic public and staff browser tests passed. Production configuration and real first-time staff enrollment remain pending.
 
 **December 3 public login, local demo.** [Same-page account access](handoffs/2026-12-03-public-account-dialog.md) passed synthetic registration, phone-code simulation, private profile editing, repeat sign-in and unfinished inquiry preservation. Staff use a separate invitation. The new staging employee reached password replacement. Phone setup remains pending. The live service still has no public registration or verified organization management.

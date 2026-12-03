@@ -32,6 +32,10 @@ export const authMessages: Record<string, string> = {
   cognito_required: 'Continue with your staff authenticator to sign in.',
   cognito_provisioning_required: 'Ask the staff identity administrator to set up or recover this account.',
   network: 'Could not reach the server. Try again.',
+  timeout: 'The server took too long to respond. Check your connection and try again.',
+  unknown_result: 'The server may have saved this change. Check the current record before trying again.',
+  sign_in_unknown: 'Sign-in could not be confirmed. Reload to check whether you signed in.',
+  sign_out_unknown: 'Sign-out could not be confirmed. Reload to check whether you are still signed in.',
 };
 export const authMessage = (error: unknown) => error instanceof AuthError ? authMessages[error.code] ?? 'Something went wrong. Try again.' : 'Something went wrong. Try again.';
 
@@ -82,21 +86,55 @@ export function staffSignInError(hash = window.location.hash): string | null {
   }
 }
 
-async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
-  let response: Response;
+type StaffMethod = 'GET' | 'POST' | 'PATCH';
+
+/** A lost reply can follow a committed write. Preserve known client errors and never replay a write. */
+function interrupted(method: StaffMethod, path: string, status: number, reason: 'network' | 'unavailable' | 'timeout'): AuthError {
+  if (method === 'GET' || (status >= 400 && status < 500)) return new AuthError(reason, status);
+  if (path === '/session/login') return new AuthError('sign_in_unknown', status);
+  if (path === '/session/logout') return new AuthError('sign_out_unknown', status);
+  return new AuthError('unknown_result', status);
+}
+
+async function call<T>(method: StaffMethod, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  signal?.throwIfAborted();
+  const controller = new AbortController();
+  const cancel = () => controller.abort(signal?.reason);
+  signal?.addEventListener('abort', cancel, { once: true });
+  // Use the same 15-second window as inquiry and field requests, including the JSON body.
+  const timer = setTimeout(() => controller.abort(), 15_000);
+  let response: Response | undefined;
   try {
     response = await fetch(`/api/v1${path}`, {
       method, credentials: 'same-origin', cache: 'no-store',
+      signal: controller.signal,
       headers: { Accept: 'application/json', ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(method !== 'GET' && csrfToken ? { 'X-CSRF-Token': csrfToken } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-  } catch { throw new AuthError('network', 0); }
-  // A static host answers /api with an HTML 404; that means "no server here", not "bad request".
-  if (!(response.headers.get('content-type') ?? '').includes('application/json')) throw new AuthError('unavailable', response.status);
-  let data: Record<string, unknown> = {};
-  try { data = await response.json(); } catch { throw new AuthError('unavailable', response.status); }
-  if (!response.ok) throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {});
-  return data as T;
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      throw interrupted(method, path, response.status, 'unavailable');
+    }
+    const data: unknown = await response.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw interrupted(method, path, response.status, 'unavailable');
+    }
+    if (!response.ok) {
+      const { code, fields } = data as { code?: unknown; fields?: Record<string, string> };
+      if (response.status >= 500 && (typeof code !== 'string' || code === 'unavailable')) {
+        throw interrupted(method, path, response.status, 'unavailable');
+      }
+      throw new AuthError(typeof code === 'string' ? code : 'unavailable', response.status, fields ?? {});
+    }
+    return data as T;
+  } catch (error) {
+    signal?.throwIfAborted();
+    if (error instanceof AuthError) throw error;
+    const reason = controller.signal.aborted ? 'timeout' : response ? 'unavailable' : 'network';
+    throw interrupted(method, path, response?.status ?? 0, reason);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', cancel);
+  }
 }
 export { call as requestJson };
 

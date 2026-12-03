@@ -29,14 +29,15 @@ export function VisualEditor() {
 }
 
 function Workspace() {
-  const { workspace, error } = useWorkspace();
+  const { workspace, error, retry } = useWorkspace();
   useEffect(() => {
     // Replacing the loading heading releases focus. Leave sidebar navigation alone.
     if (workspace && document.activeElement === document.body) focusAdminHeading();
   }, [workspace]);
   if (hostedEditor && !workspace) return <>
     <Title>Website editor</Title>
-    {error ? <p role="alert">{error}</p> : <p role="status">Opening saved website drafts…</p>}
+    {error ? <p role="alert">{error} <button type="button" onClick={retry}>Retry loading drafts</button></p>
+      : <p role="status">Opening saved website drafts…</p>}
   </>;
   return <EditorCanvas images={workspace?.images} />;
 }

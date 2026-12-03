@@ -1,5 +1,15 @@
 # Decision register
 
+## December 3 guest giving and optional donor profiles
+
+**Original course and client brief.** [Public inquiry paths and staff MFA](sources/2026-12-01/brief.txt#L47-L55) are explicit. The brief does not require donors to register. **Confirmed team direction.** [Guest gifts](database/normalization-review-2026-12-01.md#L26) may proceed without a website account. Verify identity before linking a gift to an account. Earlier public profile decisions still apply.
+
+**Assistant proposal for Daniel.** Keep inquiries and giving open to guests. Defer donor-specific sign-in until SR&C offers a private service such as giving history. Organization profile administration is a separate verified permission. Daniel asked about scope and did not request removal of public login or a change to MFA policy.
+
+## December 3, 2026 - Protect unsaved staff work
+
+Daniel requested production readiness reviews, with staff usability first. [The recovery rules](handoffs/2026-12-03-overnight-staff-readiness.md) keep unfinished work in the active tab and use one exit prompt. After an uncertain write, check the saved state before retrying. This avoids silently submitting an action twice or persisting sensitive drafts to shared device storage.
+
 ## December 3 correction to the login page
 
 **Confirmed by Daniel.** [Ivy’s original navigation and login card](handoffs/2026-12-03-logo-login.md) are the design reference. The logo takes visitors to `#/login`. All password and authenticator steps happen there. Remove the separate login button and overlay. This corrects the earlier interpretation of “on this page” while retaining public registration, staff invitations and the signed-in employee shortcut.

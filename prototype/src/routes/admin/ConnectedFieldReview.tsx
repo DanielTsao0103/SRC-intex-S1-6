@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { api, ConnectionError, type Bootstrap, type ReviewEntry } from '../../field/connection';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { FieldTrainingSetup } from './FieldTrainingSetup';
 
 interface VisitPage extends Pick<Bootstrap, 'actorId' | 'staffId' | 'trainingRole'> {
@@ -29,6 +30,11 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
   const nextFocus = useRef<string | null>(null);
   const entries = page?.entries ?? [];
   const before = page?.nextBefore;
+  // Paging and interrupted refreshes can hide a draft. Only a confirmed save or explicit discard clears it.
+  const drafts = Object.entries(reasons).filter(([, reason]) => reason.trim());
+  const editableIds = new Set(entries.filter(entry => entry.reviewStatus === 'pending').map(entry => entry.revisionId));
+  const outsideList = drafts.filter(([id]) => !editableIds.has(id));
+  useDraftWarning(drafts.length > 0, 'Leave and discard unsaved review reasons? Cancel to keep reviewing.');
 
   // A completed action can remove the focused button. Move to the newly loaded
   // visit or the next review only after React has rendered the new list.
@@ -75,6 +81,14 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     setRequest({ before });
   }
 
+  function clearReason(revisionId: string) {
+    setReasons(previous => {
+      const next = { ...previous };
+      delete next[revisionId];
+      return next;
+    });
+  }
+
   async function review(entry: ReviewEntry, decision: Decision) {
     const { entryId, revisionId } = entry;
     const reason = reasons[revisionId];
@@ -93,11 +107,7 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
           ? previous.entries.filter(item => item.revisionId !== revisionId)
           : previous.entries.map(item => item.revisionId === revisionId ? { ...item, reviewStatus: decision, reason } : item),
       });
-      setReasons(previous => {
-        const next = { ...previous };
-        delete next[revisionId];
-        return next;
-      });
+      clearReason(revisionId);
       setMessage(`Revision ${revisionId} ${decision}. This decision is private.`);
       const index = entries.indexOf(entry);
       const target = pendingOnly ? entries[index + 1] ?? entries[index - 1] : entry;
@@ -124,6 +134,17 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
     <p id="review-status" ref={status} tabIndex={-1} role="status">{message} {page &&
       `${entries.length} ${pendingOnly ? 'pending ' : ''}${entries.length === 1 ? 'visit' : 'visits'} loaded.`}
       {page?.nextBefore && ' More visits available below.'}</p>
+    {page && !busy && outsideList.length > 0 && <details>
+      <summary>Unsaved review reasons outside this list</summary>
+      <p>These notes are in this tab. Load older visits or check the saved decision before discarding a note.</p>
+      {outsideList.map(([id, reason]) => <div key={id}>
+        <strong>Revision {id}</strong>
+        <p>{reason}</p>
+        <button type="button" onClick={() => {
+          if (window.confirm('Discard this unsaved review reason?')) clearReason(id);
+        }}>Discard note for revision {id}</button>
+      </div>)}
+    </details>}
     {entries.map(entry => <article key={entry.revisionId}>
       <h3 tabIndex={-1} id={'visit-' + entry.revisionId}>{entry.target} · {entry.date}</h3>
       <p>Entry {entry.entryId}, revision {entry.revisionId}, version {entry.version} · {entry.reviewStatus}</p>
@@ -140,8 +161,10 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         entry.recorderId === page?.actorId ? <p>Another staff member must review your entry.</p>
           : entry.hasProtectedAttachments ? <p>This visit has protected attachments and needs the full consent/media review workflow.</p>
           : <>
-            <label>Review reason<textarea maxLength={700} disabled={busy} value={reasons[entry.revisionId] ?? ''}
+            <label>Review reason<textarea required aria-describedby={`reason-help-${entry.revisionId}`}
+              maxLength={700} disabled={busy} value={reasons[entry.revisionId] ?? ''}
               onChange={event => setReasons(old => ({ ...old, [entry.revisionId]: event.target.value }))} /></label>
+            <small id={`reason-help-${entry.revisionId}`}>Enter a reason before approving or rejecting this visit.</small>
             <div className="admin-actions">
               <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'approved')}>Approve saved visit</button>
               <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'rejected')}>Reject saved visit</button>

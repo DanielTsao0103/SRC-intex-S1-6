@@ -16,6 +16,10 @@ The code field now accepts keyboard input immediately on the returning screen an
 
 **Separate enrollment test.** Daniel authorized one additional staging invitation. The operator checked the staging pool and confirmed the test username was unused before creating it. Cognito returned the initial password-change state and Gmail showed a matching invitation. The two existing accounts were left intact. Run `node deploy/beanstalk/demo/staging.mjs --onboarding` with the approved `STAGING_DEMO_SUB` and distinct `STAGING_ONBOARDING_SUB` to reproduce the [isolated onboarding demo](http://onboarding.localhost:4193/#/login). The new identity maps to a disposable Viewer. Do not store invitation contents in the repository.
 
+## First-time phone result
+
+**Verified December 3 in staging.** Daniel completed the in-app flow. CloudTrail recorded password replacement at 09:19:17 UTC and successful MFA setup at 09:20:44. A separate login began at 09:21:08 and completed the software-token challenge at 09:21:20. The account was confirmed. The staff overview and My account showed the expected disposable Viewer. The staging pool required software-token MFA. The user lookup omitted its MFA list, so the evidence is the completed challenge sequence and observed workspace. This supersedes the pending phone test above. No production user was linked.
+
 ## Staging test
 
 Run the existing staging app with `node deploy/beanstalk/demo/staging.mjs --in-app` after following the [local build and test identity setup](../backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app). Use [the in-app login](http://localhost:4192/#/login). The original Managed Login demo remains on 127.0.0.1 port 4191. Both use disposable local databases. Do not enter live credentials in either demo.
