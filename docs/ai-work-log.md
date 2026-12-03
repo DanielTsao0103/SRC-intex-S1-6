@@ -2210,6 +2210,10 @@ Drew asked Codex to reapply the absent AI settings with automatic triage disable
 
 Seth asked Codex to start the final Website Database checklist. **Verified:** on the AWS site, all 13 advertised public destinations rendered in fresh tabs despite null page and settings responses. Education showed an empty state for released field observations. Compared hosted behavior with merged main at `5bcfab12f744`. **Proposed:** review approved CMS source material and connect the Home and Impact headline figures first, then validate synthetic demo records and signed-in workflows. No app edits, production writes or database row inspection in this pass. The [route baseline](handoffs/2026-12-03-website-database-baseline.md) and [status](status.md) capture the evidence, remaining checks and shared API path. Checklist coordination remains with Seth.
 
+## 2026-12-03T20:22:05Z-seth-education-approved-results
+
+Seth requested the first implementation step from the final Website Database checklist. Codex changed `Pages.tsx` on `codex/education-approved-results` to restrict fictional Education cards to the standalone prototype and extended `public-recovery-browser.py` to cover the empty live response. **Verified locally:** Chrome at 320, 390 and 1280 px plus both renderer modes with mocked responses. No production writes, release or redacted database match. See the [route handoff](handoffs/2026-12-03-website-database-baseline.md#first-implementation-change-on-codexeducation-approved-results) and [status](status.md). Seth coordinates hosted readback after review.
+
 ## 2026-12-03T20:22:46Z-seth-field-sync-activation
 
 - Created the active School Fee Support project under Education (EDU), using the existing SR&C education program source in the PRD. No location, results or beneficiary data were added.
@@ -2229,3 +2233,15 @@ Daniel asked Codex to refine the editor using Claude Design and Framer. Codex an
 
 - Resolved PR #52 conflicts with main, retaining both release package allowlists and project records. Field entry now recognizes in-app Cognito, and the new local field and AI fixtures use the test-only password adapter.
 - Keep the PR in draft. Production Cognito has no employee identities yet. The private production roster was sent to Daniel and the verified total was four active Admins and one active Editor, all unlinked. The isolated rehearsal’s disposable Admin was confirmed. Invitation, role, recovery and rollback acceptance still require the approved test operator and employee verification remains with Daniel.
+
+## 2026-12-03T20:32:34Z-seth-education-api-database-readback
+
+Seth asked Codex to continue PR #75 through an API-submitted, labeled Education demo and a fresh-browser PostgreSQL match, and relayed a teammate’s site-wide live-metrics direction. **Verified:** isolated PostgreSQL 18.6, normal delivery, independent approval, explicit release, fresh Chrome and redacted `intex_app` readback of seven service instances, province filtering, and API withdrawal. The existing browser suite covers an observed zero. All eight field integration tests passed. **Implementation:** Education reads its count and visible released observations from one snapshot and refreshes every 30 seconds while visible. The hardcoded enrollment result was removed. See [the acceptance receipt](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance), [API contract](backend/api-contract.md) and [measurement direction](decisions.md#december-3-2026---database-backed-website-measurements). Awaiting PR review and hosted release. Donation, inquiry and other site-wide public figures remain open.
+
+## 2026-12-03T21:00:44Z-seth-field-test-access
+
+Seth approved enabling operational field access for his existing Editor account to test School Fee Support under Education. Verified the existing staff-to-domain subject, enabled the matching Editor role through the owner path, and recorded an audit event. PR #77 merged the approved mapping. Beanstalk readback on 92fc5e4 confirmed Ready/Green and the intended mapping alongside the existing two staff mappings. Seth still needs to complete personal field MFA and submit the test visit for independent review.
+
+## 2026-12-03T21:29:38Z-seth-education-aws-release
+
+Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work-log conflict, reran the four PR checks, merged `32406e9` and followed [the successful AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712). **Verified:** exact Beanstalk version Ready/Green, database and staff readiness, and a fresh browser matching the zero released Education entries returned by the live API. **Open:** independent restricted SQL and a populated production record match. Private CloudShell’s service calls and the workstation’s private PostgreSQL connection timed out. No production data or access settings were edited. See the [AWS release evidence](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt) and [status](status.md).

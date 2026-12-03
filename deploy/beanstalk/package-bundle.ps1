@@ -44,7 +44,7 @@ $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcN
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
     foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'staff-invitations.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
-        'website-entry.mjs', '.ebextensions/10-db-target.config', '.ebextensions/20-field-operations.config', 'certs/us-west-1-bundle.pem')) {
+        'website-entry.mjs', '.ebextensions/10-db-target.config', '.ebextensions/20-field-operations.config', '.ebextensions/30-ai-assistance.config', 'certs/us-west-1-bundle.pem')) {
 
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
