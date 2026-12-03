@@ -12,6 +12,18 @@ const checks = {
   },
 };
 
+// Node fetch wraps DNS and transport failures in TypeError with a lower-level cause.
+// Record only fixed classes, never the exception name, message, hostname or stack.
+function classifyError(error) {
+  const code = error?.cause?.code ?? error?.code;
+  if (error instanceof SyntaxError) return 'invalid-json';
+  if (['ENOTFOUND', 'EAI_AGAIN', 'EAI_FAIL'].includes(code)) return 'dns';
+  if (error?.name === 'TimeoutError' ||
+      ['ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT'].includes(code)) return 'timeout';
+  if (['UND_ERR_SOCKET', 'ECONNRESET', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE'].includes(code)) return 'connection';
+  return 'request-error';
+}
+
 /** Preserve HTTP errors even if the error body is malformed. Never log response bodies. */
 export async function sample(path, request = fetch) {
   const start = performance.now();
@@ -19,7 +31,8 @@ export async function sample(path, request = fetch) {
   let error = null;
   try {
     const response = await request(origin + path, {
-      redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(8000),
+      // A warm socket can conceal failures that affect a new visitor.
+      headers: { Connection: 'close' }, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(8000),
     });
     status = response.status;
     if (status !== 200) {
@@ -29,7 +42,7 @@ export async function sample(path, request = fetch) {
       error = 'unexpected-body';
     }
   } catch (cause) {
-    error ??= cause.name === 'SyntaxError' ? 'invalid-json' : cause.name || 'request-error';
+    error ??= classifyError(cause);
   }
   return { path, status, error, ms: Math.round(performance.now() - start) };
 }
