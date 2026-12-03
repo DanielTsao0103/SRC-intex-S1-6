@@ -805,3 +805,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 # December 3 AI testing credential scope
 
 **Confirmed decision from Drew:** permit the existing local OpenRouter key to be stored in Daniel's AWS app for staff-triggered testing, including account access and charges. Keep automatic triage off. This does not settle SR&C production account ownership, model acceptance, privacy terms or the competing-model evaluation. [Release and remaining setup](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key). The successful deployment contains no key or IAM change.
+
+## AI setup permission boundary
+
+**Verified AWS finding; owner action pending:** the project deployment role can submit an environment update but CloudFormation denied `UpdateStack` on the existing Beanstalk stack. Retain the approved testing settings and automatic-triage-off flag; do not broaden IAM access without explicit confirmation. The [handoff](handoffs/2026-12-03-ai-live-integration.md#testing-setup-returned-aws-configuration-deployment-denied) provides the exact observed stack and a one-action policy proposal. A different-account Switch back option is not authorization to operate there. No production model approval is inferred from successful manual workflow checks.

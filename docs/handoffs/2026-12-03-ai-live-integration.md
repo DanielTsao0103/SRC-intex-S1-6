@@ -43,3 +43,27 @@ Rollback: redeploy the previous successful application version through the estab
 **Verified live HTTP at 18:59:09 UTC:** liveness and database readiness returned 200; both inquiry AI history and donor drafts returned 401 signed out; an unknown public source returned 404; the public frontend bundle contains the new protected-source review UI. **Verified AWS deployment:** the main workflow completed successfully for the expected application version. Seven temporary Red observations had successful database/staff checks; Green with database/staff checks passed consecutively at 18:59:28 and 18:59:40 UTC. These probes do not establish signed-in workflow acceptance or provider configuration.
 
 **Confirmed testing authorization:** Drew explicitly approved storing the existing local OpenRouter key in Daniel's AWS application for staff-triggered testing, acknowledging account access and charges. This is not approval of automatic triage, provider privacy terms or SR&C account ownership for production. The key has **not** been saved in AWS. CloudShell's credential metadata service returned 500. Browser file upload requires the ChatGPT extension's file URL permission, which was not changed. A private temporary import file contains only the four AI backend settings, including `AI_AUTO_TRIAGE=false`; it is outside Git and must be deleted after import. Preserve all existing DB secret references and other environment properties. No IAM, production data or schema changes were made. Staff sign-in is also needed for hosted acceptance. Never paste the API key into chat or a PR.
+
+### Testing setup returned; AWS configuration deployment denied
+
+**Verified result, December 3 at 19:36 UTC:** Drew returned browser control with upload enabled and an Admin staff session. The approved four-setting import succeeded and preserved the six existing environment properties, including DB secret references. AWS retained `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `OPENROUTER_PROVIDERS` and `AI_AUTO_TRIAGE=false` in its configuration. This supersedes the previous pending-upload state. The private temporary import file was removed; the key was never printed or committed.
+
+**Actual activation blocker:** the configuration deployment failed at 19:17:59 UTC. AWS explicitly denied `cloudformation:UpdateStack` to `arn:aws:sts::754947719325:assumed-role/Intex-AppDeployer/student-admin` for stack `arn:aws:cloudformation:us-west-1:754947719325:stack/awseb-e-n9hkzu7pfg-stack/83714dd0-edcf-11f1-80bf-026587bbd3e9`. The running app still reports AI unconfigured. AWS health recovered to Ok. Running teammate application version remained `gh-012427eff9505ea9954ea69d7883d8e96c9fe2d8-47181259125-1` (PR #71); its source retains the AI integration. No IAM changes were attempted. The console's Switch back action targets a different account, so it was not used.
+
+**Verified hosted manual workflow:** created one clearly labeled synthetic inquiry `INQ-7330c29f-a633-4d28-adfc-149886c530fe` with an `example.invalid` address; created a manual reply, saved a correction with a reason, approved it and reloaded. The approved text was immutable, the correction history survived, and Copy approved draft confirmed a fresh approval/source check. The synthetic inquiry was archived with history retained. No email, public content, donor figure or real contact was changed. Hosted inference and donor generation remain unverified because the key has not reached the running backend. Automatic triage remains off.
+
+**Owner handoff / proposal, not applied:** Daniel or an AWS IAM administrator can grant the following narrowly scoped statement to `Intex-AppDeployer`, or use an already authorized identity to retry the configuration deployment. This is the observed missing permission; AWS may reveal additional requirements after it is resolved. Do not add broad administrator access or change the instance role. Any agent-applied IAM expansion requires action-time confirmation.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "UpdateExistingIntexEnvironmentStack",
+    "Effect": "Allow",
+    "Action": "cloudformation:UpdateStack",
+    "Resource": "arn:aws:cloudformation:us-west-1:754947719325:stack/awseb-e-n9hkzu7pfg-stack/83714dd0-edcf-11f1-80bf-026587bbd3e9"
+  }]
+}
+```
+
+After authorization, retry only the four AI settings, retain `AI_AUTO_TRIAGE=false`, verify stable health and staff-triggered generation on a fresh synthetic inquiry, then archive that test. Keep production model, privacy, ownership and budget acceptance separate.
