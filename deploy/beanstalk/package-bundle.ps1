@@ -1,4 +1,7 @@
-param([switch]$UseExistingFrontendBuild)
+param(
+    [switch]$UseExistingFrontendBuild,
+    [ValidateSet('off', 'hosted', 'live')][string]$ZeffyMode = 'hosted'
+)
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -8,10 +11,15 @@ if (-not $UseExistingFrontendBuild) {
     $previousPublishingMode = $env:VITE_WEBSITE_API
     $previousInquiryMode = $env:VITE_WORK_WITH_US_API
     $previousLoginMode = $env:VITE_REQUIRE_STAFF_LOGIN
+    $previousGivingMode = $env:VITE_ZEFFY_MODE
+    $previousCampaign = $env:VITE_ZEFFY_DONATION_URL
     try {
         $env:VITE_REQUIRE_STAFF_LOGIN = 'true'
         $env:VITE_WEBSITE_API = 'true'
         $env:VITE_WORK_WITH_US_API = 'true'
+        # Public campaign only. Zeffy controls eligibility and all payment fields.
+        $env:VITE_ZEFFY_MODE = $ZeffyMode
+        $env:VITE_ZEFFY_DONATION_URL = 'https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care'
         npm.cmd ci
         if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency install failed.' }
         npm.cmd run typecheck
@@ -24,6 +32,8 @@ if (-not $UseExistingFrontendBuild) {
         $env:VITE_REQUIRE_STAFF_LOGIN = $previousLoginMode
         $env:VITE_WEBSITE_API = $previousPublishingMode
         $env:VITE_WORK_WITH_US_API = $previousInquiryMode
+        $env:VITE_ZEFFY_MODE = $previousGivingMode
+        $env:VITE_ZEFFY_DONATION_URL = $previousCampaign
         Pop-Location
     }
 }

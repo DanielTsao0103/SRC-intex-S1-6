@@ -18,6 +18,13 @@ await settle();
 await route('/work-with-us');
 assert.equal(w.location.hash, '#/work-with-us');
 assert.ok(d.querySelector('main').textContent.includes('What funding pays for'));
+assert.equal(d.querySelector('main iframe'), null, 'general inquiries must not contact a payment provider');
+if (!d.querySelector('.journey-hero a[href="#/work-with-us?donate=1"]')) {
+  await route('/work-with-us?donate=1');
+  assert.equal(d.querySelector('main iframe'), null, 'a query cannot enable an unconfigured checkout');
+  assert.ok(d.querySelector('main a[href="#/inquiry?type=donor"]'));
+  await route('/work-with-us');
+}
 await click('main a[href="#/inquiry?type=donor"]');
 assert.equal(d.getElementById('type').value, 'donor');
 assert.equal(d.querySelector('[name="sourcePage"]').value, '#/work-with-us');

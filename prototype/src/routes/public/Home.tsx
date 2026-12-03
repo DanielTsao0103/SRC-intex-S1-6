@@ -4,13 +4,13 @@ import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborat
 import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
 import { hostedEditor } from '../../editor/hosted';
 import { ServiceGallery } from './Journeys';
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { DeferredPhoto } from '../../components/DeferredPhoto';
 import { pictureCredit, pictureProps, useSectionPictures } from '../../components/SitePictures';
 import { Reveal } from '../../components/Reveal';
 import { pillars, type InquiryType } from '../../fixtures/public';
 import { useTickerSnapshot } from '../../data/measurementTickers';
-import { zeffyDonationUrl } from '../../config/donations';
+import { DonorPageVisible, giving } from '../../config/donations';
 import { Marked } from '../../components/Needed';
 
 const paths: { id: string; name: string; detail: string; title: string; description: string; items: string[]; type: InquiryType }[] = [
@@ -28,10 +28,12 @@ const programFigures = [
 ] as const;
 type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null>;
 const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null };
-const questions = [
+const questions = (live: boolean) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
-  ['donations', 'Can I donate through this website?', zeffyDonationUrl() ? 'Work With Us links to SR&C’s Zeffy donation form. Zeffy handles card or bank payment; this website does not collect payment details.' : 'The Work With Us page lets you send a donor or funder inquiry, and the team will reply with ways to give.'],
+  ['donations', 'Can I donate through this website?', live
+    ? 'Choose Donate on the Work With Us page to give through Zeffy. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
+    : 'Online giving is not available yet. You can still ask our team about making a gift.'],
   ['impact', 'Where can I see the impact?', 'The Impact & Accountability page shows SR&C’s headline results and how funds are received, used and reported.'],
 ];
 
@@ -47,6 +49,13 @@ function SupportSection() {
       </div>
     </section>
   );
+}
+
+/** Keep the original homepage action, with an inquiry fallback for an unpublished page. */
+function HomeGivingAction({ visible }: { visible: boolean }) {
+  const style = 'pill pill-glass pill-donate';
+  if (!visible) return <a className={style} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></a>;
+  return <EditableElement id="donate-action" as="a" className={style} href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement>;
 }
 
 function PillarGrid() {
@@ -113,6 +122,8 @@ function AccountabilitySection() {
 }
 
 export function Home({ headline }: { headline: string }) {
+  const visible = useContext(DonorPageVisible);
+  const live = visible && giving?.interactive === true && !giving.setupPending;
   return <div className="cirro-home"><PageComposer page="home">
     <section className="island-hero" aria-label="Welcome to SR&C">
       <EditableImage fallback="group-house" eager className="hero-landscape" />
@@ -120,7 +131,7 @@ export function Home({ headline }: { headline: string }) {
       <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">Solomon Rise and Care</EditableElement>
       <div className="hero-intro">
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
-        <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><EditableElement id="donate-action" as="a" className="pill pill-glass pill-donate" href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement></div></div>
+        <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><HomeGivingAction visible={visible} /></div></div>
       </div>
       <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
@@ -141,9 +152,9 @@ export function Home({ headline }: { headline: string }) {
 
     <ServiceGallery />
 
-    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions.map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
+    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
         ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
-        : <p><Marked text={answer} /></p>}</details>)}</div></section>
+        : <p><Marked text={answer} />{id === 'donations' && !live && <> <a className="giving-faq-link" href="#/inquiry?type=donor">Ask about giving</a></>}</p>}</details>)}</div></section>
 
     <SocialPresence />
 

@@ -2068,9 +2068,21 @@ This publishes source/evidence, not full acceptance: schema-owner102/103 review/
 
 Existing37 migration/catalog/runtime verification remains intact; no applied001–101 migration changed. Current source/evidence will be pushed to the same PR, whose package/runtime checks must pass. No main merge/deployment/live DDL, secret/permission/mapping or activation change. Owner availability is still unanswered; Android, independent human, manual accessibility, authorized owner/hosted and production restore gates remain open. The earlier commit/CI receipts apply to their historical snapshots, not automatically to this new worker. Next: publish/read back current checks; authorized owners and Drew complete the explicit remaining gates.
 
+## 2026-12-03T09:51:14Z-daniel-zeffy-guest-donations
+
+Daniel asked Codex to make Zeffy easy for donors to find, use judgment overnight and check the assignment. On `daniel/zeffy-guest-donations`, Codex added guest navigation, a read-only preview, explicit activation controls and recovery. The [handoff](handoffs/2026-12-03-zeffy-guest-donations.md) links the original brief, team decisions, campaign, test commands and deployment limits. Affected files include the prototype’s environment sample, app, layout, donation configuration and component, styles, public pages and verification. See [status](status.md), [decisions](decisions.md) and [payment notes](payments/zeffy.md).
+
+**Verified result.** The real campaign reports incomplete setup. The local preview rendered the form in the app browser. Local suites and fixture browser checks passed. External loading timed out in headless testing. No funds, receipts, provider settings, production sign-in or deployment changed. Daniel owns review, Drew coordinates handoff and SR&C owns verification before collection.
+
 ## 2026-12-03T09:53:00Z-daniel-inquiry-field-recovery
 
 Daniel asked for repeated independent reviews, faster staff workflows, reliable database delivery and preservation of Ivy’s public design. Codex and reviewers used branch `daniel/inquiry-and-field-recovery` to update the inbox, submission and receipt navigation, field delivery state and regression tests. A second reviewer caught an omitted retry for an older visit when a newer edit was too long to send. Only the earlier pending version can be retried. The [handoff](handoffs/2026-12-03-inquiry-and-field-recovery.md) records browser and database evidence, the separate PR #55 deployment result and remaining device and infrastructure risks. See [status](status.md) and [decisions](decisions.md). This candidate still needs CI and live verification.
+
+## 2026-12-03T09:57:06Z-daniel-zeffy-inquiry-readback
+
+On Daniel’s overnight request, Codex checked [draft PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) on `daniel/zeffy-guest-donations`. The existing inquiry form requires HTTPS. The candidate now applies that same requirement to interactive giving in `prototype/src/config/donations.ts` and documents it in `prototype/.env.example`. The [browser regression](../prototype/verification/zeffy-browser.py) also checks an HTTP parent page.
+
+**Verified result.** The [initial GitHub run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080469586) passed and skipped deployment. Four fictional inquiry types recovered lost acknowledgments on disposable loopback HTTPS and PostgreSQL with exactly one record each. See the [handoff](handoffs/2026-12-03-zeffy-guest-donations.md) and [status](status.md). No real payment was attempted. SR&C still owns campaign activation.
 
 ## 2026-12-03T10:11:00Z-daniel-visual-editor
 
@@ -2083,6 +2095,12 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T10:35:29Z-daniel-page-delivery-and-photo-compatibility
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/browser-compatibility-and-speed`. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) records public contrast and keyboard checks, existing Home parity, delivery packaging and responsive photo compatibility. The 25 frontend suites, 16 delivery checks, 5 editor, 8 CRUD and 6 field PostgreSQL tests passed. The 58 staff scans had no automated findings and 72 enlarged text checks had no page overflow. Verify the real ZIP and both live instances, then enable staff photo controls in a separate release. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T13:05:47Z-daniel-zeffy-overnight
+
+Daniel requested continued overnight integration and usability checks without waiting for clarification. Codex on `daniel/zeffy-guest-donations` verified 40 of 40 simulated guest visits over 195 minutes. No external payments were attempted. [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) passed the [HTTPS revision checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47081229565), with deployment skipped.
+
+**Morning integration.** Reconciled `df20580` into the draft, retaining the new FAQ, editor actions, inquiry history and teammate records in Home, Journeys, the editor defaults and shared documents. Ran all 25 suites, 12 donation cases, packaged submission checks and four synthetic HTTPS-to-PostgreSQL retry journeys on the combined source. See [status](status.md), [decisions](decisions.md) and [evidence](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results). Daniel owns review with the team. Live giving remains off pending SR&C authorization and an actual provider test.
 
 ## 2026-12-03T15:46:34Z-daniel-editor-framing
 
@@ -2102,6 +2120,12 @@ Source and evidence will be pushed to PR28 and its current package/runtime check
 
 Drew asked where work stood: release preparation is complete for this review snapshot. All50 local backend and25 frontend suites, three independent AI QA rounds, native ten-photo/offline/reopen/resume/admin/recovery checks and recorded quality budgets pass in their stated scopes. Live operation/final acceptance remain open: authorized owner102/103/configuration, Android, independent human use, manual accessibility and production restore. No merge/deployment/live data/permission/secret/mapping or activation change. Earlier private-IAM automatic-review restriction was respected; owner availability remains unanswered. Next owner: schema/AWS operator and Drew.
 
+## 2026-12-03T16:24:11Z-daniel-work-with-us-navigation
+
+**Confirmed by Daniel.** Keep the blue Work With Us button and place direct giving inside that page. Codex on `daniel/zeffy-guest-donations` incorporated `d49159d`, preserved both sets of project records and restored Ivy’s header, footer and homepage destinations. App, Layout, Home, Journeys and the donation styles now keep checkout separate from general navigation. Updated AGENTS, the [decision](decisions.md), [status](status.md), [demo instructions](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck) and [browser checks](../prototype/verification/zeffy-browser.py).
+
+**Verified locally.** All 25 frontend suites and 12 Chromium cases passed, including the blue navigation button, both entry points, keyboard focus and mobile menus. Daniel and the team can review [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). SR&C still owns campaign setup and approval before live testing. No payment or deployment was performed.
+
 ## 2026-12-03T16:33:12Z-drew-field-live-integration-request
 
 **Confirmed decision — Drew/Codex, existing field task branch/PR28:** Drew requested merging the field app into the AWS database/admin release. [Release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md), [status](status.md), [decision](decisions.md). Source readback e2883b0 is mergeable; all four [CI47150010189](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47150010189) jobs passed, deployment skipped. Existing live database readiness returned200/ready; public v2 results returned404/not_found. No fresh SQL/catalog/owner verification is inferred.
@@ -2115,6 +2139,12 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T16:44:40Z-daniel-animation-inspector
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/animation-inspector`. Daniel requested editable motion for elements entering and leaving the screen. [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) documents the inspector, release dependencies and checks with synthetic data. The guide explains how to play a change, try it by scrolling, save privately and remove one effect. We preserved the existing template, photo permissions and publishing workflow. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T16:52:15Z-daniel-individual-donor-options
+
+**Confirmed by Daniel.** Retain the individual donor inquiry form alongside optional Zeffy giving. Codex updated App, Layout, Journeys, Inquiry, donation styles and the Chromium checks on `daniel/zeffy-guest-donations`. Incorporated main through `3f7dd79` and preserved the new editable content and teammate entries. The individual donor link opens the giving view in a separate tab to keep unfinished answers intact. A matching confirmation also offers the option. See [AGENTS](../AGENTS.md), [decision](decisions.md), [status](status.md) and [donor handoff](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-verification).
+
+**Verified locally.** All 25 suites, 16 isolated browser cases with first-party axe checks and the packaged inquiry tests at two widths passed after a link contrast fix. No real payment or submission was made. Daniel and the team own [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C owns provider setup and authorization for a real checkout test.
 
 ## 2026-12-03T17:52:57Z-daniel-mandatory-staff-mfa
 
@@ -2403,6 +2433,12 @@ Seth asked Codex to merge and deploy PR #86 and verify Home against approved pro
 
 Seth reconnected the private PostgreSQL session for the Home verification. Codex confirmed the production database and TLS, used the existing owner role for a read-only transaction, and rolled it back. The independent redacted query found zero eligible records for each figure. Fresh public browser tabs matched the API's three null aggregates to the three Home empty states. The [release verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [status](status.md) now include the completed database comparison. No production data changed.
 
+## 2026-12-03T23:21:16Z-daniel-zeffy-below-cards
+
+**Confirmed by Daniel.** Match the volunteer link in his screenshot and go straight to Zeffy. On `daniel/zeffy-guest-donations`, Codex moved the card link above volunteering in Journeys.tsx, matched the row spacing in cirro.css and kept the header clear of checkout in donations.css. The inquiry card stays focused on contact. Reconciled the current site and privacy updates through `f312b82`. See [decision](decisions.md#december-3-2026---direct-giving-below-the-inquiry-cards), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
+
+**Verified locally.** All 29 frontend suites and 16 simulated cases in zeffy-browser.py passed. The real embedded form opened read-only from the new link. Updated [Daniel’s Trello card](https://trello.com/c/kBMZim3z). Daniel owns [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C still controls campaign setup and approval. No payment or deployment occurred.
+
 ## 2026-12-03T23:22:11Z - daniel-authenticator-rollout
 
 - Daniel Tsao requested the live rollout of the [pairing-first guide](decisions.md#december-3-2026---pairing-qr-first). Codex reconciled the newer staff browser checks and team log entries on `daniel/authenticator-store-codes`. Build, synthetic sign-in and 16 store QR checks passed. [PR #89](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/89) merged as `78d9c4c`.
@@ -2413,3 +2449,9 @@ Seth reconnected the private PostgreSQL session for the Home verification. Codex
 Daniel asked Codex to verify CMS01 photo, logo and animation changes on the live site. [PR #87](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/87) from `daniel/editor-live-media-check` shipped with [#88](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/88). Using the [single-picture control](../prototype/EDITOR-GUIDE.md#replace-a-logo-or-picture) kept unrelated private settings out of the public release. An existing Editor session saved, published and restored the header logo. Independent visitors saw only the selected change. All 44 draft fields matched the original after restoration and the synthetic photo and animation page remained archived.
 
 The [release handoff](handoffs/2026-12-03-live-picture-publication.md) records the AWS versions, health, rollback and browser evidence. [Status](status.md#december-3-live-logo-verification) distinguishes the synthetic sign-in checks from the fresh main Admin MFA sign-in still pending with the account holder. This documentation update on `main` records results only.
+
+## 2026-12-03T23:26:32Z-daniel-zeffy-interactive-release
+
+**Confirmed request.** Daniel asked Codex to make Zeffy usable, test and deploy. On `daniel/zeffy-guest-donations` the Beanstalk packager now selects the fixed campaign in hosted mode. Updated the donation configuration, checkout, public journeys, inquiry links, FAQ, privacy copy and browser checks. Preserved the new inquiry email rules. See [decision](decisions.md#december-3-2026---interactive-zeffy-form-during-setup), [status](status.md) and [deployment handoff](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
+
+**Verified locally.** All 29 frontend suites, 22 isolated Chromium cases and 11 release checks passed. The public Zeffy campaign allowed switching frequencies but reported incomplete nonprofit setup. SR&C owns verification and payment approval. No funds, receipt, campaign administration or database changes. Track deployment separately from [PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56).

@@ -3,14 +3,28 @@ import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inqui
 import { isInquiryEmail } from '../../data/partnershipFields';
 import { ApiError } from '../../data/http';
 import { StaffDemoNotice } from './Pages';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
+import { DonorPageVisible, giving, givingPath } from '../../config/donations';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
-export interface InquiryReceipt { type: InquiryType; source: string }
+export interface InquiryReceipt { type: InquiryType; source: string; individual: boolean; reference?: string }
+
+/** An inquiry and a gift are independent. Never navigate away from an unfinished message. */
+function DonorGivingOption({ completed = false }: { completed?: boolean }) {
+  const visible = useContext(DonorPageVisible);
+  if (!visible || !giving) return null;
+  return <aside className="donor-giving-option" aria-label="Optional donation">
+    <p>{completed ? 'No donation was made with this inquiry.' : 'You can send a message without making a donation.'}</p>
+    <a href={givingPath} target={completed ? undefined : '_blank'} rel={completed ? undefined : 'noopener noreferrer'}>
+      {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview a Zeffy donation'}{!completed && ' (opens in a new tab)'}
+    </a>
+  </aside>;
+}
+
 function isReference(value: unknown): value is string {
   return typeof value === 'string' && /^INQ-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 }
@@ -128,6 +142,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
       <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">
         <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
+        {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
         <div className="inquiry-contact">
           {textInput('name', 'Name')}
           {textInput('email', 'Email')}
@@ -173,8 +188,12 @@ export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
   const savedReference = window.history.state?.inquiryReference;
   // Back and Forward must show only the reference attached to this history entry.
   const reference = isReference(savedReference) ? savedReference : null;
+  const individualDonor = receipt?.type === 'donor' && receipt.individual;
   if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
     {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab. <a href="#/contact">Contact SR&amp;C</a> before resending an inquiry.</p>}
+    {reference && individualDonor && receipt.reference === reference && <DonorGivingOption completed />}
     <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
-  return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
+  return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}
+    {individualDonor && <DonorGivingOption completed />}
+    <h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }

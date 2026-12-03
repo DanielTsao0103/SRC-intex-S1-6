@@ -1,5 +1,13 @@
 # Decision register
 
+## December 3, 2026 - Interactive Zeffy form during setup
+
+**Daniel requested testing and deployment.** Use the interactive campaign on Work With Us with a setup notice and a direct fallback. This supersedes the website preview-only release plan. Zeffy controls collection and SR&C remains responsible for completing its own account setup. [Release details](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
+
+## December 3, 2026 - Direct giving below the inquiry cards
+
+**Daniel’s direction.** Match the volunteer row and open Zeffy directly from Work With Us. This [placement](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards) supersedes the second link inside the donor card. The inquiry form and volunteer page remain independent. Existing campaign activation rules still apply.
+
 ## December 3, 2026 - Staff KPI dashboard
 
 **Daniel's request.** Put useful measures and charts directly on the dashboard. This updates the [original chart preview](handoffs/2026-12-01-kpi-chart-refinement-qa.md) for the connected workspace.
@@ -64,6 +72,10 @@ Keep animation paths and group membership in the existing versioned page documen
 
 Give authors independent Entrance and Exit settings in a single inspector. Share them across screen sizes and keep ordinary editing still. Respect Reduce Motion during manual and automatic playback. See [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) for the compatibility release and reversal steps.
 
+## December 3, 2026 - Keep donor inquiries and donations independent
+
+**Confirmed by Daniel.** Individual donors should have both options. The form stays available without giving and a donation needs no inquiry. **Implementation choice.** Link to the Work With Us donation view in a new tab while someone is writing. Offer it again on the matching confirmation. This extends the previous navigation decision without adding sitewide buttons. [Donor flow and verification](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-inquiries).
+
 ## December 3, 2026 - Prepare hosted pages to store and display element motion
 
 Keep per-element entrance and exit settings in the existing page document. Use the same validator for drafts, imports and hosted publication. Ship a compatible reader before the authoring surface. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) describes reduced motion, focus recovery and rollback.
@@ -71,6 +83,10 @@ Keep per-element entrance and exit settings in the existing page document. Use t
 ## December 3, 2026 - Edit text, frame photos and recover a first draft
 
 Use the computed size as the starting value of a number control without marking the document changed on focus. A drag or a recovery is one Undo step. Let staff review the original template as a draft when a built-in page has no publication. Keep evidence, consent and transaction data under their source workflows. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) lists the boundaries.
+
+## December 3, 2026 - Keep direct giving inside Work With Us
+
+**Confirmed by Daniel.** Keep Ivy’s blue Work With Us navigation button. The homepage Donate link opens Work With Us, where a donor can choose Zeffy or ask about giving. This supersedes the earlier guest giving draft’s sitewide checkout shortcuts. [Navigation and demo](handoffs/2026-12-03-zeffy-guest-donations.md#what-visitors-see).
 
 ## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
 
@@ -83,6 +99,10 @@ Use only the saved submitter relationship to link histories. Keep each inquiry�
 ## December 3, 2026 - Edit registered content and keep publication explicit
 
 Daniel requested direct manipulation without replacing Ivy’s public design. Use [the editor controls and shared document rules](handoffs/2026-12-03-visual-editor.md) for responsive layout, text and actions. Allow unchanged original template photos only in private drafts. Keep withdrawn and unreviewed media out of publication. Verify lost write receipts against the exact server version before indicating success.
+
+## December 3, 2026 - Guest giving alongside inquiries
+
+**Daniel request and team direction.** Give donors a direct path to Zeffy while preserving the original prefilled inquiry options and management-controlled staff access. **Implementation choice.** The [guest donation candidate](handoffs/2026-12-03-zeffy-guest-donations.md) uses a dedicated view of the published Work With Us page. An explicit preview or live mode and the pinned campaign replace the December 1 URL-only approach. SR&C controls provider activation. No production approval or donor-account requirement was added.
 
 ## December 3, 2026 - Check the package before AWS
 

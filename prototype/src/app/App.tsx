@@ -3,6 +3,8 @@ import { hostedEditor, usePublication } from '../editor/hosted';
 import {FieldRedirect} from '../field/FieldRedirect';
 
 import { RenderEditorPage } from '../editor/registry';
+import { ZeffyDonation } from '../components/ZeffyDonation';
+import { giving } from '../config/donations';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
@@ -20,6 +22,7 @@ import { focusAdminHeading } from './focusAdminHeading';
 export function App() {
   const route = useRoute();
   const publication = usePublication(route.path);
+  const donationOpen = !!giving && route.path === '/work-with-us' && route.query.get('donate') === '1';
   const demo = useDemoState();
   // Use the same publication for the page content and its surrounding layout.
   const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
@@ -65,14 +68,17 @@ export function App() {
     // Only an active publication may render an editable template. A missing
     // or withdrawn document must never fall through to a static copy.
     if (page?.published.meta?.archived) return <PublicPageNotice title="Page unavailable" />;
+    // Only the published donor page can open checkout. Editor previews stay inert.
+    if (page?.id === 'donor' && giving && donationOpen) {
+      return <ZeffyDonation config={giving} />;
+    }
     if (page) return <RenderEditorPage id={page.id} document={page.published} />;
 
     if (path === '/inquiry') return <Inquiry key={`${route.key}-${resetVersion}`}
       initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => {
-        if (!liveInquiries) {
-          addInquiry(value);
-          setReceipt({ type: value.type, source: value.source });
-        }
+        if (!liveInquiries) addInquiry(value);
+        // Keep the optional giving prompt tied to this receipt without storing donor details in history.
+        setReceipt({ type: value.type, source: value.source, individual: value.individual, reference: created?.id });
         navigate('/inquiry/done');
         if (created) window.history.replaceState({ inquiryReference: created.id }, '');
       }} />;
