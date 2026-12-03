@@ -1,7 +1,9 @@
-/** Archival service examples, explicitly separate from SR&C project evidence. */
+/** SR&C photos supplied by the team. Captions describe only what is visible; names, places and dates are marked as needed. */
 export const servicePhotos = {
-  cambodia: { file: 'service-cambodia', country: 'Cambodia', year: '2010', person: 'Georgia Ferris', activity: 'Sharing games and time with a community in Sihanoukville.', credit: 'Eddie Harrison / U.S. Navy', width: 1600, height: 987, alt: 'Georgia Ferris of Latter-day Saint Charities plays a circle game with smiling children and adults in Cambodia.', source: 'https://commons.wikimedia.org/wiki/File:US_Navy_100623-N-4044H-075_Georgia_Ferris,_a_member_of_Latter-day_Saint_Charities,_plays_a_game_with_children_and_adults_during_a_community_service_event_at_the_Enfants_du_Cambodge_orphanage_in_Sihanoukville,_Cambodia.jpg' },
-  ecuador: { file: 'service-ecuador', country: 'Ecuador', year: '2011', person: 'Kristen Lee', activity: 'Teaching a practical lesson in dental hygiene in Pacoche.', credit: 'Brian A. Goyak / U.S. Navy', width: 1600, height: 1143, alt: 'Latter-day Saint Charities volunteer Kristen Lee demonstrates toothbrushing to students in an Ecuador classroom.', source: 'https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_Volunteer_shows_students_in_Ecuador_how_to_brush_their_teeth_properly_during_a_Continuing_Promise_2011_community_service_project.jpg' },
+  classroom: { file: 'classroom-visit', label: 'Education', activity: 'Children in a classroom, learning together.', alt: 'Children in green uniforms seated at long desks in a classroom while adults help.', width: 1600, height: 1200 },
+  business: { file: 'business-class', label: 'Job creation', activity: 'Women meeting together in a small business class.', alt: 'A group of women gathered around a table in a small business class.', width: 1600, height: 1200 },
+  office: { file: 'office-team', label: 'SR&C team', activity: 'The SR&C office team, together for a photo.', alt: 'A group of men and women posing together in an office.', width: 1600, height: 1200 },
+  school: { file: 'school-group', label: 'Education', activity: 'Students and adults outside a school.', alt: 'Children in green and blue uniforms posing with adults outside a school.', width: 1600, height: 1200 },
 };
 export function ServicePhoto({ photo, eager = false }: { photo: keyof typeof servicePhotos; eager?: boolean }) {
   const item = servicePhotos[photo];

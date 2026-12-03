@@ -27,34 +27,8 @@ These images show places in the Solomon Islands. They do not represent SR&C proj
 beneficiaries, partnerships, or endorsement by the photographers. Replaces all generic
 Pexels imagery from the initial local design draft.
 
-service-cambodia.webp
-Sihanoukville, Cambodia — 23 June 2010
-Georgia Ferris of Latter-day Saint Charities playing games with children and adults.
-Photographer: Mass Communication Specialist 2nd Class Eddie Harrison / U.S. Navy
-Source: https://commons.wikimedia.org/wiki/File:US_Navy_100623-N-4044H-075_Georgia_Ferris,_a_member_of_Latter-day_Saint_Charities,_plays_a_game_with_children_and_adults_during_a_community_service_event_at_the_Enfants_du_Cambodge_orphanage_in_Sihanoukville,_Cambodia.jpg
-License: Public domain, official U.S. Navy work (PD-USGov-Military-Navy).
-Changes: resized, WebP compression, responsive CSS crops.
-
-service-ecuador.webp
-Pacoche, Ecuador — 20 May 2011
-Kristen Lee of Latter-day Saint Charities teaching toothbrushing at Escuela Sucre #10.
-Photographer: Mass Communication Specialist 1st Class Brian A. Goyak / U.S. Navy
-Source: https://commons.wikimedia.org/wiki/File:Flickr_-_Official_U.S._Navy_Imagery_-_Volunteer_shows_students_in_Ecuador_how_to_brush_their_teeth_properly_during_a_Continuing_Promise_2011_community_service_project.jpg
-Original: https://www.flickr.com/photos/56594044@N06/5782170774
-License: Public domain, official U.S. Navy work; original Flickr publication also CC BY 2.0.
-Changes: resized, WebP compression, responsive CSS crops.
-
-International photos are archival illustrations of service, not SR&C project evidence.
-Their appearance does not imply endorsement or a partnership with SR&C.
-
-solomon-learning.webp
-Teacher Thelma Awasi leading an agriculture lesson, Solomon Islands — 13 June 2013.
-Photographer: Irene Scott for AusAID / DFAT.
-Source: https://commons.wikimedia.org/wiki/File:Teacher_Thelma_Awasi_teaches_the_students_skills_in_agriculture_including_organic_farming_and_keeping_chickens._(10728453234).jpg
-Original: https://www.flickr.com/photos/dfataustralianaid/10728453234/
-License: CC BY 2.0 — https://creativecommons.org/licenses/by/2.0/
-Changes: resized to 1600 pixels wide, WebP compression, responsive CSS crop and gradient.
-Archival education illustration. Not an SR&C project or evidence of endorsement.
-
 group-house.webp, education-kids.webp, water-tank-workers.webp, field-officers.webp
 - Photos supplied by Ivy for the SR&C website prototype (2026-12-01). Photographer, exact location, consent of the people shown (including children) and license are NOT confirmed. Do not publish beyond this prototype until the SR&C team confirms.
+
+volunteer-hero.webp, classroom-visit.webp, business-class.webp, office-team.webp, beach-gathering.webp, school-group.webp
+- Photos supplied by the SR&C team in the zip "Solomon Rises materials to share with students" (2026-12-02). Resized and converted to WebP. Photographer, exact location, date and consent of the people shown (including children) are NOT confirmed.

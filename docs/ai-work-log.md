@@ -1624,3 +1624,23 @@ Daniel asked Codex to verify and start building the application database. Compar
 - Publication: local only; no push, merge, deployment or live data/configuration changes. Existing publication pause retained. Implementation documentation stays with this task branch for review; shared main is not claimed current.
 
 Final verification: all 24 frontend verification suites passed via the corrected dual-build wrapper; normal staff-login-required public/admin and field builds were restored. The PostgreSQL feature suite and existing restricted-CRUD suite also passed; schema installer regeneration check and whitespace checks passed. Final blocked-IDB cleanup was checked by the focused connection suite. No deployed/Android/slow-3G claim.
+## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
+
+- **Requester and scope.** Daniel asked Codex to validate website workflows, database fields, CRUD reliability and delivery from GitHub to AWS.
+- **Verified result.** Checked the live Beanstalk version, load balancer, certificate, S3 object checksum, every packaged public asset and 31 signed-out browser routes. Rebuilt and verified all 35 migrations. Tested employee management from the packaged UI against restricted PostgreSQL, reran PR 23's retry-to-archive browser journey, and ran the separate local application's full default regression and 118-table lifecycle check.
+- **Evidence and files.** The [workflow matrix](handoffs/2026-12-02-aws-vertical-slice-validation.md) maps observed behavior to fields and distinguishes the deployed commit, inquiry PR and local development build. [Current status](status.md). Context-only writeback on `main`. No new requirement or architecture decision.
+- **Open work.** The course DNS operator and AWS operator own certificate validation and the HTTPS listener. The inquiry owner owns review and hosted acceptance of PR 23. Public authenticated CRUD and real external-provider delivery remain unverified.
+## 2026-12-03T02:30:00Z-ivy-src-photos
+- Stats on Home: numbers slightly smaller, labels larger (CSS only).
+- Replaced the archival Navy and Church Charities photos with SR&C-supplied photos from Ivy's zip: Volunteer hero, Work With Us hero, and a four-photo Volunteer gallery (classroom, small business class, office team, school group). Captions describe only what is visible; who, where, when, photographer and consent are marked ADDITIONAL INFO NEEDED. Removed the old service-cambodia, service-ecuador and solomon-learning images and updated credits.txt and journey-checks.
+- Not yet used from the zip: before and after home repair, WASH station, sink, bathroom, water tank, founders and field photos, and the founders bio and company profile (content already matches). Verification: all 18 suites pass.
+
+## 2026-12-03T02:43:36Z — drew — field-publication-authorized
+
+- Requester/owner/tool: Drew / Drew / Codex. Explicitly requested publishing the completed field connection to main, superseding the prior publication pause for this task. Feature enablement/account mapping and live database mutations remain outside this publication.
+- Reconciled current main `754c1dc` into `codex/field-db-connection`, preserving concurrent website changes and both append-only status/work-log records. Only documentation conflicted. The existing main pipeline automatically deploys successful main updates; the field API remains disabled by default.
+- Verification: all 24 combined-branch frontend suites passed in aggregate. The loopback editor test was rerun with socket permission after sandbox EPERM; the six field suites passed separately against the restored normal build. PR PostgreSQL/package checks remain gates before merge. Original implementation tests and limitations remain in the [field handoff](handoffs/2026-12-02-drew-field-database-connection.md).
+- Next action: push the task branch, create a PR, inspect checks/rules and merge only when allowed; record the actual source/deployment result separately. No new schema, grants, data or identity mapping approved.
+
+## 2026-12-03T02:50:00Z-ivy-logo-login
+- Public header: the logo now opens the staff login page (#/login). The separate "Log in" pill is gone, and Work With Us takes the blue pill style at the end of the nav. The login page (both the form and the signed-in view) has a "Back to home" link to the main site. Verification: all 18 suites pass.

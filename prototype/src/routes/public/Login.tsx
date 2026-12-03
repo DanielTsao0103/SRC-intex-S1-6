@@ -22,6 +22,7 @@ export function Login() {
   }
 
   if (user) return <div className="login-page">
+    <p className="login-back"><a href="#/">&larr; Back to home</a></p>
     <h1 tabIndex={-1}>You&rsquo;re signed in</h1>
     <p className="login-lead">Signed in as <strong>{user.displayName || user.username}</strong> ({user.role}).</p>
     <div className="login-card login-signed-in">
@@ -34,6 +35,7 @@ export function Login() {
   </div>;
 
   return <div className="login-page">
+    <p className="login-back"><a href="#/">&larr; Back to home</a></p>
     <h1 tabIndex={-1}>Employee log in</h1>
     <p className="login-lead">For SR&amp;C staff. Accounts are created by an administrator, so there is no sign up.</p>
     <div className="login-card">
