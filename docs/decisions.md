@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 browser startup and release verification
+
+**Implementation decision for review.** Keep the website entry script and style in one response. Negotiate compression for this static HTML only. Retain the original uncompressed response for clients that request it. Verify the exact deployed version and AWS health independently of browser readiness, with a bounded recovery window. A healthy API cannot prove that an uncached page starts, and a failed workflow can occur after a version starts serving. [Evidence and rollback](handoffs/2026-12-03-rolling-release-qa.md)
+
 ## Keep website startup within one release
 
 **Proposed package change.** Serve the compiled public and staff JavaScript and CSS with their own HTML. This removes the dependency on which server receives the second request during a rolling update. Retain the separate field worker and Vite outputs. [Tradeoffs and checks](backend/rolling-releases.md#check-the-browser-through-the-whole-release).
