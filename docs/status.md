@@ -872,3 +872,7 @@ Verified during the December 2 check that the production staff setup endpoint re
 ## 2026-12-03T03:28:59Z - Live HTTPS and staff login verified
 
 **Verified result.** The public SR&C website redirects HTTP to HTTPS. The database and staff setup endpoints returned 200 over verified TLS. Daniel's existing `SRCAdmin` account signed in through the published login form, opened the protected employee directory, and retained Admin access after a full reload. This supersedes the earlier pending certificate and login entry. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
+
+## 2026-12-03T03:39:21Z - Direct staff sign-in
+
+**Verified locally.** The staff entry change passed all 24 prototype verification suites and the Chromium staff task test against disposable PostgreSQL. The browser covered cookie restoration in another tab, sign-in, sign-out, revoked sessions and protected bookmarks. See the [work log](ai-work-log.md#2026-12-03t033921z-daniel-staff-login-redirect) for release verification.

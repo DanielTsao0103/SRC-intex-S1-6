@@ -11,8 +11,6 @@
 .login-card .login-submit:disabled { opacity: .6; cursor: progress; }
 .login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; }
 .login-note { margin: 18px 0 0; font-size: 13px; color: #516078; line-height: 1.5; }
-.login-signed-in { display: grid; gap: 16px; }
-.login-signed-in .login-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-manager { margin-top: 32px; }
 .account-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: end; margin: 16px 0; }
 .account-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }

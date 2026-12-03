@@ -1,4 +1,3 @@
-import { Login } from '../routes/public/Login';
 import { RenderEditorPage } from '../editor/registry';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
@@ -45,7 +44,7 @@ export function App() {
     route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
     route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { addInquiry(value); setReceipt({ type: value.type, source: value.source }); navigate('/inquiry/done'); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <StaffGate><Admin key={resetVersion} route={route} /></StaffGate> :
-    route.path === '/login' ? <Login /> :
+    route.path === '/login' ? <StaffGate /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
     (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
   return <Layout path={route.path} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;
