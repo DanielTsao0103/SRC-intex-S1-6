@@ -18,7 +18,7 @@
 
 **December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
 
-**December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Production Cognito, scoped permissions and owner migrations are in place. The latest private SQL verification reported 0 of 5 employees linked, including 0 of 4 Admins. The isolated HTTPS rehearsal passed startup and readiness, and the verification field worked for the disposable Admin. Production links, separate recovery and rollback remain release gates. Daniel owns the cutover.
+**December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Production Cognito, scoped permissions and owner migrations are in place. The latest private owner verification reported 1 of 5 active Admins linked. The isolated HTTPS rehearsal passed readiness, disposable Viewer recovery and MFA-capable rollback. The release bundles staff MFA settings and a server-side secret reference. The operator explicitly approved proceeding with four unlinked accounts, and the linked Admin will coordinate their onboarding.
 
 **December 3 · Staff MFA release remains on hold.** Seth reports that production Cognito now exists. The [staging runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) covers an earlier hosted sign-in. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) still needs verified production employee links and a separate HTTPS rehearsal of its in-app flow. See the [readiness review](decisions.md#december-3-2026---staff-mfa-readiness-review).
 
@@ -1144,3 +1144,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 editor save and publication checks
 
 **Verified locally.** A draft save checks the committed PostgreSQL revision. A separate public read verifies the published document. Interrupted responses, differing documents, private reload, public rendering and recovery are covered by the [editor tests](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks). These checks cover the editor portion of the [website database baseline](handoffs/2026-12-03-website-database-baseline.md). Built-in pages can still use templates before their first publication. See the [work log](ai-work-log.md#2026-12-03t212500z-daniel-editor-save-proof) and the associated PR for the separate AWS result.
+
+## December 3 published header links
+
+**Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.

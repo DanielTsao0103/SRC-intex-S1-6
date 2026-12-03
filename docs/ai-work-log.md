@@ -2253,3 +2253,16 @@ Daniel asked Codex to refine the editor and prove that a saved change reaches th
 ## 2026-12-03T21:29:38Z-seth-education-aws-release
 
 Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work-log conflict, reran the four PR checks, merged `32406e9` and followed [the successful AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712). **Verified:** exact Beanstalk version Ready/Green, database and staff readiness, and a fresh browser matching the zero released Education entries returned by the live API. **Open:** independent restricted SQL and a populated production record match. Private CloudShell’s service calls and the workstation’s private PostgreSQL connection timed out. No production data or access settings were edited. See the [AWS release evidence](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt) and [status](status.md).
+
+## 2026-12-03T21:41:40Z-daniel-editor-header
+
+Daniel asked Codex to verify the path from the editing workshop to the public website. On `daniel/editor-header-compatibility`, Codex checked the new header from `b4f3c1e` against the [CMS01 publishing work](#2026-12-03t212500z-daniel-editor-save-proof). Daniel owns [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload).
+
+**Reproduced and fixed.** The header button stayed visible after the linked page left the published destinations. The menu already hid it. Both now use [the same visibility rule](decisions.md#december-3-published-header-links). Editing scrolls the header out of the way while preview retains the live sticky header. The logo test selects the actual editor picture slot.
+
+**Evidence.** The archived-link assertion failed on the prior implementation and passed after the fix. All 27 project suites passed. A disposable PostgreSQL fixture covered private logo and page drafts, publication, independent desktop and phone views, and restoration. Local public recovery passed at 320, 390 and 1280 pixels. See [status](status.md#december-3-published-header-links). Daniel and Codex will record the AWS release and reversible live test on the PR. No schema, permission or homepage content changes.
+
+## 2026-12-03T21:50:20Z · Seth · Commission production employee MFA
+
+- Verified one linked active Admin and four active accounts still awaiting links. The operator authorized cutover with those four accounts awaiting onboarding. Isolated recovery and MFA-capable rollback passed.
+- Package the live origin, staff mode and Cognito identifiers with the new code so the existing fleet does not receive incompatible settings before rollout. The package uses a server-side Secrets Manager reference. Check the GitHub deployment and both app readiness endpoints after merge.

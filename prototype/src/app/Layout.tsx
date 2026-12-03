@@ -205,7 +205,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     }}>
       <div className="bar-left">
         <a className="bar-login" href="#/login">SR&amp;C log in</a>
-        <a className="bar-cta" href={buttonHref}>{customButton ? settings.actionLabel : 'Work With Us'}</a>
+        {visibleLink(buttonHref) && <a className="bar-cta" href={buttonHref}>{customButton ? settings.actionLabel : 'Work With Us'}</a>}
       </div>
       <a className="logo bar-logo" href="#/" title={settings.brand} data-site-picture="header-logo">
         {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> : <span className="brand-symbol" aria-hidden="true" />}
