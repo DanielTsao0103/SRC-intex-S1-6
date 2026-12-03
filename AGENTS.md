@@ -109,7 +109,15 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 - Daniel clarified that the admin experience comes first. Preserve Ivy’s public layouts, photography, copy and intended links during staff workflow and performance work. Keep public changes focused on the specific issue being fixed. This release excludes a wholesale public redesign.
 
+- 2026-12-03 - Daniel clarified that public Log in opens on the current page. Donors and university or organization representatives can create a personal profile and set up an authenticator. Managers invite employees separately. Keep staff roles and verified organization permissions out of self-registration. This supersedes the employee-only public entry assumption from December 2 while preserving protected staff bookmarks.
+
+- 2026-12-03 - Daniel corrected the account entry design. Clicking the public SR&C logo opens Ivy’s dedicated login page at `#/login`. Keep sign-in, registration and authenticator steps on that page using the original card. This supersedes the earlier overlay interpretation. Keep the public and manager-invited employee paths separate.
+
 - 2026-12-03 — Daniel requested direct control in the Website editor and preservation of Ivy’s public design. Compare the default public routes before changing editor registration. Test real pointer, keyboard, touch scrolling, saved drafts and an independent visitor before judging the preview complete.
+
+- 2026-12-03 — Daniel confirmed that every new staff sign-in requires an authenticator, including manually added Admin accounts. Require enrollment on first use or after recovery, then a fresh code on later sign-ins. Preserve the dedicated SR&C login page and keep guest access independent.
+
+- 2026-12-03 — Daniel confirmed employee username sign-in only. The SR&C logo opens Ivy’s login page directly. Keep public registration and email login out of that flow. Work email delivers private invitations. Every new employee sign-in requires an authenticator.
 
 - 2026-12-03 — Daniel found that logos and photos could not be changed. Check shared artwork and page images separately. Prove a private reload and a fresh visitor read after publication. Never publish an unrelated pending draft as a QA shortcut.
 

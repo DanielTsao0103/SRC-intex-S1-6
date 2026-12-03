@@ -2,7 +2,7 @@
 
 The [staff MFA handoff](staff-cognito-mfa.md) covers the Cognito redirect, callback and sign-in method. The app serves staff session and account endpoints. The [Work With Us release handoff](../handoffs/2026-12-02-work-with-us-crud.md) records the first domain CRUD slice and its separate live-release status. The [hosted page editor handoff](../handoffs/2026-12-03-hosted-page-publishing.md) describes the versioned draft and publish requests under review. The remaining domain routes below are feature contracts. See [Add a database-backed feature](aws-intex-db-integration.md) for the shared implementation and verification path.
 
-The [architecture review](architecture-review.md) refines deployment/auth defaults. Drew’s public-account and overlapping institution-role decisions on main must be integrated with the draft ERD before implementing the proposed routes below; the current adapters cover neither public identity nor organization authorization.
+The [architecture review](architecture-review.md) describes the hosting and authentication plan. The [dedicated login demo](../handoffs/2026-12-03-logo-login.md) implements personal profile access locally. Only its loopback server advertises `publicAccounts: true` on the session summary and handles `GET/POST /api/v1/public-account`. The demo uses a separate cookie and supplies no staff permissions. Durable public identity, verified affiliation and the proposed production profile endpoints remain open.
 
 ## Shared conventions
 
@@ -22,7 +22,10 @@ The [architecture review](architecture-review.md) refines deployment/auth defaul
 | Route | Operation and authorization | Important rules |
 |---|---|---|
 | `GET /api/v1/session` | Anonymous-safe session summary; authenticated result contains role/capabilities and CSRF token | Server owns identity and staff capabilities; public-profile roles/affiliations are separate; never accept the demo selector as authority |
-| `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected; all unimplemented |
+| `POST /api/v1/session/login` | Retired password-only route | Returns 409 in the release bundle. A missing MFA provider leaves staff access unavailable. |
+| `POST /api/v1/staff-accounts` | Verified Admin, same origin and CSRF, in-app Cognito | Accept username, display name, work email and role. Cognito invites the employee. Create only a new linked account. Existing account links require the identity and database owners. |
+| `POST /api/v1/session/challenge` | Same-origin JSON in `cognito-app` mode only | Password, invitation password change, setup, code entry or cancel. The server chooses the next step. Only verified MFA and an active identity mapping can issue the staff cookie. No provider tokens in the response. [Handoff](../handoffs/2026-12-03-in-app-staff-mfa.md) |
+| `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected. The redirect routes apply only to Managed Login |
 | `GET/PATCH /api/v1/me` | Authenticated public or staff account edits own allowlisted profile fields | Cannot edit staff roles, issuer/subject, account verification or another account |
 | `GET /api/v1/me/inquiries` | Authenticated submitter reads own records | Public projection only; never return internal notes/triage; guest inquiry linking requires a verified flow |
 | `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |

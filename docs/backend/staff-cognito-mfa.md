@@ -1,5 +1,7 @@
 # Staff two-factor authentication
 
+**December 3 update.** Use the [in-app production handoff](../handoffs/2026-12-03-in-app-staff-mfa.md) for the planned employee experience and owner linking steps. The Managed Login domain, redirect and PKCE steps below apply to the earlier hosted flow only. The new API mode is under test. The production site still uses passwords.
+
 **Confirmed decision, December 2.** Daniel selected authenticator-app MFA for staging. Seth provisioned the pool and [temporary access](../handoffs/2026-12-02-staff-mfa-staging-access.md). Passkeys are deferred.
 
 ## Real Cognito with the local staff app
@@ -111,11 +113,11 @@ For the app client secret, an SSM Standard SecureString referenced by Beanstalk 
 1. **Identity operator.** Create an invite-only staff user pool on Essentials with local Cognito accounts, password sign-in and required software-token MFA. Use TOTP as the sole additional factor, keep remembered devices off, and use Managed Login branding. Keep the default level 4 identifier. AWS documents a gradual rollout of signed assurance claims. Verify actual claims in this pool before cutover. [Managed Login assurance](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html)
 2. **Identity operator.** Configure a confidential, native-Cognito-only app client. Allow the authorization-code grant with the `openid` scope. Use a Cognito-provided domain. Register exactly `https://<staging-host>/auth/callback` and sign-out URL `https://<staging-host>/`. Register the corresponding production URLs for its own client at release. The frontend and backend share one HTTPS origin. The trusted reverse proxy forwards the original host. Keep callback codes, tokens and setup keys out of application logs, screenshots and tickets.
 3. **Database owner.** On a fresh database apply the baseline staff migration first. On an existing installation apply the additive MFA migration to the same `staff_auth` schema as its owner. For an existing employee, verify the Cognito identity and the employee's application account ID, then insert their pool issuer, immutable Cognito `sub`, and account ID in `staff_auth.staff_cognito_identity`. For a new managed-only employee, insert their approved account and role with an unusable local password hash such as `!`, and link it in the same transaction. The runtime can read mappings. Provision at least one linked, active Admin before switching modes. [Baseline migration](../../ops/database/001-install-staff-auth.sql) · [MFA migration](../../ops/database/002-install-staff-cognito.sql)
-4. **Deployment owner.** Set the following server values on staging. Keep password mode available only where the team deliberately retains its existing rollout behavior. All serving instances for an MFA origin must enforce the same mode.
+4. **Deployment owner.** Set the following server values on staging. The [mandatory MFA revision](../handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in) supersedes the earlier optional rollout. All serving instances for an MFA origin must enforce the same mode.
 
 | Server variable | Value |
 | --- | --- |
-| `STAFF_AUTH_MODE` | `cognito` enables mandatory MFA for all staff. Explicit `password` or an installation with no Cognito configuration serves the legacy login. |
+| `STAFF_AUTH_MODE` | Use `cognito-app` for in-page MFA and Admin invitations. The earlier `cognito` mode uses Managed Login. Missing settings or `password` leave staff access closed. |
 | `APP_ORIGIN` | Exact HTTPS application origin with no trailing slash |
 | `STAFF_COGNITO_DOMAIN` | Exact Cognito Managed Login origin with no trailing slash |
 | `STAFF_COGNITO_POOL_ID`, `STAFF_COGNITO_CLIENT_ID` | Dedicated staff pool and client identifiers |

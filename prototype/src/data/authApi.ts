@@ -3,15 +3,16 @@
 export type StaffRole = 'Admin' | 'Editor' | 'Viewer';
 export const staffRoles: StaffRole[] = ['Admin', 'Editor', 'Viewer'];
 export interface StaffUser { id: string; username: string; displayName: string; role: StaffRole }
-type StaffSignInMethod = 'password' | 'cognito';
+type StaffSignInMethod = 'password' | 'cognito' | 'cognito-app';
 interface SessionResponse {
   authenticated: boolean;
+  canInviteStaff?: boolean;
   user?: StaffUser;
   csrfToken?: string;
   signInMethod?: StaffSignInMethod;
   redirectTo?: string;
 }
-export interface StaffAccount extends StaffUser { active: boolean; createdAt: string; lastLoginAt: string | null }
+export interface StaffAccount extends StaffUser { identityLinked?: boolean; active: boolean; createdAt: string; lastLoginAt: string | null }
 
 export class AuthError extends Error {
   constructor(public readonly code: string, public readonly status: number, public readonly fields: Record<string, string> = {}) {
@@ -29,6 +30,8 @@ export const authMessages: Record<string, string> = {
   conflict: 'That username is already taken.',
   last_admin: 'Keep at least one active Admin.',
   cognito_required: 'Continue with your staff authenticator to sign in.',
+  invites_unavailable: 'Staff invitations are not configured yet. Contact the identity administrator.',
+  invitation_unconfirmed: 'An invitation may have been sent. Ask the identity administrator to check the account before inviting again.',
   cognito_provisioning_required: 'Ask the staff identity administrator to set up or recover this account.',
   network: 'Could not reach the server. Try again.',
   timeout: 'The server took too long to respond. Check your connection and try again.',
@@ -39,6 +42,8 @@ export const authMessages: Record<string, string> = {
 export const authMessage = (error: unknown) => error instanceof AuthError ? authMessages[error.code] ?? 'Something went wrong. Try again.' : 'Something went wrong. Try again.';
 
 let csrfToken: string | null = null;
+let invitations = false;
+export const staffInvitationsEnabled = () => invitations;
 let current: StaffUser | null = null;
 let signInMethod: StaffSignInMethod | null = null;
 let pendingRefresh: Promise<StaffUser | null> | null = null;
@@ -138,11 +143,14 @@ export { call as requestJson };
 function apply(data: SessionResponse | null) {
   signInMethod = null;
   if (typeof data?.authenticated === 'boolean') {
-    const method = data.signInMethod ?? 'password';
-    if (method === 'cognito' || method === 'password') signInMethod = method;
+    const method = data.signInMethod;
+    if (method === 'cognito' || method === 'cognito-app') signInMethod = method;
+    // Password-only responses are valid exclusively in offline verification builds.
+    else if (import.meta.env?.VITE_REQUIRE_STAFF_LOGIN === 'false' && (!method || method === 'password')) signInMethod = 'password';
   }
   current = signInMethod && data?.authenticated && data.user ? data.user : null;
   csrfToken = signInMethod && data?.authenticated && data.csrfToken ? data.csrfToken : null;
+  invitations = signInMethod === 'cognito-app' && current?.role === 'Admin' && data?.canInviteStaff === true;
   emit();
   return current;
 }
@@ -178,7 +186,7 @@ export async function logout(): Promise<string> {
   return result.signInMethod === 'cognito' && result.redirectTo ? result.redirectTo : '#/login';
 }
 export async function listAccounts(): Promise<StaffAccount[]> { return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts')).accounts; }
-export async function createAccount(input: { username: string; displayName: string; role: StaffRole; password: string }): Promise<StaffAccount> {
+export async function createAccount(input: { username: string; displayName: string; role: StaffRole } & ({ password: string } | { email: string })): Promise<StaffAccount> {
   return (await call<{ account: StaffAccount }>('POST', '/staff-accounts', input)).account;
 }
 export async function updateAccount(id: string, changes: { role?: StaffRole; active?: boolean; password?: string }): Promise<StaffAccount> {
