@@ -854,5 +854,21 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .status-in-review .uboard-status { background: #fdf0d2; color: #7a5200; }
 .status-closed .uboard-status { background: #e8ebf0; color: #4a5568; }
 
-/* Keep motion opt-in. Only a custom entrance replaces the built-in wordmark reveal. */
-.public-site .hero-wordmark[data-custom-entrance] { animation: none; }
+/* A delayed, transparent parent would swallow a short authored entrance.
+   Keep the other hero link's original timing when the group no longer moves. */
+.public-site .hero-wordmark[data-custom-entrance],
+.public-site .hero-description:has([data-custom-entrance]) { animation: none; }
+.public-site .reveal:has([data-custom-entrance]) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .hero-description:has([data-custom-entrance]) .action-row > :not([data-custom-entrance]) {
+    animation: arrive var(--motion-reveal) var(--ease-out) 100ms backwards;
+  }
+  .public-site .hero-description:has([data-custom-entrance]) .action-row > :focus {
+    /* Finish the stock animation without restarting it when focus moves on. */
+    animation-delay: -1s;
+  }
+}

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Edit individual entrances and exits in the Website editor
+
+Give authors independent Entrance and Exit settings in a single inspector. Share them across screen sizes and keep ordinary editing still. Respect Reduce Motion during manual and automatic playback. See [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) for the compatibility release and reversal steps.
+
 ## December 3, 2026 - Prepare hosted pages to store and display element motion
 
 Keep per-element entrance and exit settings in the existing page document. Use the same validator for drafts, imports and hosted publication. Ship a compatible reader before the authoring surface. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) describes reduced motion, focus recovery and rollback.

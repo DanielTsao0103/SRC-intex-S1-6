@@ -24,6 +24,7 @@ export function readElement(element:HTMLElement):ElementSelection {
  copy.querySelectorAll('br').forEach(node => node.replaceWith('\n'));
  const text = copy.textContent?.trim() || '';
  return {
+   screenReaderOnly: !!element.closest('.visually-hidden'),
    photo: isImage ? measurePhoto(element as HTMLImageElement, style) : undefined,
    id: element.dataset.editId!, text, href: element.dataset.editField === 'button' ? undefined : element.getAttribute('href') || undefined,
    field: element.dataset.editField as ElementSelection['field'],

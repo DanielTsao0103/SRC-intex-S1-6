@@ -2002,3 +2002,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T16:38:00Z-daniel-element-motion-support
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/element-motion-support`. Daniel requested editable entry and exit animations. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) records the confirmed request, project basis and decisions. The shared model, public renderer and PostgreSQL checks support optional motion, with no migration or publication of built-in content. Seven editor database tests passed, including fresh staff readback, visitor isolation, revision recovery and malformed settings. Next, confirm the deployment and ship inspector controls. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T16:44:40Z-daniel-animation-inspector
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/animation-inspector`. Daniel requested editable motion for elements entering and leaving the screen. [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) documents the inspector, release dependencies and checks with synthetic data. The guide explains how to play a change, try it by scrolling, save privately and remove one effect. We preserved the existing template, photo permissions and publishing workflow. See [status](status.md) and [decisions](decisions.md).
