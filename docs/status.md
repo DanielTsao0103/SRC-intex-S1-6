@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
+
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
 
 **December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
