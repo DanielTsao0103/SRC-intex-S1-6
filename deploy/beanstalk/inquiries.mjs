@@ -7,7 +7,7 @@ const support = new Map([['funding', 'FUND'], ['student projects', 'STUDENT'], [
 const statuses = new Map([['New', 'new'], ['Contacted', 'contacted'], ['In conversation', 'in_conversation'], ['Partner/Donor', 'partner_donor'], ['Closed', 'closed']]);
 const places = new Map([['United States', ['US', '']], ['United States — Utah', ['US', 'Utah']],
   ['Solomon Islands', ['SB', '']], ['Other', ['ZZ', '']]]);
-const sources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/mentorship']);
+const sources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/businesses', '#/mentorship']);
 const fieldLimits = { name: 200, email: 254, phone: 80, organization: 200, country: 80, range: 40, university: 200, message: 3000, source: 200 };
 const inputFields = new Set([...Object.keys(fieldLimits), 'type', 'individual', 'pillars', 'support', 'newsletter', 'consent']);
 const digest = (value) => createHash('sha256').update(value).digest('hex');

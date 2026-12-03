@@ -176,4 +176,10 @@ test('Work With Us persists consented intake, audited status and archive through
       (SELECT count(*)::int FROM src_course.audit_event WHERE object_ref=q.inquiry_ref AND action='archive' AND actor_account_id IS NOT NULL) AS audits
     FROM src_course.inquiry q JOIN src_course.inquiry_revision r USING (inquiry_id) WHERE q.inquiry_ref=$1`, [receipt.id]);
   assert.deepEqual(persisted, { archived: true, row_version: 3, message: payload.message, events: 2, audits: 1 });
+  const business = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
+    { ...payload, type: 'business', university: '', source: '#/businesses' });
+  assert.equal(business.status, 201);
+  const businessRef = (await business.json()).data.id;
+  const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
+  assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
 });
