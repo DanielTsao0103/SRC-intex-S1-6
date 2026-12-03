@@ -10,7 +10,7 @@ from argparse import ArgumentParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Page, Route, expect, sync_playwright
+from playwright.sync_api import Dialog, Page, Route, expect, sync_playwright
 
 
 ORIGIN = 'https://preview.test/'
@@ -40,6 +40,17 @@ def confirm(route: Route, reference: str) -> None:
 
 def check(page: Page, build: Path) -> None:
     posts: list[Route] = []
+    prompts: list[str] = []
+    approvals: list[bool] = []
+
+    def answer(dialog: Dialog) -> None:
+        prompts.append(dialog.message)
+        if approvals and approvals.pop(0):
+            dialog.accept()
+        else:
+            dialog.dismiss()
+
+    page.on('dialog', answer)
 
     def serve(route: Route) -> None:
         url = urlsplit(route.request.url)
@@ -71,6 +82,9 @@ def check(page: Page, build: Path) -> None:
     page.route('**/*', serve)
     fill(page, 'First test message')
     first = submit()
+    page.locator('footer a.footer-logo').press('Enter')
+    expect(page).to_have_url(FORM)
+    assert len(prompts) == 1 and 'reference' in prompts.pop()
     page.locator('form.inquiry-form').evaluate('form => form.requestSubmit()')
     assert first.request.post_data_json['message'] == 'First test message'
     first.abort()
@@ -80,6 +94,25 @@ def check(page: Page, build: Path) -> None:
     expect(page.locator('#consent')).to_be_checked()
     assert len(posts) == 1
 
+    # Revalidating and changing an uncertain request must not silently replace the retry key.
+    page.locator('#consent').uncheck()
+    page.get_by_role('button', name='Submit inquiry').click()
+    expect(page.locator('#consent-error')).to_be_visible()
+    expect(page.locator('form [role="alert"]')).to_contain_text('could not confirm')
+    page.locator('#consent').check()
+    page.locator('#message').fill('Changed while unconfirmed')
+    page.get_by_role('button', name='Submit inquiry').click()
+    assert len(prompts) == 1 and 'second inquiry' in prompts.pop()
+    assert len(posts) == 1
+    expect(page.locator('#message')).to_have_value('Changed while unconfirmed')
+    # A rejected correction cannot erase the first unknown request or replace its key.
+    approvals.append(True)
+    correction = submit()
+    assert len(prompts) == 1 and 'second inquiry' in prompts.pop()
+    correction.fulfill(status=422, json={'code': 'validation'})
+    expect(page.locator('form [role="alert"]')).to_contain_text('Check the submitted fields')
+    expect(page.locator('form [role="alert"]')).to_contain_text('could not confirm')
+    page.locator('#message').fill('First test message')
     retry = submit()
     key = first.request.headers['idempotency-key']
     assert retry.request.headers['idempotency-key'] == key
@@ -115,17 +148,55 @@ def check(page: Page, build: Path) -> None:
     page.go_forward()
     expect(page.locator('main strong')).to_have_text(SECOND)
 
+    assert not prompts  # Successful submissions and corrected 422s never prompt.
     fill(page, 'Delayed test message')
     delayed = submit()
+    with page.expect_event('dialog'):
+        page.go_back()
+    expect(page).to_have_url(FORM)
+    assert len(prompts) == 1 and 'reference' in prompts.pop()
+    expect(page.locator('#message')).to_have_value('Delayed test message')
+    expect(page.locator('#message')).to_be_disabled()
+    delayed.abort()
+    expect(page.locator('form [role="alert"]')).to_contain_text('could not confirm')
+    with page.expect_event('dialog'):
+        page.go_back()
+    expect(page).to_have_url(FORM)
+    assert len(prompts) == 1 and 'reference' in prompts.pop()
+    expect(page.locator('#message')).to_be_editable()
+    page.locator('#message').fill('Send a separate inquiry')
+    approvals.append(True)
+    separate = submit()
+    assert len(prompts) == 1 and 'second inquiry' in prompts.pop()
+    assert separate.request.headers['idempotency-key'] != delayed.request.headers['idempotency-key']
+    confirm(separate, 'INQ-00000000-0000-4000-8000-000000000003')
+    expect(page).to_have_url(DONE)
+    assert not prompts
+
+    fill(page, 'Stay during a request')
+    stayed = submit()
+    with page.expect_event('dialog'):
+        page.go_back()
+    confirm(stayed, 'INQ-00000000-0000-4000-8000-000000000004')
+    expect(page).to_have_url(DONE)
+    expect(page.locator('main strong')).to_have_text('INQ-00000000-0000-4000-8000-000000000004')
+    assert len(prompts) == 1 and 'reference' in prompts.pop()
+
+    fill(page, 'Leave during a request')
+    delayed = submit()
+    approvals.append(True)
     page.goto(ORIGIN + '#/contact')
     expect(page.locator('main h1')).to_contain_text('Get in touch')
+    assert len(prompts) == 1 and 'reference' in prompts.pop()
     with page.expect_event('requestfinished', predicate=lambda req: req == delayed.request):
-        confirm(delayed, 'INQ-00000000-0000-4000-8000-000000000003')
+        confirm(delayed, 'INQ-00000000-0000-4000-8000-000000000005')
     page.wait_for_load_state('networkidle')
     expect(page).to_have_url(ORIGIN + '#/contact')
     page.goto(DONE)
     expect(page.locator('main')).to_contain_text('No confirmation is available')
-    assert len(posts) == 6
+    page.get_by_role('link', name='Contact SR&C', exact=True).press('Enter')
+    expect(page.locator('main h1')).to_contain_text('Get in touch')
+    assert len(posts) == 10 and not prompts and not approvals
 
 
 if __name__ == '__main__':
@@ -143,5 +214,5 @@ if __name__ == '__main__':
                 check(tab, directory)
             finally:
                 tab.close()
-            print(f'PASS {width}px pending edits, retry, receipt history and delayed navigation')
+            print(f'PASS {width}px pending exits, changed and unchanged retries, receipt history and contact fallback')
         browser.close()

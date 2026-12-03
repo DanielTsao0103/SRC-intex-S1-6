@@ -2,7 +2,8 @@ import type { InquiryCreated, InquirySubmission } from '../../data/inquiries';
 import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inquiryApi';
 import { ApiError } from '../../data/http';
 import { StaffDemoNotice } from './Pages';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
@@ -46,7 +47,24 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState('');
   const pending = useRef(false);
-  const retry = useRef<{ body: string; key: string } | null>(null);
+  const [retry, setRetry] = useState<{ body: string; key: string; uncertain: boolean } | null>(null);
+  const [receipt, setReceipt] = useState<{ hash: string; submission: InquirySubmission; created: InquiryCreated } | null>(null);
+  useDraftWarning(liveInquiries && !receipt && (sending || Boolean(retry?.uncertain)),
+    'Leave without your reference? SR&C may already have received this inquiry. Cancel to stay and check.');
+
+  // Release the exit guard before navigating to the receipt. If a canceled Back
+  // is still restoring the form URL, wait for it instead of losing the reply.
+  useEffect(() => {
+    if (!receipt) return;
+    const { hash, submission, created } = receipt;
+    function finish() {
+      if (hash === window.location.hash) onSubmit(submission, created);
+    }
+    if (hash === window.location.hash) return finish();
+    window.addEventListener('hashchange', finish);
+    return () => window.removeEventListener('hashchange', finish);
+  }, [receipt, onSubmit]);
+
   function update<K extends keyof InquiryData>(key: K, value: InquiryData[K]): void { setData(old => ({ ...old, [key]: value })); }
   function changeType(type: string): void {
     // Clear conditional values so invisible answers cannot carry into another inquiry type.
@@ -71,22 +89,28 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
         pillars: [...data.pillars], support: [...data.support] };
       if (!liveInquiries) { onSubmit(submission); return; }
       const body = JSON.stringify(submission);
-      if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
+      const sameRequest = retry?.body === body;
+      if (retry?.uncertain && !sameRequest && !window.confirm(
+        'SR&C may already have received your original answers. Sending these changes could create a second inquiry. Send anyway?'
+      )) return;
+      const key = sameRequest ? retry.key : crypto.randomUUID();
       // A second submit can arrive before React disables the inputs.
       pending.current = true;
       setSending(true);
       const form = event.currentTarget;
       const submittedHash = window.location.hash;
       try {
-        const created = await liveInquiryApi().submit(submission, retry.current.key);
+        const created = await liveInquiryApi().submit(submission, key);
         // The server may have accepted this even if the visitor has moved on.
-        if (!form.isConnected || window.location.hash !== submittedHash) return;
+        if (!form.isConnected) return;
         if (!isReference(created.data.id)) throw new Error('Invalid inquiry reference.');
-        onSubmit(submission, created.data);
+        setReceipt({ hash: submittedHash, submission, created: created.data });
       } catch (error) {
         if (!form.isConnected) return;
-        const uncertain = 'We could not confirm your inquiry. Try again without changing your answers to avoid sending it twice.';
-        setFailure(error instanceof ApiError && ['validation', 'rate-limited'].includes(error.kind) ? error.message : uncertain);
+        const rejected = error instanceof ApiError && ['validation', 'rate-limited'].includes(error.kind);
+        if (rejected) setFailure(error.message);
+        // A rejected correction cannot tell us whether the earlier attempt arrived.
+        if (!rejected || !retry?.uncertain) setRetry({ body, key, uncertain: !rejected });
         pending.current = false;
         setSending(false);
       }
@@ -137,7 +161,9 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
       </fieldset>
       <p className="inquiry-privacy"><InquiryPrivacyLink label="Privacy information" />
         {!liveInquiries && ' This demo does not subscribe you or send a contact request.'}</p>
-      {failure && <p className="field-error" role="alert">{failure}</p>}
+      {!sending && (failure || retry?.uncertain) && <p className="field-error" role="alert">
+        {failure}{retry?.uncertain && ' We could not confirm your inquiry. Retry with your original answers to avoid sending it twice.'}
+      </p>}
       <button type="submit" disabled={sending}>{liveInquiries ? (sending ? 'Submitting…' : 'Submit inquiry') : 'Preview demo confirmation'}</button>
       {sending && <p role="status">Stay on this page for your inquiry reference.</p>}
     </form></>;
@@ -147,7 +173,7 @@ export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
   // Back and Forward must show only the reference attached to this history entry.
   const reference = isReference(savedReference) ? savedReference : null;
   if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
-    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab.</p>}
+    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab. <a href="#/contact">Contact SR&amp;C</a> before resending an inquiry.</p>}
     <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
   return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }
