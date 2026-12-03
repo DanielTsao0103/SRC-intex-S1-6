@@ -1,5 +1,9 @@
 # Decision register
 
+## Privacy page and data inventory — assistant proposal — 2026-12-03
+
+**Verified implementation:** `/privacy` has separate draft copy for the AWS live inquiry application and static demo. The page describes current inquiry fields, consent, staff access, archive behavior, staff sessions, and local-only field records; it identifies unknown retention and operational settings instead of asserting a policy. **Assistant proposal, not approved policy:** keep `/privacy` canonical, retain the internal field/processor inventory at [privacy/data-inventory.md](privacy/data-inventory.md), and leave the public page marked as a draft until SR&C confirms retention, AWS log/backup settings, the named privacy contact and request process, and the effective date. No deployment or publication was performed. [Implementation work log](ai-work-log.md).
+
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
 **Confirmed user direction:** continue beyond Seth's completed checkpoint using browser control/AWS CLI, preserving existing resources. This supersedes user-operated-only guidance for this continuation, not the existing course-demo architecture or evidence requirements. **Verified access limit:** available browser is signed into a different account; correct project identity is required. **Implementation boundary:** source publication or serving the current frontend does not establish real backend/database functionality. [Continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).
