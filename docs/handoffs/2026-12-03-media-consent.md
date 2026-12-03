@@ -26,3 +26,11 @@ If no qualifying grants exist, the hosted page shows an empty state. The standal
 On local HTTPS, Chromium opened the eligible page as a visitor. An Admin canceled first and the page remained available. After confirmation, an independent Admin saw the same actor and timestamp, Editor and Viewer sessions could not access the grant, and both a refreshed visitor and a new visitor lost the page. A direct SQL read counted one withdrawn grant, one audit and zero eligible page revisions.
 
 **Release limits.** The website returns API data with `Cache-Control: no-store`. The tests cover subsequent reads through this service. They do not recall an already displayed page, erase downloads, purge an external cache, delete stored images or prove that a separate object URL is private. The media custodian must verify storage, access and cache controls separately before treating CONS01 as complete. No real withdrawal, release, public file change or deployment was performed. The team should repeat acceptance in a controlled environment with a disposable grant, never a real person’s consent for testing.
+
+## Linked page copies
+
+The combined editor and consent check used an exhibit with one fictional media link. Before the fix, **Duplicate page** saved the copy without that link. Withdrawal hid the original while the copied exhibit text remained available to a visitor. The fixture contains no image bytes.
+
+Pages with media or field references anywhere in their revision history now show **Read only**. The hosted editor disables editing, restoration, duplication and publication for these pages. For an ordinary saved source, the first save of a duplicate includes the source identifier and version. The server checks the source again inside the creation transaction. Copies of unsaved copies retain the same source until saved.
+
+**Verified locally.** Six PostgreSQL checks passed, including stale source rejection, clean copy publication and linked copy rejection before and after withdrawal. Local Chrome verified the read-only controls, independent visitor readback of a clean copy and removal of the linked page after withdrawal. SQL retained the original link with zero eligible public rows and no detached duplicate. Previously detached copies and manually retyped material need independent review.

@@ -549,3 +549,5 @@ Next: restore a working scoped migration login through the existing administrato
 ## 2026-12-03 — Website media grants
 
 **Implementation choice for review.** Use the existing personal media consent grant for final, audited withdrawal by an Admin. The [scope and tests](handoffs/2026-12-03-media-consent.md) exclude field-linked grants, the operator-managed library and any inference about licensed or previously supplied photos. The public eligibility check must still apply when an old revision is restored.
+
+**Follow-up for review.** Apply the hosted editor’s existing linked-history restriction to duplication. Saving a copy from a stored source requires a current, unlinked source revision. See [the combined check](handoffs/2026-12-03-media-consent.md#linked-page-copies).

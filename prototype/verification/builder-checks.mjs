@@ -79,6 +79,18 @@ try {
   console.log('PASS import/export copies cannot mutate published revisions or caller-owned snapshots; imports support undo/redo and exclude staff records.');
 
   api.resetDemoState();
+  api.updateDemo(state => ({ ...state, editor: { ...state.editor,
+    home: { ...state.editor.home, version: 4, linked: true },
+    about: { ...state.editor.about, version: 7, linked: false },
+  } }));
+  assert.equal(api.createPage('Linked copy', '/linked-copy', 'home'), null);
+  const firstCopy = api.createPage('First copy', '/first-copy', 'about');
+  const secondCopy = api.createPage('Second copy', '/second-copy', firstCopy);
+  assert.deepEqual(page(firstCopy).copySource, { id: 'about', version: 7 });
+  assert.deepEqual(page(secondCopy).copySource, page(firstCopy).copySource);
+  console.log('PASS linked pages stay read-only and nested copies retain their source through the first save.');
+
+  api.resetDemoState();
   const created = api.createPage('Community learning', '/community-learning'); assert.ok(created);
   assert.equal(page(created).publishedRevision, 0);
   changeTitle(created, 'A new community chapter'); api.publishPage(created); assert.equal(page(created).publishedRevision, 0);
