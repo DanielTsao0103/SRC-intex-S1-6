@@ -1622,3 +1622,6 @@ Daniel asked Codex to verify and start building the application database. Compar
 - Stats on Home: numbers slightly smaller, labels larger (CSS only).
 - Replaced the archival Navy and Church Charities photos with SR&C-supplied photos from Ivy's zip: Volunteer hero, Work With Us hero, and a four-photo Volunteer gallery (classroom, small business class, office team, school group). Captions describe only what is visible; who, where, when, photographer and consent are marked ADDITIONAL INFO NEEDED. Removed the old service-cambodia, service-ecuador and solomon-learning images and updated credits.txt and journey-checks.
 - Not yet used from the zip: before and after home repair, WASH station, sink, bathroom, water tank, founders and field photos, and the founders bio and company profile (content already matches). Verification: all 18 suites pass.
+
+## 2026-12-03T02:50:00Z-ivy-logo-login
+- Public header: the logo now opens the staff login page (#/login). The separate "Log in" pill is gone, and Work With Us takes the blue pill style at the end of the nav. The login page (both the form and the signed-in view) has a "Back to home" link to the main site. Verification: all 18 suites pass.

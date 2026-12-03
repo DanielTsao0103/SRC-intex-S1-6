@@ -22,3 +22,6 @@
 .account-table td, .account-table th { vertical-align: middle; }
 .account-table select { min-height: 36px; }
 .account-table .inline-reset { display: flex; gap: 8px; margin-top: 8px; }
+.login-page .login-back { margin: 0 0 18px; font-size: 15px; }
+.login-page .login-back a { color: #0f2547; font-weight: 600; text-decoration: none; }
+.login-page .login-back a:hover, .login-page .login-back a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
