@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { inquiryTypes, pillars, typeLabels } from '../../fixtures/public';
 import { owners, statuses, type DemoInquiry, type Triage } from '../../fixtures/admin';
 import { historyLine, isOverdue, normalizedEmail, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
 import { Control, History, Panel, Table, timestamp, Title } from './shared';
+import { currentUser, subscribeAuth } from '../../data/authApi';
+import { liveInquiries, liveInquiryApi, secureInquiries, type StaffInquiry } from '../../data/inquiryApi';
+import { ApiError, type ApiResponse } from '../../data/http';
 
 export function Inquiries({ query }: { query: URLSearchParams }) {
+  return liveInquiries ? <LiveInbox query={query} /> : <DemoInquiries query={query} />;
+}
+function DemoInquiries({ query }: { query: URLSearchParams }) {
   const state = useDemoState();
   const searchInput = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState(query.get('q') || '');
@@ -54,9 +60,163 @@ export function Inquiries({ query }: { query: URLSearchParams }) {
   </>;
 }
 export function InquiryDetail({ id, query }: { id: string; query: URLSearchParams }) {
+  if (liveInquiries) return <LiveDetail key={id} id={id} query={query} />;
+  return <DemoInquiryDetail id={id} query={query} />;
+}
+function DemoInquiryDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const state = useDemoState(); const item = state.inquiries.find(row => row.id === id);
   const backHref = '#/admin/inquiries' + (query.size ? `?${query}` : '');
   return item ? <Detail key={`${id}-${state.role}`} item={item} backHref={backHref} /> : <><Title>Inquiry not found</Title><a href={backHref}>Return to inquiries</a></>;
+}
+
+function message(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'The inquiry service is temporarily unavailable.';
+}
+
+function LiveInbox({ query }: { query: URLSearchParams }) {
+  const [archived, setArchived] = useState(query.get('archived') === 'true');
+  const [search, setSearch] = useState(query.get('q') ?? '');
+  const [type, setType] = useState(query.get('type') ?? '');
+  const [status, setStatus] = useState(query.get('status') ?? '');
+  const [pillar, setPillar] = useState(query.get('pillar') ?? '');
+  const [owner, setOwner] = useState(query.get('owner') ?? '');
+  const [overdue, setOverdue] = useState(query.get('overdue') === 'true');
+  const [rows, setRows] = useState<StaffInquiry[]>([]);
+  const [next, setNext] = useState<string | null>(null);
+  const [pending, setPending] = useState(true);
+  const [failure, setFailure] = useState('');
+  const [refresh, setRefresh] = useState(0);
+  const generation = useRef(0);
+  const filters = { q: search.trim(), type, status, pillar, owner: owner.trim(), overdue: overdue ? 'true' : '' };
+  const filterQuery = new URLSearchParams(Object.entries({ ...filters, archived: archived ? 'true' : '' }).filter(([, value]) => value));
+  const readers = useSyncExternalStore(subscribeAuth, currentUser);
+
+  useEffect(() => {
+    if (!secureInquiries()) return;
+    const controller = new AbortController();
+    generation.current += 1;
+    setPending(true);
+    setRows([]);
+    setNext(null);
+    setFailure('');
+    const wait = setTimeout(() => {
+      liveInquiryApi().list(archived, undefined, controller.signal, { q: search.trim(), type, status, pillar, owner: owner.trim(), overdue: overdue ? 'true' : '' }).then(({ data }) => {
+        if (!controller.signal.aborted) { setRows(data.items); setNext(data.nextCursor); }
+      }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); })
+        .finally(() => { if (!controller.signal.aborted) setPending(false); });
+    }, 200);
+    return () => { clearTimeout(wait); controller.abort(); };
+  }, [archived, search, type, status, pillar, owner, overdue, refresh]);
+
+  async function more() {
+    if (!next || pending) return;
+    const version = generation.current;
+    setPending(true);
+    try {
+      const { data } = await liveInquiryApi().list(archived, next, undefined, filters);
+      if (version === generation.current) { setRows(old => [...old, ...data.items]); setNext(data.nextCursor); }
+    } catch (error) { if (version === generation.current) setFailure(message(error)); }
+    finally { if (version === generation.current) setPending(false); }
+  }
+  if (!secureInquiries()) return <><Title>Inquiries (Forms)</Title><p>Open the secure site to access the live inquiry inbox.</p></>;
+  return <><Title>Inquiries (Forms)</Title>
+    <div className="inbox-filters">
+      <Control label="Search inquiries"><input type="search" maxLength={100} placeholder={readers?.role === 'Viewer' ? 'Inquiry ID' : 'Name or inquiry ID'} value={search} onChange={e => setSearch(e.target.value)} /></Control>
+      <label className="check-label"><input type="checkbox" checked={archived} onChange={e => {
+        setArchived(e.target.checked);
+        if (e.target.checked) setOverdue(false);
+      }} />Archived inquiries</label>
+      {!archived && <label className="check-label"><input type="checkbox" checked={overdue} onChange={e => setOverdue(e.target.checked)} />Overdue only</label>}
+    </div>
+    <details className="inbox-advanced"><summary>More filters</summary><div className="admin-filters">
+      <Control label="Filter by type"><select value={type} onChange={e => setType(e.target.value)}><option value="">All types</option><option value="donor-funder">Donor and funder</option>{inquiryTypes.map(t => <option key={t} value={t}>{typeLabels[t]}</option>)}</select></Control>
+      <Control label="Filter by status"><select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
+      <Control label="Filter by pillar"><select value={pillar} onChange={e => setPillar(e.target.value)}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
+      <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setOwner(e.target.value)} /></Control>
+    </div></details>
+    {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
+    <p role="status">{pending ? 'Loading inquiries…' : !failure ? `${rows.length} inquiries loaded` : ''}</p>
+    <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
+      {rows.map(row => <tr key={row.id}><th scope="row"><a href={`#/admin/inquiries/${row.id}${filterQuery.size ? '?' + filterQuery : ''}`} onClick={() => {
+        window.history.replaceState(window.history.state, '', '#/admin/inquiries' + (filterQuery.size ? '?' + filterQuery : ''));
+      }}>{row.id}</a></th>
+        <td>{row.name}</td><td>{typeLabels[row.type]}</td><td>{row.status}</td><td>{row.owner}</td><td>{timestamp(row.received)}</td>
+        <td>{row.overdue ? <StatusBadge>Overdue</StatusBadge> : 'None'}</td></tr>)}
+    </Table>
+    {!pending && !failure && rows.length === 0 && <p>No inquiries match these filters.</p>}
+    {next && <button type="button" disabled={pending} onClick={more}>Load more inquiries</button>}
+  </>;
+}
+
+function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
+  const user = useSyncExternalStore(subscribeAuth, currentUser);
+  const [record, setRecord] = useState<ApiResponse<StaffInquiry> | null>(null);
+  const [status, setStatus] = useState<DemoInquiry['status']>('New');
+  const [failure, setFailure] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const back = '#/admin/inquiries' + (query.size ? '?' + query : '');
+  useEffect(() => {
+    if (!secureInquiries()) return;
+    const controller = new AbortController();
+    setFailure('');
+    liveInquiryApi().get(id, controller.signal).then(next => {
+      if (!controller.signal.aborted) { setRecord(next); setStatus(next.data.status); }
+    }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); });
+    return () => controller.abort();
+  }, [id, refresh]);
+  const item = record?.data;
+  async function save(archive: boolean) {
+    if (!record?.etag || busy) return;
+    setBusy(true); setFailure(''); setNotice('');
+    try {
+      if (archive) {
+        await liveInquiryApi().archive(id, record.etag);
+        setRecord({ data: { ...record.data, archived: true }, etag: null });
+        setConfirmArchive(false);
+        setNotice('Inquiry archived. Its submission and history are retained.');
+      } else {
+        const result = await liveInquiryApi().update(id, status, record.etag);
+        setRecord(result);
+        setStatus(result.data.status);
+        setNotice('Inquiry status saved.');
+      }
+    } catch (error) { setFailure(message(error)); }
+    finally { setBusy(false); }
+  }
+  if (!secureInquiries()) return <><Title>Inquiry</Title><p>Open the secure site to view this inquiry.</p></>;
+  const original = item?.original;
+  const canEdit = item && !item.archived && (user?.role === 'Admin' || user?.role === 'Editor');
+  return <><a className="cta-link" href={back}>Back to inquiries</a><Title>{item ? `Inquiry ${item.id}` : 'Inquiry'}</Title>
+    {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Reload inquiry</button></p>}
+    {notice && <p role="status">{notice}</p>}
+    {!item && !failure && <p role="status">Loading inquiry…</p>}
+    {item && <>
+      <p>{item.name} · {typeLabels[item.type]} · {item.status}</p>
+      {item.archived && <StatusBadge>Archived</StatusBadge>}
+      {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
+      <Panel title="Status and owner"><p>{item.owner}</p>{canEdit && <>
+        <Control label="Status"><select disabled={busy} value={status} onChange={e => setStatus(e.target.value as DemoInquiry['status'])}>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
+        <button type="button" disabled={busy || status === item.status} onClick={() => save(false)}>Update status</button>
+      </>}</Panel>
+      {original ? <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">
+        {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
+          'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
+          'Giving preference': original.range, 'University and program': original.university, Message: original.message,
+          'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
+          <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
+      </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}
+      {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
+      {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
+        {confirmArchive ? <><p>Move this inquiry out of the active queue and keep its history?</p>
+          <button type="button" disabled={busy} onClick={() => save(true)}>Confirm archive</button>{' '}
+          <button type="button" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button></> :
+          <button type="button" onClick={() => setConfirmArchive(true)}>Archive inquiry</button>}
+      </Panel>}
+    </>}
+  </>;
 }
 function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
   const state = useDemoState(); const readonly = state.role === 'Viewer';

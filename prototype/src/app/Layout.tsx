@@ -4,6 +4,7 @@ import { DemoBanner } from './DemoBanner';
 import { navigation, footerLinks } from './nav';
 import { useDemoState } from '../demo/state';
 import { safeHref } from '../editor/model';
+import { liveInquiries } from '../data/inquiryApi';
 
 const workPillars = [
   { label: 'Education', href: '#/pillars/education', image: 'education-kids', position: 'center 30%', line: 'School fees, uniforms and books from nursery to Form 7.' },
@@ -14,6 +15,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const state = useDemoState();
   const settings = preview ? state.site.draft : state.site.published;
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
+  const liveInquiryPage = liveInquiries && (/^\/(inquiry|admin\/inquiries)(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
   // External resources and inquiry forms are destinations, not editable page records.
   // Resolve editable pages from their published address so drafts never expose navigation.
   function visibleLink(href: string): boolean {
@@ -94,7 +96,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
-    {!preview&&<DemoBanner onReset={onReset} />}
+    {!preview && !liveInquiryPage && <DemoBanner onReset={onReset} />}
     <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);

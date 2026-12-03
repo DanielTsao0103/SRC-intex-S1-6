@@ -846,6 +846,10 @@ For future migrations Daniel uses the dedicated `intex/migrations/daniel-live` s
 The owner reported installing the 35 operational migrations through `101_android_pairing.sql` in private RDS, preserving staff accounts and sessions. Live database readiness and staff setup both returned ready. The latest observed successful GitHub deployment was `9434dff`; `INTEX_AUTO_DEPLOY` is enabled.
 
 The team CRUD integration branch imports the applied migration sources and grant map, adds a shared query/transaction and staff authorization path, removes runtime staff DDL and default seeding, and adds PostgreSQL 18 PR checks. The disposable database matched all 35 digests, 118 tables, 728 columns, 223 foreign keys and 27 views. HTTP CRUD, rejection cases, rollback, frontend build and ZIP contents passed locally. The branch awaits review and production verification. See the [contributor guide](backend/aws-intex-db-integration.md) and [work log](ai-work-log.md#2026-12-02t231000z--seth--team-database-crud).
+## 2026-12-02 — Work With Us vertical slice
+
+The Work With Us branch connects the existing inquiry form and staff inbox to the running schema contract. The local PostgreSQL 18 API and live-mode DOM checks covered create, view, status update and archive with synthetic data and the restricted runtime login. Production still requires the custom hostname’s HTTPS certificate and listener. See the [release handoff](handoffs/2026-12-02-work-with-us-crud.md).
+
 
 ## 2026-12-03T01:12:10Z - Live database build verified
 
@@ -886,6 +890,10 @@ Verified during the December 2 check that the production staff setup endpoint re
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
 
 **Verified follow-up.** A staff tab left open across the release could still show the old confirmation screen. Reloading that tab preserved its session and opened Staff overview automatically. [Browser reproduction](ai-work-log.md#2026-12-03t040243z-daniel-stale-staff-tab).
+
+## Integrated inquiry branch verification
+
+The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.
 
 ## December 2 live backend audit
 

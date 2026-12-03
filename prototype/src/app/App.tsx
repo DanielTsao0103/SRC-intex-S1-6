@@ -8,6 +8,7 @@ import { Inquiry, InquiryDone, type InquiryReceipt } from '../routes/public/Inqu
 import { Admin } from '../routes/admin';
 import { StaffGate } from '../routes/admin/StaffGate';
 import { addInquiry, resetDemoState, useDemoState } from '../demo/state';
+import { liveInquiries } from '../data/inquiryApi';
 import { FieldApp } from '../routes/field';
 import { focusAdminHeading } from './focusAdminHeading';
 export function App() {
@@ -42,7 +43,10 @@ export function App() {
   const knownOriginal=['/','/about','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/university-project-board','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
   const content = activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
     route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
-    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={value => { addInquiry(value); setReceipt({ type: value.type, source: value.source }); navigate('/inquiry/done'); }} /> :
+    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => { if (!liveInquiries) addInquiry(value);
+      setReceipt({ type: value.type, source: value.source, created });
+      navigate('/inquiry/done');
+      if (created) window.history.replaceState({ inquiryReference: created.id }, ''); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <StaffGate><Admin key={resetVersion} route={route} /></StaffGate> :
     route.path === '/login' ? <StaffGate /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :

@@ -1,3 +1,4 @@
+import { liveInquiries } from '../../data/inquiryApi';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
@@ -36,11 +37,11 @@ function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
       <a className="button-secondary" href="#/admin/settings">Settings</a>
     </nav>
     <h2>Work queues</h2>
-    <p>These counts use this session’s sample inquiries and field entries.</p>
+    <p>{liveInquiries ? 'Open a queue to check its current records.' : 'These counts use this session’s sample inquiries and field entries.'}</p>
     <div className="admin-metrics">{metrics.map(metric =>
       <section className="admin-panel" key={metric.label}>
         <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
-        <p className="admin-count">{metric.count} <span>demo data</span></p>
+        {(!liveInquiries || metric.href.startsWith('field-review')) && <p className="admin-count">{metric.count} <span>demo data</span></p>}
 
       </section>
     )}</div>

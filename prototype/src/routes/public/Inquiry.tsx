@@ -1,36 +1,41 @@
-import type { InquirySubmission } from '../../data/inquiries';
+import type { InquiryCreated, InquirySubmission } from '../../data/inquiries';
+import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inquiryApi';
 import { StaffDemoNotice } from './Pages';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
-export interface InquiryReceipt { type: InquiryType; source: string }
+export interface InquiryReceipt { type: InquiryType; source: string; created?: InquiryCreated }
 type InquiryData = Omit<InquirySubmission, 'type' | 'source'> & { type: InquiryType | '' };
 function isType(value: string): value is InquiryType { return inquiryTypes.some(type => type === value); }
 function freshData(type: string): InquiryData {
   return { type: isType(type) ? type : '', name: '', email: '', phone: '', individual: !['university', 'business', 'funder'].includes(type), organization: '', country: '', pillars: [], support: [], range: '', university: '', message: '', newsletter: false, consent: false };
 }
 function validate(data: InquiryData): FormErrors {
+  const sample = liveInquiries ? '' : 'sample ';
   const errors: FormErrors = {};
   if (!data.type) errors.type = 'Choose an inquiry type.';
-  if (!data.name.trim()) errors.name = 'Enter a sample name.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errors.email = 'Enter a valid sample email address.';
-  if (!data.individual && !data.organization.trim()) errors.organization = 'Enter a sample organization and role.';
+  if (!data.name.trim()) errors.name = `Enter a ${sample}name.`;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim())) errors.email = `Enter a valid ${sample}email address.`;
+  if (!data.individual && !data.organization.trim()) errors.organization = `Enter a ${sample}organization and role.`;
   if (!data.country) errors.country = 'Choose a country / state.';
   if (!data.pillars.length) errors.pillars = 'Choose at least one pillar of interest.';
   if (!data.support.length) errors.support = 'Choose at least one type of support.';
   if (['donor', 'funder'].includes(data.type) && !data.range) errors.range = 'Choose a giving preference.';
-  if (data.type === 'university' && !data.university.trim()) errors.university = 'Enter a sample university and program.';
-  if (!data.message.trim()) errors.message = 'Enter a sample message.';
-  if (!data.consent) errors.consent = 'Consent to be contacted is required for this demo step.';
+  if (data.type === 'university' && !data.university.trim()) errors.university = `Enter a ${sample}university and program.`;
+  if (!data.message.trim()) errors.message = `Enter a ${sample}message.`;
+  if (!data.consent) errors.consent = liveInquiries ? 'Consent to be contacted is required.' : 'Consent to be contacted is required for this demo step.';
   return errors;
 }
-export function Inquiry({ initialType, source, onSubmit }: { initialType: string; source: string; onSubmit: (submission: InquirySubmission) => void }) {
+export function Inquiry({ initialType, source, onSubmit }: { initialType: string; source: string; onSubmit: (submission: InquirySubmission, created?: InquiryCreated) => void }) {
   const [data, setData] = useState<InquiryData>(() => freshData(initialType));
   const [errors, setErrors] = useState<FormErrors>({});
   const [attempt, setAttempt] = useState<number>(0);
   const [notice, setNotice] = useState<string>('');
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState('');
+  const retry = useRef<{ body: string; key: string } | null>(null);
   function update<K extends keyof InquiryData>(key: K, value: InquiryData[K]): void { setData(old => ({ ...old, [key]: value })); }
   function changeType(type: string): void {
     // Clear conditional values so invisible answers cannot carry into another inquiry type.
@@ -42,23 +47,39 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     setData({ ...sample, name: 'Demo Person (fictional)', email: 'demo.person@example.com', organization: 'Example Organization — sample coordinator', country: 'Solomon Islands', pillars: ['Education'], support: ['expertise'], range: ['donor', 'funder'].includes(sample.type) ? 'Range 1' : '', university: sample.type === 'university' ? 'Example University — fictional demo program' : '', message: 'Fictional demonstration inquiry. Please do not contact anyone.', consent: false });
     setErrors({}); setNotice('Sample data filled. Check the contact-consent box yourself to continue.');
   }
-  function submit(event: FormEvent<HTMLFormElement>): void {
+  async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (sending) return;
+    setFailure('');
     const next = validate(data); setErrors(next); setAttempt(value => value + 1);
     if (!Object.keys(next).length && data.type) {
-      // Pass typed state directly; future adapters must repeat validation on the server.
-      onSubmit({ ...data, type: data.type, source,
+      const submission = { ...data, type: data.type, source,
         organization: data.individual ? '' : data.organization,
         range: ['donor', 'funder'].includes(data.type) ? data.range : '',
         university: data.type === 'university' ? data.university : '',
-        pillars: [...data.pillars], support: [...data.support] });
+        pillars: [...data.pillars], support: [...data.support] };
+      if (!liveInquiries) { onSubmit(submission); return; }
+      const body = JSON.stringify(submission);
+      if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
+      setSending(true);
+      try {
+        const created = await liveInquiryApi().submit(submission, retry.current.key);
+        onSubmit(submission, created.data);
+      } catch (error) {
+        setFailure(error instanceof Error ? error.message : 'Could not submit your inquiry. Please try again.');
+      } finally {
+        setSending(false);
+      }
     }
   }
   const described = (id: string): string | undefined => errors[id] ? `${id}-error` : undefined;
   function textInput(id: 'name' | 'email' | 'phone' | 'organization' | 'university', label: string, required = true) {
-    return <Field id={id} label={label} required={required} error={errors[id]}><input id={id} name={id} type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'} inputMode={id === 'phone' ? 'tel' : undefined} value={data[id]} required={required} aria-invalid={Boolean(errors[id])} aria-describedby={described(id)} maxLength={300} onChange={event => update(id, event.target.value)} /></Field>;
+    return <Field id={id} label={label} required={required} error={errors[id]}><input id={id} name={id} type={id === 'email' ? 'email' : id === 'phone' ? 'tel' : 'text'} inputMode={id === 'phone' ? 'tel' : undefined} value={data[id]} required={required} aria-invalid={Boolean(errors[id])} aria-describedby={described(id)} maxLength={liveInquiries ? (id === 'phone' ? 80 : id === 'email' ? 254 : 200) : 300} onChange={event => update(id, event.target.value)} /></Field>;
   }
-  return <><h1 tabIndex={-1}>Demo inquiry</h1><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p>
+  if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
+  return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
+    {liveInquiries ? <p>SR&amp;C staff use your details to review and respond to your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
+    {failure && <p role="alert">{failure}</p>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form noValidate autoComplete="off" onSubmit={submit}>
       <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
@@ -67,24 +88,29 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
         update('individual', event.target.checked); setErrors(old => { const next = { ...old }; delete next.organization; return next; });
       }} />I am inquiring as an individual (optional)</label>
       {!data.individual && textInput('organization', 'Organization and role')}
-      <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">Choose a demo location</option><option>United States</option><option>United States — Utah (demo state)</option><option>Solomon Islands</option><option>Other</option></select></Field>
+      <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">{liveInquiries ? 'Choose a location' : 'Choose a demo location'}</option><option>United States</option><option>{liveInquiries ? 'United States — Utah' : 'United States — Utah (demo state)'}</option><option>Solomon Islands</option><option>Other</option></select></Field>
       <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
       <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
-      {['donor', 'funder'].includes(data.type) && <Field id="range" label="Giving range" error={errors.range}><select id="range" required value={data.range} aria-invalid={Boolean(errors.range)} aria-describedby={described('range')} onChange={event => update('range', event.target.value)}><option value="">Choose a range or discuss first</option><option value="discuss">I’d like to discuss this first</option>{['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range => <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}</select></Field>}
+      {['donor', 'funder'].includes(data.type) && <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} error={errors.range}><select id="range" required value={data.range} aria-invalid={Boolean(errors.range)} aria-describedby={described('range')} onChange={event => update('range', event.target.value)}><option value="">{liveInquiries ? 'Choose your preference' : 'Choose a range or discuss first'}</option><option value="discuss">I’d like to discuss this first</option>{!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range => <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}</select></Field>}
       {data.type === 'university' && textInput('university', 'University and program')}
       <Field id="message" label="Message" error={errors.message}>
-        {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment. Use fictional details in this demo.</p>}
+        {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment.{!liveInquiries && ' Use fictional details in this demo.'}</p>}
         <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
       </Field>
-      <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>
-      <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />I consent to be contacted (required, demo only)</label>
+      {!liveInquiries && <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>}
+      <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />{liveInquiries ? 'SR&C may contact me about this inquiry (required)' : 'I consent to be contacted (required, demo only)'}</label>
       {errors.consent && <p id="consent-error" className="field-error">{errors.consent}</p>}
       {/* Production must capture and validate source page server-side; this is just the previous demo route. */}
       <input type="hidden" name="sourcePage" value={source} />
-      <p><a href="#/privacy">Privacy information</a>. These checkboxes demonstrate consent; they create no subscription or contact request.</p>
-      <button type="submit">Preview demo confirmation</button>
+      <p><a href="#/privacy">Privacy information</a>.{!liveInquiries && ' These checkboxes demonstrate consent; they create no subscription or contact request.'}</p>
+      <button type="submit" disabled={sending}>{liveInquiries ? (sending ? 'Submitting…' : 'Submit inquiry') : 'Preview demo confirmation'}</button>
     </form></>;
 }
 export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
+  const savedReference = window.history.state?.inquiryReference;
+  const reference = receipt?.created?.id ?? (typeof savedReference === 'string' && /^INQ-[a-f0-9-]{36}$/.test(savedReference) ? savedReference : null);
+  if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
+    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab.</p>}
+    <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
   return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }
