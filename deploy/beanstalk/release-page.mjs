@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 function uniqueTag(html, pattern, kind) {
   const matches = [...html.matchAll(pattern)];
@@ -46,5 +47,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [, , dist, output] = process.argv;
   checkBuildModes(JSON.parse(readFileSync(join(dist, 'build-modes.json'), 'utf8')));
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
-  writeFileSync(output, releasePage(html, file => readFileSync(join(dist, 'assets', file), 'utf8')));
+  const entry = releasePage(html, file => readFileSync(join(dist, 'assets', file), 'utf8'));
+  writeFileSync(output, entry);
+  // Pay the full compression cost once in CI, away from instance startup and requests.
+  writeFileSync(output + '.br', brotliCompressSync(entry, { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }));
 }

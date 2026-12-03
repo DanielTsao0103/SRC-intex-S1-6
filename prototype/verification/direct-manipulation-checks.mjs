@@ -67,6 +67,21 @@ const handle = label => d.querySelector(`[aria-label="${label}"]`);
 async function begin() { pointer(target(), 'pointerdown', 100, 100); await wait(); pointer(w, 'pointermove', 125, 140); await wait(); }
 
 try {
+  await check('photo points stay paired, bounded and image-only through inheritance', async () => {
+    const api = w.testLayout;
+    const valid = { desktop: { focalX: 0, focalY: 28.5 }, mobile: { focalX: 100, focalY: 0 } };
+    assert.equal(api.validElementLayouts(valid, 'field-image'), true);
+    assert.equal(api.validElementLayouts(valid, 'field-title'), false);
+    for (const invalid of [
+      { focalY: 12 }, { focalX: 20 }, { focalX: -1, focalY: 3 }, { focalX: 83, focalY: 101 },
+      { focalX: '50%', focalY: 20 }, { focalX: NaN, focalY: 10 },
+    ]) assert.equal(api.validElementLayouts({ tablet: invalid }, 'field-image'), false);
+    const style = size => api.elementDeclarations(api.effectiveLayout(valid, size))['object-position'];
+    assert.equal(style('desktop'), '0% 28.5%');
+    assert.equal(style('tablet'), '0% 28.5%');
+    assert.equal(style('mobile'), '100% 0%');
+    assert.equal(api.elementDeclarations({})['object-position'], undefined);
+  });
   await check('layout inheritance preserves both axes and rejects invalid property/value payloads', async () => {
     const api = w.testLayout;
     const inherited = api.effectiveLayout({ desktop: { x: 10, y: 20, width: 150 }, tablet: { x: 30 }, mobile: { width: 100 } }, 'mobile');

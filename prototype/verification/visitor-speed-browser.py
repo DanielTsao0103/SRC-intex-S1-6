@@ -22,8 +22,11 @@ def measure(page: Page, base: str, route: str, slow: bool) -> dict:
           window.largestPaint = list.getEntries().at(-1).startTime;
         }).observe({type: 'largest-contentful-paint', buffered: true});
         function checkTitle() {
-          const title = document.querySelector('main h1, h1');
-          if (title?.innerText.trim() && title.getBoundingClientRect().height) {
+          // The home h1 is clipped for screen readers. Time the visible wordmark instead.
+          const title = document.querySelector('main .hero-wordmark-text') ?? document.querySelector('main h1, h1');
+          const box = title?.getBoundingClientRect();
+          if (title?.innerText.trim() && !title.closest('.visually-hidden') && box.width && box.height &&
+              box.top < innerHeight && box.bottom > 0 && title.checkVisibility({opacityProperty: true, visibilityProperty: true})) {
             window.headingTime = performance.now();
           } else requestAnimationFrame(checkTitle);
         }

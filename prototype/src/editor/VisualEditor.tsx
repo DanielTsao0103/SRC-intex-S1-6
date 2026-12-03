@@ -50,6 +50,7 @@ import { PreviewFrame } from './PreviewFrame';
 import { timestamp, Title } from '../routes/admin/shared';
 import { CanvasSettings } from './CanvasSettings';
 import { PhotoReview } from './PhotoReview';
+import { replacePhoto } from './photoFrame';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
 import './editor.css';
 import './studio.css';
@@ -1197,7 +1198,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   images={images}
                   disabled={!editable}
                   apply={(image) => {
-                    update({ image });
+                    if (image === selected.image) return;
+                    update(replacePhoto(selected, image));
                     setNotice('Photo updated in the draft.');
                   }}
                 />

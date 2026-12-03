@@ -5,16 +5,16 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { brotliDecompressSync, gunzipSync } from 'node:zlib';
+import { brotliCompressSync, brotliDecompressSync, gunzipSync } from 'node:zlib';
 import express from 'express';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const html = Buffer.from('<!doctype html><title>SR&amp;C</title>' + '<p>Fictional entry</p>'.repeat(100));
 
 /** Use raw HTTP so browser-style transparent decoding cannot hide a bad header. */
-async function start(t, directory) {
+async function start(t, directory, packedFile) {
   const app = express();
-  registerWebsiteEntry(app, html);
+  registerWebsiteEntry(app, html, packedFile);
   if (directory) {
     registerFieldAssets(app, join(directory, 'field', 'assets'));
     app.use(express.static(directory));
@@ -41,7 +41,10 @@ test('negotiates smaller lossless HTML and keeps an uncompressed fallback', asyn
   assert.deepEqual(plain.body, html);
   for (const [accept, encoding, decode] of [
     ['br, gzip', 'br', brotliDecompressSync],
-    ['gzip, br', 'gzip', gunzipSync],
+    ['gzip, deflate, br, zstd', 'br', brotliDecompressSync],
+    ['gzip;q=0.9, br;q=0.9', 'br', brotliDecompressSync],
+    ['gzip, br;q=0.5', 'gzip', gunzipSync],
+    ['gzip', 'gzip', gunzipSync],
     ['gzip, br;q=0', 'gzip', gunzipSync],
   ]) {
     const { status, headers, body } = await read('/index.html', { 'Accept-Encoding': accept });
@@ -55,6 +58,22 @@ test('negotiates smaller lossless HTML and keeps an uncompressed fallback', asyn
     assert.deepEqual(decode(body), html);
   }
   assert.equal((await read('/', { 'Accept-Encoding': 'identity;q=0, *;q=0' })).status, 406);
+});
+
+test('ships the exact packaged Brotli bytes and never serves an unrelated or damaged copy', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'packed-entry-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const file = join(directory, 'website.br');
+  const packed = brotliCompressSync(html);
+  const headers = { 'Accept-Encoding': 'gzip, deflate, br' };
+  for (const bytes of [packed, brotliCompressSync('Old page'), Buffer.from('damaged')]) {
+    writeFileSync(file, bytes);
+    const read = await start(t, undefined, file);
+    const response = await read('/', headers);
+    assert.equal(response.headers['content-encoding'], 'br');
+    assert.deepEqual(brotliDecompressSync(response.body), html);
+    if (bytes === packed) assert.deepEqual(response.body, packed);
+  }
 });
 
 test('supports HEAD and conditional requests without taking over field or API routes', async t => {

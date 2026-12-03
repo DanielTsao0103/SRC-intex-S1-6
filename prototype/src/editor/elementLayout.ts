@@ -19,6 +19,8 @@ export interface ElementLayout {
   paddingX?: number;
   paddingY?: number;
   textAlign?: number;
+  focalX?: number;
+  focalY?: number;
 }
 export type ElementLayouts = Partial<Record<Breakpoint, ElementLayout>>;
 export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]> = {
@@ -39,6 +41,8 @@ export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]
   paddingX: [0, 200],
   paddingY: [0, 200],
   textAlign: [0, 2],
+  focalX: [0, 100],
+  focalY: [0, 100],
 };
 // Colors are packed RGB integers. Documents contain no raw CSS declarations.
 const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign']);
@@ -56,7 +60,7 @@ export function bounded(key: keyof ElementLayout, value: number): number {
   const n = Math.max(layoutBounds[key][0], Math.min(layoutBounds[key][1], value));
   return integers.has(key) ? Math.round(n) : Math.round(n * 100) / 100;
 }
-export function validElementLayouts(value: unknown): boolean {
+export function validElementLayouts(value: unknown, elementId?: string): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   return Object.entries(value).every(
     ([breakpoint, style]) =>
@@ -64,6 +68,9 @@ export function validElementLayouts(value: unknown): boolean {
       !!style &&
       typeof style === 'object' &&
       !Array.isArray(style) &&
+      // A point is one override. Never mix axes from different viewports.
+      (Object.hasOwn(style, 'focalX') === Object.hasOwn(style, 'focalY')) &&
+      (!Object.hasOwn(style, 'focalX') || elementId === 'field-image') &&
       Object.entries(style).every(
         ([key, n]) =>
           Object.hasOwn(layoutBounds, key) &&
@@ -87,6 +94,8 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
     if (style[key] !== undefined)
       result[{ width: 'width', height: 'height', fontSize: 'font-size', radius: 'border-radius' }[key]] =
         `${style[key]}px`;
+  if (style.focalX !== undefined && style.focalY !== undefined)
+    result['object-position'] = `${style.focalX}% ${style.focalY}%`;
   if (style.rotate !== undefined) result.rotate = `${style.rotate}deg`;
   if (style.opacity !== undefined) result.opacity = String(style.opacity);
   if (style.layer !== undefined) {

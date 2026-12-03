@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
+
+Send the original HTML with the browser’s preferred supported encoding. Break equal preferences in favor of prebuilt Brotli. Keep the public page API live for consent checks. Deploy both readers and writers of a photo position before letting staff set one. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) covers rollout order and recovery.
+
 ## December 3, 2026 - Follow up on repeat inquiries and export filtered results
 
 Use only the saved submitter relationship to link histories. Keep each inquiry’s original responses, notes and status separate. The first export is an operational report capped at 5,000 matching rows with no contact fields. Return a clear limit instead of a partial download. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) explains the choices and cancellation behavior.
