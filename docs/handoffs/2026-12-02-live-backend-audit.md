@@ -1,5 +1,13 @@
 # SR&C live backend audit
 
+## Hosted field training verified
+
+On December 2, 2026, Mountain time, the course site deployed `c83a4e5` from [PR #36](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/36). Elastic Beanstalk reported Ready and Green, and RDS was available. The deployment verified the running version, database readiness and staff setup. The previous application version was `9f3fbf5`. [Release run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47039241534)
+
+An Admin paired two dedicated training Editors and verified account recovery by resetting each password. The recorder queued one synthetic Education visit, reloaded, sent it and received revision 1. The saved revision appeared again after reload. The recorder had read-only review access. A separate reviewer approved the visit privately. Both accounts independently reloaded the same decision and reason. The Admin then disabled both accounts and verified that the pairing remained available for reuse. [Access and recovery guide](field-training-access.md)
+
+The six previously archived test inquiries survived deployment, including the Contacted status on the donor inquiry. This verification covers private text visits in the training project. General field operations and media delivery still require separate acceptance. The [inquiry follow-up](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/32), [website publishing](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/33), [staff overview](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/34) and [consent changes](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/35) were in review at this release.
+
 ## Hosted release follow-up
 
 The December 2 audit below describes build `76482e6`. The team subsequently released the [field recorder patch](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) and the [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31). The combined GitHub tree matched a separate merge of the two reviewed revisions. Each deployment passed PostgreSQL tests, packaging, and checks for the active application version, database readiness and staff setup. Both releases used the existing schema.
