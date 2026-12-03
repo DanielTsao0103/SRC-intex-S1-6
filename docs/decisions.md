@@ -879,3 +879,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 published header links
 
 Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).
+
+## December 3 staff email handoff
+
+**Daniel/team request and implementation choices.** Daniel asked to begin integrating Drew’s handoff. Reuse the existing email queue and approved AI record. Keep Drew’s AI contract unchanged. Only a deliberate send of an approved version can become a staff reply, and the reminder stays active until provider acceptance. Admin sends donor updates to one eligible subscriber at a time. [Verification and remaining activation work](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends).

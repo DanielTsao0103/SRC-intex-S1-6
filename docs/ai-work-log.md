@@ -2282,3 +2282,9 @@ Daniel asked Codex to verify the path from the editing workshop to the public we
 
 - Verified one linked active Admin and four active accounts still awaiting links. The operator authorized cutover with those four accounts awaiting onboarding. Isolated recovery and MFA-capable rollback passed.
 - Package the live origin, staff mode and Cognito identifiers with the new code so the existing fleet does not receive incompatible settings before rollout. The package uses a server-side Secrets Manager reference. Check the GitHub deployment and both app readiness endpoints after merge.
+
+## 2026-12-03T22:03:32Z-daniel-reviewed-email
+
+**Daniel/team request.** Daniel asked Codex to read Drew’s SR&C Email System Handoff and begin the implementation. On `daniel/inquiry-email-plan`, `3a05664` adds approved staff and donor sends, recipient preferences, attempt history and bounded dispatch. Merge `b14ceb7` incorporates the team’s MFA and branding through `788dec1`. Drew’s AI runtime, UI and configuration match main. See the [implementation and verification record](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends), [status](status.md), [decision](decisions.md#december-3-staff-email-handoff) and [API contract](backend/api-contract.md).
+
+**Verified locally.** All 27 website suites and 59 backend and release tests passed. Database policy prevented obsolete sends. Browser capture and opt-out passed on the isolated fixture. A locally assembled release passed boot and database checks. Real delivery, hosted MFA and the Windows packaging job were outside this verification. Daniel and SR&C need to confirm sending addresses. Database and AWS owners still need to approve migration 104, SES access, feedback handling and activation. No production mail, cloud changes, external publication or Trello save occurred.

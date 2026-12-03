@@ -2,6 +2,20 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## Drew’s handoff and reviewed sends
+
+**Local implementation at `3a05664` reconciled with main `788dec1` in `b14ceb7`.** Daniel requested a build based on Drew’s “SR&C Email System Handoff.” Its operational instructions did not authorize publication, deployment, account changes or external messages. This section updates the earlier build notes below.
+
+- A new inquiry records evidence of contact consent only. It never subscribes the sender to newsletters or reverses a withdrawal. When sending is enabled the same transaction records the confirmation and staff alert. The latest template includes a validated greeting when appropriate and the full inquiry reference. The alert gives the topic, reference and staff link.
+- In **Inquiries**, open an inquiry, correct and approve a reply, then choose **Load approved drafts and history** and **Preview email**. Admin and Editor can queue one reviewed version to the saved recipient. In **Email**, Admin can choose one eligible newsletter subscriber per approved donor update. Existing manual copy remains available. Addresses and content come from the database. The preview hides the private preference token. Refresh history after queueing.
+- The [adapter](../../deploy/beanstalk/reviewed-mail.mjs) retains Drew’s serialized approval for the database checks. The recipient sees the approved content, applicable protected figures, evidence links and private preferences. The [worker](../../deploy/beanstalk/inquiry-mail.mjs) checks policy after claiming, before provider contact. Only accepted reviewed replies record a staff response. An uncertain attempt needs provider investigation. Only confirmed throttling receives automated retries and one further Admin retry after exhaustion.
+- Drew’s runtime files, provider, prompts, model and automatic triage setting match main. **No new AI fields are required.** The form uses the original submission, existing triage topic if relevant and the sender’s final selection. This supersedes the experimental participant field in the first local implementation.
+- Opening the [preferences page](../../prototype/src/routes/public/MailLinks.tsx) changes nothing. A deliberate withdrawal stops the chosen category for that address. No anonymous re-enrollment is offered.
+
+**Local verification.** All 27 website suites and 59 backend and release tests passed. Six requests reached a simulated transport in 8–31 ms. A synthetic browser click reached capture in 41 ms. Two workers handled one reviewed reply without duplication. Queueing or capturing left the reminder active. Simulated acceptance recorded a response. A changed inquiry and a withdrawn donor source prevented queued sends. Tests exercised a valid donor update, guest resubmission after withdrawal and an ambiguous timeout. The browser used the separate offline staff fixture. A dashboard field-summary request returned 404 in that fixture, which omitted the unrelated field router. The MFA-enabled build correctly declined the password-only fixture. Local startup and PostgreSQL readback passed on a directory assembled from the package manifest. The Windows ZIP job, hosted employee sign-in, live AI, SES feedback and inbox latency remain unverified.
+
+**Activation remains off.** Follow the owner and SES steps below. The earlier SES check found sandbox access and no verified sender. Confirm the domain, sender, reply inbox and fallback, and test with authorized recipients before activation. The new code does not import an inbox or backfill old submissions. Earlier contacts without evidence of permission stay ineligible. A local test transport is injected only into fixtures.
+
 ## Local implementation
 
 **Confirmed direction from Daniel.** Build a consistent confirmation for all website inquiries. Invite the sender to complete a tailored partnership form, use AI to help identify whom they represent and aim to send within two seconds. Direct messages to an existing mailbox remain a separate intake channel.
