@@ -183,6 +183,13 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       exit: { effect: 'right', duration: 1200, delay: 1000, distance: 120 },
     };
     moving.sections[0].elements['field-body'] = { motion: { exit: { effect: 'fade', duration: 250, delay: 0 } } };
+    moving.sections[0].elements['field-title'].motion.path = {
+      trigger: 'scroll', unit: '%', from: { x: 56, y: 12, opacity: 30 }, to: { x: 0, y: 0, opacity: 100 },
+      start: 84, end: 48, duration: 800, delay: 0, easing: 'ease-in-out',
+    };
+    moving.sections[0].elements['copy-first'] = { copy: 'text', text: 'A separate caption', motion: { path: false } };
+    moving.sections[0].elements['copy-second'] = { copy: 'link', text: 'Our work', href: '#/about' };
+    moving.sections[0].groups = [['field-title', 'field-body'], ['copy-first', 'copy-second']];
 
     assert.equal((await save(0, still)).status, 200);
     assert.equal((await release(1, 1)).status, 200);
@@ -225,6 +232,27 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       const response = await save(motion);
       assert.equal(response.status, 422, JSON.stringify(motion));
       assert.equal((await response.json()).code, 'invalid_page');
+    }
+    const path = {
+      trigger: 'scroll', unit: '%', from: { x: 56, y: 0, opacity: 100 }, to: { x: 0, y: 0, opacity: 100 },
+      start: 84, end: 48, duration: 800, delay: 0, easing: 'linear',
+    };
+    for (const patch of [
+      { trigger: 'unknown' }, { unit: 'cm' }, { start: 48 }, { end: 120 }, { start: 32.5 },
+      { from: { ...path.from, x: 301 } }, { to: { ...path.to, opacity: -1 } }, { easing: 'bounce' },
+      { duration: 5001 }, { delay: 3001 }, { from: null }, { extra: true },
+    ]) assert.equal((await save({ path: { ...path, ...patch } })).status, 422, JSON.stringify(patch));
+    for (const groups of [[['field-title']], [['field-title', 'field-title']],
+      [['a', 'b'], ['b', 'c']], [['a', 'field-image']], [['field-title', 'copy-absent']]]) {
+      page.sections[0].groups = groups;
+      assert.equal((await save({ path })).status, 422, JSON.stringify(groups));
+    }
+    delete page.sections[0].groups;
+    for (const copy of [{ copy: 'link', text: 'Missing target' }, { copy: 'text', text: '  ' },
+      { copy: 'text', text: 'Body', href: '#/about' }, { copy: 'photo', text: 'Image' }]) {
+      page.sections[0].elements = { 'copy-first': copy };
+      const r = await request('/pages/page-timing-test/draft', editor, { version: 0, document: page });
+      assert.equal(r.status, 422);
     }
     assert.equal((await save({ enter: slide })).status, 200, 'The first valid draft still starts at version zero');
   });

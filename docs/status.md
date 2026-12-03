@@ -2,6 +2,8 @@
 
 **December 3 · [Mandatory staff MFA](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).** [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) replaces password-only onboarding with an Admin invitation and requires authenticator verification on every new sign-in. The local Admin-to-Admin test passed with simulated Cognito and disposable PostgreSQL. Keep production on hold pending the project pool, permissions, migrations, verified existing staff links and a real invitation rehearsal.
 
+**December 3 · Prepare the site to read scroll paths, groups and copies.** [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the compatible reader. Verify its release before the editor can write the new fields.
+
 **December 3 · Edit individual entrances and exits in the Website editor.** [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) covers effects, timing, playback, private drafts and publication. Use the linked deployment run and a matching live package to confirm rollout. Existing content keeps its original appearance unless an editor publishes a change.
 
 **December 3 · Prepare hosted pages to store and display element motion.** [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) covers animation validation, playback and the rollout order. This compatibility release has no authoring controls. Let it settle across the environment before enabling the inspector.
