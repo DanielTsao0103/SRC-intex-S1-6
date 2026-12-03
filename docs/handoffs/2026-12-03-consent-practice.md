@@ -2,6 +2,14 @@
 
 **Daniel’s request.** The [hosted audit](2026-12-03-five-round-hosted-qa.md) found no suitable website grant to withdraw. This exercise checks the public page portion of [CONS01](../prd-readable.md#story-and-photo-consent) without using anyone’s pictures or changing a real grant. It leaves one permanent synthetic record and its history.
 
+## Hosted result
+
+**Verified on December 3, 2026 UTC.** On [release 59481e8](2026-12-03-monitored-consent-release.md), the Admin created one `course-consent:v1` exercise. The training sign-ins stayed disabled. After reload the grant was active and an independent visitor could read the fictional text. Cancelling withdrawal kept the page visible after reload.
+
+The Admin confirmed withdrawal at 05:49 UTC. Reload preserved the timestamp and administrator attribution. Neither reset nor another withdrawal was offered. The existing visitor after reload and a new visitor tab both showed **Page not found**. The anonymous API returned HTTP 200 before and after withdrawal. It returned the practice page before and `page: null` afterward. Both responses used `no-store`, and the page stayed out of the public navigation.
+
+**The one-time exercise is complete on this environment.** The procedure below describes the original run. Reopening the record cannot reset it. No real person, image file or cache purge was involved. [Photo rules](https://trello.com/c/KLFPO4Nd) · [Publication](https://trello.com/c/LvknVM1o)
+
 ## Run once
 
 1. In course mode, sign in as an Admin and open **Image consent**. Keep the [training accounts](field-training-access.md) disabled. The exercise reads the two synthetic database identities created by the earlier training enrollment. It requires no staff sign-in for either identity.
@@ -19,4 +27,4 @@ The publication lock serializes setup, retries and the [ordinary withdrawal](202
 
 **Verified locally.** All 10 checks in the disposable PostgreSQL integration run passed with the restricted application login. Coverage includes role checks, missing enrollment, disabled course mode, conflicting draft rollback, concurrent setup, disabled training logins, one publication, one withdrawal audit and zero field links. Separate Chrome sessions over local HTTPS confirmed creation, reload, cancellation, withdrawal and a fresh visitor read. SQL retained one link and zero eligible public revisions after withdrawal.
 
-The release owner still needs to confirm hosted behavior. This text-only simulation cannot establish file access revocation, external cache removal, field story consent, guardian evidence or a real independent review. Keep those [acceptance checks](../prd-readable.md#consent-withdrawal) open.
+This text-only simulation cannot establish file access revocation, external cache removal, field story consent, guardian evidence or a real independent review. Keep those [acceptance checks](../prd-readable.md#consent-withdrawal) open.

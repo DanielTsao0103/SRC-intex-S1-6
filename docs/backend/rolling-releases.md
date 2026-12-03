@@ -6,6 +6,14 @@ Use this guide for the existing **intex-web** environment in **us-west-1**. The 
 
 **Configuration drift.** The active target group can differ from the Beanstalk declaration. A replacement target group or environment update can reinstate `/`. Check the effective path and healthy targets after every replacement or configuration change. An authorized operator should reconcile the Beanstalk declaration and verify the rollout policy separately. The table below is the intended configuration.
 
+## Unblock the rolling policy
+
+**Still open after the [monitored release](../handoffs/2026-12-03-monitored-consent-release.md#availability-evidence).** Beanstalk used `AllAtOnce` on one instance. The active target group passed checks at `/health/ready` before and after deployment. Six external requests returned HTTP 502 during the update.
+
+1. The environment owner should have an authorized operator review the denied `cloudformation:UpdateStack` action on `awseb-e-n9hkzu7pfg-stack` in `us-west-1`. Use the Beanstalk environment controls for the change. Do not edit the managed stack directly. No IAM changes were made in this release. Seth was asked to apply the four settings or confirm a scoped alternative. His confirmation is pending.
+2. Once the prerequisite is resolved, apply the settings below to `intex-web` separately from the application release. Reconcile the declared health path with the effective target group path. Keep the existing scaling limits.
+3. Wait for Ready / Green and read back both the policy and target group. During the next approved release, verify an additional healthy target serves before the old target rotates. Run the monitor through recovery and compare external samples with load balancer metrics. Keep the interruption issue open until that check passes.
+
 ## Why the policy matters
 
 Two requests returned HTTP 502 during the [previous releases](../handoffs/2026-12-03-five-round-hosted-qa.md#coverage-and-remaining-work). With one healthy instance, updating it in place can leave the load balancer without a working target. This environment is **load balanced** with enhanced health and a minimum of one instance. A Beanstalk environment of type `SingleInstance` cannot use this procedure.

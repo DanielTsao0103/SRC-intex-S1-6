@@ -1,8 +1,14 @@
 # Project status
 
+## Monitored consent release
+
+**Verified result, December 3 UTC.** The [one-time consent exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) passed on `59481e8`. Confirmation persisted and the fictional page disappeared for returning and new visitors. File access and cache removal remain outside the exercise. The merged monitor and main push filter in `105588f` left the application version unchanged.
+
+**Open deployment issue.** The [release monitor](handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) recorded six HTTP 502 responses in 39 requests during deployment. The target group used database readiness, but Beanstalk retained its previous policy and declared health path. The [environment owner](backend/rolling-releases.md#unblock-the-rolling-policy) needs to resolve the stack update denial, verify the saved policy and repeat the monitored rollout.
+
 ## Rolling release preparation
 
-**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). The combined change and a second policy-only update both rolled back during the stack update. A separate workflow filter is under review to skip automatic releases for documentation and monitor-only pushes. The operator saved `/health/ready` directly on the target group. The Beanstalk declaration remains `/`, so replacement can undo the change. The policy still needs an authorized stack update and a monitored rollout. Configuration validation alone cannot establish availability.
+**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). The combined change and a second policy-only update both rolled back during the stack update. The subsequent push filter is covered in the monitored release above. The operator saved `/health/ready` directly on the target group. The Beanstalk declaration remains `/`, so replacement can undo the change. The policy still needs an authorized stack update and a monitored rollout. Configuration validation alone cannot establish availability.
 
 ## Five hosted QA rounds
 
