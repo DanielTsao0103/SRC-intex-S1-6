@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 staff sign-in release
+
+**Verified result.** The [tested release](handoffs/2026-12-03-staff-mfa-release.md) preserved production password login. The staging recovery test used a local database and a loopback client. Production activation remains a separate decision because it requires production identities and affects every staff role in that environment. Daniel's US-only preference and the course's staff-wide requirement remain open for reconciliation.
+
 ## December 3, 2026 - Guide new staff before they start authentication
 
 **Confirmed decision.** Daniel requested help for staff without an authenticator and authorized merging once ready and tested. **Implementation choice.** Offer one free example with official store links in an expandable guide before the Cognito redirect. Keep compatible apps usable and distinguish new invitations from approved phone replacements. Merging the code leaves the active password configuration in place until production identities and enrollment are ready. See [setup and release checks](backend/staff-cognito-mfa.md#first-time-installation).

@@ -83,7 +83,7 @@ Cognito supports user-verified passkeys as MFA with the appropriate pool setting
 
 ## Current implementation
 
-**Use an individual staff password and a six-digit authenticator-app code through Amazon Cognito Essentials.** Every Admin, Editor and Viewer must complete this check before receiving a staff session. Codes work on a phone without cellular service. The website needs a connection to sign in. [Cognito TOTP](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [Google Authenticator](https://support.google.com/accounts/answer/1066447)
+**In Cognito mode**, every Admin, Editor and Viewer must enter an individual staff password and a six-digit authenticator code before receiving a staff session. The [December 3 release](../handoffs/2026-12-03-staff-mfa-release.md) kept production in password mode. Codes work on a phone without cellular service. The website needs a connection to sign in. [Cognito TOTP](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [Google Authenticator](https://support.google.com/accounts/answer/1066447)
 
 ## Assignment and current state
 
