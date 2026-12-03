@@ -4,10 +4,12 @@ import { randomBytes } from 'node:crypto';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
-import { createAccount, createAuthRouter } from './auth.mjs';
+import { createAccount } from './auth.mjs';
+import { createAuthRouter } from './fixture-login.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
 import { consentFixture } from './consent.fixture.mjs';
+import { staticEditorPages } from '../../prototype/src/editor/registryData.ts';
 import { initialEditor, initialSite, blankSection } from '../../prototype/src/editor/model.ts';
 
 test('editor persists private drafts, explicitly publishes and preserves public aliases', async t => {
@@ -124,9 +126,32 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.ok(!(await read()).destinations.includes('/community'));
   assert.equal((await publishSite(4, 3)).status, 422);
   const home = initialEditor().home.draft;
-  const saveHome = () => request('/pages/home/draft', editor, { version: 0, document: home });
-  assert.equal((await saveHome()).status, 422);
+  const saveHome = (version = 1) => request('/pages/home/draft', editor, { version, document: home });
+  await t.test('text changes on the original templates stay private until their photos are approved', async () => {
+    for (const [id, page] of Object.entries(initialEditor())) {
+      page.draft.sections[0].title = 'Private headline';
+      const response = await request('/pages/' + id + '/draft', editor, { version: 0, document: page.draft });
+      assert.equal(response.status, 200);
+      const saved = await response.json();
+      assert.deepEqual(saved.revisions.at(-1).document, JSON.parse(JSON.stringify(page.draft)));
+      const blocked = await request('/pages/' + id + '/publish', admin, { version: 1, revision: 1 });
+      assert.equal(blocked.status, 422);
+      assert.equal((await blocked.json()).code, 'unavailable_image');
+      assert.equal((await read(page.draft.meta.slug)).page, null);
+    }
+    home.sections[0].image = 'beach-gathering';
+    assert.equal((await saveHome()).status, 422, 'A different unapproved photo cannot be introduced');
+  });
   for (const section of home.sections) if (section.image) section.image = 'shoreline';
+  home.sections[0].elements = { 'learn-more-action': { text: '  ' } };
+  assert.equal((await saveHome()).status, 422, 'An action must retain its visible label');
+  delete home.sections[0].elements;
+  const framed = { desktop: { focalX: 28.5, focalY: 100 }, mobile: { focalX: 0, focalY: 73 } };
+  home.sections[0].elements = { 'field-image': { layout: { mobile: { focalX: 12, focalY: 101 } } } };
+  assert.equal((await saveHome()).status, 422, 'Photo percentages must fit the image');
+  home.sections[0].elements = { 'field-title': { layout: framed } };
+  assert.equal((await saveHome()).status, 422, 'Only a registered image accepts framing');
+  home.sections[0].elements = { 'field-image': { layout: framed } };
   const protectedSection = home.sections.find(item => item.slot === 'accountability');
   protectedSection.elements = { figures: { text: 'Unapproved figures' } };
   assert.equal((await saveHome()).status, 422);
@@ -134,8 +159,92 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   home.sections.push(...Array.from({ length: 4 }, (_, i) => ({ ...blankSection('text', 'item-' + i), body: 'a'.repeat(1100) })));
   assert.equal((await saveHome()).status, 200);
   assert.equal((await read('/')).page, null);
-  assert.equal((await request('/pages/home/publish', admin, { version: 1, revision: 1 })).status, 200);
-  assert.equal((await read('/')).page.document.sections.length, home.sections.length);
+  assert.equal((await request('/pages/home/publish', admin, { version: 2, revision: 2 })).status, 200);
+  const publishedHome = (await read('/')).page.document;
+  assert.equal(publishedHome.sections.length, home.sections.length);
+  assert.deepEqual(publishedHome.sections[0].elements['field-image'].layout, framed);
+
+  await t.test('motion stays private until publication and survives revision recovery', async () => {
+    const slug = '/motion-example';
+    const pageId = 'page-motion-example';
+    const save = (version, document) => request('/pages/' + pageId + '/draft', editor, { version, document });
+    const release = (version, revision) => request('/pages/' + pageId + '/publish', admin, { version, revision });
+    const history = async () => (await (await request('/pages', admin)).json()).pages.find(p => p.id === pageId);
+    const visitor = async () => (await read(slug)).page?.document;
+    // Match the JSON round trip, which omits unset optional section fields.
+    const still = JSON.parse(JSON.stringify({
+      schema: 1, template: 'generic', meta: { label: 'Motion example', slug, archived: false },
+      sections: [{ ...blankSection('text', 'hero'), title: 'Motion test',
+        elements: { 'field-title': { layout: { mobile: { x: 4 } } } } }],
+    }));
+    const moving = structuredClone(still);
+    moving.sections[0].elements['field-title'].motion = {
+      enter: { effect: 'up', duration: 100, delay: 0, distance: 4 },
+      exit: { effect: 'right', duration: 1200, delay: 1000, distance: 120 },
+    };
+    moving.sections[0].elements['field-body'] = { motion: { exit: { effect: 'fade', duration: 250, delay: 0 } } };
+
+    assert.equal((await save(0, still)).status, 200);
+    assert.equal((await release(1, 1)).status, 200);
+    assert.equal((await save(2, moving)).status, 200);
+    const saved = await history();
+    assert.deepEqual(saved.revisions.at(-1).document, moving);
+    assert.deepEqual(await visitor(), still);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual(await visitor(), moving);
+
+    // Restore an older revision to the draft, then undo that restoration.
+    assert.equal((await save(4, saved.revisions[0].document)).status, 200);
+    assert.deepEqual((await history()).revisions.at(-1).document, still);
+    assert.deepEqual(await visitor(), moving);
+    assert.equal((await save(5, saved.revisions[1].document)).status, 200);
+    const restored = await history();
+    assert.deepEqual(restored.revisions.map(row => row.document), [still, moving, still, moving]);
+    assert.equal(restored.publishedRevision, 2);
+  });
+
+  await t.test('reject invalid animation settings before creating a draft', async () => {
+    const slide = { effect: 'left', duration: 300, delay: 100 };
+    const page = {
+      schema: 1, template: 'generic', meta: { label: 'Timing test', slug: '/timing-test', archived: false },
+      sections: [{ ...blankSection('text', 'hero'), title: 'Timing test' }],
+    };
+    const save = motion => {
+      page.sections[0].elements = { 'field-title': { motion } };
+      return request('/pages/page-timing-test/draft', editor, { version: 0, document: page });
+    };
+    const invalidSteps = [
+      null, {}, [], { effect: 'up', duration: 300 }, { ...slide, effect: 'spin' }, { ...slide, repeat: 3 },
+      ...[99, 1201, 100.5, '500'].map(duration => ({ ...slide, duration })),
+      ...[-1, 1001, 20.5, null].map(delay => ({ ...slide, delay })),
+      ...[3, 121, 10.5, '30'].map(distance => ({ ...slide, distance })),
+      { ...slide, effect: 'fade', distance: 20 }, { ...slide, effect: 'zoom', distance: 30 },
+    ];
+    for (const motion of [null, [], {}, { enter: slide, other: slide },
+      ...invalidSteps.map(exit => ({ enter: slide, exit }))]) {
+      const response = await save(motion);
+      assert.equal(response.status, 422, JSON.stringify(motion));
+      assert.equal((await response.json()).code, 'invalid_page');
+    }
+    assert.equal((await save({ enter: slide })).status, 200, 'The first valid draft still starts at version zero');
+  });
+
+  await t.test('story photos use approved library images without changing the registered fields', async () => {
+    const story = staticEditorPages().about.draft;
+    const save = version => request('/pages/about/draft', editor, { version, document: story });
+    const release = (version, revision) => request('/pages/about/publish', admin, { version, revision });
+    story.sections[0].image = 'education-kids';
+    assert.equal((await save(0)).status, 422);
+    story.sections[0].image = 'palm-island';
+    assert.equal((await save(0)).status, 200);
+    assert.equal((await read('/about')).page, null);
+    assert.equal((await release(1, 1)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+    delete story.sections[0].image;
+    assert.equal((await save(2)).status, 200);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+  });
 
   await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {
     const otherAdmin = await login('Admin', 'Two');

@@ -83,6 +83,16 @@ try {
   const record = { id: 'INQ-1', type: 'business', name: 'Fictional tester', owner: 'Staff',
     received: '2026-12-01T10:00:00Z', status: 'New', archived: false, overdue: false, pillars: ['Education'],
     original: {}, responseRecordedAt: null, contacts: [], notes: [], owners: [{ id: '4', name: 'Staff' }], ownerStaffId: '4', hasOwner: true };
+  response = () => Response.json({ data: record });
+  assert.equal((await inbox.get(record.id)).data.related, undefined, 'older instances may omit related inquiries');
+  const sibling = { id: 'INQ-2', type: 'other', status: 'Contacted', archived: true, received: record.received };
+  const related = { total: 1, items: [sibling] };
+  response = () => Response.json({ data: { ...record, related } });
+  assert.deepEqual((await inbox.get(record.id)).data.related, related);
+  for (const invalid of [{ ...related, total: 0 }, { ...related, items: [{ ...sibling, archived: 'false' }] }]) {
+    response = () => Response.json({ data: { ...record, related: invalid } });
+    await assert.rejects(inbox.get(record.id), e => e.kind === 'invalid-response');
+  }
   response = () => new Response(JSON.stringify({ data: record }), { headers: { 'Content-Type': 'application/json', ETag: '"v2"' } });
   for (const [change, method, suffix, body] of [
     [{ kind: 'response' }, 'PATCH', '', { staffResponse: true }],

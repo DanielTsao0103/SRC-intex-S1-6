@@ -5,6 +5,7 @@ import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
+import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
@@ -91,8 +92,7 @@ app.get('/health/ready', (_req, res) => {
   res.set('Cache-Control', 'no-store').status(ready ? 200 : 503)
     .json({ status: ready ? 'ready' : 'unavailable' });
 });
-// Staff username/password login. Needs a database account that can write; without the
-// DB settings the routes answer 503 so the site can show "login not available yet".
+// Public pages and inquiry intake remain available while staff MFA is being provisioned.
 const pool = dbConfigured ? new pg.Pool({
   host: DB_HOST, port: dbPort, database: DB_NAME, user: DB_USER, password: DB_PASSWORD, max: 4,
   application_name: 'intex-beanstalk-app', connectionTimeoutMillis: 5000, query_timeout: 5000,
@@ -102,7 +102,7 @@ const pool = dbConfigured ? new pg.Pool({
 pool?.on('error', () => console.error(JSON.stringify({ event: 'postgres_pool_error' })));
 const database = pool ? createDatabase(pool) : null;
 const cognito = readStaffAuthConfig(process.env);
-const setup = { state: 'pending', code: null };
+const setup = !cognito ? { state: 'failed', code: 'staff_mfa_not_configured' } : { state: 'pending', code: null };
 let setupTimer;
 async function refreshStaffSetup() {
   try {
@@ -112,10 +112,11 @@ async function refreshStaffSetup() {
   }
   if (setup.state !== 'ready' && !stopping) setupTimer = setTimeout(refreshStaffSetup, 60_000).unref();
 }
-if (database) void refreshStaffSetup();
+if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   const auth = createAuthRouter({ query: database.query, cognito,
+    inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,
     challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);

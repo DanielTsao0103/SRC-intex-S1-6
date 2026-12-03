@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
-import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
+import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffInvitationsEnabled, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
-const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '' };
+const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '', email: '' };
 const usernameHint = '3–32 characters. Use letters, numbers, dots, dashes or underscores.';
 const passwordHint = 'Use 8–128 characters.';
 type FieldErrors = Record<string, string>;
@@ -30,6 +30,7 @@ function restoreDirectoryFocus(id: string) {
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
+  const invitations = useSyncExternalStore(subscribeAuth, staffInvitationsEnabled);
   const localPasswords = method === 'password';
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [search, setSearch] = useState('');
@@ -42,7 +43,7 @@ export function AccountManager() {
   const [resetFor, setResetFor] = useState<{ id: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const resetInput = useRef<HTMLInputElement>(null);
-  const pendingAccount = localPasswords && Boolean(form.username.trim() || form.displayName.trim() ||
+  const pendingAccount = (localPasswords || invitations) && Boolean(form.email.trim() || form.username.trim() || form.displayName.trim() ||
     form.password || form.role !== emptyForm.role || resetFor?.password);
   // Search can hide a row without discarding its pending role change.
   const pendingRole = accounts.some(({ id, role }) => roleDrafts[id] && roleDrafts[id] !== role);
@@ -90,14 +91,18 @@ export function AccountManager() {
     const errors: FieldErrors = {};
     if (!/^[A-Za-z0-9._-]{3,32}$/.test(input.username)) errors.username = `Enter a username. ${usernameHint}`;
     if (input.displayName.length > 80) errors.displayName = 'Shorten the display name to 80 characters or fewer.';
-    if (input.password.length < 8 || input.password.length > 128) errors.password = `Enter a temporary password. ${passwordHint}`;
+    if (localPasswords && (input.password.length < 8 || input.password.length > 128)) errors.password = `Enter a temporary password. ${passwordHint}`;
+    if (invitations && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.email.trim())) errors.email = 'Enter the employee’s work email.';
     if (Object.keys(errors).length) {
       setStatus({ kind: 'error', text: 'Check the highlighted account fields.' });
       reportFields(errors);
       return;
     }
     setFields({});
-    const done = await run(() => createAccount(input), `Account "${input.username}" created. Share the password privately.`, reportFields);
+    const { password, email, ...staff } = input;
+    const done = await run(() => createAccount(invitations ? { ...staff, email: email.trim() } : { ...staff, password }),
+      invitations ? `Invitation sent for ${input.username}. They’ll set a password and connect their authenticator at first sign-in.`
+        : `Account "${input.username}" created. Share the password privately.`, reportFields);
     if (done) setForm(emptyForm);
   }
   async function applyRole(account: StaffAccount) {
@@ -139,7 +144,8 @@ export function AccountManager() {
 
   return <section className="account-manager">
     <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
-    {localPasswords ? <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
+    {invitations && <p>Use the employee’s own work email. They’ll receive a temporary password and set up an authenticator on their first sign-in. Every sign-in requires a code.</p>}
+    {(localPasswords || invitations) && <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
         <input id="staff-username" name="username" disabled={busy} value={form.username} autoComplete="off" autoCapitalize="none"
           spellCheck={false} required aria-describedby="staff-username-help" aria-invalid={Boolean(fields.username)}
@@ -156,16 +162,21 @@ export function AccountManager() {
           {staffRoles.map(role => <option key={role}>{role}</option>)}
         </select>
       </AccountField>
-      <AccountField id="staff-password" label="Temporary password" hint={passwordHint} error={fields.password}>
+      {invitations ? <AccountField id="staff-email" label="Work email" hint="Check the address before sending the invitation." error={fields.email}>
+        <input id="staff-email" name="email" type="email" required maxLength={254} disabled={busy} autoComplete="off"
+          aria-describedby="staff-email-help" aria-invalid={Boolean(fields.email)} value={form.email}
+          onChange={event => editField('email', event.target.value)} />
+      </AccountField> : <AccountField id="staff-password" label="Temporary password" hint={passwordHint} error={fields.password}>
         <input id="staff-password" name="password" type="password" disabled={busy} value={form.password} required autoComplete="new-password"
           aria-describedby="staff-password-help" aria-invalid={Boolean(fields.password)}
           onChange={event => editField('password', event.target.value)} />
-      </AccountField>
-      <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
-    </form> : <div id="staff-enrollment-help" tabIndex={-1}>
-      <p>Ask your identity administrator to invite the employee and link their staff account.
+      </AccountField>}
+      <button className="pill pill-dark" type="submit" disabled={busy}>{invitations ? 'Send invitation' : 'Create account'}</button>
+    </form>}
+    {!localPasswords && <div id="staff-enrollment-help" tabIndex={-1}>
+      {!invitations && <p>Ask your identity administrator to invite the employee and link their staff account.
         {method === 'cognito-app' ? ' The employee signs in with the temporary password in their invitation and follows the setup steps here.' :
-          <> The employee chooses <strong>Set up authenticator</strong> on the sign-in page and uses their invitation.</>}</p>
+          <> The employee chooses <strong>Set up authenticator</strong> on the sign-in page and uses their invitation.</>}</p>}
       <details className="login-help">
         <summary>Help an employee replace a lost phone</summary>
         <ol>
@@ -179,6 +190,8 @@ export function AccountManager() {
     </div>}
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
     <h2>Staff directory</h2>
+    {accounts.some(account => account.active && account.identityLinked === false) &&
+      <p>For staff marked “Needs identity link”, ask the identity administrator to verify and link their existing account before sign-in.</p>}
     <label className="admin-control directory-search">Search staff
       <input id="staff-directory-search" type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
     </label>
@@ -203,7 +216,7 @@ export function AccountManager() {
               aria-describedby={`role-help-${account.id}`} onClick={() => void applyRole(account)}>Apply role</button>
           </div>}
         </td>
-        <td data-label="Status">{account.active ? 'Active' : 'Disabled'}</td>
+        <td data-label="Status">{!account.active ? 'Disabled' : account.identityLinked === false ? 'Needs identity link' : 'Active'}</td>
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}

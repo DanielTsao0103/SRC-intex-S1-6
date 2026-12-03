@@ -473,6 +473,7 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 }
 .page-inquiry .error-summary:focus, .page-inquiry main :focus-visible { outline-color: #135990; }
 .inquiry-form .inquiry-privacy { margin: 4px 0 16px; }
+.public-inner .inquiry-answers { border: 0; margin: 0; padding: 0; }
 .inquiry-form .inquiry-contact > * { min-width: 0; }
 @media (min-width: 760px) {
   .inquiry-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -548,7 +549,11 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site footer .footer-social a { border-color: #bdcfe2; }
 
 .public-site :is(.button-secondary, main form a) { color: #215b91; }
-.public-site .journey-card .text-link { color: #215b91; }
+/* Body links on light panels need a deeper shade than the decorative blue. */
+.public-site .journey-card .text-link,
+.public-site .work-paths .text-link,
+.public-site .story-page .text-link,
+.public-site .story-feature p a { color: #215b91; }
 
 
 /* Home hero: headline and intro stay in the page for screen readers and the editor, but are not shown. */
@@ -821,6 +826,7 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .idash-tag { display: flex; align-items: center; color: #516078; }
 .idash-photo { font-size: 12px; color: #5d86b5; border: 1px dashed #9fb9d6; border-radius: 8px; padding: 18px 10px; text-align: center; }
 .idash-table-wrap { overflow-x: auto; margin-top: 20px; }
+.idash-table-wrap:focus-visible { outline: 3px solid #215b91; outline-offset: 3px; }
 .idash-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .idash-table caption { text-align: left; font-weight: 700; padding: 0 0 8px; }
 .idash-table th { text-align: left; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #516078; padding: 8px 10px; border-bottom: 2px solid #0f2547; }
@@ -847,4 +853,22 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .uboard-status { font-size: 12px; font-weight: 800; border-radius: 100px; padding: 4px 12px; background: #e3f4e6; color: #1f6b34; }
 .status-in-review .uboard-status { background: #fdf0d2; color: #7a5200; }
 .status-closed .uboard-status { background: #e8ebf0; color: #4a5568; }
-.status-closed { opacity: .75; }
+
+/* A delayed, transparent parent would swallow a short authored entrance.
+   Keep the other hero link's original timing when the group no longer moves. */
+.public-site .hero-wordmark[data-custom-entrance],
+.public-site .hero-description:has([data-custom-entrance]) { animation: none; }
+.public-site .reveal:has([data-custom-entrance]) {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-site .hero-description:has([data-custom-entrance]) .action-row > :not([data-custom-entrance]) {
+    animation: arrive var(--motion-reveal) var(--ease-out) 100ms backwards;
+  }
+  .public-site .hero-description:has([data-custom-entrance]) .action-row > :focus {
+    /* Finish the stock animation without restarting it when focus moves on. */
+    animation-delay: -1s;
+  }
+}

@@ -5,6 +5,7 @@ import test from 'node:test';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import express from 'express';
 import pg from 'pg';
+import { createStaffInvitation } from './staff-invitations.mjs';
 import { checkStaffSetup } from './database.mjs';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
@@ -207,6 +208,7 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
   const { rows: [account] } = await owner.query(
     "INSERT INTO staff_account (username, role, password_hash) VALUES ('DirectViewer', 'Viewer', '!') RETURNING id");
   t.after(async () => {
+    await owner.query('DELETE FROM staff_account WHERE created_by=$1', [account.id]);
     await owner.query('DELETE FROM staff_account WHERE id=$1', [account.id]);
     await Promise.all([owner.end(), runtime.end()]);
   });
@@ -217,7 +219,7 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     const { input } = command;
     const fields = input.AuthParameters ?? input.ChallengeResponses;
     if (fields) {
-      assert.equal(fields.USERNAME, 'DirectViewer');
+      assert.equal(fields.USERNAME, login.username);
       assert.ok(fields.SECRET_HASH);
       assert.equal(input.ClientId, config.clientId);
     }
@@ -239,7 +241,15 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
   const base = 'http://127.0.0.1:' + server.address().port;
   config.origin = base;
   const challenge = createStaffChallenge({ config, query, client, verifier, now: () => time });
-  app.use('/api/v1', createAuthRouter({ query, cognito: config, challenge }));
+  const invitations = [];
+  const newSubject = '00000000-0000-4000-8000-000000000010';
+  const inviteStaff = createStaffInvitation({ config, query, client: { async send(command) {
+    invitations.push(command.input);
+    return { User: { Username: command.input.Username, Enabled: true, UserStatus: 'FORCE_CHANGE_PASSWORD',
+      Attributes: [{ Name: 'sub', Value: newSubject }] } };
+  } } });
+  app.use('/api/v1', createAuthRouter({ query, cognito: config, challenge, inviteStaff }));
+  app.use('/unconfigured', createAuthRouter({ query }));
   const url = base + '/api/v1/session';
   const headers = { 'Content-Type': 'application/json', origin: base };
   const send = async (body, cookie = '') => {
@@ -289,6 +299,69 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     assert.notEqual(retry.data.flow, first.data.flow);
     answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
     assert.equal((await answer(retry, code)).data.step, 'complete');
+  });
+  await t.test('an Admin invites another Admin who must enroll and then verify each new login', async () => {
+    await owner.query("UPDATE staff_account SET role='Admin' WHERE id=$1", [account.id]);
+    const prompt = await start();
+    answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+    const manager = await answer(prompt, code);
+    const actor = await read(manager.cookie);
+    assert.equal(actor.canInviteStaff, true);
+    const input = { username: 'InvitedAdmin', displayName: 'Fixture Admin', role: 'Admin', email: 'admin@example.invalid' };
+    const invite = body => fetch(base + '/api/v1/staff-accounts', { method: 'POST', body: JSON.stringify(body),
+      headers: { ...headers, cookie: manager.cookie, 'x-csrf-token': actor.csrfToken } });
+    const created = await invite(input);
+    assert.equal(created.status, 201);
+    const { account: invited } = await created.json();
+    assert.equal(invited.role, 'Admin');
+    assert.equal(invited.lastLoginAt, null);
+    const directory = await (await fetch(base + '/api/v1/staff-accounts', { headers: { cookie: manager.cookie } })).json();
+    assert.equal(directory.accounts.find(row => row.id === invited.id).identityLinked, true);
+    assert.equal((await invite({ ...input, username: 'Invalid', email: '' })).status, 422);
+    assert.equal((await invite(input)).status, 409);
+    assert.deepEqual(invitations, [{ UserPoolId: config.poolId, Username: input.username,
+      DesiredDeliveryMediums: ['EMAIL'], UserAttributes: [{ Name: 'email', Value: input.email }] }]);
+
+    // If the provider response cannot be linked, creation rolls back and requires reconciliation.
+    const unresolved = await invite({ ...input, username: 'DuplicateSubject' });
+    assert.equal((await unresolved.json()).code, 'invitation_unconfirmed');
+    assert.equal((await query("SELECT FROM staff_account WHERE username='DuplicateSubject'")).rowCount, 0);
+    login.username = input.username;
+    overrides = { sub: newSubject };
+    const first = await start('NEW_PASSWORD_REQUIRED');
+    assert.equal(first.data.step, 'new-password');
+    answers.push(['NEW_PASSWORD_REQUIRED', { ChallengeName: 'MFA_SETUP', Session: 'session-B' }, 'session-A'],
+      ['AssociateSoftwareTokenCommand', { SecretCode: 'ABCDEFGHIJKLMNOP', Session: 'session-C' }, 'session-B']);
+    const pair = await answer(first, { newPassword: 'New-fixture-password1' });
+    assert.equal(pair.data.step, 'setup');
+    assert.equal((await read(pair.cookie)).authenticated, false);
+    assert.equal((await query('SELECT last_login_at FROM staff_account WHERE id=$1', [invited.id])).rows[0].last_login_at, null);
+    answers.push(['VerifySoftwareTokenCommand', { Status: 'SUCCESS', Session: 'session-D' }, 'session-C'],
+      ['MFA_SETUP', complete, 'session-D']);
+    const enrolled = await answer(pair, code);
+    const session = await read(enrolled.cookie);
+    assert.equal(session.user.id, invited.id);
+    assert.equal(session.user.role, 'Admin');
+    await fetch(url + '/logout', { method: 'POST', headers: { ...headers, cookie: enrolled.cookie,
+      'x-csrf-token': session.csrfToken }, body: '{}' });
+    assert.equal((await read(enrolled.cookie)).authenticated, false);
+    const again = await start();
+    assert.equal(again.data.step, 'code');
+    assert.equal((await read(again.cookie)).authenticated, false);
+    answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+    const returned = await answer(again, code);
+    assert.equal((await read(returned.cookie)).user.id, invited.id);
+    login.username = 'DirectViewer';
+    overrides = {};
+  });
+  await t.test('without a configured MFA provider the staff service is unavailable', async () => {
+    assert.equal(readStaffAuthConfig({ STAFF_AUTH_MODE: 'password' }), null);
+    const unconfigured = base + '/unconfigured/session';
+    const response = await fetch(unconfigured);
+    assert.deepEqual(await response.json(), { authenticated: false, signInMethod: 'unavailable' });
+    const result = await fetch(unconfigured + '/login', { method: 'POST', headers, body: JSON.stringify(login) });
+    assert.equal(result.status, 409);
+    assert.equal(result.headers.get('set-cookie'), null);
   });
   await t.test('cancel, expiry, missing signed proof and unlinked accounts do not open a session', async () => {
     const cancel = await start();

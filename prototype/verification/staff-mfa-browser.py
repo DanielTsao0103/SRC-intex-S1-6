@@ -36,7 +36,7 @@ def verify() -> None:
                     if mode in ("cognito", "cognito-app"):
                         body["signInMethod"] = mode
                     if authenticated:
-                        body.update(user=staff, csrfToken="synthetic-csrf")
+                        body.update(user=staff, csrfToken="synthetic-csrf", canInviteStaff=mode == "cognito-app")
                     route.fulfill(json=body)
 
                 page.route("**/api/v1/session", session)
@@ -49,7 +49,14 @@ def verify() -> None:
                 page.route("**/api/v1/session/logout", sign_out)
                 page.route("**/provider/logout", lambda route: route.fulfill(
                     status=303, headers={"Location": f"{origin}/#/login"}, body=""))
-                page.route("**/api/v1/staff-accounts", lambda route: route.fulfill(json={"accounts": [staff]}))
+                invitations = []
+                def directory(route: Route) -> None:
+                    if route.request.method == "POST":
+                        invitations.append(route.request.post_data_json)
+                        route.fulfill(status=201, json={"account": staff})
+                    else:
+                        route.fulfill(json={"accounts": [staff]})
+                page.route("**/api/v1/staff-accounts", directory)
                 page.route("**/auth/login", lambda route: route.fulfill(body="Local stand-in for provider navigation"))
                 page.route("**/auth/enroll", lambda route: route.fulfill(body="Local stand-in for first-time setup"))
                 page.goto(f"{origin}/#/login")
@@ -57,7 +64,8 @@ def verify() -> None:
                 expect(page.get_by_label("Password", exact=True)).to_have_count(0)
                 mode = "password"
                 page.get_by_role("button", name="Try again").click()
-                expect(page.get_by_label("Password", exact=True)).to_be_visible()
+                expect(page.get_by_role("button", name="Try again")).to_be_visible()
+                expect(page.get_by_label("Password", exact=True)).to_have_count(0)
                 expect(page.get_by_role("button", name="Set up authenticator")).to_have_count(0)
                 guide = page.get_by_text("I need an authenticator app", exact=True)
                 expect(guide).to_have_count(0)
@@ -200,6 +208,15 @@ def verify() -> None:
                 page.keyboard.type("012345")
                 page.keyboard.press("Enter")
                 expect(page.get_by_role("heading", name="Staff overview")).to_be_visible()
+                page.goto(f"{origin}/#/admin/employees?task=add")
+                form = page.get_by_role("form", name="Create employee account")
+                expect(form.locator('input[type="password"]')).to_have_count(0)
+                form.get_by_label("Username", exact=True).fill("InvitedAdmin")
+                form.get_by_label("Work email", exact=True).fill("admin@example.invalid")
+                form.get_by_label("Role", exact=True).select_option("Admin")
+                form.get_by_role("button", name="Send invitation").click()
+                expect(page.get_by_role("status").filter(has_text="Invitation sent")).to_be_visible()
+                assert invitations == [{"username": "InvitedAdmin", "role": "Admin", "displayName": "", "email": "admin@example.invalid"}]
                 assert in_app_steps == ["password", "new-password", "setup", "setup", "password", "cancel", "password", "code"]
                 browser.close()
         finally:

@@ -7,7 +7,9 @@ if (-not $UseExistingFrontendBuild) {
     Push-Location $prototype
     $previousPublishingMode = $env:VITE_WEBSITE_API
     $previousInquiryMode = $env:VITE_WORK_WITH_US_API
+    $previousLoginMode = $env:VITE_REQUIRE_STAFF_LOGIN
     try {
+        $env:VITE_REQUIRE_STAFF_LOGIN = 'true'
         $env:VITE_WEBSITE_API = 'true'
         $env:VITE_WORK_WITH_US_API = 'true'
         npm.cmd ci
@@ -19,6 +21,7 @@ if (-not $UseExistingFrontendBuild) {
         npm.cmd exec -- vite build --config vite.field.config.ts --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Field build failed.' }
     } finally {
+        $env:VITE_REQUIRE_STAFF_LOGIN = $previousLoginMode
         $env:VITE_WEBSITE_API = $previousPublishingMode
         $env:VITE_WORK_WITH_US_API = $previousInquiryMode
         Pop-Location
@@ -40,11 +43,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'editor.mjs', 'consents.mjs', 'consent-practice.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'staff-invitations.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'editor.mjs', 'consents.mjs', 'consent-practice.mjs',
         'website-entry.mjs', '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
     }
+    # Keep the compressed copy outside the static tree. The app negotiates the representation.
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, ($releasePage + '.br'), 'website.br')
     foreach ($name in @('model.ts', 'elementLayout.ts', 'registryData.ts')) {
         $source = Join-Path $prototype "src/editor/$name"
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "editor/$name")

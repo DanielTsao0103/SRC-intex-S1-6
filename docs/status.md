@@ -1,5 +1,23 @@
 # Project status
 
+**December 3 · [Mandatory staff MFA](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).** [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) replaces password-only onboarding with an Admin invitation and requires authenticator verification on every new sign-in. The local Admin-to-Admin test passed with simulated Cognito and disposable PostgreSQL. Keep production on hold pending the project pool, permissions, migrations, verified existing staff links and a real invitation rehearsal.
+
+**December 3 · Edit individual entrances and exits in the Website editor.** [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) covers effects, timing, playback, private drafts and publication. Use the linked deployment run and a matching live package to confirm rollout. Existing content keeps its original appearance unless an editor publishes a change.
+
+**December 3 · Prepare hosted pages to store and display element motion.** [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) covers animation validation, playback and the rollout order. This compatibility release has no authoring controls. Let it settle across the environment before enabling the inspector.
+
+**December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
+
+**December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
+
+**December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
+
+**December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
+
+**December 3 inquiry and field recovery.** [PR #55 and follow-up checks](handoffs/2026-12-03-inquiry-and-field-recovery.md) include hosted release verification, inbox return, late submissions and original-visit retries. The follow-up passed local checks and awaits release verification.
+
+**December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
+
 **December 3 first-time staff phone test passed.** [Staging evidence](handoffs/2026-12-03-in-app-staff-mfa.md#first-time-phone-result) confirms enrollment, returning authenticator sign-in and Viewer access. This supersedes earlier pending phone-test notes. Production setup remains open. [Guest giving](decisions.md#december-3-guest-giving-and-optional-donor-profiles) does not require a site account. No public account behavior changed in this review.
 
 **December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.

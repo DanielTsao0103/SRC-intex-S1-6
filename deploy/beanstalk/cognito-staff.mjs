@@ -10,9 +10,10 @@ const random = () => randomBytes(32).toString('base64url');
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
 export function readStaffAuthConfig(env) {
-  const mode = env.STAFF_AUTH_MODE ?? 'password';
-  if (mode === 'password') {
-    if (!env.STAFF_AUTH_MODE && Object.keys(env).some(key => key.startsWith('STAFF_COGNITO_'))) {
+  const mode = env.STAFF_AUTH_MODE;
+  // Missing or obsolete settings leave staff access unavailable. Public intake can still run.
+  if (mode === undefined || mode === 'password') {
+    if (mode === undefined && Object.keys(env).some(key => key.startsWith('STAFF_COGNITO_'))) {
       throw new Error('Set STAFF_AUTH_MODE explicitly when Cognito is configured');
     }
     return null;

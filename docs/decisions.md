@@ -1,5 +1,37 @@
 # Decision register
 
+## December 3, 2026 - Require MFA on every new staff sign-in
+
+**Confirmed by Daniel.** Admin-created accounts must enroll an authenticator before first access and provide a fresh code on every subsequent login. This supersedes the optional password rollout and earlier US-only idea. The rule follows all staff roles regardless of location. Existing verified sessions can continue until sign-out, revocation or expiry. Guest inquiries and donations remain open. [Decision, evidence and rollout](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).
+
+## December 3, 2026 - Edit individual entrances and exits in the Website editor
+
+Give authors independent Entrance and Exit settings in a single inspector. Share them across screen sizes and keep ordinary editing still. Respect Reduce Motion during manual and automatic playback. See [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) for the compatibility release and reversal steps.
+
+## December 3, 2026 - Prepare hosted pages to store and display element motion
+
+Keep per-element entrance and exit settings in the existing page document. Use the same validator for drafts, imports and hosted publication. Ship a compatible reader before the authoring surface. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) describes reduced motion, focus recovery and rollback.
+
+## December 3, 2026 - Edit text, frame photos and recover a first draft
+
+Use the computed size as the starting value of a number control without marking the document changed on focus. A drag or a recovery is one Undo step. Let staff review the original template as a draft when a built-in page has no publication. Keep evidence, consent and transaction data under their source workflows. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) lists the boundaries.
+
+## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
+
+Send the original HTML with the browser’s preferred supported encoding. Break equal preferences in favor of prebuilt Brotli. Keep the public page API live for consent checks. Deploy both readers and writers of a photo position before letting staff set one. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) covers rollout order and recovery.
+
+## December 3, 2026 - Follow up on repeat inquiries and export filtered results
+
+Use only the saved submitter relationship to link histories. Keep each inquiry’s original responses, notes and status separate. The first export is an operational report capped at 5,000 matching rows with no contact fields. Return a clear limit instead of a partial download. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) explains the choices and cancellation behavior.
+
+## December 3, 2026 - Edit registered content and keep publication explicit
+
+Daniel requested direct manipulation without replacing Ivy’s public design. Use [the editor controls and shared document rules](handoffs/2026-12-03-visual-editor.md) for responsive layout, text and actions. Allow unchanged original template photos only in private drafts. Keep withdrawn and unreviewed media out of publication. Verify lost write receipts against the exact server version before indicating success.
+
+## December 3, 2026 - Check the package before AWS
+
+The [release checks](backend/rolling-releases.md#december-3-release-checks) exercise the artifact and a separate synthetic database before deployment. Keep a complete field entry together through mixed-version rotations. Older jobs must yield to changed application source. Under Daniel’s overnight direction, leave notifications unchanged, avoid asking an unavailable administrator and rehearse [recovery locally](../ops/database/recovery/README.md) until private readback and cleanup can be verified. No production database clone was made.
+
 ## December 3 guest giving and optional donor profiles
 
 **Original course and client brief.** [Public inquiry paths and staff MFA](sources/2026-12-01/brief.txt#L47-L55) are explicit. The brief does not require donors to register. **Confirmed team direction.** [Guest gifts](database/normalization-review-2026-12-01.md#L26) may proceed without a website account. Verify identity before linking a gift to an account. Earlier public profile decisions still apply.
@@ -739,3 +771,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 staff workflow priority
 
 **Confirmed direction from Daniel.** Prioritize staff tasks and preserve Ivy’s public site design. Verify the homepage at phone and desktop sizes when a change touches a shared layout. Keep public content and presentation changes limited to the issue being addressed. The [workflow release](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) and [staff overview](handoffs/2026-12-03-admin-mobile.md) separate the public cleanup from admin-only work.
+
+## December 3 interrupted delivery
+
+Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.

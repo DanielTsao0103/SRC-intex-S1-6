@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { roles, type DemoRole } from '../../fixtures/admin';
 import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
 import { navigate, type Route } from '../../app/router';
-import { Inquiries, InquiryDetail } from './Inquiries';
+import { Inquiries, InquiryDetail, type InboxPosition } from './Inquiries';
 import { PendingFieldCount } from './PendingFieldCount';
 import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
@@ -131,10 +131,18 @@ export function Admin({ route }: { route: Route }) {
     };
   }, [navOpen]);
 
+  // Related inquiries may fall outside these filters. Keep the original queue row
+  // through that detail chain, then release it as soon as staff leave the chain.
+  const [inboxPosition, setInboxPosition] = useState<InboxPosition | null>(null);
+  useEffect(() => {
+    setInboxPosition(previous => previous && /^\/admin\/inquiries\/[^/]+$/.test(route.path)
+      && previous.query === route.query.toString() ? previous : null);
+  }, [route.path, route.query]);
+
   let page;
   if (route.path === '/admin' && !user) page = <><Title>Staff area (demo)</Title><p>Explore sample inquiries, field reports and the website editor.</p><button onClick={() => navigate('/admin/home')}>Enter staff demo</button></>;
   else if (route.path === '/admin' || route.path === '/admin/home') page = <Welcome key={user?.id} canManageStaff={user?.role === 'Admin'} canReadVisits={user?.role === 'Admin' || user?.role === 'Editor'} />;
-  else if (route.path === '/admin/inquiries') page = <Inquiries query={route.query} />;
+  else if (route.path === '/admin/inquiries') page = <Inquiries query={route.query} position={inboxPosition} onOpen={setInboxPosition} />;
   else if (/^\/admin\/inquiries\/[^/]+$/.test(route.path)) page = <InquiryDetail id={route.path.split('/')[3]} query={route.query} />;
   else if (route.path === '/admin/field-review') page = <FieldReview pendingOnly={route.query.get('status') === 'pending'} />;
   else if (route.path === '/admin/content') page = <Content />;

@@ -1,13 +1,18 @@
 import type { InquiryCreated, InquirySubmission } from '../../data/inquiries';
 import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inquiryApi';
+import { ApiError } from '../../data/http';
 import { StaffDemoNotice } from './Pages';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
-export interface InquiryReceipt { type: InquiryType; source: string; created?: InquiryCreated }
+export interface InquiryReceipt { type: InquiryType; source: string }
+function isReference(value: unknown): value is string {
+  return typeof value === 'string' && /^INQ-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
+}
 type InquiryData = Omit<InquirySubmission, 'type' | 'source'> & { type: InquiryType | '' };
 function isType(value: string): value is InquiryType { return inquiryTypes.some(type => type === value); }
 // Hosted intake accepts one giving option until SR&C supplies approved ranges.
@@ -41,7 +46,25 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   const [notice, setNotice] = useState<string>('');
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState('');
-  const retry = useRef<{ body: string; key: string } | null>(null);
+  const pending = useRef(false);
+  const [retry, setRetry] = useState<{ body: string; key: string; uncertain: boolean } | null>(null);
+  const [receipt, setReceipt] = useState<{ hash: string; submission: InquirySubmission; created: InquiryCreated } | null>(null);
+  useDraftWarning(liveInquiries && !receipt && (sending || Boolean(retry?.uncertain)),
+    'Leave without your reference? SR&C may already have received this inquiry. Cancel to stay and check.');
+
+  // Release the exit guard before navigating to the receipt. If a canceled Back
+  // is still restoring the form URL, wait for it instead of losing the reply.
+  useEffect(() => {
+    if (!receipt) return;
+    const { hash, submission, created } = receipt;
+    function finish() {
+      if (hash === window.location.hash) onSubmit(submission, created);
+    }
+    if (hash === window.location.hash) return finish();
+    window.addEventListener('hashchange', finish);
+    return () => window.removeEventListener('hashchange', finish);
+  }, [receipt, onSubmit]);
+
   function update<K extends keyof InquiryData>(key: K, value: InquiryData[K]): void { setData(old => ({ ...old, [key]: value })); }
   function changeType(type: string): void {
     // Clear conditional values so invisible answers cannot carry into another inquiry type.
@@ -55,7 +78,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    if (sending) return;
+    if (pending.current) return;
     setFailure('');
     setAttempt(value => value + 1);
     if (!Object.keys(validate(data)).length && data.type) {
@@ -66,14 +89,29 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
         pillars: [...data.pillars], support: [...data.support] };
       if (!liveInquiries) { onSubmit(submission); return; }
       const body = JSON.stringify(submission);
-      if (retry.current?.body !== body) retry.current = { body, key: crypto.randomUUID() };
+      const sameRequest = retry?.body === body;
+      if (retry?.uncertain && !sameRequest && !window.confirm(
+        'SR&C may already have received your original answers. Sending these changes could create a second inquiry. Send anyway?'
+      )) return;
+      const key = sameRequest ? retry.key : crypto.randomUUID();
+      // A second submit can arrive before React disables the inputs.
+      pending.current = true;
       setSending(true);
+      const form = event.currentTarget;
+      const submittedHash = window.location.hash;
       try {
-        const created = await liveInquiryApi().submit(submission, retry.current.key);
-        onSubmit(submission, created.data);
+        const created = await liveInquiryApi().submit(submission, key);
+        // The server may have accepted this even if the visitor has moved on.
+        if (!form.isConnected) return;
+        if (!isReference(created.data.id)) throw new Error('Invalid inquiry reference.');
+        setReceipt({ hash: submittedHash, submission, created: created.data });
       } catch (error) {
-        setFailure(error instanceof Error ? error.message : 'Could not submit your inquiry. Please try again.');
-      } finally {
+        if (!form.isConnected) return;
+        const rejected = error instanceof ApiError && ['validation', 'rate-limited'].includes(error.kind);
+        if (rejected) setFailure(error.message);
+        // A rejected correction cannot tell us whether the earlier attempt arrived.
+        if (!rejected || !retry?.uncertain) setRetry({ body, key, uncertain: !rejected });
+        pending.current = false;
         setSending(false);
       }
     }
@@ -87,49 +125,55 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     {liveInquiries ? <p>SR&amp;C staff use your details to review and respond to your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
-      <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
-      <div className="inquiry-contact">
-        {textInput('name', 'Name')}
-        {textInput('email', 'Email')}
-      </div>
-      {textInput('phone', 'Phone', false)}
-      <label className="check-label"><input type="checkbox" checked={data.individual}
-        onChange={event => update('individual', event.target.checked)} />I am inquiring as an individual</label>
-      {!data.individual && textInput('organization', 'Organization and role')}
-      <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">{liveInquiries ? 'Choose a location' : 'Choose a demo location'}</option><option>United States</option><option>{liveInquiries ? 'United States — Utah' : 'United States — Utah (demo state)'}</option><option>Solomon Islands</option><option>Other</option></select></Field>
-      <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
-      <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
-      {['donor', 'funder'].includes(data.type) &&
-        <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} automatic={liveInquiries} error={errors.range}>
-          <select id="range" disabled={liveInquiries} required={!liveInquiries} value={data.range}
-            aria-invalid={Boolean(errors.range)} aria-describedby={described('range')}
-            onChange={event => update('range', event.target.value)}>
-            {!liveInquiries && <option value="">Choose a range or discuss first</option>}
-            <option value="discuss">{liveInquiries ? 'Discuss giving with SR&C' : 'I’d like to discuss this first'}</option>
-            {!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range =>
-              <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}
-          </select>
-        </Field>}
-      {data.type === 'university' && textInput('university', 'University and program')}
-      <Field id="message" label="Message" error={errors.message}>
-        {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment.{!liveInquiries && ' Use fictional details in this demo.'}</p>}
-        <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
-      </Field>
-      {!liveInquiries && <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>}
-      <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />{liveInquiries ? 'SR&C may contact me about this inquiry (required)' : 'I consent to be contacted (required, demo only)'}</label>
-      {errors.consent && <p id="consent-error" className="field-error">{errors.consent}</p>}
-      <input type="hidden" name="sourcePage" value={source} />
+      <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">
+        <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
+        <div className="inquiry-contact">
+          {textInput('name', 'Name')}
+          {textInput('email', 'Email')}
+        </div>
+        {textInput('phone', 'Phone', false)}
+        <label className="check-label"><input type="checkbox" checked={data.individual}
+          onChange={event => update('individual', event.target.checked)} />I am inquiring as an individual</label>
+        {!data.individual && textInput('organization', 'Organization and role')}
+        <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">{liveInquiries ? 'Choose a location' : 'Choose a demo location'}</option><option>United States</option><option>{liveInquiries ? 'United States — Utah' : 'United States — Utah (demo state)'}</option><option>Solomon Islands</option><option>Other</option></select></Field>
+        <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
+        <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
+        {['donor', 'funder'].includes(data.type) &&
+          <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} automatic={liveInquiries} error={errors.range}>
+            <select id="range" disabled={liveInquiries} required={!liveInquiries} value={data.range}
+              aria-invalid={Boolean(errors.range)} aria-describedby={described('range')}
+              onChange={event => update('range', event.target.value)}>
+              {!liveInquiries && <option value="">Choose a range or discuss first</option>}
+              <option value="discuss">{liveInquiries ? 'Discuss giving with SR&C' : 'I’d like to discuss this first'}</option>
+              {!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range =>
+                <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}
+            </select>
+          </Field>}
+        {data.type === 'university' && textInput('university', 'University and program')}
+        <Field id="message" label="Message" error={errors.message}>
+          {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment.{!liveInquiries && ' Use fictional details in this demo.'}</p>}
+          <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
+        </Field>
+        {!liveInquiries && <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>}
+        <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />{liveInquiries ? 'SR&C may contact me about this inquiry (required)' : 'I consent to be contacted (required, demo only)'}</label>
+        {errors.consent && <p id="consent-error" className="field-error">{errors.consent}</p>}
+        <input type="hidden" name="sourcePage" value={source} />
+      </fieldset>
       <p className="inquiry-privacy"><InquiryPrivacyLink label="Privacy information" />
         {!liveInquiries && ' This demo does not subscribe you or send a contact request.'}</p>
-      {failure && <p className="field-error" role="alert">{failure}</p>}
+      {!sending && (failure || retry?.uncertain) && <p className="field-error" role="alert">
+        {failure}{retry?.uncertain && ' We could not confirm your inquiry. Retry with your original answers to avoid sending it twice.'}
+      </p>}
       <button type="submit" disabled={sending}>{liveInquiries ? (sending ? 'Submitting…' : 'Submit inquiry') : 'Preview demo confirmation'}</button>
+      {sending && <p role="status">Stay on this page for your inquiry reference.</p>}
     </form></>;
 }
 export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
   const savedReference = window.history.state?.inquiryReference;
-  const reference = receipt?.created?.id ?? (typeof savedReference === 'string' && /^INQ-[a-f0-9-]{36}$/.test(savedReference) ? savedReference : null);
+  // Back and Forward must show only the reference attached to this history entry.
+  const reference = isReference(savedReference) ? savedReference : null;
   if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
-    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab.</p>}
+    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab. <a href="#/contact">Contact SR&amp;C</a> before resending an inquiry.</p>}
     <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
   return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }

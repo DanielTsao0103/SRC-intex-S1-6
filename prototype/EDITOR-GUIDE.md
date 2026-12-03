@@ -1,11 +1,38 @@
-# Website editor: alignment and recovery
+# Website editor
 
-Open `#/admin/content`. The editor fills the tab; Pages, Canvas and Inspector switch panels on a narrow screen. Draft changes remain separate from the public demo until Save draft and Publish (demo).
+Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a narrow screen, tap the canvas to select an item. **Inspector** opens with its controls. Return to **Canvas** to see the result.
+
+## Change a page without publishing it
+
+1. Select a title, paragraph, link, photo or decoration. Double-click text to type directly, then choose **Apply**. Escape cancels. Use **Element text** in the inspector for longer changes or touch screens.
+2. Set type size, weight, line height, letter spacing, alignment, colors and padding where available. Check the actual background when the text sits over a photo. The contrast estimate uses solid colors only.
+3. Choose **Save draft** or press Command-S or Ctrl-S. Wait for the saved version before closing the tab. On the hosted website the server keeps the draft after reload. Visitors still see the last published page. **View public page** opens it in another tab when available.
+4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
+5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
+
+## Animate an element
+
+Select an item on the canvas or in **Elements**, then open **Animation** in the inspector. On a phone, tap the item to open the inspector.
+
+1. Choose **Entrance** or **Exit**. Each has its own settings. For example, choose **Slide up** for the entrance and **Fade** for the exit.
+2. Choose an effect and adjust **Duration** for speed or **Delay** for how long to wait. Both use milliseconds. A slide also has a **Distance** in pixels. Press Enter or leave a field to apply it.
+3. Choose **Play entrance** or **Play exit** to see that movement in place. Try **Preview mode** and scroll to see when it plays. On a phone, Play switches back to the canvas.
+4. Choose **Save draft** to keep the change private. Publish after review. To clear one effect, select its phase and choose **Remove**. **Undo** restores it.
+
+An entrance plays when the item first appears. An exit plays near the edge as you scroll past. With both set, the entrance replays when the item comes back into view. If you stop scrolling partway through an exit, the item returns so it stays readable. If Reduce Motion is on, the item stays still.
+
+Animations apply across screen sizes. Text intended only for screen readers stays editable without motion controls. When an item has an entrance, its surrounding group no longer fades in over it. Choosing **Page default** restores the original entrance, which can include movement built into the template. Choosing **None** clears the exit.
+
+## Frame a photo
+
+Select a supported photo whose frame crops part of the original. Under **Photo framing**, tap or drag the point on the full image. The outline shows what fits. You can also use arrow keys, press Enter to center, or enter exact X and Y percentages. The picker stays hidden while the image loads and when the entire picture already fits. This keeps the original image file intact.
+
+A phone can have a different focus from a desktop. **Use desktop**, **Use tablet** or **Reset framing** removes the override for that size. Replacing the picture clears all of its old focal points. **Undo** restores both the picture and its framing.
 
 ## Place things precisely
 
 1. Click a heading, text, button or bubble, or choose it in **Elements**.
-2. Drag to move. Pink guides snap visible edges and centers to nearby elements in the same section or the containing layout. **Snap** starts on; hold **Alt** to bypass it. **Grid snap** adds a 4, 8, 16, 24 or 32 pixel grid as a fallback.
+2. After selecting a text element, press Enter to edit it or use the arrow keys to move it. Hold Shift for ten pixels. Escape leaves the selection or cancels an active drag. Drag the handle to move. Pink guides snap visible edges and centers to nearby elements in the same section or the containing layout. **Snap** starts on; hold **Alt** to bypass it. **Grid snap** adds a 4, 8, 16, 24 or 32 pixel grid as a fallback.
 3. **Distances** shows dimensions and nearest horizontal/vertical empty gaps. Overlapping or diagonal objects are not reported as empty space.
 4. In **Align & space**, select the containing layout, entire section, selection bounds or another element as reference. Choose Left, Center, Right, Top, Middle or Bottom.
 5. Expand **Arrange several elements** to include others in this section. Distribute requires three items and keeps the outer two fixed. Exact gaps require two items and keep the first fixed. Each action is one Undo step. Match width/height uses a chosen element as reference.
@@ -15,22 +42,25 @@ Measurements use CSS pixels inside the preview, independent of display zoom. Opt
 
 Choose Desktop, Tablet, Mobile or a named device preset. Desktop is the base; tablet/mobile inherit until overridden. Layout changes apply to the active breakpoint; wording is shared. Viewport simulations are not proof of real-device behavior.
 
-## Undo and restore
+## Recover and manage hosted work
 
-- **Undo / Redo** reverse page changes. Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z work in the workspace and editing canvas. Text fields retain native text undo.
-- **Restore** in the toolbar offers the saved draft or published version. Confirming changes only the draft; the restore itself can be undone.
-- **Version history** restores saved revisions to the draft.
+- **Undo** and **Redo** apply to the current editing session. Command-Z or Ctrl-Z works outside text inputs. Add Shift to redo. A text input keeps its normal editing shortcuts.
+- For a built-in page without a publication, **Restore original template** brings the original layout back into the draft. Confirm and review it, or choose **Undo**. The option stays hidden on custom and archived pages. See [first draft recovery](../docs/handoffs/2026-12-03-first-draft-recovery.md).
+- Use **Restore** to return to an available saved or published version, or choose an earlier entry in **Version history**. Review the result in the draft. Save it before publishing. If another person saved first, copy any unsaved edits before reloading the latest version. If a save response was interrupted, check the server version before repeating the action.
+- **Manage pages** creates, duplicates, renames and archives pages. Page names, addresses and archive state take effect for visitors after publishing. Home stays available. Use **Restore page to draft** to bring back an archived page. Publish when it should be visible again.
+- A page supports registered content and sections. Edit menus in website settings. Evidence, reporting totals, consent and transaction processing have their own workflows. See the [coverage map](../docs/handoffs/2026-12-03-editor-framing.md) for individual pages.
+
+## Session-only demo
+
+A local build without the hosted editor uses **Publish (demo)**. Reloading clears the session, including saved drafts. Export a backup before closing it. The following controls are specific to that demo.
+
 - **Navigation** opens shared website settings. Its own Undo/Redo and saved/published restore cover name, menu, header button and footer together. Keyboard undo outside inputs in that panel targets settings.
 - **Backup & restore drafts** downloads/imports JSON. Import does not publish. Restore deleted pages before including them in a backup.
 
-## Pages and navigation
+### Demo pages and navigation
 
 **Manage pages** creates a blank page, duplicates a page, renames it, changes its address and archives it. Check **Also add to navigation draft** while creating a page, or use **Add page to navigation** afterward. Existing published addresses remain aliases after a rename.
 
 Custom pages move to **Deleted pages** and can be restored as private drafts, including their versions. Published custom pages must first be archived and that archive published. If an old address has been reused, restore to another valid address. Only explicit **Delete forever** removes the recovery copy. Built-in pages can be archived except Home; they cannot be permanently deleted. Limits are 40 active and 40 deleted pages.
 
 In **Navigation**, choose a website page, rename its label, move it up/down or remove it. Custom HTTPS links are supported. Main navigation and footer each allow ten links. Publish new pages before their menu links; settings publication rejects missing/unpublished/archived destinations. Larger or long-label menus use the compact Menu control.
-
-## Prototype limits
-
-All changes, undo history and deleted pages exist only in this session. Reload or Reset clears them; download a backup first. No production authentication, durable database or server publication is added. Protected evidence, source labels and consent rules remain protected. The tool edits registered content and supported sections; it is not an arbitrary HTML/CSS or code editor.

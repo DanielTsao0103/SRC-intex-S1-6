@@ -1,10 +1,110 @@
+import { MeasurementInput } from './MeasurementInput';
 import type { ElementSelection } from './PageComposer';
 import type { Breakpoint, ElementValue } from './model';
-import { bounded, effectiveLayout, layoutBounds, type ElementLayout } from './elementLayout';
+import { bounded, effectiveLayout, type ElementLayout } from './elementLayout';
+import { ElementAppearance } from './ElementAppearance';
 
-/** Numeric controls provide the same operations without relying on pointer precision. */
-export function ElementInspector({element,value,breakpoint,readOnly,change}:{element:ElementSelection;value:ElementValue|undefined;breakpoint:Breakpoint;readOnly:boolean;change:(value:ElementValue)=>void}) {
- const layout=effectiveLayout(value?.layout,breakpoint),own=value?.layout?.[breakpoint]||{};
- const update=(patch:ElementLayout)=>change({...value,layout:{...value?.layout,[breakpoint]:{...own,...patch}}});
- return <div className="element-geometry"><h3>Size & position <span>{breakpoint}</span></h3><p>Drag the selected element or its corner handles. Changes apply to this screen size.</p><div className="geometry-grid">{([['x','X offset'],['y','Y offset'],['width','Width'],['height','Height'],...(element.kind==='decoration'?[]:[['fontSize','Text size']]),['rotate','Rotation'],['opacity','Opacity'],['radius','Corner radius'],['layer','Layer']] as [keyof ElementLayout,string][]).map(([key,label])=><label key={key}>{label}<input type="number" aria-label={`Element ${label.toLowerCase()}`} disabled={readOnly} min={layoutBounds[key][0]} max={layoutBounds[key][1]} step={key==='opacity'?.1:1} value={own[key]??''} placeholder={String(layout[key]??({width:element.width,height:element.height,fontSize:element.fontSize,opacity:1}[key as 'width'|'height'|'fontSize'|'opacity']??0))} onChange={e=>{if(e.target.value===''){const next={...own};delete next[key];change({...value,layout:{...value?.layout,[breakpoint]:next}});}else update({[key]:bounded(key,Number(e.target.value))});}}/></label>)}</div><div className="geometry-nudge" role="group" aria-label="Move selected element"><button disabled={readOnly} onClick={()=>update({x:bounded('x',(layout.x||0)-10)})} aria-label="Move element left">←</button><button disabled={readOnly} onClick={()=>update({y:bounded('y',(layout.y||0)-10)})} aria-label="Move element up">↑</button><button disabled={readOnly} onClick={()=>update({y:bounded('y',(layout.y||0)+10)})} aria-label="Move element down">↓</button><button disabled={readOnly} onClick={()=>update({x:bounded('x',(layout.x||0)+10)})} aria-label="Move element right">→</button></div><button className="button-secondary" disabled={readOnly||!Object.keys(own).length} onClick={()=>{const layouts={...value?.layout};delete layouts[breakpoint];change({...value,layout:layouts});}}>Reset {breakpoint} position & size</button><small>Arrow keys on the Move handle nudge 1px; hold Shift for 10px. Escape cancels a drag.</small></div>;
+type Measurement = [keyof ElementLayout, string, number?];
+const box: Measurement[] = [
+  ['x', 'X offset'],
+  ['y', 'Y offset'],
+  ['width', 'Width'],
+  ['height', 'Height'],
+];
+const spacing: Measurement[] = [
+  ['paddingX', 'Side padding'],
+  ['paddingY', 'Vertical padding'],
+  ['radius', 'Corner radius'],
+  ['opacity', 'Opacity', 0.1],
+  ['rotate', 'Rotation'],
+  ['layer', 'Layer'],
+];
+
+interface Props {
+  element: ElementSelection;
+  value?: ElementValue;
+  breakpoint: Breakpoint;
+  readOnly: boolean;
+  change: (value: ElementValue) => void;
+}
+export function ElementInspector({ element, value, breakpoint, readOnly, change }: Props) {
+  const layout = effectiveLayout(value?.layout, breakpoint),
+    own = value?.layout?.[breakpoint] || {};
+  const update = (next: ElementLayout) =>
+    change({ ...value, layout: { ...value?.layout, [breakpoint]: next } });
+  const hints: ElementLayout = {
+    width: element.width,
+    height: element.height,
+    x: 0,
+    y: 0,
+    opacity: 1,
+    rotate: 0,
+    ...layout,
+  };
+  const decoration = element.kind === 'decoration';
+  function measure([key, label, step]: Measurement) {
+    return (
+      <MeasurementInput
+        key={key}
+        name={key}
+        label={label}
+        value={own[key]}
+        hint={hints[key]}
+        step={step}
+        commit={(n) => {
+          const next = { ...own };
+          if (n === undefined) delete next[key];
+          else next[key] = n;
+          update(next);
+        }}
+      />
+    );
+  }
+  return (
+    <>
+      <ElementAppearance {...{ element, value, breakpoint, readOnly, change, decoration }} />
+      <fieldset className="element-geometry" disabled={readOnly}>
+        <legend>
+          Size & position <span>{breakpoint}</span>
+        </legend>
+        <div className="geometry-grid">
+          {box.map(measure)}
+          {spacing.map(measure)}
+        </div>
+        <div className="geometry-nudge" role="group" aria-label="Move selected element">
+          {(
+            [
+              ['x', -10, 'left', '←'],
+              ['y', -10, 'up', '↑'],
+              ['y', 10, 'down', '↓'],
+              ['x', 10, 'right', '→'],
+            ] as const
+          ).map(([key, n, name, icon]) => (
+            <button
+              type="button"
+              key={name}
+              onClick={() => update({ ...own, [key]: bounded(key, (layout[key] ?? 0) + n) })}
+              aria-label={'Move element ' + name}
+            >
+              {icon}
+            </button>
+          ))}
+        </div>
+        <button
+          className="button-secondary"
+          disabled={readOnly || !Object.keys(own).length}
+          onClick={() => {
+            const layouts = { ...value?.layout };
+            delete layouts[breakpoint];
+            change({ ...value, layout: layouts });
+          }}
+        >
+          Reset {breakpoint} styles
+        </button>
+        <small>
+          Clear a number to use the inherited value. Smaller screens follow unless you override them.
+        </small>
+      </fieldset>
+    </>
+  );
 }

@@ -4,9 +4,10 @@ import { createHash, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
-import { createAccount, createAuthRouter } from './auth.mjs';
-import { checkStaffSetup, createDatabase } from './database.mjs';
-import { registerInquiries } from './inquiries.mjs';
+import { createAccount } from './auth.mjs';
+import { createAuthRouter } from './fixture-login.mjs';
+import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
+import { inquiryCsvCell, registerInquiries } from './inquiries.mjs';
 import { registerEditor } from './editor.mjs';
 import { blankSection } from '../../prototype/src/editor/model.ts';
 
@@ -124,11 +125,28 @@ async function checkRepeatIntake(request, db, users, payload) {
     [[first.name, first.phone, first.message], [second.name, second.phone, second.message]]);
 
   const detail = await request('GET', '/inquiries/' + a, users.Editor);
+  const original = (await detail.json()).data;
   const updated = await request('PATCH', '/inquiries/' + a,
     { ...users.Editor, 'if-match': detail.headers.get('etag') }, { status: 'Contacted' });
   assert.equal(updated.status, 200);
   const other = await request('GET', '/inquiries/' + b, users.Editor);
-  assert.deepEqual((await other.json()).data.history.map(entry => entry.action), ['Status: New']);
+  const sibling = (await other.json()).data;
+  assert.deepEqual(sibling.history.map(entry => entry.action), ['Status: New']);
+  assert.deepEqual(sibling.related, { total: 1, items: [
+    { id: a, type: 'other', status: 'Contacted', archived: false, received: original.received },
+  ] });
+  assert.deepEqual(original.related, { total: 1, items: [
+    { id: b, type: 'other', status: 'New', archived: false, received: sibling.received },
+  ] });
+  assert.deepEqual((await updated.json()).data.related, original.related, 'saving status keeps related links');
+  const read = async (id, headers) => (await (await request('GET', '/inquiries/' + id, headers)).json()).data;
+  assert.equal((await read(b, users.Viewer)).related, undefined, 'restricted details omit contact relationships');
+  const archived = await request('DELETE', '/inquiries/' + a, { ...users.Admin, 'if-match': updated.headers.get('etag') });
+  assert.equal(archived.status, 204);
+  assert.deepEqual((await read(a, users.Editor)).related, original.related);
+  const afterArchive = await read(b, users.Admin);
+  assert.deepEqual(afterArchive.related.items, [{ ...sibling.related.items[0], archived: true }]);
+  assert.deepEqual(afterArchive.history, sibling.history, 'archiving another inquiry does not change this history');
   const otherEmail = 'returning+other@example.invalid';
   const { rows: [unrelated] } = await db.query(`
     INSERT INTO src_course.person(person_ref,full_name,email,created_at)
@@ -146,12 +164,15 @@ async function checkRepeatIntake(request, db, users, payload) {
   const extra = await personFor(await submit(key(), { email: legacyEmail }));
   await db.query('UPDATE src_course.person SET email=$2 WHERE person_id=$1', [legacy, legacyEmail]);
   assert.notEqual(extra, legacy);
-  const separate = await personFor(await submit(key(), { email: legacyEmail }));
+  const separateRef = await submit(key(), { email: legacyEmail });
+  const separate = await personFor(separateRef);
+  assert.deepEqual((await read(separateRef, users.Editor)).related, { total: 0, items: [] },
+    'a matching email without a persisted contact link is not a related inquiry');
   assert.notEqual(separate, legacy);
   assert.notEqual(separate, extra);
 }
 
-test('Work With Us persists consented intake, audited status and archive through the API', async (t) => {
+async function inquiryFixture(t) {
   const port = Number(process.env.INTEX_TEST_PGPORT);
   assert.ok(Number.isInteger(port) && port > 0, 'Use the disposable PostgreSQL fixture');
   const pool = new pg.Pool({
@@ -175,11 +196,16 @@ test('Work With Us persists consented intake, audited status and archive through
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, 'listening');
   const origin = `http://127.0.0.1:${server.address().port}`;
-  assert.equal((await fetch(origin + '/secure-only/inquiries')).status, 426);
   const request = (method, path, headers = {}, body) => fetch(origin + '/api/v1' + path, {
     method, headers: { origin, 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  return { db, request, origin };
+}
+
+test('Work With Us persists consented intake, audited status and archive through the API', async (t) => {
+  const { db, request, origin } = await inquiryFixture(t);
+  assert.equal((await fetch(origin + '/secure-only/inquiries')).status, 426);
   const users = {}, staff = {};
   for (const role of ['Admin', 'Editor', 'Viewer']) {
     const username = 'Inquiry' + role + randomBytes(3).toString('hex');
@@ -443,3 +469,112 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
     FROM src_course.inquiry q JOIN src_course.account a ON a.account_id=q.owner_account_id WHERE q.inquiry_ref=$1`, [ref]);
   assert.deepEqual(rows, [{ owner: 'staff_auth:' + staff.Admin.id, reference_only: true, responses: 1, contacts: 1, notes: 2, revisions: 1 }]);
 }
+
+test('inquiry CSV quotes human-readable fields and keeps spreadsheet operators as text', () => {
+  assert.equal(inquiryCsvCell(null), '""');
+  assert.equal(inquiryCsvCell('Staff, "A"'), '"Staff, ""A"""');
+  assert.equal(inquiryCsvCell('Education\r\nteam'), '"Education team"');
+  for (const prefix of ['=', '+', '-', '@']) {
+    assert.equal(inquiryCsvCell('  ' + prefix + 'Team'), `"'  ${prefix}Team"`);
+  }
+});
+
+test('inquiry CSV matches every filtered inbox page and records an Admin audit', async t => {
+  const { db, request } = await inquiryFixture(t);
+  const username = 'Export' + randomBytes(4).toString('hex');
+  const password = randomBytes(24).toString('hex');
+  const { account } = await createAccount(db.query, { username, password, role: 'Admin', displayName: '@Training, "Team"' });
+  const logged = await request('POST', '/session/login', {}, { username, password });
+  assert.equal(logged.status, 200);
+  const headers = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': (await logged.json()).csrfToken };
+  const csv = filters => request('GET', '/exports/inquiries?' + filters, headers);
+  const marker = 'PrivateSubmitter' + randomBytes(4).toString('hex');
+  const actor = await db.transaction(query => actorId(query, account));
+
+  // This is the disposable runtime-role fixture. No mail or real visitor submissions.
+  async function seed(count) {
+    return db.transaction(async query => {
+      await query('SET LOCAL search_path = pg_catalog,src_course');
+      await query(`WITH batch AS (
+          INSERT INTO inquiry(inquiry_ref,submitter_person_id,owner_account_id,created_at)
+          SELECT 'INQ-' || gen_random_uuid(),person_id,$1,now()-interval '14 days'
+          FROM account CROSS JOIN generate_series(1,$2::int) WHERE account_id=$1 RETURNING inquiry_id
+        ), revisions AS (
+          INSERT INTO inquiry_revision(inquiry_id,version_no,inquiry_type_code,submitted_name,submitted_email,submitted_phone,
+            country_code,region,giving_range,message,source_page,contact_consent_at,created_at)
+          SELECT inquiry_id,1,'donor',$3,'private@example.invalid','PrivatePhone','SB','','discuss','PrivateMessage',
+            'Direct entry',now(),now() FROM batch RETURNING inquiry_revision_id
+        ), support AS (
+          INSERT INTO inquiry_support SELECT inquiry_revision_id,'FUND' FROM revisions
+        ) INSERT INTO inquiry_pillar SELECT inquiry_revision_id,code FROM revisions
+          CROSS JOIN (VALUES ('EDU'),('BASIC')) AS choices(code)`, [actor, count, marker]);
+    });
+  }
+
+  await seed(102);
+  const filters = new URLSearchParams({ q: marker, type: 'donor-funder', status: 'New', pillar: 'Education', owner: 'training' });
+  const inbox = async cursor => {
+    const response = await request('GET', '/inquiries?' + filters + (cursor ? '&cursor=' + cursor : ''), headers);
+    assert.equal(response.status, 200);
+    return (await response.json()).data;
+  };
+  const head = (await inbox()).items;
+  const [archived, replied] = head;
+  await t.test('a large contact history gives bounded links in both directions', async () => {
+    const detail = await request('GET', '/inquiries/' + head[10].id, headers);
+    const { related } = (await detail.json()).data;
+    assert.equal(related.total, 101);
+    assert.deepEqual(related.items.map(row => row.id), [...head.slice(7, 10), ...head.slice(11, 14)].map(row => row.id));
+  });
+  for (const [row, method, change] of [[archived, 'DELETE'], [replied, 'PATCH', { staffResponse: true }]]) {
+    const path = '/inquiries/' + row.id;
+    const detail = await request('GET', path, headers);
+    const response = await request(method, path, { ...headers, 'if-match': detail.headers.get('etag') }, change);
+    assert.equal(response.status, method === 'DELETE' ? 204 : 200);
+  }
+  const first = await inbox(), second = await inbox(first.nextCursor), third = await inbox(second.nextCursor);
+  assert.deepEqual([first.items.length, second.items.length, third.items.length, third.nextCursor], [50, 50, 1, null]);
+  const response = await csv(filters);
+  assert.equal(response.status, 200, await response.clone().text());
+  assert.match(response.headers.get('content-type'), /^text\/csv; charset=utf-8$/i);
+  assert.match(response.headers.get('content-disposition'), /^attachment; filename=(?:"inquiries\.csv"|inquiries\.csv)$/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const contents = await response.text();
+  assert.doesNotMatch(contents, /Private|@example.invalid/);
+  const [header, ...lines] = contents.trimEnd().split('\r\n');
+  assert.equal(header, '"Inquiry reference","Received (UTC)","Type","Status","Pillars","Owner","Overdue","Response recorded (UTC)","Archived"');
+  assert.deepEqual(lines.map(line => line.split('"')[1]), [...first.items, ...second.items, ...third.items].map(row => row.id));
+  assert.match(lines[0], /Z","donor","New","Basic human needs \| Education","'@Training, ""Team""","No","[\dT:.\-]+Z","No"$/);
+  assert.ok(lines.slice(1).every(line => line.endsWith(',"Yes","","No"')));
+
+  const overdue = await (await csv(filters + '&overdue=true')).text();
+  assert.equal(overdue.trimEnd().split('\r\n').length, 101);
+  assert.ok(!overdue.includes(replied.id));
+  const archive = await (await csv(filters + '&archived=true')).text();
+  assert.ok(archive.includes(archived.id) && archive.endsWith(',"No","","Yes"\r\n'));
+  assert.equal(archive.trimEnd().split('\r\n').length, 2);
+  const noMatches = { type: 'business', status: 'Closed', pillar: 'Job creation', owner: 'another', q: 'no-results' };
+  for (const [key, value] of Object.entries(noMatches)) {
+    const empty = new URLSearchParams(filters);
+    empty.set(key, value);
+    assert.equal(await (await csv(empty)).text(), header + '\r\n', key);
+  }
+  for (const invalid of ['cursor=5', 'status=unknown', 'owner=a&owner=b', 'archived=unknown', 'overdue=2', 'pillar=unknown', 'q=' + 'a'.repeat(101)]) {
+    assert.equal((await csv(invalid)).status, 422, invalid);
+  }
+  await seed(4899);
+  const atLimit = await csv(filters);
+  assert.equal(atLimit.status, 200);
+  assert.equal((await atLimit.text()).trimEnd().split('\r\n').length, 5001, 'header and all 5,000 records');
+  await seed(1);
+  const tooLarge = await csv(filters);
+  assert.equal(tooLarge.status, 413);
+  assert.deepEqual(await tooLarge.json(), { status: 'error', code: 'export_too_large', limit: 5000 });
+  const audit = await db.query(`SELECT summary FROM src_course.audit_event WHERE actor_account_id=$1
+    AND action='export' AND object_type='inquiry_export' ORDER BY audit_event_id`, [actor]);
+  assert.equal(audit.rowCount, 9, 'only complete CSV results count as successful exports');
+  assert.match(audit.rows[0].summary, /101 active/);
+  assert.match(audit.rows[2].summary, /1 archived/);
+  assert.match(audit.rows.at(-1).summary, /5000 active/);
+  assert.ok(audit.rows.every(row => !row.summary.includes(marker) && !row.summary.includes('training')));
+});

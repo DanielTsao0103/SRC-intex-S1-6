@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 const html = readFileSync(new URL('../dist/field/index.html', import.meta.url), 'utf8');
-const asset = html.match(/<script[^>]*src="([^"]+)"/)?.[1];
-assert.ok(asset, 'Built field entry script is required');
-const source = readFileSync(new URL(asset, new URL('../dist/field/', import.meta.url)), 'utf8');
+const source = html.match(/<script type="module">([\s\S]+?)<\/script>/)?.[1];
+assert.ok(source, 'Built field entry must include the complete script');
 const rows = new Map();
 const jobs = new Map();
 let failSave = false, failRead = false, w, d, dom;
@@ -169,6 +168,16 @@ assert.equal(repeatedQueue.record.id, 'queue-0'); assert.equal(rows.size, 10);
 dom.window.close();
 await open(); w.location.hash = '/field/queue'; await settle();
 assert.equal(d.querySelectorAll('.delivery-wait').length, 10);
+assert.match(d.querySelector('.saved-records > li').textContent, /Local only/);
+assert.match(d.body.textContent, /10 queued entries can’t be sent/);
+w.fetch = async () => Response.json({
+  staffId: '100', actorId: '101', targets: [{ kind: 'project', id: '30', name: 'Fictional project', pillar: 'EDU' }],
+});
+await click(button('Check database connection'));
+assert.match(d.body.textContent, /Connected staff account/);
+assert.ok(![...d.querySelectorAll('label')].some(el => el.textContent.includes('Actual project/business')),
+  'Photo or story records must not prompt for a delivery destination');
+assert.ok(![...d.querySelectorAll('button')].some(el => el.textContent === 'Send test visit'));
 assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(10\)/);
 for (const row of rows.values()) assert.equal(await row.photos[0].blob.text(), 'compressed-test-photo');
 await click(button('Edit saved record')); await set(input('Note'), 'Correction after local queuing'); await click(button('Save on this browser'));
@@ -270,3 +279,50 @@ assert.doesNotMatch(card().textContent, /Delivered for staff review/);
 assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(1\)/);
 dom.window.close();
 console.log('PASS training receipt updates both views immediately and offline after reload. Changed versions remain queued.');
+
+// An interrupted send is still uncertain after reopening. Retrying cannot change the original destination.
+rows.clear();
+jobs.clear();
+const visit = {
+  ...structuredClone(queuedSnapshot), id: 'field-text-visit',
+  data: { ...queuedSnapshot.data, entryType: 'visit', peopleServed: '', consents: [], note: 'Fictional text note' },
+  photos: [], consentEvidence: [], peopleComplete: false,
+};
+rows.set(visit.id, visit);
+const requests = [];
+async function connection(path, options) {
+  if (path === '/api/v1/field/bootstrap') return Response.json({
+    staffId: '100', actorId: '101', targets: [{ kind: 'project', id: '30', name: 'Original project', pillar: 'EDU' }],
+  });
+  if (path === '/api/v1/session') return Response.json({ authenticated: true, user: { id: '100' }, csrfToken: 'fixture' });
+  assert.equal(path, '/api/v1/field-entries/sync');
+  const payload = JSON.parse(options.body);
+  requests.push(payload);
+  if (requests.length === 1) throw Error('Interrupted reply');
+  return Response.json({ clientId: payload.clientId, operationId: payload.operationId, entryId: '5',
+    revisionId: '10', version: 1, reviewStatus: 'pending' });
+}
+await open();
+w.fetch = connection;
+w.location.hash = '/field/queue'; await settle();
+await click(button('Check database connection'));
+await set(input('Actual project/business'), '0');
+await click(button('Send test visit'));
+await until(() => card().textContent.includes('Delivery unconfirmed'));
+dom.window.close();
+await open();
+assert.match(card().textContent, /Delivery unconfirmed/);
+w.fetch = connection;
+w.location.hash = '/field/queue'; await settle();
+await click(button('Check database connection'));
+assert.ok(!d.querySelector('[aria-label="Database visit connection"] select'));
+assert.match(d.body.textContent, /Saved destination · Original project/);
+await click(button('Retry pending visit'));
+await until(() => card().textContent.includes('Receipt for revision 10'));
+assert.deepEqual(requests[1], requests[0]);
+await click(button('Edit saved record'));
+await click(button('Save on this browser'));
+assert.match(card().textContent, /Receipt for revision 10/);
+assert.doesNotMatch(d.body.textContent, /nothing has been sent/i);
+dom.window.close();
+console.log('PASS uncertain visit status, saved destination, original retry and unchanged receipt after save.');
