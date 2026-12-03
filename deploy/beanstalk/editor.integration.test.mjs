@@ -56,6 +56,15 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal(saved.pages.find(item => item.id === 'page-community').revisions[0].document.sections[0].title, 'Community update');
   assert.equal((await request(publish, admin, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read()).page.document.sections[0].title, 'Community update');
+  const copy = structuredClone(document);
+  copy.meta = { ...copy.meta, slug: '/community-copy', label: 'Community copy' };
+  const saveCopy = version => request('/pages/page-community-copy/draft', editor,
+    { version: 0, document: copy, copySource: { id: 'page-community', version } });
+  assert.equal((await saveCopy(1)).status, 409, 'Require the current source version');
+  assert.equal((await saveCopy(2)).status, 200);
+  assert.equal((await read(copy.meta.slug)).page, null);
+  assert.equal((await request('/pages/page-community-copy/publish', editor, { version: 1, revision: 1 })).status, 200);
+  assert.equal((await read(copy.meta.slug)).page.document.sections[0].title, 'Community update');
   document.sections[0].title = 'Private newer version';
   document.meta.slug = '/new-address';
   const saves = await Promise.all([editor, admin].map(user => request(draft, user, { version: 2, document })));
@@ -109,6 +118,14 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const confirmation = { reference: seeded.reference, confirmWithdrawal: true };
     const list = async user => (await (await request('/consents', user)).json()).items;
     assert.equal((await read(seeded.slug)).page.document.meta.label, 'Fictional exhibit');
+    const workspace = async () => (await (await request('/pages', editor)).json()).pages;
+    const source = (await workspace()).find(row => row.id === 'page-consent-review');
+    assert.equal(source.linked, true);
+    const linkedCopy = structuredClone(seeded.document);
+    linkedCopy.meta.slug = '/copied-exhibit';
+    const duplicate = () => request('/pages/page-copied-exhibit/draft', editor,
+      { version: 0, document: linkedCopy, copySource: { id: source.id, version: source.version } });
+    assert.equal((await (await duplicate()).json()).code, 'linked_page');
     assert.equal((await request('/consents')).status, 401);
     for (const user of [editor, viewer]) {
       assert.equal((await request('/consents', user)).status, 403);
@@ -134,6 +151,9 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.deepEqual((await (await request(path, otherAdmin, confirmation)).json()).item, item);
     assert.equal((await read(seeded.slug)).page, null);
     assert.ok(!(await read(seeded.slug)).destinations.includes(seeded.slug));
+    assert.equal((await (await duplicate()).json()).code, 'linked_page');
+    assert.ok(!(await workspace()).some(row => row.id === 'page-copied-exhibit'));
+    assert.equal((await read(linkedCopy.meta.slug)).page, null);
     const linked = '/pages/page-consent-review';
     assert.equal((await request(linked + '/draft', editor, { version: 1, document: seeded.document })).status, 409);
     assert.equal((await request(linked + '/publish', admin, { version: 1, revision: 1 })).status, 409);

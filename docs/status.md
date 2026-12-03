@@ -918,3 +918,5 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## Website image consent under review
 
 **Verified locally.** Admins can review and withdraw existing non-field media grants on the [consent branch](handoffs/2026-12-03-media-consent.md). A second Admin saw the recorded action, and reloading and republishing the linked historical revision left it unavailable to visitors. Storage access, external cache handling and hosted acceptance remain open. Field and licensed-library controls remain separate.
+
+**Linked pages, verified locally.** The [combined editor and consent check](handoffs/2026-12-03-media-consent.md#linked-page-copies) caught an ordinary duplicate losing its media link. Linked pages are now read-only in the editor. Copies of unlinked pages still publish after a separate save and review.

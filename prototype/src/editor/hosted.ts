@@ -6,7 +6,7 @@ import { staticEditorPages } from './registryData';
 
 export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
 type SavedPage = {
-  id: string; custom: boolean; version: number; aliases: string[]; revisions: PageRevision[];
+  id: string; custom: boolean; linked: boolean; version: number; aliases: string[]; revisions: PageRevision[];
   published: PageDocument | null; publishedRevision: number | null;
 };
 type SavedSettings = {
@@ -24,7 +24,7 @@ const messages: Record<string, string> = {
   unavailable_image: 'Replace the unavailable photo with one from the image library.',
   address_taken: 'Another page uses that address. Choose a different one.',
   stale_page: 'Another change was saved. Copy your edits and reload the latest version.',
-  linked_page: 'This page includes field evidence and requires source review.',
+  linked_page: 'This page or its source has linked media or field evidence. It requires source review.',
   protected_content: 'Keep approved evidence and impact figures intact.',
   forbidden: 'Please sign in again with an Admin or Editor account.',
   unauthenticated: 'Please sign in again.',
@@ -89,7 +89,7 @@ export function useWorkspace() {
 export async function sendPage(page: EditorPage, publish: boolean): Promise<void> {
   const version = page.version ?? 0;
   const command = publish ? 'publish' : 'draft';
-  const body = publish ? { version, revision: page.revisions.at(-1)?.id } : { version, document: page.draft };
+  const body = publish ? { version, revision: page.revisions.at(-1)?.id } : { version, document: page.draft, copySource: page.copySource };
   const row = await requestJson<SavedPage>('POST', '/pages/' + encodeURIComponent(page.id) + '/' + command, body);
   updateDemo(state => {
     const current = state.editor[page.id];

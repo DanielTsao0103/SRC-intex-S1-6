@@ -82,9 +82,17 @@ async function publicPage(query, path, images) {
   return { page, hidden, site, destinations: [...destinations] };
 }
 
+// Any historical attachment requires source-aware editing, including a restore or copy.
+const linkedHistory = `EXISTS (
+  SELECT FROM content_revision cr WHERE cr.content_page_id=c.content_page_id AND (
+    EXISTS (SELECT FROM content_media WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_source WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_field_release WHERE content_revision_id=cr.content_revision_id))
+)`;
+
 async function drafts(query, id = null) {
   const { rows } = await query(`SELECT c.editor_key AS id, c.editor_custom AS custom,
-    c.editor_version AS version, ${aliases} AS aliases, r.body AS published,
+    c.editor_version AS version, ${linkedHistory} AS linked, ${aliases} AS aliases, r.body AS published,
     r.version_no AS "publishedRevision", history.revisions
     FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
     CROSS JOIN LATERAL (
@@ -108,12 +116,21 @@ async function reserve(query, id, address, published) {
   if (!result.rowCount) throw new EditorError(409, 'address_taken');
 }
 
+async function lockEditable(query, id, version) {
+  const { rows: [page] } = await query(`SELECT c.content_page_id, c.editor_version, ${linkedHistory} AS linked
+    FROM content_page c WHERE c.editor_key=$1 AND c.archived_at IS NULL FOR UPDATE`, [id]);
+  if (!page || page.editor_version !== version) throw new EditorError(409, 'stale_page');
+  if (page.linked) throw new EditorError(409, 'linked_page');
+  return page.content_page_id;
+}
+
 async function writePage(query, req, publish, images) {
   const { id } = req.params;
   const settings = id === '_website';
-  const { version, document } = req.body ?? {};
+  const { version, document, copySource } = req.body ?? {};
   const allowedFields = publish ? ['version', 'revision'] : ['version', 'document'];
-  if (!Number.isSafeInteger(version) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
+  if (!publish && !settings && version === 0) allowedFields.push('copySource');
+  if (!Number.isSafeInteger(version) || (publish && version === 0) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
     throw new EditorError(422, 'invalid_page');
   if (!publish) validate(id, document, images);
   // Serialize menu publication and page availability changes in the same transaction.
@@ -121,23 +138,20 @@ async function writePage(query, req, publish, images) {
   if (!version && !publish) {
     // Count under the same creation lock as the local editor, including the built-in routes.
     await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms'))");
+    if (copySource !== undefined) {
+      if (!safeIdentifier(copySource?.id) || copySource.id === '_website' || !Number.isSafeInteger(copySource.version) ||
+          copySource.version < 1 || Object.keys(copySource).length !== 2) throw new EditorError(422, 'invalid_page');
+      // A source may have acquired a media or field link since the canvas opened.
+      await lockEditable(query, copySource.id, copySource.version);
+    }
     const { rows: [count] } = await query('SELECT count(*)::int AS total FROM content_page WHERE editor_custom AND archived_at IS NULL');
     if (!settings && !Object.hasOwn(builtins, id) && count.total + originalRoutes.size >= 40) throw new EditorError(409, 'page_limit');
     await query(`INSERT INTO content_page(slug,editor_key,editor_custom,page_kind,created_at)
       VALUES($1,$2,$3,'page',now())`, ['@draft/' + id, id, !settings && !Object.hasOwn(builtins, id)]);
   }
-  const { rows: [page] } = await query(`SELECT content_page_id, editor_version FROM content_page
-    WHERE editor_key=$1 AND archived_at IS NULL FOR UPDATE`, [id]);
-  if (!page || (version === 0 ? publish : version !== page.editor_version)) throw new EditorError(409, 'stale_page');
-  const pageId = page.content_page_id;
+  const pageId = await lockEditable(query, id, version || 1);
   const { rows: [latest] } = await query(`SELECT content_revision_id,version_no,body FROM content_revision
     WHERE content_page_id=$1 ORDER BY version_no DESC LIMIT 1`, [pageId]);
-  // Pages with field evidence need the full source-aware editor. Saving here must never remove those links.
-  if (latest && (await query(`SELECT FROM content_revision cr WHERE cr.content_page_id=$1 AND (
-    EXISTS (SELECT FROM content_media WHERE content_revision_id=cr.content_revision_id) OR
-    EXISTS (SELECT FROM content_source WHERE content_revision_id=cr.content_revision_id) OR
-    EXISTS (SELECT FROM content_field_release WHERE content_revision_id=cr.content_revision_id))`, [pageId])).rowCount)
-    throw new EditorError(409, 'linked_page');
   const actor = await actorId(query, req.session.user);
   if (publish) {
     if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');

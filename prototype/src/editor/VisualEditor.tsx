@@ -31,14 +31,15 @@ function Workspace() {
 
 function EditorCanvas({ images }: { images?: string[] }) {
   const [busy, setBusy] = useState(false);
-  const state=useDemoState();const editable=state.role!=='Viewer' && !busy;
+  const state=useDemoState();
   const [pageId,setPageId]=useState<PageId>('home');const [selectedId,setSelectedId]=useState('hero');
   const [canvasOptions,setCanvasOptions]=useState(defaultCanvasOptions);const [revertTarget,setRevertTarget]=useState<'saved'|'published'|null>(null);
   const [toolsOpen,setToolsOpen]=useState(false);const [panel,setPanel]=useState('canvas');
   const [width,setWidth]=useState(1280);const [inspect,setInspect]=useState(true);const [insert,setInsert]=useState(false);const [notice,setNotice]=useState('');
   const [height,setHeight]=useState(900);const [element,setElement]=useState<ElementSelection|null>(null);const [catalog,setCatalog]=useState<ElementSelection[]>([]);
-  const pages=Object.values(state.editor).map(p=>({id:p.id,label:(p.draft.meta?.label||p.id)+(p.draft.meta?.archived?' · Archived':p.publishedRevision===0&&(!hostedEditor||p.custom)?' · Draft':''),href:'#'+p.draft.meta?.slug}));
+  const pages=Object.values(state.editor).map(p=>({id:p.id,label:(p.draft.meta?.label||p.id)+(p.linked?' · Read only':p.draft.meta?.archived?' · Archived':p.publishedRevision===0&&(!hostedEditor||p.custom)?' · Draft':''),href:'#'+p.draft.meta?.slug}));
   const page=state.editor[pageId]||state.editor.home;const current=pages.find(p=>p.id===pageId)||pages[0];
+  const editable = state.role !== 'Viewer' && !busy && !page.linked;
   const choosePage=(id:string)=>{setPageId(id);setSelectedId('hero');setElement(null);setRevertTarget(null);setNotice('');};
   const selected=page.draft.sections.find(s=>s.id===selectedId)||page.draft.sections[0];
   const index=page.draft.sections.indexOf(selected);const dirty=!sameDocument(page.draft,page.saved);const errors=validatePage(page.draft);if(!availableSlug(page.draft.meta?.slug||'/',pageId))errors.push('Choose a unique page address.');
@@ -134,10 +135,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
       <button className="button-secondary" disabled={!editable||!!errors.length} onClick={()=>{if (hostedEditor) return void persist(false);savePage(pageId);setNotice('Draft saved in memory. Public page unchanged.');}}>Save draft</button>
       <button disabled={!editable||dirty||!!errors.length||(hostedEditor && (!page.version || page.publishedRevision === page.revisions.at(-1)?.id))} onClick={()=>{if (hostedEditor) return void persist(true);publishPage(pageId);setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');}}>{hostedEditor ? 'Publish' : 'Publish (demo)'}</button>
     </div></div>
-    <p className="editor-notice" role="status">{unapproved.length ? <>
+    <p className="editor-notice" role="status">{page.linked ? 'Read only. Linked media or field evidence requires source review before editing or copying.' : unapproved.length ? <>
       {unapproved.length === 1 ? 'One photo needs approval.' : unapproved.length + ' photos need approval.'} {images?.length ? <button type="button" disabled={!editable} onClick={replacePhotos}>Replace with approved photos</button> : 'No approved photos are available.'}
     </> : notice}</p>{revertTarget&&<div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore"><p>Replace this draft with the {revertTarget==='saved'?'last saved':'published'} version? You can Undo this restore.</p><button disabled={!editable} onClick={()=>{if(editable){changePage(pageId,()=>page[revertTarget]);setNotice('Draft restored. Public page unchanged; Undo is available.');}setRevertTarget(null);}}>Restore draft</button><button className="button-secondary" disabled={!editable} onClick={()=>setRevertTarget(null)}>Cancel restore</button></div>}
-    <div className="editor-panel-tabs" role="group" aria-label="Editor panels">{['pages','canvas','inspector'].map(tab=><button disabled={!editable} key={tab} aria-pressed={panel===tab} onClick={()=>setPanel(tab)}>{tab}</button>)}</div>
+    <div className="editor-panel-tabs" role="group" aria-label="Editor panels">{['pages','canvas','inspector'].map(tab=><button disabled={busy || state.role === 'Viewer'} key={tab} aria-pressed={panel===tab} onClick={()=>setPanel(tab)}>{tab}</button>)}</div>
     <div className="editor-layout">
       <aside className="editor-outline" aria-label="Pages and sections"><label className="editor-field">Page<select disabled={busy} value={pageId} onChange={e=>{choosePage(e.target.value);setInsert(false);}}>{pages.map(p=><option value={p.id} key={p.id}>{p.label}</option>)}</select></label>
         <PageTools hosted={hostedEditor} pageId={pageId} select={choosePage} readOnly={!editable} notice={setNotice}/>

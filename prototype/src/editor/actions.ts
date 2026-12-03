@@ -25,11 +25,15 @@ export function publishPage(id: PageId): void {
 export function createPage(label:string,slug:string,source?:PageId): string | null {
   const old=getDemoState(); if(old.role==='Viewer'||Object.keys(old.editor).length>=40||(source!==undefined&&!Object.hasOwn(old.editor,source)))return null;
   const id=`page-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
-  const base=source?old.editor[source]?.draft:undefined;
+  const original = source ? old.editor[source] : undefined;
+  if (original?.linked) return null;
+  const base = original?.draft;
+  // Copies of an unsaved copy retain its last stored source until the first save.
+  const copySource = original?.version ? { id: original.id, version: original.version } : original?.copySource;
   const hero={...blankSection('text','hero'),slot:'hero',name:'Welcome hero',title:label};
   const doc:PageDocument={schema:1,template:base?.template||'generic',meta:{label,slug,archived:false},sections:base?base.sections.map((s,i)=>({...s,id:i===0?'hero':`${id}-${i}`})):[hero]};
   if(validatePage(doc).length||!availableSlug(slug,id))return null;
-  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${s.role}`}],past:[],future:[],publishedRevision:0}}}));return id;
+  updateDemo(s=>({...s,editor:{...s.editor,[id]:{id,custom:true,copySource,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:`Demo ${s.role}`}],past:[],future:[],publishedRevision:0}}}));return id;
 }
 export function availableSlug(slug:string,id:string):boolean {
   if(typeof slug!=='string'||(id==='home'&&slug!=='/')||(!safeSlug(slug)&&slug!=='/'&&!/^\/pillars\/[a-z-]+$/.test(slug)))return false;
