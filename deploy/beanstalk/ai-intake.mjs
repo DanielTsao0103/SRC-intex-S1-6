@@ -35,7 +35,7 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
         ORDER BY created_at,ai_run_id FOR UPDATE SKIP LOCKED LIMIT 1`);
       if(!row)return null;
       const envelope=JSON.parse(row.output_text),job=envelope.automation;
-      if(envelope.state==='generating')job.costIncomplete=true;
+      if(envelope.state==='generating'){job.costIncomplete=true;envelope.costUsd=null;}
       const {rows:[source]}=await query(sourceSql,[row.inquiry_revision_id]);
       const sourceChanged=!source||source.archived_at||String(source.inquiry_revision_id)!==String(row.inquiry_revision_id);
       if(sourceChanged||job.attemptCount>=maxAttempts){
