@@ -44,8 +44,14 @@ loseAck=true;await assert.rejects(sendVisit(record,target));assert.equal(deliver
 const originalOperation=jobs[0].payload.operationId;
 const edited={...record,data:{...record.data,note:'Newer local edit'}};
 let job=await sendVisit(edited,target);assert.equal(job.payload.operationId,originalOperation);assert.equal(job.payload.note,'Synthetic visit','Retry old pending snapshot before delivering new edits');assert.ok(job.receipt);assert.equal(deliveries.size,1);
+// A stale Retry in another tab must not start a new revision after a receipt arrives.
+const beforeStaleRetry = posts;
+assert.equal((await sendVisit(edited, target, originalOperation)).receipt.revisionId, '30');
+assert.equal(posts, beforeStaleRetry);
 job=await sendVisit(edited,target);assert.equal(job.payload.baseRevisionId,'30');assert.equal(job.payload.note,'Newer local edit');assert.equal(deliveries.size,2);
 const before=posts;await sendVisit(edited,target);assert.equal(posts,before,'Do not redeliver an unchanged acknowledged capture');
+await assert.rejects(sendVisit(edited, target, originalOperation), /pending visit changed/);
+assert.equal(posts, before);
 user='102';await assert.rejects(sendVisit(edited,target),/another staff login/);assert.equal(posts,before);
 user='101';
 const training = { ...record, id: crypto.randomUUID(), training: { staffId: user, projectId: target.id },

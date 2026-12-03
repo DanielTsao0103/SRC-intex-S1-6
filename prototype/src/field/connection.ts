@@ -83,10 +83,12 @@ export function deliveryRestriction(record: LocalRecord): string | undefined {
 
 /** The offline card and online send controls must describe the same saved operation. */
 export function deliveryState(record: LocalRecord, job?: VisitJob) {
+  const pending = !!job && !job.receipt && !job.rejected;
   return {
     receipt: deliveryReceipt(record, job),
     restriction: deliveryRestriction(record),
-    pending: !!job && !job.receipt && !job.rejected,
+    pending,
+    earlierPending: pending && job.signature !== captureSignature(record),
     rejected: !!job?.rejected && job.signature === captureSignature(record),
   };
 }
@@ -123,7 +125,7 @@ async function changeJob(recordId:string, update:(old:VisitJob|undefined)=>Visit
     tx.oncomplete=()=>resolve(next);tx.onabort=tx.onerror=()=>reject(error??tx.error);
   });} finally {db.close();}
 }
-export async function sendVisit(record:LocalRecord,target:Target):Promise<VisitJob> {
+export async function sendVisit(record: LocalRecord, target: Target, retryOperation?: string): Promise<VisitJob> {
   const info=await bootstrap();
   if (!matchesConnection(record, info)) throw new Error('Check the connection again with the original recorder and project.');
   if (record.training && (target.kind !== 'project' || target.id !== record.training.projectId || target.pillar !== 'EDU' ||
@@ -136,6 +138,14 @@ export async function sendVisit(record:LocalRecord,target:Target):Promise<VisitJ
     if(old && old.staffId!==info.staffId) throw new Error('This entry is bound to another staff login. Sign in as its original sender.');
     if (old && (Boolean(old.training) !== Boolean(record.training) || (record.training && old.signature !== signature)))
       throw new Error('The training record changed. Reopen the original visit before retrying.');
+    // A Retry button can outlive its pending operation in another tab.
+    // Never turn that click into a submission of the current draft.
+    if (retryOperation !== undefined) {
+      if (!old || old.payload.operationId !== retryOperation || old.rejected) {
+        throw new Error('The pending visit changed. Check the connection again before sending.');
+      }
+      return old;
+    }
     // Uncertain writes must always retry the same operation, even after an edit.
     if (old && !old.receipt && !old.rejected) return old;
     if (old && old.signature === signature) {

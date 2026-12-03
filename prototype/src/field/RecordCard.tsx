@@ -20,7 +20,7 @@ function Details({ record }: { record: LocalRecord }) {
 export function RecordCard({ record, job, otherVersion, issues, onEdit, onQueue, onTrash, onRestore, disabled }: {
   record: LocalRecord; job?: VisitJob; otherVersion?: LocalRecord; issues: string[]; onEdit: () => void; onQueue?: () => void; onTrash?: () => void; onRestore?: () => void; disabled: boolean;
 }) {
-  const { receipt, restriction, pending, rejected } = deliveryState(record, job);
+  const { receipt, restriction, pending, earlierPending, rejected } = deliveryState(record, job);
   const queued = record.status === 'queued';
 
   function deliveryMessage() {
@@ -41,6 +41,9 @@ export function RecordCard({ record, job, otherVersion, issues, onEdit, onQueue,
     </div>
     {!record.trashedAt && <>
       {receipt && <p>Check staff review for the current decision.</p>}
+      {job?.receipt && !receipt && restriction && <p>Earlier text visit delivered for review. Newer edits are saved locally.</p>}
+      {earlierPending && restriction && <p>{queued ? 'You can still retry the original text visit in Review & send.'
+        : 'Queue this draft to retry the original text visit. Your edits will stay on this browser.'}</p>}
       {pending && !restriction && <p>{queued ? 'Retry the original visit in Review & send before sending newer edits.'
         : 'Queue this draft to retry the original visit before sending your edits.'}</p>}
       {rejected && !restriction && <p>Edit the saved record, then queue the correction.</p>}

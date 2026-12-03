@@ -52,10 +52,12 @@ export function VisitConnection({records, disabled, onQueued, jobs, setJobs}: {
     setBusy(true);
     setMessage('Sending visit. Keep this page open until you see a receipt.');
     try {
-      const job = await sendVisit(record, target);
+      const { pending, restriction } = deliveryState(record, savedJob);
+      const job = await sendVisit(record, target, pending ? savedJob?.payload.operationId : undefined);
       setJobs(await readJobs());
       setMessage(job.signature === captureSignature(record)
         ? 'Server receipt saved. Check staff review for the decision.'
+        : restriction ? 'The earlier visit was delivered. Your newer edits are still local.'
         : 'The earlier visit was delivered. Send again to submit your newer edits.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Keep your local record and check delivery again.');
@@ -77,16 +79,18 @@ export function VisitConnection({records, disabled, onQueued, jobs, setJobs}: {
     {records.filter(record => !record.trashedAt && record.status === 'queued' &&
       matchesConnection(record, info)).map(record => {
       const job = jobs.find(item => item.recordId === record.id);
-      const { receipt, restriction, pending, rejected } = deliveryState(record, job);
-      if (restriction) return null;
+      const { receipt, restriction, pending, earlierPending, rejected } = deliveryState(record, job);
+      if (restriction && !earlierPending) return null;
       const delivered = Boolean(receipt);
       const needsTarget = !training && !job && !selection[record.id];
       const conflict = record.conflictOf || records.some(other => other.conflictOf === record.id);
-      const button = delivered ? 'This saved version was delivered' : pending ? 'Retry pending visit'
+      const button = delivered ? 'This saved version was delivered' : earlierPending ? 'Retry original text visit only'
+        : pending ? 'Retry pending visit'
         : job?.rejected ? 'Send corrected visit' : training ? 'Send training visit' : 'Send test visit';
       return <div key={record.id}><h4>{record.data.project} · {record.id}</h4>
         {job?.receipt && <p>{delivered ? 'Delivered revision' : 'Earlier delivery'} {job.receipt.revisionId}. Check staff review for the current decision.</p>}
-        {pending && <p>Delivery unconfirmed. Retry sends the original visit before any newer edits.</p>}
+        {earlierPending && job ? <p>Retry sends only the text visit from {job.payload.date}. Newer edits stay on this browser.</p>
+          : pending && <p>Delivery unconfirmed. Retry sends the original visit before any newer edits.</p>}
         {rejected && <p>The server rejected this version. Edit the saved record before sending again.</p>}
         {record.training && <p>{record.data.note}</p>}
         {job ? <p>Saved destination · {job.target.name} · {job.target.pillar}</p>
