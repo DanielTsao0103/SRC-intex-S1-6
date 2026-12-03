@@ -160,7 +160,7 @@ const readRows = `
   LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
 
 function item(row, user, detail) {
-  const viewer = user.role === 'Viewer';
+  const viewer = user.role !== 'Admin' && user.role !== 'Editor';
   const type = fromCode(types, row.inquiry_type_code);
   const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
     pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
@@ -230,9 +230,35 @@ async function auditExport(query, user, action, summary) {
     VALUES ($1,$2,$3,'inquiry_export','inquiries',now(),$4)`, [randomUUID(), actor, action, summary]);
 }
 
+// Only the saved submitter link establishes a relationship. Include nearby records
+// on both sides so staff can navigate long histories without downloading them all.
+async function relatedInquiries(query, inquiryId) {
+  const { rows } = await query(`
+    WITH siblings AS (
+      SELECT inquiry_id, inquiry_ref, created_at, archived_at, count(*) OVER ()::int - 1 AS total,
+             row_number() OVER (ORDER BY created_at, inquiry_id) AS position
+      FROM src_course.inquiry
+      WHERE submitter_person_id = (SELECT submitter_person_id FROM src_course.inquiry WHERE inquiry_id=$1)
+    )
+    SELECT q.inquiry_ref, q.created_at, q.archived_at, q.total, r.inquiry_type_code,
+           coalesce((SELECT to_status FROM src_course.inquiry_status_event
+                     WHERE inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1), 'new') AS status
+    FROM siblings q
+    JOIN siblings current_record ON current_record.inquiry_id=$1
+      AND abs(q.position - current_record.position) BETWEEN 1 AND 3
+    JOIN LATERAL (SELECT inquiry_type_code FROM src_course.inquiry_revision
+                  WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+    ORDER BY q.position DESC`, [inquiryId]);
+  return { total: rows[0]?.total ?? 0, items: rows.map(row => ({
+    id: row.inquiry_ref, type: fromCode(types, row.inquiry_type_code), received: row.created_at,
+    status: fromCode(statuses, row.status), archived: Boolean(row.archived_at),
+  })) };
+}
+
 async function detailItem(query, row, user) {
   const result = item(row, user, true);
   if (!result.original) return result;
+  const related = await relatedInquiries(query, row.inquiry_id);
   const { rows } = await query(`
     SELECT person.full_name AS actor, history.at, history.status, history.action
     FROM (
@@ -259,7 +285,7 @@ async function detailItem(query, row, user) {
   const owners = row.archived_at ? [] : (await query(`
     SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
     FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
-  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+  return { ...result, related, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
     hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
     history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };

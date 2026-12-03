@@ -279,7 +279,8 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [responded, setResponded] = useState(false);
   const [refresh, setRefresh] = useState(0);
-  const back = '#/admin/inquiries' + (query.size ? '?' + query : '');
+  const suffix = query.size ? '?' + query : '';
+  const back = '#/admin/inquiries' + suffix;
   function applyRecord(next: ApiResponse<StaffInquiry>) {
     setRecord(next);
     // A reload may confirm that a write succeeded after its response was lost.
@@ -356,7 +357,9 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   }
   if (!secureInquiries()) return <><Title>Inquiry</Title><p>Open the secure site to view this inquiry.</p></>;
   const original = item?.original;
-  const canEdit = item && !item.archived && (user?.role === 'Admin' || user?.role === 'Editor');
+  const canReadContact = user?.role === 'Admin' || user?.role === 'Editor';
+  const canEdit = item && !item.archived && canReadContact;
+  const related = original && canReadContact ? item?.related : undefined;
   const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
   return <div className="live-inquiry">
     <a className="cta-link" href={back}>Back to inquiries</a>
@@ -383,6 +386,16 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         </dl>
       </Panel>}
       {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
+      {related && related.items.length > 0 && <details className="related-inquiries" open={related.total <= 2}>
+        <summary>Other inquiries from this contact ({related.total})</summary>
+        {related.items.length < related.total && <p>Showing up to three earlier and three later inquiries. Open one to see more.</p>}
+        <ul>{related.items.map(other => <li key={other.id}>
+          <a href={`#/admin/inquiries/${other.id}${suffix}`}>
+            <span>{typeLabels[other.type]} · <time dateTime={other.received}>{timestamp(other.received)}</time></span>
+            <span>{other.status}{other.archived && ' · Archived'} · {other.id}</span>
+          </a>
+        </li>)}</ul>
+      </details>}
       <Panel title="Status and owner">
         {(!canEdit || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
         {canEdit && <div className="inquiry-updates">

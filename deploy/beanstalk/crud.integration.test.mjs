@@ -124,11 +124,28 @@ async function checkRepeatIntake(request, db, users, payload) {
     [[first.name, first.phone, first.message], [second.name, second.phone, second.message]]);
 
   const detail = await request('GET', '/inquiries/' + a, users.Editor);
+  const original = (await detail.json()).data;
   const updated = await request('PATCH', '/inquiries/' + a,
     { ...users.Editor, 'if-match': detail.headers.get('etag') }, { status: 'Contacted' });
   assert.equal(updated.status, 200);
   const other = await request('GET', '/inquiries/' + b, users.Editor);
-  assert.deepEqual((await other.json()).data.history.map(entry => entry.action), ['Status: New']);
+  const sibling = (await other.json()).data;
+  assert.deepEqual(sibling.history.map(entry => entry.action), ['Status: New']);
+  assert.deepEqual(sibling.related, { total: 1, items: [
+    { id: a, type: 'other', status: 'Contacted', archived: false, received: original.received },
+  ] });
+  assert.deepEqual(original.related, { total: 1, items: [
+    { id: b, type: 'other', status: 'New', archived: false, received: sibling.received },
+  ] });
+  assert.deepEqual((await updated.json()).data.related, original.related, 'saving status keeps related links');
+  const read = async (id, headers) => (await (await request('GET', '/inquiries/' + id, headers)).json()).data;
+  assert.equal((await read(b, users.Viewer)).related, undefined, 'restricted details omit contact relationships');
+  const archived = await request('DELETE', '/inquiries/' + a, { ...users.Admin, 'if-match': updated.headers.get('etag') });
+  assert.equal(archived.status, 204);
+  assert.deepEqual((await read(a, users.Editor)).related, original.related);
+  const afterArchive = await read(b, users.Admin);
+  assert.deepEqual(afterArchive.related.items, [{ ...sibling.related.items[0], archived: true }]);
+  assert.deepEqual(afterArchive.history, sibling.history, 'archiving another inquiry does not change this history');
   const otherEmail = 'returning+other@example.invalid';
   const { rows: [unrelated] } = await db.query(`
     INSERT INTO src_course.person(person_ref,full_name,email,created_at)
@@ -146,7 +163,10 @@ async function checkRepeatIntake(request, db, users, payload) {
   const extra = await personFor(await submit(key(), { email: legacyEmail }));
   await db.query('UPDATE src_course.person SET email=$2 WHERE person_id=$1', [legacy, legacyEmail]);
   assert.notEqual(extra, legacy);
-  const separate = await personFor(await submit(key(), { email: legacyEmail }));
+  const separateRef = await submit(key(), { email: legacyEmail });
+  const separate = await personFor(separateRef);
+  assert.deepEqual((await read(separateRef, users.Editor)).related, { total: 0, items: [] },
+    'a matching email without a persisted contact link is not a related inquiry');
   assert.notEqual(separate, legacy);
   assert.notEqual(separate, extra);
 }
@@ -497,7 +517,14 @@ test('inquiry CSV matches every filtered inbox page and records an Admin audit',
     assert.equal(response.status, 200);
     return (await response.json()).data;
   };
-  const [archived, replied] = (await inbox()).items;
+  const head = (await inbox()).items;
+  const [archived, replied] = head;
+  await t.test('a large contact history gives bounded links in both directions', async () => {
+    const detail = await request('GET', '/inquiries/' + head[10].id, headers);
+    const { related } = (await detail.json()).data;
+    assert.equal(related.total, 101);
+    assert.deepEqual(related.items.map(row => row.id), [...head.slice(7, 10), ...head.slice(11, 14)].map(row => row.id));
+  });
   for (const [row, method, change] of [[archived, 'DELETE'], [replied, 'PATCH', { staffResponse: true }]]) {
     const path = '/inquiries/' + row.id;
     const detail = await request('GET', path, headers);

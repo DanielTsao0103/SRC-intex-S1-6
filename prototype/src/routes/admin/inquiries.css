@@ -43,6 +43,13 @@
   color: #465770; font-size: .8125rem; margin-bottom: .5rem;
 }
 .live-inquiry .inquiry-reference code { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.live-inquiry .related-inquiries summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.live-inquiry .related-inquiries ul { list-style: none; padding: 0; margin: 0; }
+.live-inquiry .related-inquiries a {
+  display: flex; flex-direction: column; justify-content: center; min-height: 44px;
+  padding-block: .4rem; overflow-wrap: anywhere; text-underline-offset: .15em;
+}
+.live-inquiry .related-inquiries a span + span { font-size: .875rem; }
 .live-inquiry .inquiry-updates { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem .5rem; }
 .live-inquiry .inquiry-updates p { grid-column: 1 / -1; }
 .live-inquiry .inquiry-updates .admin-control { min-width: 0; margin: 0; }
