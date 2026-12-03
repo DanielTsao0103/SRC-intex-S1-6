@@ -106,6 +106,7 @@ const database = pool ? createDatabase(pool) : null;
 const cognito = readStaffAuthConfig(process.env);
 const setup = !cognito ? { state: 'failed', code: 'staff_mfa_not_configured' } : { state: 'pending', code: null };
 let setupTimer;
+let automaticTriage;
 async function refreshStaffSetup() {
   try {
     Object.assign(setup, await checkStaffSetup(database.query, cognito?.issuer));
@@ -124,7 +125,9 @@ if (database) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
       const ai = registerAi(router, guards, database);
-      registerInquiries(router, guards, database, { onCreated: ai.configured && process.env.AI_AUTO_TRIAGE === 'true' ? id => ai.generate({ inquiryRef: id, purpose: 'triage', requestId: 'auto-intake-triage-v1' }) : undefined });
+      automaticTriage = ai.automatic;
+      registerInquiries(router, guards, database, { onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });
+      automaticTriage.start();
     },
   });
   if (cognito && !cognito.inApp) {
@@ -148,12 +151,15 @@ const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {
   else report('configuration_missing_or_invalid');
 });
 
-function shutdown() {
+async function shutdown() {
+  if (stopping) return;
   stopping = true;
   clearTimeout(timer);
-  server.close();
+  const closed = new Promise(resolve => server.close(resolve));
   clearTimeout(setupTimer);
-  void pool?.end().catch(() => {});
+  await automaticTriage?.stop();
+  await closed;
+  await pool?.end().catch(() => {});
 }
-process.once('SIGTERM', shutdown);
-process.once('SIGINT', shutdown);
+process.once('SIGTERM', () => void shutdown());
+process.once('SIGINT', () => void shutdown());

@@ -2,7 +2,7 @@ import { createApiClient,isRecord } from './http';
 import { currentCsrfToken } from './authApi';
 export interface AiRun {
   id:string;purpose:'triage'|'reply_draft'|'donor_update';status:'draft'|'approved'|'rejected'|'failed';version:number;
-  state:'generating'|'ready'|'failed';output:Record<string,string|boolean>|null;model:string;provider:string;
+  state:'queued'|'generating'|'ready'|'failed';output:Record<string,string|boolean>|null;model:string;provider:string;automatic?:boolean;
   suggestedOwnerQueue:string|null;error?:string;costUsd:number|null;createdAt:string;
   sources:{revisionId:string;releaseId:string;figure:string}[];
   reviewHistory?:{reason:string;at:string}[];
@@ -18,7 +18,7 @@ export function aiApi(){
   return {
     list(path:string){return api.request({path,decode:value=>{
       if(!isRecord(value)||!Array.isArray(value.items)||typeof value.configured!=='boolean')throw Error('Invalid AI history.');
-      return {items:value.items.map(decode),configured:value.configured};
+      return {items:value.items.map(decode),configured:value.configured,automaticEnabled:value.automaticEnabled===true};
     }});},
     generate(path:string,body:{requestId:string;[key:string]:unknown}){return api.request({path,method:'POST',body,idempotencyKey:body.requestId,decode});},
     approvedCopy(row:AiRun){return api.request({path:`/api/v1/ai-runs/${row.id}/approved-copy`,decode});},
