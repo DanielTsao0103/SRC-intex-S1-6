@@ -97,6 +97,17 @@ def check(browser: Browser, origin: str) -> None:
     expect(frame.locator('body')).not_to_have_attribute('data-playing-motion', 'true')
     print('PASS linear midpoint and manual preview cleanup')
 
+    # Manual replay bypasses viewport measurement. Publish two preset-only
+    # members so automatic playback must measure their shared resting bounds.
+    select('learn-more-action')
+    frame.locator('[data-edit-id="donate-action"]').click(modifiers=['Shift'])
+    button('Group').click()
+    if not panel.evaluate('el => el.open'):
+        panel.locator('summary').click()
+    button('Entrance').click()
+    panel.get_by_label('Effect', exact=True).select_option('up')
+    number('Duration (ms)', 1200)
+
     select('intro-kicker')
     trigger.select_option('threshold')
     number('Start line (%)', 42)
@@ -149,6 +160,11 @@ def check(browser: Browser, origin: str) -> None:
         }""", arg=[id_, active])
 
     running('hero-wordmark', True)
+    visitor.wait_for_function('''() => ['learn-more-action', 'donate-action'].every(id =>
+      document.querySelector('[data-edit-id="' + id + '"]')?.getAnimations()
+        .some(a => a.id === 'editor-enter' && a.playState === 'running')
+    )''')
+    print('PASS automatic published entrance on both grouped links')
     running('intro-kicker', False)
     running('pillars-heading', False)
     # Scroll to the actual heading's resting location rather than its animated position.

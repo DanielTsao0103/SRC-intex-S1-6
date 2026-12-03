@@ -122,7 +122,9 @@ export function useElementMotion(
         if (members.length < 2) continue;
         const top = Math.min(...members.map(i => bounds[i].top));
         const bottom = Math.max(...members.map(i => bounds[i].bottom));
-        for (const i of members) bounds[i] = { ...bounds[i], top, bottom, height: bottom - top };
+        // DOMRect dimensions are prototype getters. Spreading a rect drops width
+        // and incorrectly makes a preset-only member appear invisible.
+        for (const i of members) bounds[i] = { top, bottom, height: bottom - top, width: bounds[i].width };
       }
       targets.forEach((target, i) => {
         const { node, motion } = target;
