@@ -19,8 +19,8 @@ If a pair is already displayed, reuse it. Otherwise the Admin creates two dedica
 
 1. The recorder opens the [field app](https://solomonriseandcare.1-06.is404.net/field/), then **Review & send** and **Check database connection**. Use **Queue training visit** once. This saves a fictional record on that browser. It uses no personal GPS or camera.
 2. Choose **Send training visit** while online. Wait for a server receipt. If the response is lost, use **Retry pending visit** on the same device. Check **Delivered for staff review** and the receipt revision on the saved card. Both Records and Review & send show this receipt after an offline reload. The queue count excludes delivered versions.
-3. The reviewer opens **Field review** and chooses **Load database visits**. Match the entry and revision, enter a review reason and approve or reject the saved visit. Ignore the separate simulated example.
-4. The recorder reopens **Field review**, loads visits and verifies the same revision, decision and reason. A device-local queue alone does not establish delivery.
+3. The reviewer chooses **Field entries pending review** on the staff overview. Visits load automatically. Use **Load older visits** at the bottom if the visit is beyond the newest 100. Match the entry and revision, enter a review reason and approve or reject the saved visit. Ignore the separate simulated example.
+4. The recorder opens **Field review** with all statuses and verifies the same revision, decision and reason. A device-local queue alone does not establish delivery.
 
 ## If a step is missing
 

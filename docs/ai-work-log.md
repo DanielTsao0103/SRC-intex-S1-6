@@ -1949,8 +1949,18 @@ Daniel requested a tested merge and beginner authenticator guidance. Codex merge
 
 **Verified result.** [Deployment 47064315476](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47064315476) passed on `1b43df7`. All 543 public samples passed, the environment recovered from a temporary health warning and the live password page matched the package. No production MFA activation or shared migration occurred. Daniel and the deployment and database owners still need to agree on staff coverage, coordinate production setup and rehearse recovery with independent people.
 
+## 2026-12-03T08:30:00Z-daniel-workflow-and-speed
+
+Daniel requested another pass on persistence, staff tasks, visitor UX, latency and cleanup. Codex coordinated eight assignments on `daniel/public-journey-speed`. Claude CLI reviewed published source for form usability, page delivery and dead branches. Findings were checked against the project requirements, source and behavior. See the [workflow review](handoffs/2026-12-03-workflow-and-speed.md), [status](status.md), [decision](decisions.md) and [API contract](backend/api-contract.md).
+
+**Verified locally.** Changes span Beanstalk publication, field and inquiry handlers, static delivery, staff navigation, editor, public routes and browser regressions. Disposable PostgreSQL and browser checks reached 101 field visits, preserved inbox paging and edited choices, and read a saved status in a fresh browser. The assembled build passed hosted dashboard, editor, role navigation and repeated publication recovery checks. Pre-release AWS checks matched the previous synthetic receipt once in the archive. Daniel and the release owner should use the linked verification steps for rollout and retain the documented scope limits. No hosted data, access secrets or private test records are included here.
+
 ## 2026-12-03T08:34:45Z-daniel-in-app-cognito
 
 Daniel requested production preparation, employee links and MFA inside the current login design. Codex on `daniel/staff-cognito-in-app` added a dedicated staging API client, [in-app challenge handling](../deploy/beanstalk/cognito-in-app.mjs), employee login and directory guidance, package and test updates, a [production template](../ops/cognito/staff-production.json) and owner-only linking and coverage scripts. Updated [status](status.md), [decisions](decisions.md), [API](backend/api-contract.md) and [guide](backend/staff-cognito-mfa.md).
 
 **Verified result.** The [handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records AWS access denials, cfn-lint, PostgreSQL, 41 backend and release checks, both builds, 24 frontend suites and simulated browser results. The staged direct client was created and read back. Daniel still needs to test the new in-app sign-in with his phone. Seth and the database owner need to provision production and verify approved links. No production invitations, mappings, settings or deployment changed.
+
+## 2026-12-03T08:36:39Z-daniel-in-app-integration
+
+For Daniel's production preparation, Codex reconciled [draft PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) on `daniel/staff-cognito-in-app` with the navigation and server updates in [PR #51](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/51). Preserved both work logs, decisions and status updates. The combined build, 43 backend and release checks, link checks, in-app browser simulation and Managed Login form passed. [Real in-app phone verification and production setup](handoffs/2026-12-03-in-app-staff-mfa.md) are still pending for Daniel and the infrastructure owners. No live changes from this branch.

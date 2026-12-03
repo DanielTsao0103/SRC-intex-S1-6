@@ -4,6 +4,10 @@
 
 **Confirmed decision.** Daniel wants Cognito setup and codes inside the employee login screen. The [in-app flow](handoffs/2026-12-03-in-app-staff-mfa.md) replaces the planned production redirect with server-side Cognito challenges, while retaining the earlier Managed Login test. The app server now handles credentials transiently in this optional mode. Keep it disabled on production until the real flow, account mappings and cutover have been verified.
 
+## December 3, 2026 - Release only confirmed workflow results
+
+**Implementation choice.** Show actionable inquiry counts first and keep financial previews separate. Page through all pending field work. Preserve unsaved choices on recovery and suppress no-op draft writes. Keep live eligibility checks on each public read and compress only static assets. [Evidence, test steps and remaining limits](handoffs/2026-12-03-workflow-and-speed.md).
+
 ## December 3 staff sign-in release
 
 **Verified result.** The [tested release](handoffs/2026-12-03-staff-mfa-release.md) preserved production password login. The staging recovery test used a local database and a loopback client. Production activation remains a separate decision because it requires production identities and affects every staff role in that environment. Daniel's US-only preference and the course's staff-wide requirement remain open for reconciliation.

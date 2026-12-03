@@ -23,7 +23,7 @@ export function EditableText({field,children}:{field:'title'|'body';children:Rea
 }
 export function EditableImage({fallback,eager=false,className=''}:{fallback:string;eager?:boolean;className?:string}) {
  const section=useContext(SectionContext);const asset=media.find(m=>m.id===(section?.image||fallback));if(!asset)return null;
- return <img className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} decoding="async"/>;
+ return <img className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
 }
 export function MediaCredit({fallback}:{fallback:string}) {const section=useContext(SectionContext);const asset=media.find(m=>m.id===(section?.image||fallback));return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
 function AddedSection({section}:{section:SectionData}) {const Heading=section.slot==='hero'?'h1':'h2';return <section className={`cms-added cms-added-${section.kind} section-space`}><Reveal><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading>{section.kind==='photo'&&<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>}<p><EditableText field="body">{section.body}</EditableText></p>{section.kind==='cta'&&<a className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></a>}</Reveal></section>;}

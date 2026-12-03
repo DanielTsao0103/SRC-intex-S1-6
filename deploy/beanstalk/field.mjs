@@ -135,7 +135,8 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     });
     res.json(result);
   }));
-  // Count and list the same scoped latest revisions. The list alone has a 100-visit limit.
+  // The dashboard counts the same latest revisions that the reviewer can page through.
+  const pageSize = 100;
   const visitRows = `
       FROM src_course.field_entry e JOIN LATERAL(SELECT * FROM src_course.field_revision v WHERE v.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true
       JOIN src_course.account a ON a.account_id=e.recorded_by JOIN src_course.person p ON p.person_id=a.person_id
@@ -158,18 +159,30 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     res.json({ state: 'ready', pending: row.pending, training: Boolean(training) });
   }));
   router.get('/field-entries',gate,handle(async(req,res)=> {
-    const { training } = await access(database.query,req.session.user);
+    res.set('Cache-Control', 'no-store');
+    const { who: actorId, training } = await access(database.query, req.session.user);
+    const { before = null } = req.query;
+    if (before !== null && !id(before)) problem(422, 'invalid_cursor');
     const pendingOnly = req.query.status === 'pending';
     if (req.query.status !== undefined && !pendingOnly) problem(422,'invalid_status');
-    // Choose each visit's latest revision first, then filter before the 100-visit limit.
+    // Anchor to the original revision's exact database timestamp, even if a review
+    // or a correction removed that revision from the pending list between requests.
     const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
       r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
       coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
       EXISTS(SELECT 1 FROM src_course.field_media m WHERE m.field_revision_id=r.field_revision_id) OR
       EXISTS(SELECT 1 FROM src_course.field_consent c WHERE c.field_revision_id=r.field_revision_id) AS "hasProtectedAttachments"
       ${visitRows}
-      ORDER BY r.created_at DESC, r.field_revision_id DESC LIMIT 100`, visitParams(training, pendingOnly));
-    res.json({entries});
+        AND ($4::bigint IS NULL OR (r.created_at, r.field_revision_id) < (
+          SELECT created_at, field_revision_id FROM src_course.field_revision WHERE field_revision_id=$4))
+      ORDER BY r.created_at DESC, r.field_revision_id DESC LIMIT $5`,
+      [...visitParams(training, pendingOnly), before, pageSize + 1]);
+    // Review needs the identity but not the recorder's full project directory.
+    res.json({
+      staffId: req.session.user.id, actorId, trainingRole: training?.role,
+      entries: entries.slice(0, pageSize),
+      nextBefore: entries.length > pageSize ? entries[pageSize - 1].revisionId : null,
+    });
   }));
   router.post('/field-entries/:id/review',writeGate,handle(async(req,res)=> {
     const body=req.body;

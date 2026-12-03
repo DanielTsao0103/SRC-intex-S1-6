@@ -1,8 +1,10 @@
 import { hostedEditor, sendPage, useWorkspace, editorMessage } from './hosted';
+import { useDraftWarning } from './useDraftWarning';
 import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
 import { alignmentDelta, contentBox, defaultCanvasOptions, distributeBoxes, usableBox, type Box, type AlignAction } from './alignment';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
+import { focusAdminHeading } from '../app/focusAdminHeading';
 import { Layout } from '../app/Layout';
 import { useEffect, useState } from 'react';
 import { useDemoState, getDemoState } from '../demo/state';
@@ -19,30 +21,70 @@ import './editor.css';
 
 export function VisualEditor() {
   const state = useDemoState();
-  if (hostedEditor && state.role === 'Viewer') return <p>Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a></p>;
+  if (hostedEditor && state.role === 'Viewer') return <>
+    <Title>Website editor</Title>
+    <p>Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a></p>
+  </>;
   return <Workspace />;
 }
 
 function Workspace() {
   const { workspace, error } = useWorkspace();
-  if (hostedEditor && !workspace) return error ? <p role="alert">{error}</p> : <p role="status">Opening saved website drafts…</p>;
+  useEffect(() => {
+    // Replacing the loading heading releases focus. Leave sidebar navigation alone.
+    if (workspace && document.activeElement === document.body) focusAdminHeading();
+  }, [workspace]);
+  if (hostedEditor && !workspace) return <>
+    <Title>Website editor</Title>
+    {error ? <p role="alert">{error}</p> : <p role="status">Opening saved website drafts…</p>}
+  </>;
   return <EditorCanvas images={workspace?.images} />;
 }
 
 function EditorCanvas({ images }: { images?: string[] }) {
   const [busy, setBusy] = useState(false);
   const state=useDemoState();
-  const [pageId,setPageId]=useState<PageId>('home');const [selectedId,setSelectedId]=useState('hero');
+  const [pageId, setPageId] = useState<PageId>(() => {
+    const previous = hostedEditor && window.history.state?.editorPage;
+    return typeof previous === 'string' && Object.hasOwn(state.editor, previous) ? previous : 'home';
+  });
+  const [selectedId,setSelectedId]=useState('hero');
   const [canvasOptions,setCanvasOptions]=useState(defaultCanvasOptions);const [revertTarget,setRevertTarget]=useState<'saved'|'published'|null>(null);
   const [toolsOpen,setToolsOpen]=useState(false);const [panel,setPanel]=useState('canvas');
-  const [width,setWidth]=useState(1280);const [inspect,setInspect]=useState(true);const [insert,setInsert]=useState(false);const [notice,setNotice]=useState('');
+  const [width,setWidth]=useState(1280);const [inspect,setInspect]=useState(true);const [insert,setInsert]=useState(false);
+  const [feedback, setFeedback] = useState<{ message: string; saved?: boolean }>({ message: '' });
+  const setNotice = (message: string) => setFeedback({ message });
   const [height,setHeight]=useState(900);const [element,setElement]=useState<ElementSelection|null>(null);const [catalog,setCatalog]=useState<ElementSelection[]>([]);
-  const pages=Object.values(state.editor).map(p=>({id:p.id,label:(p.draft.meta?.label||p.id)+(p.linked?' · Read only':p.draft.meta?.archived?' · Archived':p.publishedRevision===0&&(!hostedEditor||p.custom)?' · Draft':''),href:'#'+p.draft.meta?.slug}));
+  const pages = Object.values(state.editor).map(p => {
+    const changed = p.draft !== p.saved && !sameDocument(p.draft, p.saved);
+    const unsaved = changed || (hostedEditor && p.custom && !p.version);
+    let status = '';
+    if (p.linked) status = ' · Read only';
+    else if (hostedEditor && unsaved) status = ' · Unsaved';
+    else if (p.draft.meta?.archived) status = ' · Archived';
+    else if (!p.publishedRevision && (!hostedEditor || p.custom)) status = ' · Draft';
+    return { id: p.id, label: (p.draft.meta?.label || p.id) + status, href: '#' + p.draft.meta?.slug, changed, unsaved };
+  });
+  useDraftWarning(hostedEditor && pages.some(option => option.unsaved));
   const page=state.editor[pageId]||state.editor.home;const current=pages.find(p=>p.id===pageId)||pages[0];
   const editable = state.role !== 'Viewer' && !busy && !page.linked;
-  const choosePage=(id:string)=>{setPageId(id);setSelectedId('hero');setElement(null);setRevertTarget(null);setNotice('');};
+  const choosePage = (id: string) => {
+    // Remember just this tab's selection. Reload still fetches the authorized draft from the server.
+    if (hostedEditor) window.history.replaceState({ ...window.history.state, editorPage: id }, '');
+    setPageId(id);
+    setSelectedId('hero');
+    setElement(null);
+    setRevertTarget(null);
+    setNotice('');
+  };
   const selected=page.draft.sections.find(s=>s.id===selectedId)||page.draft.sections[0];
-  const index=page.draft.sections.indexOf(selected);const dirty=!sameDocument(page.draft,page.saved);const errors=validatePage(page.draft);if(!availableSlug(page.draft.meta?.slug||'/',pageId))errors.push('Choose a unique page address.');
+  const index = page.draft.sections.indexOf(selected);
+  const dirty = current.changed;
+  const errors = validatePage(page.draft);
+  if (!availableSlug(page.draft.meta?.slug || '/', pageId)) errors.push('Choose a unique page address.');
+  const savedWithoutChanges = hostedEditor && !!page.version && !dirty;
+  const notice = feedback.saved && dirty ? '' : feedback.message;
+  const hasPublicPage = !hostedEditor || (!page.published.meta?.archived && (!page.custom || page.publishedRevision > 0));
   const unapproved = page.draft.sections.filter(section => section.image && images && !images.includes(section.image));
   if (unapproved.length) errors.push('Replace unapproved photos before saving.');
   function replacePhotos() {
@@ -56,7 +98,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
       await sendPage(page, publish);
-      setNotice(publish ? (page.saved.meta?.archived ? 'Archived. This page is hidden from visitors.' : 'Published to the website.') : 'Draft saved privately. Publish when ready.');
+      const published = page.saved.meta?.archived ? 'Archived. This page is hidden from visitors.' : 'Published to the website.';
+      setFeedback({ saved: true, message: publish ? published : 'Draft saved privately. Publish when ready.' });
     } catch (error) {
       setNotice(editorMessage(error));
     } finally {
@@ -128,11 +171,28 @@ function EditorCanvas({ images }: { images?: string[] }) {
     changePage(pageId,doc=>({...doc,sections:doc.sections.filter(s=>s.id!==selected.id)}));setSelectedId(next);setNotice('Section removed from draft. Undo is available.');
   }
   return <div className="visual-editor" data-panel={panel}>
-    <div className="editor-title-row"><div><Title>Website editor</Title></div><div className="editor-header-actions"><a className="editor-site-link" href="#/admin/home">Back to workspace</a>{hostedEditor && <a className="editor-site-link" href="#/admin/settings?task=website">Navigation and footer</a>}{!hostedEditor && <><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Website tools</button><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(true)}>Navigation</button></>}{(!hostedEditor || !page.custom || page.publishedRevision > 0) && <a className="editor-site-link" href={hostedEditor ? '#' + page.published.meta?.slug : current.href}>View public page ↗</a>}</div></div>
-    <div className="editor-topbar"><div className="editor-save-state"><span className={dirty?'dirty-dot':'saved-dot'} />{dirty ? 'Unsaved changes' : hostedEditor ? (page.version ? 'Saved to database' : 'Ready to save') : 'Saved in session'}<small>{hostedEditor && !page.publishedRevision ? (page.custom ? 'Private draft' : 'Original website version') : 'Published version ' + page.publishedRevision}</small></div><div className="editor-toolbar-actions">
+    <div className="editor-title-row"><div><Title>Website editor</Title></div><div className="editor-header-actions">
+      <a className="editor-site-link" href="#/admin/home">Back to workspace</a>
+      {hostedEditor && <a className="editor-site-link" href="#/admin/settings?task=website">Navigation and footer</a>}
+      {!hostedEditor && <><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Website tools</button><button className="button-secondary" disabled={!editable} aria-expanded={toolsOpen} onClick={()=>setToolsOpen(true)}>Navigation</button></>}
+      {hasPublicPage && <a className="editor-site-link" href={hostedEditor ? '#' + page.published.meta?.slug : current.href}
+        target={hostedEditor ? '_blank' : undefined} rel={hostedEditor ? 'noopener' : undefined}
+        aria-label={hostedEditor ? 'View public page in a new tab' : undefined}>View public page ↗</a>}
+    </div></div>
+    <div className="editor-topbar">
+      <div className="editor-save-state">
+        <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
+        {current.unsaved ? 'Unsaved changes' : hostedEditor ? (page.version ? 'Saved to database' : 'Ready to save') : 'Saved in session'}
+        <small>{hostedEditor && !page.publishedRevision ? (page.custom ? 'Private draft' : 'Original website version') : 'Published version ' + page.publishedRevision}</small>
+      </div>
+      <div className="editor-toolbar-actions">
       <button className="button-secondary" disabled={!editable||!page.past.length} onClick={()=>history('undo')} title="Undo (Ctrl/Cmd+Z)">Undo</button><button className="button-secondary" disabled={!editable||!page.future.length} onClick={()=>history('redo')} title="Redo (Ctrl/Cmd+Shift+Z)">Redo</button>
       <details className="editor-restore-menu" onKeyDown={event=>{if(event.key==='Escape'){event.currentTarget.removeAttribute('open');event.currentTarget.querySelector('summary')?.focus();}}}><summary>Restore</summary><div className="editor-recovery"><h3>Revert page changes</h3><button className="button-secondary" disabled={!editable||!dirty} onClick={event=>{setRevertTarget('saved');event.currentTarget.closest('details')?.removeAttribute('open');}}>Revert to saved draft</button><button className="button-secondary" disabled={!editable||page.publishedRevision===0||sameDocument(page.draft,page.published)} onClick={event=>{setRevertTarget('published');event.currentTarget.closest('details')?.removeAttribute('open');}}>Restore published version</button><p className="editor-hint">Both restore the draft only and can be undone. Ctrl/Cmd+Z undoes; Shift+Ctrl/Cmd+Z redoes.</p></div></details>
-      <button className="button-secondary" disabled={!editable||!!errors.length} onClick={()=>{if (hostedEditor) return void persist(false);savePage(pageId);setNotice('Draft saved in memory. Public page unchanged.');}}>Save draft</button>
+      <button className="button-secondary" disabled={!editable || !!errors.length || savedWithoutChanges} onClick={() => {
+        if (hostedEditor) return void persist(false);
+        savePage(pageId);
+        setNotice('Draft saved in memory. Public page unchanged.');
+      }}>Save draft</button>
       <button disabled={!editable||dirty||!!errors.length||(hostedEditor && (!page.version || page.publishedRevision === page.revisions.at(-1)?.id))} onClick={()=>{if (hostedEditor) return void persist(true);publishPage(pageId);setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');}}>{hostedEditor ? 'Publish' : 'Publish (demo)'}</button>
     </div></div>
     <p className="editor-notice" role="status">{page.linked ? 'Read only. Linked media or field evidence requires source review before editing or copying.' : unapproved.length ? <>

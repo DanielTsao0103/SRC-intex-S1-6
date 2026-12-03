@@ -13,11 +13,21 @@ Under Settings → Website settings, staff can also save and publish the shared 
 The Beanstalk packager enables `VITE_WEBSITE_API=true` and includes the shared document validators beside the Node.js 26 server. There are no schema, grant or production data changes. Private requests use HTTPS, the existing staff session and the existing write checks. The API reuses the disabled audit reference behind the inquiry history.
 
 - `GET /api/v1/pages` returns the latest ten revisions per active page to authorized staff.
-- `POST /api/v1/pages/:id/draft` takes a document and expected page version. Zero creates a new record. Each save appends an immutable revision.
+- `POST /api/v1/pages/:id/draft` takes a document and expected page version. Zero creates a new record. A changed document appends an immutable revision. An identical document at the current version returns the saved draft and preserves the version other editors have open. A stale version still returns 409.
 - `POST /api/v1/pages/:id/publish` takes the expected page version and saved revision number. Publication reads the document from PostgreSQL. The page lock rejects stale writes with 409. Both operations preserve prior public addresses.
 - `GET /api/v1/public/pages?slug=/community` returns the requested document through `safe_public_content` and any built-in routes to hide. The browser keeps the bundled version until first publication. The same response carries published settings and currently available destinations. The reserved `_website` record uses the page draft and publish endpoints for shared settings and never reserves a public slug. The server checks current library availability at save, publish and public read.
 
 ## Verification and release
+
+### December 3 editor follow-up
+
+On a hosted-mode build with disposable PostgreSQL, an unchanged save previously moved a published page from version 2 to 3 and blocked a second tab’s real change. The editor now disables that save. The API also leaves unchanged documents at the current version. Chrome confirmed that the second tab saved successfully and that a genuinely stale edit stayed on the canvas after a 409 response.
+
+Reload reopens the selected page from the server using only its ID in the tab’s history. The editor marks unsaved pages in the selector, warns before reload and ordinary staff link clicks, and opens the public view in a new tab. Chrome showed the public link and the full toolbar without horizontal overflow at 320, 390, 760, 768, 1024 and 1280 CSS pixels. Browser Back, tab termination and session expiration can still discard local changes. Save before leaving.
+
+To repeat the browser check, set `STAFF_TEST_URL`, `STAFF_TEST_USERNAME` and `STAFF_TEST_PASSWORD` for an isolated local HTTPS build with a synthetic Admin or Editor. Run `python3 prototype/verification/hosted-editor-browser.py` from the repository root. Each run creates and publishes one synthetic page inside that fixture. The 24 frontend suites and 14 PostgreSQL integration checks also passed locally.
+
+### Original hosted editor validation
 
 Isolated PostgreSQL with the restricted application role passed all five integration tests, including concurrent saves, private and published readback, rename conflicts, archival, role checks, protected evidence and an edit above the sign-in body limit. In Chrome, a synthetic admin opened the HTTPS staff editor, created and reloaded a private draft, published it to an independent visitor, saved a second private revision, republished, archived and edited Home. The original Home photos required an explicit selection of approved replacements. A separate Viewer session could not open drafts. Withdrawing a library image suppressed the published page. Staff saved shared settings with a missing link, reloaded the private changes and corrected the target before publishing. A new visitor verified the shared labels, followed the custom page link and saw it disappear after archival. A subsequent private tagline stayed hidden. The hosted frontend build and 24 prototype verification suites passed locally.
 

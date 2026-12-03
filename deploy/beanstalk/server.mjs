@@ -10,7 +10,7 @@ import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
-import { registerWebsiteEntry } from './website-entry.mjs';
+import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
 // One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
@@ -135,6 +135,7 @@ if (database) {
 }
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
+registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
 const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {

@@ -23,7 +23,6 @@
 .public-site .site-header { position: sticky; top: 16px; z-index: 5; width: calc(100% - 48px); max-width: 1152px; margin: 16px auto; border: 1px solid #ffffff99; padding: 10px; padding-left: 20px; gap: 24px; flex-wrap: nowrap; min-height: 60px; border-radius: 100px; background: #ffffffb8; box-shadow: 0 2px 20px #0a1a3308; backdrop-filter: blur(20px); }
 .public-home .site-header { margin-bottom: -76px; }
 .public-site .logo { font: 700 24px/1 Figtree, sans-serif; letter-spacing: -.02em; gap: 8px; color: #0a1a33; flex-shrink: 0; }
-.public-site .logo .brand-name { display: none; }
 .public-site .brand-symbol { display: inline-block; width: 30px; height: 26px; background: url('/brand/shell-blue.png') center / contain no-repeat; }
 .workspace-site .brand-symbol { display: none; }
 .public-site .site-header nav { justify-content: center; gap: 26px; }

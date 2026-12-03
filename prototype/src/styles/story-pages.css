@@ -3,3 +3,9 @@
 @media(max-width:900px){.story-split{gap:40px}.story-opportunity{padding:32px;gap:32px}.story-values{gap:12px}.story-value{padding:24px}.story-pending-list{grid-template-columns:1fr}}@media(max-width:650px){.story-lead{margin-bottom:32px}.story-landscape{aspect-ratio:1.25;margin-bottom:48px;border-radius:22px}.story-split{grid-template-columns:1fr;gap:24px;margin:48px 0}.story-opportunity{grid-template-columns:1fr;padding:25px;gap:24px;margin:48px 0}.story-values{grid-template-columns:1fr;margin:32px 0 48px}.story-value>span{margin-bottom:16px}.story-mission .landscape{height:320px}.story-feature,.story-pending{padding:25px}.story-flow{grid-template-columns:1fr 1fr;gap:18px}.story-contact-options{grid-template-columns:1fr}.story-video{min-height:380px;padding:28px}.story-deck{font-size:18px}.story-pending-list>div{flex-wrap:wrap;gap:4px}.story-landscape figcaption{font-size:9px}}@media(prefers-reduced-motion:reduce){.story-contact-options>a{transition:none}.story-contact-options>a:hover{transform:none}}
 
 .public-site main > .staff-demo-notice{font-size:12px;line-height:1.6;color:#516078;max-width:760px;padding:14px 18px;border:1px solid #cfdfed;border-radius:14px;background:#e8f2fc;margin:0 0 22px}.public-site main > .staff-demo-notice+p{font-size:14px;line-height:1.6}
+
+/* Home and journey headers normally overlap a hero. Leave room for status text
+   and its recovery action when there is no hero. */
+.public-notice { max-width: 48rem; margin: 0 auto; padding-block: 2rem 5rem; }
+:is(.public-home, .public-journey) .public-notice { padding: 7rem 1.5rem 5rem; }
+.public-notice h1 { font-size: clamp(2.25rem, 6vw, 4rem); margin: 0 0 1.5rem; }

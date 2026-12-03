@@ -1,3 +1,4 @@
+import { liveInquiries } from '../../data/inquiryApi';
 import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import type { StaffUser } from '../../data/authApi';
@@ -55,7 +56,8 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
 
   return <><Title>Settings</Title>
     <nav className="settings-list" aria-label="Settings destinations">
-      <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>
+      {(!hostedEditor || user?.role !== 'Viewer') &&
+        <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>}
       {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees and manage their access</span></a>}
       {user && <a href="#/admin/settings?task=account"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
     </nav>
@@ -70,4 +72,13 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     </details>
   </>;
 }
-export function Email() { return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>; }
+export function Email() {
+  if (liveInquiries) return <>
+    <Title>Email</Title>
+    <Panel title="Manual follow-up">
+      <p>Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.</p>
+      <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>
+    </Panel>
+  </>;
+  return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>;
+}

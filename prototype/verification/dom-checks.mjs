@@ -53,6 +53,9 @@ for (const path of routes) {
   for (const el of d.querySelectorAll('input:not([type="hidden"]),select,textarea')) assert.ok(el.labels.length, el.id);
 }
 assert.ok(text().includes('Page not found'));
+await route('/solomon-islands');
+assert.equal(d.querySelector('main h1').textContent, 'Page unavailable');
+assert.equal(d.querySelector('main .island-story'), null);
 for (const destination of destinations) {
   await route(destination);
   assert.ok(!text().includes('Page not found'), destination);

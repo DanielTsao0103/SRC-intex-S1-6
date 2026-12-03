@@ -17,6 +17,15 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     options: '-c search_path=pg_catalog,staff_auth' });
   t.after(() => pool.end());
   const db = createDatabase(pool);
+  // Observe SELECT results only during the visitor check. The transaction also
+  // sets the isolation level and search path required by the publication view.
+  let visitorReads;
+  const transaction = db.transaction;
+  db.transaction = work => transaction(async query => work(async (...args) => {
+    const result = await query(...args);
+    if (result.command === 'SELECT') visitorReads?.push(result.rows);
+    return result;
+  }));
   const app = express();
   app.use('/api/v1', createAuthRouter({ query: db.query, secureCookie: false,
     registerFeatures: (router, auth) => registerEditor(router, auth, db, { allowLocalHttp: true }) }));
@@ -56,6 +65,16 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal(saved.pages.find(item => item.id === 'page-community').revisions[0].document.sections[0].title, 'Community update');
   assert.equal((await request(publish, admin, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read()).page.document.sections[0].title, 'Community update');
+  await t.test('saving the same document preserves the version another editor has open', async () => {
+    const reordered = { sections: document.sections, ...document };
+    const unchanged = await request(draft, editor, { version: 2, document: reordered });
+    assert.equal(unchanged.status, 200);
+    const row = await unchanged.json();
+    assert.equal(row.version, 2);
+    assert.equal(row.revisions.length, 1);
+    assert.equal(row.publishedRevision, 1);
+    assert.equal((await request(draft, editor, { version: 1, document })).status, 409);
+  });
   const copy = structuredClone(document);
   copy.meta = { ...copy.meta, slug: '/community-copy', label: 'Community copy' };
   const saveCopy = version => request('/pages/page-community-copy/draft', editor,
@@ -65,6 +84,12 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await read(copy.meta.slug)).page, null);
   assert.equal((await request('/pages/page-community-copy/publish', editor, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read(copy.meta.slug)).page.document.sections[0].title, 'Community update');
+  visitorReads = [];
+  const visitor = await read('/community');
+  assert.ok(visitor.destinations.includes('/community-copy'));
+  assert.equal(visitorReads.length, 1, 'Read the current page and its navigation in one statement');
+  assert.deepEqual(visitorReads[0].filter(row => row.body).map(row => row.id), ['page-community']);
+  visitorReads = undefined;
   document.sections[0].title = 'Private newer version';
   document.meta.slug = '/new-address';
   const saves = await Promise.all([editor, admin].map(user => request(draft, user, { version: 2, document })));
@@ -80,6 +105,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   settings.brand = 'Local verification';
   settings.footerLinks.push({ label: 'Our story', href: '#/missing-page' });
   assert.equal((await saveSite(0)).status, 200);
+  assert.equal((await (await saveSite(1)).json()).version, 1, 'Unchanged website settings keep the same version');
   assert.equal((await publishSite(1, 1)).status, 422);
   assert.equal((await read()).site, null);
   assert.equal((await (await request('/pages', admin)).json()).site.revisions[0].document.brand, settings.brand);
