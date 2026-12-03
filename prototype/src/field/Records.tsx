@@ -87,7 +87,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
     setLoading(true); setReadFailed(false);
     readRecords().then(async items => {
       // Restore receipts offline. A missing delivery store must not block access to local drafts.
-      const hasVisits = items.some(item => item.status === 'queued' && item.data.entryType === 'visit');
+      const hasVisits = items.some(item => item.data.entryType === 'visit');
       const savedJobs = hasVisits ? await readJobs().catch(() => []) : [];
       if (active) {
         setRecords(items);
@@ -160,7 +160,13 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       const updated = await setRecordTrashed(record.id, record.localVersion ?? record.savedAt, trashed);
       applySave({ record: updated });
       if (editing === record.id) resetCaptureForm();
-      setMessage(trashed ? 'Moved to Trash. The entry and photos are retained; restore it from Trash on Records.' : 'Entry restored as a local draft with its photos. Review it before queuing again.');
+      if (trashed) {
+        setMessage('Moved to Trash. The entry and photos are retained. Restore it from Trash on Records.');
+      } else if (receiptFor(updated)) {
+        setMessage('Restored this device copy. This version was already delivered for staff review.');
+      } else {
+        setMessage('Entry restored as a local draft with its photos. Review it before queuing again.');
+      }
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update Trash. The saved entry is unchanged.'); }
     finally { saving.current = false; setBusy(false); notice.current?.focus(); }
   }

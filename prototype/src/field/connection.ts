@@ -46,7 +46,8 @@ export const captureSignature = (record: LocalRecord) => JSON.stringify({data:re
 
 /** A receipt confirms only the exact capture saved before delivery. */
 export function deliveryReceipt(record: LocalRecord, job?: VisitJob): Receipt | undefined {
-  if (record.status === 'queued' && job?.receipt?.clientId === record.id &&
+  // Restoring from Trash changes queue membership, but not what the server received.
+  if (!record.trashedAt && job?.receipt?.clientId === record.id &&
       job.receipt.operationId === job.payload.operationId && job.signature === captureSignature(record)) {
     return job.receipt;
   }

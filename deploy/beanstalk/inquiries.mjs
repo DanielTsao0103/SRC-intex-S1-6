@@ -1,3 +1,4 @@
+import { actorId } from './database.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 
 const types = new Map(['donor', 'funder', 'university', 'business', 'volunteer/mentor', 'other'].map(type =>
@@ -205,22 +206,6 @@ async function detailItem(query, row, user) {
     hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
     history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
-}
-
-async function actorId(query, user) {
-  const subject = `staff_auth:${user.id}`;
-  // A disabled identity binds audit rows to the existing staff login without creating a second usable account.
-  await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [subject]);
-  const existing = await query('SELECT account_id FROM src_course.account WHERE auth_subject=$1 AND disabled_at IS NOT NULL', [subject]);
-  if (existing.rowCount) return existing.rows[0].account_id;
-  const { rows: [row] } = await query(`
-    WITH person AS (
-      INSERT INTO src_course.person (person_ref,full_name,created_at) VALUES ($1,$2,now()) RETURNING person_id
-    )
-    INSERT INTO src_course.account (person_id,auth_subject,login_email,created_at,disabled_at)
-    SELECT person_id,$1,$3,now(),now() FROM person RETURNING account_id`,
-  [subject, user.displayName || user.username, `staff-auth-${user.id}@system.invalid`]);
-  return row.account_id;
 }
 
 async function publicSubmitter(query, id, payload, country, region) {

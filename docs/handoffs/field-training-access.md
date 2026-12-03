@@ -34,3 +34,7 @@ If a pair is already displayed, reuse it. Otherwise the Admin creates two dedica
 The Admin setup uses `GET` and `POST /api/v1/field-training`. The transaction creates two dedicated project identities and a planned Education project. It records the explicit pair and setup actor once. There is no separate login credential on those project identities. Retries reuse the saved pairing. The deployment performs no enrollment on startup.
 
 The standard bootstrap, queue, receipt, visit and review services keep practice entries separate from operational work. Training is restricted to this project, generated test coordinates and one assigned recorder and reviewer. For a temporary pause disable the two directory accounts. To turn off the training feature across the environment, the environment owner can set `FIELD_TRAINING_ENABLED=false` and verify that setup disappears. Preserve existing records and local drafts.
+
+## Recover a delivered visit
+
+Moving a record to Trash affects this browser only. Open **Records**, expand **Trash** and choose **Restore entry**. When the saved contents match a delivery receipt, the card shows the delivered revision even offline. You do not need to queue it again. Check the latest decision in **Field review** while online. A changed or previously unsent capture still needs review before sending. Keep the browser data until you have verified delivery.

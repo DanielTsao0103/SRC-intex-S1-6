@@ -50,6 +50,8 @@ async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: un
   if (!response.ok) throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {});
   return data as T;
 }
+export { call as requestJson };
+
 function apply(data: SessionResponse) {
   current = data.authenticated && data.user ? data.user : null;
   csrfToken = data.authenticated && data.csrfToken ? data.csrfToken : null;

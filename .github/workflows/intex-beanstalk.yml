@@ -62,7 +62,7 @@ jobs:
           INTEX_TEST_PGPORT: ${{ job.services.postgres.ports[5432] }}
         run: |
           npm ci
-          node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs
+          node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs editor.integration.test.mjs
 
   package:
     name: Build the Beanstalk ZIP

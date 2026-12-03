@@ -932,3 +932,17 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## December 2 live inquiry and offline recorder release
 
 **Verified result.** Hosted build `9f3fbf5` retained all six inquiry types across reloads, staff status changes and archive. All four field draft types, zero values and a synthetic photo survived offline reload. The staff shortcut opens the recorder. Field delivery and review remain disabled, while website publishing, consent changes and mentorship still reset on reload. The dashboard and email workflows remain unfinished. [Release and browser evidence](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up)
+
+## 2026-12-03T04:46:00Z — Hosted website drafts and publishing
+
+**Verified locally.** The [website editor branch](handoffs/2026-12-03-hosted-page-publishing.md) lets Admins and Editors save private page revisions, reopen them and publish to independent visitors. The hosted build passed disposable PostgreSQL and separate Chrome visitor checks. Shared website settings, navigation and footer publication also passed local staff and visitor checks. Source-linked page editing and production verification remain open.
+
+## Website image consent under review
+
+**Verified locally.** Admins can review and withdraw existing non-field media grants on the [consent branch](handoffs/2026-12-03-media-consent.md). A second Admin saw the recorded action, and reloading and republishing the linked historical revision left it unavailable to visitors. Storage access, external cache handling and hosted acceptance remain open. Field and licensed-library controls remain separate.
+
+**Linked pages, verified locally.** The [combined editor and consent check](handoffs/2026-12-03-media-consent.md#linked-page-copies) caught an ordinary duplicate losing its media link. Linked pages are now read-only in the editor. Copies of unlinked pages still publish after a separate save and review.
+
+### Field recovery after Trash
+
+**Verified locally.** [An unchanged restored visit](handoffs/field-training-access.md#recover-a-delivered-visit) now retains its receipt through offline reload. No server request is needed to recover it. Hosted verification is pending.

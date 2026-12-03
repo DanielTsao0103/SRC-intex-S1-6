@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
+import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
@@ -113,6 +114,7 @@ app.use('/api/v1', database
   ? createAuthRouter({
       query: database.query,
       registerFeatures(router, auth) {
+        registerEditor(router, auth, database);
         registerField(router, auth, database);
         registerInquiries(router, auth, database);
       },
