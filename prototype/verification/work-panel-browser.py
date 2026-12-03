@@ -31,10 +31,14 @@ def check_panel(page: Page, width: int, base: str) -> None:
             assert panel.evaluate('el => el.matches(":modal") && el.scrollWidth <= el.clientWidth')
             assert page.evaluate('document.body.style.overflow === "hidden"')
             if keyboard:
-                for key, expected in [('Shift+Tab', links.last), ('Tab', close), ('Tab', links.first),
-                                      ('Tab', links.nth(1)), ('Tab', links.last), ('Tab', close)]:
+                for key, order in [('Tab', (0, 1, 2)), ('Shift+Tab', (2, 1, 0))]:
+                    for index in order:
+                        page.keyboard.press(key)
+                        link = links.nth(index)
+                        expect(link).to_be_focused()
+                        expect(link.locator('.pill')).to_be_in_viewport(ratio=1)
                     page.keyboard.press(key)
-                    expect(expected).to_be_focused()
+                    expect(close).to_be_focused()
                 page.keyboard.press('Escape')
             else:
                 page.wait_for_load_state('networkidle')
