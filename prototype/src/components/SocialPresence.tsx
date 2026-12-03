@@ -47,13 +47,11 @@ export function SocialLinks() {
   const [open, setOpen] = useState<Platform | null>(null);
   return (
     <div className="footer-social">
-      <ul>
+      <div>
         {socialPlatforms.map((p) => (
-          <li key={p.name}>
-            <button type="button" className="social-link" onClick={() => setOpen(p)} aria-haspopup="dialog">{p.name}</button>
-          </li>
+          <button type="button" key={p.name} onClick={() => setOpen(p)} aria-haspopup="dialog">{p.name}</button>
         ))}
-      </ul>
+      </div>
       <PreviewDialog platform={open} onClose={() => setOpen(null)} />
     </div>
   );
@@ -63,12 +61,19 @@ export function SocialPresence() {
   const [open, setOpen] = useState<Platform | null>(null);
   return (
     <section className="social-presence" aria-labelledby="social-heading">
-      <h2 id="social-heading">Follow along</h2>
-      <div className="social-grid">
+      <div className="social-intro">
+        <h2 id="social-heading">Follow along</h2>
+        <p>Tap a platform to preview what our profile could look like.</p>
+        <span className="social-status">Preview only, demo data</span>
+      </div>
+      <div className="social-platforms">
         {socialPlatforms.map((p) => (
           <button type="button" key={p.name} className="social-platform" onClick={() => setOpen(p)} aria-haspopup="dialog">
-            <strong>{p.name}</strong>
-            <span>{p.detail}</span>
+            <span>
+              <h3>{p.name}</h3>
+              <p>{p.detail}</p>
+            </span>
+            <span className="social-arrow" aria-hidden="true">+</span>
           </button>
         ))}
       </div>
