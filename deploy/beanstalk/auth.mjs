@@ -1,6 +1,6 @@
-// Staff sessions for the Beanstalk server, with managed MFA or legacy password sign-in.
+// Staff sessions for the Beanstalk server, with required Cognito MFA.
 // - Staff accounts are provisioned privately.
-// - Passwords: salted scrypt. Sessions: random token in an HttpOnly cookie, SHA-256 stored.
+// - Sessions: random token in an HttpOnly cookie, SHA-256 stored.
 // - Writes need a per-session CSRF token and a matching Origin header.
 // The module only needs a `query(text, params) => { rows }` function, so it can be tested
 // against any PostgreSQL engine and never touches AWS or secrets itself.
@@ -28,8 +28,6 @@ export async function verifyPassword(password, stored) {
   const actual = await scrypt(password, Buffer.from(salt, 'base64url'), expected.length, { N: +n, r: +r, p: +p, maxmem: SCRYPT.maxmem });
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
-// Verified when the username is unknown so response time does not reveal which names exist.
-let dummyHash;
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
 export function validateNewAccount({ username, password, role, displayName }) {
@@ -61,8 +59,10 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
 export function createAuthRouter({ query, registerFeatures, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
-  cognito = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
+  cognito = null, challenge = null, inviteStaff = null, fixtureLogin = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
+  // Only the isolated integration-test harness supplies this adapter. It is absent from the ZIP.
+  const fixture = !cognito && typeof fixtureLogin === 'function';
   // Unless forced, the Secure flag follows the request: HTTPS (directly or via the load balancer's
   // X-Forwarded-Proto) gets a __Host- Secure cookie, plain HTTP gets a plain one so login still works.
   const isSecure = (req) => cognito ? true : secureCookie ?? (req.secure || req.get('x-forwarded-proto')?.split(',')[0].trim() === 'https');
@@ -105,6 +105,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   }
 
   async function currentSession(req) {
+    if (!cognito && !fixture) return null;
     const token = readCookie(req);
     if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
     const { rows: [row] } = await query(
@@ -122,8 +123,9 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
     return { tokenHash: row.token_hash, csrf: row.csrf_token, mfaVerified:Boolean(cognito), user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
-  const signedOut = () => ({ authenticated: false, ...(cognito && { signInMethod: 'cognito' }) });
-  const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf });
+  const signedOut = () => ({ authenticated: false, ...(!fixture && { signInMethod: !cognito ? 'unavailable' : cognito.inApp ? 'cognito-app' : 'cognito' }) });
+  const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf,
+    ...(inviteStaff && session.user.role === 'Admin' && { canInviteStaff: true }) });
   const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
 
   // Requires a session, a matching Origin and the per-session CSRF header for writes.
@@ -143,32 +145,25 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     res.json(session ? summary(session) : signedOut());
   }));
 
-  router.post('/session/login', wrap(async (req, res) => {
+  if (cognito?.inApp) router.post('/session/challenge', wrap(async (req, res) => {
     if (!originOk(req)) return fail(res, 403, 'forbidden');
-    if (cognito) return fail(res, 409, 'cognito_required');
-    const { username, password } = req.body ?? {};
-    if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 64 || password.length > PASSWORD_MAX) return fail(res, 422, 'validation');
-    const nameKey = `n:${username.toLowerCase()}`, ipKey = `i:${req.ip}`;
-    const keys = [[nameKey, MAX_PER_NAME], [ipKey, MAX_PER_IP]];
-    if (throttled(keys)) return fail(res, 429, 'rate_limited', { retryAfterSeconds: Math.ceil(WINDOW / 1000) }) ;
-    const { rows: [account] } = await query('SELECT id, username, display_name, role, active, password_hash FROM staff_account WHERE lower(username) = lower($1)', [username]);
-    dummyHash ??= await hashPassword(crypto.randomBytes(12).toString('hex'));
-    const valid = await verifyPassword(password, account?.password_hash ?? dummyHash);
-    if (!account || !account.active || !valid) { noteFailure(keys); return fail(res, 401, 'invalid_credentials'); }
-    clearFailures(nameKey);
-    const token = crypto.randomBytes(32).toString('base64url'), csrf = crypto.randomBytes(24).toString('base64url');
-    await query('DELETE FROM staff_session WHERE expires_at < $1', [new Date(now())]);
-    const issued = new Date(now());
-    await query('INSERT INTO staff_session (token_hash, account_id, csrf_token, created_at, last_seen_at, expires_at) VALUES ($1, $2, $3, $4, $4, $5)', [sha256(token), account.id, csrf, issued, new Date(now() + absoluteMs)]);
-    await query('UPDATE staff_account SET last_login_at = $2 WHERE id = $1', [account.id, new Date(now())]);
-    setCookie(res, token, absoluteMs);
-    res.json({ authenticated: true, user: { id: String(account.id), username: account.username, displayName: account.display_name, role: account.role }, csrfToken: csrf });
+    if (!req.is('application/json')) return fail(res, 400, 'bad_request');
+    const keys = [[`i:${req.ip}`, MAX_PER_IP]];
+    if (typeof req.body?.username === 'string') keys.push([`n:${req.body.username.toLowerCase()}`, MAX_PER_NAME]);
+    if (throttled(keys)) return fail(res, 429, 'rate_limited');
+    await challenge(req, res, router.issueCognitoSession);
+    if (res.statusCode >= 400 && res.statusCode < 500) noteFailure(keys);
+    else if (res.statusCode === 200 && keys.length > 1) clearFailures(keys[1][0]);
   }));
+
+  if (fixture) fixtureLogin({ router, query, now, wrap, fail, originOk, MAX_PER_NAME, MAX_PER_IP,
+    throttled, noteFailure, clearFailures, WINDOW, absoluteMs, sha256, setCookie });
+  else router.post('/session/login', (_req, res) => fail(res, 409, 'cognito_required'));
 
   router.post('/session/logout', guardMw({ write: true }), wrap(async (req, res) => {
     await query('DELETE FROM staff_session WHERE token_hash = $1', [req.session.tokenHash]);
     setCookie(res, '', 0);
-    if (!cognito) return res.json(signedOut());
+    if (!cognito || cognito.inApp) return res.json(signedOut());
     const revokeProviderSession = new URL('/logout', cognito.provider);
     revokeProviderSession.search = new URLSearchParams({
       client_id: cognito.clientId, logout_uri: `${cognito.origin}/`,
@@ -177,13 +172,20 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   }));
 
   router.get('/staff-accounts', guardMw({ roles: ['Admin'] }), wrap(async (_req, res) => {
-    const { rows } = await query('SELECT id, username, display_name, role, active, created_at, last_login_at FROM staff_account ORDER BY lower(username)');
-    res.json({ accounts: rows.map(publicAccount) });
+    const { rows } = await query(`SELECT a.id, a.username, a.display_name, a.role, a.active, a.created_at, a.last_login_at
+      ${cognito ? ', EXISTS (SELECT FROM staff_cognito_identity i WHERE i.account_id = a.id AND i.issuer = $1) AS linked' : ''}
+      FROM staff_account a ORDER BY lower(a.username)`, cognito ? [cognito.issuer] : []);
+    res.json({ accounts: rows.map(row => ({ ...publicAccount(row), ...(cognito && { identityLinked: row.linked }) })) });
   }));
 
   router.post('/staff-accounts', guardMw({ roles: ['Admin'], write: true }), wrap(async (req, res) => {
-    if (cognito) return fail(res, 409, 'cognito_provisioning_required');
     const body = req.body ?? {};
+    if (!fixture) {
+      if (!cognito?.inApp || !inviteStaff) return fail(res, 409, 'cognito_provisioning_required');
+      const result = await inviteStaff(body, req.session.tokenHash);
+      if (!result.account) return fail(res, result.status, result.code, { fields: result.fields });
+      return res.status(201).set('Location', `/api/v1/staff-accounts/${result.account.id}`).json({ account: publicAccount(result.account) });
+    }
     const result = await createAccount(query, { username: body.username, password: body.password, role: body.role, displayName: body.displayName ?? '', createdBy: Number(req.session.user.id) });
     if (!result.ok) return fail(res, result.status, result.status === 409 ? 'conflict' : 'validation', { fields: result.errors });
     res.status(201).set('Location', `/api/v1/staff-accounts/${result.account.id}`).json({ account: result.account });
@@ -192,7 +194,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   router.patch('/staff-accounts/:id', guardMw({ roles: ['Admin'], write: true }), wrap(async (req, res) => {
     if (!/^\d{1,12}$/.test(req.params.id)) return fail(res, 404, 'not_found');
     const { active, role, password } = req.body ?? {};
-    if (cognito && password !== undefined) return fail(res, 409, 'cognito_provisioning_required');
+    if (!fixture && password !== undefined) return fail(res, 409, 'cognito_provisioning_required');
     const { rows: [target] } = await query('SELECT id, role, active FROM staff_account WHERE id = $1', [req.params.id]);
     if (!target) return fail(res, 404, 'not_found');
     const fields = {};
@@ -202,7 +204,10 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     if (Object.keys(fields).length) return fail(res, 422, 'validation', { fields });
     const losesAdmin = target.role === 'Admin' && target.active && ((active === false) || (role !== undefined && role !== 'Admin'));
     if (losesAdmin) {
-      const { rows: [{ count }] } = await query(`SELECT count(*) AS count FROM staff_account WHERE role = 'Admin' AND active AND id <> $1`, [target.id]);
+      const { rows: [{ count }] } = await query(`SELECT count(*) AS count FROM staff_account a
+        WHERE role = 'Admin' AND active AND id <> $1
+        ${cognito ? 'AND EXISTS (SELECT FROM staff_cognito_identity i WHERE i.account_id = a.id AND i.issuer = $2)' : ''}`,
+      cognito ? [target.id, cognito.issuer] : [target.id]);
       if (Number(count) === 0) return fail(res, 409, 'last_admin', { fields: { role: 'Keep at least one active Admin.' } });
     }
     if (active !== undefined) await query('UPDATE staff_account SET active = $2 WHERE id = $1', [target.id, active]);

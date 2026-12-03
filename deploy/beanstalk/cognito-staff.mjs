@@ -10,30 +10,41 @@ const random = () => randomBytes(32).toString('base64url');
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
 export function readStaffAuthConfig(env) {
-  const mode = env.STAFF_AUTH_MODE ?? 'password';
-  if (mode === 'password') {
-    if (!env.STAFF_AUTH_MODE && Object.keys(env).some(key => key.startsWith('STAFF_COGNITO_'))) {
+  const mode = env.STAFF_AUTH_MODE;
+  // Missing or obsolete settings leave staff access unavailable. Public intake can still run.
+  if (mode === undefined || mode === 'password') {
+    if (mode === undefined && Object.keys(env).some(key => key.startsWith('STAFF_COGNITO_'))) {
       throw new Error('Set STAFF_AUTH_MODE explicitly when Cognito is configured');
     }
     return null;
   }
-  if (mode !== 'cognito') throw new Error('Invalid STAFF_AUTH_MODE');
+  const inApp = mode === 'cognito-app';
+  if (!inApp && mode !== 'cognito') throw new Error('Invalid STAFF_AUTH_MODE');
   const { APP_ORIGIN, STAFF_COGNITO_DOMAIN, STAFF_COGNITO_POOL_ID, STAFF_COGNITO_CLIENT_ID,
     STAFF_COGNITO_CLIENT_SECRET } = env;
   const pool = /^([a-z]+-[a-z]+-\d)_\w+$/.exec(STAFF_COGNITO_POOL_ID ?? '');
   const origin = new URL(APP_ORIGIN);
-  const provider = new URL(STAFF_COGNITO_DOMAIN);
-  if (origin.protocol !== 'https:' || origin.origin !== APP_ORIGIN || provider.protocol !== 'https:'
-      || provider.origin !== STAFF_COGNITO_DOMAIN
-      || !pool || !provider.hostname.endsWith(`.auth.${pool[1]}.amazoncognito.com`) || provider.port
+  const provider = inApp ? null : new URL(STAFF_COGNITO_DOMAIN);
+  if (origin.protocol !== 'https:' || origin.origin !== APP_ORIGIN || !pool
+      || (provider && (provider.protocol !== 'https:' || provider.origin !== STAFF_COGNITO_DOMAIN
+        || !provider.hostname.endsWith(`.auth.${pool[1]}.amazoncognito.com`) || provider.port))
       || !/^[a-z0-9]+$/.test(STAFF_COGNITO_CLIENT_ID ?? '') || !STAFF_COGNITO_CLIENT_SECRET) {
     throw new Error('Invalid staff Cognito configuration');
   }
   return {
-    origin: origin.origin, host: origin.host, provider: provider.origin, poolId: STAFF_COGNITO_POOL_ID,
+    origin: origin.origin, host: origin.host, provider: provider?.origin, inApp, poolId: STAFF_COGNITO_POOL_ID,
     issuer: `https://cognito-idp.${pool[1]}.amazonaws.com/${STAFF_COGNITO_POOL_ID}`,
     clientId: STAFF_COGNITO_CLIENT_ID, clientSecret: STAFF_COGNITO_CLIENT_SECRET,
   };
+}
+
+// Both sign-in methods require the same signed, fresh evidence of password and OTP.
+export function hasStaffMfa(claims, started, now) {
+  const { acr, amr, auth_time: authTime, sub } = claims;
+  return acr === ACR && Array.isArray(amr) && ['pwd', 'otp', 'mfa'].every(method => amr.includes(method))
+    && claims.identities === undefined && !amr.includes('fed') && typeof sub === 'string' && Boolean(sub)
+    && Number.isInteger(authTime) && authTime * 1000 >= new Date(started).getTime() - 60_000
+    && authTime * 1000 <= now + 60_000;
 }
 
 export function mountCognitoStaffRoutes(app, { config, query, issueSession, now = Date.now, enableEnrollment = false,
@@ -104,12 +115,8 @@ export function mountCognitoStaffRoutes(app, { config, query, issueSession, now 
     catch { return fail('restart'); }
     if (typeof claims.nonce !== 'string' || claims.nonce.length !== flow.nonce.length
         || !timingSafeEqual(Buffer.from(digest(claims.nonce)), Buffer.from(digest(flow.nonce)))) return fail('restart');
-    const { acr, amr, auth_time: authTime, sub } = claims;
-    if (acr !== ACR || !Array.isArray(amr) || !['pwd', 'otp', 'mfa'].every(method => amr.includes(method))
-        || claims.identities !== undefined || amr.includes('fed') || typeof sub !== 'string' || !sub
-        || !Number.isInteger(authTime) || authTime * 1000 < new Date(flow.created_at).getTime() - 60_000
-        || authTime * 1000 > now() + 60_000) return fail('mfa_required');
-    if (!await issueSession(req, res, sub)) return fail('staff_access');
+    if (!hasStaffMfa(claims, flow.created_at, now())) return fail('mfa_required');
+    if (!await issueSession(req, res, claims.sub)) return fail('staff_access');
     res.redirect(303, LOGIN_PAGE);
   }));
 }

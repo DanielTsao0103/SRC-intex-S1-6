@@ -5,6 +5,7 @@ import test from 'node:test';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import express from 'express';
 import pg from 'pg';
+import { createStaffInvitation } from './staff-invitations.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerField } from './field.mjs';
 import { createAuthRouter } from './auth.mjs';
@@ -199,4 +200,194 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   assert.equal(signedOut.status, 200);
   assert.equal(new URL((await signedOut.json()).redirectTo).pathname, '/logout');
   assert.equal((await (await fetchApp('/api/v1/session', { headers: cookieHeader })).json()).authenticated, false);
+});
+
+test('in-app Cognito uses one-time challenges and the existing mapped staff session', async t => {
+  const { createStaffChallenge } = await import('./cognito-in-app.mjs');
+  const port = Number(process.env.INTEX_TEST_PGPORT);
+  assert.ok(Number.isInteger(port) && port > 0);
+  const config = readStaffAuthConfig({ ...env, STAFF_AUTH_MODE: 'cognito-app', STAFF_COGNITO_DOMAIN: undefined });
+  assert.equal(config.inApp, true);
+  assert.throws(() => readStaffAuthConfig({ ...env, STAFF_AUTH_MODE: 'cognito-app', STAFF_COGNITO_CLIENT_SECRET: '' }));
+  const fixture = { host: '127.0.0.1', port, database: 'intex', options: '-c search_path=pg_catalog,staff_auth' };
+  const owner = new pg.Pool({ ...fixture, user: 'postgres', password: 'intex_fixture_only' });
+  const runtime = new pg.Pool({ ...fixture, user: 'intex_app', password: 'intex_ci_only' });
+  const query = (sql, params) => runtime.query(sql, params);
+  const { rows: [account] } = await owner.query(
+    "INSERT INTO staff_account (username, role, password_hash) VALUES ('DirectViewer', 'Viewer', '!') RETURNING id");
+  t.after(async () => {
+    await owner.query('DELETE FROM staff_account WHERE created_by=$1', [account.id]);
+    await owner.query('DELETE FROM staff_account WHERE id=$1', [account.id]);
+    await Promise.all([owner.end(), runtime.end()]);
+  });
+  await owner.query("INSERT INTO staff_cognito_identity (issuer,subject,account_id) VALUES ($1,'test-viewer',$2)", [config.issuer, account.id]);
+  let time = Date.now();
+  const answers = [];
+  const client = { async send(command) {
+    const { input } = command;
+    const fields = input.AuthParameters ?? input.ChallengeResponses;
+    if (fields) {
+      assert.equal(fields.USERNAME, login.username);
+      assert.ok(fields.SECRET_HASH);
+      assert.equal(input.ClientId, config.clientId);
+    }
+    const [expected, reply, session] = answers.shift();
+    assert.equal(input.AuthFlow ?? input.ChallengeName ?? command.constructor.name, expected);
+    assert.equal(input.Session, session);
+    if (reply instanceof Error) throw reply;
+    return reply;
+  } };
+  const verifier = { async verify(idToken) {
+    assert.equal(idToken, 'synthetic-token');
+    return { sub: 'test-viewer', acr: 'urn:cognito:loa:4', amr: ['pwd','otp','mfa'], auth_time: Math.floor(time / 1000), ...overrides };
+  } };
+  let overrides = {};
+  const app = express();
+  app.set('trust proxy', 'loopback');
+  const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const base = 'http://127.0.0.1:' + server.address().port;
+  config.origin = base;
+  const challenge = createStaffChallenge({ config, query, client, verifier, now: () => time });
+  const invitations = [];
+  const newSubject = '00000000-0000-4000-8000-000000000010';
+  const inviteStaff = createStaffInvitation({ config, query, client: { async send(command) {
+    invitations.push(command.input);
+    return { User: { Username: command.input.Username, Enabled: true, UserStatus: 'FORCE_CHANGE_PASSWORD',
+      Attributes: [{ Name: 'sub', Value: newSubject }] } };
+  } } });
+  app.use('/api/v1', createAuthRouter({ query, cognito: config, challenge, inviteStaff }));
+  app.use('/unconfigured', createAuthRouter({ query }));
+  const url = base + '/api/v1/session';
+  const headers = { 'Content-Type': 'application/json', origin: base };
+  const send = async (body, cookie = '') => {
+    const res = await fetch(url + '/challenge', { method: 'POST', headers: { ...headers, cookie }, body: JSON.stringify(body) });
+    const data = await res.json();
+    assert.ok(!JSON.stringify(data).includes('synthetic-token'));
+    const cookies = res.headers.getSetCookie();
+    return { data, status: res.status, cookie: cookies.at(-1)?.split(';')[0] ?? '', cookies };
+  };
+  const answer = (prior, fields) => send({ step: prior.data.step, flow: prior.data.flow, ...fields }, prior.cookie);
+  const login = { step: 'password', username: 'DirectViewer', password: 'fixture-password' };
+  const complete = { AuthenticationResult: { IdToken: 'synthetic-token' } };
+  const start = (name = 'SOFTWARE_TOKEN_MFA') => {
+    answers.push(['USER_PASSWORD_AUTH', { ChallengeName: name, Session: 'session-A' }]);
+    return send(login);
+  };
+  const code = { code: '012345' };
+  const read = async cookie => (await fetch(url, { headers: { cookie } })).json();
+  await t.test('invitation, private pairing and Viewer sign-in, then local sign-out', async () => {
+    const first = await start('NEW_PASSWORD_REQUIRED');
+    assert.equal(first.data.step, 'new-password');
+    assert.match(first.cookies[0], /HttpOnly; Secure; SameSite=Strict/);
+    answers.push(['NEW_PASSWORD_REQUIRED', { ChallengeName: 'MFA_SETUP', Session: 'session-B' }, 'session-A'],
+      ['AssociateSoftwareTokenCommand', { SecretCode: 'ABCDEFGHIJKLMNOP', Session: 'session-C' }, 'session-B']);
+    const pair = await answer(first, { newPassword: 'New-fixture-password1' });
+    assert.equal(pair.data.step, 'setup');
+    assert.match(pair.data.qr, /^data:image\/png;base64,/);
+    assert.equal(pair.data.key, 'ABCDEFGHIJKLMNOP');
+    assert.equal((await read(pair.cookie)).authenticated, false);
+    answers.push(['VerifySoftwareTokenCommand', { Status: 'SUCCESS', Session: 'session-D' }, 'session-C'],
+      ['MFA_SETUP', complete, 'session-D']);
+    const signed = await answer(pair, code);
+    assert.equal(signed.data.step, 'complete');
+    const session = await read(signed.cookie);
+    assert.equal(session.user.role, 'Viewer');
+    assert.equal(session.signInMethod, 'cognito-app');
+    const logout = await fetch(url + '/logout', { method: 'POST', headers: { ...headers, cookie: signed.cookie, 'x-csrf-token': session.csrfToken }, body: '{}' });
+    assert.deepEqual(await logout.json(), { authenticated: false, signInMethod: 'cognito-app' });
+    assert.equal((await read(signed.cookie)).authenticated, false);
+  });
+  await t.test('returning users can retry a mistyped code without repeating setup', async () => {
+    const first = await start();
+    assert.equal(first.data.step, 'code');
+    answers.push(['SOFTWARE_TOKEN_MFA', Object.assign(new Error(), { name: 'CodeMismatchException' }), 'session-A']);
+    const retry = await answer(first, code);
+    assert.equal(retry.data.retry, true);
+    assert.equal(retry.data.code, 'mfa_code_mismatch');
+    assert.notEqual(retry.data.flow, first.data.flow);
+    answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+    assert.equal((await answer(retry, code)).data.step, 'complete');
+  });
+  await t.test('an Admin invites another Admin who must enroll and then verify each new login', async () => {
+    await owner.query("UPDATE staff_account SET role='Admin' WHERE id=$1", [account.id]);
+    const prompt = await start();
+    answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+    const manager = await answer(prompt, code);
+    const actor = await read(manager.cookie);
+    assert.equal(actor.canInviteStaff, true);
+    const input = { username: 'InvitedAdmin', displayName: 'Fixture Admin', role: 'Admin', email: 'admin@example.invalid' };
+    const invite = body => fetch(base + '/api/v1/staff-accounts', { method: 'POST', body: JSON.stringify(body),
+      headers: { ...headers, cookie: manager.cookie, 'x-csrf-token': actor.csrfToken } });
+    const created = await invite(input);
+    assert.equal(created.status, 201);
+    const { account: invited } = await created.json();
+    assert.equal(invited.role, 'Admin');
+    assert.equal(invited.lastLoginAt, null);
+    const directory = await (await fetch(base + '/api/v1/staff-accounts', { headers: { cookie: manager.cookie } })).json();
+    assert.equal(directory.accounts.find(row => row.id === invited.id).identityLinked, true);
+    assert.equal((await invite({ ...input, username: 'Invalid', email: '' })).status, 422);
+    assert.equal((await invite(input)).status, 409);
+    assert.deepEqual(invitations, [{ UserPoolId: config.poolId, Username: input.username,
+      DesiredDeliveryMediums: ['EMAIL'], UserAttributes: [{ Name: 'email', Value: input.email }] }]);
+
+    // If the provider response cannot be linked, creation rolls back and requires reconciliation.
+    const unresolved = await invite({ ...input, username: 'DuplicateSubject' });
+    assert.equal((await unresolved.json()).code, 'invitation_unconfirmed');
+    assert.equal((await query("SELECT FROM staff_account WHERE username='DuplicateSubject'")).rowCount, 0);
+    login.username = input.username;
+    overrides = { sub: newSubject };
+    const first = await start('NEW_PASSWORD_REQUIRED');
+    assert.equal(first.data.step, 'new-password');
+    answers.push(['NEW_PASSWORD_REQUIRED', { ChallengeName: 'MFA_SETUP', Session: 'session-B' }, 'session-A'],
+      ['AssociateSoftwareTokenCommand', { SecretCode: 'ABCDEFGHIJKLMNOP', Session: 'session-C' }, 'session-B']);
+    const pair = await answer(first, { newPassword: 'New-fixture-password1' });
+    assert.equal(pair.data.step, 'setup');
+    assert.equal((await read(pair.cookie)).authenticated, false);
+    assert.equal((await query('SELECT last_login_at FROM staff_account WHERE id=$1', [invited.id])).rows[0].last_login_at, null);
+    answers.push(['VerifySoftwareTokenCommand', { Status: 'SUCCESS', Session: 'session-D' }, 'session-C'],
+      ['MFA_SETUP', complete, 'session-D']);
+    const enrolled = await answer(pair, code);
+    const session = await read(enrolled.cookie);
+    assert.equal(session.user.id, invited.id);
+    assert.equal(session.user.role, 'Admin');
+    await fetch(url + '/logout', { method: 'POST', headers: { ...headers, cookie: enrolled.cookie,
+      'x-csrf-token': session.csrfToken }, body: '{}' });
+    assert.equal((await read(enrolled.cookie)).authenticated, false);
+    const again = await start();
+    assert.equal(again.data.step, 'code');
+    assert.equal((await read(again.cookie)).authenticated, false);
+    answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+    const returned = await answer(again, code);
+    assert.equal((await read(returned.cookie)).user.id, invited.id);
+    login.username = 'DirectViewer';
+    overrides = {};
+  });
+  await t.test('without a configured MFA provider the staff service is unavailable', async () => {
+    assert.equal(readStaffAuthConfig({ STAFF_AUTH_MODE: 'password' }), null);
+    const unconfigured = base + '/unconfigured/session';
+    const response = await fetch(unconfigured);
+    assert.deepEqual(await response.json(), { authenticated: false, signInMethod: 'unavailable' });
+    const result = await fetch(unconfigured + '/login', { method: 'POST', headers, body: JSON.stringify(login) });
+    assert.equal(result.status, 409);
+    assert.equal(result.headers.get('set-cookie'), null);
+  });
+  await t.test('cancel, expiry, missing signed proof and unlinked accounts do not open a session', async () => {
+    const cancel = await start();
+    assert.equal((await answer(cancel, { step: 'cancel' })).data.step, 'password');
+    const expired = await start();
+    time += 601000;
+    assert.equal((await answer(expired, code)).data.code, 'restart');
+    answers.push(['USER_PASSWORD_AUTH', complete]);
+    assert.equal((await send(login)).data.code, 'restart');
+    for (const [claims, reason] of [[{ amr: ['pwd'] }, 'mfa_required'], [{ sub: 'other' }, 'staff_access']]) {
+      overrides = claims;
+      const pending = await start();
+      answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
+      const result = await answer(pending, code);
+      assert.equal(result.data.code, reason);
+      assert.equal((await read(result.cookie)).authenticated, false);
+    }
+    assert.equal(answers.length, 0);
+  });
 });

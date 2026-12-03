@@ -43,6 +43,10 @@ async function exercise(origin) {
     assert.equal(response.status, status, path);
     return response;
   }
+  // This smoke test has a real database and no identity provider. Staff must stay closed.
+  const signedOut = await (await request('/api/v1/session', 200)).json();
+  assert.deepEqual(signedOut, { authenticated: false, signInMethod: 'unavailable' });
+  await request('/api/v1/session/login', 409, { method: 'POST', headers: { origin } });
   const html = await (await request('/', 200)).arrayBuffer();
   assert.ok(entry.equals(Buffer.from(html)), 'Expected the extracted website');
   const publication = await (await request('/api/v1/public/pages?slug=%2F', 200)).json();

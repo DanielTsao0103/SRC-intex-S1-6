@@ -1,5 +1,13 @@
 # Decision register
 
+## December 3, 2026 - Employee sign-in only
+
+**Confirmed by Daniel.** The SR&C logo opens the employee username and password form directly. This supersedes the public email sign-in, account creation and profile demo for this release. Administrators still send invitations privately to work email. Keep authenticator setup and code entry on the same page. Guest inquiries and giving remain available without an account. [Current entry flow](handoffs/2026-12-03-logo-login.md) and [production requirements](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).
+
+## December 3, 2026 - Require MFA on every new staff sign-in
+
+**Confirmed by Daniel.** Admin-created accounts must enroll an authenticator before first access and provide a fresh code on every subsequent login. This supersedes the optional password rollout and earlier US-only idea. The rule follows all staff roles regardless of location. Existing verified sessions can continue until sign-out, revocation or expiry. Guest inquiries and donations remain open. [Decision, evidence and rollout](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).
+
 ## December 3, 2026 - Database-backed website measurements
 
 **Teammate direction relayed by Seth.** Displayed operational and impact measurements should come from the application API and PostgreSQL. The teammate called out updating public donation and inquiry tickers. Education is the first implementation slice. Recorded service instances are a repeat-capable measure, distinct from enrollment or unique beneficiaries.
@@ -18,9 +26,9 @@ Keep uploaded artwork and photos in a private staff library until an active webs
 
 ## Employee MFA coverage update
 
-**December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. Linked versus active totals are Admin 0/3, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.
+**December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. The latest private owner query found linked versus active totals of Admin 0/4, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.
 
-**Still blocked.** Management must privately verify all four usernames, roles and invitation destinations. The identity administrator verifies or invites each approved employee and confirms the canonical username and immutable provider subject. Seth’s database owner links the existing records and returns fresh aggregate coverage. The release operator needs an exact isolated HTTPS origin, approved test identities and an independent recovery operator. Rehearse linked Admin access, invitation, first password change, authenticator enrollment, fresh code after sign-out, role access, lost-phone recovery, application and staff readiness, and rollback with MFA intact. The [pinned handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner) governs the release process. Daniel owns the cutover. No activation is authorized by this update.
+**Still blocked.** Management must privately verify all five active usernames, roles and invitation destinations. The identity administrator verifies or invites each approved employee and confirms the canonical username and immutable provider subject. Seth’s database owner links the existing records and returns fresh aggregate coverage. The release operator needs an exact isolated HTTPS origin, approved test identities and an independent recovery operator. Rehearse linked Admin access, invitation, first password change, authenticator enrollment, fresh code after sign-out, role access, lost-phone recovery, application and staff readiness, and rollback with MFA intact. The [pinned handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner) governs the release process. Daniel owns the cutover. No activation is authorized by this update.
 
 ## December 3, 2026 - Staff MFA readiness review
 
@@ -70,9 +78,33 @@ Daniel requested direct manipulation without replacing Ivy’s public design. Us
 
 The [release checks](backend/rolling-releases.md#december-3-release-checks) exercise the artifact and a separate synthetic database before deployment. Keep a complete field entry together through mixed-version rotations. Older jobs must yield to changed application source. Under Daniel’s overnight direction, leave notifications unchanged, avoid asking an unavailable administrator and rehearse [recovery locally](../ops/database/recovery/README.md) until private readback and cleanup can be verified. No production database clone was made.
 
+## December 3 guest giving and optional donor profiles
+
+**Original course and client brief.** [Public inquiry paths and staff MFA](sources/2026-12-01/brief.txt#L47-L55) are explicit. The brief does not require donors to register. **Confirmed team direction.** [Guest gifts](database/normalization-review-2026-12-01.md#L26) may proceed without a website account. Verify identity before linking a gift to an account. Earlier public profile decisions still apply.
+
+**Assistant proposal for Daniel.** Keep inquiries and giving open to guests. Defer donor-specific sign-in until SR&C offers a private service such as giving history. Organization profile administration is a separate verified permission. Daniel asked about scope and did not request removal of public login or a change to MFA policy.
+
 ## December 3, 2026 - Protect unsaved staff work
 
 Daniel requested production readiness reviews, with staff usability first. [The recovery rules](handoffs/2026-12-03-overnight-staff-readiness.md) keep unfinished work in the active tab and use one exit prompt. After an uncertain write, check the saved state before retrying. This avoids silently submitting an action twice or persisting sensitive drafts to shared device storage.
+
+## December 3 correction to the login page
+
+**Confirmed by Daniel.** [Ivy’s original navigation and login card](handoffs/2026-12-03-logo-login.md) are the design reference. The logo takes visitors to `#/login`. All password and authenticator steps happen there. Remove the separate login button and overlay. This corrects the earlier interpretation of “on this page” while retaining public registration, staff invitations and the signed-in employee shortcut.
+
+## December 3 public account entry and staff invitations
+
+**Confirmed decision from Daniel.** Replace the public employee-only entry with [same-page login and registration](handoffs/2026-12-03-public-account-dialog.md). Collect name, email and password, then set up an authenticator and offer optional, overlapping public profile choices. Managers originate employee accounts. Keep protected staff bookmarks and the existing valid-session shortcut. This supersedes the assumption that every visitor logging in is an employee.
+
+**Implementation choice.** Use an isolated local public account service for testing. Keep a separate staff option for existing invitation usernames. Public descriptions of affiliations are private and unverified. Production email verification, recovery, organization review and account linking remain open.
+
+## December 3 first-time in-app enrollment test
+
+**Confirmed decision.** Daniel authorized one new [staging invitation](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) to test onboarding without resetting either existing factor. Keep this Viewer in its own loopback app and disposable database. The approval covers this staging test only.
+
+## December 3 in-app employee authentication
+
+**Confirmed decision.** Daniel wants Cognito setup and codes inside the employee login screen. The [in-app flow](handoffs/2026-12-03-in-app-staff-mfa.md) replaces the planned production redirect with server-side Cognito challenges, while retaining the earlier Managed Login test. The app server now handles credentials transiently in this optional mode. Keep it disabled on production until the real flow, account mappings and cutover have been verified.
 
 ## December 3, 2026 - Prioritize the admin workspace
 

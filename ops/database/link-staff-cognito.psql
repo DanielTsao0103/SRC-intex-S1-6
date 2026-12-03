@@ -1,0 +1,31 @@
+-- One approved existing employee per transaction. Obtain values privately from the
+-- staff directory and a verified AdminGetUser readback from the production pool.
+-- No invitations, role changes, account creation or remapping in this script.
+\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL lock_timeout = '10s';
+SET LOCAL search_path = pg_catalog;
+SELECT current_database() = 'intex' AND current_user <> 'intex_app'
+  AND :'pool_id' ~ '^us-west-1_[A-Za-z0-9]+$' AND :'pool_id' <> 'us-west-1_m4bP8nAqx'
+  AND :'subject' ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+  AND :'staff_id' ~ '^[1-9][0-9]*$'
+  AND :'provider_username' = :'staff_username' AS target_ok \gset
+\if :target_ok
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'Invalid target or account details'; END $$;
+\endif
+SELECT 'https://cognito-idp.us-west-1.amazonaws.com/' || :'pool_id' AS issuer \gset
+
+-- A missing, inactive or changed account produces zero rows and stops psql.
+SELECT id AS approved_id FROM staff_auth.staff_account
+ WHERE id = :'staff_id'::bigint AND username = :'staff_username'
+   AND role = :'expected_role' AND active
+ FOR UPDATE \gset
+INSERT INTO staff_auth.staff_cognito_identity (issuer,subject,account_id)
+ VALUES (:'issuer', :'subject', :approved_id)
+ ON CONFLICT (issuer,subject) DO NOTHING;
+-- Exact repeat is safe. A conflicting subject or account must fail and roll back.
+SELECT 1 AS verified FROM staff_auth.staff_cognito_identity
+ WHERE issuer = :'issuer' AND subject = :'subject' AND account_id = :approved_id \gset
+COMMIT;
+\echo Verified one employee link.

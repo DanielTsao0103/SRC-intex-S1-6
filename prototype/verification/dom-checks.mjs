@@ -45,7 +45,7 @@ const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/educatio
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);
-  assert.ok(text().includes(path === '/admin' ? 'Inquiries, field reviews and website edits use practice data.' : 'Prototype — demo data only. Nothing you enter is sent or saved.'), path);
+  assert.ok(text().includes(path === '/admin' ? 'Inquiries, field reviews and website edits use practice data.' : 'Prototype — use test details only. Reset demo clears sample content and keeps accounts.'), path);
   assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
   assert.ok(d.title.includes(d.querySelector('h1').textContent), `title: ${path}`);
   for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));
