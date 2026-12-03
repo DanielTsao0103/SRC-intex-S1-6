@@ -1,6 +1,6 @@
 # Inquiry form and staff inbox QA
 
-**December 3 UTC.** Dan requested a functional review of the public inquiry form, staff inbox and recent release failures. This record separates GitHub run status, deployment events and browser behavior. The UI changes are under review.
+**December 3 UTC.** Dan requested a functional review of the public inquiry form, staff inbox and recent release failures. This record separates GitHub run status, deployment events and browser behavior. The [hosted results](2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467) follow the original review.
 
 [Staff inbox](https://trello.com/c/ZZreFJ2y) · [Employee journeys](https://trello.com/c/IbJnspxb) · [Release card](https://trello.com/c/oM0tFcQr)
 
@@ -22,7 +22,7 @@ The donor and funder shortcut set two filters but hid their values inside a coll
 
 - **Public form.** The local production-style build passed keyboard, privacy-link, correction and horizontal overflow checks in Chrome at 320, 390 and 1280 CSS pixels. The combined build passed all 24 frontend suites. All eight error summary links focused the correct controls. Their measured contrast rose from 2.42:1 on the existing site to 8.19:1 locally, and their minimum height rose from 34.39 to 44 CSS pixels. A simulated HTTP 503 kept the message visible and left retry enabled.
 - **Staff inbox.** A separate local HTTPS fixture used disposable PostgreSQL and two fictional submissions. Chrome verified both detail return paths, keyboard reset, archived queue persistence, distinct empty states and no overflow at 360 CSS pixels. Type checking and 24 frontend suites passed on that branch.
-- **Limits.** Browser viewport checks do not establish physical-device, assistive technology, WCAG, Lighthouse or slow-network acceptance. No penetration testing was performed. These functional checks provide no security guarantee. The patch adds no draft storage and leaves the API, schema, hosting and permissions unchanged. Live UI verification remains pending.
+- **Limits.** Browser viewport checks do not establish physical-device, assistive technology, WCAG, Lighthouse or slow-network acceptance. No penetration testing was performed. These functional checks provide no security guarantee. The patch adds no draft storage and leaves the API, schema, hosting and permissions unchanged.
 
 ## Deployment history at the start of review
 
@@ -36,3 +36,17 @@ The [Beanstalk workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/action
 | [PR #46 deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47054470047/job/144074621385) | The verifier observed five Red readings with the database and staff endpoints ready, then two consecutive Green results at 07:09:22 and 07:09:34. This was the latest successful application release at the review snapshot. No run followed it before these UI changes. |
 
 Both historical failures came from the recovery step after AWS reported application delivery. They do not establish continuous availability. For observed browser interruptions, final release checks and rollback labels, see the [rolling release evidence](2026-12-03-rolling-release-qa.md).
+
+## Hosted verification on ae09467
+
+**Verified result, December 3 UTC.** [PR #47](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/47) passed [database and package checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47058112294). The [production job](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47058328427/job/144087621307) deployed the reviewed tree to `intex-web`. All 67 production ZIP entries matched the PR build byte for byte. Only the main HTML, script and stylesheet changed from #46. There were no database migrations or infrastructure changes.
+
+| Check | Observed result |
+| --- | --- |
+| AWS rollout | The two rolling batches completed at 07:34:05 and 07:36:48. AWS removed the extra instance at 07:37:54 and reported the update complete at 07:37:57. Three Red observations preceded Green at 07:38:41 and 07:38:52. The database and staff checks passed in all five rounds. |
+| Availability | All 1,188 HTTP samples from 07:26:19 through 07:39:29 passed, with zero sampled 502 responses. All 74 browser rounds that accepted either version and 134 fresh donor-route rounds passed. These counts include completed rounds only. |
+| Version transition | A separate check requiring the new behavior still received the old HTML and privacy behavior around 07:37:20 while the old version drained. After deployment, all six response encoding checks matched the 642,760-byte HTML in the ZIP. |
+| Public UI | All 40 route and width checks matched expectations, including intentional missing pages. All 22 prefills matched. All six inquiry types passed at 320 and 1280 CSS pixels. Both privacy links kept the original form open at 320, 390 and 1280 pixels. The error summary links measured 8.19:1 contrast and 44 pixels in height. |
+| Inquiry and inbox | One fictional donor inquiry returned HTTP 201. Its receipt survived reload and matched the staff record, original message and source. Both return paths preserved search, type and status. Staff archived the inquiry once, verified the change on reload and confirmed the active queue was empty. |
+
+The application label was `gh-ae094670c1eace4a3da7e54ab7a81262c16a5691-47058328427-1`. The previous application was `gh-fa7488fec3c1eb3eb1d6449786c07bf7e1cd806d-47054470047-1`. Use the [release runbook](../backend/rolling-releases.md) if an application rollback is needed. A rollback would restore the previous privacy and filter behavior. It does not reverse saved inquiries.

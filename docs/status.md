@@ -6,7 +6,7 @@
 
 ## Inquiry interface review
 
-**Verified locally.** The [public and staff checks](handoffs/2026-12-03-inquiry-interface-qa.md) cover privacy links, validation feedback, previously hidden queue filters and empty results. The public form stays open while visitors read privacy information in a separate tab. The review introduces no draft storage. Hosted verification of these UI changes is pending. [The 48-run review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) traced two failed workflows to health readings after application delivery. The latest successful application at that snapshot was `fa7488f`.
+**Verified on the hosted site.** [Release ae09467](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467) passed 1,188 HTTP samples and 208 completed browser rounds. One separate check still saw the previous privacy behavior during instance rotation. After deployment, all six response checks matched the package and one fictional donor receipt matched the staff record. Staff verified the archive after reload. Unsent form text remains in the open tab only. The [48-run review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) covers the earlier release history.
 
 ## Rolling release and browser checks
 

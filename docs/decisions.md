@@ -627,3 +627,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 Our work navigation
 
 **Implementation choice for review.** Keep keyboard focus inside **Our work** while the panel covers the page. Provide a visible Close control and Escape. Closing returns focus to the opener or visible menu button and restores document scrolling. Choosing a destination moves focus to its main heading. These are separate paths because returning focus to the previous menu after navigation would hide the location change from a keyboard user. [Reproduction and acceptance checks](handoffs/2026-12-03-our-work-navigation-qa.md)
+
+## December 3 checking version changes during rotation
+
+**Verified result.** During the [inquiry release](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467), a check that required the new privacy behavior still received an older page while the previous instance drained. During rotation, check that each served version works. After the update completes, compare the decoded document with the approved package and require the new behavior. Report both results so a passing availability sample cannot conceal a stale version.
