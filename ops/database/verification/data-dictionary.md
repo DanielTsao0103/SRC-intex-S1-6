@@ -1,6 +1,6 @@
 # Application data dictionary
 
-This catalog was read from a clean database after draft migration 103 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
+This catalog was read from a clean database after draft migration 104 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
 
 ## Views
 
@@ -1254,6 +1254,29 @@ This catalog was read from a clean database after draft migration 103 (disposabl
 - `inquiry_note_inquiry_id_note_no_key` uses `UNIQUE (inquiry_id, note_no)`.
 - `inquiry_note_note_no_check` uses `CHECK ((note_no > 0))`.
 - `inquiry_note_pkey` uses `PRIMARY KEY (inquiry_note_id)`.
+
+## inquiry_partnership
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `inquiry_id` | `bigint` | No |  |
+| `participant_type` | `text` | No |  |
+| `organization_name` | `text` | Yes |  |
+| `contact_role` | `text` | Yes |  |
+| `goal` | `text` | No |  |
+| `timing` | `text` | No |  |
+| `details` | `text` | Yes |  |
+| `submitted_at` | `timestamp with time zone` | No | `clock_timestamp()` |
+
+- `inquiry_partnership_check` uses `CHECK ( CASE WHEN (participant_type = 'person'::text) THEN ((organization_name IS NULL) AND (contact_role IS NULL)) ELSE ((organization_name IS NOT NULL) AND (contact_role IS NOT NULL)) END)`.
+- `inquiry_partnership_contact_role_check` uses `CHECK (((length(btrim(contact_role)) >= 1) AND (length(btrim(contact_role)) <= 120)))`.
+- `inquiry_partnership_details_check` uses `CHECK (((length(btrim(details)) >= 1) AND (length(btrim(details)) <= 1000)))`.
+- `inquiry_partnership_goal_check` uses `CHECK (((length(btrim(goal)) >= 1) AND (length(btrim(goal)) <= 1000)))`.
+- `inquiry_partnership_inquiry_id_fkey` uses `FOREIGN KEY (inquiry_id) REFERENCES inquiry(inquiry_id) ON DELETE RESTRICT`.
+- `inquiry_partnership_organization_name_check` uses `CHECK (((length(btrim(organization_name)) >= 1) AND (length(btrim(organization_name)) <= 200)))`.
+- `inquiry_partnership_participant_type_check` uses `CHECK ((participant_type = ANY (ARRAY['person'::text, 'university'::text, 'business'::text, 'institution'::text])))`.
+- `inquiry_partnership_pkey` uses `PRIMARY KEY (inquiry_id)`.
+- `inquiry_partnership_timing_check` uses `CHECK (((length(btrim(timing)) >= 1) AND (length(btrim(timing)) <= 160)))`.
 
 ## inquiry_pillar
 

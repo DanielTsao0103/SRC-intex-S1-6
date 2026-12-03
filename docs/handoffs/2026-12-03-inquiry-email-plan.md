@@ -1,6 +1,41 @@
 # SR&C inquiry emails and partnership details
 
-December 3, 2026 · Daniel Tsao · Product proposal for CRM03 and CRM04
+December 3, 2026 · Daniel Tsao · CRM03 and CRM04
+
+## Local implementation
+
+**Confirmed direction from Daniel.** Build a consistent confirmation for all website inquiries. Invite the sender to complete a tailored partnership form, use AI to help identify whom they represent and aim to send within two seconds. Direct messages to an existing mailbox remain a separate intake channel.
+
+**Verified locally at `e9d3483` with main through `32406e9`.** The [email service](../../deploy/beanstalk/inquiry-mail.mjs) queues the confirmation and staff alert with the inquiry, then starts both sends immediately after commit. Retrying the same submission cannot create another pair. The alert points to the staff record and goes to the active owner, backup or configured fallback. The sender receives only fixed copy for the chosen topic in HTML and plain text. No inquiry text or AI reply is echoed. A receipt does not count as a staff reply.
+
+> **We received your inquiry.**
+>
+> Thanks for reaching out to Solomon Rise and Care Association about your university project. Our team has your message.
+>
+> If you’d like to take the next step, tell us what you have in mind and when you’d like to start.
+>
+> **Add partnership details**
+>
+> This private link works for 7 days. You can also reply directly to this email.
+>
+> The SR&C team
+
+**Implementation choices for review.** The [form](../../prototype/src/routes/public/Partnership.tsx) asks who the person represents, their goal and timing. Universities, businesses and other organizations also give their name and the contact’s role. A final optional question varies by topic or participant. These choices supersede the first draft below. There is no new account, verified affiliation or automatic approval. We keep contact details on the original inquiry.
+
+The [server](../../deploy/beanstalk/partnership.mjs) respects the individual selection and declared university or business. For ambiguous organizations it can use an available, non-spam AI classification from the private signal projection. Otherwise it defaults to other organization. The sender can change the choice. The confirmation never waits for AI. The private link carries an opaque token in the URL fragment. Opening it reveals only the suggested type and topic. The first valid save creates one dated record. Reopening the link shows completion without prior answers. Archive, withdrawal and expiry close the link.
+
+**Timing and delivery.** The six clean-install local request-to-capture times were 16, 8, 7, 7, 7 and 8 ms. These are synthetic measurements. The worker logs the state and elapsed time from database creation. Check the two-second goal against SES acceptance on a deployed build and measure inbox arrival separately. A 1.9-second transport timeout leaves an uncertain result for reconciliation. Explicit throttling allows up to three attempts. Recovery or retries can exceed two seconds. SES acceptance alone cannot establish delivery.
+
+**Before enabling real email**
+
+1. Review the templates and confirm a controlled domain, monitored reply address and staff fallback with SR&C. The earlier project check found the SES sandbox with no identities in Northern California. Verify the sender and DKIM, set up bounce and complaint handling, authorize the sending role and obtain SES production access for public recipients.
+2. Have the database owner review and apply migration 104 and the runtime grants separately. Deploy the API and website together over HTTPS. The app checks table access at startup and leaves sending off if unavailable. Restart after correcting configuration or database access.
+3. Configure `AWS_REGION`, `APP_ORIGIN`, `SES_FROM_ADDRESS`, `SES_CONFIGURATION_SET`, `INQUIRY_REPLY_TO`, `INQUIRY_STAFF_EMAIL` and a stable random `INQUIRY_LINK_SECRET` of at least 32 bytes in protected server configuration. Set `MAIL_DELIVERY_ENABLED=true` only for an approved send test. Keep the same secret on all instances. AI suggestions additionally need the existing AI provider and automatic triage or a staff-triggered triage run.
+4. Test with permitted recipients, including the SES simulator. Check suppression, expiry, owner routing, reply handling and acceptance times under load. Confirm inbox arrival on real test devices. Provider bounce and complaint feedback into the application remains open. To pause new sends, turn off the flag and restart all workers. Existing forms can still save. Reconcile pending and uncertain attempts before resuming.
+
+## Original proposal
+
+The following planning record predates the local implementation. Its initial field choices and build order remain here for context.
 
 **Recommendation.** Build one short follow-up form inside SR&C's website. Use Amazon Simple Email Service (SES) for delivery and send replies to a monitored SR&C mailbox. The team already has inquiry records, staff ownership, a database queue design and local sending code. A separate form service or CRM would require matching each response back to the right conversation.
 

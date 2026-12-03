@@ -225,3 +225,4 @@ R223,work_revision_fk2,work_revision,recorded_by,account,account_id,1,0..many
 R224,field_mfa_enrollment_account_id_fkey,field_mfa_enrollment,account_id,account,account_id,1,0..1
 R225,field_mfa_proof_account_id_fkey,field_mfa_proof,account_id,field_mfa_enrollment,account_id,1,0..many
 R226,field_mfa_recovery_account_id_fkey,field_mfa_recovery,account_id,field_mfa_enrollment,account_id,1,0..many
+R227,inquiry_partnership_inquiry_id_fkey,inquiry_partnership,inquiry_id,inquiry,inquiry_id,1,0..1

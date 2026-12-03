@@ -4,6 +4,8 @@ This directory contains the applied SR&C schema through `101_android_pairing.sql
 
 **Prepared locally, not owner-applied:** migrations `102_field_verified_photo_release.sql` and `103_field_session_stepup.sql` extend the installer to 37 sources / 121 tables / 740 columns / 226 foreign keys / 27 views. Migration 102 permits independently verified consent/guardian-cleared photo releases; 103 binds MFA enrollment/proofs/recovery hashes to existing domain accounts. Existing 001–101 bytes are preserved. The live receipt above does not establish these drafts are installed. See the [field handoff](../../docs/handoffs/2026-12-02-drew-field-completion.md).
 
+**December 3 update.** The [field release record](../../docs/ai-work-log.md#2026-12-03t194200z-seth-field-production-release) supersedes the earlier 102/103 installation status. Migration `104_inquiry_partnership.sql` is a separate local change awaiting owner review. It adds an optional response per inquiry. The local installer now has 38 sources, 122 tables, 748 columns, 227 foreign keys and 27 views. The runtime role can read and insert responses. It cannot update or delete them. See the [email handoff](../../docs/handoffs/2026-12-03-inquiry-email-plan.md#local-implementation).
+
 To implement a feature, consult the [table guide](table-guide.md), [field reference](verification/data-dictionary.md), and [app integration guide](../../docs/backend/aws-intex-db-integration.md).
 
 ## Schema changes

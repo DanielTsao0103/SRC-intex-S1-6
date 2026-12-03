@@ -831,3 +831,9 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 partnership follow-up proposal
 
 **Daniel/team idea.** Invite people who submit inquiries to add partnership details. **Assistant proposal for CRM03 and CRM04.** Send a fixed acknowledgment through Amazon SES with a private, optional form selected by inquiry type. Store answers on the same inquiry and keep AI drafts under staff review. The provider choice and mailbox connection await confirmation. See the [draft email and form questions](handoffs/2026-12-03-inquiry-email-plan.md).
+
+## December 3 inquiry email implementation
+
+**Daniel/team decision.** Build the confirmation and optional follow-up for all website inquiries, with a two-second send target and an editable suggestion of who the sender represents. This advances the [earlier proposal](#december-3-partnership-follow-up-proposal).
+
+**Implementation choices for review.** Keep a single form and the original inquiry together. Start SES delivery after the database commit so the response never waits for AI. Use fixed, topic-specific wording and a seven-day invitation. Staff still review generated replies. [Local results and remaining launch decisions](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) include the unverified delivery target and sender setup. No production change was approved here.

@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Inquiry confirmations built locally.** All six website inquiry types have a confirmation and private follow-up form. Admin and Editor can see the saved details. [Local verification and release steps](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) update the earlier proposal. SES is off. Migration 104, sender setup, production access, deployment and real delivery tests remain open.
+
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 
 **December 3 · Education API and PostgreSQL acceptance.** PR #75 removes the bundled enrollment figure and refreshes released Education service instances from PostgreSQL. A labeled synthetic observation passed normal API capture, independent approval and release, fresh Chrome readback, redacted SQL comparison, and withdrawal in isolated PostgreSQL 18.6. [Evidence and site-wide follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance). AWS deployment and the donation and inquiry tickers remain open.
