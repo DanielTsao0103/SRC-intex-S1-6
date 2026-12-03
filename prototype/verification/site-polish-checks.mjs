@@ -46,6 +46,9 @@ try {
       for (const node of d.querySelectorAll('input:not([type="hidden"]),select,textarea,button')) assert.ok(accessibleName(node), `${path}: unnamed ${node.tagName}`);
       for (const image of d.querySelectorAll('img')) assert.ok(image.hasAttribute('alt'), `${path}: image missing alt`);
     }
+    await route('/');
+    assert.equal(d.querySelectorAll('footer a[href="#/impact"]').length, 1, 'one footer destination for impact');
+    assert.match(d.querySelector('header a.logo').textContent, /staff sign-in/i);
     await route('/admin/inquiries');
     const detail = d.querySelector('a[href^="#/admin/inquiries/record"],a[href^="#/admin/inquiries/INQ"]');
     assert.ok(detail, 'Synthetic inquiry detail link'); await route(detail.hash.slice(1)); assertReferences('inquiry detail');

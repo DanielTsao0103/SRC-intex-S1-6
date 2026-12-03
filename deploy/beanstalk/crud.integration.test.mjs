@@ -233,9 +233,6 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await archive.json()).data.items[0].id, receipt.id);
   const active = await request('GET', '/inquiries?q=' + receipt.id, users.Admin);
   assert.deepEqual((await active.json()).data.items, []);
-  await t.test('repeat submissions share only an unambiguous public contact and keep separate histories', async () => {
-    await checkRepeatIntake(request, db, users, payload);
-  });
   const { rows: [persisted] } = await db.query(`
     SELECT q.archived_at IS NOT NULL AS archived, q.row_version, r.message,
       (SELECT count(*)::int FROM src_course.inquiry_status_event WHERE inquiry_id=q.inquiry_id) AS events,
@@ -243,13 +240,14 @@ test('Work With Us persists consented intake, audited status and archive through
     FROM src_course.inquiry q JOIN src_course.inquiry_revision r USING (inquiry_id) WHERE q.inquiry_ref=$1`, [receipt.id]);
   assert.deepEqual(persisted, { archived: true, row_version: 3, message: payload.message, events: 2, audits: 1 });
   assert.equal((await request('GET', '/inquiry-summary')).status, 401);
+  const empty = { New: 0, Contacted: 0, 'In conversation': 0, 'Partner/Donor': 0, Closed: 0 };
   async function summary(user) {
     const response = await request('GET', '/inquiry-summary', user);
     assert.equal(response.status, 200, await response.clone().text());
     assert.match(response.headers.get('cache-control'), /no-store/);
     return (await response.json()).data;
   }
-  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0, byStatus: empty });
   const refs = [];
   for (const type of ['donor', 'funder', 'volunteer/mentor']) {
     const created = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
@@ -257,27 +255,42 @@ test('Work With Us persists consented intake, audited status and archive through
     assert.equal(created.status, 201, await created.clone().text());
     refs.push('/inquiries/' + (await created.json()).data.id);
   }
-  assert.deepEqual(await summary(users.Editor), { volunteers: 1, giving: 2, overdue: 0 });
+  assert.deepEqual(await summary(users.Editor), { volunteers: 1, giving: 2, overdue: 0, byStatus: { ...empty, New: 3 } });
   await db.query("UPDATE src_course.inquiry SET created_at=now()-interval '14 days' WHERE inquiry_ref=$1",
     [refs[0].split('/').pop()]);
   const donor = await request('GET', refs[0], users.Editor);
   assert.equal((await request('PATCH', refs[0], { ...users.Editor, 'if-match': donor.headers.get('etag') },
     { status: 'Contacted' })).status, 200);
-  assert.deepEqual(await summary(users.Admin), { volunteers: 1, giving: 1, overdue: 1 });
+  assert.deepEqual(await summary(users.Admin), {
+    volunteers: 1, giving: 1, overdue: 1, byStatus: { ...empty, New: 2, Contacted: 1 },
+  });
+  for (const status of ['In conversation', 'Partner/Donor', 'Closed']) {
+    const current = await request('GET', refs[0], users.Editor);
+    const change = await request('PATCH', refs[0], { ...users.Editor, 'if-match': current.headers.get('etag') }, { status });
+    assert.equal(change.status, 200);
+    assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 2, [status]: 1 });
+    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    assert.deepEqual((await filtered.json()).data.items.map(row => '/inquiries/' + row.id), [refs[0]]);
+  }
   for (const ref of refs) {
     const detail = await request('GET', ref, users.Admin);
     assert.equal((await request('DELETE', ref, { ...users.Admin, 'if-match': detail.headers.get('etag') })).status, 204);
   }
-  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0, byStatus: empty });
 
   const business = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
     { ...payload, type: 'business', university: '', source: '#/businesses' });
   assert.equal(business.status, 201);
   const businessRef = (await business.json()).data.id;
+  assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 1 }, 'Business inquiries count in All new');
   const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
   await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
     await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
+  });
+
+  await t.test('repeat submissions share only an unambiguous public contact and keep separate histories', async () => {
+    await checkRepeatIntake(request, db, users, payload);
   });
 
   await t.test('inquiries retain public source pages and an original receipt across archival', async () => {

@@ -41,7 +41,12 @@ function decodeItem(value: unknown): StaffInquiry {
   )) throw new Error('Invalid inquiry follow-up.');
   return value as unknown as StaffInquiry;
 }
-export interface InquirySummary { volunteers: number; giving: number; overdue: number }
+export interface InquirySummary {
+  volunteers: number;
+  giving: number;
+  overdue: number;
+  byStatus?: Record<InquiryStatus, number>;
+}
 
 function decodeCount(value: unknown): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid inquiry count.');
@@ -53,7 +58,13 @@ export function createInquiryApi(client: ApiClient) {
     summary(signal?: AbortSignal): Promise<ApiResponse<InquirySummary>> {
       return client.request({ path: '/api/v1/inquiry-summary', signal, decode: value => {
         if (!isRecord(value)) throw new Error('Invalid inquiry summary.');
-        return { volunteers: decodeCount(value.volunteers), giving: decodeCount(value.giving), overdue: decodeCount(value.overdue) };
+        const totals = { volunteers: decodeCount(value.volunteers), giving: decodeCount(value.giving), overdue: decodeCount(value.overdue) };
+        // Older instances may still be serving the three original counts during a rolling release.
+        const counts = value.byStatus;
+        if (counts === undefined) return totals;
+        if (!isRecord(counts)) throw new Error('Invalid inquiry status counts.');
+        const byStatus = Object.fromEntries(statuses.map(status => [status, decodeCount(counts[status])])) as Record<InquiryStatus, number>;
+        return { ...totals, byStatus };
       } });
     },
     submit(submission: InquirySubmission, idempotencyKey: string, signal?: AbortSignal): Promise<ApiResponse<InquiryCreated>> {

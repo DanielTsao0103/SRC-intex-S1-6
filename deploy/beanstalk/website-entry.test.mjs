@@ -1,17 +1,21 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import express from 'express';
-import { registerWebsiteEntry } from './website-entry.mjs';
+import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const html = Buffer.from('<!doctype html><title>SR&amp;C</title>' + '<p>Fictional entry</p>'.repeat(100));
 
 /** Use raw HTTP so browser-style transparent decoding cannot hide a bad header. */
-async function start(t) {
+async function start(t, directory) {
   const app = express();
   registerWebsiteEntry(app, html);
+  if (directory) registerFieldAssets(app, directory);
   const server = app.listen(0, '127.0.0.1');
   t.after(() => new Promise(resolve => server.close(resolve)));
   await once(server, 'listening');
@@ -61,4 +65,27 @@ test('supports HEAD and conditional requests without taking over field or API ro
   for (const path of ['/field/', '/field/index.html', '/api/v1/setup-status', '/health/ready']) {
     assert.equal((await read(path, accept)).status, 404);
   }
+});
+
+test('field bundles decompress exactly and do not pin the worker or mutable files', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'field-bundles-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const files = ['index-A_b3X-9f.js', 'index-aB34ef78.css', 'sw.js', 'index.js', 'icon-aB34ef78.svg'];
+  for (const file of files) writeFileSync(join(directory, file), html);
+  const read = await start(t, directory);
+  for (const file of files.slice(0, 2)) {
+    const path = '/field/assets/' + file;
+    const accept = { 'Accept-Encoding': 'br, gzip' };
+    const response = await read(path, accept);
+    assert.equal(response.status, 200);
+    assert.match(response.headers['content-type'], file.endsWith('.js') ? /javascript/ : /text\/css/);
+    assert.match(response.headers['cache-control'], /immutable/);
+    assert.equal(response.headers.vary, 'Accept-Encoding');
+    assert.deepEqual(brotliDecompressSync(response.body), html);
+    assert.deepEqual(gunzipSync((await read(path, { 'Accept-Encoding': 'gzip' })).body), html);
+    assert.deepEqual((await read(path)).body, html);
+    assert.equal((await read(path, { ...accept, 'If-None-Match': response.headers.etag })).status, 304);
+  }
+  for (const file of files.slice(2)) assert.equal((await read('/field/assets/' + file)).status, 404);
+  assert.equal((await read('/field/sw.js')).status, 404);
 });

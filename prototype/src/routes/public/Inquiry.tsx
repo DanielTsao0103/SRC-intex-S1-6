@@ -10,8 +10,12 @@ import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } fro
 export interface InquiryReceipt { type: InquiryType; source: string; created?: InquiryCreated }
 type InquiryData = Omit<InquirySubmission, 'type' | 'source'> & { type: InquiryType | '' };
 function isType(value: string): value is InquiryType { return inquiryTypes.some(type => type === value); }
+// Hosted intake accepts one giving option until SR&C supplies approved ranges.
+function initialRange(type: string): string {
+  return liveInquiries && ['donor', 'funder'].includes(type) ? 'discuss' : '';
+}
 function freshData(type: string): InquiryData {
-  return { type: isType(type) ? type : '', name: '', email: '', phone: '', individual: !['university', 'business', 'funder'].includes(type), organization: '', country: '', pillars: [], support: [], range: '', university: '', message: '', newsletter: false, consent: false };
+  return { type: isType(type) ? type : '', name: '', email: '', phone: '', individual: !['university', 'business', 'funder'].includes(type), organization: '', country: '', pillars: [], support: [], range: initialRange(type), university: '', message: '', newsletter: false, consent: false };
 }
 function validate(data: InquiryData): FormErrors {
   const sample = liveInquiries ? '' : 'sample ';
@@ -41,7 +45,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   function update<K extends keyof InquiryData>(key: K, value: InquiryData[K]): void { setData(old => ({ ...old, [key]: value })); }
   function changeType(type: string): void {
     // Clear conditional values so invisible answers cannot carry into another inquiry type.
-    setData(old => ({ ...old, type: isType(type) ? type : '', individual: !['university', 'business', 'funder'].includes(type), organization: '', range: '', university: '' }));
+    setData(old => ({ ...old, type: isType(type) ? type : '', individual: !['university', 'business', 'funder'].includes(type), organization: '', range: initialRange(type), university: '' }));
     setAttempt(0);
   }
   function fillSample(): void {
@@ -95,7 +99,17 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
       <Field id="country" label="Country / state" error={errors.country}><select id="country" required value={data.country} aria-invalid={Boolean(errors.country)} aria-describedby={described('country')} onChange={event => update('country', event.target.value)}><option value="">{liveInquiries ? 'Choose a location' : 'Choose a demo location'}</option><option>United States</option><option>{liveInquiries ? 'United States — Utah' : 'United States — Utah (demo state)'}</option><option>Solomon Islands</option><option>Other</option></select></Field>
       <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
       <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
-      {['donor', 'funder'].includes(data.type) && <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} error={errors.range}><select id="range" required value={data.range} aria-invalid={Boolean(errors.range)} aria-describedby={described('range')} onChange={event => update('range', event.target.value)}><option value="">{liveInquiries ? 'Choose your preference' : 'Choose a range or discuss first'}</option><option value="discuss">I’d like to discuss this first</option>{!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range => <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}</select></Field>}
+      {['donor', 'funder'].includes(data.type) &&
+        <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} automatic={liveInquiries} error={errors.range}>
+          <select id="range" disabled={liveInquiries} required={!liveInquiries} value={data.range}
+            aria-invalid={Boolean(errors.range)} aria-describedby={described('range')}
+            onChange={event => update('range', event.target.value)}>
+            {!liveInquiries && <option value="">Choose a range or discuss first</option>}
+            <option value="discuss">{liveInquiries ? 'Discuss giving with SR&C' : 'I’d like to discuss this first'}</option>
+            {!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range =>
+              <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}
+          </select>
+        </Field>}
       {data.type === 'university' && textInput('university', 'University and program')}
       <Field id="message" label="Message" error={errors.message}>
         {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment.{!liveInquiries && ' Use fictional details in this demo.'}</p>}

@@ -2,9 +2,9 @@ import { SocialLinks } from '../components/SocialPresence';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
-import { navigation, footerLinks } from './nav';
 import { useDemoState } from '../demo/state';
 import { safeHref, type SiteSettings } from '../editor/model';
+import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
 
 const workPillars = [
@@ -16,7 +16,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const state = useDemoState();
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
-  const liveInquiryPage = liveInquiries && (/^\/(inquiry|admin\/inquiries)(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
+  const liveInquiryPage = liveInquiries && (/^\/inquiry(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
   // External resources and inquiry forms are destinations, not editable page records.
   // Resolve editable pages from their published address so drafts never expose navigation.
   function visibleLink(href: string): boolean {
@@ -40,8 +40,8 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const headerMenu = customButton
     ? [...settings.navigation.filter(link => link.href !== buttonHref), { label: settings.actionLabel, href: buttonHref }]
     : settings.navigation;
-  const mainLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : navigation.map(([href, label]) => ({ href: `#${href}`, label }));
-  const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : footerLinks.map(([href, label]) => ({ href: `#${href}`, label }));
+  const mainLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : [];
+  const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : [];
   const [menuOpen, setMenuOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -117,26 +117,26 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
   const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={isPublic ? `public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'} page-${path === '/' ? 'home' : path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-')}` : 'workspace-site'}>
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'} page-${path === '/' ? 'home' : path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-')}`}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
-    {!preview && !liveInquiryPage && <DemoBanner onReset={onReset} login={path === '/login'} />}
+    {!preview && !hostedEditor && !liveInquiryPage && <DemoBanner onReset={onReset} login={path === '/login'} />}
     <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href={isPublic ? '#/login' : '#/'} title={isPublic ? 'Staff log in' : settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
-      {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
+      <a className="logo" href="#/login" title="Staff log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> staff sign-in</span></a>
+      <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
       <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
-    {isPublic && workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
+    {workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
       onCancel={event => { event.preventDefault(); setWorkOpen(false); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
@@ -157,13 +157,13 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     </dialog>}
     <main id="main" tabIndex={-1}>{children}</main>
     <footer>
-      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{isPublic ? settings.brand : 'SR&C'}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{isPublic ? settings.footer : 'Education. Basic human needs. Job creation.'}</p>{isPublic&&<SocialLinks/>}</div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
+      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{settings.brand}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
       ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in (demo)' : 'Staff sign-in'}</a></div></div></div>
-      <div className="footer-bottom"><p>{isPublic ? settings.tagline : 'Rising Together, Caring Forever'}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
-      {isPublic && <><p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p></>}
+      <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
+      <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
   </div>;
 }

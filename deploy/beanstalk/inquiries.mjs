@@ -240,11 +240,24 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
 
   // Count the entire active inbox using the same latest revision and reply deadline as its filters.
   router.get('/inquiry-summary', tls, staff, wrap(async (_req, res) => {
-    const { rows: [data] } = await db.query(`
-      SELECT count(*) FILTER (WHERE status='new' AND inquiry_type_code='volunteer_mentor')::int AS volunteers,
+    const { rows } = await db.query(`
+      SELECT status, count(*)::int AS total,
+             count(*) FILTER (WHERE status='new' AND inquiry_type_code='volunteer_mentor')::int AS volunteers,
              count(*) FILTER (WHERE status='new' AND inquiry_type_code IN ('donor','funder'))::int AS giving,
              count(*) FILTER (WHERE overdue)::int AS overdue
-      FROM (${readRows} WHERE q.archived_at IS NULL) active`);
+      FROM (${readRows} WHERE q.archived_at IS NULL) active
+      GROUP BY status`);
+    // Include empty queues and use exactly the status labels accepted by the inbox filters.
+    const byStatus = Object.fromEntries([...statuses.keys()].map(label => [label, 0]));
+    const data = { volunteers: 0, giving: 0, overdue: 0, byStatus };
+    for (const row of rows) {
+      const label = fromCode(statuses, row.status);
+      if (!label) throw new Error('Unrecognized inquiry status');
+      byStatus[label] = row.total;
+      data.volunteers += row.volunteers;
+      data.giving += row.giving;
+      data.overdue += row.overdue;
+    }
     res.set('Cache-Control', 'no-store').json({ data });
   }));
 

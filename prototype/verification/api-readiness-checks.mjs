@@ -63,6 +63,13 @@ try {
   response = () => Response.json({ data: { ...totals, unrelated: 'omitted' } });
   assert.deepEqual((await inquiries.summary()).data, totals);
   assert.equal(new URL(requests.at(-1).url).pathname, '/api/v1/inquiry-summary');
+  const byStatus = { New: 5, Contacted: 0, 'In conversation': 2, 'Partner/Donor': 1, Closed: 0 };
+  response = () => Response.json({ data: { ...totals, byStatus: { ...byStatus, unrelated: 'omitted' } } });
+  assert.deepEqual((await inquiries.summary()).data, { ...totals, byStatus });
+  for (const invalid of [null, {}, { ...byStatus, New: -1 }, { ...byStatus, 'Partner/Donor': '1' }]) {
+    response = () => Response.json({ data: { ...totals, byStatus: invalid } });
+    await assert.rejects(inquiries.summary(), e => e.kind === 'invalid-response');
+  }
   for (const giving of [-1, 1.2, '1', undefined, null, Number.MAX_SAFE_INTEGER + 1]) {
     response = () => Response.json({ data: { ...totals, giving } });
     await assert.rejects(inquiries.summary(), e => e.kind === 'invalid-response');
