@@ -950,3 +950,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ### Field recovery after Trash
 
 **Verified locally.** [An unchanged restored visit](handoffs/field-training-access.md#recover-a-delivered-visit) now retains its receipt through offline reload. No server request is needed to recover it. Hosted verification is pending.
+
+## Consent exercise under review
+
+**Verified locally.** The [one-time Admin exercise](handoffs/2026-12-03-consent-practice.md) retained its withdrawal on reload and removed the text page from independent visitor reads. Hosted verification and direct file revocation remain open.

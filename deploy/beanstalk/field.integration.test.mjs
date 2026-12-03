@@ -6,6 +6,8 @@ import express from 'express';
 import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
+import { registerEditor } from './editor.mjs';
+import { verifyConsentPractice } from './consent-practice.integration.mjs';
 import { registerField, validateVisit } from './field.mjs';
 
 test('visit validation rejects extra actor/media/state fields and invalid dates',()=> {
@@ -95,8 +97,10 @@ test('Admin explicitly pairs two training employees for one private visit and in
   const db = createDatabase(pool);
   const app = express();
   for (const [name, trainingEnabled] of [['practice', true], ['off', false]]) {
-    app.use('/' + name, createAuthRouter({ query: db.query, secureCookie: false, registerFeatures: (router, auth) =>
-      registerField(router, auth, db, { enabled: false, trainingEnabled }) }));
+    app.use('/' + name, createAuthRouter({ query: db.query, secureCookie: false, registerFeatures: (router, auth) => {
+      registerField(router, auth, db, { enabled: false, trainingEnabled });
+      registerEditor(router, auth, db, { allowLocalHttp: true, practiceEnabled: trainingEnabled });
+    } }));
   }
   const server = app.listen(0, '127.0.0.1');
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -122,6 +126,8 @@ test('Admin explicitly pairs two training employees for one private visit and in
   const other = await login('Employee', 'Editor');
   const pair = { recorderId: recorder.id, reviewerId: reviewer.id };
   const setup = '/field-training';
+  const unavailable = await request('/consents/practice', admin.headers, { confirmPractice: true });
+  assert.equal((await unavailable.json()).code, 'practice_unavailable');
   assert.equal((await request(setup, admin.headers, pair, 'off')).status, 503);
   assert.equal((await request(setup, admin.headers, { ...pair, reviewerId: other.id })).status, 422);
   assert.equal((await request(setup, admin.headers, { ...pair, reviewerId: recorder.id })).status, 422);
@@ -157,4 +163,6 @@ test('Admin explicitly pairs two training employees for one private visit and in
     (SELECT count(*)::int FROM src_course.field_review WHERE field_revision_id=$1) AS reviews,
     (SELECT count(*)::int FROM src_course.field_public_release WHERE field_revision_id=$1) AS releases`, [receipt.revisionId]);
   assert.deepEqual(row, { enrollments: 1, reviews: 1, releases: 0 });
+  await t.test('Admin rehearses a single website-only grant and permanent withdrawal', () =>
+    verifyConsentPractice({ db, request, admin, recorder, reviewer, login }));
 });
