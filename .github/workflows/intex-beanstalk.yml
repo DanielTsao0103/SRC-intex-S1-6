@@ -75,6 +75,24 @@ jobs:
           node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs editor.integration.test.mjs website-entry.test.mjs
           node --test cognito-staff.test.mjs
 
+  frontend:
+    name: Verify frontend workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Run the full prototype verification suite
+        working-directory: prototype
+        run: |
+          npm ci
+          npm run verify
+
   package:
     name: Build the Beanstalk ZIP
     runs-on: windows-latest
@@ -109,9 +127,32 @@ jobs:
           path: intex-web.zip
           if-no-files-found: error
 
+  runtime:
+    name: Start and check the packaged application
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: intex-web-bundle
+      - name: Boot the same ZIP used for deployment outside the checkout
+        run: |
+          app=$(mktemp -d "$RUNNER_TEMP/intex-app.XXXXXXXX")
+          unzip -q intex-web.zip -d "$app"
+          npm ci --omit=dev --prefix "$app"
+          node deploy/beanstalk/check-package.mjs "$app"
+
   deploy:
     name: Deploy to the existing intex-web environment
-    needs: [package, database]
+    needs: [package, database, frontend, runtime]
     if: >-
       github.ref == 'refs/heads/main' &&
       ((github.event_name == 'workflow_dispatch' && inputs.deploy) ||
