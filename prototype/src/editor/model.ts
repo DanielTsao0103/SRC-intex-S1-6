@@ -21,6 +21,16 @@ export interface SectionData {
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
   hidden: boolean; theme: 'original' | 'light' | 'blue'; spacing: 'original' | 'compact' | 'roomy';
 }
+// Only unchanged template photos can stay in a private draft. Library images
+// are reviewed separately and can be withdrawn at any time.
+const templateOnlyPhotos = new Set(['group-house', 'education-kids', 'beach-gathering', 'volunteer-hero']);
+
+export function retainsTemplatePhoto(section: SectionData, original?: SectionData): boolean {
+  return section.kind === 'builtin' && original?.id === section.id &&
+    original.slot === section.slot && original.image === section.image &&
+    !!section.image && templateOnlyPhotos.has(section.image);
+}
+
 export interface PageDocument { schema: 1; meta?: PageMeta; template?: string; sections: SectionData[] }
 export interface PageRevision { id: number; document: PageDocument; at: string; actor: string }
 export interface EditorPage { version?: number; linked?: boolean; copySource?: { id: string; version: number }; aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
@@ -41,11 +51,28 @@ export const media = [
   {id:'beach-gathering',name:'Beach gathering',place:'Solomon Islands',credit:'Photo supplied by the SR&C team · photographer to confirm',alt:'Children and adults standing together on a beach in front of a large tree',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
   {id:'school-group',name:'School group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team · photographer to confirm',alt:'Children in green and blue uniforms posing with adults outside a school',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
 ];
+const workPaths = {
+  title: 'Three ways to work with SR&C.',
+  body: 'Choose a path to start an inquiry with your interests already selected.',
+};
+
+/** Older drafts stored placeholder fields separately from the copy the visitor saw.
+ * Keep intentional edits, including edits made through the original canvas controls. */
+export function displayedSection(section: SectionData): SectionData {
+  if (section.kind !== 'builtin' || section.slot !== 'priorities') return section;
+  const title = section.title === 'Three connected\npriorities.'
+    ? section.elements?.['work-paths-heading']?.text ?? workPaths.title : section.title;
+  const body = section.body === 'Each one helps families stand on their own.' ||
+    section.body === 'Pick the one that fits you. Each button opens the inquiry form with your type already selected.'
+    ? section.elements?.['work-paths-description']?.text ?? workPaths.body : section.body;
+  return title === section.title && body === section.body ? section : { ...section, title, body };
+}
+
 const block = (slot: string, name: string, title?: string, body?: string, image?: string): SectionData => ({id:slot,slot,name,kind:'builtin',fields:[...(title!==undefined?['title' as const]:[]),...(body!==undefined?['body' as const]:[]),...(image?['image' as const]:[])],title,body,image,hidden:false,theme:'original',spacing:'original'});
 export function initialEditor(): Record<PageId, EditorPage> {
   const documents: Record<PageId, PageDocument> = {
     home:{schema:1,sections:[block('hero','Welcome hero',defaultHeadline,'Education. Basic human needs. Job creation.','group-house'),block('intro','Our purpose','Uplifting families\nin the Solomon Islands.','Solomon Rise and Care Association bridges the gap between need and opportunity, so families can live with dignity, faith and self-reliance. We keep children in school, provide clean water, repair homes and create jobs for local people.'),block('collaborators','Partners','Working alongside others.','SR&C works with The Church of Jesus Christ of Latter-day Saints and is funded mainly by Orchard Charities.'),block('pillars','Three pillars'),block('islands','The people we serve','Families waiting\non a start.','About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.','education-kids'),{...block('support','Ways to support'),hidden:true},block('accountability','Accountability · protected'),{...block('gallery','Service photography · credited'),hidden:true},block('faq','Questions and answers'),block('social','Social channels'),{...block('closing','Closing invitation','Be part of\nwhat comes next.',undefined,'palm-island'),hidden:true}]},
-    donor:{schema:1,sections:[block('hero','Donor hero','Help families in\nthe Solomon Islands.','Education. Basic human needs. Job creation.','beach-gathering'),block('priorities','Mission priorities','Three connected\npriorities.','Each one helps families stand on their own.'),block('mission','Local jobs','Local people.\nLocal jobs.'),block('evidence','Funding definitions · protected'),block('connect','Donor / partner invitation','Find your place\nin what comes next.')]},
+    donor:{schema:1,sections:[block('hero','Donor hero','Help families in\nthe Solomon Islands.','Education. Basic human needs. Job creation.','beach-gathering'),block('priorities','Mission priorities',workPaths.title,workPaths.body),block('mission','Local jobs','Local people.\nLocal jobs.'),block('evidence','Funding definitions · protected'),block('connect','Donor / partner invitation','Find your place\nin what comes next.')]},
     volunteer:{schema:1,sections:[block('hero','Volunteer hero','Your time.\nSomeone’s next step.','Share what you know and support the work of SR&C’s local team.','volunteer-hero'),block('options','Volunteer paths','Choose how you’d like to help.'),block('programs','Independent program links'),block('gallery','Service photography · credited'),block('connect','Volunteer invitation','Bring your care.\nBuild on local strengths.','Support the work of SR&C’s local team.')]},
   };
   const makePage = (id:string, doc: PageDocument): EditorPage => ({id,custom:false,draft:doc,saved:doc,published:doc,revisions:[{id:1,document:doc,at:new Date().toISOString(),actor:'Demo fixture'}],past:[],future:[],publishedRevision:1});
@@ -68,6 +95,14 @@ export function safeHref(value:unknown):value is string {
   try { const url=new URL(value);return url.protocol==='https:'&&!!url.hostname&&!url.username&&!url.password; } catch { return false; }
 }
 export const safeSlug = (v:unknown): v is string => typeof v==='string' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && !/^\/(admin|field|inquiry|mentorship)$/.test(v);
+// Registered actions and disclosure labels must keep a visible name. Include
+// pre-existing action IDs so older documents need no data migration.
+export function requiresElementLabel(id: string): boolean {
+  return id === 'hero-wordmark' || id.endsWith('-action') || id.endsWith('-question') ||
+    /^work-path-.+-(read|extra)$/.test(id) || id === 'work-path-volunteer' ||
+    /^pillar-.+-(support|volunteer)$/.test(id);
+}
+
 export function validatePage(value: unknown): string[] {
   if(!record(value)||!onlyKeys(value,['schema','meta','template','sections'])||value.schema!==1||!Array.isArray(value.sections))return ['Choose a valid version 1 page document.'];
   const errors:string[]=[];
@@ -91,7 +126,22 @@ export function validatePage(value: unknown): string[] {
     if(s.fields.includes('image')&&!media.some(m=>m.id===s.image))errors.push(`${s.name}: choose a library image.`);
     if(s.href!==undefined&&!safeHref(s.href))errors.push(`${s.name}: invalid link.`);
     if(s.kind==='cta'&&(typeof s.button!=='string'||!s.button.trim()||!safeHref(s.href)))errors.push(`${s.name}: choose a button label and destination.`);
-    if(s.elements!==undefined){if(!record(s.elements)||Object.keys(s.elements).length>100)errors.push('Invalid element collection.');else for(const [id,v] of Object.entries(s.elements)){if(!safeIdentifier(id)||!record(v)||!onlyKeys(v,['text','href','layout'])||(v.layout!==undefined&&!validElementLayouts(v.layout))||(v.text!==undefined&&(typeof v.text!=='string'||v.text.length>1200))||(v.href!==undefined&&!safeHref(v.href)))errors.push('Invalid element text or link.');}}
+    if (s.elements !== undefined) {
+      if (!record(s.elements) || Object.keys(s.elements).length > 100) {
+        errors.push('Invalid element collection.');
+      } else for (const [id,v] of Object.entries(s.elements)) {
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout']) ||
+            (v.layout !== undefined && !validElementLayouts(v.layout)) ||
+            (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
+          errors.push('Invalid element text or layout.');
+          continue;
+        }
+        if (typeof v.text === 'string' && !v.text.trim() && (requiresElementLabel(id) || v.href !== undefined))
+          errors.push(`${s.name}: add a visible label.`);
+        if (v.href !== undefined && !safeHref(v.href))
+          errors.push(`${s.name}: use a page address starting with #/ or a full https:// link.`);
+      }
+    }
     if(s.responsive!==undefined){if(!record(s.responsive)||Object.keys(s.responsive).some(k=>!['desktop','tablet','mobile'].includes(k)))errors.push('Invalid responsive settings.');else for(const style of Object.values(s.responsive)){if(!record(style)){errors.push('Invalid device style.');continue;}for(const [key,v] of Object.entries(style)){if(key==='align'){if(typeof v!=='string'||!['left','center','right'].includes(v))errors.push('Invalid alignment.');}else {const bounds:Record<string,number[]>={headingSize:[18,144],bodySize:[12,36],paddingTop:[0,240],paddingBottom:[0,240],maxWidth:[280,1800]};if(!Object.hasOwn(bounds,key)||typeof v!=='number'||!Number.isFinite(v)||v<bounds[key][0]||v>bounds[key][1])errors.push('Invalid device style size.');}}}}
   }
   return [...new Set(errors)];

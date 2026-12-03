@@ -108,3 +108,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-02 - Daniel wants the staff login link to open the dashboard immediately for a valid session and to show the employee form for a signed-out visitor. Keep sign-out available in the staff workspace.
 
 - 2026-12-03 - Daniel clarified that the admin experience comes first. Preserve Ivy’s public layouts, photography, copy and intended links during staff workflow and performance work. Keep public changes focused on the specific issue being fixed. This release excludes a wholesale public redesign.
+
+- 2026-12-03 — Daniel requested direct control in the Website editor and preservation of Ivy’s public design. Compare the default public routes before changing editor registration. Test real pointer, keyboard, touch scrolling, saved drafts and an independent visitor before judging the preview complete.

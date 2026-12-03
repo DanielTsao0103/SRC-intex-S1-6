@@ -6,7 +6,7 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, initialEditor, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { blankSection, initialEditor, retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
@@ -24,7 +24,7 @@ async function availableImages(query) {
   return result.rows.map(row => row.image_key);
 }
 
-function validate(id, document, images) {
+function validate(id, document, images, { privateDraft = false } = {}) {
   if (id === '_website') {
     if (validateSite(document).length) throw new EditorError(422, 'invalid_settings');
     return;
@@ -37,7 +37,12 @@ function validate(id, document, images) {
       (id === 'home' && (slug !== '/' || archived)) ||
       (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
   for (const section of document.sections) {
-    if (section.image && !images.includes(section.image)) throw new EditorError(422, 'unavailable_image');
+    if (section.image && !images.includes(section.image)) {
+      // A private edit may retain an original template photo in its original
+      // slot. This never grants publication rights or re-enables withdrawn media.
+      const original = builtins[id]?.draft.sections.find(item => item.id === section.id);
+      if (!privateDraft || !retainsTemplatePhoto(section, original)) throw new EditorError(422, 'unavailable_image');
+    }
     if (section.kind !== 'builtin') continue;
     const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);
     if (!original || JSON.stringify(original.fields) !== JSON.stringify(section.fields) ||
@@ -158,7 +163,7 @@ async function writePage(query, req, publish, images) {
   if (!publish && !settings && version === 0) allowedFields.push('copySource');
   if (!Number.isSafeInteger(version) || (publish && version === 0) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
     throw new EditorError(422, 'invalid_page');
-  if (!publish) validate(id, document, images);
+  if (!publish) validate(id, document, images, { privateDraft: true });
   // Serialize menu publication and page availability changes in the same transaction.
   if (publish) await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
   if (!version && !publish) {

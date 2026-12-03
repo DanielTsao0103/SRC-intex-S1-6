@@ -1985,8 +1985,26 @@ Daniel asked Codex to make Zeffy easy for donors to find, use judgment overnight
 
 **Verified result.** The real campaign reports incomplete setup. The local preview rendered the form in the app browser. Local suites and fixture browser checks passed. External loading timed out in headless testing. No funds, receipts, provider settings, production sign-in or deployment changed. Daniel owns review, Drew coordinates handoff and SR&C owns verification before collection.
 
+## 2026-12-03T09:53:00Z-daniel-inquiry-field-recovery
+
+Daniel asked for repeated independent reviews, faster staff workflows, reliable database delivery and preservation of Ivy’s public design. Codex and reviewers used branch `daniel/inquiry-and-field-recovery` to update the inbox, submission and receipt navigation, field delivery state and regression tests. A second reviewer caught an omitted retry for an older visit when a newer edit was too long to send. Only the earlier pending version can be retried. The [handoff](handoffs/2026-12-03-inquiry-and-field-recovery.md) records browser and database evidence, the separate PR #55 deployment result and remaining device and infrastructure risks. See [status](status.md) and [decisions](decisions.md). This candidate still needs CI and live verification.
+
 ## 2026-12-03T09:57:06Z-daniel-zeffy-inquiry-readback
 
 On Daniel’s overnight request, Codex checked [draft PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) on `daniel/zeffy-guest-donations`. The existing inquiry form requires HTTPS. The candidate now applies that same requirement to interactive giving in `prototype/src/config/donations.ts` and documents it in `prototype/.env.example`. The [browser regression](../prototype/verification/zeffy-browser.py) also checks an HTTP parent page.
 
 **Verified result.** The [initial GitHub run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080469586) passed and skipped deployment. Four fictional inquiry types recovered lost acknowledgments on disposable loopback HTTPS and PostgreSQL with exactly one record each. See the [handoff](handoffs/2026-12-03-zeffy-guest-donations.md) and [status](status.md). No real payment was attempted. SR&C still owns campaign activation.
+
+## 2026-12-03T10:11:00Z-daniel-visual-editor
+
+Daniel requested a repair and direct responsive editing while preserving Ivy’s published design. Codex and independent reviewers worked on `daniel/website-editor-recovery`. The [guide and checks](handoffs/2026-12-03-visual-editor.md) cover the shared photo rules, recovered receipts, visible title, controls, pointer handling and phone navigation in the prototype editor, public component registrations, Beanstalk editor and tests. The [decision](decisions.md) keeps publication, source approval and protected figures explicit. The prior inquiry release passed AWS verification. Local PostgreSQL, browser, accessibility and public comparison evidence is in the guide. Daniel owns release review and device acceptance. [Status](status.md) distinguishes the hosted and local checks.
+
+## 2026-12-03T10:29:47Z-daniel-inquiry-history-and-export
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/inquiries-follow-up`. The original CRM brief requires repeat-contact handling and filtered Admin CSV. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) documents the website editor release and the new inquiry router, API contract, inbox controls, PostgreSQL and browser tests. Eight CRUD checks, all 25 prototype suites, local export and history journeys, 58 automated accessibility scans and 72 enlarged-text checks passed. The application uses existing grants and tables. Next, verify the deployed build with a synthetic filter and leave unrelated inbox records alone. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T13:05:47Z-daniel-zeffy-overnight
+
+Daniel requested continued overnight integration and usability checks without waiting for clarification. Codex on `daniel/zeffy-guest-donations` verified 40 of 40 simulated guest visits over 195 minutes. No external payments were attempted. [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) passed the [HTTPS revision checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47081229565), with deployment skipped.
+
+**Morning integration.** Reconciled `df20580` into the draft, retaining the new FAQ, editor actions, inquiry history and teammate records in Home, Journeys, the editor defaults and shared documents. Ran all 25 suites, 12 donation cases, packaged submission checks and four synthetic HTTPS-to-PostgreSQL retry journeys on the combined source. See [status](status.md), [decisions](decisions.md) and [evidence](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results). Daniel owns review with the team. Live giving remains off pending SR&C authorization and an actual provider test.

@@ -56,12 +56,12 @@ export function Home({ headline }: { headline: string }) {
     <section className="island-hero" aria-label="Welcome to SR&C">
       <EditableImage fallback="group-house" eager className="hero-landscape" />
       <div className="hero-shade" />
-      <div className="hero-wordmark hero-wordmark-text" aria-hidden="true">Solomon Rise and Care</div>
+      <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">Solomon Rise and Care</EditableElement>
       <div className="hero-intro">
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
         <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><HomeGivingAction visible={visible} /></div></div>
       </div>
-      <div className="hero-bottom"><span>Rising Together, Caring Forever</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
+      <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
 
     <section className="intro-section section-space"><Reveal><EditableElement id="intro-kicker" as="p" className="section-kicker"><span /> Our mission</EditableElement><h2><EditableText field="title">Uplifting families in the Solomon Islands.</EditableText></h2><p><EditableText field="body">Solomon Rise and Care Association bridges the gap between need and opportunity, so families can live with dignity, faith and self-reliance. We keep children in school, provide clean water, repair homes and create jobs for local people.</EditableText></p><EditableElement id="intro-about-action" as="a" className="text-link" href="#/about">Get to know SR&amp;C <span aria-hidden="true">↗</span></EditableElement><small className="content-note">Founded in 2025 · Based in Honiara, Solomon Islands</small></Reveal></section>
@@ -81,7 +81,9 @@ export function Home({ headline }: { headline: string }) {
 
     <ServiceGallery />
 
-    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary><p><Marked text={answer} />{id === 'donations' && <> <a className="giving-faq-link" href={live ? givingPath : '#/inquiry?type=donor'}>{live ? 'Donate' : 'Ask about giving'}</a></>}</p></details>)}</div></section>
+    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
+        ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
+        : <p><Marked text={answer} />{id === 'donations' && <> <a className="giving-faq-link" href={live ? givingPath : '#/inquiry?type=donor'}>{live ? 'Donate' : 'Ask about giving'}</a></>}</p>}</details>)}</div></section>
 
     <SocialPresence />
 

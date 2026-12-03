@@ -5,7 +5,7 @@ import { captureLocation, compressPhoto, consentIssues, MAX_PHOTOS, type Capture
 import { CaptureFields } from './CaptureFields';
 import { RecordCard } from './RecordCard';
 import { captureIssues } from './validation';
-import { deliveryReceipt, readJobs, type VisitJob } from './connection';
+import { deliveryReceipt, deliveryRestriction, readJobs, VISIT_NOTE_LIMIT, type VisitJob } from './connection';
 import { VisitConnection } from './VisitConnection';
 
 export type FieldView = 'records' | 'new' | 'queue' | 'missing';
@@ -127,7 +127,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       const result = await saveVersionedRecord(record, editingSnapshot ? editingSnapshot.localVersion ?? editingSnapshot.savedAt : null);
       applySave(result);
       resetCaptureForm();
-      setMessage(result.record.conflictOf ? 'Another version was found. Your changes were saved separately; neither version was overwritten. Resolve the conflict with staff before delivery.' : 'Saved on this browser. Nothing has been sent to staff.');
+      setMessage(result.record.conflictOf ? 'Another version was found. Your changes were saved separately; neither version was overwritten. Resolve the conflict with staff before delivery.' : 'Saved on this browser.');
       navigate('records');
       // Best-effort persistence request: denial never means the write failed.
       void navigator.storage?.persist?.().catch(() => false);
@@ -148,7 +148,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       const result = await saveVersionedRecord({ ...record, status: 'queued', queuedAt: new Date().toISOString() }, record.localVersion ?? record.savedAt);
       applySave(result);
       if (editing === record.id && result.record.id === record.id) setEditingSnapshot(result.record);
-      setMessage(result.record.status === 'queued' ? 'Queued on this browser. Waiting for staff sign-in and the backend; nothing has been sent.' : 'A newer local version was found. Both versions are saved; nothing was queued or sent.');
+      setMessage(result.record.status === 'queued' ? 'Added to this browser’s queue.' : 'A newer local version was found. Both versions are saved; nothing was queued or sent.');
       navigate('queue');
     } catch { setError('Could not update the local queue. The saved record and photos are unchanged. Retry without clearing browser data.'); }
     finally { saving.current = false; setBusy(false); notice.current?.focus(); }
@@ -192,6 +192,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
   const jobsById = new Map(jobs.map(job => [job.recordId, job]));
   const receiptFor = (record: LocalRecord) => deliveryReceipt(record, jobsById.get(record.id));
   const queued = activeRecords.filter(record => record.status === 'queued' && !receiptFor(record));
+  const localOnly = queued.filter(record => deliveryRestriction(record)).length;
   return <section className="records" aria-label="Field records workspace">
     <nav className="field-navigation" aria-label="Field navigation"><a href="#/field" aria-current={view === 'records' ? 'page' : undefined}>Records</a><a href="#/field/queue" aria-current={view === 'queue' ? 'page' : undefined}>Review &amp; send ({queued.length})</a></nav>
     <p className="testing">Practice version: use fictional names and non-identifying test photos only. Saved drafts and location are visible to anyone using this browser. The optional database test connection is available in Review & send.</p>
@@ -202,14 +203,14 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       <p>Saved records stay on this browser. Delivery and staff approval are separate steps.</p><a className="new-entry-link" href="#/field/new" onClick={() => {
         if (!dirty && !processing && !busy) resetCaptureForm();
       }}>{dirty ? 'Resume unsaved entry' : '+ New'}</a>
-      {loading ? <p role="status">Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records yet.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} receipt={receiptFor(record)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} />)}</ul>}
+      {loading ? <p role="status">Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records yet.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} job={jobsById.get(record.id)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} />)}</ul>}
     </div>}
     {view === 'records' && !loading && !readFailed && <details className="trash-records"><summary>Trash ({trashedRecords.length})</summary><p>Entries and photos stay on this browser. Restore returns an entry to draft, without queuing or sending it.</p>{trashedRecords.length === 0 ? <p>Trash is empty.</p> : <ul className="saved-records">{trashedRecords.map(record => <RecordCard key={record.id} record={record} issues={[]} disabled={dirty || busy || processing} onEdit={() => {}} onRestore={() => void trash(record, false)} />)}</ul>}</details>}
     {view === 'queue' && <div>
       <h2>Review before sending</h2><p>Check saved information and resolve missing fields before adding a draft to the local queue. Queuing does not submit it for staff review.</p>
-      <p className="testing">Full delivery is still under development. The separate connection below supports text-only test visits; other entries remain local.</p>
-      <VisitConnection records={records} jobs={jobs} setJobs={setJobs} onQueued={applySave} disabled={loading || readFailed || dirty || busy || processing} />
-      {loading ? <p>Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records to review.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} receipt={receiptFor(record)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} onQueue={() => void queue(record)} />)}</ul>}
+      {localOnly > 0 && <p className="testing">{localOnly} queued {localOnly === 1 ? 'entry' : 'entries'} can’t be sent. See the reasons below.</p>}
+      <VisitConnection records={records} jobs={jobs} setJobs={next => { setJobs(next); setMessage(''); setError(''); }} onQueued={applySave} disabled={loading || readFailed || dirty || busy || processing} />
+      {loading ? <p>Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records to review.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} job={jobsById.get(record.id)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} onQueue={() => void queue(record)} />)}</ul>}
     </div>}
     <div hidden={view !== 'new'}>
     <h3 id="entry-title" ref={heading} tabIndex={-1}>{editing ? 'Edit local draft' : 'New local draft'}</h3>
@@ -235,9 +236,14 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
           <button type="button" onClick={() => { setPeopleComplete(false); change('consents', draft.consents.filter(p => p.id !== person.id)); }}>Remove person {i + 1}</button>
         </div>)}<button type="button" onClick={() => { setPeopleComplete(false); change('consents', [...draft.consents, { id: crypto.randomUUID(), person: '', consent: false, minor: false, guardianConsent: false }]); }}>Add person</button>
         <label className="check"><input type="checkbox" checked={peopleComplete} onChange={e => { setPeopleComplete(e.target.checked); markDirty(); }} />I listed every depicted person, or confirmed that no people are depicted.</label></fieldset>}
-        <label>Note (optional)<textarea name="note" maxLength={4000} rows={3} value={draft.note} onChange={e => change('note', e.target.value)} /></label>
+        <label>Note (optional)<textarea name="note" aria-describedby={draft.entryType === 'visit' ? 'visit-note-limit' : undefined} maxLength={4000} rows={3} value={draft.note} onChange={e => change('note', e.target.value)} /></label>
+        {draft.entryType === 'visit' && <p id="visit-note-limit">
+          {draft.note.length > VISIT_NOTE_LIMIT
+            ? `This note has ${draft.note.length} characters. You can save it in full here. Shorten it to 1,500 to send it.`
+            : 'Text visits can send up to 1,500 characters. Longer notes stay on this browser.'}
+        </p>}
         {unresolvedConsent.length > 0 && <div className="testing"><p>Consent still needs attention before any future submission:</p><ul>{unresolvedConsent.map(issue => <li key={issue}>{issue}</li>)}</ul><p>Save your unfinished draft now; saving does not grant consent.</p></div>}
-        <p>Recorder not authenticated · No server review status. This is a local draft, not a submitted or approved record.</p>
+        <p>Saving here updates the local copy. Use Review &amp; send to check delivery.</p>
         <button type="submit" disabled={locating || processing}>{busy ? 'Saving…' : 'Save on this browser'}</button>
         {editing && <button type="button" disabled={dirty} onClick={() => { resetCaptureForm(); draftStarted.current = true; void locate(); heading.current?.focus(); }}>Start another record</button>}
         <p>{dirty ? 'Unsaved changes — save before closing.' : 'No unsaved changes.'}</p>

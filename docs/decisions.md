@@ -1,5 +1,13 @@
 # Decision register
 
+## December 3, 2026 - Follow up on repeat inquiries and export filtered results
+
+Use only the saved submitter relationship to link histories. Keep each inquiry’s original responses, notes and status separate. The first export is an operational report capped at 5,000 matching rows with no contact fields. Return a clear limit instead of a partial download. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) explains the choices and cancellation behavior.
+
+## December 3, 2026 - Edit registered content and keep publication explicit
+
+Daniel requested direct manipulation without replacing Ivy’s public design. Use [the editor controls and shared document rules](handoffs/2026-12-03-visual-editor.md) for responsive layout, text and actions. Allow unchanged original template photos only in private drafts. Keep withdrawn and unreviewed media out of publication. Verify lost write receipts against the exact server version before indicating success.
+
 ## December 3, 2026 - Guest giving alongside inquiries
 
 **Daniel request and team direction.** Give donors a direct path to Zeffy while preserving the original prefilled inquiry options and management-controlled staff access. **Implementation choice.** The [guest donation candidate](handoffs/2026-12-03-zeffy-guest-donations.md) uses a dedicated view of the published Work With Us page. An explicit preview or live mode and the pinned campaign replace the December 1 URL-only approach. SR&C controls provider activation. No production approval or donor-account requirement was added.
@@ -723,3 +731,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 staff workflow priority
 
 **Confirmed direction from Daniel.** Prioritize staff tasks and preserve Ivy’s public site design. Verify the homepage at phone and desktop sizes when a change touches a shared layout. Keep public content and presentation changes limited to the issue being addressed. The [workflow release](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) and [staff overview](handoffs/2026-12-03-admin-mobile.md) separate the public cleanup from admin-only work.
+
+## December 3 interrupted delivery
+
+Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.

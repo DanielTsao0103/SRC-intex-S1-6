@@ -160,7 +160,7 @@ const readRows = `
   LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
 
 function item(row, user, detail) {
-  const viewer = user.role === 'Viewer';
+  const viewer = user.role !== 'Admin' && user.role !== 'Editor';
   const type = fromCode(types, row.inquiry_type_code);
   const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
     pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
@@ -175,9 +175,90 @@ function item(row, user, detail) {
     consent: Boolean(row.contact_consent_at), source: row.source_page } };
 }
 
+const exportLimit = 5000;
+const inboxFilters = new Set(['q', 'type', 'status', 'pillar', 'owner', 'archived', 'overdue']);
+const inboxColumns = 'inquiry_id, inquiry_ref, created_at, archived_at, inquiry_type_code, status, pillars, owner_name, overdue, recorded_at';
+
+// Both paths use the latest revision, the same reply deadline and the same ordering.
+// The export never fetches submitter details from the database into the CSV process.
+const filteredInquiries = `FROM (${readRows}
+    WHERE (q.archived_at IS NOT NULL)=$1 AND ($2::bigint IS NULL OR q.inquiry_id < $2)
+  ) records
+    WHERE ($3::text[] IS NULL OR inquiry_type_code = ANY($3))
+      AND ($4::text IS NULL OR status=$4)
+      AND ($5::text IS NULL OR $5=ANY(pillars))
+      AND ($6='' OR strpos(lower(inquiry_ref),lower($6))>0 OR ($7 AND strpos(lower(submitted_name),lower($6))>0))
+      AND (NOT $8::boolean OR (overdue AND archived_at IS NULL))
+      AND ($9='' OR strpos(lower(coalesce(owner_name,'Unassigned intake queue')),lower($9))>0)
+    ORDER BY inquiry_id DESC LIMIT $10`;
+
+function inboxParams(params, user, { exporting = false } = {}) {
+  const { q = '', type = '', status = '', pillar = '', owner = '', cursor = null, archived = '', overdue = '' } = params;
+  // Reject unsupported filters instead of silently broadening a download.
+  if (Object.entries(params).some(([key, value]) => typeof value !== 'string' ||
+      (!inboxFilters.has(key) && (key !== 'cursor' || exporting)))) return null;
+  if (cursor !== null && !/^[1-9][0-9]{0,17}$/.test(cursor)) return null;
+  if (![archived, overdue].every(value => ['', 'true', 'false'].includes(value))) return null;
+  if (q.length > 100 || owner.length > 100 || (type && type !== 'donor-funder' && !types.has(type)) ||
+      (status && !statuses.has(status)) || (pillar && !pillars.has(pillar))) return null;
+  const typeCodes = type === 'donor-funder' ? ['donor', 'funder'] : type ? [types.get(type)] : null;
+  return [archived === 'true', cursor, typeCodes, statuses.get(status) ?? null, pillars.get(pillar) ?? null,
+    q, user.role !== 'Viewer', overdue === 'true', owner, exporting ? exportLimit + 1 : 51];
+}
+
+/** Quote every field. Spreadsheet applications can evaluate a quoted formula too. */
+export function inquiryCsvCell(value) {
+  const text = String(value ?? '').replace(/[\r\n\t]+/g, ' ');
+  const asText = /^[\s\p{Cc}\p{Cf}]*[=+@-]/u.test(text.normalize('NFKC')) ? "'" + text : text;
+  return '"' + asText.replaceAll('"', '""') + '"';
+}
+
+function inquiryCsv(rows, user) {
+  const line = values => values.map(inquiryCsvCell).join(',') + '\r\n';
+  const header = line(['Inquiry reference', 'Received (UTC)', 'Type', 'Status', 'Pillars', 'Owner', 'Overdue',
+    'Response recorded (UTC)', 'Archived']);
+  return header + rows.map(row => {
+    const record = item(row, user, false);
+    return line([record.id, record.received.toISOString(), record.type, record.status, record.pillars.join(' | '),
+      record.owner, record.overdue ? 'Yes' : 'No', row.recorded_at?.toISOString(), record.archived ? 'Yes' : 'No']);
+  }).join('');
+}
+
+async function auditExport(query, user, action, summary) {
+  const actor = await actorId(query, user);
+  await query(`INSERT INTO src_course.audit_event (event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
+    VALUES ($1,$2,$3,'inquiry_export','inquiries',now(),$4)`, [randomUUID(), actor, action, summary]);
+}
+
+// Only the saved submitter link establishes a relationship. Include nearby records
+// on both sides so staff can navigate long histories without downloading them all.
+async function relatedInquiries(query, inquiryId) {
+  const { rows } = await query(`
+    WITH siblings AS (
+      SELECT inquiry_id, inquiry_ref, created_at, archived_at, count(*) OVER ()::int - 1 AS total,
+             row_number() OVER (ORDER BY created_at, inquiry_id) AS position
+      FROM src_course.inquiry
+      WHERE submitter_person_id = (SELECT submitter_person_id FROM src_course.inquiry WHERE inquiry_id=$1)
+    )
+    SELECT q.inquiry_ref, q.created_at, q.archived_at, q.total, r.inquiry_type_code,
+           coalesce((SELECT to_status FROM src_course.inquiry_status_event
+                     WHERE inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1), 'new') AS status
+    FROM siblings q
+    JOIN siblings current_record ON current_record.inquiry_id=$1
+      AND abs(q.position - current_record.position) BETWEEN 1 AND 3
+    JOIN LATERAL (SELECT inquiry_type_code FROM src_course.inquiry_revision
+                  WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+    ORDER BY q.position DESC`, [inquiryId]);
+  return { total: rows[0]?.total ?? 0, items: rows.map(row => ({
+    id: row.inquiry_ref, type: fromCode(types, row.inquiry_type_code), received: row.created_at,
+    status: fromCode(statuses, row.status), archived: Boolean(row.archived_at),
+  })) };
+}
+
 async function detailItem(query, row, user) {
   const result = item(row, user, true);
   if (!result.original) return result;
+  const related = await relatedInquiries(query, row.inquiry_id);
   const { rows } = await query(`
     SELECT person.full_name AS actor, history.at, history.status, history.action
     FROM (
@@ -204,7 +285,7 @@ async function detailItem(query, row, user) {
   const owners = row.archived_at ? [] : (await query(`
     SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
     FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
-  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+  return { ...result, related, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
     hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
     history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
@@ -328,27 +409,36 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
   }));
 
   router.get('/inquiries', tls, staff, wrap(async (req, res) => {
-    const cursor = req.query.cursor ?? null;
-    const archived = req.query.archived === 'true';
-    const { q = '', type = '', status = '', pillar = '', owner = '' } = req.query;
-    if (cursor !== null && (typeof cursor !== 'string' || !/^[1-9][0-9]{0,17}$/.test(cursor))) return fail(res, 422, 'validation');
-    if (typeof q !== 'string' || q.length > 100 || typeof owner !== 'string' || owner.length > 100 || (type && type !== 'donor-funder' && !types.has(type)) ||
-        (status && !statuses.has(status)) || (pillar && !pillars.has(pillar))) return fail(res, 422, 'validation');
-    const typeCodes = type === 'donor-funder' ? ['donor', 'funder'] : type ? [types.get(type)] : null;
-    const { rows } = await db.query(`SELECT * FROM (${readRows}
-      WHERE (q.archived_at IS NOT NULL)=$1 AND ($2::bigint IS NULL OR q.inquiry_id < $2)
-    ) records
-      WHERE ($3::text[] IS NULL OR inquiry_type_code = ANY($3))
-        AND ($4::text IS NULL OR status=$4)
-        AND ($5::text IS NULL OR $5=ANY(pillars))
-        AND ($6='' OR strpos(lower(inquiry_ref),lower($6))>0 OR ($7 AND strpos(lower(submitted_name),lower($6))>0))
-        AND (NOT $8::boolean OR overdue)
-        AND ($9='' OR strpos(lower(coalesce(owner_name,'Unassigned intake queue')),lower($9))>0)
-      ORDER BY inquiry_id DESC LIMIT 51`, [archived, cursor, typeCodes, statuses.get(status) ?? null,
-      pillars.get(pillar) ?? null, q, req.session.user.role !== 'Viewer', req.query.overdue === 'true', owner]);
-    res.json({ data: { items: rows.slice(0, 50).map(row => item(row, req.session.user, false)),
+    const user = req.session.user;
+    const params = inboxParams(req.query, user);
+    if (!params) return fail(res, 422, 'validation');
+    const { rows } = await db.query(`SELECT ${inboxColumns}, submitted_name ${filteredInquiries}`, params);
+    res.json({ data: { items: rows.slice(0, 50).map(row => item(row, user, false)),
       nextCursor: rows.length > 50 ? rows[49].inquiry_id : null } });
   }));
+
+  router.get('/exports/inquiries', tls, staff, wrap(async (req, res) => {
+    const user = req.session.user;
+    // A signed-in denial must be auditable before any inquiry data is read.
+    if (user.role !== 'Admin') {
+      await inquiryTransaction(query => auditExport(query, user, 'export_denied', 'Admin access required'));
+      return fail(res, 403, 'forbidden');
+    }
+    const params = inboxParams(req.query, user, { exporting: true });
+    if (!params) return fail(res, 422, 'validation');
+    const csv = await inquiryTransaction(async query => {
+      // One statement gives a consistent snapshot across all matching pages.
+      const { rows } = await query(`SELECT ${inboxColumns} ${filteredInquiries}`, params);
+      if (rows.length > exportLimit) return null;
+      const text = inquiryCsv(rows, user);
+      const queue = req.query.archived === 'true' ? 'archived' : 'active';
+      await auditExport(query, user, 'export', `Prepared CSV for ${rows.length} ${queue} inquiries`);
+      return text;
+    });
+    if (csv === null) return fail(res, 413, 'export_too_large', { limit: exportLimit });
+    res.attachment('inquiries.csv').type('text/csv').send(csv);
+  }));
+
   router.get('/inquiries/:id', tls, staff, wrap(async (req, res) => {
     const result = await inquiryTransaction(async query => {
       // Keep the detail, contacts and notes on the same snapshot as the version returned to the browser.

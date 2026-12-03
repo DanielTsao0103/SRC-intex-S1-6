@@ -67,8 +67,10 @@ export function App() {
 
     if (path === '/inquiry') return <Inquiry key={`${route.key}-${resetVersion}`}
       initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => {
-        if (!liveInquiries) addInquiry(value);
-        setReceipt({ type: value.type, source: value.source, created });
+        if (!liveInquiries) {
+          addInquiry(value);
+          setReceipt({ type: value.type, source: value.source });
+        }
         navigate('/inquiry/done');
         if (created) window.history.replaceState({ inquiryReference: created.id }, '');
       }} />;

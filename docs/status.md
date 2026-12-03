@@ -1,5 +1,13 @@
 # Project status
 
+**December 3 morning · [Guest giving draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56).** All 40 overnight recovery cycles passed. After reconciling the editor and inquiry changes through `df20580`, [local checks](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results) again verified all four guest inquiry paths and one record per retry. The preview is read-only. SR&C still needs to complete Zeffy setup.
+
+**December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
+
+**December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
+
+**December 3 inquiry and field recovery.** [PR #55 and follow-up checks](handoffs/2026-12-03-inquiry-and-field-recovery.md) include hosted release verification, inbox return, late submissions and original-visit retries. The follow-up passed local checks and awaits release verification.
+
 **December 3 guest donation candidate.** The [local Zeffy preview](handoffs/2026-12-03-zeffy-guest-donations.md) opens from Donate and keeps prefilled inquiries available to guests. The provider reports incomplete nonprofit setup. No payment was submitted and production remains unchanged. See the handoff for test evidence and limits.
 
 **December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
