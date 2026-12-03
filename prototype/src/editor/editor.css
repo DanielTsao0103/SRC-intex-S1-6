@@ -193,6 +193,10 @@
     min-height: 44px;
   }
 }
+/* Keep four-digit preview sizes legible, including the native number controls. */
+.editor-tab-shell .device-preset-row label:has(input[type="number"]) { flex: 0 0 4.75rem; }
+.editor-tab-shell .device-preset-row input[type="number"] { width: 100%; padding-inline: .375rem; }
+
 /* Alignment controls stay in the workspace; guides are preview-only overlays. */
 .canvas-alignment-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;background:#fff;border:1px solid #dde5ef;border-bottom:0;flex-shrink:0;font-size:11px;color:#445773}
 .canvas-alignment-toolbar label{display:flex;align-items:center;gap:5px;white-space:nowrap}

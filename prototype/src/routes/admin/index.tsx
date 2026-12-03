@@ -1,4 +1,5 @@
 import { liveInquiries, type InquirySummary } from '../../data/inquiryApi';
+import { hostedEditor } from '../../editor/hosted';
 import { InquiryCounts } from './InquiryCounts';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -44,14 +45,16 @@ function WorkQueues({ counts, canReadVisits }: { counts?: InquirySummary; canRea
     { label: 'New volunteer / mentor inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
     { label: 'New donor / funder inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
     { label: 'Overdue inquiries', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
-    { label: 'Field entries pending review', count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length, href: 'field-review?status=pending' },
+    ...(!liveInquiries || canReadVisits ? [{
+      label: 'Field entries pending review', href: 'field-review?status=pending',
+      count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length,
+    }] : []),
   ];
   return <div className="admin-metrics">{metrics.map(metric =>
     <section className="admin-panel" key={metric.label}>
       <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
       {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
-      {liveInquiries && metric.href.startsWith('field-review') && (canReadVisits
-        ? <PendingFieldCount /> : <p>Field counts are unavailable for this role.</p>)}
+      {liveInquiries && metric.href.startsWith('field-review') && <PendingFieldCount />}
     </section>
   )}</div>;
 }
@@ -77,6 +80,20 @@ export function Admin({ route }: { route: Route }) {
   useLayoutEffect(() => {
     if (user && state.role !== user.role) updateDemo(old => ({ ...old, role: user.role }));
   }, [user, state.role]);
+
+  // A session check can finish after the route change. Preserve any focus the
+  // user has already moved, and wait for the role-specific workspace to mount.
+  const signedInRole = user?.role;
+  useEffect(() => {
+    if (signedInRole === state.role && document.activeElement === document.body) focusAdminHeading();
+  }, [signedInRole, state.role]);
+
+  function showTool(slug: string): boolean {
+    if (!user) return true;
+    if (slug === 'employees' || (hostedEditor && slug === 'consent')) return user.role === 'Admin';
+    if ((hostedEditor && slug === 'content') || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
+    return true;
+  }
 
   const task = route.query.get('task');
   useEffect(() => {
@@ -149,7 +166,7 @@ export function Admin({ route }: { route: Route }) {
         <nav aria-label="Admin navigation">{navigation.map(group =>
           <div className="workspace-group" key={group.label}>
             <p className="workspace-group-label">{group.label}</p>
-            {group.links.filter(([slug]) => slug !== 'employees' || !user || user.role === 'Admin').map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`}
+            {group.links.filter(([slug]) => showTool(slug)).map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`}
               aria-current={section === slug ? 'page' : undefined} onClick={() => {
                 setNavOpenKey(null);
                 if (route.key === `/admin/${slug}`) requestAnimationFrame(focusAdminHeading);

@@ -4,6 +4,7 @@ import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
 import { alignmentDelta, contentBox, defaultCanvasOptions, distributeBoxes, usableBox, type Box, type AlignAction } from './alignment';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
+import { focusAdminHeading } from '../app/focusAdminHeading';
 import { Layout } from '../app/Layout';
 import { useEffect, useState } from 'react';
 import { useDemoState, getDemoState } from '../demo/state';
@@ -20,13 +21,23 @@ import './editor.css';
 
 export function VisualEditor() {
   const state = useDemoState();
-  if (hostedEditor && state.role === 'Viewer') return <p>Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a></p>;
+  if (hostedEditor && state.role === 'Viewer') return <>
+    <Title>Website editor</Title>
+    <p>Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a></p>
+  </>;
   return <Workspace />;
 }
 
 function Workspace() {
   const { workspace, error } = useWorkspace();
-  if (hostedEditor && !workspace) return error ? <p role="alert">{error}</p> : <p role="status">Opening saved website drafts…</p>;
+  useEffect(() => {
+    // Replacing the loading heading releases focus. Leave sidebar navigation alone.
+    if (workspace && document.activeElement === document.body) focusAdminHeading();
+  }, [workspace]);
+  if (hostedEditor && !workspace) return <>
+    <Title>Website editor</Title>
+    {error ? <p role="alert">{error}</p> : <p role="status">Opening saved website drafts…</p>}
+  </>;
   return <EditorCanvas images={workspace?.images} />;
 }
 
