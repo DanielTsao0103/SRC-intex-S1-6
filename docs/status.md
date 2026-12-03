@@ -1,5 +1,7 @@
 # Project status
 
+**December 2 rollout recommendation.** Finish the existing authenticator flow first. AWS pool creation remains blocked by permissions. [Comparison and proposed sequence](decisions.md#december-2-2026---simplest-staff-mfa-rollout)
+
 ## Local passkey feasibility, December 2, 2026
 
 A virtual authenticator passed enrollment and sign-in in an isolated Chromium test using WebAuthn and Node. The phone demo still uses authenticator codes. Real-device testing, enrollment, recovery and staff session integration remain open. [Evidence and options](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)

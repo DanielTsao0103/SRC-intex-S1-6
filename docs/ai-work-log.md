@@ -1714,3 +1714,7 @@ Daniel asked Codex on `daniel/staff-mfa-integration` to compare SMS, authenticat
 ## 2026-12-03T05:16:39Z-daniel-passkey-feasibility
 
 Daniel asked Codex on `daniel/staff-mfa-integration` about effort and provider requirements for Face ID, fingerprints and device PINs. Compared main at `9484939`, the [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) callback, WebAuthn and AWS documentation. A separate synthetic Chromium and Node experiment verified registration and sign-in with user verification. See [test details and proposal](backend/staff-cognito-mfa.md#passkey-feasibility-december-2), [status](status.md) and [decision](decisions.md). Daniel and the staff team still need to choose the production provider, test physical devices and recovery, and reconcile the PR with main before release. Local findings only. The app, running demo and AWS configuration are unchanged.
+
+## 2026-12-03T05:20:59Z-daniel-staff-mfa-sequence
+
+Daniel asked Codex which approach is easier for SR&C. On `daniel/staff-mfa-integration`, compared [local evidence](backend/staff-cognito-mfa.md), AWS MFA settings and [offline authenticator support](https://support.google.com/accounts/answer/1066447). The [proposal](decisions.md#december-2-2026---simplest-staff-mfa-rollout) and [status](status.md) favor the existing authenticator flow first and managed passkeys later. An AWS administrator must still enable staging before the team can verify recovery. Local documentation only.

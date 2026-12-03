@@ -1,5 +1,9 @@
 # Decision register
 
+## December 2, 2026 - Simplest staff MFA rollout
+
+**Assistant proposal.** Finish the existing password and authenticator flow first if the project administrator can provision Cognito. The local demo already covers enrollment, repeat sign-in and recovery. Codes work without roaming service after setup. Passkeys are easier for daily use, but the standalone test still needs account linking and recovery. Prefer [Cognito's verified passkeys](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html) as a later option under the same provider. This refines the [prototype proposal](#december-2-2026---passkey-implementation-proposal) and leaves the team's production decision open.
+
 ## December 2, 2026 - Passkey implementation proposal
 
 Daniel asked whether device unlock requires an external service. Codex verified a local browser and server flow with a virtual device. The proposal uses one passkey button and a free server library for the local prototype. The team can use Cognito's built-in passkeys if it retains managed identity. Production ownership and account recovery remain open. [Passkey feasibility](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)
