@@ -827,3 +827,9 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 canvas tools and responsive editing
 
 **Confirmed direction from Daniel.** Refine the staff editor using [Claude Design's direct editing and contextual toolbar](https://support.claude.com/en/articles/14604416-get-started-with-claude-design) and [Framer's canvas controls](https://www.framer.com/help/articles/how-to-use-the-canvas/) as interaction references. Preserve Ivy’s public design. **Implementation choice.** Zoom scales the preview without rewriting device dimensions. Focus mode hides surrounding panels without dropping the selection. Page settings, consent review, publication and version recovery retain their existing contracts. This builds on [direct motion](ai-work-log.md#2026-12-03t195634z-daniel-direct-motion).
+
+## December 3 editor save and publication checks
+
+**Confirmed direction from Daniel, CMS01.** Staff need assurance that edits survive reload and reach the actual website only when published. Preserve Ivy’s public design and the existing review rules.
+
+**Implementation decision.** Check the saved page or shared settings after PostgreSQL commits, then separately verify publication through the same public read used by visitors. Match the document and version rather than trusting the response status. Never replay an uncertain write. A missing public confirmation permits a read-only check. If both the publish response and the private recovery read fail, reload before publishing again because the browser may hold an older revision. [Staff instructions](../prototype/EDITOR-GUIDE.md#verify-a-save-or-publication).
