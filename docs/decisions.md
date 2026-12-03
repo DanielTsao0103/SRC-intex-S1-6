@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Prepare hosted pages to store and display element motion
+
+Keep per-element entrance and exit settings in the existing page document. Use the same validator for drafts, imports and hosted publication. Ship a compatible reader before the authoring surface. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) describes reduced motion, focus recovery and rollback.
+
 ## December 3, 2026 - Edit text, frame photos and recover a first draft
 
 Use the computed size as the starting value of a number control without marking the document changed on focus. A drag or a recovery is one Undo step. Let staff review the original template as a draft when a built-in page has no publication. Keep evidence, consent and transaction data under their source workflows. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) lists the boundaries.

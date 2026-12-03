@@ -4,7 +4,15 @@ export const defaultHeadline = 'Rising Together, Caring Forever';
 export type PageId = string;
 export type Breakpoint = 'desktop' | 'tablet' | 'mobile';
 export interface ResponsiveStyle { headingSize?: number; bodySize?: number; paddingTop?: number; paddingBottom?: number; maxWidth?: number; align?: 'left'|'center'|'right'; }
-export interface ElementValue { text?: string; href?: string; layout?: ElementLayouts }
+export type MotionEffect = 'fade' | 'up' | 'down' | 'left' | 'right' | 'zoom';
+export interface MotionStep {
+  effect: MotionEffect;
+  duration: number;
+  delay: number;
+  distance?: number;
+}
+export interface ElementMotion { enter?: MotionStep; exit?: MotionStep }
+export interface ElementValue { text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
@@ -81,6 +89,27 @@ export const sameDocument = (a: PageDocument,b: PageDocument): boolean => JSON.s
 /** Runtime validation is shared by the inspector, file imports and AI commands. */
 const record = (v:unknown): v is Record<string,unknown> => !!v && typeof v==='object' && !Array.isArray(v) && (Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 const onlyKeys = (value:Record<string,unknown>,keys:readonly string[]):boolean => Object.keys(value).every(key=>keys.includes(key));
+const directions = new Set<string>(['up', 'down', 'left', 'right']);
+
+function wholeNumber(value: unknown, min: number, max: number): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+}
+
+/** Store preset names, milliseconds and optional slide distances in CSS pixels. */
+function validMotionStep(value: unknown): value is MotionStep {
+  if (!record(value) || !onlyKeys(value, ['effect', 'duration', 'delay', 'distance'])) return false;
+  if (!wholeNumber(value.duration, 100, 1200) || !wholeNumber(value.delay, 0, 1000)) return false;
+  if (value.effect === 'fade' || value.effect === 'zoom') return !Object.hasOwn(value, 'distance');
+  return typeof value.effect === 'string' && directions.has(value.effect) &&
+    (!Object.hasOwn(value, 'distance') || wholeNumber(value.distance, 4, 120));
+}
+
+function validElementMotion(value: unknown): value is ElementMotion {
+  if (!record(value) || !onlyKeys(value, ['enter', 'exit'])) return false;
+  const steps = Object.values(value);
+  return steps.length > 0 && steps.every(validMotionStep);
+}
+
 export const safeIdentifier = (value:unknown):value is string => typeof value==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(value)&&!Object.hasOwn(Object.prototype,value)&&value!=='prototype';
 export const builtinSlots:Record<string,readonly string[]> = {
   home:['hero','intro','collaborators','pillars','islands','support','accountability','gallery','faq','social','closing'],
@@ -129,12 +158,14 @@ export function validatePage(value: unknown): string[] {
       if (!record(s.elements) || Object.keys(s.elements).length > 100) {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
-        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout']) ||
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion']) ||
             (v.layout !== undefined && !validElementLayouts(v.layout, id)) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
           errors.push('Invalid element text or layout.');
           continue;
         }
+        if (v.motion !== undefined && !validElementMotion(v.motion))
+          errors.push(`${s.name}: check the animation effect, timing and distance.`);
         if (typeof v.text === 'string' && !v.text.trim() && (requiresElementLabel(id) || v.href !== undefined))
           errors.push(`${s.name}: add a visible label.`);
         if (v.href !== undefined && !safeHref(v.href))
