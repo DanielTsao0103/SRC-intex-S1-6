@@ -890,3 +890,7 @@ Verified during the December 2 check that the production staff setup endpoint re
 ## December 2 inquiry and field patch verification
 
 **Verified result.** The [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31) and [staff field shortcut](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) passed local browser checks. The inquiry test verified the expected rows in disposable PostgreSQL. Both pull requests are open for review. The [audit handoff](handoffs/2026-12-02-live-backend-audit.md#patch-handoff) records the branch results and the pending hosted checks.
+
+## December 2 offline field draft loss
+
+**Verified result.** The recorder shipped on release `76482e6` retained one of four records after repeated **+ New** saves offline. Selecting **Start another record** when the previous draft appeared preserved all four. The local field patch preserved all four drafts and the compressed photo through ordinary **+ New** saves. The inquiry branch also passed checks for all six inquiry types. Hosted acceptance remains pending. [Reproduction and verification](handoffs/2026-12-02-live-backend-audit.md#offline-field-retest)
