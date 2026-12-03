@@ -623,3 +623,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 inquiry navigation and queue context
 
 **Implementation choice for review.** Open both privacy links on the inquiry page in a separate tab with a visible explanation. This keeps unfinished text in the original form without storing contact information elsewhere. Clearing staff filters removes the search criteria and keeps the current active or archived queue. Preserve filters when returning from an inquiry detail. [Findings, checks and limitations](handoffs/2026-12-03-inquiry-interface-qa.md)
+
+## December 3 Our work navigation
+
+**Implementation choice for review.** Keep keyboard focus inside **Our work** while the panel covers the page. Provide a visible Close control and Escape. Closing returns focus to the opener or visible menu button and restores document scrolling. Choosing a destination moves focus to its main heading. These are separate paths because returning focus to the previous menu after navigation would hide the location change from a keyboard user. [Reproduction and acceptance checks](handoffs/2026-12-03-our-work-navigation-qa.md)
