@@ -1,6 +1,6 @@
 # Project status
 
-**December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins can compare six months of verified gross receipts by currency. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
+**December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
 
 **December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
 
