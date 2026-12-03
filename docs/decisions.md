@@ -895,3 +895,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 **Daniel/team request.** Improve the confirmation and ask for details specific to each prospective partner. Daniel confirmed receiving the earlier samples.
 
 **Assistant implementation for review.** Keep a single invitation, let the sender correct the suggested role and reuse the original affiliation, then ask optional questions from a [shared list](../prototype/src/data/partnershipFields.ts). The chosen topic takes priority for volunteering, giving and funding. The sender controls the answers. Preserve the label alongside each answer so later wording changes leave earlier submissions readable. This updates the original form proposal. See the [handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form). Production wording and deployment remain pending.
+
+## December 3 single-picture publication
+
+**Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).

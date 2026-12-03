@@ -7,7 +7,7 @@ type Operation = 'save' | 'publish' | 'check';
 
 /** A publish can commit even if the visitor check fails. Keep that distinction
  * when switching pages, and only read the public site when the author retries. */
-export function useEditorDelivery(id: string, published: PageDocument | SiteSettings) {
+export function useEditorDelivery(id: string, published: PageDocument | SiteSettings | null) {
   const [operation, setOperation] = useState<Operation | null>(null);
   const [issues, setIssues] = useState<ReadonlyMap<string, 'check' | 'reload'>>(new Map());
   const inFlight = useRef(false);

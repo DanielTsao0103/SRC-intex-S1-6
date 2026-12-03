@@ -31,6 +31,7 @@ export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { pictures?: Record<string, string>; brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
   version?: number; revision?: number; destinations?: string[];
+  usesDefaults?: boolean;
   draft: SiteSettings; saved: SiteSettings; published: SiteSettings;
   past: SiteSettings[]; future: SiteSettings[];
   deletedPages: { page: EditorPage; deletedAt: string }[];
@@ -264,6 +265,15 @@ export type ImageKind = 'photo' | 'logo';
 export type ImageMetadata = (typeof media)[number] & { kind: ImageKind };
 export const logos = ['header-logo', 'footer-logo', 'partner-church', 'partner-orchard'];
 export const menuPhotos = ['work-education', 'work-basic-needs', 'work-job-creation'];
+
+/** Copy one picture onto its destination without carrying across private text or links. */
+export function withSitePicture(source: SiteSettings, slot: string, image?: string): SiteSettings {
+  const { pictures, ...rest } = source;
+  const updated = { ...pictures };
+  if (image) updated[slot] = image;
+  else delete updated[slot];
+  return Object.keys(updated).length ? { ...rest, pictures: updated } : rest;
+}
 export const homePictures = new Map<string, string[]>([
   ['intro', ['mission-poster']],
   ['pillars', ['pillar-education', 'pillar-basic-needs', 'pillar-job-creation']],

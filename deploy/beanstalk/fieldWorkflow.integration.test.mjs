@@ -81,6 +81,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const count=await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=ANY($1::uuid[])',[records.map(row=>row.body.clientId)]);assert.equal(count.rows[0].n,10);
   const revisions=await db.query('SELECT count(*)::int AS n FROM src_course.field_revision WHERE client_operation_uuid=ANY($1::uuid[])',[records.map(row=>row.body.operationId)]);assert.equal(revisions.rows[0].n,10);
   const pending=await (await call('GET','/public/field/results')).json();assert.equal(pending.serviceInstances,0);assert.equal(pending.hasServiceObservations,false);
+  const programFigures = async () => (await (await call('GET', '/public/field/program-figures')).json()).data;
+  assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null });
   for(const row of records){
     const id=row.capture.revisionId;
     await call('POST','/field/records/'+id+'/review',owner,{decision:'approved',reason:'Synthetic'},403);
@@ -91,6 +93,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     assert.ok((await call('GET','/public/field/photos/'+row.release)).headers.get('cache-control').includes('no-store'));
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
+  assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7' });
+  await call('GET', '/public/field/program-figures?pillar=EDU', {}, undefined, 422);
   const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.equal(education.hasServiceObservations,true);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
   const jobs=await (await call('GET','/public/field/results?pillar=JOB&province=SB-GU')).json();assert.equal(jobs.paidEmployees,7);assert.equal(jobs.serviceInstances,0);assert.equal(jobs.hasServiceObservations,false);assert.ok(jobs.monthly.length>0&&jobs.monthly.every(row=>row.pillar==='JOB'&&row.province==='SB-GU'));
   const emptyProvince=await (await call('GET','/public/field/results?province=SB-ML')).json();assert.equal(emptyProvince.monthly.length,0);assert.equal(emptyProvince.paidEmployees,0);assert.equal(emptyProvince.serviceInstances,0);
@@ -131,6 +135,7 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   await call('POST','/field/records/'+records[1].capture.revisionId+'/withdraw',reviewer,{consentId:records[1].capture.consents[0].consentId,reason:'Synthetic withdrawal'});
   await call('GET','/public/field/photos/'+records[1].release,{},undefined,404);
   results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,16);
+  assert.deepEqual(await programFigures(), { educationServices: '16', basicNeedsServices: null, paidEmployees: '7' });
   await assert.rejects(db.query('UPDATE src_course.consent SET withdrawn_at=NULL WHERE consent_id=$1',[records[1].capture.consents[0].consentId]),{code:'23514'});
   // A full multilingual consent roster exceeds the old 64 KB parser but fits the bounded contract.
   const large=body(30,'story');large.photos=[];large.people=Array.from({length:20},(_,i)=>({...large.people[0],id:randomUUID(),name:'Synthetic roster '+i,policyText:'文'.repeat(4000),evidenceText:'文'.repeat(4000)}));

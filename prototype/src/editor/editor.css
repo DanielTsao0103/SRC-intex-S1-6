@@ -224,6 +224,9 @@
 /* Shared controls for the canvas inspector and website settings. */
 .staff-site .image-picker { min-width:0; margin-block:12px; font-size:14px; overflow-wrap:anywhere; }
 .staff-site .picture-choice { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.staff-site .picture-publish { display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-block:12px; }
+.staff-site .picture-publish .editor-hint { margin:0; }
+.staff-site .picture-publish button { max-width:100%; white-space:normal; }
 .staff-site .picture-choice > div { flex:1 1 92px; }
 .staff-site .picture-choice img { width:52px; height:44px; object-fit:contain; border-radius:6px; background:#edf2f8; }
 .staff-site .image-picker small { display:block; font-size:12px; line-height:1.45; color:#485d77; }
