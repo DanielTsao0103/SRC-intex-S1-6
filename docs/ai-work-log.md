@@ -25,6 +25,17 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Supersedes / follows up: entry ID or Not applicable
 ```
 
+## 2026-12-03T23:00:00Z — ivy — editor-simple-tools
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/editor-simple-tools (local, not pushed)
+- Request summary: Make the Website editor easier: dependable Left, Center and Right placement on every screen size, brand palette, font choices, more section types, a before and after view, and a Simple mode with an Advanced switch.
+- Classification: proposal until reviewed; verified result for the checks listed below
+- Changes or new knowledge: Elements gain `blockAlign` (0 left, 1 center, 2 right, placed with auto margins) and `font` (index into a fixed list of four choices), both validated in elementLayout.ts so documents still hold numbers, not CSS. Sections gain kinds split, cards, faq and quote and themes sand and navy in model.ts, which the server shares. Added sections render the new kinds with editable element ids. The toolbar gains Simple and Advanced and Before and after (live page next to the draft). Simple mode hides motion, "Align & space" and numeric text controls. Photo upload already requires name, alt text, credit, location and the permission checkbox, matching editor-images.mjs, so it is unchanged. Hosted mode already saves drafts and publishes to the database.
+- Decision and concise rationale: Fixed font list and palette so editors cannot store arbitrary CSS or colors outside the brand by accident. Quote and card text is placeholder only, so no impact figures or quotes are invented.
+- Sources / evidence: prototype/src/editor/model.ts, elementLayout.ts, deploy/beanstalk/editor.mjs, editor-images.mjs.
+- Files / current documents updated: model.ts, elementLayout.ts, PageComposer.tsx, ElementAppearance.tsx, VisualEditor.tsx, editorMode.ts, editor.css, verification/editor-checks.mjs, docs/status.md, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc, vite build, npm run verify and editor, builder, alignment checks pass. Headless browser check confirmed a new Cards section, centered placement, font and color changes, and the before and after view. Not tested: the hosted server round trip with the new kinds, tablet and mobile widths by hand, screen reader review.
+
 ## 2026-12-01T00:40:00Z — daniel — shared-brain-writeback
 
 - Requester / owner / AI tool: Daniel Tsao / Daniel / ChatGPT Codex.

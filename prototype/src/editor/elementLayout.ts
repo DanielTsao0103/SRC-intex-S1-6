@@ -19,6 +19,10 @@ export interface ElementLayout {
   paddingX?: number;
   paddingY?: number;
   textAlign?: number;
+  /** 0 left, 1 center, 2 right. Places the whole block, so it stays put on every screen size. */
+  blockAlign?: number;
+  /** Index into fontChoices. 0 is the site font. */
+  font?: number;
   focalX?: number;
   focalY?: number;
 }
@@ -41,11 +45,20 @@ export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]
   paddingX: [0, 200],
   paddingY: [0, 200],
   textAlign: [0, 2],
+  blockAlign: [0, 2],
+  font: [0, 3],
   focalX: [0, 100],
   focalY: [0, 100],
 };
 // Colors are packed RGB integers. Documents contain no raw CSS declarations.
-const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign']);
+const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign', 'blockAlign', 'font']);
+/** Fixed list so documents store a number, never raw CSS. */
+export const fontChoices = [
+  { name: 'Site font', css: 'Figtree, sans-serif' },
+  { name: 'Rounded', css: "'M PLUS Rounded 1c', Figtree, sans-serif" },
+  { name: 'Classic serif', css: 'Georgia, "Times New Roman", serif' },
+  { name: 'Typewriter', css: '"Courier New", Courier, monospace' },
+] as const;
 export const hexColor = (rgb: number): string => '#' + rgb.toString(16).padStart(6, '0');
 export const breakpointFor = (width: number): Breakpoint =>
   width <= 600 ? 'mobile' : width <= 1024 ? 'tablet' : 'desktop';
@@ -108,6 +121,14 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
   if (style.tracking !== undefined) result['letter-spacing'] = style.tracking + 'px';
   if (style.lineHeight !== undefined) result['line-height'] = String(style.lineHeight);
   if (style.textAlign !== undefined) result['text-align'] = ['left', 'center', 'right'][style.textAlign];
+  if (style.font !== undefined) result['font-family'] = fontChoices[style.font].css;
+  if (style.blockAlign !== undefined) {
+    // Auto margins place the block itself, so it follows the layout on any screen size.
+    result['margin-inline'] = ['0 auto', 'auto', 'auto 0'][style.blockAlign];
+    result['justify-self'] = ['start', 'center', 'end'][style.blockAlign];
+    result['align-self'] = ['flex-start', 'center', 'flex-end'][style.blockAlign];
+    if (style.width === undefined) result.width = 'fit-content';
+  }
   if (style.paddingX !== undefined) result['padding-inline'] = style.paddingX + 'px';
   if (style.paddingY !== undefined) result['padding-block'] = style.paddingY + 'px';
   // Changing a color or moving text must not remove its natural line wrap.
@@ -122,7 +143,13 @@ export function elementRules(selector: string, layouts: ElementLayouts): string 
           .join(';')};box-sizing:border-box}`
       : '';
   // Merge inherited values before serialization so changing only x never resets y.
+  // Auto margins ignore inline boxes, so aligned links and labels become block-level.
+  const aligned = [layouts.desktop, layouts.tablet, layouts.mobile].some(style => style?.blockAlign !== undefined);
+  const place = aligned
+    ? `${selector}:is(a,button){display:flex!important}${selector}:not(a,button,h1,h2,h3,h4,p,li,div){display:block!important}`
+    : '';
   return (
+    place +
     rule(layouts.desktop) +
     `@media(max-width:1024px){${layouts.tablet ? rule(effectiveLayout(layouts, 'tablet')) : ''}}@media(max-width:600px){${layouts.mobile ? rule(effectiveLayout(layouts, 'mobile')) : ''}}`
   );

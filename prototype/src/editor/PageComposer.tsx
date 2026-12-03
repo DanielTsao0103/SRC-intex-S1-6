@@ -70,7 +70,26 @@ export function MediaCredit({fallback,children}:{fallback:string;children?:React
  const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
  const asset=resolve(section?.image||fallback);return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
-function AddedSection({section}:{section:SectionData}) {const Heading=section.slot==='hero'?'h1':'h2';return <section className={`cms-added cms-added-${section.kind} section-space`}><Reveal><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading>{section.kind==='photo'&&<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>}<p><EditableText field="body">{section.body}</EditableText></p>{section.kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}</Reveal></section>;}
+const cardDefaults=[['Learn','Tell visitors what this card is about in a sentence or two.'],['Join','Explain one way people can take part.'],['Give','Share how support helps, using only verified facts.']];
+const faqDefaults=[['What is this question?','Write a short, honest answer here.'],['Who can help?','Say who to contact and how.'],['How do I start?','Explain the first step.']];
+function ItemText({id,as,className,children}:{id:string;as:'h3'|'p';className?:string;children:ReactNode}) {return <EditableElement as={as} id={id} className={className}>{children}</EditableElement>;}
+function AddedSection({section}:{section:SectionData}) {
+ const Heading=section.slot==='hero'?'h1':'h2';
+ const head=<><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading></>;
+ const picture=<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>;
+ const body=<p><EditableText field="body">{section.body}</EditableText></p>;
+ const kind=section.kind;
+ return <section className={`cms-added cms-added-${kind} section-space`}><Reveal>
+  {kind==='split'?<div className="cms-split"><div>{head}{body}</div>{picture}</div>:<>
+   {head}
+   {kind==='photo'&&picture}
+   {kind==='quote'?<blockquote className="cms-quote"><EditableElement as="p" id="quote-text" className="cms-quote-text">{section.body}</EditableElement><EditableElement as="p" id="quote-by" className="cms-quote-by">Name, role</EditableElement></blockquote>:body}
+   {kind==='cards'&&<div className="cms-cards">{cardDefaults.map(([t,b],n)=><article key={n} className="cms-card"><ItemText as="h3" id={`card-${n+1}-title`}>{t}</ItemText><ItemText as="p" id={`card-${n+1}-body`}>{b}</ItemText></article>)}</div>}
+   {kind==='faq'&&<div className="cms-faq">{faqDefaults.map(([q,a],n)=><details key={n} className="cms-faq-item" open><summary><EditableElement as="span" keepDisplay id={`faq-${n+1}-question`}>{q}</EditableElement></summary><ItemText as="p" id={`faq-${n+1}-answer`}>{a}</ItemText></details>)}</div>}
+   {kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}
+  </>}
+ </Reveal></section>;
+}
 function rules(selector:string,s:ResponsiveStyle,staticPage=false):string {
  let css='';const put=(target:string,key:string,value:unknown)=>{if(value!==undefined)css+=`${selector}${target}{${key}:${typeof value==='number'?`${value}px`:value}!important}`;};
  put(' :is(h1,h2,h3)','font-size',s.headingSize);put(' p','font-size',s.bodySize);put(staticPage?'':' > section','padding-top',s.paddingTop);put(staticPage?'':' > section','padding-bottom',s.paddingBottom);put('','text-align',s.align);put(' :is(h1,h2,p)','max-width',s.maxWidth);return css;
