@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Keep recovery testing separate from the staging administrator
+
+**Implementation choice.** The local staging server can optionally map a second approved Cognito identity to a Viewer for the [recovery rehearsal](backend/staff-cognito-mfa.md#recovery-rehearsal). This lets the administrator verify session revocation without losing access. The mapping is off by default. No new invitation or production access is implied.
+
 ## December 3, 2026 - Separate setup from everyday staff sign-in
 
 **Implementation choice.** The [staff page](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app) offers first-time setup and returning sign-in in Cognito mode. This extends the earlier local demo choice to the application source. Both paths require signed MFA evidence before granting access. Staff can read lost-phone instructions, while the identity administrator retains control of factor removal. These changes remain local and require review before deployment.

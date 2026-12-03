@@ -19,12 +19,18 @@ const config = {
   clientId: '3iqq4u9co6hqsnlqoom271gq5q',
 };
 const subject = process.env.STAGING_DEMO_SUB;
-if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(subject ?? '')) {
+const recoverySubject = process.env.STAGING_RECOVERY_SUB;
+const subjectPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+if (!subjectPattern.test(subject ?? '')) {
   throw new Error('Set STAGING_DEMO_SUB to the invited staging user’s immutable Cognito subject.');
+}
+if (recoverySubject !== undefined && (!subjectPattern.test(recoverySubject)
+    || recoverySubject.toLowerCase() === subject.toLowerCase())) {
+  throw new Error('STAGING_RECOVERY_SUB must identify a separate staging test user.');
 }
 const dist = new URL('../../../prototype/dist/', import.meta.url);
 await readFile(new URL('index.html', dist));
-const query = await createDemoDatabase(config.issuer, subject);
+const query = await createDemoDatabase(config.issuer, subject, recoverySubject);
 const auth = createAuthRouter({ query, cognito: config });
 const app = express();
 app.disable('x-powered-by');

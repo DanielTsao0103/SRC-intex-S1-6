@@ -94,7 +94,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
-    {!preview&&<DemoBanner onReset={onReset} />}
+    {!preview&&<DemoBanner onReset={onReset} login={path === '/login'} />}
     <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);

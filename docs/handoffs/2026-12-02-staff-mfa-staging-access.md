@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 repeat staff sign-in verified
+
+**Verified result.** Daniel confirmed a second sign-in in a separate Chrome browser using the regular staff button. CloudTrail for the local staging client recorded the password step at 07:31:25 UTC, the TOTP step at 07:31:41 and the token exchange at 07:31:42. The local app at commit `05d5382` showed the demo administrator dashboard and retained that session after reload. This resolves the repeat-login question below. The account read still omitted the MFA preference fields. The successful second challenge and signed callback provide the evidence for this test.
+
+**Local recovery rehearsal.** The [optional recovery Viewer](../backend/staff-cognito-mfa.md#recovery-rehearsal) keeps the operator and test employee separate. The PostgreSQL test used synthetic signed claims. Disabling the Viewer through the staff directory API ended both Viewer sessions and blocked sign-in and setup while the Admin stayed signed in. Re-enabling restored no old session. A fresh MFA callback restored Viewer access only. No separate AWS user was created and the running demo was left intact. Cognito factor replacement still needs a separate invitation and hands-on test.
+
 ## December 3 first staff sign-in verified
 
 **Verified result.** Daniel completed first-time setup on his phone. The staging user became enabled and confirmed. At 07:21:58 UTC CloudTrail recorded successful software-token verification for the test identity and a successful MFA submission for the loopback client. The token exchange succeeded a second later. The local app opened the linked demo administrator dashboard and retained the session through reload. This supersedes the first-login blockers below.

@@ -72,7 +72,7 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   app.use('/api/v1', auth);
   const server = await new Promise(resolve => { const listener = app.listen(0, '127.0.0.1', () => resolve(listener)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const fetchApp = (path, { headers, method } = {}) => new Promise((resolve, reject) => {
+  const fetchApp = (path, { headers, method, body } = {}) => new Promise((resolve, reject) => {
     const req = http.request({ hostname: '127.0.0.1', port: server.address().port, path, method,
       headers: { host: config.host, 'x-forwarded-proto': 'https', ...headers } }, (res) => {
       const chunks = [];
@@ -83,7 +83,7 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
       res.on('error', reject);
     });
     req.on('error', reject);
-    req.end();
+    req.end(body);
   });
   const cookie = (response, name) => response.headers.getSetCookie().find(value => value.startsWith(`${name}=`));
   const hasSessionCookie = (response) => Boolean(cookie(response, '__Host-src_session'));
@@ -136,6 +136,42 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   const cookieHeader = { cookie: sessionCookie.split(';')[0] };
   const session = await (await fetchApp('/api/v1/session', { headers: cookieHeader })).json();
   assert.equal(session.user.role, 'Admin');
+  await t.test('recovery suspends only the Viewer and re-enabling requires a fresh sign-in', async () => {
+    const { rows: [viewer] } = await owner.query(
+      "INSERT INTO staff_account (username, role, password_hash) VALUES ('RecoveryViewer', 'Viewer', '!') RETURNING id");
+    try {
+      const sub = 'recovery-viewer';
+      await owner.query(link, [config.issuer, sub, viewer.id]);
+      const loginViewer = async (start) => (await begin({ sub }, start)).complete();
+      const viewerSessions = [];
+      for (let i = 0; i < 2; i++) {
+        const response = await loginViewer();
+        viewerSessions.push({ cookie: cookie(response, '__Host-src_session').split(';')[0] });
+      }
+      const readSession = async (headers) => (await fetchApp('/api/v1/session', { headers })).json();
+      const changeAccess = async (active) => {
+        const response = await fetchApp('/api/v1/staff-accounts/' + viewer.id, {
+          method: 'PATCH', body: JSON.stringify({ active }),
+          headers: { ...cookieHeader, origin: config.origin, 'content-type': 'application/json', 'x-csrf-token': session.csrfToken },
+        });
+        assert.equal(response.status, 200);
+        assert.equal((await response.json()).account.active, active);
+      };
+      for (const headers of viewerSessions) assert.equal((await readSession(headers)).user.role, 'Viewer');
+      await changeAccess(false);
+      for (const headers of viewerSessions) assert.equal((await readSession(headers)).authenticated, false);
+      for (const path of ['/auth/login', '/auth/enroll']) assert.equal(hasSessionCookie(await loginViewer(path)), false);
+      assert.equal((await readSession(cookieHeader)).user.role, 'Admin');
+      await changeAccess(true);
+      for (const headers of viewerSessions) assert.equal((await readSession(headers)).authenticated, false);
+      const fresh = await loginViewer('/auth/enroll');
+      const headers = { cookie: cookie(fresh, '__Host-src_session').split(';')[0] };
+      assert.equal((await readSession(headers)).user.role, 'Viewer');
+      assert.equal((await fetchApp('/api/v1/staff-accounts', { headers })).status, 403);
+    } finally {
+      await owner.query('DELETE FROM staff_account WHERE id = $1', [viewer.id]);
+    }
+  });
   for (const role of ['Editor', 'Viewer']) {
     await owner.query('UPDATE staff_account SET role = $1 WHERE id = $2', [role, account.id]);
     const approvedRole = await (await begin()).complete();

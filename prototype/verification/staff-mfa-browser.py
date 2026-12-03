@@ -79,6 +79,7 @@ def verify() -> None:
                 setup.click()
                 expect(page).to_have_url(f"{origin}/auth/enroll")
                 page.goto(f"{origin}/#/login?staffAuth=mfa_required")
+                expect(page.get_by_text("Your staff password and authenticator stay the same.", exact=False)).to_be_visible()
                 expect(page.get_by_role("alert")).to_contain_text("authenticator app")
                 page.get_by_role("button", name="Continue to staff sign-in").click()
                 expect(page).to_have_url(f"{origin}/auth/login")
