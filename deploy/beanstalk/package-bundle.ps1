@@ -32,6 +32,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $dist 'index.html'))) {
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'out')
+# Keep Vite's original assets for browsers that loaded the prior page during
+# this transition. The field PWA owns its separate service worker and cache.
+$releasePage = Join-Path $output.FullName 'index.html'
+node (Join-Path $PSScriptRoot 'release-page.mjs') $dist $releasePage
+if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
@@ -46,7 +51,8 @@ try {
     }
     foreach ($file in Get-ChildItem -LiteralPath $dist -File -Recurse) {
         $relative = $file.FullName.Substring($dist.Length + 1).Replace('\', '/')
-        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file.FullName, "dist/$relative")
+        $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
     $training = Join-Path $PSScriptRoot 'field-training.mjs'
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $training, 'field-training.mjs')
