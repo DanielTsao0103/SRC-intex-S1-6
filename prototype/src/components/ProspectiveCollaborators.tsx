@@ -1,8 +1,10 @@
 import { useContext } from 'react';
 import { EditableText, PreviewContext } from '../editor/PageComposer';
+import { useMediaLibrary } from '../editor/ImageLibrary';
+import { SitePictures } from './SitePictures';
 import '../styles/collaborators.css';
 
-/** Only confirmed partners named in SR&C's own documents. No logo files exist for them, so both use text wordmarks. */
+/** Confirmed partners use a text wordmark until an editor supplies their logo. */
 const organizations = [
   { id: 'church', name: 'The Church of Jesus Christ of Latter-day Saints' },
   { id: 'orchard', name: 'Orchard Charities' },
@@ -12,11 +14,15 @@ const ribbon = [...organizations, ...organizations, ...organizations];
 
 export function ProspectiveCollaborators() {
   const editing = useContext(PreviewContext)?.inspect;
+  const pictures = useContext(SitePictures);
+  const { resolve } = useMediaLibrary();
   const logoGroup = (copy: boolean) => <div className="collaborator-group" aria-hidden={copy || undefined}>
     {ribbon.map((org, index) => {
       const hidden = copy || index >= organizations.length;
-      return <div className={`collaborator-logo collaborator-${org.id}`} key={`${org.id}-${index}`} aria-hidden={hidden || undefined}>
-        {'image' in org && org.image ? <img src={`${import.meta.env.BASE_URL}images/organizations/${org.image}`} alt={hidden ? '' : org.name} loading="lazy" decoding="async" width="180" height="60" /> : <span className="collaborator-church-name">{org.id === 'church' ? <>The Church of Jesus Christ<br /><span>of Latter-day Saints</span></> : org.name}</span>}
+      const slot = `partner-${org.id}`;
+      const logo = resolve(pictures?.[slot]);
+      return <div data-site-picture={slot} className={`collaborator-logo collaborator-${org.id}`} key={`${org.id}-${index}`} aria-hidden={hidden || undefined}>
+        {logo ? <img src={logo.src} alt={hidden ? '' : logo.alt || org.name} loading="lazy" decoding="async" width="180" height="60" /> : <span className="collaborator-church-name">{org.id === 'church' ? <>The Church of Jesus Christ<br /><span>of Latter-day Saints</span></> : org.name}</span>}
       </div>;
     })}
   </div>;

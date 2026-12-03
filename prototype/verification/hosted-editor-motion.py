@@ -36,8 +36,12 @@ def check(browser: Browser, origin: str) -> None:
     enter = button(page, 'Entrance')
     exit_tab = button(page, 'Exit')
 
-    def select_title() -> None:
+    def select_title(mobile: bool = False) -> None:
         title.click()
+        if mobile:
+            expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'canvas')
+            button(page, 'Edit').click()
+            expect(page.locator('.inspector-heading h2')).to_be_focused()
         if not panel.evaluate('(el) => el.open'):
             panel.locator('summary').click()
 
@@ -134,7 +138,7 @@ def check(browser: Browser, origin: str) -> None:
     visitor.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     visitor.wait_for_function("!document.getAnimations().some(a => a.id === 'editor-exit')")
     expect(visitor.locator('.hero-description')).to_have_css('animation-name', 'none')
-    expect(visitor.locator('.intro-section > .reveal')).to_have_css('transition-property', 'none')
+    expect(visitor.locator('.intro-section .mission-copy > .reveal')).to_have_css('transition-property', 'none')
     neighbor = visitor.locator('.hero-description [data-edit-id="learn-more-action"]')
     expect(neighbor).to_have_css('animation-name', 'arrive')
     # Its 100 ms delay plus 900 ms arrival can outlast the custom title.
@@ -151,7 +155,7 @@ def check(browser: Browser, origin: str) -> None:
     print('PASS published entrance, scroll departure, reversal and reduced motion')
     page.set_viewport_size({'width': 390, 'height': 844})
     button(page, 'canvas').click()
-    select_title()
+    select_title(mobile=True)
     enter.click()
     expect(effect).to_have_value('up')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

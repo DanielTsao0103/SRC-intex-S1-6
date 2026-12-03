@@ -23,4 +23,4 @@ function buildModes(): Plugin {
 
 // Relative assets keep this demo independent of a hosting root.
 // There are no split chunks, so omit the preload network polyfill.
-export default defineConfig({ plugins: [react(), buildModes()], base: './', build: { modulePreload: false } });
+export default defineConfig({ plugins: [react(), buildModes()], base: './', build: { modulePreload: false, rollupOptions: {output:{inlineDynamicImports:true}} } });

@@ -50,6 +50,8 @@ INSERT INTO pg_temp.src_expected VALUES (32, '098_editor_field_source.sql', '8ba
 INSERT INTO pg_temp.src_expected VALUES (33, '099_gift_receipt_identity.sql', 'afd742ff3bb9521afb5b93d4b07c81678a385a9f02550e1b7a7f34c4a8b632c2');
 INSERT INTO pg_temp.src_expected VALUES (34, '100_staff_enrollment.sql', '9eb18f54fa70e986b241586ebad18a52515c6877631e1c668c85b49f06282071');
 INSERT INTO pg_temp.src_expected VALUES (35, '101_android_pairing.sql', '6bf813ff51e1a7b7e2687476fe61f183f8f0c0c87a58621e7a387a4c80faacfa');
+INSERT INTO pg_temp.src_expected VALUES (36, '102_field_verified_photo_release.sql', 'c62b6db2f07d91ab14f9adc8df43fdb4abe7090a53f7443874fcf7d0a23e8c60');
+INSERT INTO pg_temp.src_expected VALUES (37, '103_field_session_stepup.sql', '3c87e864698caddee3dcb137f1de99c7bd6667b063c103ab0b467fa8ead73da3');
 
 DO $history$
 BEGIN
@@ -3142,6 +3144,102 @@ CREATE TABLE android_pairing (
 CREATE INDEX android_pairing_expiry ON android_pairing(expires_at);
 $migration$;
     INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='101_android_pairing.sql';
+  END IF;
+END $apply$;
+
+-- 102_field_verified_photo_release.sql
+DO $apply$
+BEGIN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='102_field_verified_photo_release.sql') THEN
+    EXECUTE $migration$-- Drew requested preparing verified-consent photo publication (December 2, 2026).
+-- Private capture/review and explicit public release remain distinct decisions.
+CREATE FUNCTION field_media_permitted(asset bigint, as_of timestamptz) RETURNS boolean LANGUAGE sql STABLE AS $$
+ SELECT EXISTS(SELECT 1 FROM media_asset m JOIN field_photo_transfer t USING(media_asset_id)
+  WHERE m.media_asset_id=asset AND m.withdrawn_at IS NULL AND t.complete AND m.uploaded_at<=as_of
+   AND ((t.no_people_declared AND NOT EXISTS(SELECT 1 FROM media_consent WHERE media_asset_id=asset))
+    OR (NOT t.no_people_declared AND EXISTS(SELECT 1 FROM media_consent WHERE media_asset_id=asset)
+      AND NOT EXISTS(SELECT 1 FROM media_consent mc JOIN consent c USING(consent_id)
+        LEFT JOIN consent_evidence e USING(consent_id) WHERE mc.media_asset_id=asset
+        AND (c.withdrawn_at IS NOT NULL OR e.allows_media IS DISTINCT FROM true OR e.verified_at>as_of
+          OR (c.subject_was_minor AND (c.subject_person_id=c.given_by_person_id OR length(btrim(coalesce(c.guardian_relationship,'')))=0)))))))
+$$;
+CREATE OR REPLACE FUNCTION check_field_release() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM account a JOIN account_access_role r USING(account_id)
+   WHERE a.account_id=NEW.actor_account_id AND a.disabled_at IS NULL AND NOT a.field_only AND r.role_code='admin')
+ THEN RAISE EXCEPTION 'Active admin required for public release' USING ERRCODE='23514'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM field_review WHERE field_revision_id=NEW.field_revision_id AND decision='approved')
+ THEN RAISE EXCEPTION 'Release requires exact approved revision' USING ERRCODE='23514'; END IF;
+ IF NEW.report_revision_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM current_business_metrics m
+   WHERE m.report_revision_id=NEW.report_revision_id AND m.field_revision_id=NEW.field_revision_id)
+ THEN RAISE EXCEPTION 'Release requires exact approved current report' USING ERRCODE='23514'; END IF;
+ IF NEW.media_asset_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM field_media f WHERE f.field_revision_id=NEW.field_revision_id
+   AND f.media_asset_id=NEW.media_asset_id AND field_media_permitted(f.media_asset_id,NEW.released_at))
+ THEN RAISE EXCEPTION 'Photo needs completed bytes and current independently verified permission for everyone' USING ERRCODE='23514'; END IF;
+ RETURN NEW;
+END $$;
+CREATE OR REPLACE VIEW current_field_releases AS
+WITH approved AS (
+ SELECT DISTINCT ON(r.field_entry_id) r.field_entry_id,r.field_revision_id,r.occurred_on
+ FROM field_revision r JOIN field_review q USING(field_revision_id)
+ JOIN field_public_release released USING(field_revision_id)
+ WHERE q.decision='approved' ORDER BY r.field_entry_id,r.version_no DESC
+), latest AS (
+ SELECT DISTINCT ON(field_revision_id) * FROM field_public_release ORDER BY field_revision_id,version_no DESC
+), eligible AS (
+ SELECT l.*,CASE WHEN l.province_code IS NOT NULL THEN field_summary_permitted(l.field_revision_id,l.released_at) ELSE false END can_list FROM latest l
+)
+SELECT l.release_ref,CASE WHEN can_list THEN l.province_code END AS province_code,
+ CASE WHEN can_list THEN l.public_title END AS public_title,CASE WHEN can_list THEN l.public_summary END AS public_summary,
+ l.report_revision_id,l.released_at,a.occurred_on,a.field_entry_id,a.field_revision_id,e.project_id,e.business_id,e.pillar_code,
+ CASE WHEN can_list AND field_media_permitted(l.media_asset_id,l.released_at) THEN l.media_asset_id END AS media_asset_id,
+ CASE WHEN can_list THEN l.photo_description END AS photo_description
+FROM eligible l JOIN approved a USING(field_revision_id) JOIN field_entry e USING(field_entry_id)
+LEFT JOIN project p USING(project_id) LEFT JOIN business b USING(business_id)
+WHERE p.archived_at IS NULL AND b.archived_at IS NULL AND (l.can_list OR l.report_revision_id IS NOT NULL)
+ AND NOT EXISTS(SELECT 1 FROM field_consent f JOIN consent c USING(consent_id) WHERE f.field_revision_id=a.field_revision_id AND c.withdrawn_at IS NOT NULL);
+GRANT EXECUTE ON FUNCTION field_media_permitted(bigint,timestamptz) TO intex_app;
+
+-- SQL-language permission helpers must resolve operational relations under the web pool too.
+ALTER FUNCTION field_media_permitted(bigint,timestamptz) SET search_path=src_course,pg_catalog;
+ALTER FUNCTION field_summary_permitted(bigint,timestamptz) SET search_path=src_course,pg_catalog;
+$migration$;
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='102_field_verified_photo_release.sql';
+  END IF;
+END $apply$;
+
+-- 103_field_session_stepup.sql
+DO $apply$
+BEGIN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='103_field_session_stepup.sql') THEN
+    EXECUTE $migration$-- A second factor for the existing staff session, without duplicating passwords or identities.
+-- Its authenticated encryption key is configured outside PostgreSQL by the operator.
+CREATE TABLE field_mfa_enrollment (
+ account_id bigint PRIMARY KEY REFERENCES account,
+ sealed_secret text NOT NULL,
+ enrolled_at timestamptz,
+ last_counter bigint,
+ pending_session text,
+ pending_until timestamptz,
+ CHECK((enrolled_at IS NULL AND pending_session IS NOT NULL AND pending_until IS NOT NULL AND last_counter IS NULL)
+   OR (enrolled_at IS NOT NULL AND pending_session IS NULL AND pending_until IS NULL AND last_counter IS NOT NULL))
+);
+CREATE TABLE field_mfa_proof (
+ session_hash text NOT NULL CHECK(length(session_hash)=64),
+ account_id bigint NOT NULL REFERENCES field_mfa_enrollment,
+ verified_at timestamptz NOT NULL,
+ expires_at timestamptz NOT NULL CHECK(expires_at>verified_at),
+ PRIMARY KEY(session_hash,account_id)
+);
+CREATE TABLE field_mfa_recovery (
+ account_id bigint NOT NULL REFERENCES field_mfa_enrollment,
+ code_hash text NOT NULL CHECK(length(code_hash)=64),
+ PRIMARY KEY(account_id,code_hash)
+);
+GRANT SELECT,INSERT,UPDATE ON field_mfa_enrollment,field_mfa_proof TO intex_app;
+GRANT SELECT,INSERT,DELETE ON field_mfa_recovery TO intex_app;
+$migration$;
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='103_field_session_stepup.sql';
   END IF;
 END $apply$;
 COMMIT;

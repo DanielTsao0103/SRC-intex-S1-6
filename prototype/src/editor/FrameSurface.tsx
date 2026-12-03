@@ -7,10 +7,20 @@ import {
   type PointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import type { useMarquee } from './useMarquee';
 import type { EditingPreview } from './PageComposer';
 import { readElement, type useCanvasTransform } from './CanvasTransform';
 
 export const FrameContext = createContext<HTMLIFrameElement | null>(null);
+
+// Navigate from the host document. In WebKit a synthetic click inside the
+// sandbox can be ignored even when the mark is visible and correctly targeted.
+export function openSharedPicture(target: Element | null): boolean {
+  const slot = target?.closest<HTMLElement>('[data-site-picture]')?.dataset.sitePicture;
+  if (!slot || import.meta.env?.VITE_WEBSITE_API !== 'true') return false;
+  window.location.hash = '/admin/settings?task=website&media=' + encodeURIComponent(slot);
+  return true;
+}
 
 /** Some browsers also silence the parent app's React listeners inside a
  * sandboxed preview. Keep the sandbox and use controls in the host document. */
@@ -30,7 +40,7 @@ export function needsHostInput(doc: Document): boolean {
 
 type Transform = ReturnType<typeof useCanvasTransform>;
 
-export function FrameSurface({ editing, transform }: { editing: EditingPreview; transform: Transform }) {
+export function FrameSurface({ editing, transform, marquee }: { editing: EditingPreview; transform: Transform; marquee: ReturnType<typeof useMarquee> }) {
   const frame = useContext(FrameContext);
   const area = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
@@ -44,7 +54,10 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
     function sync() {
       if (!region || !spacer || !doc || !view) return;
       spacer.style.height = Math.ceil(doc.documentElement.scrollHeight * scale()) + 'px';
-      region.scrollTop = view.scrollY * scale();
+      // WebKit rounds the scaled scroll position. Feeding that fraction back
+      // through onScroll on every edit slowly moves the artwork under the pointer.
+      const top = view.scrollY * scale();
+      if (Math.abs(region.scrollTop - top) >= 1) region.scrollTop = Math.round(top);
     }
     sync();
     const resize = new ResizeObserver(sync);
@@ -58,8 +71,9 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
     return doc?.elementFromPoint((event.clientX - rect.left) / scale(), (event.clientY - rect.top) / scale());
   }
   function down(event: PointerEvent) {
-    if (!editing.inspect || event.pointerType === 'touch') return;
+    if (!editing.inspect) return;
     const node = hit(event);
+    if (marquee.start(event, node) || event.shiftKey || event.pointerType === 'touch') return;
     const handle = node?.closest<HTMLElement>('.canvas-transform button');
     if (handle && editing.element) {
       const selected = doc?.querySelector<HTMLElement>(
@@ -76,8 +90,9 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
     if (el && section && el.dataset.editKind !== 'image') transform.begin(event, section, el, 'move');
   }
   function choose(event: MouseEvent) {
-    if (transform.consumeClick()) return;
+    if (marquee.consumeClick() || transform.consumeClick()) return;
     const node = hit(event);
+    if (editing.inspect && openSharedPicture(node ?? null)) return;
     const section = node?.closest<HTMLElement>('[data-section-id]')?.dataset.sectionId;
     const element = node?.closest<HTMLElement>('[data-edit-id]');
     const details = node?.closest('summary')?.closest('details');
@@ -91,16 +106,21 @@ export function FrameSurface({ editing, transform }: { editing: EditingPreview; 
       return;
     }
     const value = readElement(element);
-    if (event.type === 'dblclick') editing.editText?.(section, value);
+    if (event.shiftKey) editing.toggleElement?.(section, value);
+    else if (event.type === 'dblclick') editing.editText?.(section, value);
     else editing.selectElement?.(section, value);
   }
   return createPortal(
     <div
       className="canvas-input"
+      data-box-select={editing.inspect && editing.marquee || undefined}
       ref={area}
       aria-hidden="true"
       onScroll={(e) => {
-        view.scrollTo({ top: e.currentTarget.scrollTop / scale(), behavior: 'instant' });
+        const factor = scale();
+        if (factor && Math.abs(e.currentTarget.scrollTop - view.scrollY * factor) >= 1) {
+          view.scrollTo({ top: e.currentTarget.scrollTop / factor, behavior: 'instant' });
+        }
         transform.refresh();
       }}
       onPointerDown={down}

@@ -470,6 +470,25 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   assert.deepEqual(rows, [{ owner: 'staff_auth:' + staff.Admin.id, reference_only: true, responses: 1, contacts: 1, notes: 2, revisions: 1 }]);
 }
 
+test('staff audit lookup preserves the identity after field access is activated', async (t) => {
+  const port = Number(process.env.INTEX_TEST_PGPORT);
+  assert.ok(Number.isInteger(port) && port > 0, 'Use the disposable PostgreSQL fixture');
+  const fixture = { host: '127.0.0.1', port, database: 'intex' };
+  const runtime = new pg.Pool({ ...fixture, user: 'intex_app', password: 'intex_ci_only' });
+  const owner = new pg.Pool({ ...fixture, user: 'postgres', password: 'intex_fixture_only' });
+  t.after(() => Promise.all([runtime.end(), owner.end()]));
+
+  const db = createDatabase(runtime);
+  const staff = { id: 'audit-' + randomBytes(8).toString('hex'), displayName: 'Field audit fixture' };
+  const lookup = () => db.transaction(query => actorId(query, staff));
+  const original = await lookup();
+  assert.equal((await owner.query(
+    'UPDATE src_course.account SET disabled_at=NULL WHERE account_id=$1 AND disabled_at IS NOT NULL',
+    [original],
+  )).rowCount, 1);
+  assert.equal(await lookup(), original);
+});
+
 test('inquiry CSV quotes human-readable fields and keeps spreadsheet operators as text', () => {
   assert.equal(inquiryCsvCell(null), '""');
   assert.equal(inquiryCsvCell('Staff, "A"'), '"Staff, ""A"""');

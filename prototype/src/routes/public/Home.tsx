@@ -1,9 +1,11 @@
+import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
 import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
 import { ServiceGallery } from './Journeys';
 import { useId, useState } from 'react';
-import { Landscape } from '../../components/Landscape';
+import { DeferredPhoto } from '../../components/DeferredPhoto';
+import { pictureCredit, pictureProps, useSectionPictures } from '../../components/SitePictures';
 import { Reveal } from '../../components/Reveal';
 import { pillars, resultsMessage, type InquiryType } from '../../fixtures/public';
 import { zeffyDonationUrl } from '../../config/donations';
@@ -38,6 +40,54 @@ function SupportSection() {
   );
 }
 
+function PillarGrid() {
+  const pictureFor = useSectionPictures();
+  const cards = pillars.map(pillar => ({
+    ...pillar, slot: `pillar-${pillar.slug}`, picture: pictureFor(`pillar-${pillar.slug}`),
+  }));
+  return <>
+    <div className="pillar-grid">{cards.map(({ slug, name, slot, picture }, index) =>
+      <Reveal key={slug} className="pillar-reveal">
+        <article className="pillar-card">
+          <a className="pillar-photo" href={`#/pillars/${slug}`} aria-label={`Explore ${name.toLowerCase()}`}>
+            <DeferredPhoto {...pictureProps(slot, `${name} pillar photo`, picture, photos[index])}
+              className="landscape" width={1000} height={slug === 'education' ? 750 : 1333} decoding="async" />
+            <span className="round-arrow" aria-hidden="true">↗</span>
+          </a>
+          <div className="pillar-number">0{index + 1}</div>
+          <div className="pillar-caption">
+            <EditableElement id={`${slot}-title`} as="h3">{name}</EditableElement>
+            <EditableElement id={`${slot}-description`} as="p">{descriptions[index]}</EditableElement>
+            <EditableElement id={`${slot}-action`} as="a" className="text-link" href={`#/pillars/${slug}`}>Explore {name.toLowerCase()} <span aria-hidden="true">→</span></EditableElement>
+          </div>
+        </article>
+      </Reveal>
+    )}</div>
+    {cards.map(({ slot, name, picture }) => picture &&
+      <p key={slot} className="content-note">{name} · {pictureCredit(picture)}</p>)}
+    {cards.some(card => !card.picture) && <p className="content-note">Photos: <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, location and consent for the people shown.</p>}
+  </>;
+}
+
+function AccountabilitySection() {
+  const pictureFor = useSectionPictures();
+  const picture = pictureFor('accountability-background');
+  return <section className="accountability-section">
+    <DeferredPhoto {...pictureProps('accountability-background', 'Accountability background', picture, 'island-coast')}
+      className="landscape" width={1800} height={1200} decoding="async" />
+    <div className="night-shade" />
+    <Reveal>
+      <EditableElement id="accountability-kicker" as="p" className="section-kicker">Results and accountability</EditableElement>
+      <EditableElement id="accountability-heading" as="h2">Good intentions.<br /><em>Clear evidence.</em></EditableElement>
+      <EditableElement id="accountability-description" as="p">Headline results as of November 2026, from SR&C program data. Funding is reported monthly to donors and authorities.</EditableElement>
+      <EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement>
+    </Reveal>
+    <div className="accountability-grid">{[['977', 'children and youth in school'], ['105', 'water and sanitation stations built'], ['110', 'local employees']].map(([number, label]) => <Reveal key={label}><h3>{number}</h3><p>{label}</p></Reveal>)}</div>
+    <p className="content-note">{resultsMessage} Funds raised and spent: <mark className="needed">ADDITIONAL INFO NEEDED</mark> · <a href="#/impact">See the impact map</a></p>
+    {picture && <p className="content-note">{pictureCredit(picture)}</p>}
+  </section>;
+}
+
 export function Home({ headline }: { headline: string }) {
   return <div className="cirro-home"><PageComposer page="home">
     <section className="island-hero" aria-label="Welcome to SR&C">
@@ -51,20 +101,19 @@ export function Home({ headline }: { headline: string }) {
       <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
     </section>
 
-    <section className="intro-section section-space"><Reveal><EditableElement id="intro-kicker" as="p" className="section-kicker"><span /> Our mission</EditableElement><h2><EditableText field="title">Uplifting families in the Solomon Islands.</EditableText></h2><p><EditableText field="body">Solomon Rise and Care Association bridges the gap between need and opportunity, so families can live with dignity, faith and self-reliance. We keep children in school, provide clean water, repair homes and create jobs for local people.</EditableText></p><EditableElement id="intro-about-action" as="a" className="text-link" href="#/about">Get to know SR&amp;C <span aria-hidden="true">↗</span></EditableElement><small className="content-note">Founded in 2025 · Based in Honiara, Solomon Islands</small></Reveal></section>
+    <MissionOverview />
 
     <ProspectiveCollaborators />
 
     <section className="pillar-section section-space"><Reveal><div className="section-heading"><div><EditableElement id="pillars-kicker" as="p" className="section-kicker">Our three pillars</EditableElement><EditableElement id="pillars-heading" as="h2">Education, basic human needs and job creation.</EditableElement></div><EditableElement id="pillars-description" as="p">Each pillar supports the others, with strong families at the center.</EditableElement></div></Reveal>
-      <div className="pillar-grid">{pillars.map((pillar, index) => <Reveal key={pillar.slug} className="pillar-reveal"><article className="pillar-card"><a className="pillar-photo" href={`#/pillars/${pillar.slug}`} aria-label={`Explore ${pillar.name.toLowerCase()}`}><Landscape image={photos[index]} /><span className="round-arrow" aria-hidden="true">↗</span></a><div className="pillar-number">0{index + 1}</div><div className="pillar-caption"><EditableElement id={`pillar-${pillar.slug}-title`} as="h3">{pillar.name}</EditableElement><EditableElement id={`pillar-${pillar.slug}-description`} as="p">{descriptions[index]}</EditableElement><EditableElement id={`pillar-${pillar.slug}-action`} as="a" className="text-link" href={`#/pillars/${pillar.slug}`}>Explore {pillar.name.toLowerCase()} <span aria-hidden="true">→</span></EditableElement></div></article></Reveal>)}</div>
-      <p className="content-note">Photos: <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, location and consent for the people shown.</p>
+      <PillarGrid />
     </section>
 
     <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body">About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
 
     <SupportSection />
 
-    <section className="accountability-section"><Landscape image="island-coast" /><div className="night-shade" /><Reveal><EditableElement id="accountability-kicker" as="p" className="section-kicker">Results and accountability</EditableElement><EditableElement id="accountability-heading" as="h2">Good intentions.<br /><em>Clear evidence.</em></EditableElement><EditableElement id="accountability-description" as="p">Headline results as of November 2026, from SR&C program data. Funding is reported monthly to donors and authorities.</EditableElement><EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement></Reveal><div className="accountability-grid">{[['977', 'children and youth in school'], ['105', 'water and sanitation stations built'], ['110', 'local employees']].map(([number, label]) => <Reveal key={label}><h3>{number}</h3><p>{label}</p></Reveal>)}</div><p className="content-note">{resultsMessage} Funds raised and spent: <mark className="needed">ADDITIONAL INFO NEEDED</mark> · <a href="#/impact">See the impact map</a></p></section>
+    <AccountabilitySection />
 
     <ServiceGallery />
 

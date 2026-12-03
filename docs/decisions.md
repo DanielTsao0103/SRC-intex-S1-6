@@ -8,6 +8,36 @@
 
 **Confirmed by Daniel.** Admin-created accounts must enroll an authenticator before first access and provide a fresh code on every subsequent login. This supersedes the optional password rollout and earlier US-only idea. The rule follows all staff roles regardless of location. Existing verified sessions can continue until sign-out, revocation or expiry. Guest inquiries and donations remain open. [Decision, evidence and rollout](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).
 
+## December 3, 2026 - Set motion directly on the selected item
+
+**Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
+
+## December 3, 2026 - Website images and visitor verification
+
+Keep uploaded artwork and photos in a private staff library until an active website or page revision references them. Preserve the separate draft action. Verify the exact publication through the visitor endpoint before confirming success. See [Image editing and publication checks](handoffs/2026-12-03-site-images.md) for limits, review and rollback.
+
+## Employee MFA coverage update
+
+**December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. The latest private owner query found linked versus active totals of Admin 0/4, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.
+
+**Still blocked.** Management must privately verify all five active usernames, roles and invitation destinations. The identity administrator verifies or invites each approved employee and confirms the canonical username and immutable provider subject. Seth’s database owner links the existing records and returns fresh aggregate coverage. The release operator needs an exact isolated HTTPS origin, approved test identities and an independent recovery operator. Rehearse linked Admin access, invitation, first password change, authenticator enrollment, fresh code after sign-out, role access, lost-phone recovery, application and staff readiness, and rollback with MFA intact. The [pinned handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner) governs the release process. Daniel owns the cutover. No activation is authorized by this update.
+
+## December 3, 2026 - Staff MFA readiness review
+
+**Team update from Seth, relayed by Daniel.** Seth reports a production staff pool and confidential client. This supersedes the earlier staging-only inventory for planning. Verify the existing resources and runtime permissions before considering any provisioning. Seth’s agent owns the database work. The [course brief](sources/2026-12-01/brief.txt#L90) requires staff MFA. The employee-only form and in-app authenticator are Daniel’s implementation choice.
+
+**Verified result and limits.** The signed-out staging page still offers “Continue to staff sign-in.” Its [runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) describes an older callback build with synthetic staff. Seth reports enrollment, repeat login, recovery, rejection of the old code and sign-out passed there. Repeating that demo is optional. Its temporary recovery access applies to staging only.
+
+**Remaining work from the [production handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner).** Management verifies each active employee’s exact username, role and invitation inbox privately, including the new Admin. The identity administrator verifies the production identity and immutable subject. Seth’s database owner confirms migrations 002 and 003, links existing rows and reports active and linked totals by role with at least one linked Admin. Resolve exceptions without email-only matching or duplicate employees. Confirm server secret access and invitation permissions. On isolated HTTPS, test the release candidate with approved accounts and an independent recovery operator. Cover linked Admin access, invitation, first password change, enrollment, fresh code after sign-out, role permissions, recovery, readiness and an MFA-capable rollback. Daniel owns the launch decision.
+
+## December 3, 2026 - Defer the Mission poster on smaller phones
+
+Use the existing deferred photo component when the Mission poster is more than 320 pixels below the viewport. See [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) for the measured reason and rollback.
+
+## December 3, 2026 - Edit motion paths and groups on the canvas
+
+Keep the Mission scroll effect local to the intro. Use the existing page document for per-layer paths and section groups. Stack columns on smaller screens and keep the player still during use. See [Mission and editor verification](handoffs/2026-12-03-mission-studio.md).
+
 ## December 3, 2026 - Prepare the site to read scroll paths, groups and copies
 
 Keep animation paths and group membership in the existing versioned page document. Stage the optional overview video and reader first. The future community film remains a separate deliverable. See [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md).
@@ -157,6 +187,10 @@ Daniel requested a separate staging or local environment for staff phone enrollm
 ## Repeat public submitter matching
 
 **Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+## Complete field workflow and prepared consent release — 2026-12-03T04:18:14Z
+
+**Confirmed Drew direction:** finish all seven checklist areas; no Android phone is available; prepare independently verified consent/guardian-cleared photo publication. **Assistant implementation decision:** retain existing staff identities/pool/roles and immutable capture receipts; use additive owner migrations102/103 for guarded media release and session second-factor state. Keep independent consent verification, review and Admin release separate; approval alone does not replace an existing public version. **Verified local results and limits:** native desktop ten-entry recovery/lost-ACK proof, restricted PostgreSQL journey and six Lighthouse100 screens; production activation/device/manual/restore gates remain open. This supersedes earlier statements that four-type/photo/review/public integration is unimplemented locally, not the earlier dated deployment receipts. [Handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance](backend/field-acceptance.md).
+
 
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
@@ -783,3 +817,35 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 interrupted delivery
 
 Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.
+
+## December 3 — Drew resumed field completion and requested three independent QA rounds
+
+**Confirmed decision — Drew:** resume the paused low-bandwidth field app, follow existing requirements strictly, finish admin/database integration, test adversarially/fix failures and run three independent QA rounds. Supersedes the earlier pause, not owner/device/acceptance gates. **Verified local result:** all three AI rounds completed with reproducible vault/queue/recovery/filter/MFA/backup/logout fixes, separately exercised by parent database/native-browser tests. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md), [audit](verification/2026-12-03-field/independent-review.json), [acceptance](backend/field-acceptance.md). Existing trusted Cognito MFA may satisfy field MFA; password mode retains the seal-key-backed fallback. No production activation, owner migration or physical acceptance is inferred from these results.
+
+## December 3 — Drew authorized field release integration
+
+**Confirmed decision — Drew:** merge the reviewed field app into the AWS database/admin release. Supersedes the unanswered proceed/owner-availability question; authenticated owner access is still required, and physical/manual/independent-human gates are not waived. Follow the existing separate owner migration/snapshot path and current PR/deployment rules. **Verified starting state:** PR28 mergeable/all four CI jobs pass; public existing DB readiness healthy; owner console sign-in required. [Release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md). No live state change is inferred from authorization or a readiness probe.
+
+## December 3 — Retain the verified AWS field-release target
+
+**Verified result / existing target retained:** after Drew completed sign-in, the visible account ends in2406; it is not project account754947719325 pinned by the release workflow and owner guide. Keep `intex-db`/`intex` in us-west-1 as the target. Do not infer approval to migrate to the other account or create replacement resources. The standard role-switch form is prepared with the project account only; an approved owner role or direct project login is still needed. [Access handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc). No live/source release change.
+
+## December 3 — Field launch handed off while AWS work stays paused
+
+**Confirmed decision — Drew:** use Daniel’s CloudShell; explicitly approve the described environment restart, then pause AWS work and request a ZIP for a teammate to launch. **Verified result:** correct project account reached, but credential retrieval returned500 and restart was denied for `cloudshell:StopEnvironment`; no restart or migration completed. This supersedes the account-mismatch blocker, not the separate owner migration controls. Package the exact existing source, shared dependencies, evidence and operator instructions; reconcile newer main/PR28 conflicts before release. [Transfer guide](handoffs/2026-12-03-drew-field-teammate-transfer.md), [access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). No AWS actions resumed by packaging.
+
+# December 3 AI privacy and activation
+
+**Confirmed direction from Drew:** integrate OpenRouter into the existing AWS staff application with backend credentials, human review, source-linked donor figures, logged overrides and manual fallback. **Implementation choice for review:** transmit fixed selections and boolean inquiry signals only; keep raw personal text and field stories inside the app. This limits reply specificity and classification accuracy. Default automatic intake triage off until competing models, expected labels, privacy terms and budget are reviewed. The [handoff](handoffs/2026-12-03-ai-live-integration.md) records the 21/30 synthetic result and the remaining production gate; it does not approve a model or claim the $5 target is guaranteed.
+
+# December 3 AI testing credential scope
+
+**Confirmed decision from Drew:** permit the existing local OpenRouter key to be stored in Daniel's AWS app for staff-triggered testing, including account access and charges. Keep automatic triage off. This does not settle SR&C production account ownership, model acceptance, privacy terms or the competing-model evaluation. [Release and remaining setup](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key). The successful deployment contains no key or IAM change.
+
+## AI setup permission boundary
+
+**Verified AWS finding; owner action pending:** the project deployment role can submit an environment update but CloudFormation denied `UpdateStack` on the existing Beanstalk stack. Retain the approved testing settings and automatic-triage-off flag; do not broaden IAM access without explicit confirmation. The [handoff](handoffs/2026-12-03-ai-live-integration.md#testing-setup-returned-aws-configuration-deployment-denied) provides the exact observed stack and a one-action policy proposal. A different-account Switch back option is not authorization to operate there. No production model approval is inferred from successful manual workflow checks.
+
+## AI retry authorization finding
+
+**Verified result / proposal distinguished:** reapplying the approved four AI settings passed the former CloudFormation action denial but failed with generic S3 Access Denied. Ask Seth to identify the actual template object and effective principal, then scope the fix; `s3:GetObject` is a troubleshooting candidate, not a confirmed complete permission list. Preserve `AI_AUTO_TRIAGE=false`. [Evidence and guidance](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial). No broad IAM grant is approved by this finding.

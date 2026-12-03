@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { playMotion } from './elementMotion';
-import type { ElementMotion, MotionEffect, MotionStep } from './model';
+import type { ElementMotion, MotionEffect, MotionPath, MotionStep } from './model';
+import { PathControls, type MotionTarget } from './PathControls';
 
 const effects: Record<MotionEffect, string> = {
   fade: 'Fade',
@@ -22,7 +23,11 @@ const slides = (effect: MotionEffect) => effect !== 'fade' && effect !== 'zoom';
 interface Props {
   motion?: ElementMotion;
   disabled: boolean;
-  change: (value?: ElementMotion) => void;
+  direct: boolean;
+  change: (value?: ElementMotion, phase?: keyof ElementMotion) => void;
+  defaultPath?: MotionPath;
+  targets: (phase: keyof ElementMotion) => MotionTarget[];
+  showInspector?: () => void;
   target: () => HTMLElement | null | undefined;
   showCanvas: () => void;
 }
@@ -59,7 +64,22 @@ function NumberField({ name, value, commit }: { name: Timing; value: number; com
   );
 }
 
-export function MotionInspector({ motion, disabled, change, target, showCanvas }: Props) {
+export function MotionInspector({ motion, disabled, direct, change, target, targets, showCanvas, showInspector, defaultPath }: Props) {
+  const path = motion?.path ?? defaultPath;
+  const [pathTab, setPathTab] = useState(!!path);
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDetailsElement>(null);
+  function revealPath() {
+    stop.current();
+    setPathTab(true);
+    setOpen(true);
+    if (panel.current) panel.current.open = true;
+    // Scroll only the inspector. The selected item must stay under the pointer.
+    requestAnimationFrame(() => {
+      const sheet = panel.current?.closest('.editor-inspector');
+      if (sheet && panel.current) sheet.scrollTop += panel.current.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    });
+  }
   const [phase, setPhase] = useState<Phase>(motion?.exit && !motion.enter ? 'exit' : 'enter');
   const step = motion?.[phase];
   const [note, setNote] = useState('');
@@ -67,13 +87,19 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
   useEffect(() => {
     setNote('');
     return () => stop.current();
-  }, [phase, motion, disabled]);
+  }, [phase, motion, disabled, pathTab]);
 
   function update(next?: MotionStep) {
     const result = { ...motion };
     if (next) result[phase] = next;
     else delete result[phase];
-    change(Object.keys(result).length ? result : undefined);
+    change(Object.keys(result).length ? result : undefined, phase);
+  }
+  function updatePath(next?: MotionPath | false) {
+    const result = { ...motion };
+    if (next === undefined) delete result.path;
+    else result.path = next;
+    change(Object.keys(result).length ? result : undefined, 'path');
   }
   function choose(effect: MotionEffect | '') {
     if (!effect) return update();
@@ -104,8 +130,13 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
     const frame = requestAnimationFrame(() => {
       if (!node.isConnected) return;
       node.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
-      const animation = playMotion(node, phase, step);
-      if (!animation) return;
+      const animations = targets(phase)
+        .map(({ node: item, motion }) => {
+          const effect = motion[phase];
+          if (effect && !item.closest('.visually-hidden')) return playMotion(item, phase, effect);
+        })
+        .filter((a): a is Animation => !!a);
+      if (!animations.length) return;
       const doc = node.ownerDocument;
       doc.body.dataset.playingMotion = 'true';
       // A sandboxed WebKit iframe can play an animation but suppress its finish event.
@@ -114,7 +145,7 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
       const cancel = () => {
         if (!active) return;
         active = false;
-        if (animation.playState !== 'finished') animation.cancel();
+        for (const a of animations) if (a.playState !== 'finished') a.cancel();
         delete doc.body.dataset.playingMotion;
         for (const source of [document, doc]) {
           source.removeEventListener('pointerdown', cancel, true);
@@ -127,22 +158,29 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
         source.addEventListener('keydown', cancel, true);
       }
       preference.addEventListener('change', cancel);
-      void animation.finished.then(cancel, cancel);
+      void Promise.allSettled(animations.map((a) => a.finished)).then(cancel);
       stop.current = cancel;
     });
     stop.current = () => cancelAnimationFrame(frame);
   }
 
-  const summary = motion?.enter && motion.exit ? 'In + out' : motion?.enter ? 'In' : motion?.exit ? 'Out' : 'Default';
+  const summary = path ? (path.trigger === 'scroll' ? 'Scroll path' : 'Motion path')
+    : motion?.enter && motion.exit ? 'In + out' : motion?.enter ? 'In' : motion?.exit ? 'Out' : 'Default';
   return (
-    <details className="inspector-fold motion-inspector" onToggle={(e) => { if (!e.currentTarget.open) stop.current(); }}>
-      <summary>Animation <span>{summary}</span></summary>
+    <details ref={panel} className="inspector-fold motion-inspector" onToggle={(e) => { setOpen(e.currentTarget.open); if (!e.currentTarget.open) stop.current(); }}>
+      <summary>Animation <span>{open && pathTab && !path ? 'Path' : summary}</span></summary>
       <fieldset disabled={disabled}>
         <legend className="visually-hidden">Element animation</legend>
         <div className="motion-phases" role="group" aria-label="Animation phase">
-          <button type="button" aria-pressed={phase === 'enter'} onClick={() => setPhase('enter')}>Entrance</button>
-          <button type="button" aria-pressed={phase === 'exit'} onClick={() => setPhase('exit')}>Exit</button>
+          <button type="button" aria-pressed={!pathTab && phase === 'enter'} onClick={() => { setPathTab(false); setPhase('enter'); }}>Entrance</button>
+          <button type="button" aria-pressed={pathTab} onClick={() => setPathTab(true)}>Path</button>
+          <button type="button" aria-pressed={!pathTab && phase === 'exit'} onClick={() => { setPathTab(false); setPhase('exit'); }}>Exit</button>
         </div>
+        <PathControls path={motion?.path} defaultPath={defaultPath} change={updatePath}
+          visible={open && pathTab} direct={direct && !disabled} reveal={revealPath}
+          target={target} targets={targets} showCanvas={showCanvas} showInspector={showInspector} />
+        {!pathTab && (
+        <>
         <label className="editor-field">
           Effect
           <select aria-label="Effect" value={step?.effect ?? ''} onChange={(e) => choose(e.target.value as MotionEffect | '')}>
@@ -171,6 +209,8 @@ export function MotionInspector({ motion, disabled, change, target, showCanvas }
             ? 'Plays as the element comes into view.'
             : 'Plays as you scroll past the element. Preview returns it to its place.')}
         </p>
+        </>
+        )}
       </fieldset>
     </details>
   );

@@ -314,7 +314,7 @@ async function publicSubmitter(query, id, payload, country, region) {
   return person.person_id;
 }
 
-export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false } = {}) {
+export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false, onCreated } = {}) {
   const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   const staff = requireStaff();
@@ -406,6 +406,8 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     if (result.limited) return fail(res.set('Retry-After', '3600'), 429, 'rate_limited');
     if (result.conflict) return fail(res, 409, 'conflict');
     res.status(201).location(`/api/v1/inquiries/${result.receipt.id}`).json({ data: result.receipt });
+    // Intake is already committed. AI failure must never lose or block the inquiry.
+    if (onCreated) void onCreated(result.receipt.id).catch(() => console.warn(JSON.stringify({ event: 'ai_triage_deferred' })));
   }));
 
   router.get('/inquiries', tls, staff, wrap(async (req, res) => {

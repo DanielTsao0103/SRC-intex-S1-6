@@ -35,10 +35,10 @@ test('authenticated field visits persist, replay safely and require independent 
   }
   const {rows:[target]}=await database.query(`INSERT INTO src_course.project(project_ref,name,description,status)VALUES($1,'Synthetic field project','Disposable API test','active')RETURNING project_id::text AS id`,[randomUUID()]);
   await database.query(`INSERT INTO src_course.project_pillar(project_id,pillar_code)VALUES($1,'EDU')`,[target.id]);
-  const app=express();app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap})}));
+  const app=express();app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap,security:{requireMfa:false}})}));
   const server=app.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>server.close(resolve)));await once(server,'listening');
   const origin=`http://127.0.0.1:${server.address().port}`;
-  const disabled=express();disabled.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:false,accountMap})}));
+  const disabled=express();disabled.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:false,accountMap,security:{requireMfa:false}})}));
   const disabledServer=disabled.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>disabledServer.close(resolve)));await once(disabledServer,'listening');
   async function request(method,path,headers={},body) {
     return fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json',...headers},body:body===undefined?undefined:JSON.stringify(body)});
@@ -96,7 +96,8 @@ test('authenticated field visits persist, replay safely and require independent 
     { ...payload, clientId: randomUUID(), operationId: randomUUID() });
   assert.equal(otherVisit.status, 200);
   assert.equal((await summary(reviewer)).pending, 1);
-  const restarted=express();restarted.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap})}));
+  const restarted=express();restarted.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap,security:{requireMfa:false}})}));
+
   const nextServer=restarted.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>nextServer.close(resolve)));await once(nextServer,'listening');
   const restartOrigin=`http://127.0.0.1:${nextServer.address().port}`;
   response=await fetch(restartOrigin+'/api/v1/field-entries/sync',{method:'POST',headers:{...sender,origin:restartOrigin,'content-type':'application/json'},body:JSON.stringify(payload)});
@@ -155,6 +156,8 @@ test('Admin explicitly pairs two training employees for one private visit and in
   const persisted = await (await request(setup, admin.headers)).json();
   assert.deepEqual(persisted, { enabled: true, configured: true, ...pair, project: 'Field training only · Education' });
   assert.equal((await request(setup, admin.headers, { recorderId: reviewer.id, reviewerId: recorder.id })).status, 409);
+  assert.equal((await request('/field/records/options',recorder.headers)).status,503,'Training does not enable operational capture');
+  assert.equal((await request('/public/field/results',{})).status,503,'Training does not enable operational public results');
   const info = await (await request('/field/bootstrap', recorder.headers)).json();
   assert.equal(info.trainingRole, 'recorder');
   assert.equal(info.targets.length, 1);

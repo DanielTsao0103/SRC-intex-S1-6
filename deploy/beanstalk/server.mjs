@@ -1,3 +1,4 @@
+import {compressedBuildFiles} from './staticFiles.mjs';
 import { readFileSync } from 'node:fs';
 import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +12,7 @@ import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
+import { registerAi } from './ai.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
@@ -121,7 +123,8 @@ if (database) {
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
-      registerInquiries(router, guards, database);
+      const ai = registerAi(router, guards, database);
+      registerInquiries(router, guards, database, { onCreated: ai.configured && process.env.AI_AUTO_TRIAGE === 'true' ? id => ai.generate({ inquiryRef: id, purpose: 'triage', requestId: 'auto-intake-triage-v1' }) : undefined });
     },
   });
   if (cognito && !cognito.inApp) {
@@ -137,6 +140,7 @@ if (database) {
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
+app.use(compressedBuildFiles(fileURLToPath(new URL('./dist/', import.meta.url))));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
 const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {

@@ -2,6 +2,8 @@
 
 This directory contains the applied SR&C schema through `101_android_pairing.sql`, its 35 migration sources, the generated installer, restricted runtime grants, and the physical catalog. The [live receipt](../../docs/handoffs/2026-12-02-live-db-migration.md) records the reported install on private PostgreSQL `intex-db`. The two existing `staff_auth` tables coexist with `src_course`. The pinned staff-auth migration is attributable to [PR 20](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/20).
 
+**Prepared locally, not owner-applied:** migrations `102_field_verified_photo_release.sql` and `103_field_session_stepup.sql` extend the installer to 37 sources / 121 tables / 740 columns / 226 foreign keys / 27 views. Migration 102 permits independently verified consent/guardian-cleared photo releases; 103 binds MFA enrollment/proofs/recovery hashes to existing domain accounts. Existing 001–101 bytes are preserved. The live receipt above does not establish these drafts are installed. See the [field handoff](../../docs/handoffs/2026-12-02-drew-field-completion.md).
+
 To implement a feature, consult the [table guide](table-guide.md), [field reference](verification/data-dictionary.md), and [app integration guide](../../docs/backend/aws-intex-db-integration.md).
 
 ## Schema changes

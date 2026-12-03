@@ -69,7 +69,8 @@ export class PathPlayback {
 
   update(view: Window, center: number, visible: boolean) {
     const { node, path, pair } = this;
-    if (pair && view.innerWidth <= 900) {
+    // Keep the transcript and player still while a visitor reads or watches.
+    if (pair && (view.innerWidth <= 900 || pair.querySelector('details[open], video:not([hidden])'))) {
       if (this.animation) this.cancel();
       return;
     }

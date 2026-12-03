@@ -1,0 +1,27 @@
+.staff-site .visual-editor .box-select {
+  background: transparent; color: #344155; border: 1px solid #c2ccd8;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.staff-site .visual-editor .box-select[aria-pressed=true] { background: #155bbb; border-color: #155bbb; color: white; }
+.visual-editor .box-select::before { content: ""; border: 1.5px dashed currentColor; width: 13px; height: 11px; border-radius: 2px; }
+.visual-editor .layer-tools { margin-bottom: 10px; }
+.visual-editor .layer-count { display: flex; align-items: center; gap: 6px; justify-content: space-between; color: #104fa4; font-size: 13px; margin-block: 8px; }
+.visual-editor .layer-menu summary { font-size: 13px; font-weight: 500; color: #344155; cursor: pointer; padding-block: 7px; }
+.visual-editor .layer-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.staff-site .visual-editor .layer-actions button, .staff-site .visual-editor .layer-count button {
+  min-height: 34px; padding: 6px 9px; font-size: 12px; color: #123d76; background: #ecf3fc; border: 0; border-radius: 7px;
+}
+.staff-site .visual-editor .layer-tools button:hover { background: #dae9fa; }
+.editor-canvas [data-selected-member] { outline: 1.5px solid #1864e9; outline-offset: 2px; }
+.editor-canvas[data-playing-motion] [data-selected-member] { outline-color: transparent !important; }
+.editor-canvas [data-box-select], .editor-canvas [data-box-select] [data-edit-id], .canvas-input[data-box-select] {
+  cursor: crosshair !important; touch-action: none !important; user-select: none;
+}
+.editor-canvas .selection-marquee {
+  position: fixed; z-index: 2147483100; pointer-events: none; box-sizing: border-box;
+  border: 1.5px solid #155bbb; background: rgb(21 91 187 / 12%);
+}
+
+/* Scroll the header with the page while selecting, so it cannot cover the
+   first line or drag handle. Preview mode keeps the site's sticky header. */
+.editor-canvas.canvas-inspecting .public-site .site-header { position: relative; top: auto; }

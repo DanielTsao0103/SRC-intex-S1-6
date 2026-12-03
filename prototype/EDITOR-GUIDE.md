@@ -1,6 +1,6 @@
 # Website editor
 
-Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a narrow screen, tap the canvas to select an item. **Inspector** opens with its controls. Return to **Canvas** to see the result.
+Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choose the page and **Pages** to jump to a section. On a phone, tap an item to keep it on the canvas. Tap **Edit** for the inspector or **Animate** to move it directly.
 
 ## Change a page without publishing it
 
@@ -10,9 +10,17 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
 
+## Replace a logo or picture
+
+1. Open **Logos and menu photos** for header, footer, partner or menu artwork. You can also select a logo in the preview. For a page photo, click it on the canvas or select it from **Elements**. If another item covers the image, select the section first.
+2. Choose a reviewed image or select **Upload logo** or **Upload photo**. Use a PNG, JPEG or WebP up to 12 MB. Enter a short name, meaningful alt text, credit or owner, and the photo location. Use a verified Solomon Islands location and include source and license information with the credit. Only use permitted artwork and photos without identifiable people. Choose **Upload and use**. The file stays in the staff library even if you later undo the change.
+3. If the editor lists photos needing review, replace each one or choose **Use approved replacements** to preview landscapes in those positions. **Undo** restores the previous choices. Check the crop, credits and contrast at desktop and phone sizes.
+4. Choose **Save & publish** to make the entire current page or settings draft live. To work privately, choose **Save draft** or **Save website settings**. Later, choose **Publish** or **Publish website settings**. Page edits and shared settings publish separately. Review any existing draft before publishing.
+5. Wait for confirmation and check **View public page**. If confirmation fails, reload the public address and compare it with the saved draft before trying again. To remove a shared mark, choose **Restore original** and publish again.
+
 ## Animate an element
 
-Select an item on the canvas or in **Elements**, then open **Animation** in the inspector. On a phone, tap the item to open the inspector.
+To set positions by dragging, use [Start and End](#set-a-start-and-end-position). For a preset like Fade, select the item and open **Animation** in the inspector. On a phone, tap **Edit** after selecting the item.
 
 1. Choose **Entrance** or **Exit**. Each has its own settings. For example, choose **Slide up** for the entrance and **Fade** for the exit.
 2. Choose an effect and adjust **Duration** for speed or **Delay** for how long to wait. Both use milliseconds. A slide also has a **Distance** in pixels. Press Enter or leave a field to apply it.
@@ -22,6 +30,47 @@ Select an item on the canvas or in **Elements**, then open **Animation** in the 
 An entrance plays when the item first appears. An exit plays near the edge as you scroll past. With both set, the entrance replays when the item comes back into view. If you stop scrolling partway through an exit, the item returns so it stays readable. If Reduce Motion is on, the item stays still.
 
 Animations apply across screen sizes. Text intended only for screen readers stays editable without motion controls. When an item has an entrance, its surrounding group no longer fades in over it. Choosing **Page default** restores the original entrance, which can include movement built into the template. Choosing **None** clears the exit.
+
+## Set a start and end position
+
+1. Select an item and choose **Animate** beside it. **Start** is already selected. Drag the item to where it should begin. Release to set that point.
+2. Choose **End** and drag the same item to where it should finish. Leave End in place if it should finish in its normal spot. The solid outline follows the active point and the dashed outline shows the other position.
+3. Choose when to move, then press **Play**. Use **Done** to return to normal editing. **Save draft** keeps the change private. Use **Save & publish** after review.
+
+The coordinates beside the item and in the inspector update as you drag. On a phone, use the numbers next to the item or tap **Inspector** for precise values. Escape cancels a drag. Each completed drag is one **Undo** step. Opening and closing Animate alone leaves the draft unchanged.
+
+If a point is off the canvas, drag the **Start** or **End** button itself to bring it back. Focus either button to nudge with the arrow keys. Hold Shift for ten-unit steps. A faded item stays partly visible while you position it. Playback uses its true opacity.
+
+To edit the homepage example, choose **Home → Our purpose → Animate text** or **Animate video**. Each column has its own settings.
+
+| Movement trigger | When it moves |
+| --- | --- |
+| Page load | Once when the page opens. A layer below the fold can finish before you see it. |
+| On entry | Once when the layer first enters the screen. |
+| At scroll line | Once when its center reaches the start line. Use 50% for the middle of the screen. |
+| While scrolling | As you scroll from the start line to the end line. Scroll back to reverse. |
+
+1. For precise adjustments, open **Animation → Path**. Choose **Edit points on canvas** to continue dragging.
+2. Fine-tune X, Y and opacity. Zero means the resting position. Positive X goes right and positive Y goes down. Percentage offsets use the element’s own width and height. Set both end offsets to zero to finish in the normal layout.
+3. For timed movement, choose a duration, delay and easing. For scrolling, use two lines measured from the top of the screen. The start line must be lower on the screen, with a larger percentage. A group uses its shared center.
+4. Drag **Preview** to inspect any point or choose **Play path**. Use **Preview mode** to test actual scrolling. Check phone and desktop and save the draft. **Remove** disables a path. **Restore Mission path** returns a customized Mission column to its template settings.
+
+**Mission example.** The text starts 56% of its width to the right of its resting place, centered on the page. The video starts 106% to the right at zero opacity. Both arrive when the row center travels from 84% to 48% down the screen. Give both columns matching scroll lines to keep them together. At widths of 900 pixels or less they stack. Reduced motion, keyboard focus inside the row, an open transcript and video playback keep the layout still.
+
+## Select, group and copy
+
+Choose **Box select** above the canvas and drag across items in one section. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
+
+| Action | Mac | Windows |
+| --- | --- | --- |
+| Group or ungroup | Command-G or Command-Shift-G | Ctrl-G or Ctrl-Shift-G |
+| Copy or paste | Command-C or Command-V | Ctrl-C or Ctrl-V |
+| Duplicate | Command-D | Ctrl-D |
+| Paste style and motion | Command-Shift-V | Ctrl-Shift-V |
+
+The editor keeps a private clipboard in the current tab. Use the inspector menu when a browser reserves a shortcut. Copies of editable text and links appear at the end of the destination section and can be moved independently. A copied group stays grouped. **Remove copies** deletes only those copies. Use **Undo** to reverse a change. Pasting style and motion uses the first selected item and leaves the destination’s position, content and link intact.
+
+Photos keep their own framing controls. Media, interactive controls, protected records and decorative wrappers cannot be duplicated as text. A box around a wrapper and its contents selects the contents so movement is applied once. Use **Elements** to choose the whole wrapper.
 
 ## Frame a photo
 
