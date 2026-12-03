@@ -1,12 +1,14 @@
 import { existsSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { actorId } from './database.mjs';
+import { readImage, storeImage, uploadMetadata } from './editor-images.mjs';
 import { practicePath, readPracticePage } from './consent-practice.mjs';
 import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, initialEditor, retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { blankSection, homePictures, imageReferences, initialEditor, isUploadId, logos, menuPhotos,
+  retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
@@ -24,10 +26,22 @@ async function availableImages(query) {
   return result.rows.map(row => row.image_key);
 }
 
-function validate(id, document, images, { privateDraft = false } = {}) {
+async function validateImages(query, document, images) {
+  const refs = imageReferences(document);
+  const ids = refs.map(ref => ref.id).filter(isUploadId);
+  const uploads = await uploadMetadata(query, ids);
+  for (const ref of refs) {
+    if (ref.kind === 'photo' && images.includes(ref.id)) continue;
+    if (!uploads.some(item => item.id === ref.id && item.kind === ref.kind)) {
+      throw new EditorError(422, 'unavailable_image');
+    }
+  }
+}
+
+async function validate(query, id, document, images, { privateDraft = false } = {}) {
   if (id === '_website') {
     if (validateSite(document).length) throw new EditorError(422, 'invalid_settings');
-    return;
+    return validateImages(query, document, images);
   }
   if (!safeIdentifier(id) || (!Object.hasOwn(builtins, id) && !id.startsWith('page-')) ||
       !document?.meta || !document.template || validatePage(document).length ||
@@ -36,13 +50,14 @@ function validate(id, document, images, { privateDraft = false } = {}) {
   if (reserved.has(slug) || (originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
       (id === 'home' && (slug !== '/' || archived)) ||
       (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
+  // Only a private draft can retain a shipped template photo in its original
+  // slot. Additional named pictures on that section still require review.
+  const sections = privateDraft ? document.sections.map(section => {
+    const original = builtins[id]?.draft.sections.find(item => item.id === section.id);
+    return retainsTemplatePhoto(section, original) ? { ...section, image: undefined } : section;
+  }) : document.sections;
+  await validateImages(query, { ...document, sections }, images);
   for (const section of document.sections) {
-    if (section.image && !images.includes(section.image)) {
-      // A private edit may retain an original template photo in its original
-      // slot. This never grants publication rights or re-enables withdrawn media.
-      const original = builtins[id]?.draft.sections.find(item => item.id === section.id);
-      if (!privateDraft || !retainsTemplatePhoto(section, original)) throw new EditorError(422, 'unavailable_image');
-    }
     if (section.kind !== 'builtin') continue;
     const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);
     if (!original || JSON.stringify(original.fields) !== JSON.stringify(section.fields) ||
@@ -57,36 +72,74 @@ function validate(id, document, images, { privateDraft = false } = {}) {
 const aliases = `ARRAY(SELECT address FROM editor_address a WHERE a.content_page_id=c.content_page_id
   AND a.was_published ORDER BY address)`;
 
+// These are source constants shared with the editor's validator. Request data
+// and saved documents remain parameters and columns, never SQL fragments.
+const slots = value => "'" + JSON.stringify(value).replaceAll("'", "''") + "'::jsonb";
+const pageSlots = slots(Object.fromEntries(homePictures));
+const siteSlots = slots(Object.fromEntries([...logos.map(key => [key, 'logo']), ...menuPhotos.map(key => [key, 'photo'])]));
+
 // Use one statement snapshot. Navigation needs every eligible address, but only
 // the requested page and the website settings should cross the database connection.
 // Re-evaluate consent and image availability on every read, including aliases.
-async function publicPage(query, path) {
-  const { rows } = await query(`WITH pages AS MATERIALIZED (
+const publicPages = `WITH pages AS MATERIALIZED (
     SELECT c.editor_key AS id, c.archived_at, r.body, r.body::jsonb AS doc, ${aliases} AS aliases
     FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
     WHERE c.editor_key IS NOT NULL AND EXISTS (
       SELECT FROM content_revision cr JOIN publication p USING(content_revision_id)
       WHERE cr.content_page_id=c.content_page_id)
+  ), picture_refs AS MATERIALIZED (
+    SELECT p.id, ref.image, ref.kind, (section->>'hidden') IS DISTINCT FROM 'true' AS shown
+    FROM pages p CROSS JOIN LATERAL jsonb_array_elements(p.doc->'sections') section
+    CROSS JOIN LATERAL (
+      SELECT section->>'image' AS image, 'photo' AS kind
+      UNION ALL
+      SELECT value, CASE WHEN section->>'kind'='builtin' AND (p.doc->>'template'='home'
+        OR (p.doc->>'template'='volunteer' AND section->>'slot'='gallery'))
+        AND (${pageSlots} -> (section->>'slot')) ? key THEN 'photo' END FROM jsonb_each_text(section->'pictures')
+    ) ref WHERE nullif(ref.image, '') IS NOT NULL
+    UNION ALL
+    SELECT p.id, picture.value, CASE WHEN p.id='_website' THEN ${siteSlots} ->> picture.key END, true
+    FROM pages p CROSS JOIN LATERAL jsonb_each_text(p.doc->'pictures') picture
+  ), used_uploads AS MATERIALIZED (
+    SELECT DISTINCT ref.image, file.title
+    FROM picture_refs ref JOIN content_page asset ON asset.slug='@editor-image/' || ref.image
+    JOIN content_revision file ON file.content_page_id=asset.content_page_id AND file.version_no=1
+    WHERE ref.image ~ '^upload-[0-9a-f]{32}$' AND asset.editor_key IS NULL AND asset.archived_at IS NULL
+  ), available AS (
+    SELECT image, title::jsonb->>'kind' AS kind FROM used_uploads
+    UNION ALL SELECT image_key, 'photo' FROM (${approvedImages}) library
   ), eligible AS (
     SELECT *, doc #>> '{meta,slug}' AS slug,
       archived_at IS NULL AND body IS NOT NULL AND NOT (doc @> '{"meta":{"archived":true}}')
       AND NOT EXISTS (
-        SELECT FROM jsonb_array_elements(doc->'sections') section
-        WHERE nullif(section->>'image','') IS NOT NULL
-          AND section->>'image' NOT IN (${approvedImages})
+        SELECT FROM picture_refs ref WHERE ref.id=pages.id AND NOT EXISTS (
+          SELECT FROM available a WHERE a.image=ref.image AND a.kind=ref.kind)
       ) AS visible
     FROM pages
-  )
-  SELECT id, slug, aliases, visible,
-    CASE WHEN visible AND (id='_website' OR slug=$1 OR $1=ANY(aliases)) THEN body END AS body
-  FROM eligible`, [typeof path === 'string' ? path : null]);
+  )`;
+
+async function publicPage(query, path) {
+  const { rows } = await query(`${publicPages}
+  SELECT id, slug, aliases, visible, CASE WHEN requested THEN body END AS body,
+    CASE WHEN requested THEN ARRAY(
+      SELECT u.title FROM used_uploads u WHERE EXISTS (
+        SELECT FROM picture_refs r WHERE r.id=e.id AND r.shown AND r.image=u.image)
+    ) END AS uploads
+  FROM eligible e CROSS JOIN LATERAL (
+    SELECT visible AND (id='_website' OR slug=$1 OR $1=ANY(aliases)) AS requested
+  ) request`, [typeof path === 'string' ? path : null]);
   const hidden = [];
+  const uploads = new Map();
   const destinations = new Set(Object.values(builtins).filter(item => !item.published.meta.archived)
     .map(item => item.published.meta.slug));
   let site = null;
   let page = null;
   for (const row of rows) {
     const document = row.body && JSON.parse(row.body);
+    for (const title of row.uploads ?? []) {
+      const item = JSON.parse(title);
+      uploads.set(item.id, item);
+    }
     if (row.id === '_website') {
       if (document && !validateSite(document).length) site = document;
       continue;
@@ -103,7 +156,7 @@ async function publicPage(query, path) {
     if (document) page = { id: row.id, document };
   }
   if (!page && path === practicePath) page = await readPracticePage(query);
-  return { page, hidden, site, destinations: [...destinations] };
+  return { page, hidden, site, destinations: [...destinations], uploads: [...uploads.values()] };
 }
 
 // Keep attribution aligned with public navigation, including published aliases.
@@ -163,7 +216,7 @@ async function writePage(query, req, publish, images) {
   if (!publish && !settings && version === 0) allowedFields.push('copySource');
   if (!Number.isSafeInteger(version) || (publish && version === 0) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
     throw new EditorError(422, 'invalid_page');
-  if (!publish) validate(id, document, images, { privateDraft: true });
+  if (!publish) await validate(query, id, document, images, { privateDraft: true });
   // Serialize menu publication and page availability changes in the same transaction.
   if (publish) await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
   if (!version && !publish) {
@@ -191,7 +244,7 @@ async function writePage(query, req, publish, images) {
   if (publish) {
     if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');
     const saved = JSON.parse(latest.body);
-    validate(id, saved, images);
+    await validate(query, id, saved, images);
     if (settings) {
       const { destinations } = await publicPage(query, null);
       if (unavailableLinks(saved, destinations).length) throw new EditorError(422, 'unpublished_link');
@@ -223,14 +276,18 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
-  const handle = (action, { needsImages = true } = {}) => wrap(async (req, res) => {
+  const handle = (action, { needsImages = true, binary = false, status = 200 } = {}) => wrap(async (req, res) => {
     try {
       const result = await db.transaction(async query => {
         if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
         await query('SET LOCAL search_path = pg_catalog, src_course');
         return action(query, req, needsImages ? await availableImages(query) : undefined);
       });
-      res.json(result);
+      if (binary) {
+        if (!result) return fail(res, 404, 'unavailable_image');
+        return res.type(result.type).set('X-Content-Type-Options', 'nosniff').send(result.bytes);
+      }
+      res.status(status).json(result);
     } catch (error) {
       if (error instanceof EditorError) return fail(res, error.status, error.message);
       if (error.code === '23505') return fail(res, 409, 'stale_page');
@@ -241,9 +298,22 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   router.get('/public/pages', handle((query, req) => publicPage(query, req.query.slug), { needsImages: false }));
   router.get('/pages', secure, requireStaff({ roles }), handle(async (query, _req, images) => {
     const { destinations } = await publicPage(query, null);
-    return { pages: await drafts(query), site: (await drafts(query, '_website'))[0] ?? null, destinations, images };
+    const uploads = await uploadMetadata(query);
+    const photos = uploads.filter(item => item.kind === 'photo').map(item => item.id);
+    return { pages: await drafts(query), site: (await drafts(query, '_website'))[0] ?? null,
+      destinations, images: [...images, ...photos], uploads };
   }));
   const change = requireStaff({ roles, write: true });
+  router.post('/pages/images', secure, change, handle(async (query, req) => {
+    const image = await storeImage(query, req.body, req.session.user);
+    if (!image) throw new EditorError(422, 'invalid_image');
+    return image;
+  }, { needsImages: false, status: 201 }));
+  const imageRoute = pages => handle((query, req) =>
+    isUploadId(req.params.id) ? readImage(query, req.params.id, pages) : null,
+  { needsImages: false, binary: true });
+  router.get('/pages/images/:id', secure, requireStaff({ roles }), imageRoute());
+  router.get('/public/images/:id', imageRoute(publicPages));
   router.post('/pages/:id/draft', secure, change, handle((query, req, images) => writePage(query, req, false, images)));
   router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
 }

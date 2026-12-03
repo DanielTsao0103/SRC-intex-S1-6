@@ -1,3 +1,4 @@
+import { ImageLibraryProvider } from '../editor/ImageLibrary';
 import { hostedEditor, usePublication } from '../editor/hosted';
 import {FieldRedirect} from '../field/FieldRedirect';
 
@@ -79,9 +80,9 @@ export function App() {
     return <PublicPageNotice title="Page not found" />;
   }
 
-  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
+  return <ImageLibraryProvider uploads={publication.uploads}><Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
     destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}
-  </Layout>;
+  </Layout></ImageLibraryProvider>;
 }

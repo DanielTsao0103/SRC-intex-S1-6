@@ -188,7 +188,9 @@ def check(browser: Browser, origin: str) -> None:
         expect(page.locator('.editor-media summary')).to_be_focused()
         page.get_by_role('button', name='Use ' + photo, exact=True).click()
     expect(page.locator('.editor-review')).to_have_count(0)
-    expect(publish).to_be_disabled()
+    # Once all reviews pass, staff can publish the edited draft in one step or keep it private.
+    expect(page.get_by_role('button', name='Save & publish', exact=True)).to_be_enabled()
+    expect(publish).to_have_count(0)
     save.click()
     expect(publish).to_be_enabled()
     publish.click()

@@ -2,6 +2,10 @@
 
 **December 3 · AWS field release candidate reconciled.** The existing Beanstalk environment is healthy and serves the practice field app. The complete field release remains pending schema-owner review, verified live migration/configuration and hosted acceptance. See the [release preflight](ai-work-log.md#2026-12-03t184504z-seth-field-aws-release-preflight).
 
+**December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
+
+**December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Seth reports production Cognito, scoped permissions and migrations 002 and 003 are complete. Linked employees remain 0 of 4, including 0 of 3 Admins. The isolated HTTPS rehearsal is pending. Keep [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) in draft. Local integration checks do not establish live readiness.
+
 **December 3 · Staff MFA release remains on hold.** Seth reports that production Cognito now exists. The [staging runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) covers an earlier hosted sign-in. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) still needs verified production employee links and a separate HTTPS rehearsal of its in-app flow. See the [readiness review](decisions.md#december-3-2026---staff-mfa-readiness-review).
 
 **December 3 · Defer the Mission poster on smaller phones.** [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) records the live workshop check and the follow-up for a slow connection. The video still requires Play.
@@ -1094,3 +1098,11 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.
 Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28); review/CI and owner activation remain separate. Drew offered waiting for AWS access; live field setup is on hold. Local impact/admin/pillar cold audits now pass under the documented throttle. [Receipt and limits](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+# December 3 AI integration candidate
+
+**Verified locally; activation pending.** Drew requested integration into Daniel's connected AWS app. The [AI handoff](handoffs/2026-12-03-ai-live-integration.md) describes real inquiry triage/reply review, Admin donor drafts, persisted corrections/approvals and manual fallback using the existing database. All 26 frontend suites, 21 existing PostgreSQL checks and four AI checks passed. A privacy-filtered live Haiku test returned valid JSON on 30/30 synthetic inquiries but matched all expected labels on 21/30. Competing-model evaluation, privacy/account approval and hosted acceptance remain open. Automatic triage defaults off; no AWS key or IAM change has been made. Source, merge and deployment status must be recorded separately from these local checks.
+
+# December 3 AI release verified
+
+**Verified deployed:** [PR #69](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/69), commit `9f37af1`, is on Daniel's existing `intex-web` AWS application. The [release receipt](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key) records all passing CI jobs, the deployed version, two consecutive Green/database/staff checks and signed-out API protection. Drew approved the existing OpenRouter key for staff-triggered testing, but it has not been stored: CloudShell credentials failed and browser upload requires a user-controlled extension permission. Hosted staff sign-in and generation acceptance remain pending. Manual mode is available; automatic triage remains off. This supersedes the candidate-only publication status above without approving a production model.

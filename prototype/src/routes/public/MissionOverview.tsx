@@ -1,6 +1,7 @@
 import { useContext, useRef, useState } from 'react';
 import { EditableElement, EditableText, PreviewContext } from '../../editor/PageComposer';
 import { DeferredPhoto } from '../../components/DeferredPhoto';
+import { pictureCredit, pictureProps, useSectionPictures } from '../../components/SitePictures';
 import { Reveal } from '../../components/Reveal';
 import './missionOverview.css';
 
@@ -9,6 +10,8 @@ const media = import.meta.env.BASE_URL + 'media/mission-overview.mp4';
 /** The MP4 is only requested after a visitor deliberately starts playback. */
 function OverviewPlayer() {
   const editing = useContext(PreviewContext);
+  const pictureFor = useSectionPictures();
+  const poster = pictureFor('mission-poster');
   const player = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -30,7 +33,8 @@ function OverviewPlayer() {
         {(!started || failed) && (
           <button type="button" className="mission-play"
             onClick={play} tabIndex={editing?.inspect ? -1 : 0}>
-            <DeferredPhoto src={import.meta.env.BASE_URL + 'images/island-coast.webp'} alt="" width="1600" height="1100" />
+            <DeferredPhoto {...pictureProps('mission-poster', 'Mission video poster', poster, 'island-coast')}
+              aria-hidden="true" width="1600" height="1100" />
             <span className="mission-triangle" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5Z" fill="currentColor" /></svg>
             </span>
@@ -46,6 +50,7 @@ function OverviewPlayer() {
       <figcaption>
         <details>
           <summary>Transcript and credits</summary>
+          {poster && <p>Video poster · {pictureCredit(poster)}</p>}
           <p>Over views of Uepi and Marovo Lagoon, the SR&amp;C shell appears with the following words. There is no audio.</p>
           <p>Solomon Rise and Care. Uplifting families in the Solomon Islands.</p>
           <p>Education. Helping children stay in school. Basic human needs. Clean water and safer homes. Job creation. Creating opportunities for local work.</p>

@@ -1,5 +1,15 @@
 # Decision register
 
+## December 3, 2026 - Website images and visitor verification
+
+Keep uploaded artwork and photos in a private staff library until an active website or page revision references them. Preserve the separate draft action. Verify the exact publication through the visitor endpoint before confirming success. See [Image editing and publication checks](handoffs/2026-12-03-site-images.md) for limits, review and rollback.
+
+## Employee MFA coverage update
+
+**December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. Linked versus active totals are Admin 0/3, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.
+
+**Still blocked.** Management must privately verify all four usernames, roles and invitation destinations. The identity administrator verifies or invites each approved employee and confirms the canonical username and immutable provider subject. Seth’s database owner links the existing records and returns fresh aggregate coverage. The release operator needs an exact isolated HTTPS origin, approved test identities and an independent recovery operator. Rehearse linked Admin access, invitation, first password change, authenticator enrollment, fresh code after sign-out, role access, lost-phone recovery, application and staff readiness, and rollback with MFA intact. The [pinned handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner) governs the release process. Daniel owns the cutover. No activation is authorized by this update.
+
 ## December 3, 2026 - Staff MFA readiness review
 
 **Team update from Seth, relayed by Daniel.** Seth reports a production staff pool and confidential client. This supersedes the earlier staging-only inventory for planning. Verify the existing resources and runtime permissions before considering any provisioning. Seth’s agent owns the database work. The [course brief](sources/2026-12-01/brief.txt#L90) requires staff MFA. The employee-only form and in-app authenticator are Daniel’s implementation choice.
@@ -787,3 +797,11 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 — Field launch handed off while AWS work stays paused
 
 **Confirmed decision — Drew:** use Daniel’s CloudShell; explicitly approve the described environment restart, then pause AWS work and request a ZIP for a teammate to launch. **Verified result:** correct project account reached, but credential retrieval returned500 and restart was denied for `cloudshell:StopEnvironment`; no restart or migration completed. This supersedes the account-mismatch blocker, not the separate owner migration controls. Package the exact existing source, shared dependencies, evidence and operator instructions; reconcile newer main/PR28 conflicts before release. [Transfer guide](handoffs/2026-12-03-drew-field-teammate-transfer.md), [access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). No AWS actions resumed by packaging.
+
+# December 3 AI privacy and activation
+
+**Confirmed direction from Drew:** integrate OpenRouter into the existing AWS staff application with backend credentials, human review, source-linked donor figures, logged overrides and manual fallback. **Implementation choice for review:** transmit fixed selections and boolean inquiry signals only; keep raw personal text and field stories inside the app. This limits reply specificity and classification accuracy. Default automatic intake triage off until competing models, expected labels, privacy terms and budget are reviewed. The [handoff](handoffs/2026-12-03-ai-live-integration.md) records the 21/30 synthetic result and the remaining production gate; it does not approve a model or claim the $5 target is guaranteed.
+
+# December 3 AI testing credential scope
+
+**Confirmed decision from Drew:** permit the existing local OpenRouter key to be stored in Daniel's AWS app for staff-triggered testing, including account access and charges. Keep automatic triage off. This does not settle SR&C production account ownership, model acceptance, privacy terms or the competing-model evaluation. [Release and remaining setup](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key). The successful deployment contains no key or IAM change.

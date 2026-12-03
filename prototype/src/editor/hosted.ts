@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { focusAdminHeading } from '../app/focusAdminHeading';
 import { AuthError, requestJson } from '../data/authApi';
-import { updateDemo } from '../demo/state';
-import { initialEditor, initialSite, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
+import { getDemoState, updateDemo } from '../demo/state';
+import { initialEditor, initialSite, type ImageMetadata, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
 import { staticEditorPages } from './registryData';
 
 export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
@@ -13,11 +13,12 @@ type SavedPage = {
 type SavedSettings = {
   version: number; published: SiteSettings | null; publishedRevision: number | null; revisions: { id: number; document: SiteSettings }[];
 };
-type Workspace = { pages: SavedPage[]; images: string[]; site: SavedSettings | null; destinations: string[] };
-type PublicResult = { page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
+type Workspace = { uploads?: ImageMetadata[]; pages: SavedPage[]; images: string[]; site: SavedSettings | null; destinations: string[] };
+type PublicResult = { uploads?: ImageMetadata[]; page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
 
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const messages: Record<string, string> = {
+  published_unconfirmed: 'The server accepted publication, but the live version could not be verified. Open the website to check before retrying.',
   invalid_settings: 'Check your website labels and links.',
   unpublished_link: 'A linked page is unavailable. Refresh and choose a published destination.',
   invalid_page: 'Check the page name, address, size and sections.',
@@ -77,7 +78,36 @@ async function sendChange<Row extends SavedPage | SavedSettings>(
   }
 }
 
-export async function sendSettings(site: SiteEditorState, publish: boolean): Promise<void> {
+const publicationChannel = 'sr-website-published';
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Read the visitor endpoint independently, even after recovering a lost publish reply. */
+async function confirmPublication(id: string, document: PageDocument | SiteSettings) {
+  const page = 'sections' in document ? document : null;
+  const slug = page?.meta?.slug ?? '/';
+  const result = await requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(slug)).catch(() => null);
+  const confirmed = result && (page
+    ? page.meta?.archived
+      ? !result.page && !result.destinations.includes(slug) && (!Object.hasOwn(builtins, id) || result.hidden.includes(id))
+      : result.page?.id === id && same(result.page.document, page)
+    : same(result.site, document));
+  if (!confirmed) throw new AuthError('published_unconfirmed', 0);
+  // Only send an invalidation signal. No private content crosses tabs.
+  if (typeof BroadcastChannel !== 'undefined') {
+    const channel = new BroadcastChannel(publicationChannel);
+    channel.postMessage('refresh');
+    channel.close();
+  }
+}
+
+export async function sendSettings(site: SiteEditorState, publish: boolean, saveFirst = false): Promise<void> {
+  if (publish && saveFirst) {
+    await sendSettings(site, false);
+    const fresh = getDemoState().site;
+    if (fresh.version !== (site.version ?? 0) + 1 || !same(fresh.saved, site.draft) || fresh.draft !== fresh.saved)
+      throw new AuthError('stale_page', 409);
+    return sendSettings(fresh, true);
+  }
   const version = site.version ?? 0;
   const body = publish ? { version, revision: site.revision } : { version, document: site.draft };
   const row = await sendChange('_website', body, publish ? site.saved : site.draft, workspace => workspace.site);
@@ -86,11 +116,12 @@ export async function sendSettings(site: SiteEditorState, publish: boolean): Pro
     const saved = siteFromServer(row, site.destinations ?? []);
     return { ...state, site: { ...saved, past: site.past, future: site.future } };
   });
+  if (publish) await confirmPublication('_website', site.saved);
 }
 
 /** The canvas needs private history while mounted. Drop it when leaving the staff editor. */
 export function useWorkspace() {
-  const [workspace, setWorkspace] = useState<{ images: string[] } | null>(null);
+  const [workspace, setWorkspace] = useState<Pick<Workspace, 'images' | 'uploads'> | null>(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   function retry() {
@@ -102,7 +133,7 @@ export function useWorkspace() {
   useEffect(() => {
     if (!hostedEditor) return;
     let active = true;
-    void requestJson<Workspace>('GET', '/pages').then(({ pages, images, site, destinations }) => {
+    void requestJson<Workspace>('GET', '/pages').then(({ pages, images, uploads, site, destinations }) => {
       if (!active) return;
       const editor = structuredClone(builtins);
       for (const page of Object.values(editor)) {
@@ -111,7 +142,7 @@ export function useWorkspace() {
       }
       for (const row of pages) editor[row.id] = fromServer(row);
       updateDemo(state => ({ ...state, editor, site: siteFromServer(site, destinations) }));
-      setWorkspace({ images });
+      setWorkspace({ images, uploads });
     }).catch(reason => { if (active) setError(editorMessage(reason, 'read')); });
     return () => {
       active = false;
@@ -121,7 +152,14 @@ export function useWorkspace() {
   return { workspace, error, retry };
 }
 
-export async function sendPage(page: EditorPage, publish: boolean): Promise<void> {
+export async function sendPage(page: EditorPage, publish: boolean, saveFirst = false): Promise<void> {
+  if (publish && saveFirst) {
+    await sendPage(page, false);
+    const fresh = getDemoState().editor[page.id];
+    if (fresh?.version !== (page.version ?? 0) + 1 || !same(fresh.saved, page.draft) || fresh.draft !== fresh.saved)
+      throw new AuthError('stale_page', 409);
+    return sendPage(fresh, true);
+  }
   const version = page.version ?? 0;
   const body = publish ? { version, revision: page.revisions.at(-1)?.id } : { version, document: page.draft, copySource: page.copySource };
   const row = await sendChange(page.id, body, publish ? page.saved : page.draft,
@@ -133,6 +171,7 @@ export async function sendPage(page: EditorPage, publish: boolean): Promise<void
     const next = { ...fromServer(row), past: page.past, future: page.future };
     return { ...state, editor: { ...state.editor, [page.id]: next } };
   });
+  if (publish) await confirmPublication(page.id, page.saved);
 }
 
 /** Public navigation always requests just the selected published document. */
@@ -144,17 +183,32 @@ export function usePublication(path: string) {
   useEffect(() => {
     setResult(null);
     if (!enabled) return;
-    let active = true;
-    void requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(path))
-      .then(value => { if (active) setResult({ path, value }); })
-      .catch(() => { if (active) setResult({ path }); });
-    return () => { active = false; };
+    let generation = 0;
+    function refresh() {
+      const token = ++generation;
+      void requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(path))
+        .then(value => { if (token === generation) setResult({ path, value }); })
+        .catch(() => {
+          // A failed background refresh should leave the last visible document intact.
+          if (token === generation) setResult(previous => previous?.path === path ? previous : { path });
+        });
+    }
+    refresh();
+    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(publicationChannel);
+    channel?.addEventListener('message', refresh);
+    const restored = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener('pageshow', restored);
+    return () => {
+      generation++;
+      channel?.close();
+      window.removeEventListener('pageshow', restored);
+    };
   }, [path, enabled, attempt]);
   const current = result?.path === path ? result : null;
   const hidden = current?.value?.hidden ?? [];
   const page = current?.value?.page;
   const original = Object.values(builtins).find(item => item.published.meta?.slug === path && !hidden.includes(item.id));
-  return { hidden, site: current?.value?.site, destinations: current?.value?.destinations,
+  return { hidden, uploads: current?.value?.uploads, site: current?.value?.site, destinations: current?.value?.destinations,
     retry: () => setAttempt(previous => previous + 1),
     loading: needsPage && !current, failed: needsPage && !!current && !current.value,
     active: page ? { id: page.id, published: page.document } : original };
