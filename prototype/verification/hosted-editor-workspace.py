@@ -21,6 +21,8 @@ def check(browser: Browser, origin: str) -> None:
         return page.get_by_role('button', name=label, exact=True)
 
     frame = page.locator('iframe[title="Website preview"]')
+    header = page.frame_locator('iframe[title="Website preview"]').locator('.public-site > header')
+    expect(header).to_have_css('position', 'relative')
     host = page.locator('.editor-preview-host')
     zoom = page.locator('.canvas-percent')
     inspector = page.locator('.editor-inspector')
@@ -73,7 +75,9 @@ def check(browser: Browser, origin: str) -> None:
     expect(button('Box select')).to_have_attribute('aria-pressed', 'false')
     button('Preview mode').click()
     expect(button('Box select')).to_have_count(0)
+    expect(header).to_have_css('position', 'sticky')
     button('Back to editing').click()
+    expect(header).to_have_css('position', 'relative')
     expect(button('Undo')).to_be_disabled()
     print('PASS zoom, scrolling, fit, focus and preview leave responsive width and history intact')
 
