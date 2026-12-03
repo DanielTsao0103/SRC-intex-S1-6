@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkBuildModes } from './release-page.mjs';
@@ -11,6 +11,7 @@ import { checkBuildModes } from './release-page.mjs';
 if (!process.argv[2]) throw Error('Pass the extracted application directory.');
 const root = resolve(process.argv[2]);
 const read = file => readFileSync(join(root, file), 'utf8');
+assert.equal(existsSync(join(root, 'fixture-login.mjs')), false, 'Test-only login must stay out of the deployed ZIP');
 assert.equal(read('Procfile').trim(), 'web: npm start');
 assert.equal(JSON.parse(read('package.json')).scripts.start, 'node server.mjs');
 checkBuildModes(JSON.parse(read('dist/build-modes.json')));

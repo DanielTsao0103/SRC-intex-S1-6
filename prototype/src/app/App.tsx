@@ -1,4 +1,7 @@
+import { ImageLibraryProvider } from '../editor/ImageLibrary';
 import { hostedEditor, usePublication } from '../editor/hosted';
+import {FieldRedirect} from '../field/FieldRedirect';
+
 import { RenderEditorPage } from '../editor/registry';
 import { ZeffyDonation } from '../components/ZeffyDonation';
 import { giving } from '../config/donations';
@@ -19,6 +22,9 @@ export function App() {
   const publication = usePublication(route.path);
   const donationOpen = !!giving && route.path === '/work-with-us' && route.query.get('donate') === '1';
   const demo = useDemoState();
+  // Use the same publication for the page content and its surrounding layout.
+  const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
+    item.publishedRevision > 0 && (item.published.meta?.slug === route.path || item.aliases?.includes(route.path)));
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [resetNotice, setResetNotice] = useState<string>('');
@@ -56,8 +62,6 @@ export function App() {
 
     // Only an active publication may render an editable template. A missing
     // or withdrawn document must never fall through to a static copy.
-    const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
-      item.publishedRevision > 0 && (item.published.meta?.slug === path || item.aliases?.includes(path)));
     if (page?.published.meta?.archived) return <PublicPageNotice title="Page unavailable" />;
     // Only the published donor page can open checkout. Editor previews stay inert.
     if (page?.id === 'donor' && giving && donationOpen) {
@@ -79,13 +83,13 @@ export function App() {
     }
     if (path === '/login') return <StaffGate />;
     if (path === '/mentorship') return demo.mentorship ? <Mentorship /> : <StaticPage path={path} />;
-    if (path === '/field' || path.startsWith('/field/')) return <FieldApp key={resetVersion} path={path} />;
+    if (path === '/field' || path.startsWith('/field/')) return import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? <FieldApp key={resetVersion} path={path} /> : <FieldRedirect path={path}/>;
     return <PublicPageNotice title="Page not found" />;
   }
 
-  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
-    destinations={publication.destinations} onReset={reset}>
+  return <ImageLibraryProvider uploads={publication.uploads}><Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
+    publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}
-  </Layout>;
+  </Layout></ImageLibraryProvider>;
 }

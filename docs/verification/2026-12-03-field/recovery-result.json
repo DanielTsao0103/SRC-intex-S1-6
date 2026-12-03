@@ -1,0 +1,10 @@
+{
+  "browser": "158.0.8127.89",
+  "quotaInjection": true,
+  "backupBlocked": true,
+  "hiddenOnFailedLock": true,
+  "unloadWarningPreserved": true,
+  "recoveredEditDurableAfterReload": true,
+  "syntheticOnly": true,
+  "absoluteProviderLogoutFollowed": true
+}

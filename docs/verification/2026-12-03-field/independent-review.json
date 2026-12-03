@@ -1,0 +1,81 @@
+{
+  "reviewer": "Codex independent_field_qa; AI reviewer, not a human staff acceptance tester",
+  "rounds": [
+    {
+      "round": 1,
+      "findings": [
+        "P1 concurrent vault creation could orphan key",
+        "P1 conflict resolution stranded local delivery",
+        "P1 rejected immutable operation prevented corrections",
+        "P2 public monthly facts ignored pillar/province filters",
+        "Trusted Cognito MFA bootstrap still required local field seal key"
+      ],
+      "resolution": "Atomic add, server-verified resolution adoption, audited retirement tombstones, scoped public SQL and trusted-session status path implemented."
+    },
+    {
+      "round": 2,
+      "findings": [
+        "P1 concurrent first enqueues could orphan auxiliary queue key",
+        "P1 production splitting incompatible with single-chunk release assembler",
+        "P1/P2 save failure could be hidden by locking or an incomplete backup"
+      ],
+      "resolution": "Atomic auxiliary key get-or-create; unconditional single website chunk; explicit save result with retained draft/dirty warning, hidden privacy view and backup stop. Independent isolated regression rechecks passed."
+    },
+    {
+      "round": 3,
+      "findings": [
+        "P2 absolute Cognito provider logout destination ignored",
+        "Parent native test additionally exposed missing CSRF after reload/unlock"
+      ],
+      "resolution": "Validated absolute provider destination; refresh authApi CSRF and verify workspace owner before online logout. Independent isolated helper/session regression passed. No remaining reproducible P1/P2 within audit scope."
+    }
+  ],
+  "executed": [
+    "write-free esbuild bundles",
+    "process-local fake IndexedDB vault/queue races, account isolation, recovery, retirement and restore",
+    "actual generated dist through releasePage",
+    "absolute provider logout allow/deny cases",
+    "cold-session CSRF and account guard with mocked HTTP",
+    "git diff --check"
+  ],
+  "limits": [
+    "No independent shared-database mutation or native-browser fixture execution",
+    "No AWS, physical Android, screen-reader or independent human acceptance proof"
+  ],
+  "finalIntegration": {
+    "base": "6373047",
+    "sourceChecks": [
+      "API-before-static and field compression order",
+      "main public retry/publication behavior with field redirect",
+      "main paginated staff review, keyboard focus and narrow training guard",
+      "standalone training session refresh/cleanup and account response guards"
+    ],
+    "result": "No new actionable P1/P2 in read-only final integration review",
+    "limits": "Parent final database/browser reruns are separate evidence",
+    "additionalBase": "9dd733c",
+    "additionalChecks": [
+      "Updated authApi cold CSRF/provider logout",
+      "Lost login/logout replies retain uncertain state without automatic replay",
+      "Current training guards and field redirect retained"
+    ],
+    "rollingBase": "5464032",
+    "rollingChecks": [
+      "Generated-worker HTML SHA256/SRI equality",
+      "Stale response retry and awaited cache commit",
+      "Fonts/install PNG icons and offline navigation",
+      "Private API/public-photo/arbitrary URL/POST cache exclusions",
+      "Exact background-sync tag and no-account/no-network behavior",
+      "Old-cache-only cleanup and no forced update",
+      "Build-mode artifact and all package/runtime jobs retained"
+    ],
+    "rollingLimits": "Independent isolated VM/static checks; parent native browser/database evidence separate",
+    "frozenBase": "d49159d",
+    "frozenChecks": [
+      "Public EditableImage/MediaCredit/EditableElement controls retained",
+      "Eager field results only at impact/pillar positions with correct filters",
+      "Legacy delivery retry/account/training isolation checks executed",
+      "Training props/selectors compatible",
+      "Optional root precompression verified against decoded HTML and direct negotiator dependency retained"
+    ]
+  }
+}

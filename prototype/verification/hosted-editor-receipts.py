@@ -26,6 +26,9 @@ def check_receipts(page: Page, base: str) -> None:
     page.get_by_role('button', name='Create page', exact=True).click()
     headline = page.locator('textarea[name="headline"]')
     expect(headline).to_have_value(label)
+    history = page.locator('.editor-history summary').filter(has_text='Version history')
+    expect(history).to_contain_text('0')
+    expect(page.locator('.revision-row')).to_have_count(0)
     path = '**/api/v1/pages/*/*'
     committed = []
     writes = []
@@ -50,6 +53,7 @@ def check_receipts(page: Page, base: str) -> None:
         assert len(reads) == before_reads + 1, 'Read back exactly once'
 
     lost('Save draft', 'Draft saved privately')
+    expect(history).to_contain_text('1')
     lost('Publish', 'Published to the website')
     headline.fill('Second local revision')
     lost('Save draft', 'Draft saved privately')
@@ -112,6 +116,102 @@ def check_receipts(page: Page, base: str) -> None:
     expect(tagline).to_have_value('Different work in this tab')
     assert len(reads) == before_reads + 1, 'Known conflicts need no recovery fetch'
     assert len(writes) == 11
+
+    # Saving and publishing are distinct transactions. If publication fails, the
+    # saved draft must still be recoverable without adding a second revision.
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.reload()
+    expect(tagline).to_have_value('Saved by another tab')
+    tagline.fill('Saved first, published separately')
+    page.route('**/api/v1/pages/_website/publish', lambda route: route.abort(), times=1)
+    page.get_by_role('button', name='Save & publish', exact=True).click()
+    expect(page.get_by_role('status').filter(has_text='Could not confirm')).to_be_visible()
+    page.reload()
+    expect(tagline).to_have_value('Saved first, published separately')
+    expect(page.get_by_role('button', name='Save website settings', exact=True)).to_be_disabled()
+
+    # Even a successful POST cannot confirm the public website if its readback fails.
+    page.route('**/api/v1/public/pages?*', lambda route: route.abort(), times=1)
+    page.get_by_role('button', name='Publish website settings', exact=True).click()
+    expect(page.get_by_role('status').filter(has_text='live version could not be verified')).to_be_visible()
+    expect(page.locator('.settings-save-state')).to_have_text('Live status unknown')
+    before = len(writes)
+    recheck = page.get_by_role('button', name='Check live version', exact=True)
+    recheck.click()
+    expect(page.locator('.settings-save-state')).to_have_text('Up to date')
+    expect(recheck).to_have_count(0)
+    assert len(writes) == before, 'Checking settings must never publish twice'
+    visitor = page.context.new_page()
+    visitor.goto(base + '/#/')
+    expect(visitor.locator('footer')).to_contain_text('Saved first, published separately')
+    visitor.close()
+    print('PASS interrupted two-step publish preserves draft and failed visitor readback warns staff')
+
+    page.goto(base + '/#/admin/content')
+    chooser = page.get_by_label('Page', exact=True)
+    chooser.select_option(label=label)
+    before = len(writes)
+    history.click()
+    recheck.click()
+    expect(page.locator('.editor-notice')).to_contain_text('Verified live version 3')
+    assert len(writes) == before
+    history.click()
+    title = 'Check the exact visitor document'
+    headline.fill(title)
+    # A plausible HTTP 200 with the wrong document must not mark an edit saved.
+    def wrong_receipt(route: Route) -> None:
+        route.fulfill(json={'version': 7, 'revisions': [{'id': 4, 'document': {}}]})
+
+    page.route('**/api/v1/pages/*/draft', wrong_receipt, times=1)
+    page.get_by_role('button', name='Save draft', exact=True).click()
+    expect(page.locator('.editor-notice')).to_contain_text('Could not confirm')
+    state = page.locator('.editor-save-state')
+    expect(state).to_contain_text('Unsaved changes')
+    expect(headline).to_have_value(title)
+
+    def stale_visitor(route: Route) -> None:
+        response = route.fetch()
+        data = response.json()
+        assert data['page']['document']['sections'][0]['title'] == title
+        data['page']['document']['sections'][0]['title'] = 'Previous version'
+        route.fulfill(response=response, json=data)
+
+    page.route('**/api/v1/public/pages?*', stale_visitor, times=1)
+    page.get_by_role('button', name='Save & publish', exact=True).click()
+    expect(state).to_have_text('Live status unknown')
+    expect(state).not_to_contain_text('Published')
+    expect(page.locator('.editor-notice')).to_contain_text('live version could not be verified')
+    before = len(writes)
+    chooser.select_option(label='Home')
+    expect(recheck).to_have_count(0)
+    chooser.select_option(label=label)
+    expect(recheck).to_be_visible()
+    headline.fill('A later private change')
+    recheck.click()
+    expect(page.locator('.editor-notice')).to_contain_text('Verified live version 4')
+    expect(headline).to_have_value('A later private change')
+    expect(state).to_contain_text('Unsaved changes')
+    assert len(writes) == before, 'Checking must leave the current edit private'
+    visitor = page.context.browser.new_page(ignore_https_errors=True)
+    visitor.goto(base + '/' + public_link.get_attribute('href'))
+    expect(visitor.get_by_role('heading', name=title, exact=True)).to_be_visible()
+    visitor.close()
+    print('PASS wrong receipts, stale visitor data, read-only recovery and independent visitor')
+
+    # Both the publish response and the fallback workspace read can be lost.
+    # Never claim a committed change is still private, or offer to post it twice.
+    page.route('**/api/v1/pages/*/publish', lose_reply, times=1)
+    page.route('**/api/v1/pages', lambda route: route.abort(), times=1)
+    before = len(writes)
+    page.get_by_role('button', name='Save & publish', exact=True).click()
+    expect(page.locator('.editor-notice')).to_contain_text('Draft saved. Could not confirm publication')
+    expect(state).to_have_text('Live status unknown')
+    expect(page.get_by_role('button', name='Publish', exact=True)).to_be_disabled()
+    page.get_by_role('button', name='Reload editor', exact=True).click()
+    expect(state).to_have_text('Published version 5')
+    expect(headline).to_have_value('A later private change')
+    assert len(writes) == before + 2
+    print('PASS lost publish and recovery read are never labeled private or replayed')
 
 
 if __name__ == '__main__':

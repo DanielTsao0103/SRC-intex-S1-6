@@ -1,0 +1,31 @@
+# Connected field API, version 2
+
+Implemented locally; [owner activation and acceptance are pending](../handoffs/2026-12-02-drew-field-completion.md). The production client uses `/api/v1/field/records`, extending the text-only legacy connection without dropping unsupported facts. Existing staff cookie sessions, mapped active Admin/Editor roles and current second factor protect private reads. Writes additionally require Origin, session CSRF and exact `X-Field-Staff-Id`. Viewer/self-review are rejected. `FIELD_CONNECTION_ENABLED` defaults off; `FIELD_STAFF_ACCOUNT_MAP` requires a verified one-to-one staff/domain link; server-verified Cognito MFA is reused when configured; password mode requires secret-backed `FIELD_MFA_SEAL_KEY`, which never reaches capture storage.
+
+| Route after `/api/v1` | Contract |
+| --- | --- |
+| GET `/field/security`, POST `/field/security/enroll`, POST `/field/security/verify` | Session-bound pending enrollment, replay-checked authenticator or single-use recovery,15-minute proof. No password-only reset of an enrolled factor. |
+| GET `/field/records/options` | Real eligible project/business/pillar references and authenticated recorder. |
+| POST `/field/records/sync` | Stable client/operation UUID, base revision and strict four-type snapshot. Transactional private facts/evidence/photo reservations; identical replay returns original receipt. Stale base preserves both revisions. |
+| POST `/field/records/retire` | Idempotently retire an unaccepted operation for correction; preserve an audit/tombstone and return the original receipt if already accepted. Old retired operations return 410; corrected data keeps the client UUID with a new operation UUID. |
+| GET `/field/records/:revision/recovery` | Owner-only server-confirmed conflict resolution and chosen new base; original captures/files remain retained. |
+| GET `/field/records/:revision/photos/:media` | Server-confirmed offset/hash/size/completion. |
+| POST same | Expected offset and base64 chunk, decoded maximum32768bytes; exact replay accepted, conflicting bytes/offset rejected. |
+| POST same + `/complete` | Whole JPEG/hash/dimensions/metadata checks before sealing. |
+| GET same + `/bytes` | Authenticated private bytes; current withdrawal checked. |
+| POST `/field/records/:revision/delivered` | Durable delivery ACK after all photos complete; not review approval. |
+| GET `/field/records` |20-item latest-revision pages; `before` cursor and `scope=mine`, `review=pending`. Current review is separate from upload receipt. |
+| GET `/field/records/:revision` | Private canonical capture, consent proof/decisions, photos, history/conflicts. |
+| POST same + `/consents/:consent/verify` | Independent immutable verified/rejected decision and reason. |
+| POST same + `/review` | Independent entry/report approval/rejection atomically; incomplete uploads/conflicts/unverified consent block approval. |
+| POST same + `/resolve` | Explicit server/incoming choice with reason; new pending revision retaining both photo-bearing originals. |
+| POST same + `/release` | Admin approved-revision clearance of title/summary/province/optional photo, operation UUID; database guards remain authoritative. |
+| POST same + `/withdraw` | Admin reasoned consent or release withdrawal, audit/history retained. |
+| GET `/public/field/results` | Eligible explicit releases only; server-scoped `pillar`/`province` instance/latest-month employee definitions, as-of, separate currency/basis and bounded result lists; no private names/GPS. |
+| GET `/public/field/photos/:release` | Current release eligibility rechecked on every direct request. |
+
+Private/public responses are no-store. Public endpoints require enabled service but no staff session. Full capture/receipt types are in `prototype/src/field/complete/model.ts`, strictly enforced by server `fieldPayload.mjs`. Four types: visit, people_served, business_metrics, story. Four JPEGs maximum,250KB/1280px each; at most20 complete consent grants. Metadata is bounded to1MB to accommodate a multilingual full roster, separately from the static first-load budget. Exact private GPS acquisition facts remain in immutable receipts/core observations; public location is separately cleared coarse province.
+
+Retry the same saved operation after renewing the same account’s session/MFA. Never invent a new client UUID to hide an error. Foreground/manual retry works without Background Sync; browser force-stop may suspend background delivery. Lock removes auxiliary background material while retaining passphrase-encrypted snapshots. [User/recovery guide](../field-app-guide.md).
+
+The existing teammate training service is separate. `FIELD_TRAINING_ENABLED` alone permits only its paired, generated text visit/review and never enables any version2 or public endpoint above. Operational mapping takes priority, requires MFA and excludes the reserved training project. `/field/?training=1` has no real GPS/camera form.

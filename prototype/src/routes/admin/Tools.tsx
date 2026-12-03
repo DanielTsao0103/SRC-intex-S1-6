@@ -1,3 +1,4 @@
+import { AiDonorUpdates } from './AiReview';
 import { liveInquiries } from '../../data/inquiryApi';
 import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
@@ -75,6 +76,7 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
 export function Email() {
   if (liveInquiries) return <>
     <Title>Email</Title>
+    <AiDonorUpdates />
     <Panel title="Manual follow-up">
       <p>Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.</p>
       <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>

@@ -1,7 +1,11 @@
 import { useLayoutEffect } from 'react';
 import type { ElementMotion, MotionStep, PageDocument } from './model';
 
-type Phase = keyof ElementMotion;
+import { getDefaultPath } from './missionMotion';
+import { PathPlayback } from './motionPath';
+import './pathPlayback.css';
+
+type Phase = 'enter' | 'exit';
 const preference = '(prefers-reduced-motion: reduce)';
 const moving = new WeakMap<HTMLElement, Animation>();
 
@@ -44,6 +48,7 @@ export function playMotion(
 interface Target {
   node: HTMLElement;
   motion: ElementMotion;
+  path?: PathPlayback;
   visible: boolean;
   played: boolean;
   leaving: number;
@@ -59,15 +64,30 @@ export function useElementMotion(
   useLayoutEffect(() => {
     if (inspecting) return;
     const targets: Target[] = [];
+    const groups: number[][] = [];
     for (const section of page.sections) {
       const root = sections.get(section.id);
-      if (!root || !section.elements) continue;
-      for (const [id, value] of Object.entries(section.elements)) {
-        if (!value.motion) continue;
+      if (!root) continue;
+      const indices = new Map<string, number>();
+      const ids = new Set(Object.keys(section.elements ?? {}));
+      if (section.slot === 'intro') {
+        ids.add('mission-copy');
+        ids.add('mission-video');
+      }
+      for (const id of ids) {
+        const motion = section.elements?.[id]?.motion ?? {};
+        const path = motion.path ?? getDefaultPath(page.template ?? 'home', section.slot, id);
+        if (!path && !motion.enter && !motion.exit) continue;
         const node = root.querySelector<HTMLElement>(`[data-edit-id="${id}"]`);
         if (node && !node.closest('.visually-hidden')) {
-          targets.push({ node, motion: value.motion, visible: false, played: false, leaving: 0 });
+          indices.set(id, targets.length);
+          targets.push({ node, motion, path: path ? new PathPlayback(node, path) : undefined,
+            visible: false, played: false, leaving: 0 });
         }
+      }
+      for (const group of section.groups ?? []) {
+        const members = group.map(id => indices.get(id)).filter((i): i is number => i !== undefined);
+        if (members.length > 1) groups.push(members);
       }
     }
     const view = targets[0]?.node.ownerDocument.defaultView;
@@ -85,6 +105,7 @@ export function useElementMotion(
       // Batch layout reads before starting any animations. No per-frame work at rest.
       const scrollY = view.scrollY;
       const bounds = targets.map((target) => {
+        if (target.path) return target.path.measure(view);
         // Never let a slide carry its own measurement across the viewport edge.
         if (target.rest && moving.get(target.node)?.playState === 'running') {
           const top = target.rest.top - scrollY;
@@ -94,10 +115,22 @@ export function useElementMotion(
         target.rest = { top: box.top + scrollY, height: box.height, width: box.width };
         return box;
       });
+      // A shared scroll range needs one clock. Independent centers would make the
+      // heading finish first and pull it away from the rest of its group.
+      for (const group of groups) {
+        const members = group.filter(i => bounds[i].height > 0 && bounds[i].width > 0);
+        if (members.length < 2) continue;
+        const top = Math.min(...members.map(i => bounds[i].top));
+        const bottom = Math.max(...members.map(i => bounds[i].bottom));
+        // DOMRect dimensions are prototype getters. Spreading a rect drops width
+        // and incorrectly makes a preset-only member appear invisible.
+        for (const i of members) bounds[i] = { top, bottom, height: bottom - top, width: bounds[i].width };
+      }
       targets.forEach((target, i) => {
         const { node, motion } = target;
         const rect = bounds[i];
         const visible = rect.height > 0 && rect.width > 0 && rect.bottom > 0 && rect.top < height;
+        target.path?.update(view, rect.top + rect.height / 2, visible);
         if (!visible) {
           if (target.visible) moving.get(node)?.cancel();
           target.visible = false;
@@ -133,17 +166,32 @@ export function useElementMotion(
     const stop = (event: Event) => {
       const node = event.currentTarget as HTMLElement;
       moving.get(node)?.cancel();
+      if (event.type === 'focusin' && (event.target as Element).matches(':focus-visible')) {
+        for (const t of targets) {
+          if (t.path && (t.path.pair ?? t.node).contains(event.target as Node)) t.path.cancel();
+        }
+        schedule();
+      }
     };
     const reset = () => {
-      for (const { node } of targets) moving.get(node)?.cancel();
+      for (const { node, path } of targets) {
+        moving.get(node)?.cancel();
+        path?.cancel();
+      }
       if (!media.matches) schedule();
     };
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
-    for (const { node, motion } of targets) {
-      if (motion.enter) node.dataset.customEntrance = 'true';
+    for (const { node, motion, path } of targets) {
+      if (motion.enter || (path && !path.pair)) node.dataset.customEntrance = 'true';
       node.addEventListener('focusin', stop);
+      if (path) node.addEventListener('focusout', schedule);
       node.addEventListener('pointerdown', stop);
       resize?.observe(node);
+      if (path?.pair) {
+        resize?.observe(path.pair);
+        node.addEventListener('play', schedule, true);
+        node.addEventListener('toggle', schedule, true);
+      }
     }
     // WebKit routes sandboxed canvas scrolling through a host-side overlay.
     surface?.addEventListener('scroll', schedule, { passive: true });
@@ -158,11 +206,15 @@ export function useElementMotion(
       view.removeEventListener('scroll', schedule);
       view.removeEventListener('resize', schedule);
       media.removeEventListener('change', reset);
-      for (const { node } of targets) {
+      for (const { node, path } of targets) {
+        path?.cancel();
         moving.get(node)?.cancel();
         delete node.dataset.customEntrance;
         node.removeEventListener('focusin', stop);
+        node.removeEventListener('focusout', schedule);
         node.removeEventListener('pointerdown', stop);
+        node.removeEventListener('play', schedule, true);
+        node.removeEventListener('toggle', schedule, true);
       }
     };
   }, [page, sections, inspecting]);

@@ -1,5 +1,6 @@
 import { hostedEditor, sendPage, useWorkspace, editorMessage } from './hosted';
 import { useDraftWarning } from './useDraftWarning';
+import { useEditorDelivery } from './useEditorDelivery';
 import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
 import {
   alignmentDelta,
@@ -10,6 +11,11 @@ import {
   type Box,
   type AlignAction,
 } from './alignment';
+import { getDefaultPath } from './missionMotion';
+import { readElement } from './CanvasTransform';
+import { useSelectionTools } from './SelectionTools';
+import { applyMotion, applyPositions, canCombine, independent, members, moveLayers } from './layerSelection';
+import { MotionInspector } from './MotionInspector';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { focusAdminHeading } from '../app/focusAdminHeading';
@@ -51,10 +57,14 @@ import { timestamp, Title } from '../routes/admin/shared';
 import { CanvasSettings } from './CanvasSettings';
 import { PhotoFraming } from './PhotoFraming';
 import { replacePhoto } from './photoFrame';
+import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
+import { EditorIcon } from './EditorIcon';
+import { LayerList, layerName } from './LayerList';
 import './editor.css';
 import './studio.css';
+import './workspace.css';
 
 const originals = initialEditor();
 const narrowCanvas = () =>
@@ -98,13 +108,13 @@ function Workspace() {
         )}
       </>
     );
-  return <EditorCanvas images={workspace?.images} />;
+  return <ImageLibraryProvider workspace={workspace}><EditorCanvas /></ImageLibraryProvider>;
 }
 
-function EditorCanvas({ images }: { images?: string[] }) {
+function EditorCanvas() {
+  const { images, uploading } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
-  const [busy, setBusy] = useState(false);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
     const previous = hostedEditor && window.history.state?.editorPage;
@@ -114,6 +124,9 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const [canvasOptions, setCanvasOptions] = useState(defaultCanvasOptions);
   const [revertTarget, setRevertTarget] = useState<'saved' | 'published' | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [collapsed, setCollapsed] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [panel, setPanel] = useState('canvas');
   const [inline, setInline] = useState<InlineText | null>(null);
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -123,7 +136,14 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const [feedback, setFeedback] = useState<{ message: string; saved?: boolean }>({ message: '' });
   const setNotice = (message: string) => setFeedback({ message });
   const [height, setHeight] = useState(() => (narrowCanvas() ? 844 : 900));
-  const [selection, setElement] = useState<ElementSelection | null>(null);
+  const [selection, setPrimary] = useState<ElementSelection | null>(null);
+  const [additional, setAdditional] = useState<string[]>([]);
+  const [marquee, setMarquee] = useState(false);
+  function setElement(item: ElementSelection | null) {
+    setPrimary(item);
+    setAdditional([]);
+    setMarquee(false);
+  }
   const [catalog, setCatalog] = useState<ElementSelection[]>([]);
   // Keep selection by stable ID. Undo may remove both overrides, at which
   // point the original text and link are available in the fresh canvas catalog.
@@ -148,7 +168,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
     if (p.linked) status = ' · Read only';
     else if (hostedEditor && unsaved) status = ' · Unsaved';
     else if (p.draft.meta?.archived) status = ' · Archived';
-    else if (!p.publishedRevision && (!hostedEditor || p.custom)) status = ' · Draft';
+    else if (hostedEditor ? (p.version || p.custom) && p.revisions.at(-1)?.id !== p.publishedRevision :
+      !p.publishedRevision) status = ' · Draft';
     return {
       id: p.id,
       label: (p.draft.meta?.label || p.id) + status,
@@ -159,12 +180,16 @@ function EditorCanvas({ images }: { images?: string[] }) {
   });
   useDraftWarning(hostedEditor && pages.some((option) => option.unsaved));
   const page = state.editor[pageId] || state.editor.home;
+  const delivery = useEditorDelivery(page.id, page.published);
+  const { busy, unconfirmed, pending: progress } = delivery;
   const current = pages.find((p) => p.id === pageId) || pages[0];
-  const editable = state.role !== 'Viewer' && !busy && !page.linked;
+  const editable = state.role !== 'Viewer' && !busy && !uploading && !page.linked;
   const choosePage = (id: string) => {
     // Remember just this tab's selection. Reload still fetches the authorized draft from the server.
     if (hostedEditor) window.history.replaceState({ ...window.history.state, editorPage: id }, '');
     setPageId(id);
+    setCollapsed(null);
+    setReviewOpen(false);
     scrollSection();
     setInline(null);
     setPhotoId(null);
@@ -178,14 +203,27 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const originalSelection = page.draft.sections.find((s) => s.id === selectedId) || page.draft.sections[0];
   const selected = displayedSection(originalSelection);
   const index = page.draft.sections.indexOf(originalSelection);
-  const protectedText = (section: SectionData) =>
-    hostedEditor &&
+  const protectedSource = (section: SectionData) =>
     section.kind === 'builtin' &&
     (['accountability', 'evidence'].includes(section.slot) || page.draft.template === 'impact');
+  const protectedText = (section: SectionData) => hostedEditor && protectedSource(section);
   const override = element && selected.elements?.[element.id];
+  // Undo can restore a group after just one of its members was selected.
+  // Resolve membership from the current draft so the next drag moves the whole group.
+  const activeIds = element ? [element.id, ...additional] : [];
+  const peers = new Set([...activeIds, ...activeIds.flatMap(id => members(selected, id))]);
+  const selectedItems = independent(Array.from(peers).flatMap((id): ElementSelection[] => {
+    const item = catalog.find(layer => layer.id === id);
+    if (item) return [item];
+    // New copies already exist in the draft before the iframe publishes its next catalog.
+    const value = selected.elements?.[id];
+    if (value?.copy) return [{ id, text: value.text ?? '', href: value.href, kind: 'text' }];
+    return element?.id === id ? [element] : [];
+  }));
+  const selectionIds = selectedItems.map(item => item.id);
   const missingLabel =
     !!element &&
-    (requiresElementLabel(element.id) || element.href !== undefined) &&
+    (requiresElementLabel(element.id) || element.href !== undefined || !!override?.copy) &&
     override?.text?.trim() === '';
   const invalidLink = override?.href !== undefined && !safeHref(override.href);
   const dirty = current.changed;
@@ -197,14 +235,16 @@ function EditorCanvas({ images }: { images?: string[] }) {
     !hostedEditor || (!page.published.meta?.archived && (!page.custom || page.publishedRevision > 0));
   const heroLabel = catalog.find((item) => item.id === 'hero-wordmark');
   const latestPublished = !!page.publishedRevision && page.publishedRevision === page.revisions.at(-1)?.id;
-  const publishedState = page.published.meta?.archived ? 'Archived' : 'Published';
+  const publishedState = unconfirmed ? 'Unverified' : page.published.meta?.archived ? 'Archived' : 'Published';
   const publication = page.publishedRevision ? publishedState + ' version ' + page.publishedRevision : '';
   const showPublication = hostedEditor && latestPublished && !current.unsaved;
   function draftStatus() {
+    if (progress) return progress;
     if (current.unsaved) return 'Unsaved changes';
     if (!hostedEditor) return 'Saved in session';
+    if (unconfirmed) return 'Live status unknown';
     if (showPublication) return publication;
-    return page.version ? 'Saved privately' : 'Original version';
+    return page.version ? 'Saved privately · v' + page.revisions.at(-1)?.id : 'Original version';
   }
   // Before the first publication, hosted built-ins use the original template as
   // their published document. A new custom page has no such recovery source.
@@ -221,22 +261,53 @@ function EditorCanvas({ images }: { images?: string[] }) {
     : page.publishedRevision && page.published.meta?.archived
       ? 'archived version'
       : 'published version';
-  const unapproved = page.draft.sections.filter(
-    (section) => section.image && images && !images.includes(section.image),
-  );
+  const unavailable = (id?: string) => !!id && !!images && !images.includes(id);
+  const unapproved = page.draft.sections.filter(section =>
+    unavailable(section.image) || Object.values(section.pictures ?? {}).some(unavailable));
+  const replacements = ['island-coast', 'shoreline', 'palm-island'].filter(id => images?.includes(id));
+  function replacePending() {
+    let index = 0;
+    changePage(pageId, doc => ({
+      ...doc,
+      sections: doc.sections.map(section => {
+        if (!unapproved.some(item => item.id === section.id)) return section;
+        const next = () => replacements[index++ % replacements.length];
+        const patch = unavailable(section.image) ? replacePhoto(section, next()) : {};
+        const pictures = section.pictures && Object.fromEntries(Object.entries(section.pictures)
+          .map(([key, id]) => [key, unavailable(id) ? next() : id]));
+        return { ...section, ...patch, pictures };
+      }),
+    }));
+    setNotice('Reviewed landscapes added to your draft. Preview them before publishing, or undo to restore the originals.');
+  }
   const pending = unapproved.filter((section) => {
     const original = originals[pageId]?.draft.sections.find((row) => row.id === section.id);
-    return retainsTemplatePhoto(section, original);
+    return retainsTemplatePhoto(section, original) && !Object.values(section.pictures ?? {}).some(unavailable);
   });
   if (unapproved.length !== pending.length)
     errors.push('Replace unavailable photos before saving this draft.');
   const canSave = editable && !errors.length && !savedWithoutChanges;
+  const saveFirst = hostedEditor && current.unsaved;
   const canPublish =
     editable &&
-    !dirty &&
+    !delivery.reloadRequired &&
+    (!dirty || saveFirst) &&
     !errors.length &&
     !unapproved.length &&
-    (!hostedEditor || (!!page.version && !latestPublished));
+    (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
+  function selectLayer(item: ElementSelection) {
+    // A layer may be below the fold or beyond the edge of a magnified canvas.
+    selectMany(selected.id, [item], false, !item.screenReaderOnly);
+    if (item.screenReaderOnly) return;
+    setPanel('canvas');
+    setInspect(true);
+    requestAnimationFrame(() => {
+      const node = previewDocument()?.querySelector<HTMLElement>(
+        `[data-section-id="${selected.id}"] [data-edit-id="${item.id}"]`,
+      );
+      node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    });
+  }
   function focusSection(id: string) {
     setSelectedId(id);
     setElement(null);
@@ -260,16 +331,63 @@ function EditorCanvas({ images }: { images?: string[] }) {
     if (surface) surface.scrollTop = (view.scrollY * surface.clientWidth) / Math.max(1, view.innerWidth);
   }
   function reviewPhoto(item: SectionData) {
+    setFocused(false);
+    setReviewOpen(false);
     focusSection(item.id);
     setPanel('inspector');
     setPhotoId(item.id);
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor-media summary')?.focus());
   }
-  function selectItem(section: string, item: ElementSelection) {
+  function chooseItems(section: string, items: ElementSelection[], stayOnCanvas = false) {
+    const [first, ...rest] = independent(items);
     setSelectedId(section);
-    setElement(item);
-    setPhotoId(item.kind === 'image' ? section : null);
-    if (narrowCanvas()) setPanel('inspector');
+    setElement(first ?? null);
+    setAdditional(rest.map(item => item.id));
+    setPhotoId(first?.kind === 'image' ? section : null);
+    if (first && !stayOnCanvas && narrowCanvas()) setPanel('inspector');
+  }
+  function selectMany(section: string, items: ElementSelection[], additive: boolean, stayOnCanvas = false) {
+    const row = page.draft.sections.find(s => s.id === section);
+    if (!row) return;
+    const next = new Map<string, ElementSelection>();
+    if (additive && section === selected.id) {
+      for (const item of selectedItems.filter(canCombine)) next.set(item.id, item);
+    }
+    for (const item of items) {
+      next.set(item.id, item);
+      if (!canCombine(item)) continue;
+      for (const id of members(row, item.id)) {
+        if (next.has(id)) continue;
+        const node = previewDocument()?.querySelector<HTMLElement>(
+          `[data-section-id="${section}"] [data-edit-id="${id}"]`,
+        );
+        if (!node) continue;
+        const peer = readElement(node);
+        if (canCombine(peer)) next.set(id, peer);
+      }
+    }
+    chooseItems(section, [...next.values()], stayOnCanvas);
+  }
+  function selectItem(section: string, item: ElementSelection) {
+    selectMany(section, [item], false);
+  }
+  function animateMission(item: ElementSelection) {
+    selectItem(selected.id, item);
+    // Wait for the new inspector to mount before moving keyboard focus into it.
+    requestAnimationFrame(() => {
+      const panel = document.querySelector<HTMLDetailsElement>('.editor-inspector .motion-inspector');
+      if (!panel) return;
+      panel.open = true;
+      panel.querySelector('summary')?.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  function toggleElement(section: string, item: ElementSelection) {
+    if (!canCombine(item) || section !== selected.id) return selectItem(section, item);
+    if (selectionIds.includes(item.id)) {
+      const remove = members(selected, item.id);
+      chooseItems(section, selectedItems.filter(layer => !remove.includes(layer.id)));
+    } else selectMany(section, [item], true);
   }
   function editText(section: string, item: ElementSelection) {
     const target = previewDocument()?.querySelector<HTMLElement>(
@@ -317,7 +435,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
     const shell = document.querySelector<HTMLElement>('.visual-editor');
     const inactive = Array.from(
       shell?.querySelectorAll<HTMLElement>(
-        '.editor-topbar,.editor-title-row,.editor-outline,.editor-inspector,.canvas-toolbar,.editor-panel-tabs,.editor-review,.canvas-options',
+        '.editor-topbar,.editor-title-row,.editor-outline,.editor-inspector,.canvas-toolbar,.canvas-dock,.editor-panel-tabs,.editor-review,.canvas-options',
       ) ?? [],
     );
     inactive.forEach((node) => (node.inert = true));
@@ -357,25 +475,28 @@ function EditorCanvas({ images }: { images?: string[] }) {
     };
   });
   async function persist(publish: boolean) {
-    setBusy(true);
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
-      await sendPage(page, publish);
-      const published = page.saved.meta?.archived
+      await delivery.write(publish, () => sendPage(page, publish, publish && saveFirst));
+      const nextStep = unapproved.length ? 'Review photos before publishing.' :
+        hasPublicPage ? 'The live page is unchanged.' : 'Publish when ready.';
+      const message = !publish ? 'Draft saved privately. ' + nextStep : page.draft.meta?.archived
         ? 'Archived. This page is hidden from visitors.'
-        : 'Published to the website.';
-      setFeedback({
-        saved: true,
-        message: publish
-          ? published
-          : unapproved.length
-            ? 'Draft saved privately. Review photos before publishing.'
-            : 'Draft saved privately. Publish when ready.',
-      });
+        : 'Published to the website. Live page verified.';
+      setFeedback({ saved: true, message });
+    } catch (error) {
+      const saved = getDemoState().editor[page.id];
+      const savedFirst = publish && saveFirst && saved && saved.version === (page.version ?? 0) + 1;
+      setNotice((savedFirst ? 'Draft saved. ' : '') + editorMessage(error));
+    }
+  }
+  async function recheck() {
+    try {
+      await delivery.recheck();
+      setNotice(page.published.meta?.archived ? 'Verified. This page is hidden from visitors.' :
+        'Verified live version ' + page.publishedRevision + '.');
     } catch (error) {
       setNotice(editorMessage(error));
-    } finally {
-      setBusy(false);
     }
   }
   const update = (patch: Partial<SectionData>): void =>
@@ -393,27 +514,18 @@ function EditorCanvas({ images }: { images?: string[] }) {
       setNotice('Draft changed during the gesture. Please try again.');
       return;
     }
-    const breakpoint = breakpointFor(width);
-    changePage(pageId, (doc) => ({
-      ...doc,
-      sections: doc.sections.map((s) =>
-        s.id !== sectionId
-          ? s
-          : {
-              ...s,
-              elements: {
-                ...s.elements,
-                [elementId]: {
-                  ...s.elements?.[elementId],
-                  layout: {
-                    ...s.elements?.[elementId]?.layout,
-                    [breakpoint]: { ...s.elements?.[elementId]?.layout?.[breakpoint], ...patch },
-                  },
-                },
-              },
-            },
-      ),
-    }));
+    const bp = breakpointFor(width);
+    const row = expected.sections.find(s => s.id === sectionId);
+    if (!row) return;
+    let patches = { [elementId]: patch };
+    if (selectionIds.length > 1 && selectionIds.includes(elementId) && sectionId === selected.id) {
+      const start = effectiveLayout(row.elements?.[elementId]?.layout, bp);
+      const delta: ElementLayout = {};
+      if (patch.x !== undefined) delta.x = patch.x - (start.x ?? 0);
+      if (patch.y !== undefined) delta.y = patch.y - (start.y ?? 0);
+      patches = moveLayers(row, selectionIds, bp, delta);
+    }
+    update({ elements: applyPositions(row, bp, patches) });
     setNotice('Position and size updated in draft. Undo is available.');
   }
   const history = (direction: 'undo' | 'redo') => {
@@ -439,7 +551,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
     return () => window.removeEventListener('keydown', handler);
   }, [pageId, editable, inline]);
   useEffect(() => {
-    if (element && !catalog.some((item) => item.id === element.id)) setElement(null);
+    // A resize observer can deliver the previous catalog during paste. Keep the
+    // draft selection until both the model and the canvas have dropped the copy.
+    if (element && !selected.elements?.[element.id]?.copy &&
+        !catalog.some((item) => item.id === element.id)) setElement(null);
   }, [catalog]);
   function arrangeElements(request: ArrangeRequest): void {
     if (!editable) return;
@@ -525,35 +640,21 @@ function EditorCanvas({ images }: { images?: string[] }) {
       }
       patches[id] = patch;
     }
-    changePage(pageId, (current) => ({
-      ...current,
-      sections: current.sections.map((item) =>
-        item.id !== selected.id
-          ? item
-          : {
-              ...item,
-              elements: {
-                ...item.elements,
-                ...Object.fromEntries(
-                  Object.entries(patches).map(([id, patch]) => [
-                    id,
-                    {
-                      ...item.elements?.[id],
-                      layout: {
-                        ...item.elements?.[id]?.layout,
-                        [bp]: { ...item.elements?.[id]?.layout?.[bp], ...patch },
-                      },
-                    },
-                  ]),
-                ),
-              },
-            },
-      ),
-    }));
+    update({ elements: applyPositions(selected, bp, patches) });
     setNotice(
       `${chosen.length} element${chosen.length === 1 ? '' : 's'} arranged for ${bp}. Undo reverses the whole action.`,
     );
   }
+  const selectionTools = useSelectionTools({
+    section: selected,
+    selected: selectedItems,
+    protectedContent: protectedSource(selected),
+    enabled: editable && inspect && !inline && !selected.hidden,
+    update,
+    choose: items => chooseItems(selected.id, items),
+    notify: setNotice,
+    preview: previewDocument,
+  });
   function move(from: number, to: number): void {
     if (from < 1 || to < 1 || to >= page.draft.sections.length) return;
     changePage(pageId, (doc) => {
@@ -610,142 +711,125 @@ function EditorCanvas({ images }: { images?: string[] }) {
     setNotice('Section removed from draft. Undo is available.');
   }
   return (
-    <div className="visual-editor" data-panel={panel}>
-      <div className="editor-title-row">
-        <div>
+    <div className="visual-editor" data-panel={panel} data-focused={focused}>
+      <header className="workspace-bar">
+        <div className="editor-title-row">
           <Title>Website editor</Title>
+          <span className="workspace-crumb" aria-hidden="true">/</span>
+          <strong className="workspace-page">{page.draft.meta?.label || pageId}</strong>
         </div>
-        <div className="editor-header-actions">
-          <a className="editor-site-link" href="#/admin/home">
-            Back to workspace
-          </a>
-          {hostedEditor && (
-            <a className="editor-site-link" href="#/admin/settings?task=website">
-              Navigation and footer
-            </a>
-          )}
-          {!hostedEditor && (
-            <>
-              <button
-                className="button-secondary"
-                disabled={!editable}
-                aria-expanded={toolsOpen}
-                onClick={() => setToolsOpen(!toolsOpen)}
-              >
-                Website tools
-              </button>
-              <button
-                className="button-secondary"
-                disabled={!editable}
-                aria-expanded={toolsOpen}
-                onClick={() => setToolsOpen(true)}
-              >
-                Navigation
-              </button>
-            </>
-          )}
-          {hasPublicPage && (
-            <a
-              className="editor-site-link"
-              href={hostedEditor ? '#' + page.published.meta?.slug : current.href}
-              target={hostedEditor ? '_blank' : undefined}
-              rel={hostedEditor ? 'noopener' : undefined}
-              aria-label={hostedEditor ? 'View public page in a new tab' : undefined}
+        <div className="editor-topbar">
+          <div className="editor-save-state" aria-live="polite" aria-atomic="true">
+            <span className={busy ? 'checking-dot' : current.unsaved || unconfirmed ? 'dirty-dot' : 'saved-dot'} />
+            {draftStatus()}
+            {publication && !showPublication && !busy && !unconfirmed && <small>{publication}</small>}
+          </div>
+          <div className="editor-toolbar-actions">
+            <button
+              className="button-secondary"
+              disabled={!editable || !page.past.length}
+              onClick={() => history('undo')}
+              title="Undo (Ctrl/Cmd+Z)"
             >
-              View public page ↗
-            </a>
-          )}
-        </div>
-      </div>
-      <div className="editor-topbar">
-        <div className="editor-save-state">
-          <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
-          {draftStatus()}
-          {publication && !showPublication && <small>{publication}</small>}
-        </div>
-        <div className="editor-toolbar-actions">
-          <button
-            className="button-secondary"
-            disabled={!editable || !page.past.length}
-            onClick={() => history('undo')}
-            title="Undo (Ctrl/Cmd+Z)"
-          >
-            Undo
-          </button>
-          <button
-            className="button-secondary"
-            disabled={!editable || !page.future.length}
-            onClick={() => history('redo')}
-            title="Redo (Ctrl/Cmd+Shift+Z)"
-          >
-            Redo
-          </button>
-          <details
-            className="editor-restore-menu"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.currentTarget.removeAttribute('open');
-                event.currentTarget.querySelector('summary')?.focus();
-              }
-            }}
-          >
-            <summary ref={restoreMenu}>Restore</summary>
-            <div className="editor-recovery">
-              <h3>Revert page changes</h3>
-              <button
-                className="button-secondary"
-                disabled={!editable || !dirty}
-                onClick={(event) => {
-                  setRevertTarget('saved');
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                }}
+              <EditorIcon name="undo" size={17} /><span className="visually-hidden">Undo</span>
+            </button>
+            <button
+              className="button-secondary"
+              disabled={!editable || !page.future.length}
+              onClick={() => history('redo')}
+              title="Redo (Ctrl/Cmd+Shift+Z)"
+            >
+              <EditorIcon name="redo" size={17} /><span className="visually-hidden">Redo</span>
+            </button>
+            <details
+              className="editor-restore-menu"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.removeAttribute('open');
+                  event.currentTarget.querySelector('summary')?.focus();
+                }
+              }}
+            >
+              <summary ref={restoreMenu} aria-label="Restore" title="Restore a previous version"><EditorIcon name="history" size={17} /><span>Restore</span></summary>
+              <div className="editor-recovery">
+                <h3>Revert page changes</h3>
+                <button
+                  className="button-secondary"
+                  disabled={!editable || !dirty}
+                  onClick={(event) => {
+                    setRevertTarget('saved');
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                  }}
+                >
+                  Revert to saved draft
+                </button>
+                <button
+                  className="button-secondary"
+                  disabled={!canRestorePublic}
+                  onClick={(event) => {
+                    setRevertTarget('published');
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                  }}
+                >
+                  Restore {recoverySource}
+                </button>
+                <p className="editor-hint">
+                  Restoring changes only the draft. You can undo it.
+                </p>
+              </div>
+            </details>
+            {hasPublicPage && (
+              <a
+                className="editor-site-link"
+                href={hostedEditor ? '#' + page.published.meta?.slug : current.href}
+                title="View public page"
+                target={hostedEditor ? '_blank' : undefined}
+                rel={hostedEditor ? 'noopener' : undefined}
+                aria-label={hostedEditor ? 'View public page in a new tab' : 'View public page'}
               >
-                Revert to saved draft
-              </button>
-              <button
-                className="button-secondary"
-                disabled={!canRestorePublic}
-                onClick={(event) => {
-                  setRevertTarget('published');
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                }}
-              >
-                Restore {recoverySource}
-              </button>
-              <p className="editor-hint">
-                Restoring changes only the draft. You can undo it.
-              </p>
-            </div>
-          </details>
-          <button
-            ref={saveButton}
-            className="button-secondary editor-save"
-            disabled={!canSave}
-            onClick={save}
-            title="Save private draft (⌘/Ctrl S)"
-          >
-            Save draft
-          </button>
-          <button
-            className="editor-publish"
-            disabled={!canPublish}
-            aria-describedby={unapproved.length ? 'editor-photos' : undefined}
-            onClick={() => {
-              if (hostedEditor) return void persist(true);
-              publishPage(pageId);
-              setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
-            }}
-          >
-            {hostedEditor ? 'Publish' : 'Publish (demo)'}
-          </button>
+                <EditorIcon name="external" /> <span>View public page</span>
+              </a>
+            )}
+            <button
+              ref={saveButton}
+              className="button-secondary editor-save"
+              disabled={!canSave}
+              onClick={save}
+              title="Save private draft (⌘/Ctrl S)"
+            >
+              Save draft
+            </button>
+            <button
+              className="editor-publish"
+              disabled={!canPublish}
+              aria-describedby={unapproved.length ? 'editor-photos' : undefined}
+              onClick={() => {
+                if (hostedEditor) return void persist(true);
+                publishPage(pageId);
+                setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
+              }}
+            >
+              {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
       {!!unapproved.length && (
-        <div className="editor-review" id="editor-photos">
+        <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
+          <EditorIcon name="alert" size={15} />
+          <button type="button" className="review-toggle" disabled={state.role === 'Viewer'} aria-expanded={reviewOpen}
+            onClick={() => setReviewOpen(!reviewOpen)}>
+            {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}
+            <EditorIcon name="arrow" size={14} />
+          </button>
           <span>
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}{' '}
             before publishing
           </span>
+          {!!replacements.length && <button type="button" disabled={!editable} onClick={replacePending}
+            title="Replace only the listed photos with reviewed landscapes in this draft">
+            Use approved replacements
+          </button>}
           {unapproved.map((s) => (
             <button type="button" key={s.id} disabled={!editable} onClick={() => reviewPhoto(s)}>
               {s.name}
@@ -753,10 +837,14 @@ function EditorCanvas({ images }: { images?: string[] }) {
           ))}
         </div>
       )}
-      <p className="editor-notice" role="status">
+      <p className="editor-notice" role="status" data-tone={unconfirmed ? 'warning' : feedback.saved && notice && !errors.length ? 'success' : undefined}>
         {page.linked
           ? 'Read only. Linked media or field evidence requires source review.'
           : errors[0] || notice || ''}
+        {delivery.reloadRequired ? <button type="button" className="verify-live" disabled={busy}
+          onClick={() => window.location.reload()}>Reload editor</button> : unconfirmed && <button type="button" className="verify-live" disabled={busy} onClick={recheck}>
+          Check live version
+        </button>}
       </p>
       {revertTarget && (
         <div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore">
@@ -793,16 +881,16 @@ function EditorCanvas({ images }: { images?: string[] }) {
             disabled={busy || state.role === 'Viewer'}
             key={tab}
             aria-pressed={panel === tab}
-            onClick={() => setPanel(tab)}
+            onClick={() => { setPanel(tab); setFocused(false); }}
           >
-            {tab}
+            <EditorIcon name={tab === 'pages' ? 'layers' : tab === 'inspector' ? 'inspect' : 'frame'} />{tab}
           </button>
         ))}
       </div>
       <div className="editor-layout">
         <aside className="editor-outline" aria-label="Pages and sections">
-          <label className="editor-field">
-            Page
+          <label className="editor-field page-switch">
+            <span><EditorIcon name="page" />Page</span>
             <select
               aria-label="Page"
               disabled={busy}
@@ -827,10 +915,9 @@ function EditorCanvas({ images }: { images?: string[] }) {
             notice={setNotice}
           />
           <div className="editor-outline-heading">
-            <h2>Sections</h2>
+            <h2><EditorIcon name="layers" /> Layers</h2>
             <span>{page.draft.sections.length}</span>
           </div>
-          <p className="editor-hint">Drag to reorder, or use Move up / down.</p>
           <ol className="section-outline">
             {page.draft.sections.map((section, i) => (
               <li
@@ -852,23 +939,37 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   move(from, i);
                 }}
               >
-                <button
-                  disabled={!editable}
-                  type="button"
-                  aria-pressed={section.id === selected.id}
-                  onClick={() => {
-                    focusSection(section.id);
-                    setPanel('inspector');
-                  }}
-                >
-                  <span className="section-grip" aria-hidden="true">
-                    {i === 0 ? '◈' : '⠿'}
-                  </span>
-                  <span>
-                    {section.name}
-                    {section.hidden && <small>Hidden on page</small>}
-                  </span>
-                </button>
+                <div className="section-row" data-current={section.id === selected.id}>
+                  <button
+                    disabled={!editable}
+                    type="button"
+                    className="section-choose"
+                    title={i ? 'Drag to reorder or use Arrange in the inspector' : 'The welcome section stays first'}
+                    aria-pressed={section.id === selected.id}
+                    onClick={() => {
+                      focusSection(section.id);
+                      setPanel('inspector');
+                    }}
+                  >
+                    <span className="section-grip" aria-hidden="true">
+                      <EditorIcon name={section.hidden ? 'hidden' : 'frame'} size={15} />
+                    </span>
+                    <span>
+                      {section.name}
+                      {section.hidden && <small className="visually-hidden">Hidden on page</small>}
+                    </span>
+                  </button>
+                  {section.id === selected.id && !!catalog.length && (
+                    <button type="button" className="layer-toggle" disabled={!editable} aria-expanded={collapsed !== section.id}
+                      aria-label={`Toggle layers in ${section.name}`}
+                      onClick={() => setCollapsed(collapsed === section.id ? null : section.id)}>
+                      <EditorIcon name="arrow" size={14} />
+                    </button>
+                  )}
+                </div>
+                {section.id === selected.id && collapsed !== section.id && !!catalog.length && (
+                  <LayerList items={catalog} selected={selectionIds} choose={selectLayer} disabled={!editable} />
+                )}
               </li>
             ))}
           </ol>
@@ -896,14 +997,45 @@ function EditorCanvas({ images }: { images?: string[] }) {
               ))}
             </div>
           )}
-          <p className="editor-hint">
-            {hostedEditor
-              ? 'Keep the welcome section first. New pages are available at their published address.'
-              : 'Keep a welcome section first. Edit shared navigation and footer in Website settings in Website tools.'}
-          </p>
+          <div className="editor-site-tools">
+            <a className="editor-site-link" href="#/admin/home">
+              <EditorIcon name="back" /> Back to workspace
+            </a>
+            {hostedEditor && (
+              <a className="editor-site-link" href="#/admin/settings?task=website&media=header-logo">
+                <EditorIcon name="image" /> Logos and menu photos
+              </a>
+            )}
+            {hostedEditor && (
+              <a className="editor-site-link" href="#/admin/settings?task=website">
+                <EditorIcon name="menu" /> Navigation and footer
+              </a>
+            )}
+            {!hostedEditor && (
+              <>
+                <button
+                  className="button-secondary"
+                  disabled={!editable}
+                  aria-expanded={toolsOpen}
+                  onClick={() => setToolsOpen(!toolsOpen)}
+                >
+                  Website tools
+                </button>
+                <button
+                  className="button-secondary"
+                  disabled={!editable}
+                  aria-expanded={toolsOpen}
+                  onClick={() => setToolsOpen(true)}
+                >
+                  Navigation
+                </button>
+              </>
+            )}
+          </div>
         </aside>
         <section className="editor-stage" aria-label="Page canvas">
           <div className="canvas-toolbar">
+            <CanvasSettings {...{ width, height, setWidth, setHeight, canvasOptions, setCanvasOptions }} />
             <div className="device-controls" role="group" aria-label="Preview size">
               {(
                 [
@@ -913,7 +1045,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 ] as const
               ).map(([size, label]) => (
                 <button
-                  key={size}
+                  key={size} title={label} aria-label={label}
                   disabled={busy || state.role === 'Viewer'}
                   aria-pressed={width === size}
                   onClick={() => {
@@ -921,32 +1053,37 @@ function EditorCanvas({ images }: { images?: string[] }) {
                     setHeight(size === 390 ? 844 : size === 768 ? 1024 : 900);
                   }}
                 >
-                  {label}
+                  <EditorIcon name={size === 1280 ? 'desktop' : size === 768 ? 'tablet' : 'mobile'} size={17} />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
             <button
               className="preview-toggle"
+              title={inspect ? 'Preview mode' : 'Back to editing'}
+              aria-label={inspect ? 'Preview mode' : 'Back to editing'}
               disabled={busy || state.role === 'Viewer'}
               aria-pressed={!inspect}
-              onClick={() => setInspect(!inspect)}
+              onClick={() => { setMarquee(false); setInspect(!inspect); }}
             >
-              {inspect ? 'Preview mode' : 'Back to editing'}
+              <EditorIcon name={inspect ? 'preview' : 'edit'} />
+              <span>{inspect ? 'Preview' : 'Edit'}</span>
             </button>
           </div>
-          <CanvasSettings {...{ width, height, setWidth, setHeight, canvasOptions, setCanvasOptions }} />
           <a
             className="skip-canvas"
             href="#selected-section"
             onClick={(e) => {
               e.preventDefault();
+              setFocused(false);
               setPanel('inspector');
-              document.querySelector<HTMLElement>('#selected-section')?.focus();
+              requestAnimationFrame(() => document.querySelector<HTMLElement>('#selected-section')?.focus());
             }}
           >
             Skip preview to inspector
           </a>
-          <PreviewFrame width={width} height={height} inspect={inspect && editable}>
+          <PreviewFrame width={width} height={height} inspect={inspect && editable}
+            tools={state.role === 'Viewer' ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
             <PreviewContext.Provider
               value={{
                 canvasOptions,
@@ -965,7 +1102,11 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   setPhotoId(null);
                   setPanel('inspector');
                 },
-                selectElement: selectItem,
+                marquee,
+                selectionIds,
+                selectMany,
+                toggleElement,
+                selectElement: (id, item) => selectMany(id, [item], false, !item.screenReaderOnly),
                 editText,
               }}
             >
@@ -984,19 +1125,31 @@ function EditorCanvas({ images }: { images?: string[] }) {
               }}
             />
           )}
-          <p className="canvas-caption">
+          <p className="canvas-caption motion-caption">
+            Drag to set a point. Arrows fine-tune it. Shift moves 10 units. Escape cancels a drag.
+          </p>
+          <p className="canvas-caption layout-caption">
             {!inspect
               ? 'Preview only: navigation stays in the editor.'
-              : element && element.kind !== 'image'
+              : marquee
+                ? 'Drag across items in one section. Choose Box select again to cancel.'
+                : selectionIds.length > 1
+                  ? 'Drag to move together. Shift-click to change the selection. Ctrl or ⌘ + G groups it.'
+                  : element && element.kind !== 'image'
                 ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
-                : 'Select to style. Double-click text to edit. Drag the handle to move.'}
+                : 'Double-click text to edit. Shift-click or drag a box to select several items.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
           <div className="inspector-heading">
-            <h2 id="selected-section" tabIndex={-1}>
-              {selected.name}
-            </h2>
+            <div className="selection-identity">
+              <h2 id="selected-section" tabIndex={-1}>
+                <EditorIcon name={element?.kind === 'image' ? 'image' : element ? 'layers' : 'frame'} />
+                <span>{selected.name}</span>
+              </h2>
+              {element && <span title={layerName(element)}>{selectionIds.length > 1
+                ? selectionIds.length + ' selected' : layerName(element)}</span>}
+            </div>
             {element && (
               <button
                 className="button-secondary"
@@ -1010,6 +1163,15 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </button>
             )}
           </div>
+          {selected.slot === 'intro' && page.draft.template === 'home' && !element && editable && inspect && !selected.hidden && (
+            <div className="mission-shortcuts" role="group" aria-label="Mission animation">
+              {catalog.filter(item => item.id === 'mission-copy' || item.id === 'mission-video').map(item => (
+                <button type="button" key={item.id} className="button-secondary" onClick={() => animateMission(item)}>
+                  {item.id === 'mission-copy' ? 'Animate text' : 'Animate video'}
+                </button>
+              ))}
+            </div>
+          )}
           {!!catalog.length && (
             <label className="editor-field">
               Elements
@@ -1029,11 +1191,49 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 <option value="">Choose an element, or click it</option>
                 {catalog.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.label || item.text.trim().slice(0, 65) || item.id}
+                    {layerName(item)}
                   </option>
                 ))}
               </select>
             </label>
+          )}
+          {selectionTools}
+          {element && !element.screenReaderOnly && (
+            <MotionInspector
+              key={[pageId, selected.id, element.id].join('/')}
+              motion={override?.motion}
+              direct={inspect && !marquee && !inline && !selected.hidden}
+              defaultPath={getDefaultPath(pageId, selected.slot, element.id)}
+              disabled={!editable}
+              editText={element.kind === 'text' && selectionIds.length === 1 && !protectedText(selected)
+                ? () => editText(selected.id, element) : undefined}
+              showInspector={() => {
+                setFocused(false);
+                if (narrowCanvas()) setPanel('inspector');
+                else requestAnimationFrame(() => document.querySelector<HTMLElement>('#selected-section')?.focus());
+              }}
+              targets={(phase) => {
+                // Preview the coordinated row without selecting or editing the other column.
+                const ids = phase === 'path' && selectionIds.length === 1 &&
+                  getDefaultPath(pageId, selected.slot, element.id)
+                  ? ['mission-copy', 'mission-video']
+                  : selectionIds;
+                return ids.flatMap(id => {
+                  const node = previewDocument()?.querySelector<HTMLElement>(
+                    `[data-section-id="${selected.id}"] [data-edit-id="${id}"]`,
+                  );
+                  if (!node) return [];
+                  const motion = selected.elements?.[id]?.motion;
+                  const path = motion?.path ?? getDefaultPath(pageId, selected.slot, id);
+                  return [{ node, motion: { ...motion, path }, selected: selectionIds.includes(id) }];
+                });
+              }}
+              showCanvas={() => { if (narrowCanvas()) setPanel('canvas'); }}
+              target={() => previewDocument()?.querySelector<HTMLElement>(
+                `[data-section-id="${selected.id}"] [data-edit-id="${element.id}"]`,
+              )}
+              change={(motion, phase) => update({ elements: applyMotion(selected, selectionIds, motion, phase) })}
+            />
           )}
           {element && element.kind !== 'image' && (
             <div className="element-inspector">
@@ -1041,6 +1241,9 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 <p className="editor-hint">
                   You can adjust the layout. Evidence and its links stay with the approved source.
                 </p>
+              )}
+              {selectionIds.length > 1 && (
+                <p className="editor-hint">Movement and animation apply to the selection. Text and appearance below apply to the primary element.</p>
               )}
               {!protectedText(selected) && element.kind !== 'decoration' && (
                 <label className="editor-field">
@@ -1093,14 +1296,28 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 value={selected.elements?.[element.id]}
                 breakpoint={breakpointFor(width)}
                 readOnly={!editable}
-                change={(value) => setOverride(element.id, value)}
+                change={(value) => {
+                  const bp = breakpointFor(width);
+                  const patch = value.layout?.[bp];
+                  const prior = override?.layout?.[bp];
+                  if (selectionIds.length > 1 && patch &&
+                      ((patch.x !== undefined && prior?.x !== patch.x) ||
+                       (patch.y !== undefined && prior?.y !== patch.y))) {
+                    transformElement(selected.id, element.id, {
+                      x: prior?.x !== patch.x ? patch.x : undefined,
+                      y: prior?.y !== patch.y ? patch.y : undefined,
+                    }, page.draft);
+                  } else setOverride(element.id, value);
+                }}
               />
               <details className="inspector-fold">
                 <summary>Align & space</summary>
                 <AlignmentTools
                   key={`${pageId}-${selected.id}-${element.id}`}
                   element={element}
-                  catalog={catalog.filter((item) => item.kind !== 'image')}
+                  catalog={catalog.filter(canCombine)}
+                  ids={selectionIds}
+                  toggle={item => toggleElement(selected.id, item)}
                   readOnly={!editable}
                   arrange={arrangeElements}
                 />
@@ -1109,7 +1326,10 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 className="button-secondary"
                 disabled={!editable || !selected.elements?.[element.id]}
                 onClick={() => {
-                  setOverride(element.id);
+                  const value = selected.elements?.[element.id];
+                  setOverride(element.id, value?.copy
+                    ? { copy: value.copy, text: value.text, ...(value.href ? { href: value.href } : {}) }
+                    : undefined);
                   setElement(null);
                 }}
               >
@@ -1210,13 +1430,25 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 change={(value) => setOverride(element.id, value)}
               />
             )}
-          {(!element || element.kind === 'image') &&
+          {catalog.filter(item => item.kind === 'image' && item.id !== 'field-image' &&
+            (!element || item.id === element.id)).map(item => (
+            <ImagePicker key={[pageId, selected.id, item.id, !!element].join('/')}
+              kind="photo" label={item.text || item.id} disabled={!editable} defaultOpen={!!element}
+              value={selected.pictures?.[item.id]} onChange={image => {
+                const pictures = { ...selected.pictures };
+                if (image) pictures[item.id] = image;
+                else delete pictures[item.id];
+                update({ pictures: Object.keys(pictures).length ? pictures : undefined });
+                setNotice('Picture updated in the draft. Publish to show it on the website.');
+              }} />
+          ))}
+          {(!element || element.id === 'field-image') &&
             (selected.fields.includes('image') ||
-              catalog.some((item) => item.kind === 'image') ||
+              catalog.some((item) => item.id === 'field-image') ||
               !!selected.image) && (
               <details
                 className="editor-media"
-                key={selected.id}
+                key={pageId + '/' + selected.id}
                 open={photoId === selected.id}
                 onToggle={(e) => {
                   if (e.currentTarget.open) setPhotoId(selected.id);
@@ -1318,12 +1550,18 @@ function EditorCanvas({ images }: { images?: string[] }) {
             <summary>
               Version history <span>{page.revisions.length}</span>
             </summary>
-            <p>Restoring only changes the draft. Save and publish to apply it.</p>
+            {hostedEditor && !!page.publishedRevision && !unconfirmed && (
+              <button className="button-secondary" type="button" disabled={busy} onClick={recheck}>
+                Check live version
+              </button>
+            )}
+            <p>{page.revisions.length ? 'Restoring only changes the draft. Save and publish to apply it.' :
+              'Save your first draft to start version history.'}</p>
             {[...page.revisions].reverse().map((revision) => (
               <div className="revision-row" key={revision.id}>
                 <strong>
                   Version {revision.id}
-                  {page.publishedRevision === revision.id ? ' · ' + publishedState : ''}
+                  {page.publishedRevision === revision.id ? ' · ' + (busy ? 'Checking' : publishedState) : ''}
                 </strong>
                 <small>
                   {revision.actor} · {timestamp(revision.at)}

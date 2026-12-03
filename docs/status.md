@@ -1,10 +1,50 @@
 # Project status
 
+**December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
+
+**December 3 · Drew’s field app handoff verified locally.** The connected app on `main` already contains Drew’s connected field implementation and a newer public results view. The local `codex/drew-field-presentation` branch carries over the original Records layout and shows queued entries and server-confirmed delivery receipts separately. See the [handoff investigation and verification](ai-work-log.md#2026-12-03t215505z-seth-drew-field-presentation). Native Chrome verified ten synthetic offline entries, resumed delivery and independent staff access. Seth’s hosted School Fee Support receipt and independent review remain unverified.
+
+**December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
+
+**December 3 · [Mandatory staff MFA](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).** [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) replaces password-only onboarding with an Admin invitation and requires authenticator verification on every new sign-in. The local Admin-to-Admin test passed with simulated Cognito and disposable PostgreSQL. Keep production on hold pending the project pool, permissions, migrations, verified existing staff links and a real invitation rehearsal.
+
+**December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
+
+**December 3 · Education release live on AWS.** PR #75 deployed as `32406e9`. Beanstalk returned Ready/Green and the fresh browser matched the PostgreSQL-backed API’s empty result. [AWS receipt](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt). A populated production record and independent SQL match are still unverified.
+
+**December 3 · Public donation and inquiry tickers live on AWS.** PR #80 deployed as `3ca7005` after the owner applied migration 104. Fresh Home and Impact tabs matched the production API and redacted PostgreSQL readback. Both showed their empty states because no approved releases were available. [AWS release and verification](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback).
+
+**December 3 · Home program figures live on AWS.** PR #86 shipped in `0d97ede`. A fresh signed-out Home tab showed all three empty states, matching the production app API. The independent PostgreSQL comparison needs a renewed private SQL session. [AWS release and browser verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws).
+
+**December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open for the other routes.
+
+**December 3 · On-canvas animation editing.** The [interaction and test notes](handoffs/2026-12-03-direct-motion.md) cover dragging Start and End, live inspector values, phone controls and the local save-to-visitor check. See the associated PR for release status.
+
+**December 3 · Field app deployed to Beanstalk.** Migrations 102/103 are installed. Operational delivery remains disabled pending eligible accounts, MFA configuration and an approved project or business. See the [production release receipt](ai-work-log.md#2026-12-03t194200z-seth-field-production-release).
+
+**December 3 · AWS field release candidate reconciled.** The existing Beanstalk environment is healthy and serves the practice field app. The complete field release remains pending schema-owner review, verified live migration/configuration and hosted acceptance. See the [release preflight](ai-work-log.md#2026-12-03t184504z-seth-field-aws-release-preflight).
+
+**December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
+
+**December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Production Cognito, scoped permissions and owner migrations are in place. The latest private owner verification reported 1 of 5 active Admins linked. The isolated HTTPS rehearsal passed readiness, disposable Viewer recovery and MFA-capable rollback. The release bundles staff MFA settings and a server-side secret reference. The operator explicitly approved proceeding with four unlinked accounts, and the linked Admin will coordinate their onboarding.
+
+**December 3 · Staff MFA release remains on hold.** Seth reports that production Cognito now exists. The [staging runbook](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/90a8cb86b1be26d1dce32d87319715ca0679c034/docs/backend/staff-staging-test.md) covers an earlier hosted sign-in. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) still needs verified production employee links and a separate HTTPS rehearsal of its in-app flow. See the [readiness review](decisions.md#december-3-2026---staff-mfa-readiness-review).
+
+**December 3 · Defer the Mission poster on smaller phones.** [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) records the live workshop check and the follow-up for a slow connection. The video still requires Play.
+
+**December 3 · Edit motion paths and groups on the canvas.** [Mission and editor verification](handoffs/2026-12-03-mission-studio.md) covers the new Home example, authoring controls and release checks. The separate community film remains outstanding.
+
+**December 3 · Prepare the site to read scroll paths, groups and copies.** [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the compatible reader. Verify its release before the editor can write the new fields.
+
+**December 3 · Edit individual entrances and exits in the Website editor.** [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) covers effects, timing, playback, private drafts and publication. Use the linked deployment run and a matching live package to confirm rollout. Existing content keeps its original appearance unless an editor publishes a change.
+
 **December 3 · [Individual donor options](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-inquiries).** [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) keeps the inquiry form and adds an optional Zeffy link for individuals before and after sending. All 25 frontend suites, 16 browser cases and packaged inquiry checks at two widths passed locally. Online giving remains off.
 
 **December 3 · Prepare hosted pages to store and display element motion.** [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) covers animation validation, playback and the rollout order. This compatibility release has no authoring controls. Let it settle across the environment before enabling the inspector.
 
 **December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
+
+**December 3 — Field teammate transfer prepared; AWS work paused.** Drew requested a source ZIP for an authorized teammate to launch. [Transfer instructions](handoffs/2026-12-03-drew-field-teammate-transfer.md) include all tracked frontend/admin/backend/database/deployment dependencies and the existing test evidence. Project account754947719325/us-west-1 is now reached as `Intex-AppDeployer/student-admin`, superseding the earlier account mismatch. CloudShell credential retrieval returned500; Drew approved restarting `intex-daniel-dev-shell`, but AWS denied `cloudshell:StopEnvironment`, so restart did not proceed. [Access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). PR28 now reports conflicts against newer main; reconcile and retest before release. No merge, live migration/configuration or deployment; physical/manual/human acceptance limits remain.
 
 **December 3 · [Work With Us navigation](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck).** The blue button and original homepage link now lead to Work With Us in [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). Direct giving stays on that page. All 25 frontend suites and 12 browser cases passed locally. The preview remains read-only pending SR&C’s Zeffy setup and approval.
 
@@ -22,11 +62,21 @@
 
 **December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
 
+**December 3 first-time staff phone test passed.** [Staging evidence](handoffs/2026-12-03-in-app-staff-mfa.md#first-time-phone-result) confirms enrollment, returning authenticator sign-in and Viewer access. This supersedes earlier pending phone-test notes. Production setup remains open. [Guest giving](decisions.md#december-3-guest-giving-and-optional-donor-profiles) does not require a site account. No public account behavior changed in this review.
+
 **December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.
 
-**December 3 staff release.** [Release 8dff9ea](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) passed the hosted receipt and archive checks. At 320 pixels, the inbox table fit the available 253 pixels and both update controls were visible. Across #51 and #53, 2,157 HTTP requests and 353 browser checks passed. On the emulated slow network the field heading appeared at 2,492 ms, while the largest paint on Work With Us still took 11,560 ms. Physical-device and screen-reader acceptance remain open.
+**December 3 login design correction, local demo.** The [restored logo link and dedicated login page](handoffs/2026-12-03-logo-login.md) supersede the dialog described below. The initial form controls matched Ivy’s build at phone and desktop widths. Synthetic public and staff browser tests passed. Production configuration and real first-time staff enrollment remain pending.
+
+**December 3 public login, local demo.** [Same-page account access](handoffs/2026-12-03-public-account-dialog.md) passed synthetic registration, phone-code simulation, private profile editing, repeat sign-in and unfinished inquiry preservation. Staff use a separate invitation. The new staging employee reached password replacement. Phone setup remains pending. The live service still has no public registration or verified organization management.
+
+**December 3 in-app staff MFA is in staging development.** The [production handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records a separate staging API client, a local login using the employee design, the tested owner linking scripts and a locally checked production template. AWS denied pool creation. The [real in-app Viewer sign-in](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) passed after a retry. A separate first-time enrollment invitation was delivered. Production provisioning and approved employee links remain pending. The hosted login remains unchanged.
+
+**December 3 staff release.** [Release 8dff9ea](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) passed the hosted receipt and archive checks after 87 local role and navigation checks. At 320 pixels, the inbox table fit the available 253 pixels and both update controls were visible. Across #51 and #53, 2,157 HTTP requests and 353 browser checks passed. On the emulated slow network the field heading appeared at 2,492 ms, while the largest paint on Work With Us still took 11,560 ms. Physical-device and screen-reader acceptance remain open.
 
 **December 3 workflow release.** [Release 7c2d464](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) passed 1,086 HTTP samples, 113 mobile donor journeys and 62 landscape keyboard checks. The same synthetic receipt appeared in the New queue, then in Closed after staff saved and reloaded. Field media and business metrics remain device-only. Automatic email and approved financial and impact totals remain open.
+
+**December 3 resumed field app:** frozen review candidate integrates known main `d49159d` in PR28. All50 backend tests (no skips),25 frontend suites,37 migration/catalog/runtime probes, native stale-shell retry/ten-photo/admin/recovery checks and six Lighthouse100 snapshots pass locally. Frozen implementation `fe06641` passed all four GitHub jobs in run47149386348; deployment skipped, PR28 read back mergeable. A documentation-only receipt follows the tested app. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#frozen-review-candidate-on-main-d49159d) distinguishes local/pushed/reviewed/deployed/owner-enabled states. Full acceptance remains open for authorized owner activation, Android, independent human use, manual accessibility and production restore.
 
 **December 3 staff sign-in code deployed.** [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) merged and [release 1b43df7](handoffs/2026-12-03-staff-mfa-release.md) reached Ready and Green. Staging passed authenticator enrollment, replacement and a fresh returning login. The live site still uses passwords. The team must resolve staff coverage and complete the separate production setup before enabling MFA. This supersedes earlier pending merge and deployment notes below.
 
@@ -115,6 +165,17 @@ Two concurrent requests reproduced duplicate contacts. With the fix, six local b
 ## Field app entry under review
 
 The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
+## Full field app implementation — December 2, 2026
+
+**Verified local result:** four-type encrypted offline capture, resumable private photos, independent consent/review, preserved conflicts, Admin release/public projections and session MFA now connect to the existing PostgreSQL model on `codex/field-complete-checklist`. Ten offline photos survived native desktop Chrome close/reopen and delivered exactly once after lost ACKs; six Lighthouse screens scored100; compressed field content was readable in2.6 seconds under the recorded throttle. Prepared migrations102/103 are owner-review drafts, not live schema changes. Android is unavailable; hosted activation, independent tester, manual accessibility, deployed cold audits and production restore remain open. [Current evidence/owner handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance register](backend/field-acceptance.md), [user guide](field-app-guide.md). No final DONE or deployed-service claim.
+
+
+Current field continuation complements the separate [practice-store/staff shortcut PR30](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30). Production legacy bookmarks now open the encrypted recorder in PR28; the old shipped draft-loss audit is preserved. Local six-screen accessibility and field/public/admin/pillar load checks pass. Owner AWS access/activation, review and final device/independent/restore acceptance are still pending. [Final source/test receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+Field PR28 is reconciled with merged inquiry PR31 and shortcut/practice PR30 at main `9f3fbf5`. Combined local verification passes24 frontend suites,7 backend tests, shipping-mode native recovery/load checks and six accessibility100 snapshots. Source is not merged/deployed or owner-enabled; AWS-dependent activation stays on hold. [Current receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+
+PR28 also preserves merged PR36 as a separate generated-text practice entry. It cannot enable real capture/public APIs. Current combined regression passes24 frontend and8 PostgreSQL tests; operational activation remains owner-gated and Android/manual/independent/restore acceptance is pending. [Current completion receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
 
 ## Wednesday FigJam evidence · December 2, 2026
 
@@ -1074,3 +1135,52 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
 
 **Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.
+Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28); review/CI and owner activation remain separate. Drew offered waiting for AWS access; live field setup is on hold. Local impact/admin/pillar cold audits now pass under the documented throttle. [Receipt and limits](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+# December 3 AI integration candidate
+
+**Verified locally; activation pending.** Drew requested integration into Daniel's connected AWS app. The [AI handoff](handoffs/2026-12-03-ai-live-integration.md) describes real inquiry triage/reply review, Admin donor drafts, persisted corrections/approvals and manual fallback using the existing database. All 26 frontend suites, 21 existing PostgreSQL checks and four AI checks passed. A privacy-filtered live Haiku test returned valid JSON on 30/30 synthetic inquiries but matched all expected labels on 21/30. Competing-model evaluation, privacy/account approval and hosted acceptance remain open. Automatic triage defaults off; no AWS key or IAM change has been made. Source, merge and deployment status must be recorded separately from these local checks.
+
+# December 3 AI release verified
+
+**Verified deployed:** [PR #69](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/69), commit `9f37af1`, is on Daniel's existing `intex-web` AWS application. The [release receipt](handoffs/2026-12-03-ai-live-integration.md#merged-release-and-approved-testing-key) records all passing CI jobs, the deployed version, two consecutive Green/database/staff checks and signed-out API protection. Drew approved the existing OpenRouter key for staff-triggered testing, but it has not been stored: CloudShell credentials failed and browser upload requires a user-controlled extension permission. Hosted staff sign-in and generation acceptance remain pending. Manual mode is available; automatic triage remains off. This supersedes the candidate-only publication status above without approving a production model.
+
+## AI testing configuration blocked by AWS role
+
+**Verified update:** the approved testing key is now retained in AWS configuration, but deployment failed because `Intex-AppDeployer/student-admin` lacks `cloudformation:UpdateStack` on the existing app stack. The running service still reports AI unconfigured. The [precise permission and hosted receipt](handoffs/2026-12-03-ai-live-integration.md#testing-setup-returned-aws-configuration-deployment-denied) supersede the upload/sign-in blocker. Hosted manual correction, approval, reload, history and approval-gated copying passed; the synthetic inquiry was archived. No IAM change or outbound email occurred. Daniel/AWS admin must resolve the stack permission or supply an already authorized session before inference verification. Automatic triage remains off.
+
+## AI retry: S3 authorization now blocks configuration
+
+**Verified:** the four settings were reapplied with `AI_AUTO_TRIAGE=false` after teammate release `61c3e00` finished. The retry failed at 20:01:14 UTC with CloudFormation `S3 error: Access Denied`; the former `UpdateStack` denial did not recur. [Exact event and Seth handoff](handoffs/2026-12-03-ai-live-integration.md#retry-reached-an-s3-denial) distinguish the likely S3 template-read issue from unconfirmed object/action/principal details. Readiness passed; no IAM changes or live inference occurred. Earlier transient configuration visibility did not establish persistence after failure.
+
+## December 3 website editor workspace
+
+**Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#find-your-way-around-the-canvas) covers the new layer list, direct text and motion toolbar, magnification, focus mode and compact mobile review. The canvas starts at 239 CSS pixels on the tested 390 × 844 screen, previously 396. The preview no longer jumps down for feedback. Selecting an item after animation uses the resting bounds. Browser and release evidence is tracked in the [work log](ai-work-log.md#2026-12-03t203200z-daniel-editor-workspace). Real-device and user acceptance remain open.
+
+## December 3 editor save and publication checks
+
+**Verified locally.** A draft save checks the committed PostgreSQL revision. A separate public read verifies the published document. Interrupted responses, differing documents, private reload, public rendering and recovery are covered by the [editor tests](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks). These checks cover the editor portion of the [website database baseline](handoffs/2026-12-03-website-database-baseline.md). Built-in pages can still use templates before their first publication. See the [work log](ai-work-log.md#2026-12-03t212500z-daniel-editor-save-proof) and the associated PR for the separate AWS result.
+
+## December 3 published header links
+
+**Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.
+
+## December 3 uploaded logo sizing
+
+The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit) passes locally with zero horizontal overflow. During the branding rollout some browsers also received a 404 on the new default logo. The prior package lacked that file. When adding a new public asset, ship the asset before switching references so both versions can serve it during rotation.
+
+## December 3, 2026 - Authenticator store codes
+
+**Verified locally.** Both [installation links](backend/staff-cognito-mfa.md#first-time-installation) now include QR codes. Browser screenshots decoded to the correct store on both login and pairing screens at 320, 390, 768 and 1280 CSS pixels. Pending review, deployment and physical phone installation checks.
+
+## December 3, 2026 - One store at a time
+
+**Verified locally.** The [revised guide](backend/staff-cognito-mfa.md#first-time-installation) supersedes the two-code layout. Both platform choices decoded correctly at four desktop browser widths in login and pairing. Synthetic tests passed for iPhone, Android phone, iPad, iPad desktop mode and Android tablet, including switching devices and returning to enrollment. Public review and deployment are pending. Native store handoff and installation on physical devices remain unverified.
+
+## December 3, 2026 - Pairing preview
+
+**Verified locally.** The [account QR appears first](decisions.md#december-3-2026---pairing-qr-first) on desktop, phone and tablet during first-time setup. Opening the download guide temporarily hides the private code, setup key and verification form. A local preview uses a sample QR that cannot enroll an account. Physical installation, public review and release remain pending.
+
+## December 3 single-picture publication
+
+The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication) covers a live private save, visitor photo and animation checks, and re-archival of the synthetic page. Single-image publication passed local database and client tests. Hosted logo verification and a fresh main Admin MFA sign-in were still pending when submitted for review.

@@ -1,3 +1,5 @@
+/* The giving view has no hero photo under the overlapping navigation. */
+.public-site:has(main > .giving) .site-bar { margin-bottom: 0; }
 .public-site .giving {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(460px, 580px);

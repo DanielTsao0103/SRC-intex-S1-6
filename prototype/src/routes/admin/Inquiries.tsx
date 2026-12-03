@@ -1,3 +1,4 @@
+import { AiInquiryPanel } from './AiReview';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { inquiryTypes, pillars, typeLabels } from '../../fixtures/public';
 import { owners, statuses, type DemoInquiry, type Triage } from '../../fixtures/admin';
@@ -476,6 +477,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           <button disabled={busy || !contact.name.trim()}>Add contact</button>
         </form>}
       </Panel>}
+      {canEdit && <AiInquiryPanel id={item.id} />}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
       {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
         {confirmArchive ? <>

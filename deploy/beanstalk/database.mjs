@@ -53,9 +53,9 @@ export async function checkStaffSetup(query, cognitoIssuer) {
 
 export async function actorId(query, user) {
   const subject = `staff_auth:${user.id}`;
-  // A disabled identity binds audit rows to the existing staff login without creating a second usable account.
+  // Reuse the staff identity for audit rows whether or not field access has been activated.
   await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [subject]);
-  const existing = await query('SELECT account_id FROM src_course.account WHERE auth_subject=$1 AND disabled_at IS NOT NULL', [subject]);
+  const existing = await query('SELECT account_id FROM src_course.account WHERE auth_subject=$1', [subject]);
   if (existing.rowCount) return existing.rows[0].account_id;
   const { rows: [row] } = await query(`
     WITH person AS (

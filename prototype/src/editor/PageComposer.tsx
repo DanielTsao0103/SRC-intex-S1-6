@@ -1,3 +1,6 @@
+import { useMediaLibrary } from './ImageLibrary';
+import { useMarquee } from './useMarquee';
+import { CopiedElements } from './CopiedElements';
 import { useElementMotion } from './elementMotion';
 import { observeElements } from './observeElements';
 import type { FramedPhoto } from './photoFrame';
@@ -7,14 +10,19 @@ import { useCanvasTransform, readElement } from './CanvasTransform';
 import { elementRules, type ElementLayout } from './elementLayout';
 import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes } from 'react';
 import { useDemoState } from '../demo/state';
-import { displayedSection, media, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
+import { displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
 
-export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
-export interface EditingPreview { canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void; editText?:(section:string,element:ElementSelection)=>void }
+export interface ElementSelection { id:string; text:string; parents?:string[]; control?:boolean; screenReaderOnly?:boolean; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
+export interface EditingPreview {
+  marquee?: boolean;
+  selectionIds?: string[];
+  selectMany?: (section: string, items: ElementSelection[], additive: boolean) => void;
+  toggleElement?: (section: string, element: ElementSelection) => void;
+  canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void; editText?:(section:string,element:ElementSelection)=>void }
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);
-const SectionContext=createContext<SectionData|null>(null);
+export const SectionContext=createContext<SectionData|null>(null);
 const slots:Record<string,string[]>={home:['hero','intro','collaborators','pillars','islands','support','accountability','gallery','faq','social','closing'],donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect']};
 /** Explicitly registered presentation fields preserve React rendering and escape all text. */
 type EditableProps = HTMLAttributes<HTMLElement> & {
@@ -52,14 +60,16 @@ export function EditableText({field,children}:{field:'title'|'body';children:Rea
 }
 export function EditableImage({fallback,eager=false,className='',children}:{fallback:string;eager?:boolean;className?:string;children?:ReactNode}) {
  const section=useContext(SectionContext);
+ const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
- const asset=media.find(m=>m.id===(section?.image||fallback));if(!asset)return null;
- return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
+ const asset=resolve(section?.image||fallback);if(!asset)return null;
+ return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={asset.src} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
 }
 export function MediaCredit({fallback,children}:{fallback:string;children?:ReactNode}) {
  const section=useContext(SectionContext);
+ const {resolve}=useMediaLibrary();
  if (!section?.image && children) return <>{children}</>;
- const asset=media.find(m=>m.id===(section?.image||fallback));return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
+ const asset=resolve(section?.image||fallback);return asset?<>{asset.place} · {asset.credit}<br/>{asset.context}</>:null;}
 function AddedSection({section}:{section:SectionData}) {const Heading=section.slot==='hero'?'h1':'h2';return <section className={`cms-added cms-added-${section.kind} section-space`}><Reveal><p className="section-kicker">SR&amp;C</p><Heading tabIndex={section.slot==='hero'?-1:undefined}><EditableText field="title">{section.title}</EditableText></Heading>{section.kind==='photo'&&<figure><EditableImage fallback="shoreline"/><figcaption><MediaCredit fallback="shoreline"/></figcaption></figure>}<p><EditableText field="body">{section.body}</EditableText></p>{section.kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}</Reveal></section>;}
 function rules(selector:string,s:ResponsiveStyle,staticPage=false):string {
  let css='';const put=(target:string,key:string,value:unknown)=>{if(value!==undefined)css+=`${selector}${target}{${key}:${typeof value==='number'?`${value}px`:value}!important}`;};
@@ -74,6 +84,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  const nodes=useRef(new Map<string,HTMLDivElement>());
  useElementMotion(doc, nodes.current, !!editing?.inspect);
  // A photo opens the credited library. It has no independent drag or resize handles.
+ const marquee = useMarquee(editing);
  const transform=useCanvasTransform(editing?.element === 'field-image' ? null : editing,nodes.current);
  useEffect(()=>{if(!editing?.inspect)return;const node=nodes.current.get(editing.selected),view=node?.ownerDocument.defaultView;if(node&&view&&view!==window)view.scrollTo({top:Math.max(0,node.getBoundingClientRect().top+view.scrollY-8),behavior:'instant'});},[editing?.page,editing?.inspect]);
  useEffect(() => {
@@ -84,10 +95,10 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    return observeElements(node, publish);
  }, [editing?.selected, editing?.page, editing?.catalog, doc]);
  const originals=Children.toArray(children),builtins=Object.fromEntries((slots[page]||['hero']).map((slot,i)=>[slot,originals[i]]));
- return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
+ return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-box-select={editing?.inspect && editing.marquee || undefined} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
  onPointerDownCapture={editing?.inspect?event=>{
    // Touch swipes scroll the page. A tap selects, and a dedicated handle moves.
-   if(event.pointerType === 'touch')return;
+   if (marquee.start(event, event.target as Element) || event.shiftKey || event.pointerType === 'touch') return;
    const el=(event.target as HTMLElement).closest<HTMLElement>('[data-edit-id]');if(el && el.dataset.editKind !== 'image')transform.begin(event,section.id,el,'move');}:undefined}
  onDoubleClickCapture={editing?.inspect ? event => {
    const element = (event.target as HTMLElement).closest<HTMLElement>('[data-edit-id]');
@@ -107,12 +118,17 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    if (!element && target.closest('summary')) return;
    event.preventDefault();
    event.stopPropagation();
-   if (transform.consumeClick()) return;
+   if (marquee.consumeClick() || transform.consumeClick()) return;
+   if (element && event.shiftKey && editing.toggleElement) {
+     editing.toggleElement(section.id, readElement(element));
+     return;
+   }
    if (element && editing.selectElement) editing.selectElement(section.id, readElement(element));
    else editing.select(section.id);
  } : undefined}>
  <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout):'').join('')}</style>
  {editing?.inspect&&<button className="canvas-select" type="button" aria-label={`Select ${section.name}`} onClick={()=>editing.select(section.id)}>{section.name}</button>}
  {section.kind==='builtin'?builtins[section.slot]:<AddedSection section={section}/>}
- </div></SectionContext.Provider>;})}{transform.overlay}{editing&&<FrameSurface editing={editing} transform={transform}/>}</>;
+ <CopiedElements section={section}/>
+ </div></SectionContext.Provider>;})}{transform.overlay}{editing&&<FrameSurface editing={editing} transform={transform} marquee={marquee}/>}</>;
 }

@@ -85,3 +85,23 @@ footer { margin: 0; padding: 1.25rem max(1.5rem, calc((100% - 1152px) / 2)); fon
 @media (max-width: 600px) { header { padding: .75rem 1rem; gap: .25rem 1rem; } .brand { font-size: 1.5rem; } .brand span { font-size: .8125rem; } .workspace-links { gap: .8rem; } .workspace-links a { font-size: .8125rem; } main { padding: 1.75rem 1rem 2.5rem; } .records form, .saved-records li { padding: 1.125rem; } .records fieldset { padding: .75rem; } .practice-banner { padding-inline: 1rem; text-align: left; } }
 @media (forced-colors: active) { .connection-dot { background: CanvasText; } }
 @media (max-width: 600px) { .version-comparison { grid-template-columns: 1fr; } }
+/* Complete field workflows keep the same small, local typography and touch controls. */
+header nav, .field-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+header nav a { min-height: 44px; padding: .5rem .65rem; display: inline-flex; align-items: center; }
+header nav a[aria-current=page] { background: #eaf2fb; border-radius: 999px; }
+main > section, .review-detail, .workspace-lock { padding-block: 1rem; }
+main button { min-height: 44px; }
+.field-actions { margin-block: 1rem; }
+.recovery-codes { display: block; max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1rem; background: #eaf2fb; border: 1px solid #b7cce0; }
+.consent-evidence { white-space: pre-wrap; }
+.review-detail dd { margin-inline-start: 0; margin-bottom: .75rem; overflow-wrap: anywhere; }
+.review-detail dt { font-weight: 600; }
+.review-detail section { border-block-start: 1px solid #cfdfed; padding-block: 1rem; }
+.review-detail button { margin: .35rem; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) { header { padding: 1rem; } header nav { gap: .25rem; } header nav a { font-size: .875rem; padding: .4rem; } main { padding: 1.5rem 1rem; } }
+
+.records .new-entry-link { margin-top: 1rem; }
+.connection-dot.is-offline { background: #6b7886; }
+.field-queue-count { border: 1px solid currentColor; border-radius: 100px; font-size: .8125rem; margin-inline-start: .5rem; padding-inline: .4rem; }
+@media (hover: hover) and (pointer: fine) { .field-navigation a[aria-current="page"]:hover { background: #103262; } }

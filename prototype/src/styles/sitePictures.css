@@ -1,0 +1,76 @@
+/* Constrain uploaded artwork independently of the default brand symbol. */
+.public-site [data-site-picture="header-logo"] .site-header-mark {
+  display: block;
+  width: auto;
+  max-width: min(200px, 30vw);
+  height: 46px;
+  object-fit: contain;
+}
+
+.public-site .site-footer-mark,
+.public-site .collaborator-logo[data-site-picture] img {
+  display: block;
+  box-sizing: border-box;
+  width: 168px;
+  max-width: 100%;
+  height: 64px;
+  padding: 6px 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px #11253c50);
+}
+
+.public-site .footer-logo:has(img),
+.public-site .collaborator-logo:has(img) {
+  background: #fff;
+  border-radius: 10px;
+}
+.public-site .footer-logo:has(img) { width: fit-content; max-width: 100%; }
+.public-site .collaborator-logo:has(img) { opacity: 1; }
+.public-site .work-panel-copy small {
+  flex-basis: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.public-site .service-grid figcaption { overflow-wrap: anywhere; }
+
+/* Let the editor select each photo through the decorative tints above it. */
+.canvas-inspecting .mission-play { isolation: isolate; }
+.canvas-inspecting :is(.night-shade, .pillar-photo .round-arrow, .service-frame > span),
+.canvas-inspecting .pillar-photo::after,
+.canvas-inspecting .story-video::after,
+.canvas-inspecting .mission-play::before { pointer-events: none; }
+.canvas-inspecting [data-site-picture] { cursor: pointer; }
+.canvas-inspecting [data-site-picture]:hover {
+  outline: 2px solid #2472de;
+  outline-offset: 3px;
+}
+
+/* Standalone settings have room for larger labels than the canvas sidebar. */
+.staff-site .workspace-site-settings .site-settings-panel :is(summary, .settings-save-state, .editor-field) {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.staff-site .workspace-site-settings .site-settings-panel :is(.picture-choice, .settings-save-actions) button {
+  min-height: 44px;
+  font-size: 14px;
+}
+.staff-site .workspace-site-settings .settings-save-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.staff-site .workspace-site-settings .image-picker .media-grid button {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #334a64;
+}
+.staff-site .workspace-site-settings .settings-save-actions .settings-private:enabled {
+  color: #174681;
+  background: #f0f5ff;
+  border-color: #9cb4d8;
+}
+.staff-site .workspace-site-settings .settings-save-actions .settings-private:enabled:hover {
+  color: #10376b;
+  background: #dce9ff;
+}

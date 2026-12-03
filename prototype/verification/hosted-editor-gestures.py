@@ -14,10 +14,11 @@ from playwright.sync_api import FrameLocator, Locator, Page, Route, expect, sync
 def open_editor(page: Page, origin: str, errors: list[str]) -> None:
     def guard(route: Route) -> None:
         request = route.request
-        if request.url.startswith(origin + '/') and (
-            request.method == 'GET' or
-            (request.method == 'POST' and request.url == origin + '/api/v1/session/login')
-        ):
+        # WebKit routes the preview's in-memory images through this handler.
+        local_image = request.resource_type == 'image' and request.url.startswith('blob:' + origin + '/')
+        read = request.method == 'GET' and (request.url.startswith(origin + '/') or local_image)
+        login = request.method == 'POST' and request.url == origin + '/api/v1/session/login'
+        if read or login:
             route.continue_()
         else:
             errors.append('Unexpected request: ' + request.method + ' ' + urlsplit(request.url).path)
@@ -177,7 +178,11 @@ def mobile_check(page: Page, mast: Locator, touch: bool) -> None:
         jump(page, 'Welcome hero', 'hero', mobile=True)
     select = page.touchscreen.tap if touch else page.mouse.click
     select(*center(mast))
+    expect(editor).to_have_attribute('data-panel', 'canvas')
+    edit = page.get_by_role('button', name='Edit', exact=True)
+    select(*center(edit))
     page.locator('.visual-editor[data-panel=inspector]').wait_for()
+    expect(page.locator('.inspector-heading h2')).to_be_focused()
     assert page.get_by_label('Element text', exact=True).input_value() == mast.text_content()
     tabs.get_by_text('canvas', exact=True).click()
 

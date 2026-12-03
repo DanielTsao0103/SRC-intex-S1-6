@@ -1,0 +1,95 @@
+.staff-site .visual-editor .motion-inspector .motion-phases { grid-template-columns: 1.35fr 1fr 1fr; }
+.staff-site .visual-editor .motion-inspector .motion-phases button { min-width: 0; padding-inline: 3px; }
+.staff-site .visual-editor .path-controls .path-timing { margin: 0 0 6px; }
+.staff-site .visual-editor .path-controls .editor-hint { margin: 6px 0 12px; }
+.path-options { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(64px, 1fr); gap: 8px; }
+.path-points {
+  display: grid; grid-template-columns: auto repeat(3,minmax(0,1fr)); gap: 5px;
+  align-items: center; color: var(--muted); font-size: 12px; font-weight: 550;
+}
+.path-points > div { display: contents; }
+.path-points > span { text-align: center; }
+.staff-site .visual-editor .editor-inspector .path-points input[type=number] {
+  padding: 6px 3px; width: 100%; min-width: 0; appearance: textfield; text-align: center;
+}
+.path-points input::-webkit-inner-spin-button { appearance: none; }
+.staff-site .visual-editor .path-controls .path-edit { display: block; width: 100%; margin: 12px 0; }
+.staff-site .visual-editor .editor-inspector .path-scrub {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; margin-block: 14px 6px;
+  font-size: 13px; color: var(--ink); font-weight: 550;
+}
+.path-scrub span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.staff-site .visual-editor .editor-inspector .path-scrub input[type=range] {
+  width: 100%; min-width: 0; grid-column: 1 / -1; accent-color: #155bbb; padding: 0; margin: 0; cursor: pointer;
+}
+.editor-canvas[data-changing-path] :is(.canvas-transform,.canvas-guide-layer) { visibility: hidden; }
+.editor-canvas[data-changing-path] [data-element-selected] { outline-color: transparent !important; }
+.mission-shortcuts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mission-shortcuts .button-secondary { flex: 1 1 auto; padding-inline: 10px; min-height: 40px; }
+
+/* Canvas controls live in the host document so their tap targets stay the same
+   size at every preview scale, including WebKit's host-side input surface. */
+.motion-anchor, .motion-bar {
+  position: absolute; z-index: 9; pointer-events: auto; user-select: none;
+  padding: 4px; background: #fff; border-radius: 13px;
+  box-shadow: 0 2px 5px #0e1c3521, 0 6px 24px #0e1c352b, 0 0 0 1px #14243b17;
+}
+.motion-anchor, .motion-bar-row { display: flex; align-items: center; gap: 3px; }
+.staff-site .visual-editor :is(.motion-anchor,.motion-bar) :is(button,select) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  width: auto; min-width: 0; min-height: 34px; margin: 0; padding: 6px 9px;
+  border: none; border-radius: 9px; color: #25324a; background: transparent;
+  box-shadow: none; cursor: pointer; touch-action: manipulation; transition: none;
+}
+.staff-site .visual-editor .motion-anchor .motion-launch { color: #164fa6; }
+.staff-site .visual-editor .motion-anchor .motion-edit { gap: 5px; }
+.staff-site .visual-editor .motion-bar-row select {
+  flex: 1; background: #f1f4f8; padding-inline: 5px; text-overflow: ellipsis;
+}
+.staff-site .visual-editor :is(.motion-anchor,.motion-bar) button:not([aria-pressed=true]):hover { background: #ecf1fa; }
+.staff-site .visual-editor .motion-bar-row button[aria-pressed=true] { background: #1858b2; color: white; }
+.staff-site .visual-editor .motion-bar-row .motion-done { background: #17273f; color: white; }
+.staff-site .visual-editor .motion-bar-row .motion-done:not([aria-pressed=true]):hover { background: #104692; }
+.staff-site .visual-editor .motion-bar-row .canvas-path-pin { cursor: grab; touch-action: none; }
+.motion-readout {
+  display: flex; justify-content: space-between; gap: 5px; align-items: center;
+  color: #45536a; font-size: 12px; line-height: 1.3; padding: 5px 7px 3px;
+  font-variant-numeric: tabular-nums;
+}
+.motion-readout span + span { white-space: nowrap; }
+.canvas-path {
+  position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden;
+  border-radius: inherit;
+}
+.canvas-path svg { position: absolute; inset: 0; opacity: .8; }
+.canvas-path-ghost { opacity: .55; }
+.canvas-path-ghost, .staff-site .visual-editor .canvas-path .canvas-path-object {
+  position: absolute; transform: translate(-50%, -50%); border-radius: 3px;
+  border: 2px dashed #2362b6; outline: 1px solid #ffffffdb;
+}
+.staff-site .visual-editor .canvas-path .canvas-path-object {
+  display: block; padding: 0; min-width: 0; min-height: 0; margin: 0;
+  border: 2px solid #1761cc; background: transparent; box-shadow: none;
+  cursor: grab; pointer-events: auto; touch-action: none; user-select: none;
+}
+.staff-site .visual-editor .canvas-path .canvas-path-object:active,
+.staff-site .visual-editor .motion-bar-row .canvas-path-pin:active { cursor: grabbing; }
+.staff-site .visual-editor .editor-inspector .path-points [data-active=true] input[type=number] {
+  background: #eff5ff; border-color: #87aeeb; color: #103e87; font-weight: 600;
+}
+.path-points [data-active=true] > span { color: #134d9d; font-weight: 700; }
+@media (max-width:900px) {
+  .staff-site .visual-editor :is(.motion-bar,.motion-anchor) :is(button,select) { min-height: 42px; }
+}
+.editor-frame-space { container-type: inline-size; }
+@container (max-width: 399px) {
+  .staff-site .visual-editor .motion-bar-row :is(button,select) { padding-inline: 5px; font-size: 12px; }
+  .motion-readout { font-size: 11px; padding-inline: 3px; }
+}
+
+.editor-stage:not(:has(.canvas-path)) .motion-caption,
+.editor-stage:has(.canvas-path) .layout-caption { display: none; }
+
+.staff-site .visual-editor .motion-bar[data-playing=true] .motion-bar-row > :not(.motion-play),
+.motion-bar[data-playing=true] .motion-readout { display: none; }

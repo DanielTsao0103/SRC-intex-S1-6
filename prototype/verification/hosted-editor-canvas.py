@@ -188,7 +188,9 @@ def check(browser: Browser, origin: str) -> None:
         expect(page.locator('.editor-media summary')).to_be_focused()
         page.get_by_role('button', name='Use ' + photo, exact=True).click()
     expect(page.locator('.editor-review')).to_have_count(0)
-    expect(publish).to_be_disabled()
+    # Once all reviews pass, staff can publish the edited draft in one step or keep it private.
+    expect(page.get_by_role('button', name='Save & publish', exact=True)).to_be_enabled()
+    expect(publish).to_have_count(0)
     save.click()
     expect(publish).to_be_enabled()
     publish.click()
@@ -270,6 +272,8 @@ def check(browser: Browser, origin: str) -> None:
     intro = frame.locator('[data-section-id=intro]')
     expect(intro).to_be_in_viewport()
     intro.locator('[data-edit-id=field-title]').click()
+    expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'canvas')
+    page.get_by_role('button', name='Edit', exact=True).click()
     expect(text).to_be_visible()
     expect(page.locator('.inspector-heading h2')).to_be_focused()
     assert not errors, errors

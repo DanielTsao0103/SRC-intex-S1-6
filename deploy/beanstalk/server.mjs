@@ -1,3 +1,4 @@
+import {compressedBuildFiles} from './staticFiles.mjs';
 import { readFileSync } from 'node:fs';
 import { checkServerIdentity } from 'node:tls';
 import { fileURLToPath } from 'node:url';
@@ -5,10 +6,14 @@ import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
+import { createStaffInvitation } from './staff-invitations.mjs';
+import { createStaffChallenge } from './cognito-in-app.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
+import { registerAi } from './ai.mjs';
+import { registerMeasurementTickers } from './measurement-tickers.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
@@ -90,8 +95,7 @@ app.get('/health/ready', (_req, res) => {
   res.set('Cache-Control', 'no-store').status(ready ? 200 : 503)
     .json({ status: ready ? 'ready' : 'unavailable' });
 });
-// Staff username/password login. Needs a database account that can write; without the
-// DB settings the routes answer 503 so the site can show "login not available yet".
+// Public pages and inquiry intake remain available while staff MFA is being provisioned.
 const pool = dbConfigured ? new pg.Pool({
   host: DB_HOST, port: dbPort, database: DB_NAME, user: DB_USER, password: DB_PASSWORD, max: 4,
   application_name: 'intex-beanstalk-app', connectionTimeoutMillis: 5000, query_timeout: 5000,
@@ -101,8 +105,9 @@ const pool = dbConfigured ? new pg.Pool({
 pool?.on('error', () => console.error(JSON.stringify({ event: 'postgres_pool_error' })));
 const database = pool ? createDatabase(pool) : null;
 const cognito = readStaffAuthConfig(process.env);
-const setup = { state: 'pending', code: null };
+const setup = !cognito ? { state: 'failed', code: 'staff_mfa_not_configured' } : { state: 'pending', code: null };
 let setupTimer;
+let automaticTriage;
 async function refreshStaffSetup() {
   try {
     Object.assign(setup, await checkStaffSetup(database.query, cognito?.issuer));
@@ -111,17 +116,23 @@ async function refreshStaffSetup() {
   }
   if (setup.state !== 'ready' && !stopping) setupTimer = setTimeout(refreshStaffSetup, 60_000).unref();
 }
-if (database) void refreshStaffSetup();
+if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   const auth = createAuthRouter({ query: database.query, cognito,
+    inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,
+    challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
-      registerInquiries(router, guards, database);
+      registerMeasurementTickers(router, guards, database);
+      const ai = registerAi(router, guards, database);
+      automaticTriage = ai.automatic;
+      registerInquiries(router, guards, database, { onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });
+      automaticTriage.start();
     },
   });
-  if (cognito) {
+  if (cognito && !cognito.inApp) {
     mountCognitoStaffRoutes(app, { config: cognito, query: database.query,
       issueSession: auth.issueCognitoSession, enableEnrollment: true });
   }
@@ -134,6 +145,7 @@ if (database) {
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
+app.use(compressedBuildFiles(fileURLToPath(new URL('./dist/', import.meta.url))));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
 const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {
@@ -141,12 +153,15 @@ const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {
   else report('configuration_missing_or_invalid');
 });
 
-function shutdown() {
+async function shutdown() {
+  if (stopping) return;
   stopping = true;
   clearTimeout(timer);
-  server.close();
+  const closed = new Promise(resolve => server.close(resolve));
   clearTimeout(setupTimer);
-  void pool?.end().catch(() => {});
+  await automaticTriage?.stop();
+  await closed;
+  await pool?.end().catch(() => {});
 }
-process.once('SIGTERM', shutdown);
-process.once('SIGINT', shutdown);
+process.once('SIGTERM', () => void shutdown());
+process.once('SIGINT', () => void shutdown());

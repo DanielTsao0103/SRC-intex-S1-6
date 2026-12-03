@@ -314,7 +314,7 @@ async function publicSubmitter(query, id, payload, country, region) {
   return person.person_id;
 }
 
-export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false } = {}) {
+export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false, onCreated, onAccepted } = {}) {
   const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   const staff = requireStaff();
@@ -399,6 +399,8 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
       await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
         SELECT $1,1,'new',account_id,now(),false FROM src_course.account WHERE auth_subject='system:form-recorder'
         RETURNING event_no`, [created.inquiry_id]).then(result => { if (result.rowCount !== 1) throw new Error('Missing form recorder'); });
+      // Optional local database work joins the intake transaction. No external I/O.
+      if (onAccepted) await onAccepted(query, { inquiryRef: id, inquiryRevisionId: revision.inquiry_revision_id });
       const receipt = { id, receivedAt: created.created_at, status: 'New' };
       await query("INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result) VALUES ('work-with-us',$1,$2,$3)", [requestKey, fingerprint, receipt]);
       return { receipt };
@@ -406,6 +408,8 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     if (result.limited) return fail(res.set('Retry-After', '3600'), 429, 'rate_limited');
     if (result.conflict) return fail(res, 409, 'conflict');
     res.status(201).location(`/api/v1/inquiries/${result.receipt.id}`).json({ data: result.receipt });
+    // Intake is already committed. AI failure must never lose or block the inquiry.
+    if (onCreated) void Promise.resolve().then(() => onCreated(result.receipt.id)).catch(() => console.warn(JSON.stringify({ event: 'inquiry_post_commit_deferred' })));
   }));
 
   router.get('/inquiries', tls, staff, wrap(async (req, res) => {

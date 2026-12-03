@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
-import { createAccount, createAuthRouter } from './auth.mjs';
+import { createAccount } from './auth.mjs';
+import { createAuthRouter } from './fixture-login.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
 import { consentFixture } from './consent.fixture.mjs';
@@ -76,6 +78,30 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal(row.publishedRevision, 1);
     assert.equal((await request(draft, editor, { version: 1, document })).status, 409);
   });
+  await t.test('a mismatched draft readback cannot acknowledge a committed edit or repeat it', async t => {
+    const proof = JSON.parse(JSON.stringify(document));
+    proof.meta.slug = '/receipt-check';
+    const query = db.query;
+    const observed = [];
+    // The router uses a separate pool query after its transaction has released the client.
+    // Keep the database intact and change only the result returned to the receipt check.
+    t.mock.method(db, 'query', async (sql, values) => {
+      const result = await query(sql, values);
+      observed.push({ values, rows: result.rows });
+      return { ...result, rows: [{ body: JSON.stringify(document) }] };
+    });
+    const response = await request('/pages/page-receipt/draft', editor, { version: 0, document: proof });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, 'unavailable');
+    assert.equal(observed.length, 1);
+    assert.deepEqual(observed[0].values, ['page-receipt', 1]);
+    assert.deepEqual(observed[0].rows.map(row => JSON.parse(row.body)), [proof]);
+    const workspace = await (await request('/pages', admin)).json();
+    const page = workspace.pages.find(item => item.id === 'page-receipt');
+    assert.equal(page.version, 1);
+    assert.deepEqual(page.revisions.map(revision => revision.document), [proof]);
+    assert.equal((await read(proof.meta.slug)).page, null);
+  });
   const copy = structuredClone(document);
   copy.meta = { ...copy.meta, slug: '/community-copy', label: 'Community copy' };
   const saveCopy = version => request('/pages/page-community-copy/draft', editor,
@@ -116,7 +142,16 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await publishSite(2, 2)).status, 200);
   assert.deepEqual((await read()).site, settings);
   settings.tagline = 'Private second tagline';
-  assert.equal((await saveSite(3)).status, 200);
+  await t.test('a missing settings receipt keeps the committed draft private and recoverable', async t => {
+    const receipt = t.mock.method(db, 'query', async () => ({ rows: [] }));
+    assert.equal((await saveSite(3)).status, 503);
+    assert.equal(receipt.mock.callCount(), 1);
+    assert.deepEqual(receipt.mock.calls[0].arguments[1], ['_website', 3]);
+    const { site } = await (await request('/pages', admin)).json();
+    assert.equal(site.version, 4);
+    assert.equal(site.publishedRevision, 2);
+    assert.deepEqual(site.revisions.at(-1).document, settings);
+  });
   assert.notEqual((await read()).site.tagline, settings.tagline);
   document.meta.archived = true;
   assert.equal((await request(draft, editor, { version: 4, document })).status, 200);
@@ -182,6 +217,13 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       exit: { effect: 'right', duration: 1200, delay: 1000, distance: 120 },
     };
     moving.sections[0].elements['field-body'] = { motion: { exit: { effect: 'fade', duration: 250, delay: 0 } } };
+    moving.sections[0].elements['field-title'].motion.path = {
+      trigger: 'scroll', unit: '%', from: { x: 56, y: 12, opacity: 30 }, to: { x: 0, y: 0, opacity: 100 },
+      start: 84, end: 48, duration: 800, delay: 0, easing: 'ease-in-out',
+    };
+    moving.sections[0].elements['copy-first'] = { copy: 'text', text: 'A separate caption', motion: { path: false } };
+    moving.sections[0].elements['copy-second'] = { copy: 'link', text: 'Our work', href: '#/about' };
+    moving.sections[0].groups = [['field-title', 'field-body'], ['copy-first', 'copy-second']];
 
     assert.equal((await save(0, still)).status, 200);
     assert.equal((await release(1, 1)).status, 200);
@@ -225,6 +267,27 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       assert.equal(response.status, 422, JSON.stringify(motion));
       assert.equal((await response.json()).code, 'invalid_page');
     }
+    const path = {
+      trigger: 'scroll', unit: '%', from: { x: 56, y: 0, opacity: 100 }, to: { x: 0, y: 0, opacity: 100 },
+      start: 84, end: 48, duration: 800, delay: 0, easing: 'linear',
+    };
+    for (const patch of [
+      { trigger: 'unknown' }, { unit: 'cm' }, { start: 48 }, { end: 120 }, { start: 32.5 },
+      { from: { ...path.from, x: 301 } }, { to: { ...path.to, opacity: -1 } }, { easing: 'bounce' },
+      { duration: 5001 }, { delay: 3001 }, { from: null }, { extra: true },
+    ]) assert.equal((await save({ path: { ...path, ...patch } })).status, 422, JSON.stringify(patch));
+    for (const groups of [[['field-title']], [['field-title', 'field-title']],
+      [['a', 'b'], ['b', 'c']], [['a', 'field-image']], [['field-title', 'copy-absent']]]) {
+      page.sections[0].groups = groups;
+      assert.equal((await save({ path })).status, 422, JSON.stringify(groups));
+    }
+    delete page.sections[0].groups;
+    for (const copy of [{ copy: 'link', text: 'Missing target' }, { copy: 'text', text: '  ' },
+      { copy: 'text', text: 'Body', href: '#/about' }, { copy: 'photo', text: 'Image' }]) {
+      page.sections[0].elements = { 'copy-first': copy };
+      const r = await request('/pages/page-timing-test/draft', editor, { version: 0, document: page });
+      assert.equal(r.status, 422);
+    }
     assert.equal((await save({ enter: slide })).status, 200, 'The first valid draft still starts at version zero');
   });
 
@@ -243,6 +306,257 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal((await save(2)).status, 200);
     assert.equal((await release(3, 2)).status, 200);
     assert.deepEqual((await read('/about')).page.document, story);
+  });
+
+  await t.test('uploaded photos and logos follow published slots, visibility and archive state', async t => {
+    const webp = readFileSync(new URL('../../prototype/public/images/shoreline.webp', import.meta.url));
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgENX7DwABvwFLzrhCKAAAAABJRU5ErkJggg==', 'base64');
+    const input = { kind: 'photo', name: 'Shore', alt: 'Shoreline', place: 'Solomon Islands', credit: 'Library',
+      noPeople: true, approved: true, data: 'data:image/webp;base64,' + webp.toString('base64') };
+    const upload = (changes = {}, user = editor) => request('/pages/images', user, { ...input, ...changes });
+    const visitorImage = id => request('/public/images/' + id);
+    const staffImage = (id, user) => request('/pages/images/' + id, user);
+    const workspace = async () => (await request('/pages', admin)).json();
+    const checkImage = async (response, type, expected) => {
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('content-type'), type);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
+    };
+    assert.equal((await upload({}, viewer)).status, 403);
+    assert.equal((await upload({}, { cookie: editor.cookie })).status, 403);
+    for (const patch of [{ approved: false }, { noPeople: false }, { credit: '' }, { kind: 'other' },
+      { data: input.data.slice(0, -8) }, { data: 'data:image/png;base64,' + webp.toString('base64') },
+      { data: 'data:image/webp;base64,' + Buffer.alloc(300 * 1024 + 1).toString('base64') }]) {
+      assert.equal((await upload(patch)).status, 422);
+    }
+    assert.equal((await upload({ data: 'a'.repeat(441 * 1024) })).status, 413);
+    const uploaded = await upload();
+    assert.equal(uploaded.status, 201);
+    const photo = await uploaded.json();
+    assert.match(photo.id, /^upload-[a-f0-9]{32}$/);
+    assert.deepEqual(Object.keys(photo).sort(), ['alt', 'context', 'credit', 'id', 'kind', 'name', 'place']);
+    const logoResponse = await upload({ kind: 'logo', name: 'Mark', alt: 'Blue square',
+      place: 'Organization artwork', data: 'data:image/png;base64,' + png.toString('base64') }, admin);
+    assert.equal(logoResponse.status, 201);
+    const logo = await logoResponse.json();
+    const listed = await workspace();
+    assert.deepEqual(listed.uploads, [logo, photo]);
+    assert.ok(listed.images.includes(photo.id) && !listed.images.includes(logo.id));
+    assert.ok(!JSON.stringify(listed).includes(webp.toString('base64')));
+    assert.equal((await staffImage(photo.id)).status, 401);
+    assert.equal((await staffImage(photo.id, viewer)).status, 403);
+    await checkImage(await staffImage(photo.id, admin), 'image/webp', webp);
+    await checkImage(await staffImage(logo.id, editor), 'image/png', png);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const page = structuredClone(publishedHome);
+    page.meta = { label: 'Island', slug: '/island', archived: false };
+    const pillars = page.sections.find(section => section.slot === 'pillars');
+    const save = version => request('/pages/page-island/draft', editor, { version, document: page });
+    const release = (version, revision) => request('/pages/page-island/publish', admin, { version, revision });
+    for (const pictures of [{ 'gallery-school': photo.id }, { 'pillar-education': logo.id },
+      { 'pillar-education': 'education-kids' }, { 'pillar-education': 'upload-' + '0'.repeat(32) }]) {
+      pillars.pictures = pictures;
+      assert.equal((await save(0)).status, 422);
+    }
+    pillars.pictures = { 'pillar-education': photo.id, 'pillar-basic-needs': 'palm-island' };
+    assert.equal((await save(0)).status, 200);
+    assert.deepEqual((await workspace()).pages.find(p => p.id === 'page-island').revisions[0].document, page);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    assert.equal((await release(1, 1)).status, 200);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    assert.deepEqual((await read('/island')).uploads, [photo]);
+    assert.deepEqual((await read('/about')).uploads, []);
+    pillars.hidden = true;
+    assert.equal((await save(2)).status, 200);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual((await read('/island')).uploads, []);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    page.meta.slug = '/islands';
+    page.sections[0].image = photo.id;
+    assert.equal((await save(4)).status, 200);
+    assert.equal((await release(5, 3)).status, 200);
+    assert.deepEqual((await read('/island')).page.document, page);
+    assert.deepEqual((await read('/islands')).uploads, [photo]);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    page.meta.archived = true;
+    assert.equal((await save(6)).status, 200);
+    assert.equal((await release(7, 4)).status, 200);
+    assert.equal((await read('/island')).page, null);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const site = initialSite().draft;
+    const saveLayout = version => request('/pages/_website/draft', admin, { version, document: site });
+    site.pictures = { 'header-logo': photo.id };
+    assert.equal((await saveLayout(listed.site.version)).status, 422);
+    site.pictures = { 'header-logo': logo.id, 'work-education': photo.id };
+    const draftLayout = await (await saveLayout(listed.site.version)).json();
+    assert.equal((await visitorImage(logo.id)).status, 404);
+    assert.equal((await publishSite(draftLayout.version, draftLayout.revisions.at(-1).id)).status, 200);
+    const published = await read('/');
+    assert.deepEqual(published.site, site);
+    assert.deepEqual(new Set(published.uploads), new Set([logo, photo]));
+    await checkImage(await visitorImage(logo.id), 'image/png', png);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    site.pictures = { 'work-education': 'shoreline' };
+    const replaced = await (await saveLayout(draftLayout.version + 1)).json();
+    await checkImage(await visitorImage(logo.id), 'image/png', png);
+    assert.equal((await publishSite(replaced.version, replaced.revisions.at(-1).id)).status, 200);
+    assert.equal((await visitorImage(logo.id)).status, 404);
+    assert.equal((await visitorImage(photo.id)).status, 404);
+    await checkImage(await staffImage(logo.id, admin), 'image/png', png);
+
+    await t.test('publish just one saved picture while unrelated website changes stay private', async t => {
+      const endpoint = '/pages/_website/publish-picture';
+      const saveSettings = async (row, document) => {
+        const response = await request('/pages/_website/draft', editor, { version: row.version, document });
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+      const command = (row, slot) => ({ version: row.version, revision: row.revisions.at(-1).id, slot });
+      const releasePicture = async (row, slot, expected) => {
+        const response = await request(endpoint, editor, command(row, slot));
+        assert.equal(response.status, 200);
+        const saved = await response.json();
+        assert.equal(saved.version, row.version + 1);
+        assert.deepEqual(saved.published, expected);
+        assert.deepEqual(saved.revisions.at(-1).document, row.revisions.at(-1).document);
+        assert.deepEqual((await workspace()).site, saved);
+        assert.deepEqual((await read('/')).site, expected);
+        return saved;
+      };
+      const defaults = initialSite().published;
+      const privateDraft = {
+        ...defaults, tagline: 'Only staff should see this',
+        navigation: [...defaults.navigation, { label: 'Pending review', href: '#/unreleased-story' }],
+        pictures: { 'header-logo': logo.id, 'work-job-creation': photo.id },
+      };
+      let row = await saveSettings((await workspace()).site, privateDraft);
+      const clear = command(row, 'work-education');
+      assert.equal((await request(endpoint, {}, clear)).status, 401);
+      assert.equal((await request(endpoint, viewer, clear)).status, 403);
+      assert.equal((await request(endpoint, { cookie: editor.cookie }, clear)).status, 403);
+      for (const patch of [{ slot: 'brand' }, { slot: null }, { slot: undefined }, { revision: 0 },
+        { version: '1' }, { version: 0 }, { image: logo.id }, { document: defaults }]) {
+        assert.equal((await request(endpoint, editor, { ...clear, ...patch })).status, 422);
+      }
+      assert.equal((await request(endpoint, admin, { ...clear, revision: clear.revision - 1 })).status, 409);
+      assert.equal((await request(endpoint, editor, { ...clear, version: clear.version - 1 })).status, 409);
+      assert.equal((await publishSite(clear.version, clear.revision)).status, 422, 'Whole draft still contains an unavailable link');
+      assert.deepEqual((await workspace()).site, row);
+      // Removing the last public override must restore the absence of settings,
+      // even though two other pictures have already been saved privately.
+      row = await releasePicture(row, 'work-education', null);
+      assert.equal(row.publishedRevision, null);
+      assert.equal(row.revisions.at(-1).id, clear.revision);
+      assert.equal((await request(endpoint, editor, command(row, 'work-education'))).status, 422);
+
+      const logoCommand = command(row, 'header-logo');
+      const logoOnly = { ...defaults, pictures: { 'header-logo': logo.id } };
+      // Change availability only inside the transaction that must roll back on rejection.
+      const original = db.transaction;
+      const rejectUnavailable = async slot => {
+        const missing = t.mock.method(db, 'transaction', work => original(async query => {
+          const asset = await query('UPDATE src_course.content_page SET archived_at=clock_timestamp() WHERE slug=$1',
+            ['@editor-image/' + logo.id]);
+          assert.equal(asset.rowCount, 1);
+          return work(query);
+        }));
+        const response = await request(endpoint, editor, command(row, slot));
+        missing.mock.restore();
+        assert.equal(response.status, 422);
+        assert.equal((await response.json()).code, 'unavailable_image');
+        assert.deepEqual((await workspace()).site, row);
+        await checkImage(await staffImage(logo.id, editor), 'image/png', png);
+      };
+      await rejectUnavailable('header-logo');
+
+      // Interrupt before COMMIT, after both revisions and the publication event exist.
+      let interrupted;
+      const fault = t.mock.method(db, 'transaction', work => original(async query => {
+        interrupted = await work(query);
+        throw new Error('Simulated transaction failure');
+      }));
+      assert.equal((await request(endpoint, admin, logoCommand)).status, 503);
+      fault.mock.restore();
+      assert.deepEqual(interrupted.published, logoOnly);
+      assert.deepEqual((await workspace()).site, row);
+      assert.equal((await read('/')).site, null);
+      assert.equal((await visitorImage(logo.id)).status, 404);
+
+      const race = await Promise.all([admin, editor].map(user => request(endpoint, user, logoCommand)));
+      assert.deepEqual(race.map(response => response.status).sort(), [200, 409]);
+      row = await race.find(response => response.ok).json();
+      assert.equal(row.version, logoCommand.version + 1);
+      assert.equal(row.publishedRevision, logoCommand.revision + 1);
+      assert.equal(row.revisions.at(-1).id, logoCommand.revision + 2);
+      assert.deepEqual(row.revisions.at(-1).document, privateDraft);
+      assert.deepEqual((await workspace()).site, row);
+      assert.deepEqual((await read('/')).site, logoOnly);
+      assert.deepEqual((await read('/')).uploads, [logo]);
+      await checkImage(await visitorImage(logo.id), 'image/png', png);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+
+      // Adding a different picture must never revive a suppressed public document.
+      await rejectUnavailable('work-job-creation');
+      const menu = command(row, 'work-job-creation');
+      let attempts = 0;
+      const lost = t.mock.method(db, 'transaction', async work => {
+        if (++attempts === 2) throw new Error('Simulated loss of the post-commit read');
+        return original(work);
+      });
+      const uncertain = await request(endpoint, editor, menu);
+      lost.mock.restore();
+      assert.equal(uncertain.status, 503);
+      assert.equal(attempts, 2, 'One committed transaction, then one independent read, no replay');
+      row = (await workspace()).site;
+      assert.equal(row.version, menu.version + 1);
+      assert.deepEqual(row.revisions.at(-1).document, privateDraft);
+      assert.deepEqual(row.published, { ...defaults, pictures: { 'header-logo': logo.id, 'work-job-creation': photo.id } });
+      assert.deepEqual((await read('/')).site, row.published);
+      assert.equal((await request(endpoint, editor, menu)).status, 409);
+      await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+      row = await saveSettings(row, logoOnly);
+      const existingRevision = row.revisions.at(-1).id;
+      row = await releasePicture(row, 'work-job-creation', logoOnly);
+      assert.equal(row.publishedRevision, existingRevision, 'Reuse the saved revision when it is exactly the candidate');
+      assert.equal(row.revisions.at(-1).id, existingRevision);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+      row = await saveSettings(row, { ...privateDraft, pictures: { 'work-job-creation': photo.id } });
+      row = await releasePicture(row, 'header-logo', null);
+      assert.equal(row.publishedRevision, null);
+      assert.equal((await visitorImage(logo.id)).status, 404);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+      assert.deepEqual((await read('/')).uploads, []);
+    });
+
+    const volunteer = initialEditor().volunteer.draft;
+    for (const section of volunteer.sections) if (section.image) section.image = 'island-coast';
+    volunteer.sections.find(section => section.slot === 'gallery').pictures = {
+      'gallery-classroom': photo.id, 'gallery-business': 'palm-island',
+      'gallery-office': photo.id, 'gallery-school': 'shoreline',
+    };
+    const saveVolunteer = version => request('/pages/volunteer/draft', editor, { version, document: volunteer });
+    const publishVolunteer = (version, revision) => request('/pages/volunteer/publish', admin, { version, revision });
+    assert.equal((await saveVolunteer(1)).status, 200);
+    assert.equal((await publishVolunteer(2, 2)).status, 200);
+    assert.deepEqual((await read('/volunteer')).uploads, [photo]);
+    await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+    volunteer.meta.archived = true;
+    assert.equal((await saveVolunteer(3)).status, 200);
+    assert.equal((await publishVolunteer(4, 3)).status, 200);
+    assert.ok((await read('/volunteer')).hidden.includes('volunteer'));
+    assert.equal((await visitorImage(photo.id)).status, 404);
+
+    const stored = await db.query(`SELECT c.editor_key, r.version_no, p.action, pg_column_size(r.body) AS bytes
+      FROM src_course.content_page c JOIN src_course.content_revision r USING(content_page_id)
+      LEFT JOIN src_course.publication p USING(content_revision_id) WHERE c.slug=$1`, ['@editor-image/' + photo.id]);
+    assert.equal(stored.rowCount, 1);
+    const { bytes, ...asset } = stored.rows[0];
+    assert.deepEqual(asset, { editor_key: null, version_no: 1, action: null });
+    t.diagnostic('Stored ' + webp.length + ' WebP bytes in ' + bytes + ' bytes of revision body.');
   });
 
   await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {

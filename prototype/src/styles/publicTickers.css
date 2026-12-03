@@ -1,0 +1,29 @@
+.public-tickers {
+  max-width: 74rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+}
+
+.public-tickers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(1.5rem, 5vw, 3rem);
+}
+
+.public-tickers-grid section {
+  border-block-start: 1px solid currentColor;
+  padding-block-start: 0.75rem;
+}
+
+.public-tickers-grid dl > div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.public-tickers-grid dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

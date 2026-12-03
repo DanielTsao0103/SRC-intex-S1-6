@@ -1,6 +1,7 @@
 import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
 import { Reveal } from '../../components/Reveal';
 import { ServicePhoto, servicePhotos } from '../../components/ServicePhoto';
+import { pictureCredit, useSectionPictures } from '../../components/SitePictures';
 import type { InquiryType } from '../../fixtures/public';
 import { giving, givingPath } from '../../config/donations';
 import { Marked } from '../../components/Needed';
@@ -13,9 +14,24 @@ function InquiryAction({ type, children, editId }: { type: InquiryType; children
   return <EditableElement id={editId} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(type)}`}>{children}<span aria-hidden="true">↗</span></EditableElement>;
 }
 export function ServiceGallery() {
+  const pictureFor = useSectionPictures();
+  const gallery = (Object.keys(servicePhotos) as (keyof typeof servicePhotos)[]).map(key => ({
+    key, photo: servicePhotos[key], picture: pictureFor(`gallery-${key}`),
+  }));
   return <section className="service-gallery section-space journey-section"><Reveal><div className="section-heading"><div><EditableElement id="service-kicker" as="p" className="section-kicker">The human side of service</EditableElement><EditableElement id="service-heading" as="h2">Time shared.<br />Connections made.</EditableElement></div><EditableElement id="service-description" as="p">Moments from SR&amp;C work in the Solomon Islands.</EditableElement></div></Reveal>
-    <div className="service-grid">{(Object.keys(servicePhotos) as (keyof typeof servicePhotos)[]).map(key => { const photo = servicePhotos[key]; return <Reveal key={key}><figure><div className="service-frame"><ServicePhoto photo={key} /><span>{photo.label}</span></div><figcaption><h3>{photo.activity}</h3><p>Photo supplied by SR&amp;C. <mark className="needed">ADDITIONAL INFO NEEDED</mark> who, where and when.</p></figcaption></figure></Reveal>; })}</div>
-    <p className="content-note">Photos supplied by the SR&amp;C team. <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, locations, dates and consent from the people shown.</p>
+    <div className="service-grid">{gallery.map(({ key, photo, picture }) => <Reveal key={key}>
+      <figure>
+        <div className="service-frame">
+          <ServicePhoto photo={key} picture={picture} />
+          {!picture && <span>{photo.label}</span>}
+        </div>
+        <figcaption>
+          <h3>{picture?.name ?? photo.activity}</h3>
+          <p>{picture ? pictureCredit(picture) : <>Photo supplied by SR&amp;C. <mark className="needed">ADDITIONAL INFO NEEDED</mark> who, where and when.</>}</p>
+        </figcaption>
+      </figure>
+    </Reveal>)}</div>
+    {gallery.some(item => !item.picture) && <p className="content-note">{gallery.some(item => item.picture) ? 'Original photos' : 'Photos'} supplied by the SR&amp;C team. <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, locations, dates and consent from the people shown.</p>}
   </section>;
 }
 const workPaths: { id: string; label: string; title: string; copy: string; points: { text: string; key?: string }[]; type: InquiryType; action: string; extra?: { type: InquiryType; label: string }; read?: { href: string; label: string } }[] = [
@@ -46,10 +62,12 @@ function WorkPaths() {
       </li>)}
     </ul>
     <InquiryAction type={path.type} editId={`work-path-${path.id}-action`}>{path.action}</InquiryAction>
-    {path.type === 'donor' && giving && <a className="text-link" href={givingPath}>
-      {giving.live ? 'Donate with Zeffy' : 'Preview a Zeffy donation'} <span aria-hidden="true">→</span>
-    </a>}
     {path.read && <EditableElement id={`work-path-${path.id}-read`} as="a" className="text-link" href={path.read.href}>{path.read.label} <span aria-hidden="true">→</span></EditableElement>}{path.extra && <EditableElement id={`work-path-${path.id}-extra`} as="a" className="text-link" href={`#/inquiry?type=${encodeURIComponent(path.extra.type)}`}>{path.extra.label} <span aria-hidden="true">→</span></EditableElement>}</article></Reveal>)}</div>
+    {giving && <p className="work-paths-note">
+      Would you rather donate directly? <a className="text-link" href={givingPath}>
+        {giving.live ? 'Donate with Zeffy' : 'Preview the Zeffy form'} <span aria-hidden="true">→</span>
+      </a>
+    </p>}
     <p className="work-paths-note">Want to volunteer instead? <EditableElement id="work-path-volunteer" as="a" className="text-link" href="#/volunteer">See the volunteer page <span aria-hidden="true">→</span></EditableElement></p>
   </section>;
 }

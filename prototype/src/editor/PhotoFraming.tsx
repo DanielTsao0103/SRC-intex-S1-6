@@ -1,3 +1,4 @@
+import { useMediaLibrary } from './ImageLibrary';
 import { useId, useState, type PointerEvent } from 'react';
 import { MeasurementInput } from './MeasurementInput';
 import { bounded, effectiveLayout } from './elementLayout';
@@ -16,6 +17,7 @@ type Point = { x: number; y: number };
 
 /** The full uncropped source is the coordinate plane. Only the final point enters undo history. */
 export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Props) {
+  const { resolve } = useMediaLibrary();
   const description = useId();
   const [drag, setDrag] = useState<Point | null>(null);
   const own = value?.layout?.[breakpoint] ?? {};
@@ -84,7 +86,7 @@ export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Pro
           );
         }}
       >
-        <img src={import.meta.env.BASE_URL + 'images/' + photo.id + '.webp'} alt="" draggable={false} />
+        <img src={resolve(photo.id)?.src} alt="" draggable={false} />
         <span
           className="focal-crop"
           style={{

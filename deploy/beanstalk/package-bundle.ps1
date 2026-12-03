@@ -43,8 +43,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'cognito-staff.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'editor.mjs', 'consents.mjs', 'consent-practice.mjs',
-        'website-entry.mjs', '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'staticFiles.mjs', 'fieldWorkflow.mjs', 'fieldPayload.mjs', 'fieldSecurity.mjs', 'auth.mjs', 'cognito-staff.mjs', 'cognito-in-app.mjs', 'staff-invitations.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'ai.mjs', 'ai-provider.mjs', 'editor.mjs', 'editor-images.mjs', 'consents.mjs', 'consent-practice.mjs',
+        'website-entry.mjs', 'ai-budget.mjs', 'ai-intake.mjs', '.ebextensions/10-db-target.config', '.ebextensions/20-field-operations.config', '.ebextensions/30-ai-assistance.config', '.ebextensions/40-staff-mfa.config', 'certs/us-west-1-bundle.pem')) {
+
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
     }
@@ -59,8 +60,10 @@ try {
         $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
-    $training = Join-Path $PSScriptRoot 'field-training.mjs'
-    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $training, 'field-training.mjs')
+    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs')) {
+        $file = Join-Path $PSScriptRoot $feature
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $feature)
+    }
 } finally {
     $bundle.Dispose()
 }

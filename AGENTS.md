@@ -109,7 +109,23 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 - Daniel clarified that the admin experience comes first. Preserve Ivy’s public layouts, photography, copy and intended links during staff workflow and performance work. Keep public changes focused on the specific issue being fixed. This release excludes a wholesale public redesign.
 
+- 2026-12-03 - Daniel clarified that public Log in opens on the current page. Donors and university or organization representatives can create a personal profile and set up an authenticator. Managers invite employees separately. Keep staff roles and verified organization permissions out of self-registration. This supersedes the employee-only public entry assumption from December 2 while preserving protected staff bookmarks.
+
+- 2026-12-03 - Daniel corrected the account entry design. Clicking the public SR&C logo opens Ivy’s dedicated login page at `#/login`. Keep sign-in, registration and authenticator steps on that page using the original card. This supersedes the earlier overlay interpretation. Keep the public and manager-invited employee paths separate.
+
 - 2026-12-03 — Daniel requested direct control in the Website editor and preservation of Ivy’s public design. Compare the default public routes before changing editor registration. Test real pointer, keyboard, touch scrolling, saved drafts and an independent visitor before judging the preview complete.
+
+- 2026-12-03 — Daniel confirmed that every new staff sign-in requires an authenticator, including manually added Admin accounts. Require enrollment on first use or after recovery, then a fresh code on later sign-ins. Preserve the dedicated SR&C login page and keep guest access independent.
+
+- 2026-12-03 — Daniel confirmed employee username sign-in only. The SR&C logo opens Ivy’s login page directly. Keep public registration and email login out of that flow. Work email delivers private invitations. Every new employee sign-in requires an authenticator.
+
+- 2026-12-03 — Daniel found that logos and photos could not be changed. Check shared artwork and page images separately. Prove a private reload and a fresh visitor read after publication. Never publish an unrelated pending draft as a QA shortcut.
+
+- 2026-12-03 — Daniel found the animation controls too dependent on trips to the inspector. Verify direct manipulation by checking the actual item and both inspector axes while the pointer is still down. On phones, keep the item selected on the canvas and verify that changing endpoints after a drag does not tap the underlying page.
+
+- 2026-12-03 — Daniel wants one Google Authenticator installation choice at a time. On desktop, show the selected Apple or Android QR code. On phones and tablets, lead with the appropriate store link. Keep the public install code separate from private pairing.
+
+- 2026-12-03 — Daniel clarified that the first QR on the enrollment screen must always be the private account code. Put app installation behind a separate option below it. Device detection determines how to download the app, never whether to show the pairing QR.
 
 - 2026-12-03 — Daniel wants Work With Us to stay blue in the public navigation. Keep the original homepage Donate link pointing to Work With Us. Offer direct giving within that page only, with no extra Donate item in the menu or footer.
 

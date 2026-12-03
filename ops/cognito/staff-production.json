@@ -1,0 +1,117 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "SR&C production staff authentication only. No users, database changes, or Beanstalk activation.",
+  "Rules": {
+    "IntexTarget": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::And": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  "us-west-1"
+                ]
+              },
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "AWS::AccountId"
+                  },
+                  "754947719325"
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Use the approved INTEX account and us-west-1."
+        }
+      ]
+    }
+  },
+  "Resources": {
+    "StaffPool": {
+      "Type": "AWS::Cognito::UserPool",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "UserPoolName": "src-staff-production",
+        "UserPoolTier": "ESSENTIALS",
+        "DeletionProtection": "ACTIVE",
+        "AdminCreateUserConfig": {
+          "AllowAdminCreateUserOnly": true,
+          "InviteMessageTemplate": {
+            "EmailSubject": "Your SR&C staff invitation",
+            "EmailMessage": "Your manager invited you to SR&amp;C. Select the SR&amp;C logo on the website. Sign in with your employee username and temporary password.<br><br>Username<br>{username}<br><br>Temporary password<br>{####}<br><br>Choose a new password and connect an authenticator app. Keep your password and setup key private."
+          }
+        },
+        "UsernameConfiguration": {
+          "CaseSensitive": false
+        },
+        "MfaConfiguration": "ON",
+        "EnabledMfas": [
+          "SOFTWARE_TOKEN_MFA"
+        ],
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            {
+              "Priority": 1,
+              "Name": "admin_only"
+            }
+          ]
+        },
+        "Policies": {
+          "PasswordPolicy": {
+            "MinimumLength": 14,
+            "RequireLowercase": true,
+            "RequireUppercase": true,
+            "RequireNumbers": true,
+            "RequireSymbols": true,
+            "TemporaryPasswordValidityDays": 7
+          }
+        }
+      }
+    },
+    "StaffServerClient": {
+      "Type": "AWS::Cognito::UserPoolClient",
+      "Properties": {
+        "ClientName": "src-staff-production-in-app",
+        "UserPoolId": {
+          "Ref": "StaffPool"
+        },
+        "GenerateSecret": true,
+        "ExplicitAuthFlows": [
+          "ALLOW_USER_PASSWORD_AUTH"
+        ],
+        "AllowedOAuthFlowsUserPoolClient": false,
+        "PreventUserExistenceErrors": "ENABLED",
+        "EnableTokenRevocation": true,
+        "AuthSessionValidity": 10,
+        "AccessTokenValidity": 5,
+        "IdTokenValidity": 5,
+        "RefreshTokenValidity": 1,
+        "TokenValidityUnits": {
+          "AccessToken": "minutes",
+          "IdToken": "minutes",
+          "RefreshToken": "hours"
+        },
+        "ReadAttributes": [
+          "sub"
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "StaffPoolId": {
+      "Value": {
+        "Ref": "StaffPool"
+      }
+    },
+    "StaffAppClientId": {
+      "Value": {
+        "Ref": "StaffServerClient"
+      }
+    }
+  }
+}

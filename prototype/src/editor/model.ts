@@ -11,12 +11,27 @@ export interface MotionStep {
   delay: number;
   distance?: number;
 }
-export interface ElementMotion { enter?: MotionStep; exit?: MotionStep }
-export interface ElementValue { text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
+export interface MotionPoint { x: number; y: number; opacity: number }
+export interface MotionPath {
+  trigger: 'load' | 'enter' | 'threshold' | 'scroll';
+  from: MotionPoint;
+  to: MotionPoint;
+  unit: 'px' | '%';
+  /** Heights from the top of the viewport, measured at the untransformed center. */
+  start: number;
+  end: number;
+  duration: number;
+  delay: number;
+  easing: 'linear' | 'ease-out' | 'ease-in-out';
+}
+// Omitted inherits the template. Explicit false disables the built-in path.
+export interface ElementMotion { enter?: MotionStep; exit?: MotionStep; path?: MotionPath | false }
+export interface ElementValue { copy?: 'text' | 'link'; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
 export interface PageMeta { label: string; slug: string; archived: boolean }
-export interface SiteSettings { brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
+export interface SiteSettings { pictures?: Record<string, string>; brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
   version?: number; revision?: number; destinations?: string[];
+  usesDefaults?: boolean;
   draft: SiteSettings; saved: SiteSettings; published: SiteSettings;
   past: SiteSettings[]; future: SiteSettings[];
   deletedPages: { page: EditorPage; deletedAt: string }[];
@@ -25,7 +40,8 @@ export function initialSite(): SiteEditorState { const value:SiteSettings={brand
 export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta';
 export interface SectionData {
   id: string; slot: string; name: string; kind: SectionKind; fields: ('title' | 'body' | 'image')[];
-  title?: string; body?: string; image?: string; button?: string; href?: string;
+  title?: string; body?: string; image?: string; pictures?: Record<string, string>; button?: string; href?: string;
+  groups?: string[][];
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
   hidden: boolean; theme: 'original' | 'light' | 'blue'; spacing: 'original' | 'compact' | 'roomy';
 }
@@ -105,10 +121,43 @@ function validMotionStep(value: unknown): value is MotionStep {
     (!Object.hasOwn(value, 'distance') || wholeNumber(value.distance, 4, 120));
 }
 
+function validPathPoint(point: unknown, limit: number): point is MotionPoint {
+  return record(point) && onlyKeys(point, ['x', 'y', 'opacity']) &&
+    wholeNumber(point.x, -limit, limit) && wholeNumber(point.y, -limit, limit) &&
+    wholeNumber(point.opacity, 0, 100);
+}
+
+function validMotionPath(value: unknown): value is MotionPath {
+  if (!record(value) || !onlyKeys(value, ['trigger', 'from', 'to', 'unit', 'start', 'end', 'duration', 'delay', 'easing'])) return false;
+  const limit = value.unit === '%' ? 300 : 2000;
+  return (value.unit === 'px' || value.unit === '%') &&
+    validPathPoint(value.from, limit) && validPathPoint(value.to, limit) &&
+    typeof value.trigger === 'string' && ['load', 'enter', 'threshold', 'scroll'].includes(value.trigger) &&
+    typeof value.easing === 'string' && ['linear', 'ease-out', 'ease-in-out'].includes(value.easing) &&
+    wholeNumber(value.start, 1, 100) && wholeNumber(value.end, 0, 99) &&
+    Number(value.end) < Number(value.start) &&
+    wholeNumber(value.duration, 100, 5000) && wholeNumber(value.delay, 0, 3000);
+}
+
 function validElementMotion(value: unknown): value is ElementMotion {
-  if (!record(value) || !onlyKeys(value, ['enter', 'exit'])) return false;
-  const steps = Object.values(value);
-  return steps.length > 0 && steps.every(validMotionStep);
+  if (!record(value) || !onlyKeys(value, ['enter', 'exit', 'path'])) return false;
+  return Object.keys(value).length > 0 && Object.entries(value).every(([key, step]) =>
+    key === 'path' ? step === false || validMotionPath(step) : validMotionStep(step));
+}
+
+/** A rendered item belongs to at most one group, scoped to its section. */
+function validGroups(groups: unknown, elements: unknown): boolean {
+  if (!Array.isArray(groups) || groups.length > 50) return false;
+  const seen = new Set<string>();
+  for (const group of groups) {
+    if (!Array.isArray(group) || group.length < 2 || group.length > 100) return false;
+    for (const id of group) {
+      if (!safeIdentifier(id) || id === 'field-image' || seen.has(id)) return false;
+      if (id.startsWith('copy-') && (!record(elements) || !Object.hasOwn(elements, id))) return false;
+      seen.add(id);
+    }
+  }
+  return seen.size <= 100;
 }
 
 export const safeIdentifier = (value:unknown):value is string => typeof value==='string'&&/^[-a-zA-Z0-9_]{1,100}$/.test(value)&&!Object.hasOwn(Object.prototype,value)&&value!=='prototype';
@@ -123,7 +172,10 @@ export function safeHref(value:unknown):value is string {
   if(!/^https:\/\//i.test(value))return false;
   try { const url=new URL(value);return url.protocol==='https:'&&!!url.hostname&&!url.username&&!url.password; } catch { return false; }
 }
-export const safeSlug = (v:unknown): v is string => typeof v==='string' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && !/^\/(admin|field|inquiry|mentorship)$/.test(v);
+// Both the workshop and the server use this validator before reserving an address.
+const reservedPages = new Set(['/admin', '/field', '/inquiry', '/mentorship', '/our-work',
+  '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
+export const safeSlug = (v:unknown): v is string => typeof v==='string' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && !reservedPages.has(v);
 // Registered actions and disclosure labels must keep a visible name. Include
 // pre-existing action IDs so older documents need no data migration.
 export function requiresElementLabel(id: string): boolean {
@@ -141,7 +193,7 @@ export function validatePage(value: unknown): string[] {
   if(!record(value.sections[0])||value.sections[0].slot!=='hero'||value.sections[0].hidden)errors.push('Keep the welcome hero visible and first.');
   const ids=new Set<string>();
   for(const s of value.sections){
-    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','button','href','elements','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!['original','light','blue'].includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
+    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','pictures','button','href','elements','groups','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!['original','light','blue'].includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
     if(s.kind==='builtin') {
       if(typeof value.template!=='string'||!Object.hasOwn(builtinSlots,value.template)||!builtinSlots[value.template].includes(s.slot))errors.push('This section is not registered for the page template.');
       const defaults=initialEditor();
@@ -151,22 +203,33 @@ export function validatePage(value: unknown): string[] {
     if(ids.has(s.id))errors.push('Section identifiers must be unique.'); ids.add(s.id);
     for(const [key,max] of [['title',160],['body',1200],['button',60]] as const)if(s[key]!==undefined&&(typeof s[key]!=='string'||s[key].length>max))errors.push(`${s.name}: invalid ${key}.`);
     if(!s.hidden&&s.fields.includes('title')&&(typeof s.title!=='string'||!s.title.trim()))errors.push(`${s.name}: add a heading.`);
-    if(s.image!==undefined&&!media.some(m=>m.id===s.image))errors.push(`${s.name}: choose a library image.`);
-    if(s.fields.includes('image')&&!media.some(m=>m.id===s.image))errors.push(`${s.name}: choose a library image.`);
+    if ((s.image !== undefined || s.fields.includes('image')) && !isPhoto(s.image))
+      errors.push(`${s.name}: choose a library image.`);
+    if (s.pictures !== undefined && (s.kind !== 'builtin' ||
+        !(value.template === 'home' || (value.template === 'volunteer' && s.slot === 'gallery')) ||
+        !validPictures(s.pictures, homePictures.get(s.slot) ?? [])))
+      errors.push(`${s.name}: choose a valid section picture.`);
     if(s.href!==undefined&&!safeHref(s.href))errors.push(`${s.name}: invalid link.`);
     if(s.kind==='cta'&&(typeof s.button!=='string'||!s.button.trim()||!safeHref(s.href)))errors.push(`${s.name}: choose a button label and destination.`);
+    if (s.groups !== undefined && !validGroups(s.groups, s.elements))
+      errors.push(`${s.name}: check the items in each group.`);
     if (s.elements !== undefined) {
       if (!record(s.elements) || Object.keys(s.elements).length > 100) {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
-        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion']) ||
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy']) ||
             (v.layout !== undefined && !validElementLayouts(v.layout, id)) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
           errors.push('Invalid element text or layout.');
           continue;
         }
+        if (v.copy !== undefined || id.startsWith('copy-')) {
+          const validKind = v.copy === 'link' ? safeHref(v.href) : v.copy === 'text' && v.href === undefined;
+          if (!/^copy-[a-z0-9-]+$/.test(id) || !validKind || typeof v.text !== 'string' || !v.text.trim())
+            errors.push(`${s.name}: give each copy a label and each copied link a destination.`);
+        }
         if (v.motion !== undefined && !validElementMotion(v.motion))
-          errors.push(`${s.name}: check the animation effect, timing and distance.`);
+          errors.push(`${s.name}: check the animation effect, timing, distance and scroll range.`);
         if (typeof v.text === 'string' && !v.text.trim() && (requiresElementLabel(id) || v.href !== undefined))
           errors.push(`${s.name}: add a visible label.`);
         if (v.href !== undefined && !safeHref(v.href))
@@ -186,7 +249,9 @@ export function unavailableLinks(settings: SiteSettings, destinations: string[])
     .map(link => link.label);
 }
 export function validateSite(value:unknown): string[] {
-  if(!record(value)||!onlyKeys(value,['brand','tagline','footer','actionLabel','actionHref','navigation','footerLinks']))return ['Invalid website settings.'];
+  if(!record(value)||!onlyKeys(value,['brand','tagline','footer','actionLabel','actionHref','navigation','footerLinks','pictures']))return ['Invalid website settings.'];
+  if (value.pictures !== undefined && !validPictures(value.pictures, [...logos, ...menuPhotos]))
+    return ['Choose a valid website logo or menu photo.'];
   for(const key of ['brand','tagline','footer','actionLabel'])if(typeof value[key]!=='string'||!value[key].trim()||value[key].length>180)return ['Use short, nonempty website labels.'];
   if(!safeHref(value.actionHref))return ['Invalid header button link.'];
   for(const key of ['navigation','footerLinks'])if(!Array.isArray(value[key])||value[key].length>10||value[key].some((v:unknown)=>!record(v)||!onlyKeys(v,['label','href'])||typeof v.label!=='string'||!v.label.trim()||v.label.length>60||!safeHref(v.href)))return ['Use up to 10 named, valid links per menu.'];
@@ -194,4 +259,47 @@ export function validateSite(value:unknown): string[] {
 }
 export function blankSection(kind: Exclude<SectionKind,'builtin'>='text',id=`section-${Date.now()}-${Math.random().toString(36).slice(2,7)}`):SectionData {
  return {id,slot:id,name:kind==='photo'?'Photo story':kind==='cta'?'Call to action':'Text section',kind,fields:['title','body',...(kind==='photo'?['image' as const]:[])],title:'A new chapter, together.',body:'Tell your community’s story here.',image:kind==='photo'?'shoreline':undefined,button:kind==='cta'?'Get involved':undefined,href:kind==='cta'?'#/work-with-us':undefined,hidden:false,theme:'light',spacing:'original'};
+}
+
+
+export type ImageKind = 'photo' | 'logo';
+export type ImageMetadata = (typeof media)[number] & { kind: ImageKind };
+export const logos = ['header-logo', 'footer-logo', 'partner-church', 'partner-orchard'];
+export const menuPhotos = ['work-education', 'work-basic-needs', 'work-job-creation'];
+
+/** Copy one picture onto its destination without carrying across private text or links. */
+export function withSitePicture(source: SiteSettings, slot: string, image?: string): SiteSettings {
+  const { pictures, ...rest } = source;
+  const updated = { ...pictures };
+  if (image) updated[slot] = image;
+  else delete updated[slot];
+  return Object.keys(updated).length ? { ...rest, pictures: updated } : rest;
+}
+export const homePictures = new Map<string, string[]>([
+  ['intro', ['mission-poster']],
+  ['pillars', ['pillar-education', 'pillar-basic-needs', 'pillar-job-creation']],
+  ['accountability', ['accountability-background']],
+  ['gallery', ['gallery-classroom', 'gallery-business', 'gallery-office', 'gallery-school']],
+]);
+
+export function isUploadId(id: unknown): id is string {
+  return typeof id === 'string' && /^upload-[a-f0-9]{32}$/.test(id);
+}
+
+function isPhoto(id: unknown): boolean {
+  return isUploadId(id) || media.some(item => item.id === id);
+}
+
+// Documents store only stable asset IDs. The server verifies type and availability on every write.
+function validPictures(value: unknown, slots: string[]): boolean {
+  return record(value) && Object.entries(value).every(([slot, id]) =>
+    slots.includes(slot) && (isUploadId(id) || (!logos.includes(slot) && isPhoto(id))));
+}
+
+export function imageReferences(document: PageDocument | SiteSettings): { id: string; kind: ImageKind }[] {
+  if ('sections' in document) return document.sections.flatMap(section =>
+    [...(section.image ? [section.image] : []), ...Object.values(section.pictures ?? {})]
+      .map(id => ({ id, kind: 'photo' as const })));
+  return Object.entries(document.pictures ?? {}).map(([slot, id]) =>
+    ({ id, kind: logos.includes(slot) ? 'logo' : 'photo' }));
 }

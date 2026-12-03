@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import express from 'express';
-import { createAuthRouter, createAccount } from './auth.mjs';
+import { createAccount } from './auth.mjs';
+import { createAuthRouter } from './fixture-login.mjs';
 
 let PGlite;
 try { ({ PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite')); } catch { /* skipped below */ }

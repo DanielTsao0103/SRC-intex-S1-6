@@ -1,0 +1,53 @@
+{
+  "baseMain": "d49159d",
+  "backend": {
+    "tests": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "engine": "disposable PostgreSQL 18 plus isolated PGlite for nine password-auth tests"
+  },
+  "frontend": {
+    "suites": 25,
+    "passed": 25,
+    "scope": "All25 suites pass on frozen d49159d integration, plus final shipping build and all native journeys"
+  },
+  "schema": {
+    "migrations": 37,
+    "digestAndCatalogMatch": true,
+    "restrictedRuntimeRollbackProbes": true,
+    "liveApplied": false
+  },
+  "build": {
+    "typecheck": true,
+    "normalAndShipping": true,
+    "actualReleasePageAssembly": true,
+    "rawFieldInstallBytes": 373033,
+    "rootAndRepositorySubpathWorker": true,
+    "matchingFieldHtmlIntegrity": true,
+    "staleShellBrowserRetry": true,
+    "websitePrecompressedLikePackage": true
+  },
+  "independentReviews": 3,
+  "physicalAndroid": false,
+  "manualWCAG": false,
+  "independentHumanAcceptance": false,
+  "liveFieldActivated": false,
+  "productionRestore": false,
+  "githubCI": {
+    "run": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47149386348",
+    "implementationCommit": "fe0664104d87b9effc303d6e574642353a0560a6",
+    "base": "d49159d",
+    "database": "success",
+    "frontend": "success",
+    "windowsPackage": "success",
+    "extractedPackageRuntime": "success",
+    "deploy": "skipped",
+    "receiptFollowup": "Documentation-only followup; application inputs unchanged"
+  },
+  "restoreValidation": {
+    "unitPassed": 3,
+    "localBinariesIntegrationSkipped": 1,
+    "productionRestoreVerified": false
+  }
+}

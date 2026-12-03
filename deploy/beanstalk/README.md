@@ -16,4 +16,4 @@ The process opens one verified TLS connection per probe, sets its default transa
 
 The login pool uses `staff_auth` for staff data. `/api/v1/setup-status` checks for the commissioned tables and an active administrator. For a fresh database, the database operator applies [the staff migration](../../ops/database/001-install-staff-auth.sql) and provisions an initial administrator privately before opening the app. Preserve existing staff accounts when releasing to `intex-web`. Use HTTPS for credential entry.
 
-For required staff MFA, see [Cognito setup, pricing and staging checks](../../docs/backend/staff-cognito-mfa.md).
+The [mandatory sign-in handoff](../../docs/handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in) covers the additional 002 and 003 migrations, owner-managed links for existing employees and the pool-scoped invitation permission. Commission a linked Admin before cutover. Password-only sign-in is unavailable. For required staff MFA, see [Cognito setup, pricing and staging checks](../../docs/backend/staff-cognito-mfa.md).
