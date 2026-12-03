@@ -707,3 +707,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 landscape release verification
 
 **Verified result.** [Release 76659a7](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-76659a7) confirmed that the scoped scroll margin kept focused labels visible in both keyboard directions. Record browser observations by served version during rotation. The 40 earlier-version rounds reproduced the existing defect and all 29 corrected-version rounds cleared it. Keep those checks separate from HTTP availability and the earlier connection incident.
+
+## December 3 staff workflow priority
+
+**Confirmed direction from Daniel.** Prioritize staff tasks and preserve Ivy’s public site design. Verify the homepage at phone and desktop sizes when a change touches a shared layout. Keep public content and presentation changes limited to the issue being addressed. The [workflow release](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) and [staff overview](handoffs/2026-12-03-admin-mobile.md) separate the public cleanup from admin-only work.
