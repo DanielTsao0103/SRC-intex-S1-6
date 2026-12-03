@@ -1,8 +1,8 @@
 {
-  "baseMain": "9dd733c",
+  "baseMain": "5464032",
   "backend": {
-    "tests": 42,
-    "passed": 42,
+    "tests": 44,
+    "passed": 44,
     "failed": 0,
     "skipped": 0,
     "engine": "disposable PostgreSQL 18 plus isolated PGlite for nine password-auth tests"
@@ -10,7 +10,7 @@
   "frontend": {
     "suites": 25,
     "passed": 25,
-    "scope": "Full regression on final9dd733c integration; shipping build and targeted native training/quota/reload/logout also passed afterward"
+    "scope": "All25 suites pass after inline/integrity worker integration; final shipping build and all three native journeys pass"
   },
   "schema": {
     "migrations": 37,
@@ -22,8 +22,10 @@
     "typecheck": true,
     "normalAndShipping": true,
     "actualReleasePageAssembly": true,
-    "rawFieldInstallBytes": 371238,
-    "rootAndRepositorySubpathWorker": true
+    "rawFieldInstallBytes": 371365,
+    "rootAndRepositorySubpathWorker": true,
+    "matchingFieldHtmlIntegrity": true,
+    "staleShellBrowserRetry": true
   },
   "independentReviews": 3,
   "physicalAndroid": false,
@@ -31,12 +33,17 @@
   "independentHumanAcceptance": false,
   "liveFieldActivated": false,
   "productionRestore": false,
-  "implementationCommit": "79f982734748cf9c64fbd3ed171d25480f267ca7",
   "githubCI": {
     "run": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895",
     "implementationCommit": "79f982734748cf9c64fbd3ed171d25480f267ca7",
     "database": "success",
     "windowsPackage": "success",
-    "deploy": "skipped"
+    "deploy": "skipped",
+    "scope": "Previous9dd733c integration only; latest5464032 integration checks are tracked on PR28"
+  },
+  "restoreValidation": {
+    "unitPassed": 3,
+    "localBinariesIntegrationSkipped": 1,
+    "productionRestoreVerified": false
   }
 }

@@ -10,6 +10,7 @@
   "droppedChunk": 1,
   "offlinePhotoReopen": 10,
   "encryptedAtRest": true,
+  "staleShellResponses": 1,
   "mainAdminExactEntries": 10,
   "independentStaffPhotoInspection": true,
   "screenshots": [

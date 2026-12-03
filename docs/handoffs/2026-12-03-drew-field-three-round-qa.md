@@ -100,3 +100,26 @@ All six Lighthouse accessibility snapshots scored100 again. Full-page LCP, physi
 **Pushed implementation:** `79f982734748cf9c64fbd3ed171d25480f267ca7`, [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28). [Current implementation CI47077423895](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895) passed PostgreSQL migrations/restricted CRUD and Windows Beanstalk ZIP; **deployment skipped**. Earlier nondeploy run47077086130 passed36a83e1 before the last reconciliation. Documentation receipts can follow the tested implementation without implying another deployment.
 
 **State:** source pushed, PR read back mergeable; not merged, deployed, owner-applied or enabled. Schema/release review and authorized owner activation remain required. Drew was asked whether an authorized AWS/database owner is now available; absent an answer, no access/approval is inferred. Physical Android availability is still unconfirmed since Drew's earlier “no Android phone” answer. Next owner: schema/AWS operator for102/103/configuration and hosted synthetic acceptance; Drew for device access and independent human tester.
+
+## Rolling-release integration on main 5464032
+
+Recorded December 3, 2026 at 09:48:59 UTC.
+
+This supersedes9dd733c as the current integration baseline. Main PR55 introduced an inline field document, integrity-checked worker install, build-mode verification and extracted-ZIP runtime checks. Retained all safeguards and combined only the encrypted background delivery runner, its exact sync tag and required192/512px offline icons. The build keeps a single website module and main's build-mode artifact. CI retains all four frontend/database/package/runtime gates plus full field/static tests; no deploy condition was loosened.
+
+**Verified results:** all **44 backend/release/auth tests pass with zero skips**, all **25 frontend suites pass**, final shipping build/actual entry assembly and root/repository-subpath worker tests pass. Raw field installation is **371,365bytes**. The updated worker test explicitly checks the two PNG install icons; the previous fixed four-resource expectation was corrected to include them. Incoming restore validation ran three unit tests; its local-binary integration case was skipped because host PostgreSQL binaries are absent. This is not production restore proof.
+
+Independent final-round recheck executed the generated worker in an isolated VM: matching HTML integrity, stale-response retry, awaited cache commit, private/API/photo/POST exclusions, no-account background no-network behavior, exact sync tag and scoped cache cleanup pass. No new concrete regression found. **Parent native Chrome** deliberately received one stale HTML response during worker setup, rejected/retried it successfully, then captured ten photo entries offline, closed/reopened, decoded all ten, recovered two lost acknowledgments and verified exactly10 entries/revisions/photos plus every expected main-admin ID and private-photo readback as a separate reviewer. The independent reviewer did not execute those database/browser fixtures. Storage quota/backup/hide/unload/recover/reload/logout and separate fictional practice also pass on this final shell.
+
+| Final shipping screen | Readable | Encoded bytes |
+| --- | ---: | ---: |
+| field initial sign-in | 2,103 ms | 134,391 |
+| /impact | 4,016 ms | 270,905 |
+| /admin/field-review | 3,983 ms | 235,006 |
+| /pillars/education | 3,990 ms | 234,618 |
+| /pillars/basic-needs | 3,985 ms | 234,618 |
+| /pillars/job-creation | 3,974 ms | 234,618 |
+
+All six Lighthouse accessibility snapshots scored100 again; each measured screen met the local1MB/five-second content-readability constraint. Desktop CPU, emulated network and heading readiness remain the measurement limits. Android, human tester, manual WCAG/screen-reader, hosted acceptance and production restore remain open.
+
+Publication uses the existing PR28. Earlier immutable commit/CI receipts above remain historical evidence for their stated snapshots. The current source is the reviewed rolling-release integration on5464032; final GitHub package/runtime check status is visible on [PR28 checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28/checks). No main merge, live activation, migration/configuration or deployment is inferred from publishing it.

@@ -57,6 +57,17 @@
       "Updated authApi cold CSRF/provider logout",
       "Lost login/logout replies retain uncertain state without automatic replay",
       "Current training guards and field redirect retained"
-    ]
+    ],
+    "rollingBase": "5464032",
+    "rollingChecks": [
+      "Generated-worker HTML SHA256/SRI equality",
+      "Stale response retry and awaited cache commit",
+      "Fonts/install PNG icons and offline navigation",
+      "Private API/public-photo/arbitrary URL/POST cache exclusions",
+      "Exact background-sync tag and no-account/no-network behavior",
+      "Old-cache-only cleanup and no forced update",
+      "Build-mode artifact and all package/runtime jobs retained"
+    ],
+    "rollingLimits": "Independent isolated VM/static checks; parent native browser/database evidence separate"
   }
 }
