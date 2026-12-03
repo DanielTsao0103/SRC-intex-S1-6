@@ -916,3 +916,9 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 /* One soft white fade across the whole top of the page: most opaque at the top, clear at the bottom */
 .public-site .site-bar::before { content: ''; position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: 112px; pointer-events: none; background: linear-gradient(to bottom, #ffffffe6 0%, #ffffff99 40%, #ffffff33 75%, #ffffff00 100%); }
 @media (max-width: 520px) { .public-site .site-bar::before { height: 104px; } }
+
+/* About page: one founders photo */
+.founders-photo { margin: 40px auto 8px; max-width: 420px; text-align: center; }
+.founders-photo img { display: block; width: 100%; height: auto; border-radius: 28px; box-shadow: 0 18px 50px #0a1a3326; }
+.founders-photo figcaption { margin-top: 14px; font-size: 14px; color: #516278; }
+.public-site .site-footer .footer-bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
