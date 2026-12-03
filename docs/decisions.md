@@ -719,3 +719,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 staff workflow priority
 
 **Confirmed direction from Daniel.** Prioritize staff tasks and preserve Ivy’s public site design. Verify the homepage at phone and desktop sizes when a change touches a shared layout. Keep public content and presentation changes limited to the issue being addressed. The [workflow release](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) and [staff overview](handoffs/2026-12-03-admin-mobile.md) separate the public cleanup from admin-only work.
+
+## December 3 interrupted delivery
+
+Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.

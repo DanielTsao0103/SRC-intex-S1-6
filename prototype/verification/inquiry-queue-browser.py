@@ -25,6 +25,74 @@ def check_giving(page: Page, base: str) -> None:
     expect(page.locator('#range-error')).to_have_count(0)
 
 
+def check_deep_return(page: Page, base: str) -> None:
+    """Use a real final record and two pages of disposable list rows. Never submit changes."""
+    template = page.request.get(base + '/api/v1/inquiries?status=New').json()['data']['items'][0]
+    cursors = []
+    pattern = '**/api/v1/inquiries?*'
+
+    def three_pages(route: Route) -> None:
+        query = parse_qs(urlparse(route.request.url).query)
+        if query.get('status') != ['New'] or query.get('archived') == ['true']:
+            route.continue_()
+            return
+        start = int(query.get('cursor', ['0'])[0])
+        cursors.append(start)
+        visit = cursors.count(0)
+        if (visit == 2 and start == 0) or (start == 50 and cursors.count(50) == 2):
+            route.abort()
+            return
+        # A changed sort position must not transfer focus to another record.
+        selected_index = 74 if visit == 4 else 100
+        total = 100 if visit >= 5 else 101
+        end = min(start + 50, total)
+        items = [template if i == selected_index else dict(template, id=f'INQ-page-{i}', name=f'Visit {visit} row {i}')
+                 for i in range(start, end)]
+        route.fulfill(json={'data': {'items': items, 'nextCursor': str(end) if end < total else None}})
+
+    page.route(pattern, three_pages)
+    page.goto(base + '/#/admin/inquiries?status=New')
+    rows = page.locator('tbody th a')
+    more = page.get_by_role('button', name='Load more inquiries')
+    back = page.get_by_role('link', name='Back to inquiries')
+    for count in (50, 100):
+        expect(rows).to_have_count(count)
+        more.press('Enter')
+    expect(rows).to_have_count(101)
+    rows.last.press('Enter')
+    back.press('Enter')
+    first_retry = page.get_by_role('button', name='Retry', exact=True)
+    expect(first_retry).to_be_focused()
+    first_retry.press('Enter')
+    retry = page.get_by_role('button', name='Retry loading more inquiries')
+    expect(retry).to_be_focused()
+    expect(rows).to_have_count(50)
+    expect(rows.first).to_contain_text('Visit 3 row 0')
+    retry.press('Enter')
+    expect(rows).to_have_count(101)
+    expect(rows.last).to_be_focused()
+    expect(rows.last).to_be_in_viewport()
+    assert cursors == [0, 50, 100, 0, 0, 50, 50, 100]
+    rows.last.press('Enter')
+    expect(back).to_be_visible()
+    page.go_back()
+    expect(rows).to_have_count(101)
+    expect(rows.nth(74)).to_be_focused()
+    expect(rows.first).to_contain_text('Visit 4 row 0')
+    rows.nth(74).press('Enter')
+    # The inquiry now falls outside the filter. Focus the nearest matching row.
+    back.press('Enter')
+    expect(rows).to_have_count(100)
+    expect(rows.nth(74)).to_be_focused()
+    expect(rows.nth(74)).to_contain_text('Visit 5 row 74')
+    expect(page.get_by_role('status')).to_contain_text('previous inquiry')
+    expect(more).to_have_count(0)
+    page.get_by_role('button', name='Clear filters').press('Enter')
+    expect(page.get_by_label('Search inquiries')).to_be_focused()
+    expect(page.get_by_role('status')).not_to_contain_text('previous inquiry')
+    page.unroute(pattern, three_pages)
+
+
 def check_recovery(page: Page, base: str) -> None:
     """Split a synthetic queue into short pages to exercise retry with just one seeded record."""
     cursors = []
@@ -45,6 +113,8 @@ def check_recovery(page: Page, base: str) -> None:
     pattern = '**/api/v1/inquiries?*'
     page.route(pattern, short_pages)
     page.goto(base + '/#/admin/inquiries?status=New')
+    # This reopens the same bookmarked filter immediately after Clear filters.
+    expect(page.get_by_label('Filter by status', exact=True)).to_have_value('New')
     more = page.get_by_role('button', name='Load more inquiries')
     more.click()
     rows = page.locator('tbody th a')
@@ -131,6 +201,7 @@ def check_queue(page: Page, base: str) -> None:
         expect(status).to_be_visible()
         expect(status).to_have_value('New')
         expect(row.locator('.inquiry-name')).to_have_text(name)
+        expect(row).to_be_focused()
 
     page.set_viewport_size({'width': 360, 'height': 800})
     page.get_by_label('Archived inquiries', exact=True).press('Space')
@@ -152,8 +223,10 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(channel='chrome')
         tab = browser.new_page(ignore_https_errors=True, reduced_motion='reduce')
+        tab.set_default_timeout(8000)
         check_giving(tab, url)
         check_queue(tab, url)
+        check_deep_return(tab, url)
         check_recovery(tab, url)
         browser.close()
-    print('PASS hosted giving, queue filters, both return paths, keyboard reset, mobile archive and retries')
+    print('PASS hosted giving, queue filters, 101-row return, keyboard reset, mobile archive and retries')
