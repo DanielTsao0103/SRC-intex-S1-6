@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 — Drew requested live field integration.** [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28) is mergeable and its four checks passed. [Current release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md): existing AWS readiness is healthy, but RDS console requires sign-in and no local AWS owner session is available. Awaiting an authorized owner login before snapshot/ledger/migration and release verification. No merge, live migration/configuration or deployment yet; all device/manual/human acceptance limits remain.
+
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
