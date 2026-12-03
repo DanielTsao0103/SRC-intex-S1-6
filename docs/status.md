@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Authenticator QR visibility](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).** A fresh browser could show the cookie notice over a download code. The login-only fix passed 12 local viewport scans. AWS verification is pending.
+
 **December 3 · [Interactive Zeffy release](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).** The deployment candidate makes the form interactive and shows the nonprofit setup requirement. Zeffy currently blocks payments. No gift or receipt has been verified.
 
 **December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.

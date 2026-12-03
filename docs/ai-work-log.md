@@ -2467,3 +2467,9 @@ Daniel authorized Codex to publish the dashboard and deploy after checks. [PR #9
 ## 2026-12-03T23:32:39Z-daniel-inquiry-aws-release
 
 Daniel Tsao asked Codex to release the inquiry form and authorized the site-domain no-reply sender. On `daniel/inquiry-email-release-receipt`, recorded [deployment and rollback](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation), [status](status.md) and [sender decision](decisions.md#december-3-sender-domain-authorization). [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` and [AWS deployed `88a2cb0`](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513). Verified healthy release, six email validation paths, missing-invitation handling and privacy wording without submitting live data. AWS registered the domain and suppression configuration. DNS sign-in, SES approval, owner migrations and application activation remain with the DNS, cloud and database owners. No live email delivery claim.
+
+## 2026-12-03T23:37:21Z-daniel-authenticator-visibility
+
+Daniel asked Codex to test and finish the deployments. On `daniel/authenticator-qr-visibility`, fresh Chromium and WebKit sessions reproduced a cookie notice covering the store QR. Updated Layout.tsx, Login.tsx and login.css to keep setup visible without requiring a cookie decision. Added viewport and overlap checks to staff-mfa-browser.py. [Decision](decisions.md#december-3-2026---keep-authenticator-codes-in-view) and [installation guide](backend/staff-cognito-mfa.md#first-time-installation).
+
+**Verified locally.** The build, staff browser suite, synthetic enrollment and recovery demo, and all 12 first-visit store scans passed. [Evidence and limits](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest). Codex will check the reviewed release on AWS and update [status](status.md). Physical device installation is open for the team.

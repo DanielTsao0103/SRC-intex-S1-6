@@ -949,3 +949,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 sender domain authorization
 
 **Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [AWS release and remaining activation checks](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).
+
+## December 3, 2026 - Keep authenticator codes in view
+
+**Implementation decision.** Preserve [pairing first](#december-3-2026---pairing-qr-first). On the login page let the logo scroll and show the cookie notice below the card. Keep both cookie choices, saved preferences and other public pages unchanged. Reveal an off-screen code or store link without taking keyboard focus. See the [first-visit evidence](handoffs/2026-12-03-authenticator-store-release.md#first-visit-retest).

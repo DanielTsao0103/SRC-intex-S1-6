@@ -5,7 +5,19 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
 
-from playwright.sync_api import Route, expect, sync_playwright
+from playwright.sync_api import Locator, Route, expect, sync_playwright
+
+
+def expect_uncovered(target: Locator) -> None:
+    """Check the actual viewport before a screenshot or click can scroll the page."""
+    expect(target).to_be_in_viewport(ratio=1)
+    assert target.evaluate("""el => {
+        const {left, right, top, bottom} = el.getBoundingClientRect();
+        const inset = el.matches('a') ? 10 : 3; // Store buttons have rounded corners.
+        return [left + inset, (left + right) / 2, right - inset].every(x =>
+            [top + inset, (top + bottom) / 2, bottom - inset].every(y =>
+                el.contains(document.elementFromPoint(x, y))));
+    }"""), "A page element covers the authenticator action"
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -102,6 +114,7 @@ def verify() -> None:
                         expect(image).to_be_visible()
                         expect(image).to_have_js_property("complete", True)
                         assert image.evaluate("img => img.naturalWidth > 0 && img.width >= 120")
+                        expect_uncovered(image)
                         urls.append(image.get_attribute("src"))
                     assert urls[0] != urls[1]
 
@@ -205,9 +218,14 @@ def verify() -> None:
                 expect(page.get_by_text("Staff log in", exact=True)).to_have_count(0)
                 expect(page.get_by_role("heading", name="Employee log in")).to_be_visible()
                 expect(guide).to_be_visible()
+                page.set_viewport_size({"width": 1366, "height": 850})
+                notice = page.get_by_role("region", name="Cookie notice")
+                expect(notice).to_have_count(1)
                 guide.click()
                 check_install_codes()
+                expect(notice.get_by_role("button", name="Decline optional")).to_be_visible()
                 guide.click()
+                page.set_viewport_size({"width": 390, "height": 844})
                 def enter_password() -> None:
                     page.get_by_label("Username", exact=True).fill("SyntheticAdmin")
                     page.get_by_label("Password", exact=True).fill("Synthetic fixture only")
@@ -217,6 +235,7 @@ def verify() -> None:
                 page.get_by_label("New password", exact=True).fill("New fixture only 2!")
                 page.get_by_role("button", name="Save and continue").click()
                 expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                expect_uncovered(page.get_by_alt_text("Authenticator enrollment QR code"))
                 guide = page.get_by_text("Don’t have an authenticator app?", exact=True)
                 expect(page.locator(".login-pair img:visible")).to_have_count(1)
                 expect(page.locator(".login-pair img:visible")).to_have_attribute("alt", "Authenticator enrollment QR code")
@@ -298,11 +317,13 @@ def verify() -> None:
                     _, name, href = stores[index]
                     expect(mobile.locator(".login-guide a")).to_have_count(1)
                     expect(mobile.get_by_role("link", name=f"Open {name}")).to_have_attribute("href", href)
+                    expect_uncovered(mobile.locator(".login-guide a"))
                     expect(mobile.locator(".login-guide img")).to_have_count(0)
                     mobile.get_by_role("button", name="Install on another device").click()
                     other, other_name, other_href = stores[1 - index]
                     mobile.get_by_role("button", name=other, exact=True).click()
                     expect(mobile.get_by_alt_text(f"{other_name} download QR code")).to_be_visible()
+                    expect_uncovered(mobile.locator(".login-guide img"))
                     expect(mobile.locator(".login-guide a")).to_have_attribute("href", other_href)
                     mobile.get_by_role("button", name=f"Install on this {kind}").click()
                     expect(mobile.locator(".login-guide img")).to_have_count(0)
@@ -313,6 +334,7 @@ def verify() -> None:
                     mobile.get_by_role("button", name="Log in", exact=True).click()
                     install = mobile.get_by_text("Don’t have an authenticator app?", exact=True)
                     expect(mobile.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                    expect_uncovered(mobile.get_by_alt_text("Authenticator enrollment QR code"))
                     expect(mobile.locator(".login-pair img:visible")).to_have_count(1)
                     expect(mobile.locator(".login-guide a")).to_be_hidden()
                     mobile.get_by_text(f"Show setup key for this {kind}", exact=True).click()
