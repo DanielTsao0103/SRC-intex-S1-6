@@ -132,3 +132,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel wants Work With Us to stay blue in the public navigation. Keep the original homepage Donate link pointing to Work With Us. Offer direct giving within that page only, with no extra Donate item in the menu or footer.
 
 - 2026-12-03 — Daniel wants individual donors to have both the inquiry form and optional Zeffy giving. Preserve the inquiry and keep checkout on Work With Us. Sending an inquiry never initiates a donation.
+
+- 2026-12-03 — Daniel clarified that the team already has course DNS access. For approved DNS work, consult the published staff login entry in [the work log](docs/ai-work-log.md) before asking for a manual sign-in. Keep login details out of project files.

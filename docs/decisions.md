@@ -948,4 +948,4 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 ## December 3 sender domain authorization
 
-**Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [AWS release and remaining activation checks](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).
+**Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [DNS and sender verification](handoffs/2026-12-03-inquiry-email-plan.md#dns-and-sender-verification) records the implementation and links it to the remaining activation steps.
