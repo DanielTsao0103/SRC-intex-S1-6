@@ -1782,3 +1782,13 @@ Dan asked Codex to test website consent withdrawal with a fictional grant after 
 ## 2026-12-03T05:50:09Z-daniel-monitored-consent-release
 
 Dan asked Codex to address the missing consent exercise and deployment interruptions. On `main`, [PR #43](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/43) shipped the synthetic exercise and [PR #42](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/42) added the monitor, runbook and push filter without another deployment. **Verified result.** The [live exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) retained the withdrawal across sessions. The [release receipt](handoffs/2026-12-03-monitored-consent-release.md) records the Actions run, rollback label, load balancer metrics and six failed requests. The [status](status.md#monitored-consent-release) and [decision](decisions.md#december-3-monitored-release-outcome) separate the completed course check from unresolved deployment continuity. The environment owner has the [operator steps](backend/rolling-releases.md#unblock-the-rolling-policy). This follow-up changes documentation only.
+
+## 2026-12-03T06:14:27Z-seth-staging-cognito-and-rolling
+
+The SR&C team asked Codex for temporary staff Cognito test access and the four Beanstalk settings after six HTTP 502 responses. This operational record was prepared on `codex/staff-staging-and-rolling` from GitHub main `82e510c`.
+
+**Verified result.** Created `src-staff-staging` (`us-west-1_m4bP8nAqx`) as an invite-only Essentials pool with required TOTP. The `IntexTemporaryStaffStagingCognito` inline policy gives `Intex-AppDeployer` the ten requested actions on the exact pool ARN in `us-west-1` until `2026-12-06T06:12:15Z`. AWS Access Analyzer returned zero findings. The live role simulator allowed all ten on the staging pool before expiry and denied them for another pool, another region and at expiry. Pool creation was also denied. The requester will configure Managed Login and run the demo-account tests.
+
+**Verified result.** The Beanstalk configuration update completed at `2026-12-03T06:12:30Z`. AWS readback showed Rolling with additional batch, Fixed 1 and default process `/health/ready`. The load balancer independently reported the same path and one healthy target. Public readiness returned HTTP 200. The existing app version stayed in service with desired/minimum/maximum capacity of 1/1/2. The release owner will measure availability on the next approved release.
+
+This documentation update records the [status](status.md#staff-cognito-staging-and-rolling-deployments), [decision](decisions.md#staff-cognito-staging-and-rolling-deployment-configuration) and [release procedure](backend/rolling-releases.md).
