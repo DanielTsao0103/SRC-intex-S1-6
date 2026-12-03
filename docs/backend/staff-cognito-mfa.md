@@ -17,11 +17,13 @@
 
 ## Recovery rehearsal
 
+**Verified December 3.** [Staging session revocation and authenticator removal](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) passed. Resume at replacement setup in step 4. The previous Viewer session stayed signed out after access was restored.
+
 **Local implementation.** Use a separate disposable staging employee for this test. The administrator keeps their working factor. The existing loopback server must be restarted to add the optional mapping, which clears local sessions. Arrange a time with the tester first.
 
 1. Have the authorized operator invite the test employee. Set `STAGING_RECOVERY_SUB` to that account’s immutable subject alongside the existing `STAGING_DEMO_SUB` and start the local server. An absent recovery subject leaves the original single-account setup intact. Duplicate subjects are rejected.
 2. In separate browser profiles, sign in as the original administrator and enroll the new employee. Confirm the second account has Viewer access only. Check the staff directory for **Recovery Tester** before making changes.
-3. After verifying the test employee’s identity, disable **Recovery Tester** in the directory. Verify the Viewer loses access and the administrator stays signed in. Have the identity operator suspend the same staging user in Cognito, revoke provider sessions, remove the old authenticator and re-enable that user under supervision.
+3. After verifying the test employee’s identity, disable **Recovery Tester** in the directory. Verify the Viewer loses access and the administrator stays signed in. Have the identity operator revoke the same staging user’s Cognito sessions, suspend that user, remove the old authenticator and re-enable that user under supervision.
 4. Restore Viewer access, choose **Set up authenticator** with the existing password, and enroll the replacement. Confirm a fresh code works on regular sign-in and earlier app sessions stay signed out. Record outcomes only. Have the operator retire the test account after the rehearsal.
 
 The [PostgreSQL test](../../deploy/beanstalk/cognito-staff.test.mjs) exercises the application side with synthetic claims. The [local phone simulation](#local-phone-demo-december-2) separately exercises replacement. Neither result verifies real Cognito recovery.

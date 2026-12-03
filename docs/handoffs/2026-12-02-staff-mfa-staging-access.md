@@ -1,5 +1,13 @@
 # SR&C staff MFA staging access
 
+## December 3 recovery Viewer reset verified
+
+**Verified result.** Daniel signed back into the local Admin directory. In the separate Chrome browser, the Viewer dashboard showed Recovery Tester. Disabling that row signed the Viewer out. A reload returned the staff login. The Admin retained the directory.
+
+Codex matched the staging pool, role and both distinct immutable identities to the approved test setup. Cognito reported success for global sign-out, suspension, [software-token removal](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminDeleteSoftwareToken.html) and re-enabling the Viewer. Readback showed the same Viewer enabled and confirmed with pool MFA still required. Restoring Viewer access in the directory left the earlier Chrome session signed out after reload. The Admin remained active and unchanged.
+
+**Next step.** Continue the Viewer's [replacement setup](../backend/staff-cognito-mfa.md#recovery-rehearsal) with its current password. Do not repeat the reset. Verify a replacement code, the Viewer role and a separate regular sign-in before reporting end-to-end recovery. The same tester used separate browsers. Independent identity verification by a second person remains a rollout procedure.
+
 ## December 3 recovery Viewer enrolled
 
 **Verified result.** Daniel completed the second account’s setup. Chrome showed Recovery Tester with the Viewer role and retained the dashboard on reload. Both staging identities were enabled and confirmed with distinct subjects matching their expected local mappings. CloudTrail recorded software-token verification for the Viewer at 07:42:46 UTC and a local client token exchange a second later. The user lookup omitted the MFA settings list.

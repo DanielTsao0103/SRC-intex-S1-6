@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 staging reset succeeded.** The [Viewer reset](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) ended the old app session even after access was restored. Cognito removed only the Viewer’s authenticator. The Admin stayed signed in. Replacement enrollment and a new regular Viewer sign-in are pending. Production was unchanged.
+
 **December 3 recovery Viewer enrolled.** [AWS verification and the Viewer dashboard reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-enrolled) passed. The separate administrator must sign back in after the demo restart. Session revocation, replacement enrollment and a fresh Viewer sign-in are pending.
 
 **December 3 recovery invitation delivered.** The [separate staging Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) is mapped in the restarted local demo. Both password prompts passed. Viewer enrollment, role verification and replacement are pending. The administrator’s factor and production are unchanged.
