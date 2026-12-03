@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Two Gmail examples received.** The [inbox check](ai-work-log.md#2026-12-03t222206z-daniel-inbox-smoke-test) verified locally generated university and volunteer confirmations, sent separately through the requester’s Gmail. Both temporary forms opened with the correct selection. The deployed service and SES remain untested by this check.
+
 **December 3 · Reviewed email workflow built locally.** [Drew’s handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends) cover staff previews, protected donor updates, preferences, delivery attempts and retry limits. Live sending is off. Database and SES activation remain pending.
 
 **December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
