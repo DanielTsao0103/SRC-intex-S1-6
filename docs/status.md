@@ -1,5 +1,13 @@
 # Project status
 
+## Local passkey feasibility, December 2, 2026
+
+A virtual authenticator passed enrollment and sign-in in an isolated Chromium test using WebAuthn and Node. The phone demo still uses authenticator codes. Real-device testing, enrollment, recovery and staff session integration remain open. [Evidence and options](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)
+
+## Travel sign-in recommendation, December 2, 2026
+
+The local demo uses an authenticator app. Same-device passkeys are proposed for simpler travel sign-in. The team still needs to verify provider support, recovery and slow-network performance. [Travel and coverage](backend/staff-cognito-mfa.md#staff-travel-and-weak-coverage)
+
 ## Local staff phone demo available, December 2, 2026
 
 The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-december-2) cover a first QR scan, repeat sign-in, lost-phone recovery and authenticator replacement. Chromium exercised the flow using a software QR reader. All 14 backend tests also passed. AWS denied the staging pool creation request under the project deployer role. The local demo uses a simulated provider. Real pool enrollment and a phone trial remain open.

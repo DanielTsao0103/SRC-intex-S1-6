@@ -21,7 +21,31 @@ npm --prefix deploy/beanstalk/demo start
 
 Run `python3 deploy/beanstalk/demo/verify.py` with Python Playwright, Chromium, NumPy and OpenCV to exercise a separate instance. It decodes each QR in memory and computes the digits independently. A physical phone and real Cognito enrollment still need confirmation.
 
-## Recommendation
+## Staff travel and weak coverage
+
+**Daniel's priority, December 2.** Make sign-in easy for US employees traveling to the Solomon Islands. Daniel proposed US-only MFA. The course brief says MFA for staff, which covers anyone with staff access. Confirm which field workers need that access before narrowing the policy. Employee location can change during travel. [Course brief](https://intex.schuetzler.net/projects/intex-f26)
+
+**Proposed experience.** Enroll a user-verified passkey on each employee's everyday device before travel. A fingerprint, face scan or device PIN can complete sign-in without typing a code. Keep password plus an authenticator app available for a replacement or shared device. Codes work in airplane mode once enrolled. SMS relies on delivery to the employee's number, which can be unreliable while roaming. [Passkeys](https://developers.google.com/identity/passkeys) · [Offline code generation](https://support.google.com/accounts/answer/1066447)
+
+Both methods need connectivity for a new website session. For a complete outage, plan for an enrolled device to unlock authorized local field work, queue entries and reauthenticate for sync when needed. This is a design proposal. Verify total sign-in bytes and time on a slow connection before claiming a bandwidth winner. [WebAuthn challenges](https://www.w3.org/TR/webauthn-3/) · [Offline acceptance](../prd-readable.md)
+
+Cognito supports user-verified passkeys as MFA with the appropriate pool settings. The current callback specifically requires password plus TOTP. A passkey rollout needs its own verified assurance policy, device tests and recovery rehearsal. [AWS MFA settings](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html) · [Signed authentication levels](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html)
+
+## Passkey feasibility, December 2
+
+**Assistant proposal.** Add one **Sign in with a passkey** button. Staff can enroll on the device they travel with and use its usual Face ID, fingerprint or PIN prompt. Same-device use needs no QR code, SMS delivery or separate code. A different device may offer a QR handoff. The device chooses the verification method and keeps the biometric or PIN private. A passkey may sync through the employee's platform. A new website session still requires a connection. [Google passkeys](https://developers.google.com/identity/passkeys) · [Apple passkeys](https://developer.apple.com/passkeys/) · [WebAuthn](https://www.w3.org/TR/webauthn-3/)
+
+**Verified result.** In an isolated local test, Chromium 147's virtual platform authenticator registered a discoverable passkey and signed in without a username. The browser used native WebAuthn. Node 26 used the MIT-licensed [SimpleWebAuthn server library](https://simplewebauthn.dev/docs/packages/server) 14.1.0 and verified the registration and sign-in, including user verification at both steps. The two sign-in JSON payloads measured 146 and 636 bytes before HTTP, TLS, page assets and session setup. This fixture used synthetic data and a mocked local page. It leaves real-device prompts, recovery, full-page traffic and staff integration untested.
+
+**Implementation estimate.** Allow roughly a day for a local app prototype and several days for integration and recovery testing, subject to review and device access. No paid identity provider is required. Start locally with the existing Node server and PostgreSQL staff accounts. Keep a single authority for production enrollment, recovery and revocation.
+
+1. Require a verified staff invitation or recently completed MFA to register a device. Offer a second passkey or password plus authenticator as backup before travel. Verify identity before replacing lost factors, revoke old sessions and record the change.
+2. Use short-lived, single-use challenges tied to the browser and enrollment account. Store each credential's public key, ID, counter and staff association. Require user verification and validate the challenge, origin, relying party ID and signature on the server. Recheck account status and roles before issuing the existing session. Keep password-only sign-in disabled when MFA is required. [Server verification](https://developers.google.com/identity/passkeys/developer-guides/server-authentication)
+3. Test on iPhone, Android and laptops over HTTPS. Plan enrollment on the final domain because localhost credentials are scoped to localhost. Exercise loss and replacement, recovery, sign-out, role changes and weak coverage.
+
+**Managed option.** If the team keeps Cognito, prefer its built-in verified passkeys for that deployment to avoid maintaining two enrollment systems. AWS supports this through `MULTI_FACTOR_WITH_USER_VERIFICATION`. The [current callback](../../deploy/beanstalk/cognito-staff.mjs) requests level 4 and checks for password, OTP and MFA. A passkey alone returns level 3, which also covers other methods. Require explicit evidence of the permitted method and verified pool settings before accepting that path. Simply lowering the level would admit other flows. [AWS assurance levels](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html) · [AWS MFA settings](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa.html)
+
+## Current implementation
 
 **Use an individual staff password and a six-digit authenticator-app code through Amazon Cognito Essentials.** Every Admin, Editor and Viewer must complete this check before receiving a staff session. Codes work on a phone without cellular service. The website needs a connection to sign in. [Cognito TOTP](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [Google Authenticator](https://support.google.com/accounts/answer/1066447)
 

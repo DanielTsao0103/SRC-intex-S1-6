@@ -1,5 +1,13 @@
 # Decision register
 
+## December 2, 2026 - Passkey implementation proposal
+
+Daniel asked whether device unlock requires an external service. Codex verified a local browser and server flow with a virtual device. The proposal uses one passkey button and a free server library for the local prototype. The team can use Cognito's built-in passkeys if it retains managed identity. Production ownership and account recovery remain open. [Passkey feasibility](backend/staff-cognito-mfa.md#passkey-feasibility-december-2)
+
+## December 2, 2026 - Staff travel and low-connectivity sign-in
+
+Daniel prioritizes ease of use for US employees traveling to the Solomon Islands. His proposed geographic limit conflicts with the assignment's staff-wide wording if local employees also have staff access. Codex recommends same-device, user-verified passkeys as the target experience with authenticator codes available as a fallback. The current build uses TOTP. [Options, scope and evidence](backend/staff-cognito-mfa.md#staff-travel-and-weak-coverage)
+
 ## December 2, 2026 - Test staff MFA locally before release
 
 Daniel requested a separate staging or local environment for staff phone enrollment and recovery before considering a production merge. Both AWS connections use the same project deployer role, which lacks permission to create the pool. The [local phone demo](backend/staff-cognito-mfa.md#local-phone-demo-december-2) uses real TOTP codes and a disposable local identity. A single-use demo recovery key models the administrator's approval. The proposed Cognito rollout retains operator-assisted recovery.
