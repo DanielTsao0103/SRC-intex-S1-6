@@ -12,8 +12,8 @@ export type FieldView = 'records' | 'new' | 'queue' | 'missing';
 export function Records({ view = 'records', navigate = () => {} }: { view?: FieldView; navigate?: (view: FieldView) => void }) {
   const [records, setRecords] = useState<LocalRecord[]>([]);
   const [draft, setDraft] = useState(freshFieldDraft);
-  const [editing, setEditing] = useState<string | null>(null);
   const [editingSnapshot, setEditingSnapshot] = useState<LocalRecord | null>(null);
+  const editing = editingSnapshot?.id;
   const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(true);
   const [readFailed, setReadFailed] = useState(false);
@@ -34,6 +34,22 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
   const saving = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const notice = useRef<HTMLParagraphElement>(null);
+  function resetCaptureForm() {
+    // An explicitly opened record owns its ID until the save succeeds.
+    locationRequest.current++;
+    draftStarted.current = false;
+    setLocating(false);
+    setLocation({ status: 'unresolved', reason: 'Not captured yet.' });
+    setEditingSnapshot(null);
+    setDraft(freshFieldDraft());
+    setPhotos([]);
+    setEvidence([]);
+    setPeopleComplete(false);
+    setPhotoError('');
+    setError('');
+    setMessage('');
+    setDirty(false);
+  }
   function markDirty() { setDirty(true); setMessage(''); }
   async function locate() {
     const request = ++locationRequest.current;
@@ -100,7 +116,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
         peopleComplete: draft.entryType === 'story' || photos.length > 0 ? peopleComplete : false };
       const result = await saveVersionedRecord(record, editingSnapshot ? editingSnapshot.localVersion ?? editingSnapshot.savedAt : null);
       applySave(result);
-      setEditing(result.record.id); setEditingSnapshot(result.record); setDirty(false);
+      resetCaptureForm();
       setMessage(result.record.conflictOf ? 'Another version was found. Your changes were saved separately; neither version was overwritten. Resolve the conflict with staff before delivery.' : 'Saved on this browser. Nothing has been sent to staff.');
       navigate('records');
       // Best-effort persistence request: denial never means the write failed.
@@ -133,11 +149,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
     try {
       const updated = await setRecordTrashed(record.id, record.localVersion ?? record.savedAt, trashed);
       applySave({ record: updated });
-      if (editing === record.id) {
-        locationRequest.current++; setLocating(false); draftStarted.current = false;
-        setEditing(null); setEditingSnapshot(null); setDraft(freshFieldDraft()); setPhotos([]); setEvidence([]); setPeopleComplete(false); setPhotoError('');
-        setLocation({ status: 'unresolved', reason: 'Not captured yet.' });
-      }
+      if (editing === record.id) resetCaptureForm();
       setMessage(trashed ? 'Moved to Trash. The entry and photos are retained; restore it from Trash on Records.' : 'Entry restored as a local draft with its photos. Review it before queuing again.');
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update Trash. The saved entry is unchanged.'); }
     finally { saving.current = false; setBusy(false); notice.current?.focus(); }
@@ -147,7 +159,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
     setDraft({ ...record.data, consents: record.data.consents.length ? record.data.consents : freshFieldDraft().consents });
     setPhotos(record.photos ?? []); setLocation(record.location ?? { status: 'unresolved', reason: 'This older draft has no location.' });
     setEvidence(record.consentEvidence ?? []); setPeopleComplete(record.peopleComplete ?? false); setPhotoError('');
-    setEditing(record.id); setEditingSnapshot(record); setMessage(''); setError(''); navigate('new');
+    setEditingSnapshot(record); setMessage(''); setError(''); navigate('new');
     requestAnimationFrame(() => heading.current?.focus());
   }
   function issuesFor(record: LocalRecord) {
@@ -169,7 +181,9 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
     {readFailed && <div role="alert"><p>Saved records could not be read. This does not mean they are missing. Saving is paused to protect existing work.</p><button type="button" onClick={() => { setError(''); setReadAttempt(attempt => attempt + 1); }}>Retry reading saved records</button></div>}
     {dirty && view !== 'new' && <p className="testing">You have unsaved work in <a href="#/field/new">New entry</a>. It remains open while you review records; save before closing the app.</p>}
     {view === 'records' && <div>
-      <p>Saved records stay on this browser. Delivery and staff approval are separate steps.</p><a className="new-entry-link" href="#/field/new">+ New</a>
+      <p>Saved records stay on this browser. Delivery and staff approval are separate steps.</p><a className="new-entry-link" href="#/field/new" onClick={() => {
+        if (!dirty && !processing && !busy) resetCaptureForm();
+      }}>{dirty ? 'Resume unsaved entry' : '+ New'}</a>
       {loading ? <p role="status">Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records yet.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} />)}</ul>}
     </div>}
     {view === 'records' && !loading && !readFailed && <details className="trash-records"><summary>Trash ({trashedRecords.length})</summary><p>Entries and photos stay on this browser. Restore returns an entry to draft, without queuing or sending it.</p>{trashedRecords.length === 0 ? <p>Trash is empty.</p> : <ul className="saved-records">{trashedRecords.map(record => <RecordCard key={record.id} record={record} issues={[]} disabled={dirty || busy || processing} onEdit={() => {}} onRestore={() => void trash(record, false)} />)}</ul>}</details>}
@@ -207,7 +221,7 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
         {unresolvedConsent.length > 0 && <div className="testing"><p>Consent still needs attention before any future submission:</p><ul>{unresolvedConsent.map(issue => <li key={issue}>{issue}</li>)}</ul><p>Save your unfinished draft now; saving does not grant consent.</p></div>}
         <p>Recorder not authenticated · No server review status. This is a local draft, not a submitted or approved record.</p>
         <button type="submit" disabled={locating || processing}>{busy ? 'Saving…' : 'Save on this browser'}</button>
-        {editing && <button type="button" disabled={dirty} onClick={() => { draftStarted.current = true; setDraft(freshFieldDraft()); setPhotos([]); setEvidence([]); setPeopleComplete(false); setPhotoError(''); setEditing(null); setEditingSnapshot(null); setMessage(''); void locate(); heading.current?.focus(); }}>Start another record</button>}
+        {editing && <button type="button" disabled={dirty} onClick={() => { resetCaptureForm(); draftStarted.current = true; void locate(); heading.current?.focus(); }}>Start another record</button>}
         <p>{dirty ? 'Unsaved changes — save before closing.' : 'No unsaved changes.'}</p>
       </fieldset>
     </form>

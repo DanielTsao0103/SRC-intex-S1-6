@@ -1649,6 +1649,10 @@ Final verification: all 24 frontend verification suites passed via the corrected
 - Files/evidence: [publication receipt and rollback reference](handoffs/2026-12-02-drew-field-database-connection.md), current status, README/API-contract and decision publication status. This follow-up changes documentation only and is published with skip-ci, without a second application deployment.
 - Publication: feature code pushed/merged/deployed; default-off configuration and mappings unchanged. No live authenticated field flow or production write was exercised; media/other entry types/public results/account isolation/HTTPS and Android acceptance remain unfinished. Infrastructure owner verifies enablement prerequisites; field developer owns remaining integration.
 
+## 2026-12-03T04:26:32Z - Daniel - field workspace shortcut
+
+Daniel requested a reviewable fix after hosted verification showed that the staff Field app shortcut opened a discard-on-reload practice screen. Codex changed the staff shortcut to the separately built field app and added an exit from older practice bookmarks. The audit also reproduced a new entry overwriting the previous saved record. The capture form now separates consecutive drafts. Its regression test verifies distinct IDs, retained photo evidence and unfinished work on return. Chromium opened the app through the staff shortcut and then reopened it offline under both the root and repository-prefixed URL. Field delivery requires the existing enabled connection and authorized account mapping. [Field handoff](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up)
+
 ## 2026-12-03T02:50:00Z-ivy-logo-login
 - Public header: the logo now opens the staff login page (#/login). The separate "Log in" pill is gone, and Work With Us takes the blue pill style at the end of the nav. The login page (both the form and the signed-in view) has a "Back to home" link to the main site. Verification: all 18 suites pass.
 

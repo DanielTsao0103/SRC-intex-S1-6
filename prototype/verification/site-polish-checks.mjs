@@ -51,6 +51,17 @@ try {
     assert.ok(detail, 'Synthetic inquiry detail link'); await route(detail.hash.slice(1)); assertReferences('inquiry detail');
     console.log(`CHECKED ${routes.length + 1} route states.`);
   });
+  await check('staff and older field bookmarks open the separately built offline app', async () => {
+    for (const [path, label] of [['/admin/home', 'Field app'], ['/field', 'Open the offline field app']]) {
+      await route(path);
+      const link = [...d.querySelectorAll('a')].find(anchor => anchor.textContent.trim() === label);
+      assert.ok(link, label);
+      for (const prefix of ['/', '/SRC-intex-S1-6/']) {
+        const target = new URL(link.getAttribute('href'), 'https://example.test' + prefix + '#' + path);
+        assert.equal(target.pathname + target.hash, prefix + 'field/');
+      }
+    }
+  });
   await check('the inquiry phone field requests a telephone keypad', async () => {
     await route('/inquiry'); assert.equal(d.getElementById('phone').type, 'tel'); assert.equal(d.getElementById('phone').inputMode, 'tel');
   });
