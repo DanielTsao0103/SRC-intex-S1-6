@@ -39,3 +39,23 @@
   .giving-checkout { border-inline: none; }
   .giving-checkout iframe[inert] { height: 660px; }
 }
+
+.public-site .donor-giving-option {
+  max-width: 42rem;
+  margin: 0 0 24px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #eef6fc;
+  color: #0a1a33;
+  line-height: 1.5;
+}
+.public-site .donor-giving-option p { margin: 0 0 4px; font-size: 1rem; }
+.page-inquiry-done main .cta-link,
+.public-site .donor-giving-option a {
+  display: inline-block;
+  padding-block: 6px;
+  color: #184d7c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

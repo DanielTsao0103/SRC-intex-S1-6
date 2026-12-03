@@ -641,7 +641,7 @@ Reproduce checks from the repository root with `npm ci --prefix prototype`, `npm
 
 ## Alignment and recovery controls
 
-The [editor guide](EDITOR-GUIDE.md) covers snapping, distance labels, multi-element alignment/distribution, exact gaps, matching sizes, toolbar Restore, keyboard undo, settings history, recoverable deleted pages and navigation. [Reviewed implementation and evidence](../docs/handoffs/2026-12-01-daniel-editor-alignment-recovery.md). Changes remain session-only; export drafts before reload. The verification command now runs 16 suites including alignment and recovery regressions.
+The [editor guide](EDITOR-GUIDE.md) explains hosted and demo behavior, including photo framing and recovery. A hosted **Save draft** persists to the database. Unsaved edits and Undo history require the current session. The demo uses session-only drafts. Earlier [alignment and recovery checks](../docs/handoffs/2026-12-01-daniel-editor-alignment-recovery.md) cover the prototype.
 
 
 ## AWS integration preparation — December 1, 2026

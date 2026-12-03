@@ -2013,8 +2013,22 @@ Daniel requested continued overnight integration and usability checks without wa
 
 **Morning integration.** Reconciled `df20580` into the draft, retaining the new FAQ, editor actions, inquiry history and teammate records in Home, Journeys, the editor defaults and shared documents. Ran all 25 suites, 12 donation cases, packaged submission checks and four synthetic HTTPS-to-PostgreSQL retry journeys on the combined source. See [status](status.md), [decisions](decisions.md) and [evidence](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results). Daniel owns review with the team. Live giving remains off pending SR&C authorization and an actual provider test.
 
+## 2026-12-03T15:46:34Z-daniel-editor-framing
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/editor-photo-framing`. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) and the [recovery notes](handoffs/2026-12-03-first-draft-recovery.md) record direct editing, responsive framing, recovery and original layout checks. One arrow press used to shrink a 100 px heading to 8 px. Chromium and WebKit now step to 101 px. The local integration passed all 25 suites, 16 package checks and the isolated frame, canvas, gestures and lost-reply workflows. Keep the compatibility reader in any rollback. Test on a private fixture after deployment. Home was not published. See [status](status.md) and [decisions](decisions.md).
+
 ## 2026-12-03T16:24:11Z-daniel-work-with-us-navigation
 
 **Confirmed by Daniel.** Keep the blue Work With Us button and place direct giving inside that page. Codex on `daniel/zeffy-guest-donations` incorporated `d49159d`, preserved both sets of project records and restored Ivy’s header, footer and homepage destinations. App, Layout, Home, Journeys and the donation styles now keep checkout separate from general navigation. Updated AGENTS, the [decision](decisions.md), [status](status.md), [demo instructions](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck) and [browser checks](../prototype/verification/zeffy-browser.py).
 
 **Verified locally.** All 25 frontend suites and 12 Chromium cases passed, including the blue navigation button, both entry points, keyboard focus and mobile menus. Daniel and the team can review [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). SR&C still owns campaign setup and approval before live testing. No payment or deployment was performed.
+
+## 2026-12-03T16:38:00Z-daniel-element-motion-support
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/element-motion-support`. Daniel requested editable entry and exit animations. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) records the confirmed request, project basis and decisions. The shared model, public renderer and PostgreSQL checks support optional motion, with no migration or publication of built-in content. Seven editor database tests passed, including fresh staff readback, visitor isolation, revision recovery and malformed settings. Next, confirm the deployment and ship inspector controls. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T16:52:15Z-daniel-individual-donor-options
+
+**Confirmed by Daniel.** Retain the individual donor inquiry form alongside optional Zeffy giving. Codex updated App, Layout, Journeys, Inquiry, donation styles and the Chromium checks on `daniel/zeffy-guest-donations`. Incorporated main through `3f7dd79` and preserved the new editable content and teammate entries. The individual donor link opens the giving view in a separate tab to keep unfinished answers intact. A matching confirmation also offers the option. See [AGENTS](../AGENTS.md), [decision](decisions.md), [status](status.md) and [donor handoff](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-verification).
+
+**Verified locally.** All 25 suites, 16 isolated browser cases with first-party axe checks and the packaged inquiry tests at two widths passed after a link contrast fix. No real payment or submission was made. Daniel and the team own [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C owns provider setup and authorization for a real checkout test.

@@ -1,7 +1,7 @@
 """Run python3 prototype/verification/zeffy-browser.py with Playwright Chromium.
 
 Build disposable variants. All requests, including the Zeffy origin, are intercepted
-locally. This test never contacts a payment service or submits an inquiry.
+locally. This test never contacts a payment service or sends an inquiry outside the test fixture.
 """
 from argparse import ArgumentParser
 from os import environ
@@ -38,7 +38,7 @@ def audit(page: Page, axe: Path) -> None:
         runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] },
         iframes: false
       });
-      return result.violations.map(v => [v.id, v.nodes.map(n => n.target)]);
+      return result.violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
     }""")
     assert not violations, violations
 
@@ -49,6 +49,8 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
                             service_workers="block")
     page.set_default_timeout(5000)
     frames = []
+    inquiries = []
+    reference = "INQ-00000000-0000-4000-8000-000000000001"
     unexpected = []
     hidden = []
     errors = []
@@ -56,7 +58,11 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
 
     def serve(route: Route) -> None:
         url = urlsplit(route.request.url)
-        if route.request.method != "GET":
+        if route.request.method == "POST" and route.request.url == SITE + "api/v1/inquiries":
+            inquiries.append(route.request.post_data_json)
+            route.fulfill(status=201, json={"data": {"id": reference, "status": "New",
+                                                      "receivedAt": "2026-12-03T08:00:00Z"}})
+        elif route.request.method != "GET":
             unexpected.append(route.request.method)
             route.abort()
         elif route.request.url == EMBED:
@@ -82,7 +88,8 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
             else:
                 route.fulfill(status=404)
 
-    page.route("**/*", serve)
+    # Include the new donation tab so no real requests leave the test.
+    page.context.route("**/*", serve)
     page.goto(SITE + "#/")
     hero = page.locator("main .pill-donate")
     expect(hero).to_be_visible()
@@ -98,7 +105,10 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
         page.goto(SITE + GIVE)
         expect(page.locator("main a[href='#/inquiry?type=donor']").first).to_be_visible()
         expect(page.locator("iframe")).to_have_count(0)
-        assert not frames and not errors and not unexpected
+        page.locator("main a[href='#/inquiry?type=donor']").first.click()
+        expect(page.locator("#type")).to_have_value("donor")
+        expect(page.locator(".donor-giving-option")).to_have_count(0)
+        assert not frames and not inquiries and not errors and not unexpected
         page.close()
         return
 
@@ -158,6 +168,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     for kind in ("university", "business", "funder", "donor"):
         page.locator(".work-path-card a[href='#/inquiry?type=" + kind + "']").click()
         expect(page.locator("#type")).to_have_value(kind)
+        expect(page.locator(".donor-giving-option")).to_have_count(int(kind == "donor"))
         page.go_back()
         expect(page.locator(".journey-hero")).to_be_visible()
     page.goto(SITE + "#/")
@@ -175,6 +186,76 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     expect(title).to_be_focused()
     expect(primary).to_have_text("Work With Us")
     expect(page.locator("header a[href='" + GIVE + "'], footer a[href='" + GIVE + "']")).to_have_count(0)
+    # A gift is optional before and after sending. Only individual donors see this option.
+    page.get_by_role("link", name="Ask about giving").click()
+    option = page.locator(".donor-giving-option a")
+    expect(option).to_have_attribute("href", GIVE)
+    expect(option).to_have_attribute("target", "_blank")
+    expect(option).to_contain_text("Donate with Zeffy" if state == "live" else "Preview a Zeffy donation")
+    expect(page.locator("iframe")).to_have_count(0)
+    expect(page.locator("form.inquiry-form")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if axe:
+        audit(page, axe)
+    individual = page.get_by_label("I am inquiring as an individual")
+    individual.uncheck()
+    expect(option).to_have_count(0)
+    expect(page.locator("#organization")).to_be_visible()
+    individual.check()
+    expect(option).to_be_visible()
+    page.locator("#type").select_option("funder")
+    expect(option).to_have_count(0)
+    page.locator("#type").select_option("donor")
+    expect(individual).to_be_checked()
+    page.locator("#message").fill("Fictional question about giving")
+    with page.expect_popup() as popup:
+        option.press("Enter")
+    gift = popup.value
+    expect(gift).to_have_url(SITE + GIVE)
+    expect(gift.locator("main iframe")).to_have_attribute("src", EMBED)
+    gift.close()
+    expect(page.locator("#message")).to_have_value("Fictional question about giving")
+    assert not inquiries
+    requests_before = len(frames)
+    page.locator("#name").fill("Fictional Visitor")
+    page.locator("#email").fill("visitor@example.invalid")
+    page.locator("#country").select_option(label="Solomon Islands")
+    page.get_by_label("Education", exact=True).check()
+    page.get_by_label("expertise", exact=True).check()
+    if state == "demo-preview":
+        page.locator("#range").select_option("discuss")
+    send = page.locator("form button[type=submit]")
+    send.click()
+    expect(page.locator("#consent-error")).to_be_visible()
+    assert not inquiries
+    page.locator("#consent").check()
+    send.click()
+    expect(page).to_have_url(SITE + "#/inquiry/done")
+    if state == "demo-preview":
+        expect(page.locator("main h1")).to_contain_text("NOT sent")
+        assert not inquiries
+    else:
+        expect(page.locator("main strong").first).to_have_text(reference)
+        assert len(inquiries) == 1
+        assert inquiries[0]["type"] == "donor" and inquiries[0]["individual"]
+        assert inquiries[0]["source"] == "#/work-with-us"
+    expect(option).to_have_attribute("href", GIVE)
+    expect(page.locator("iframe")).to_have_count(0)
+    assert len(frames) == requests_before
+    if axe:
+        audit(page, axe)
+    option.click()
+    expect(title).to_be_focused()
+    page.go_back()
+    expect(option).to_be_visible()
+    assert len(inquiries) == int(state != "demo-preview")
+    if state == "demo-preview":
+        assert not errors and not unexpected, (errors, unexpected)
+        page.close()
+        return
+    page.reload()
+    expect(page.locator("main strong").first).to_have_text(reference)
+    expect(option).to_have_count(0)
     page.goto(SITE + "#/privacy")
     expect(page.get_by_role("heading", name="Giving through Zeffy")).to_be_visible()
     hidden.append("donor")
@@ -185,6 +266,9 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     page.goto(SITE + "#/")
     expect(hero).to_have_attribute("href", "#/inquiry?type=donor")
     expect(page.locator("a[href='" + GIVE + "']")).to_have_count(0)
+    hero.click()
+    expect(page.locator("#type")).to_have_value("donor")
+    expect(option).to_have_count(0)
     if state == "live":
         # An insecure parent page must never mount interactive checkout, even with a valid build.
         hidden.clear()
@@ -209,6 +293,7 @@ if __name__ == "__main__":
             ("wrong-recipient", "live", CAMPAIGN + "-other", True, "off"),
             ("demo", "live", CAMPAIGN, False, "off"),
             ("preview", "preview", CAMPAIGN, True, "preview"),
+            ("demo-preview", "preview", CAMPAIGN, False, "demo-preview"),
             ("hosted", "live", CAMPAIGN, True, "live"),
         ]
         for name, mode, url, hosted, state in variants:

@@ -163,6 +163,71 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal(publishedHome.sections.length, home.sections.length);
   assert.deepEqual(publishedHome.sections[0].elements['field-image'].layout, framed);
 
+  await t.test('motion stays private until publication and survives revision recovery', async () => {
+    const slug = '/motion-example';
+    const pageId = 'page-motion-example';
+    const save = (version, document) => request('/pages/' + pageId + '/draft', editor, { version, document });
+    const release = (version, revision) => request('/pages/' + pageId + '/publish', admin, { version, revision });
+    const history = async () => (await (await request('/pages', admin)).json()).pages.find(p => p.id === pageId);
+    const visitor = async () => (await read(slug)).page?.document;
+    // Match the JSON round trip, which omits unset optional section fields.
+    const still = JSON.parse(JSON.stringify({
+      schema: 1, template: 'generic', meta: { label: 'Motion example', slug, archived: false },
+      sections: [{ ...blankSection('text', 'hero'), title: 'Motion test',
+        elements: { 'field-title': { layout: { mobile: { x: 4 } } } } }],
+    }));
+    const moving = structuredClone(still);
+    moving.sections[0].elements['field-title'].motion = {
+      enter: { effect: 'up', duration: 100, delay: 0, distance: 4 },
+      exit: { effect: 'right', duration: 1200, delay: 1000, distance: 120 },
+    };
+    moving.sections[0].elements['field-body'] = { motion: { exit: { effect: 'fade', duration: 250, delay: 0 } } };
+
+    assert.equal((await save(0, still)).status, 200);
+    assert.equal((await release(1, 1)).status, 200);
+    assert.equal((await save(2, moving)).status, 200);
+    const saved = await history();
+    assert.deepEqual(saved.revisions.at(-1).document, moving);
+    assert.deepEqual(await visitor(), still);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual(await visitor(), moving);
+
+    // Restore an older revision to the draft, then undo that restoration.
+    assert.equal((await save(4, saved.revisions[0].document)).status, 200);
+    assert.deepEqual((await history()).revisions.at(-1).document, still);
+    assert.deepEqual(await visitor(), moving);
+    assert.equal((await save(5, saved.revisions[1].document)).status, 200);
+    const restored = await history();
+    assert.deepEqual(restored.revisions.map(row => row.document), [still, moving, still, moving]);
+    assert.equal(restored.publishedRevision, 2);
+  });
+
+  await t.test('reject invalid animation settings before creating a draft', async () => {
+    const slide = { effect: 'left', duration: 300, delay: 100 };
+    const page = {
+      schema: 1, template: 'generic', meta: { label: 'Timing test', slug: '/timing-test', archived: false },
+      sections: [{ ...blankSection('text', 'hero'), title: 'Timing test' }],
+    };
+    const save = motion => {
+      page.sections[0].elements = { 'field-title': { motion } };
+      return request('/pages/page-timing-test/draft', editor, { version: 0, document: page });
+    };
+    const invalidSteps = [
+      null, {}, [], { effect: 'up', duration: 300 }, { ...slide, effect: 'spin' }, { ...slide, repeat: 3 },
+      ...[99, 1201, 100.5, '500'].map(duration => ({ ...slide, duration })),
+      ...[-1, 1001, 20.5, null].map(delay => ({ ...slide, delay })),
+      ...[3, 121, 10.5, '30'].map(distance => ({ ...slide, distance })),
+      { ...slide, effect: 'fade', distance: 20 }, { ...slide, effect: 'zoom', distance: 30 },
+    ];
+    for (const motion of [null, [], {}, { enter: slide, other: slide },
+      ...invalidSteps.map(exit => ({ enter: slide, exit }))]) {
+      const response = await save(motion);
+      assert.equal(response.status, 422, JSON.stringify(motion));
+      assert.equal((await response.json()).code, 'invalid_page');
+    }
+    assert.equal((await save({ enter: slide })).status, 200, 'The first valid draft still starts at version zero');
+  });
+
   await t.test('story photos use approved library images without changing the registered fields', async () => {
     const story = staticEditorPages().about.draft;
     const save = version => request('/pages/about/draft', editor, { version, document: story });

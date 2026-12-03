@@ -11,6 +11,9 @@ interface Props {
 /** Keep the photographer and location attached to each choice, including on mobile. */
 export function PhotoReview({ section, images, disabled, apply, canKeep }: Props) {
   const options = media.filter((item) => !images || images.includes(item.id));
+  const framed = Object.values(section.elements?.['field-image']?.layout ?? {}).some(
+    (style) => style.focalX !== undefined,
+  );
   const current = media.find((item) => item.id === section.image);
   return (
     <div className="photo-review">
@@ -26,6 +29,7 @@ export function PhotoReview({ section, images, disabled, apply, canKeep }: Props
             : 'Choose a reviewed replacement before saving.'}
         </p>
       )}
+      {framed && <p>Changing the photo resets framing for all sizes. Undo restores both.</p>}
       <div className="media-grid">
         {options.map((asset) => (
           <button

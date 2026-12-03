@@ -1,5 +1,11 @@
 # Project status
 
+**December 3 · [Individual donor options](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-inquiries).** [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) keeps the inquiry form and adds an optional Zeffy link for individuals before and after sending. All 25 frontend suites, 16 browser cases and packaged inquiry checks at two widths passed locally. Online giving remains off.
+
+**December 3 · Prepare hosted pages to store and display element motion.** [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) covers animation validation, playback and the rollout order. This compatibility release has no authoring controls. Let it settle across the environment before enabling the inspector.
+
+**December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
+
 **December 3 · [Work With Us navigation](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck).** The blue button and original homepage link now lead to Work With Us in [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). Direct giving stays on that page. All 25 frontend suites and 12 browser cases passed locally. The preview remains read-only pending SR&C’s Zeffy setup and approval.
 
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.

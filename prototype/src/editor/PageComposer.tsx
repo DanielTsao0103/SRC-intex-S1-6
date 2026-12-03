@@ -1,4 +1,6 @@
+import { useElementMotion } from './elementMotion';
 import { observeElements } from './observeElements';
+import type { FramedPhoto } from './photoFrame';
 import { FrameSurface } from './FrameSurface';
 import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
@@ -8,7 +10,7 @@ import { useDemoState } from '../demo/state';
 import { displayedSection, media, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
 
-export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; color?:number; fill?:number; weight?:number }
+export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
 export interface EditingPreview { canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void; editText?:(section:string,element:ElementSelection)=>void }
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);
@@ -52,7 +54,7 @@ export function EditableImage({fallback,eager=false,className='',children}:{fall
  const section=useContext(SectionContext);
  if (!section?.image && children) return <>{children}</>;
  const asset=media.find(m=>m.id===(section?.image||fallback));if(!asset)return null;
- return <img data-edit-id="field-image" data-edit-kind="image" className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
+ return <img data-edit-id="field-image" data-edit-kind="image" data-photo-key={asset.id} className={`landscape ${className}`} src={`${import.meta.env.BASE_URL}images/${asset.id}.webp`} alt={asset.alt} width={1600} height={1100} loading={eager?'eager':'lazy'} fetchPriority={eager?'high':'auto'} decoding="async"/>;
 }
 export function MediaCredit({fallback,children}:{fallback:string;children?:ReactNode}) {
  const section=useContext(SectionContext);
@@ -70,6 +72,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  const doc=editing?.document||override?.document||state.editor[page]?.published;if(!doc)return null;
  const pageId=editing?.page||override?.page||page;
  const nodes=useRef(new Map<string,HTMLDivElement>());
+ useElementMotion(doc, nodes.current, !!editing?.inspect);
  // A photo opens the credited library. It has no independent drag or resize handles.
  const transform=useCanvasTransform(editing?.element === 'field-image' ? null : editing,nodes.current);
  useEffect(()=>{if(!editing?.inspect)return;const node=nodes.current.get(editing.selected),view=node?.ownerDocument.defaultView;if(node&&view&&view!==window)view.scrollTo({top:Math.max(0,node.getBoundingClientRect().top+view.scrollY-8),behavior:'instant'});},[editing?.page,editing?.inspect]);

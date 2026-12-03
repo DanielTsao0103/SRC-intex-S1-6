@@ -1,5 +1,17 @@
 # Decision register
 
+## December 3, 2026 - Keep donor inquiries and donations independent
+
+**Confirmed by Daniel.** Individual donors should have both options. The form stays available without giving and a donation needs no inquiry. **Implementation choice.** Link to the Work With Us donation view in a new tab while someone is writing. Offer it again on the matching confirmation. This extends the previous navigation decision without adding sitewide buttons. [Donor flow and verification](handoffs/2026-12-03-zeffy-guest-donations.md#individual-donor-inquiries).
+
+## December 3, 2026 - Prepare hosted pages to store and display element motion
+
+Keep per-element entrance and exit settings in the existing page document. Use the same validator for drafts, imports and hosted publication. Ship a compatible reader before the authoring surface. [Motion compatibility and release notes](handoffs/2026-12-03-element-motion-support.md) describes reduced motion, focus recovery and rollback.
+
+## December 3, 2026 - Edit text, frame photos and recover a first draft
+
+Use the computed size as the starting value of a number control without marking the document changed on focus. A drag or a recovery is one Undo step. Let staff review the original template as a draft when a built-in page has no publication. Keep evidence, consent and transaction data under their source workflows. [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) lists the boundaries.
+
 ## December 3, 2026 - Keep direct giving inside Work With Us
 
 **Confirmed by Daniel.** Keep Ivy’s blue Work With Us navigation button. The homepage Donate link opens Work With Us, where a donor can choose Zeffy or ask about giving. This supersedes the earlier guest giving draft’s sitewide checkout shortcuts. [Navigation and demo](handoffs/2026-12-03-zeffy-guest-donations.md#what-visitors-see).

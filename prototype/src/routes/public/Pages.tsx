@@ -26,7 +26,31 @@ function Lead({id,kicker,title,children}:{id:string;kicker:string;title:string;c
     : <EditableElement id={`${id}-kicker`} as="p" className="section-kicker">{kicker}</EditableElement>}<EditableElement id={id} as="h1" tabIndex={-1}>{title}</EditableElement><div className="story-deck">{children}</div></header>;
 }
 function Pending({title,items}:{title:string;items:string[]}) {return <section className="story-block"><h2>{title}</h2><div className="story-card-grid">{items.map(item=><article key={item} className="story-card story-card-needed"><h3>{item}</h3><p><mark className="needed">{NEEDED}</mark></p></article>)}</div></section>;}
-function Facts({title,items,tint}:{title:string;items:string[][];tint?:'sand'|'blue'}) {return <section className={`story-block${tint?` story-tint-${tint}`:''}`}><h2>{title}</h2><div className="story-card-grid">{items.map(([head,copy])=><article key={head} className="story-card"><h3>{head}</h3><p><Marked text={copy}/></p></article>)}</div></section>;}
+type FactCards = {
+  title: string;
+  tint?: 'sand' | 'blue';
+} & (
+  | { editId?: never; items: [heading: string, copy: string][] }
+  | { editId: string; items: [heading: string, copy: string, key: string][] }
+);
+
+/** Only narrative groups opt in. Legal facts, named people and partner records stay source-owned. */
+function Facts({ title, items, tint, editId }: FactCards) {
+  return <section className={`story-block${tint ? ` story-tint-${tint}` : ''}`}>
+    {editId ? <EditableElement id={`${editId}-heading`} as="h2">{title}</EditableElement> : <h2>{title}</h2>}
+    <div className="story-card-grid">
+      {items.map(([head, copy, key]) => {
+        const id = editId && key ? `${editId}-${key}` : undefined;
+        return <article key={id ?? head} className="story-card">
+          {id ? <>
+            <EditableElement id={`${id}-heading`} as="h3">{head}</EditableElement>
+            <EditableElement id={`${id}-copy`} as="p"><Marked text={copy}/></EditableElement>
+          </> : <><h3>{head}</h3><p><Marked text={copy}/></p></>}
+        </article>;
+      })}
+    </div>
+  </section>;
+}
 function Results({title='Results',items,asOf='As of November 2026 · Source: SR&C program data'}:{title?:string;items:string[][];asOf?:string}) {return <section className="story-block story-tint-blue"><h2>{title}</h2><div className="story-results">{items.map(([n,label])=><div key={label}><strong>{n}</strong><span>{label}</span></div>)}</div><p className="story-caption">{asOf}</p></section>;}
 const contactDetails=<address className="story-contact-details"><strong>Solomon Rise and Care Association</strong><br/>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands<br/>Postal address: PO Box 739, Honiara, Solomon Islands<br/>Phone: <a href="tel:+6777150132">+677 715 0132</a> or <a href="tel:+6777566868">+677 756 6868</a><br/>Email: <a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></address>;
 function ImpactMap() {
@@ -40,7 +64,13 @@ export function About() {
     <Facts title="Our founders and leadership" items={[['Corey Lindley, co-founder','Corey built his career scaling multiple billion-dollar businesses in the wellness industry. He was CFO of Nu Skin Enterprises (NYSE: NUS), and both CFO and CEO of doTERRA International.'],['Janis Lindley, co-founder','Janis has founded and supports several charities, including Bridle Up Hope Mapleton, an equine therapy non-profit that blends time with horses with the principles of The 7 Habits® to help girls and women.'],['Their family','Corey and Janis have 8 children and 31 grandchildren, and enjoy running, horse riding, golf and time with family.'],['How decisions are made','A committee guides decisions in consultation with donors and partners.']]}/>
     <section className="story-split"><div><EditableElement id="about-mission-kicker" as="p" className="section-kicker">Our mission</EditableElement><EditableElement id="about-principle-heading" as="h2">Serving vulnerable families,<br/>one family at a time.</EditableElement></div><div><EditableElement id="about-principle-copy" as="p">SR&amp;C supports education from nursery to Form 7, repairs and improves homes, provides clean water and sanitation, and offers humanitarian aid in partnership with The Church of Jesus Christ of Latter-day Saints and charitable donors. Our work is guided by gospel principles, humility and a commitment to sustainable change.</EditableElement><EditableElement id="about-agency-copy" as="p">Local Church leaders, Relief Society sisters and ministering visits help us find the families most in need. A local team in Honiara does the work, and active Church members are employed on our projects, so the work provides both service and a livelihood.</EditableElement></div></section>
     <div className="story-values">{[['01','Education','School fees, uniforms, books and mentoring from nursery to Form 7.'],['02','Basic human needs','Clean water, housing repair and food support for vulnerable families.'],['03','Job creation','Local employment, and new businesses that SR&C owns and staffs.']].map(([n,title,copy],i)=><section className="story-value" key={title}><span>{n} / Our pillars</span><EditableElement id={`about-value-${i}`} as="h2">{title}</EditableElement><EditableElement id={`about-value-${i}-copy`} as="p">{copy}</EditableElement><EditableElement id={`about-value-${i}-action`} as="a" className="text-link" href={`#/pillars/${pillars[i].slug}`}>Explore {pillars[i].name.toLowerCase()} <span aria-hidden="true">↗</span></EditableElement></section>)}</div>
-    <Facts tint="sand" title="Our core values" items={[['Faith in Action','Every effort is rooted in gospel-centered service.'],['Compassion','We listen with empathy and act with respect.'],['Integrity','Honesty and accountability guide all decisions.'],['Self-Reliance','We build capacity for families to sustain their own progress.'],['Family-Centered Support','Strong families are the foundation of strong communities.']]}/>
+    <Facts tint="sand" title="Our core values" editId="about-values" items={[
+      ['Faith in Action', 'Every effort is rooted in gospel-centered service.', 'faith'],
+      ['Compassion', 'We listen with empathy and act with respect.', 'compassion'],
+      ['Integrity', 'Honesty and accountability guide all decisions.', 'integrity'],
+      ['Self-Reliance', 'We build capacity for families to sustain their own progress.', 'self-reliance'],
+      ['Family-Centered Support', 'Strong families are the foundation of strong communities.', 'family'],
+    ]}/>
     <Pending title="Board and local team" items={['Board members (names and roles)','Local leadership team (names and roles)','Named contact person']}/>
     <Facts title="Legal status" items={[['Charitable Trust','Charitable Trust Act, CT 134 of 2026.'],['Type','Non-profit charitable association in the Solomon Islands, established in 2025.'],['Registration details','ADDITIONAL INFO NEEDED: confirm the exact registration wording, registration date and certificate to publish.']]}/>
     <Facts tint="blue" title="Current partners" items={[['The Church of Jesus Christ of Latter-day Saints','Provides spiritual guidance and a humanitarian partnership. SR&C is an authorized provider of Church P-13 education funds, and local Church leaders help identify families in need.'],['Orchard Charities','SR&C’s main funder to date.'],['The Lindley family','Founders, and primary source of SR&C’s funding through their charitable giving.'],['World Vision (possible)','A possible reusable sanitary pad and menstrual health project in Makira Province. Not yet confirmed.']]}/>
@@ -71,7 +101,11 @@ export function StaticPage({ path }: { path: string }) {
     <div className="story-values">{[['01','Apply','Student teams choose an open problem from the board and send an application.',NEEDED+': how and when teams apply, and what an application includes.'],['02','Get reviewed','Reviewers score each application against a rubric.',NEEDED+': the scoring rubric and who the reviewers are.'],['03','Build and report','Approved teams receive funding at milestones and write a progress report at each one.',NEEDED+': milestone amounts, timing and the report format.']].map(([n,title,copy,gap])=><section className="story-value" key={title}><span>{n} / Step</span><EditableElement id={`university-step-${n}`} as="h2">{title}</EditableElement><EditableElement id={`university-step-${n}-copy`} as="p">{copy}</EditableElement><p><Marked text={gap}/></p></section>)}</div>
     <UniversityBoard/>
     <Pending title="Still to add" items={['Eligibility: who can apply (schools, majors, team size)']}/>
-    <Facts tint="blue" title="What teams can expect" items={[['Funding at milestones','Approved teams are paid as they reach milestones, not all at once.'],['A reviewer score','Every application is scored, so teams know how they were judged.'],['A progress report each time','Each milestone ends with a report, so donors and SR&C can see what was done.']]}/>
+    <Facts tint="blue" title="What teams can expect" editId="university-expectations" items={[
+      ['Funding at milestones', 'Approved teams are paid as they reach milestones, not all at once.', 'funding'],
+      ['A reviewer score', 'Every application is scored, so teams know how they were judged.', 'score'],
+      ['A progress report each time', 'Each milestone ends with a report, so donors and SR&C can see what was done.', 'report'],
+    ]}/>
     <div className="story-action-row"><EditableElement id="university-inquiry-action" as="a" className="pill pill-dark" href="#/inquiry?type=university">Start a university inquiry <span aria-hidden="true">↗</span></EditableElement><EditableElement id="university-donor-action" as="a" className="text-link" href="#/work-with-us">Back to Work With Us <span aria-hidden="true">→</span></EditableElement></div></article>;
   if (path === '/businesses') return <article className="story-page"><Lead id="businesses-heading" kicker="Our businesses" title="A job first, then a business."><EditableElement id="businesses-intro" as="p">SR&amp;C is starting small businesses that it owns and staffs with community members. Employees learn to hold a job here before they run a business of their own.</EditableElement></Lead><section className="story-feature"><EditableElement id="businesses-why" as="h2">Why we are doing this</EditableElement><p>SR&amp;C made more than 600 microloans to members who had taken the Church’s Starting and Growing a Business class. Most of those businesses did not succeed. Most borrowers had never held a job, and business money often went to family needs. Our new model puts a job first.</p></section>
     <section className="story-block"><EditableElement id="businesses-pilots" as="h2">The pilots</EditableElement><div className="story-card-grid story-card-grid-wide">{[['Café and shave ice shop','Pilot 1 · six months · planned','Led by the SR&C women’s team. The team is looking for a location outside the hotels, such as Pematina Plaza or the port. Rent quotes and a forecast are in progress.'],['Farming and gardens','Pilot 2 · six months · planned','Raising chickens, pigs and crops to sell in local markets. Poultry demand is high: one supplier imports all the day-old chicks.'],['HER Project, with World Vision','Possible pilot · not confirmed','Women make and sell reusable sanitary pads, paired with menstrual health education for girls in Makira Province.']].map(([name,status,copy])=><article className="story-card" key={name}><h3>{name}</h3><p>{copy}</p><dl className="story-card-facts"><div><dt>Status</dt><dd>{status}</dd></div><div><dt>Start date</dt><dd><mark className="needed">{NEEDED}</mark></dd></div><div><dt>People employed</dt><dd><mark className="needed">{NEEDED}</mark></dd></div><div><dt>Progress toward self-sustaining</dt><dd><mark className="needed">{NEEDED}</mark></dd></div></dl></article>)}</div></section>

@@ -853,3 +853,6 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .uboard-status { font-size: 12px; font-weight: 800; border-radius: 100px; padding: 4px 12px; background: #e3f4e6; color: #1f6b34; }
 .status-in-review .uboard-status { background: #fdf0d2; color: #7a5200; }
 .status-closed .uboard-status { background: #e8ebf0; color: #4a5568; }
+
+/* Keep motion opt-in. Only a custom entrance replaces the built-in wordmark reveal. */
+.public-site .hero-wordmark[data-custom-entrance] { animation: none; }

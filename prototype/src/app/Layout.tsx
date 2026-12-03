@@ -164,7 +164,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       </a>)}
     </dialog>}
     <main id="main" tabIndex={-1}>
-      <DonorPageVisible.Provider value={visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
+      <DonorPageVisible.Provider value={(!hostedEditor || !!destinations) && visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
     </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{settings.brand}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (

@@ -67,10 +67,9 @@ export function App() {
 
     if (path === '/inquiry') return <Inquiry key={`${route.key}-${resetVersion}`}
       initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => {
-        if (!liveInquiries) {
-          addInquiry(value);
-          setReceipt({ type: value.type, source: value.source });
-        }
+        if (!liveInquiries) addInquiry(value);
+        // Keep the optional giving prompt tied to this receipt without storing donor details in history.
+        setReceipt({ type: value.type, source: value.source, individual: value.individual, reference: created?.id });
         navigate('/inquiry/done');
         if (created) window.history.replaceState({ inquiryReference: created.id }, '');
       }} />;
