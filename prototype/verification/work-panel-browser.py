@@ -27,6 +27,7 @@ def check_panel(page: Page, width: int, base: str) -> None:
             opener.press('Enter') if keyboard else opener.tap()
             expect(close).to_be_focused()
             expect(links).to_have_count(3)
+            expect(links.first.locator('.pill')).to_be_in_viewport(ratio=1)
             assert panel.evaluate('el => el.matches(":modal") && el.scrollWidth <= el.clientWidth')
             assert page.evaluate('document.body.style.overflow === "hidden"')
             if keyboard:
@@ -46,13 +47,20 @@ def check_panel(page: Page, width: int, base: str) -> None:
             expect(menu if compact else opener).to_be_focused()
             assert page.evaluate('document.body.style.overflow') == overflow
             assert abs(page.evaluate('window.scrollY') - position) <= 1
-    for i, slug in enumerate(['education', 'basic-needs', 'job-creation']):
+    pillars = [
+        ('education', 'Keeping children in school.'),
+        ('basic-needs', 'Clean water, safe homes and food support.'),
+        ('job-creation', 'A job first, then a business.'),
+    ]
+    for i, (slug, title) in enumerate(pillars):
         page.locator('.footer-work-button').click()
         link = links.nth(i)
         link.press('Enter') if i % 2 == 0 else link.click()
         expect(page).to_have_url(base + '/#/pillars/' + slug)
         expect(panel).to_have_count(0)
-        expect(page.locator('main h1').first).to_be_visible()
+        # The previous page can remain visible while the new published content loads.
+        expect(page.locator('main h1').first).to_have_text(title)
+        expect(page.locator('main h1').first).to_be_focused()
         assert page.evaluate('document.body.style.overflow') == overflow
     print(f'PASS {width}px header, footer, focus loop, Escape, touch, scroll and all pillar links')
 
@@ -63,8 +71,8 @@ if __name__ == '__main__':
         raise ValueError('Use a local test build.')
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='chrome')
-        for size in (320, 390, 1280):
-            tab = browser.new_page(viewport={'width': size, 'height': 760}, has_touch=True,
+        for size, height in ((320, 760), (390, 760), (844, 390), (1280, 760)):
+            tab = browser.new_page(viewport={'width': size, 'height': height}, has_touch=True,
                                    ignore_https_errors=True, reduced_motion='reduce')
             tab.set_default_timeout(6000)
             check_panel(tab, size, base_url)

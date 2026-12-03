@@ -766,7 +766,7 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .work-panel-close { position: fixed; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 1; box-shadow: 0 2px 12px #0a1a3340; }
 .public-site .work-panel-close:focus-visible { outline: 3px solid #0a1a33; outline-offset: -6px; }
 .public-site .work-panel-item:focus-visible { outline: 4px solid white; outline-offset: -8px; }
-.work-panel-item { position: relative; flex: 0 0 auto; min-height: max(460px, 72vh); display: flex; align-items: flex-end; background-size: cover; background-position: center 30%; color: #fff; text-decoration: none; overflow: hidden; }
+.work-panel-item { position: relative; flex: 0 0 auto; min-height: max(460px, 72vh); min-height: min(100dvh, max(460px, 72vh)); display: flex; align-items: flex-end; background-size: cover; background-position: center 30%; color: #fff; text-decoration: none; overflow: hidden; }
 .work-panel-item + .work-panel-item { border-top: 3px solid #0f2547; }
 .work-panel-shade { position: absolute; inset: 0; background: linear-gradient(to top, #071b38f5, #071b38c9 165px, #071b3800 340px), linear-gradient(90deg, #0a1a3366, transparent); }
 .work-panel-item:hover .pill, .work-panel-item:focus-visible .pill { background: #e3eef9; }
