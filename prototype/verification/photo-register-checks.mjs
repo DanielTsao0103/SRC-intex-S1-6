@@ -1,5 +1,6 @@
 // Render the hosted admin component with synthetic replies. No external requests or credentials.
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { JSDOM } from 'jsdom';
 
@@ -21,7 +22,7 @@ w.fetch = async (path, options) => {
   return fail ? Response.json({}, { status: 503 }) : Response.json({ photos: entries });
 };
 const bundle = await build({
-  stdin: { resolveDir: new URL('../', import.meta.url).pathname, loader: 'tsx', contents: `
+  stdin: { resolveDir: fileURLToPath(new URL('../', import.meta.url)), loader: 'tsx', contents: `
     import { createRoot } from 'react-dom/client';
     import { PhotoRegister } from './src/routes/admin/PhotoRegister';
     const root = createRoot(document.querySelector('main'));
