@@ -1,4 +1,5 @@
 import { participantLabels } from '../../data/partnership';
+import { ReviewedMail } from './ReviewedMail';
 import { AiInquiryPanel } from './AiReview';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { inquiryTypes, pillars, typeLabels } from '../../fixtures/public';
@@ -497,6 +498,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         </form>}
       </Panel>}
       {canEdit && <AiInquiryPanel id={item.id} />}
+      {canEdit && <ReviewedMail key={item.id} inquiry={item.id} />}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
       {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
         {confirmArchive ? <>

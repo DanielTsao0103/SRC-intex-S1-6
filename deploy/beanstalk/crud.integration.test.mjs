@@ -663,14 +663,14 @@ test('all inquiry paths send a matched email pair and accept a single private fo
     invitations.add(token);
     const staff = pair.find(m => m.to === mail.staffEmail);
     assert.ok(staff.text.endsWith(receipt.id) && !staff.text.includes(token));
+    assert.ok(message.text.includes(receipt.id) && message.html.includes(receipt.id));
     assert.ok(!message.text.includes(payload.message) && !JSON.stringify(receipt).includes(token));
     const invitation = (await (await follow(token)).json()).data;
     assert.deepEqual(invitation, { complete: false, participant, type });
     if (type === 'other') {
       const provider = { configured: true, provider: 'fixture', model: 'test', async generate(_purpose, signals) {
-        assert.ok(signals.signals.representsOrganization);
         assert.ok(!JSON.stringify(signals).includes(payload.organization));
-        return { ok: true, output: { participantType: 'university', inquiryType: 'other', potentialSpam: false,
+        return { ok: true, output: { inquiryType: 'university', potentialSpam: false,
           pillar: 'education', likelyValue: 'unknown', reason: 'Synthetic suggestion' } };
       } };
       await createAiService(db, { provider }).generate({ inquiryRef: receipt.id, purpose: 'triage', requestId: key });

@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
 import { navigate, useRoute } from './router';
 import { PublicPageNotice, StaticPage } from '../routes/public/Pages';
+import { EmailPreferences, SourceEvidence } from '../routes/public/MailLinks';
 import { Partnership } from '../routes/public/Partnership';
 import { Inquiry, InquiryDone, type InquiryReceipt } from '../routes/public/Inquiry';
 import { Admin } from '../routes/admin';
@@ -53,6 +54,8 @@ export function App() {
   }
   function renderRoute() {
     const { path } = route;
+    if (path === '/email-preferences') return <EmailPreferences key={route.key} token={route.query.get('token') ?? ''} />;
+    if (path === '/impact' && route.query.has('source')) return <SourceEvidence key={route.key} source={route.query.get('source') ?? ''} />;
     if (path === '/inquiry/partnership') return <Partnership key={route.key} token={route.query.get('key') ?? ''} />;
     if (publication.loading) return <p className="public-notice" role="status">Loading page…</p>;
     if (publication.failed) return <PublicPageNotice title="Page could not load">

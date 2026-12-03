@@ -1,4 +1,6 @@
 import { isPublishedDestination } from './editor.mjs';
+import { registerReviewedMail } from './reviewed-mail.mjs';
+import { recordContactConsent, registerPreferences } from './mail-preferences.mjs';
 import { queueInquiryMail, startInquiryMail } from './inquiry-mail.mjs';
 import { partnershipDetail, registerPartnership } from './partnership.mjs';
 import { actorId } from './database.mjs';
@@ -357,6 +359,9 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
   });
   registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, inquiryTransaction, mail);
   const worker = mail && startInquiryMail(inquiryTransaction, mail);
+  const guards = { tls, originOk, fail, wrap, requireStaff };
+  registerPreferences(router, guards, inquiryTransaction);
+  registerReviewedMail(router, guards, inquiryTransaction, mail, worker);
   router.post('/inquiries', tls, wrap(async (req, res) => {
     if (!originOk(req) || (!allowLocalHttp && !req.get('origin')?.startsWith('https://'))) return fail(res, 403, 'forbidden');
     const key = req.get('idempotency-key') ?? '';
@@ -411,6 +416,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         RETURNING event_no`, [created.inquiry_id]).then(result => { if (result.rowCount !== 1) throw new Error('Missing form recorder'); });
       const receipt = { id, receivedAt: created.created_at, status: 'New' };
       await query("INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result) VALUES ('work-with-us',$1,$2,$3)", [requestKey, fingerprint, receipt]);
+      await recordContactConsent(query, payload.email, id, revision.inquiry_revision_id);
       if (mail) await queueInquiryMail(query, mail, created.inquiry_id);
       return { receipt, createdId: created.inquiry_id };
     });
@@ -418,7 +424,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     if (result.conflict) return fail(res, 409, 'conflict');
     res.status(201).location(`/api/v1/inquiries/${result.receipt.id}`).json({ data: result.receipt });
     if (!result.createdId) return;
-    worker?.wake(result.createdId);
+    worker?.wake();
     // Intake is already committed. AI failure must never lose or block the inquiry.
     if (onCreated) void onCreated(result.receipt.id).catch(() => console.warn(JSON.stringify({ event: 'ai_triage_deferred' })));
   }));

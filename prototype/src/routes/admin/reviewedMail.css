@@ -1,0 +1,10 @@
+.reviewed-mail { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+.reviewed-mail button { justify-self: start; white-space: normal; }
+.reviewed-mail p:empty { margin: 0; }
+.reviewed-mail details { padding: 14px 0; border-top: 1px solid #d9e3eb; }
+.reviewed-mail summary { cursor: pointer; font-weight: 600; }
+.reviewed-mail .mail-proof { padding: clamp(14px, 3vw, 26px); background: #f3f8fc; color: #0a1a33; border: 1px solid #c5d6e2; border-radius: 18px; }
+.reviewed-mail .mail-proof h3 { margin: 18px 0; }
+.reviewed-mail .mail-proof p { white-space: pre-wrap; line-height: 1.6; }
+.reviewed-mail .mail-proof small { display: block; margin: 0 0 16px; }
+.reviewed-mail select { min-width: 0; max-width: 100%; }
