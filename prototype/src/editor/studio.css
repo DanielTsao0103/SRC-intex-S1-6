@@ -85,8 +85,21 @@
 .staff-site .visual-editor .element-inspector { padding: 0; background: none; border: 0; margin: 0; }
 .visual-editor :is(.element-paint,.element-geometry,.inspector-fold) { border: 0; padding: 0; min-width: 0; margin: 18px 0; }
 .visual-editor :is(.element-paint,.element-geometry) legend { padding: 0 0 10px; }
-.visual-editor .element-geometry legend span { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 450; text-transform: capitalize; }
+.visual-editor :is(.element-geometry,.element-paint) legend span { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 450; text-transform: capitalize; }
 .visual-editor .geometry-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.staff-site .visual-editor .editor-inspector input[type=number][data-inherited=true] { color: var(--muted); }
+.staff-site .visual-editor .text-alignment {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 2px;
+  background: #edf0f4; padding: 3px; border-radius: 9px; margin: 12px 0;
+}
+.staff-site .visual-editor .text-alignment button {
+  color: #344155; padding: 5px 2px; background: transparent; border: 0; border-radius: 6px;
+  font-size: 12px; min-height: 32px; min-width: 0; overflow-wrap: anywhere;
+}
+.staff-site .visual-editor .text-alignment button:hover { background: #e1e6ed; }
+.staff-site .visual-editor .text-alignment button[aria-pressed=true] {
+  color: #192333; background: white; box-shadow: 0 1px 3px #20304b26; font-weight: 650;
+}
 .visual-editor .paint-row { display: flex; gap: 5px; align-items: center; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
 .visual-editor .paint-row label { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .staff-site .visual-editor .paint-row input[type=color] { cursor: pointer; width: 30px; min-height: 30px; height: 30px; padding: 2px; border: 1px solid #cbd1db; }

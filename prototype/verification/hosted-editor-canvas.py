@@ -48,7 +48,7 @@ def check(browser: Browser, origin: str) -> None:
         expect(page.locator('iframe[title="Website preview"]')).to_have_css('width', f'{width}px')
         for key, prop in [('width', 'offsetWidth'), ('height', 'offsetHeight')]:
             actual = mast.evaluate('(el, prop) => el[prop]', prop)
-            expect(page.get_by_label('Element ' + key, exact=True)).to_have_attribute('placeholder', str(actual))
+            expect(page.get_by_label('Element ' + key, exact=True)).to_have_value(str(actual))
     page.locator('summary').filter(has_text='Canvas settings').click()
     expect(text).to_have_value(original)
     mast.dblclick()
@@ -88,6 +88,34 @@ def check(browser: Browser, origin: str) -> None:
     cancel.press('Enter')
     expect(mast).to_have_text(replacement)
 
+    # Both keyboard and native spin buttons must start from the rendered title size.
+    size = page.get_by_label('Element text size', exact=True)
+    before = mast.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize)')
+    assert abs(float(size.input_value()) - before) < 0.01
+    line, tracking = mast.evaluate("""(el) => {
+        const css = getComputedStyle(el)
+        return [parseFloat(css.lineHeight) / parseFloat(css.fontSize), parseFloat(css.letterSpacing)]
+    }""")
+    for label, computed in [('line height', line), ('letter spacing', tracking)]:
+        if computed is not None:
+            control = page.get_by_label('Element ' + label, exact=True)
+            assert abs(float(control.input_value()) - computed) < 0.01
+    size.focus()
+    size.press('Tab')
+    expect(size).to_have_attribute('data-inherited', 'true')
+    size.press('ArrowUp')
+    size.press('Enter')
+    assert before < float(size.input_value()) <= before + 1
+    expect(mast).to_have_css('font-size', size.input_value() + 'px')
+    undo.click()
+    expect(size).to_have_attribute('data-inherited', 'true')
+    align = page.get_by_role('group', name='Text alignment')
+    align.get_by_role('button', name='Right', exact=True).click()
+    expect(mast).to_have_css('text-align', 'right')
+    align.get_by_role('button', name='Inherit').click()
+    expect(align.get_by_role('button', name='Inherit')).to_have_attribute('aria-pressed', 'true')
+    print('PASS measured size step, focus without edits, undo and one-click text alignment')
+
     # Changing a heading's color does not remove its responsive line-wrap constraints.
     # Computed colors describe the design without introducing a saved override.
     expect(page.get_by_label('Text color', exact=True)).to_have_value('#ffffff')
@@ -105,7 +133,6 @@ def check(browser: Browser, origin: str) -> None:
     page.get_by_label('Weight', exact=True).select_option('600')
     page.get_by_label('Element letter spacing', exact=True).fill('1.5')
     page.get_by_label('Element letter spacing', exact=True).press('Tab')
-    size = page.get_by_label('Element text size', exact=True)
     size.fill('56')
     with page.expect_response('**/api/v1/pages/home/draft') as response:
         size.press('Control+s')

@@ -1,3 +1,4 @@
+import { MeasurementInput } from './MeasurementInput';
 import type { ElementSelection } from './PageComposer';
 import { useState } from 'react';
 import type { Breakpoint, ElementValue } from './model';
@@ -110,7 +111,69 @@ export function ElementAppearance({ element, value, breakpoint, readOnly, decora
   }
   return (
     <fieldset className="element-paint" disabled={readOnly}>
-      <legend>Appearance</legend>
+      <legend>
+        Appearance <span>{breakpoint}</span>
+      </legend>
+      {!decoration && (
+        <>
+          <div className="geometry-grid">
+            <MeasurementInput
+              label="Text size"
+              name="fontSize"
+              value={local.fontSize}
+              hint={style.fontSize ?? element.fontSize}
+              commit={(n) => set('fontSize', n)}
+            />
+            <label>
+              Weight
+              <select
+                aria-label="Weight"
+                value={local.weight ?? ''}
+                onChange={(e) => set('weight', e.target.value ? Number(e.target.value) : undefined)}
+              >
+                <option value="">{element.weight ? 'Inherit (' + element.weight + ')' : 'Inherit'}</option>
+                {[400, 500, 600, 700, 800].map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <MeasurementInput
+              label="Line height"
+              name="lineHeight"
+              step={0.05}
+              value={local.lineHeight}
+              hint={style.lineHeight ?? element.lineHeight}
+              commit={(n) => set('lineHeight', n)}
+            />
+            <MeasurementInput
+              label="Letter spacing"
+              name="tracking"
+              step={0.1}
+              value={local.tracking}
+              hint={style.tracking ?? element.tracking}
+              commit={(n) => set('tracking', n)}
+            />
+          </div>
+          <div className="text-alignment" role="group" aria-label="Text alignment">
+            {['Inherit', 'Left', 'Center', 'Right'].map((label, index) => {
+              const alignment = index === 0 ? undefined : index - 1;
+              const active = local.textAlign === alignment;
+              return (
+                <button
+                  type="button"
+                  key={label}
+                  aria-pressed={active}
+                  onClick={() => !active && set('textAlign', alignment)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
       {!decoration && swatch('color', 'Text color')}
       {swatch('fill', 'Fill')}
       {contrast !== null && (
@@ -118,39 +181,6 @@ export function ElementAppearance({ element, value, breakpoint, readOnly, decora
           {contrast.toFixed(2)}:1 swatch contrast.{' '}
           {contrast < 4.5 ? 'Aim for 4.5:1 for body text.' : 'Check the final background in Preview.'}
         </p>
-      )}
-      {!decoration && (
-        <div className="geometry-grid">
-          <label>
-            Weight
-            <select
-              aria-label="Weight"
-              value={local.weight ?? ''}
-              onChange={(e) => set('weight', e.target.value ? Number(e.target.value) : undefined)}
-            >
-              <option value="">{element.weight ? 'Inherit (' + element.weight + ')' : 'Inherit'}</option>
-              {[400, 500, 600, 700, 800].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Text align
-            <select
-              value={local.textAlign ?? ''}
-              onChange={(e) => set('textAlign', e.target.value ? Number(e.target.value) : undefined)}
-            >
-              <option value="">Inherit</option>
-              {['Left', 'Center', 'Right'].map((label, i) => (
-                <option key={label} value={i}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
       )}
     </fieldset>
   );

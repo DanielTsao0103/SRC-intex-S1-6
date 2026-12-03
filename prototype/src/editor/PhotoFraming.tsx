@@ -1,5 +1,5 @@
 import { useId, useState, type PointerEvent } from 'react';
-import { MeasurementInput } from './ElementInspector';
+import { MeasurementInput } from './MeasurementInput';
 import { bounded, effectiveLayout } from './elementLayout';
 import type { Breakpoint, ElementValue } from './model';
 import { clearFocus, type FramedPhoto } from './photoFrame';

@@ -9,7 +9,7 @@ import { useDemoState } from '../demo/state';
 import { displayedSection, media, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
 
-export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
+export interface ElementSelection { id:string; text:string; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
 export interface EditingPreview { canvasOptions?:CanvasOptions; history?:(direction:'undo'|'redo')=>void; page:PageId; document:PageDocument; breakpoint:Breakpoint; transform?:(sectionId:string,elementId:string,patch:ElementLayout,expected:PageDocument)=>void; selected:string; inspect:boolean; select:(id:string)=>void; element?:string; catalog?:(items:ElementSelection[])=>void; selectElement?:(section:string,element:ElementSelection)=>void; editText?:(section:string,element:ElementSelection)=>void }
 export const PreviewContext=createContext<EditingPreview|null>(null);
 export const DocumentContext=createContext<{page:string;document:PageDocument}|null>(null);

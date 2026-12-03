@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { MeasurementInput } from './MeasurementInput';
 import type { ElementSelection } from './PageComposer';
 import type { Breakpoint, ElementValue } from './model';
-import { bounded, effectiveLayout, layoutBounds, type ElementLayout } from './elementLayout';
+import { bounded, effectiveLayout, type ElementLayout } from './elementLayout';
 import { ElementAppearance } from './ElementAppearance';
 
 type Measurement = [keyof ElementLayout, string, number?];
@@ -10,11 +10,6 @@ const box: Measurement[] = [
   ['y', 'Y offset'],
   ['width', 'Width'],
   ['height', 'Height'],
-];
-const type: Measurement[] = [
-  ['fontSize', 'Text size'],
-  ['lineHeight', 'Line height', 0.05],
-  ['tracking', 'Letter spacing', 0.1],
 ];
 const spacing: Measurement[] = [
   ['paddingX', 'Side padding'],
@@ -25,58 +20,6 @@ const spacing: Measurement[] = [
   ['layer', 'Layer'],
 ];
 
-/** Preserve partial numbers while typing. Clamp only on commit, so 1 can become 128. */
-export function MeasurementInput({
-  name,
-  label,
-  ariaLabel = 'Element ' + label.toLowerCase(),
-  step = 1,
-  value,
-  hint,
-  commit,
-}: {
-  name: keyof ElementLayout;
-  label: string;
-  ariaLabel?: string;
-  step?: number;
-  value?: number;
-  hint?: number;
-  commit: (value?: number) => void;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <label>
-      {label}
-      <input
-        type="number"
-        aria-label={ariaLabel}
-        min={layoutBounds[name][0]}
-        max={layoutBounds[name][1]}
-        step={step}
-        value={draft ?? value ?? ''}
-        placeholder={hint === undefined ? 'Auto' : String(Math.round(hint * 100) / 100)}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={() => {
-          if (draft !== null) {
-            const next = draft === '' ? undefined : bounded(name, Number(draft));
-            if (next !== value) commit(next);
-            setDraft(null);
-          }
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            e.currentTarget.blur();
-          }
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            setDraft(null);
-          }
-        }}
-      />
-    </label>
-  );
-}
 interface Props {
   element: ElementSelection;
   value?: ElementValue;
@@ -92,7 +35,6 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
   const hints: ElementLayout = {
     width: element.width,
     height: element.height,
-    fontSize: element.fontSize,
     x: 0,
     y: 0,
     opacity: 1,
@@ -127,7 +69,6 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
         </legend>
         <div className="geometry-grid">
           {box.map(measure)}
-          {!decoration && type.map(measure)}
           {spacing.map(measure)}
         </div>
         <div className="geometry-nudge" role="group" aria-label="Move selected element">
@@ -161,8 +102,7 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
           Reset {breakpoint} styles
         </button>
         <small>
-          Smaller screens inherit these changes unless overridden. Move with arrow keys, or hold Shift for 10
-          px.
+          Clear a number to use the inherited value. Smaller screens follow unless you override them.
         </small>
       </fieldset>
     </>

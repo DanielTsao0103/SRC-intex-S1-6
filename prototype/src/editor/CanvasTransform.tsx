@@ -14,6 +14,10 @@ function solidColor(value: string): number | undefined {
 export function readElement(element:HTMLElement):ElementSelection {
  const style = element.ownerDocument.defaultView!.getComputedStyle(element);
  const isImage = element.dataset.editKind === 'image';
+ const fontSize = parseFloat(style.fontSize);
+ // Computed line height is in pixels, but saved typography uses a multiplier.
+ const lineHeight = parseFloat(style.lineHeight) / fontSize;
+ const tracking = parseFloat(style.letterSpacing);
  // Decorative arrows and icons stay attached to the control, outside its editable label.
  const copy = element.cloneNode(true) as HTMLElement;
  copy.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
@@ -26,7 +30,9 @@ export function readElement(element:HTMLElement):ElementSelection {
    kind: isImage ? 'image' : element.dataset.editKind === 'decoration' ? 'decoration' : 'text',
    label: element.getAttribute('aria-label') || element.getAttribute('alt') || text.slice(0,60) || (isImage ? 'Section photo' : element.dataset.editId!),
    width: element.offsetWidth || parseFloat(style.width), height: element.offsetHeight || parseFloat(style.height),
-   fontSize: parseFloat(style.fontSize),
+   fontSize,
+   lineHeight: Number.isFinite(lineHeight) ? lineHeight : undefined,
+   tracking: Number.isFinite(tracking) ? tracking : undefined,
    color: solidColor(style.color), fill: solidColor(style.backgroundColor), weight: parseInt(style.fontWeight, 10),
  };
 }
