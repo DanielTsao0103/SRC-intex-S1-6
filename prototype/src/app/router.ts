@@ -5,14 +5,24 @@ export function readRoute(): Route {
   const [path, query = ''] = key.split('?');
   return { path, query: new URLSearchParams(query), key, source: "Direct entry" };
 }
+type RouteGuard = (event: HashChangeEvent) => boolean;
+const guards = new Set<RouteGuard>();
+
+/** Ask mounted staff forms before changing screens, including on browser history traversal. */
+export function guardRoute(guard: RouteGuard): () => void {
+  guards.add(guard);
+  return () => { guards.delete(guard); };
+}
+
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(readRoute);
   useEffect(() => {
-    const update = (): void => setRoute(previous => {
+    const update = (event: HashChangeEvent): void => {
+      for (const guard of guards) if (!guard(event)) return;
       const next = readRoute();
       // Source comes from observed navigation, never an untrusted query parameter.
-      return { ...next, source: next.path === '/inquiry' && !previous.path.startsWith('/inquiry') ? `#${previous.path}` : previous.source };
-    });
+      setRoute(previous => ({ ...next, source: next.path === '/inquiry' && !previous.path.startsWith('/inquiry') ? `#${previous.path}` : previous.source }));
+    };
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);

@@ -1,9 +1,31 @@
 """Create and publish one synthetic page on a disposable local HTTPS build."""
 import os
+from collections.abc import Callable
 from secrets import token_hex
 from urllib.parse import urlparse
 
 from playwright.sync_api import Page, expect, sync_playwright
+
+
+def confirm_exit(page: Page, action: Callable[[], object], *, discard: bool = False) -> None:
+    """Each attempted exit should ask once, even if it also changes the hash."""
+    with page.expect_event('dialog', timeout=3000) as confirmation:
+        page.once('dialog', lambda dialog: dialog.accept() if discard else dialog.dismiss())
+        action()
+    assert confirmation.value.type == 'confirm'
+
+
+def check_read_retry(page: Page, link: str, button: str, field: str) -> None:
+    """An interrupted read must be recoverable by keyboard without reloading."""
+    page.route('**/api/v1/pages', lambda route: route.abort(), times=2)
+    page.get_by_role('link', name=link, exact=True).click()
+    retry = page.get_by_role('button', name=button, exact=True)
+    for _ in range(2):
+        expect(page.get_by_role('alert')).to_contain_text('Could not load')
+        expect(page.get_by_label(field, exact=True)).to_have_count(0)
+        retry.press('Enter')
+    expect(page.get_by_label(field, exact=True)).to_be_visible()
+    expect(page.locator('main h1')).to_be_focused()
 
 
 def check_editor(page: Page, base: str) -> None:
@@ -12,7 +34,7 @@ def check_editor(page: Page, base: str) -> None:
     page.get_by_label('Username', exact=True).fill(os.environ['STAFF_TEST_USERNAME'])
     page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
     page.get_by_role('button', name='Log in', exact=True).click()
-    page.get_by_role('link', name='Open website editor', exact=True).click()
+    check_read_retry(page, 'Open website editor', 'Retry loading drafts', 'New page name')
 
     label = 'Local story ' + token_hex(5)
     page.get_by_label('New page name', exact=True).fill(label)
@@ -39,11 +61,70 @@ def check_editor(page: Page, base: str) -> None:
     expect(public.value.get_by_role('heading', name=label, exact=True)).to_be_visible()
     public.value.close()
     page.set_viewport_size({'width': 1440, 'height': 960})
-    with page.expect_event('dialog') as confirmation:
-        page.once('dialog', lambda dialog: dialog.dismiss())
-        page.get_by_role('link', name='Back to workspace', exact=True).click()
-    assert confirmation.value.type == 'confirm'
+    confirm_exit(page, page.get_by_role('link', name='Back to workspace', exact=True).click)
     expect(headline).to_have_value('Private local revision')
+
+    # Hash history leaves this document open, so beforeunload cannot protect these edits.
+    editor_url = page.url
+    confirm_exit(page, page.go_back)
+    expect(page).to_have_url(editor_url)
+    expect(headline).to_have_value('Private local revision')
+    confirm_exit(page, page.go_back, discard=True)
+    expect(page.get_by_role('heading', name='Staff overview')).to_be_visible()
+    page.go_forward()
+    expect(headline).to_have_value(label)
+
+    check_read_retry(page, 'Navigation and footer', 'Retry loading settings', 'Short tagline')
+    tagline = page.get_by_label('Short tagline', exact=True)
+    expect(tagline).to_be_visible()
+    settings_url = page.url
+    original = tagline.input_value()
+    tagline.fill('Uncommitted local tagline')
+    confirm_exit(page, page.go_back)
+    expect(page).to_have_url(settings_url)
+    expect(tagline).to_have_value('Uncommitted local tagline')
+    confirm_exit(page, page.go_back, discard=True)
+    expect(headline).to_have_value(label)
+
+    headline.fill('Retained on Forward')
+    confirm_exit(page, page.go_forward)
+    expect(page).to_have_url(editor_url)
+    expect(headline).to_have_value('Retained on Forward')
+    confirm_exit(page, page.go_forward, discard=True)
+    expect(tagline).to_have_value(original)
+
+    # An approved link must not prompt a second time when its hashchange arrives.
+    tagline.fill('Draft discarded through the public website link')
+    visit = page.get_by_role('link', name='View website ↗', exact=True)
+    confirm_exit(page, visit.click)
+    expect(tagline).to_have_value('Draft discarded through the public website link')
+    confirm_exit(page, visit.click, discard=True)
+    expect(page).to_have_url(base + '/#/')
+    page.locator('footer a[href="#/privacy"]').first.click()
+    expect(page).to_have_url(base + '/#/privacy')
+    expect(page.locator('main h1')).to_contain_text('information')
+
+    page.go_back()
+    page.go_back()
+    tagline.fill('Keep while deciding whether to sign out')
+    sign_out = page.get_by_role('button', name='Sign out', exact=True)
+    sign_out_requests = []
+    page.on('request', lambda r: sign_out_requests.append(r.method) if r.url.endswith('/session/logout') else None)
+    confirm_exit(page, sign_out.click)
+    expect(tagline).to_have_value('Keep while deciding whether to sign out')
+    assert not sign_out_requests
+    confirm_exit(page, sign_out.click, discard=True)
+    username = page.get_by_label('Username', exact=True)
+    expect(username).to_be_visible()
+    assert sign_out_requests == ['POST']
+
+    # A new, clean workspace should no longer have a draft warning registered.
+    username.fill(os.environ['STAFF_TEST_USERNAME'])
+    page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
+    page.get_by_role('button', name='Log in', exact=True).click()
+    sign_out.click()
+    expect(username).to_be_visible()
+    assert sign_out_requests == ['POST', 'POST']
 
 
 if __name__ == '__main__':
@@ -55,4 +136,4 @@ if __name__ == '__main__':
         context = browser.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 960})
         check_editor(context.new_page(), url)
         browser.close()
-    print('PASS hosted editor draft reload, publication, mobile public view and exit warning')
+    print('PASS editor and settings read recovery, draft reload, publication, mobile public view, Back, Forward, links and sign-out')

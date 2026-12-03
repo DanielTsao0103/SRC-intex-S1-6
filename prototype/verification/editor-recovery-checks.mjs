@@ -50,5 +50,52 @@ try {
  await click(button('Delete page'));await click(button('Confirm delete page'));assert.equal(w.api.getDemoState().editor[uiId],undefined);await click(button('Restore deleted page'));assert.ok(w.api.getDemoState().editor[uiId]);assert.equal(w.api.getDemoState().editor[uiId].publishedRevision,0);
  await click(button('Undo website settings'));assert.equal(w.api.getDemoState().site.draft.navigation.length,initialSite.navigation.length);await click(button('Redo website settings'));assert.equal(w.api.getDemoState().site.draft.navigation.length,initialSite.navigation.length+1);
  dom.window.close();console.log('PASS actual PageTools and navigation UI handlers: create with menu link, delete, restore, undo and redo.');
+ await checkSharedDraftWarning();
  console.log('LIMIT: source and simulated DOM checks; responsive rendering and pointer/keyboard behavior require browser review.');
 } finally {rmSync(temporary,{recursive:true,force:true});}
+
+
+/** A staff screen can contain more than one independent dirty form. */
+async function checkSharedDraftWarning() {
+  const contents = `
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { flushSync } from 'react-dom';
+    import { useDraftWarning, confirmDraftSignOut } from './src/editor/useDraftWarning';
+    function Forms({ first, second }) {
+      useDraftWarning(first, 'Discard first form?');
+      useDraftWarning(second, 'Discard second form?');
+      return <a href="#/admin/home">Home</a>;
+    }
+    const root = createRoot(document.getElementById('root'));
+    window.renderForms = (first, second) => flushSync(() => root.render(<Forms first={first} second={second}/>));
+    window.signOut = confirmDraftSignOut;`;
+  const result = await build({
+    stdin: { contents, resolveDir: resolve('prototype'), loader: 'tsx' },
+    bundle: true, write: false, format: 'iife', logLevel: 'silent',
+  });
+  const { window } = new JSDOM('<div id="root"></div>', {
+    url: 'http://localhost/#/admin/settings', runScripts: 'outside-only',
+  });
+  try {
+    const prompts = [];
+    window.confirm = message => { prompts.push(message); return false; };
+    window.eval(result.outputFiles[0].text);
+    window.renderForms(true, true);
+    window.document.querySelector('a').click();
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0], /all unsaved changes/);
+    assert.equal(window.signOut(), false);
+    assert.equal(prompts.length, 2);
+
+    window.renderForms(false, true);
+    window.document.querySelector('a').click();
+    assert.deepEqual(prompts.slice(2), ['Discard second form?']);
+    window.renderForms(false, false);
+    assert.equal(window.signOut(), true);
+    assert.equal(prompts.length, 3);
+    console.log('PASS one prompt for multiple unsaved forms, independent cleanup and clean sign-out.');
+  } finally {
+    window.close();
+  }
+}

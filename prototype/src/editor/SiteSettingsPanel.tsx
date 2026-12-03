@@ -40,8 +40,8 @@ function MenuFields({ name, links, disabled, listId, pages, update }: { name: st
 }
 
 export function HostedSettings() {
-  const { workspace, error } = useWorkspace();
-  if (error) return <p role="alert">{error}</p>;
+  const { workspace, error, retry } = useWorkspace();
+  if (error) return <p role="alert">{error} <button type="button" onClick={retry}>Retry loading settings</button></p>;
   if (!workspace) return <p role="status">Opening saved website settings…</p>;
   return <SiteSettingsPanel readOnly={false} standalone />;
 }

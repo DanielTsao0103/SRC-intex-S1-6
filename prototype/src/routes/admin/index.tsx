@@ -1,5 +1,6 @@
 import { liveInquiries, type InquirySummary } from '../../data/inquiryApi';
 import { hostedEditor } from '../../editor/hosted';
+import { confirmDraftSignOut } from '../../editor/useDraftWarning';
 import { InquiryCounts } from './InquiryCounts';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -70,6 +71,7 @@ export function Admin({ route }: { route: Route }) {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
   async function signOut() {
+    if (!confirmDraftSignOut()) return;
     setSigningOut(true);
     setSignOutError('');
     try { window.location.replace(await logout()); }

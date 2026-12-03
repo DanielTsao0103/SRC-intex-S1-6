@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Protect unsaved staff work
+
+Daniel requested production readiness reviews, with staff usability first. [The recovery rules](handoffs/2026-12-03-overnight-staff-readiness.md) keep unfinished work in the active tab and use one exit prompt. After an uncertain write, check the saved state before retrying. This avoids silently submitting an action twice or persisting sensitive drafts to shared device storage.
+
 ## December 3, 2026 - Prioritize the admin workspace
 
 **Confirmed direction from Daniel.** Preserve Ivy’s public design. Focus simplification on staff tasks. Keep one Settings entry, identify inbox records at a glance and keep status and owner updates explicit. See the [admin mobile checks](handoffs/2026-12-03-admin-mobile.md).

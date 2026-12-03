@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
 const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '' };
@@ -17,6 +18,15 @@ function AccountField({ id, label, hint, error, children }: {
   </div>;
 }
 
+// A saved role may no longer match the search. Keep focus on the same row
+// when possible, or return to the filter if the entire row disappeared.
+function restoreDirectoryFocus(id: string) {
+  requestAnimationFrame(() => {
+    if (document.activeElement !== document.body) return;
+    (document.getElementById(id) ?? document.getElementById('staff-directory-search'))?.focus();
+  });
+}
+
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
   const localPasswords = useSyncExternalStore(subscribeAuth, staffSignInMethod) === 'password';
@@ -30,6 +40,13 @@ export function AccountManager() {
   const [roleDrafts, setRoleDrafts] = useState<Record<string, StaffRole>>({});
   const [resetFor, setResetFor] = useState<{ id: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const resetInput = useRef<HTMLInputElement>(null);
+  const pendingAccount = localPasswords && Boolean(form.username.trim() || form.displayName.trim() ||
+    form.password || form.role !== emptyForm.role || resetFor?.password);
+  // Search can hide a row without discarding its pending role change.
+  const pendingRole = accounts.some(({ id, role }) => roleDrafts[id] && roleDrafts[id] !== role);
+  useDraftWarning(user?.role === 'Admin' && (pendingAccount || pendingRole),
+    'Leave and discard unsaved staff changes? Cancel to keep editing.');
 
   const load = useCallback(async () => {
     try { setAccounts(await listAccounts()); }
@@ -92,11 +109,26 @@ export function AccountManager() {
         delete next[account.id];
         return next;
       });
-      // The Apply button disappears after saving. Keep keyboard users on this row.
-      requestAnimationFrame(() => {
-        if (document.activeElement === document.body) document.getElementById(`staff-account-role-${account.id}`)?.focus();
-      });
+      restoreDirectoryFocus(`staff-account-role-${account.id}`);
     }
+  }
+
+  function closeReset(id: string) {
+    setResetFor(null);
+    restoreDirectoryFocus(`staff-reset-${id}`);
+  }
+  function toggleReset(id: string) {
+    if (resetFor?.id === id) {
+      closeReset(id);
+      return;
+    }
+    if (resetFor?.password && !window.confirm('Discard the unfinished password reset and switch employees?')) {
+      // Bring the original employee back if the search hid their row.
+      if (!resetInput.current) setSearch('');
+    } else {
+      setResetFor({ id, password: '' });
+    }
+    requestAnimationFrame(() => resetInput.current?.focus());
   }
 
   const term = search.trim().toLowerCase();
@@ -108,23 +140,23 @@ export function AccountManager() {
     <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
     {localPasswords ? <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
-        <input id="staff-username" name="username" value={form.username} autoComplete="off" autoCapitalize="none"
+        <input id="staff-username" name="username" disabled={busy} value={form.username} autoComplete="off" autoCapitalize="none"
           spellCheck={false} required aria-describedby="staff-username-help" aria-invalid={Boolean(fields.username)}
           onChange={event => editField('username', event.target.value)} />
       </AccountField>
       <AccountField id="staff-display-name" label="Display name (optional)" hint="Up to 80 characters." error={fields.displayName}>
-        <input id="staff-display-name" name="displayName" value={form.displayName} autoComplete="off"
+        <input id="staff-display-name" name="displayName" disabled={busy} value={form.displayName} autoComplete="off"
           aria-describedby="staff-display-name-help" aria-invalid={Boolean(fields.displayName)}
           onChange={event => editField('displayName', event.target.value)} />
       </AccountField>
       <AccountField id="staff-role" label="Role" error={fields.role}>
-        <select id="staff-role" name="role" value={form.role} aria-invalid={Boolean(fields.role)}
+        <select id="staff-role" name="role" disabled={busy} value={form.role} aria-invalid={Boolean(fields.role)}
           aria-describedby={fields.role ? 'staff-role-help' : undefined} onChange={event => editField('role', event.target.value as StaffRole)}>
           {staffRoles.map(role => <option key={role}>{role}</option>)}
         </select>
       </AccountField>
       <AccountField id="staff-password" label="Temporary password" hint={passwordHint} error={fields.password}>
-        <input id="staff-password" name="password" type="password" value={form.password} required autoComplete="new-password"
+        <input id="staff-password" name="password" type="password" disabled={busy} value={form.password} required autoComplete="new-password"
           aria-describedby="staff-password-help" aria-invalid={Boolean(fields.password)}
           onChange={event => editField('password', event.target.value)} />
       </AccountField>
@@ -172,10 +204,24 @@ export function AccountManager() {
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
           <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
-          {localPasswords && <button type="button" className="button-secondary" onClick={() => setResetFor(resetFor?.id === account.id ? null : { id: account.id, password: '' })}>Reset password</button>}
-          {localPasswords && resetFor?.id === account.id && <form className="inline-reset" onSubmit={event => { event.preventDefault(); void run(() => updateAccount(account.id, { password: resetFor.password }), `Password reset for "${account.username}". They were signed out.`).then(done => { if (done) setResetFor(null); }); }}>
-            <input type="password" aria-label={`New password for ${account.username}`} autoComplete="new-password" value={resetFor.password} onChange={event => setResetFor({ id: account.id, password: event.target.value })} />
-            <button type="submit" className="button-secondary" disabled={busy || resetFor.password.length < 8}>Save</button>
+          {localPasswords && <button id={`staff-reset-${account.id}`} type="button" className="button-secondary"
+            disabled={busy} aria-expanded={resetFor?.id === account.id} onClick={() => toggleReset(account.id)}>
+            {resetFor?.id === account.id ? 'Cancel reset' : 'Reset password'}
+          </button>}
+          {localPasswords && resetFor?.id === account.id && <form className="inline-reset" onSubmit={event => {
+            event.preventDefault();
+            void run(() => updateAccount(account.id, { password: resetFor.password }),
+              `Password reset for "${account.username}". They were signed out.`).then(done => {
+              if (done) closeReset(account.id);
+            });
+          }}>
+            <AccountField id="staff-reset-password" label="New password" hint={passwordHint}>
+              <input id="staff-reset-password" ref={resetInput} type="password" aria-label={`New password for ${account.username}`} autoComplete="new-password"
+                required disabled={busy} aria-describedby="staff-reset-password-help" value={resetFor.password}
+                onChange={event => setResetFor({ id: account.id, password: event.target.value })} />
+            </AccountField>
+            <button type="submit" className="button-secondary"
+              disabled={busy || resetFor.password.length < 8 || resetFor.password.length > 128}>Save</button>
           </form>}
         </td>
       </tr>)}</tbody>
