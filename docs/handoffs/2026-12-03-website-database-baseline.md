@@ -110,12 +110,12 @@ Before explicit release, and again after withdrawal through the app API, the pub
 
 [PR #86](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/86) merged as `1a4bd00`. The initial workflow skipped its older package after main advanced. Beanstalk deployed main revision `0d97ede`, which contains the Home change. The [AWS workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47223320026) rolled out `gh-0d97ede075f1bbc62233517144a28b7cec32c472-47223320026-1`. Beanstalk reported Ready/Green. Application and staff setup readiness both returned `ready`.
 
-Fresh signed-out browser tabs matched the live public API.
+Fresh signed-out browser tabs, the public app API and an independent production PostgreSQL query agreed. The SQL transaction used the owner role over TLS in the existing private environment. It selected only approved and currently released aggregates and their eligible-row counts, then rolled back.
 
-| Program figure | Production API | Home |
-| --- | --- | --- |
-| Education service instances | `educationServices: null` | No released education service counts yet. |
-| Basic-needs service instances | `basicNeedsServices: null` | No released basic-needs service counts yet. |
-| Paid employees at reporting businesses | `paidEmployees: null` | No released paid employee counts yet. |
+| Program figure | Eligible PostgreSQL rows | PostgreSQL and API result | Home |
+| --- | ---: | --- | --- |
+| Education service instances | 0 | `educationServices: null` | No released education service counts yet. |
+| Basic-needs service instances | 0 | `basicNeedsServices: null` | No released basic-needs service counts yet. |
+| Paid employees at reporting businesses | 0 | `paidEmployees: null` | No released paid employee counts yet. |
 
-Independent PostgreSQL verification remains pending. The previous authenticated SQL session expired. The private shell could not reach the credential service, and the credential-capable shell could not reach the private database. The account holder needs to reconnect PostgreSQL in the existing private environment. No records were seeded or published.
+No production records were seeded or published.

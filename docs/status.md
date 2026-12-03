@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.
+
 **December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
 
 **December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
@@ -16,7 +18,7 @@
 
 **December 3 · Public donation and inquiry tickers live on AWS.** PR #80 deployed as `3ca7005` after the owner applied migration 104. Fresh Home and Impact tabs matched the production API and redacted PostgreSQL readback. Both showed their empty states because no approved releases were available. [AWS release and verification](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback).
 
-**December 3 · Home program figures live on AWS.** PR #86 shipped in `0d97ede`. A fresh signed-out Home tab showed all three empty states, matching the production app API. The independent PostgreSQL comparison needs a renewed private SQL session. [AWS release and browser verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws).
+**December 3 · Home program figures verified on AWS.** PR #86 shipped in `0d97ede`. A fresh signed-out browser showed all three empty states, matching both the production app API and an independent redacted PostgreSQL query with zero eligible records for each figure. [AWS release and verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws).
 
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open for the other routes.
 

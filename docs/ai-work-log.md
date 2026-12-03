@@ -2146,17 +2146,17 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 
 **Verified locally.** All 25 suites, 16 isolated browser cases with first-party axe checks and the packaged inquiry tests at two widths passed after a link contrast fix. No real payment or submission was made. Daniel and the team own [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C owns provider setup and authorization for a real checkout test.
 
-## 2026-12-03T16:55:22Z-drew-field-owner-account-mismatch
-
-**Requester/owner:** Drew; **tool:** Codex CUA and repository inspection; **branch:** `codex/field-complete-checklist`, PR28. Drew confirmed sign-in. **Verified result:** AWS Console Home is authenticated in an account ending2406, not the existing project's754947719325. Rechecked the pinned workflow role/account/bucket and database guide; `intex-db`/`intex` remains in us-west-1. Prepared the standard Switch Role form with only the known project account ID; no role name guessed or switch submitted. [Handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc), [status](status.md), [decision](decisions.md).
-
-This replaces the generic sign-in blocker with a verified account mismatch. No credentials, vault data or other-account resources were retrieved. No merge, migration/snapshot, permission/secret/configuration, production write, activation or deployment. PR source/check evidence from the prior handoff is unchanged; this is documentation only. Next: Drew signs directly into the project account or uses an existing approved owner role; Codex then verifies identity/target and resumes the separate migration/release workflow. Record stays with the implementation PR until release; shared main is not claimed updated.
-
 ## 2026-12-03T17:52:57Z-daniel-mandatory-staff-mfa
 
 **Confirmed by Daniel.** A newly added Admin signed in without enrollment. Codex used `daniel/staff-cognito-in-app` and reconciled main through `2d62c8c`. The local-password account workflow differed from the invited Cognito workflow. The [original brief](sources/2026-12-01/brief.txt#L90) and Daniel’s direction require MFA for every staff role. Updated the staff router, invitation service, setup status, account manager, session client, owner migration 003, package and CI checks, test fixtures, [API contract](backend/api-contract.md), [deployment notes](backend/staff-cognito-mfa.md), [handoff](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in), AGENTS, [decision](decisions.md) and [status](status.md).
 
 **Verified locally.** The Admin-to-Admin flow passed with simulated Cognito and disposable PostgreSQL. The staff browser test, 25 frontend suites, 35 backend tests and owner-link checks passed. No live account was used or changed. Neither connected AWS account matched the intended project. Seth and the database owner must verify prerequisites, commission existing accounts and rehearse the real invitation flow before [draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) can ship.
+
+## 2026-12-03T16:55:22Z-drew-field-owner-account-mismatch
+
+**Requester/owner:** Drew; **tool:** Codex CUA and repository inspection; **branch:** `codex/field-complete-checklist`, PR28. Drew confirmed sign-in. **Verified result:** AWS Console Home is authenticated in an account ending2406, not the existing project's754947719325. Rechecked the pinned workflow role/account/bucket and database guide; `intex-db`/`intex` remains in us-west-1. Prepared the standard Switch Role form with only the known project account ID; no role name guessed or switch submitted. [Handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc), [status](status.md), [decision](decisions.md).
+
+This replaces the generic sign-in blocker with a verified account mismatch. No credentials, vault data or other-account resources were retrieved. No merge, migration/snapshot, permission/secret/configuration, production write, activation or deployment. PR source/check evidence from the prior handoff is unchanged; this is documentation only. Next: Drew signs directly into the project account or uses an existing approved owner role; Codex then verifies identity/target and resumes the separate migration/release workflow. Record stays with the implementation PR until release; shared main is not claimed updated.
 
 ## 2026-12-03T17:55:51Z-drew-field-teammate-source-zip
 
@@ -2259,14 +2259,14 @@ Daniel asked Codex to refine the editor using Claude Design and Framer. Codex an
 
 **Verified locally.** All 26 project suites passed. The hosted browser suites used disposable local PostgreSQL and synthetic staff credentials. The new `hosted-editor-workspace.py` covers layer navigation, inline text, zoom, focus, preview and mobile review at six widths. The extended `hosted-editor-direct-motion.py` covers resting bounds and transient measurements. Both ran in Chromium and WebKit. Separate browser tests covered save, reload, approved image publication, motion, grouping and interrupted replies. The PR release receipt records actual hosted status. Daniel owns physical-device and human usability acceptance.
 
-## 2026-12-03T20:32:34Z-seth-education-api-database-readback
-
-Seth asked Codex to continue PR #75 through an API-submitted, labeled Education demo and a fresh-browser PostgreSQL match, and relayed a teammate’s site-wide live-metrics direction. **Verified:** isolated PostgreSQL 18.6, normal delivery, independent approval, explicit release, fresh Chrome and redacted `intex_app` readback of seven service instances, province filtering, and API withdrawal. The existing browser suite covers an observed zero. All eight field integration tests passed. **Implementation:** Education reads its count and visible released observations from one snapshot and refreshes every 30 seconds while visible. The hardcoded enrollment result was removed. See [the acceptance receipt](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance), [API contract](backend/api-contract.md) and [measurement direction](decisions.md#december-3-2026---database-backed-website-measurements). Awaiting PR review and hosted release. Donation, inquiry and other site-wide public figures remain open.
-
 ## 2026-12-03T20:36:43Z · Seth · Reconcile staff MFA PR with main
 
 - Resolved PR #52 conflicts with main, retaining both release package allowlists and project records. Field entry now recognizes in-app Cognito, and the new local field and AI fixtures use the test-only password adapter.
 - Keep the PR in draft. Production Cognito has no employee identities yet. The private production roster was sent to Daniel and the verified total was four active Admins and one active Editor, all unlinked. The isolated rehearsal’s disposable Admin was confirmed. Invitation, role, recovery and rollback acceptance still require the approved test operator and employee verification remains with Daniel.
+
+## 2026-12-03T20:32:34Z-seth-education-api-database-readback
+
+Seth asked Codex to continue PR #75 through an API-submitted, labeled Education demo and a fresh-browser PostgreSQL match, and relayed a teammate’s site-wide live-metrics direction. **Verified:** isolated PostgreSQL 18.6, normal delivery, independent approval, explicit release, fresh Chrome and redacted `intex_app` readback of seven service instances, province filtering, and API withdrawal. The existing browser suite covers an observed zero. All eight field integration tests passed. **Implementation:** Education reads its count and visible released observations from one snapshot and refreshes every 30 seconds while visible. The hardcoded enrollment result was removed. See [the acceptance receipt](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance), [API contract](backend/api-contract.md) and [measurement direction](decisions.md#december-3-2026---database-backed-website-measurements). Awaiting PR review and hosted release. Donation, inquiry and other site-wide public figures remain open.
 
 ## 2026-12-03T21:00:44Z-seth-field-test-access
 
@@ -2384,3 +2384,13 @@ Daniel asked Codex to put the four financial KPIs directly beneath inquiries and
 ## 2026-12-03T23:11:48Z-seth-home-program-aws
 
 Seth asked Codex to merge and deploy PR #86 and verify Home against approved production PostgreSQL. PR #86 merged as 1a4bd00. The initial package was superseded before touching AWS. The [successor rollout](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47223320026) includes that commit and served Home with Beanstalk Ready/Green. Fresh signed-out Home and API tabs matched three null public aggregate fields to three empty states. No production records were created or published. Direct read-only PostgreSQL comparison is open because the prior private SQL session expired. The account holder will reconnect in private CloudShell. See the [release evidence](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [current status](status.md).
+
+## 2026-12-03T23:17:39Z-seth-home-program-postgres-readback
+
+Seth reconnected the private PostgreSQL session for the Home verification. Codex confirmed the production database and TLS, used the existing owner role for a read-only transaction, and rolled it back. The independent redacted query found zero eligible records for each figure. Fresh public browser tabs matched the API's three null aggregates to the three Home empty states. The [release verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [status](status.md) now include the completed database comparison. No production data changed.
+
+## 2026-12-03T23:21:16Z-daniel-zeffy-below-cards
+
+**Confirmed by Daniel.** Match the volunteer link in his screenshot and go straight to Zeffy. On `daniel/zeffy-guest-donations`, Codex moved the card link above volunteering in Journeys.tsx, matched the row spacing in cirro.css and kept the header clear of checkout in donations.css. The inquiry card stays focused on contact. Reconciled the current site and privacy updates through `f312b82`. See [decision](decisions.md#december-3-2026---direct-giving-below-the-inquiry-cards), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
+
+**Verified locally.** All 29 frontend suites and 16 simulated cases in zeffy-browser.py passed. The real embedded form opened read-only from the new link. Updated [Daniel’s Trello card](https://trello.com/c/kBMZim3z). Daniel owns [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) review. SR&C still controls campaign setup and approval. No payment or deployment occurred.

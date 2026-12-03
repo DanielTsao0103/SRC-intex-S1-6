@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Direct giving below the inquiry cards
+
+**Daniel’s direction.** Match the volunteer row and open Zeffy directly from Work With Us. This [placement](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards) supersedes the second link inside the donor card. The inquiry form and volunteer page remain independent. Existing campaign activation rules still apply.
+
 ## December 3, 2026 - Staff KPI dashboard
 
 **Daniel's request.** Put useful measures and charts directly on the dashboard. This updates the [original chart preview](handoffs/2026-12-01-kpi-chart-refinement-qa.md) for the connected workspace.
