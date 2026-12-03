@@ -117,7 +117,15 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   // A full multilingual consent roster exceeds the old 64 KB parser but fits the bounded contract.
   const large=body(30,'story');large.photos=[];large.people=Array.from({length:20},(_,i)=>({...large.people[0],id:randomUUID(),name:'Synthetic roster '+i,policyText:'文'.repeat(4000),evidenceText:'文'.repeat(4000)}));
   const largeSaved=await (await call('POST','/field/records/sync',owner,large)).json();assert.equal(largeSaved.consents.length,20);
+  const child=body(40);child.people[0]={...child.people[0],minor:true,guardian:'Synthetic guardian',relationship:'Parent',guardianConsent:true};
+  await call('POST','/field/records/sync',owner,{...child,people:[{...child.people[0],guardian:''}]},422);
+  const guarded=await deliver(child);const guardianDetail=await (await call('GET','/field/records/'+guarded.revisionId,reviewer)).json();assert.equal(guardianDetail.grants[0].guardian,'Synthetic guardian');assert.equal(guardianDetail.grants[0].minor,true);
+  await call('POST','/field/records/'+guarded.revisionId+'/consents/'+guarded.consents[0].consentId+'/verify',reviewer,{decision:'verified',reason:'Synthetic independent guardian proof'});
+  await call('POST','/field/records/'+guarded.revisionId+'/review',reviewer,{decision:'approved',reason:'Synthetic independent child capture review'});
+  const childRelease=await (await call('POST','/field/records/'+guarded.revisionId+'/release',reviewer,{title:'Synthetic guarded photo',summary:'Synthetic guardian test',province:'SB-GU',mediaId:guarded.photos[0].mediaId})).json();await call('GET','/public/field/photos/'+childRelease.releaseId);
   const restarted=app().listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>restarted.close(resolve)));await once(restarted,'listening');origin='http://127.0.0.1:'+restarted.address().port;
   assert.deepEqual(await (await call('POST','/field/records/sync',owner,records[2].body)).json(),records[2].capture);
   const restored=await (await call('GET','/field/records/'+records[2].capture.revisionId,reviewer)).json();assert.equal(restored.reviews[0].decision,'approved');
+  await db.query("UPDATE src_course.field_mfa_proof SET expires_at=verified_at+interval '1 millisecond' WHERE account_id=$1",[accountMap[users.Owner.id]]);await call('GET','/field/records/options',owner,undefined,403);await call('GET','/field/bootstrap',owner,undefined,403);
+
 });
