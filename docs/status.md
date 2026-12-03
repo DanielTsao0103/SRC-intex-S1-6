@@ -890,3 +890,7 @@ Verified during the December 2 check that the production staff setup endpoint re
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
 
 **Verified follow-up.** A staff tab left open across the release could still show the old confirmation screen. Reloading that tab preserved its session and opened Staff overview automatically. [Browser reproduction](ai-work-log.md#2026-12-03t040243z-daniel-stale-staff-tab).
+
+## December 2 live backend audit
+
+**Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
