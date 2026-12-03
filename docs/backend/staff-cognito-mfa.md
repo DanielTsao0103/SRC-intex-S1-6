@@ -1,5 +1,28 @@
 # Staff two-factor authentication
 
+## Local phone demo, December 2
+
+**Verified result.** Both connected AWS profiles resolve to the project role `Intex-AppDeployer`. The role listed zero user pools in `us-west-1`. AWS denied `cognito-idp:CreateUserPool` for the requested staging pool. The project administrator still needs to provision an isolated pool and client using the staging steps below, or supply a project connection authorized for that work.
+
+For a local trial, start the [demo server](../../deploy/beanstalk/demo/local.mjs) from the repository root. The demo uses the PR's login page, callback, signed-token verification, session guard and two staff migrations. A simulated provider and a disposable PostgreSQL database run on this Mac. The demo directory is outside the Beanstalk package allowlist.
+
+```sh
+npm --prefix deploy/beanstalk ci
+npm --prefix deploy/beanstalk/demo ci
+npm --prefix prototype ci
+npm --prefix prototype run build
+npm --prefix deploy/beanstalk/demo start
+```
+
+1. Open [local enrollment](http://localhost:4189/auth/login) in Chrome on the Mac. Scan the QR with an authenticator, choose a test-only password, enter the six digits and save the one-time recovery key. Continue to the staff dashboard.
+2. Sign out. Choose **Continue to staff sign-in** and use your demo password and a fresh code. If the digits still match your last code, wait for them to change.
+3. Sign out again, choose **Continue to staff sign-in**, then **Lost your phone?** Enter the password and recovery key, scan the replacement QR and confirm the new code. Save the new key. Completing replacement revokes prior local sessions. In staging, an authorized identity administrator handles recovery. The demo key simulates that approval.
+4. Stopping the process clears the synthetic account, QR enrollment, recovery key and sessions. Remove the demo entries from the phone after testing. Restarting creates a fresh demo.
+
+Run `python3 deploy/beanstalk/demo/verify.py` with Python Playwright, Chromium, NumPy and OpenCV to exercise a separate instance. It decodes each QR in memory and computes the digits independently. A physical phone and real Cognito enrollment still need confirmation.
+
+## Recommendation
+
 **Use an individual staff password and a six-digit authenticator-app code through Amazon Cognito Essentials.** Every Admin, Editor and Viewer must complete this check before receiving a staff session. Codes work on a phone without cellular service. The website needs a connection to sign in. [Cognito TOTP](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [Google Authenticator](https://support.google.com/accounts/answer/1066447)
 
 ## Assignment and current state

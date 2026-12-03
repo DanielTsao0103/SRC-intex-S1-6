@@ -1,5 +1,9 @@
 # Project status
 
+## Local staff phone demo available, December 2, 2026
+
+The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-december-2) cover a first QR scan, repeat sign-in, lost-phone recovery and authenticator replacement. Chromium exercised the flow using a software QR reader. All 14 backend tests also passed. AWS denied the staging pool creation request under the project deployer role. The local demo uses a simulated provider. Real pool enrollment and a phone trial remain open.
+
 ## Staff MFA integration ready for staging review, December 2, 2026
 
 The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. The AWS project region has zero user pools and the deployed login advertises the legacy password flow. The deployment owner still needs to configure a staging pool and verify enrollment and recovery with a real phone. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)

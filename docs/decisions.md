@@ -1,5 +1,9 @@
 # Decision register
 
+## December 2, 2026 - Test staff MFA locally before release
+
+Daniel requested a separate staging or local environment for staff phone enrollment and recovery before considering a production merge. Both AWS connections use the same project deployer role, which lacks permission to create the pool. The [local phone demo](backend/staff-cognito-mfa.md#local-phone-demo-december-2) uses real TOTP codes and a disposable local identity. A single-use demo recovery key models the administrator's approval. The proposed Cognito rollout retains operator-assisted recovery.
+
 ## Staff Cognito MFA integration, December 2, 2026
 
 **Confirmed direction from Seth:** staff and Admin accounts use Cognito for MFA and cookies for app sessions. **Implementation choice:** use Managed Login for the password and authenticator code, link the Cognito issuer and subject to existing staff accounts, and keep database roles as the source of staff permissions. An explicit Cognito mode supports a staged cutover. In that mode the API rejects the old password flow and its sessions. [Implementation and rollout](backend/staff-cognito-mfa.md)

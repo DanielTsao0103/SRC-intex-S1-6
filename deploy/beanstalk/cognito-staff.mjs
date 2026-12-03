@@ -44,7 +44,7 @@ export function mountCognitoStaffRoutes(app, { config, query, issueSession, now 
   const flowFlags = { secure: true, httpOnly: true, sameSite: 'lax', path: '/' };
   const route = (handler) => async (req, res) => {
     res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
-    if (!req.secure || req.get('host') !== config.host) return res.sendStatus(400);
+    if (`${req.protocol}://${req.get('host')}` !== config.origin) return res.sendStatus(400);
     try { await handler(req, res); }
     catch {
       if (!res.headersSent) res.redirect(303, `${LOGIN_PAGE}?staffAuth=unavailable`);

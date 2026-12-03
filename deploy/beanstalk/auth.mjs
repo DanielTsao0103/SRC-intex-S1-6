@@ -76,7 +76,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
 
   router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   if (cognito) router.use((req, res, next) => {
-    if (!req.secure || req.get('host') !== cognito.host) return fail(res, 400, 'https_required');
+    if (`${req.protocol}://${req.get('host')}` !== cognito.origin) return fail(res, 400, 'https_required');
     next();
   });
   router.use(express.json({ limit: '4kb' }));
