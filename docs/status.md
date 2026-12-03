@@ -1,5 +1,9 @@
 # Project status
 
+## Hosted staff MFA staging
+
+**Verified setup, December 3.** The SR&C staff login is hosted on a separate ECS service in `us-west-1` with a private staging PostgreSQL instance and the dedicated Cognito pool. Two synthetic users are linked and ready for Daniel's first sign-in. The staging branch includes the staff MFA implementation from PR #29 and an onboarding fix for Cognito's pre-enrollment step-up rejection. The app continues to require signed password-plus-TOTP assurance. [Daniel's staging test procedure](backend/staff-staging-test.md)
+
 ## Staff Cognito staging and rolling deployments
 
 **Verified configuration, December 3 UTC.** SR&C has an invite-only Cognito Essentials pool in `us-west-1` with required authenticator-app MFA. `Intex-AppDeployer` has ten setup and recovery permissions scoped to that pool until 2026-12-06 06:12:15 UTC. The requester will configure Managed Login and exercise sign-in and lost-phone recovery with a demo account.

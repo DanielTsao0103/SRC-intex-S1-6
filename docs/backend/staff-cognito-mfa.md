@@ -1,5 +1,7 @@
 # Staff two-factor authentication
 
+Daniel can exercise this flow on the [isolated SR&C staging app](staff-staging-test.md).
+
 **Use an individual staff password and a six-digit authenticator-app code through Amazon Cognito Essentials.** Every Admin, Editor and Viewer must complete this check before receiving a staff session. Codes work on a phone without cellular service. The website needs a connection to sign in. [Cognito TOTP](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html) · [Google Authenticator](https://support.google.com/accounts/answer/1066447)
 
 ## Assignment and current state

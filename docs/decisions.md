@@ -1,5 +1,11 @@
 # Decision register
 
+## Isolated hosted staff MFA test
+
+**Confirmed request.** Let Daniel test staff sign-in and lost-phone recovery from the real SR&C staff page on a separate app.
+
+**Operator decisions.** Use ECS Express Mode for AWS-managed HTTPS in `us-west-1`, the invite-only Cognito staging pool and a dedicated private RDS instance. Stage the staff MFA PR with current application code on a separate branch. Use a synthetic Admin to revoke app sessions during recovery and a synthetic Editor as the lost-phone account. [Staging test procedure](backend/staff-staging-test.md)
+
 ## Inquiry page attribution
 
 **Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival. [Mixed-version compatibility](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersedes the proposed versioned hash. Both releases must recognize the same request without overwriting its original source.
