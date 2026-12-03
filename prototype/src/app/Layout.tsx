@@ -199,7 +199,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
       ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in' : 'Staff sign-in'}</a></div></div></div>
       <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
-      <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
+      <p className="photo-credit">Photography courtesy of SR&amp;C, Yvonne Green / DFAT, Xplore Dive and Alex DeCiccio. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
     {!preview && <CookieNotice />}
   </div>;

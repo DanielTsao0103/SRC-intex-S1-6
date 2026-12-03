@@ -2313,6 +2313,10 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 
 **Fix and evidence.** On `daniel/editor-logo-fit`, the [sizing rule](decisions.md#december-3-uploaded-logo-sizing) targets the editable logo slot. The new assertion in [the public browser check](../prototype/verification/public-recovery-browser.py) failed on the previous package. The fix passed at 320, 390 and 1280 pixels and all 27 verification suites passed. No original logo, staff account, publication or database schema changed. The older local staff fixture could not reach the username field after the separate sign-in change. This check uses the signed-out rendering path and does not verify new staff sign-in. Daniel and Codex will track the deployment on the PR. [Status](status.md#december-3-uploaded-logo-sizing).
 
+## 2026-12-03T22:18:30Z-daniel-website-photo-register
+
+Daniel requested GitHub source tracing, private consent records and automatic upload tracking. Codex on `daniel/photo-consent-register` traced 14 photographs, reconciled Ivy’s imports with Daniel’s clarification, prepared owner migration 104, a separate private input, the Admin register and upload tests, and removed review prompts from visitor captions. Origin, website permission and personal releases remain distinct. [Handoff and sources](handoffs/2026-12-03-website-photo-register.md) · [Decision](decisions.md#website-photo-approval-and-personal-releases) · [Status](status.md#website-photo-source-tracking-under-review). Local PostgreSQL upgrade, replay, rollback, file checks, 34 backend tests, 28 frontend suites and hosted build passed. No connected AWS identity matched the target. Seth or the authorized owner must verify the ledger, install and import before hosted acceptance.
+
 ## 2026-12-03T22:22:06Z-daniel-inbox-smoke-test
 
 **Daniel’s request.** Send test confirmations to his own inbox. Codex used the local `daniel/inquiry-email-plan` build at `9562855`, isolated PostgreSQL, synthetic university and volunteer submissions and the connected Gmail mailbox. Both staff alerts stayed in local capture. Only the two confirmations went to Daniel. Test-specific subjects, a temporary local-link notice and an embedded logo distinguished the samples from operational mail.
@@ -2326,6 +2330,12 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 - Verified [AWS workflow 47215290353](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353), commit c4ad12d76428c88d57c47c931eb1147dc5b7d073 and version gh-c4ad12d76428c88d57c47c931eb1147dc5b7d073-47215290353-1 on intex-web in us-west-1. Prior rollback version was gh-e3676ccf49be477eba500a8b1d663abdd21ef147-47213199766-1. This field UI release required no live schema change.
 - The AWS workflow completed stable release health, database readiness, and staff setup checks. The public field page returned 200 and included the new navigation and confirmed-send text. The link was emailed to the requester.
 - Open: the existing workspace requires staff sign-in and its offline passphrase. Confirm the School Fee Support delivery receipt from the authenticated workspace and check whether a separate authorized staff account can open it.
+
+## 2026-12-03T22:35:07Z-daniel-intex-connection
+
+Daniel asked Codex to diagnose and repair AWS account selection. On `daniel/photo-consent-register`, both Core links initially returned the same source identity while the console already had the project role. With Daniel’s approval Codex reconnected the named link only. STS, Beanstalk and RDS reads confirmed the repair. Primary stayed unchanged. The project installer still requires an authorized database owner. No IAM or production data changed. [Decision](decisions.md#december-3-intex-connection-and-photo-migration-order) · [Status](status.md#website-photo-source-tracking-under-review).
+
+[PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) now preserves main’s 104 ticker migration and uses 105 for the unpublished photo register. Regenerated the installer, preserved both catalog additions, updated the [owner handoff](handoffs/2026-12-03-website-photo-register.md#december-3-follow-up-on-aws-access-and-migration-order), and refreshed the private input outside GitHub. Verified 39 migrations, 35 backend tests, admin component, type checking, changed-hash rollback and identical private readback. The owner must apply and verify before live acceptance.
 
 ## 2026-12-03T22:35:22Z - daniel-authenticator-store-codes
 
@@ -2373,6 +2383,10 @@ Daniel asked Codex to replace the list on the staff KPI page with a visual dashb
 
 **Verified locally.** All 27 frontend suites and 10 CRUD integration tests passed with synthetic data and disposable PostgreSQL 16. Chrome with simulated staff API responses covered nine widths from 320 to 1440 pixels, Admin currency switching, Viewer and Editor visibility, keyboard filtering, missing status data, empty counts, failure and retry. Axe reported no violations in the new overview at 320 and 1440 pixels. Daniel and the team still need to review the change and compare hosted counts with saved records after release. Physical phones, screen readers and live figures remain unverified.
 
+## 2026-12-03T22:53:13Z-daniel-photo-owner-retry
+
+Daniel requested a fresh attempt and a complete owner handoff if blocked. Codex on `daniel/photo-consent-register` verified the corrected AWS identity, private RDS metadata and the project installer restriction. Reconciled Seth’s 104 receipt with [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) and preserved both work logs. The private kit uses the database files from `803dc32`. The extracted local rehearsal verified the 104 to 105 upgrade, restricted privileges, all 14 hashes, rollback on mismatch or withdrawal, and a zero-change replay. No production SQL or deployment ran. Seth owns live review, installation and redacted readback. [Handoff](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer) · [Decision](decisions.md#december-3-intex-connection-and-photo-migration-order) · [Status](status.md#website-photo-source-tracking-under-review).
+
 ## 2026-12-03T22:58:00Z-daniel-editor-picture-publication
 
 **Daniel / Codex · [CMS01](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload) · `daniel/editor-live-media-check`.** Daniel requested a fresh main Admin MFA sign-in and proof that website media and motion survive Save and Publish.
@@ -2413,3 +2427,7 @@ Seth reconnected the private PostgreSQL session for the Home verification. Codex
 Daniel asked Codex to verify CMS01 photo, logo and animation changes on the live site. [PR #87](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/87) from `daniel/editor-live-media-check` shipped with [#88](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/88). Using the [single-picture control](../prototype/EDITOR-GUIDE.md#replace-a-logo-or-picture) kept unrelated private settings out of the public release. An existing Editor session saved, published and restored the header logo. Independent visitors saw only the selected change. All 44 draft fields matched the original after restoration and the synthetic photo and animation page remained archived.
 
 The [release handoff](handoffs/2026-12-03-live-picture-publication.md) records the AWS versions, health, rollback and browser evidence. [Status](status.md#december-3-live-logo-verification) distinguishes the synthetic sign-in checks from the fresh main Admin MFA sign-in still pending with the account holder. This documentation update on `main` records results only.
+
+## 2026-12-03T23:32:26Z-seth-photo-register-107
+
+Seth authorized preparing draft [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) after [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged. Codex reconciled the photo register with current main on `codex/photo-register-107`. The 40 predecessor migrations and photo SQL bytes are preserved. The generated installer and catalog now include 107. PostgreSQL 18.6 verified an upgrade from 106, replay without ledger changes, restricted select-only photo access and retained inquiry grants. Production ledger verification, refreshed private owner package and owner application remain pending. [Decision](decisions.md#december-3-photo-register-follows-inquiry-migrations) · [Owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).

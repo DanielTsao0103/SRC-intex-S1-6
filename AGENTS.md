@@ -128,3 +128,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel clarified that the first QR on the enrollment screen must always be the private account code. Put app installation behind a separate option below it. Device detection determines how to download the app, never whether to show the pairing QR.
 
 - 2026-12-03 — Daniel wants inquiries and their status breakdown first on the KPI dashboard. Keep actual funding, projected funding, estimated burn and runway visible directly below the inquiries. Distinguish verified receipts from estimates and unrestricted cash.
+
+- 2026-12-03 - Daniel clarified that Ivy imported the 11 SR&C website photos through e3676cc. A code co-author is not proof of photo origin. Keep the private confirmation file outside public Git history. Organizational approval and individual or guardian releases are separate records. Retain public license attribution.

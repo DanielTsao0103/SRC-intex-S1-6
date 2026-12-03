@@ -1202,3 +1202,13 @@ The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture
 **Verified on AWS.** [CMS01 shipped with #88](handoffs/2026-12-03-live-picture-publication.md). Staff published just the saved header logo. Fresh visitors saw it at 390 and 1280 px, then saw the original after restoration. The private draft matched all 44 original fields. The synthetic photo and animation page remained archived.
 
 The employee sign-in form was reachable and synthetic checks passed on the release package. The account holder still needs to verify a fresh main Admin MFA sign-in. The [live check](ai-work-log.md#2026-12-03t232213z-daniel-live-picture-publication) used an existing Editor session.
+
+## Website photo source tracking under review
+
+December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 107, private import, reviewed release and hosted readback.
+
+**December 3 follow-up.** The named AWS Core project connection now reaches the INTEX environment and private RDS metadata. Primary stayed on the student account. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) initially used photo migration 105 after the merged ticker migration 104. The [owner import](handoffs/2026-12-03-website-photo-register.md#owner-rollout) still needs a separate database owner session.
+
+**December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
+
+**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production ledger verification, the owner import, and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).

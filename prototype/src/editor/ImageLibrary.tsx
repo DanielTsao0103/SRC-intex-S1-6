@@ -89,6 +89,7 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
   const [alt, setAlt] = useState('');
   const [credit, setCredit] = useState('');
   const [place, setPlace] = useState('');
+  const [permissionRef, setPermissionRef] = useState('');
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -98,7 +99,7 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
   async function choose(file?: File) {
     if (!file) return;
     const token = ++generation.current;
-    setError(''); setData(''); setApproved(false); setAlt(''); setCredit(''); setPlace('');
+    setError(''); setData(''); setApproved(false); setPermissionRef(''); setAlt(''); setCredit(''); setPlace('');
     setName(file.name.replace(/\.[^.]+$/, '').slice(0, 100));
     setBusy('Preparing image…');
     try {
@@ -117,6 +118,7 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
     try {
       const item = await requestJson<ImageMetadata>('POST', '/pages/images', {
         kind, name, alt, credit, place: logo ? 'Organization artwork' : place, approved, noPeople: approved, data,
+        ...(permissionRef.trim() && !logo ? { permissionRef: permissionRef.trim() } : {}),
       });
       add(item);
       // Switching sections mid-upload must never change the newly selected picture.
@@ -144,8 +146,13 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
         onChange={e => setAlt(e.target.value)} /></label>
       <label>Credit or owner<input value={credit} maxLength={200} onChange={e => setCredit(e.target.value)} /></label>
       {!logo && <label>Location<input value={place} maxLength={120} onChange={e => setPlace(e.target.value)} /></label>}
+      {!logo && <label>Private permission reference (optional)
+        <input value={permissionRef} maxLength={120} onChange={e => setPermissionRef(e.target.value)} />
+        <small>Use a file or record ID. Keep names and contact details out of this field.</small>
+      </label>}
       <label className="picture-consent"><input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)} />
         I have permission to publish this {logo ? 'logo' : 'Solomon Islands photo'} and it shows no identifiable people.</label>
+      {!logo && <small>Uploads record your confirmation for admins. Photos of identifiable people need separate consent review.</small>}
       <button type="button" className="button-secondary" onClick={() => void upload()}
         disabled={!approved || !name.trim() || !alt.trim() || !credit.trim() || (!logo && !place.trim())}>
         Upload and use

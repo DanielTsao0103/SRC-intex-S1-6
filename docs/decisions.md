@@ -925,3 +925,17 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 no-reply confirmations
 
 **Confirmed direction from Daniel.** Release the site with required email collection. Use a service-managed no-reply sender and exclude the organization’s Gmail account. This supersedes earlier monitored-reply copy. Use the private form for details. Staff alerts are optional when no suitable address is available. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
+
+## Website photo approval and personal releases
+
+December 3, 2026 · Daniel · CONS01. Daniel confirmed the SR&C origin of Ivy’s 11 imports and requested database monitoring. Track reported website approval separately from personal and guardian grants. Keep the owner import private, preserve public license credits and isolate fictional examples from publication. [Evidence and implementation](handoffs/2026-12-03-website-photo-register.md).
+
+## December 3 INTEX connection and photo migration order
+
+Daniel authorized reconnecting the INTEX-specific AWS Core link while leaving Primary unchanged. Verify the effective identity before each operation. Keep deployment access separate from database ownership. The unpublished photo register follows the merged ticker migration as 105. [Checks and owner handoff](handoffs/2026-12-03-website-photo-register.md#december-3-follow-up-on-aws-access-and-migration-order).
+
+Daniel requested a retry and a private handoff to Seth if the installer still requires an owner. Keep the existing caller check and transfer the verified batch separately from the public PR. [Retry evidence](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer).
+
+## December 3 photo register follows inquiry migrations
+
+**Confirmed by Seth.** After PR 90 merged, keep its 105 and 106 files and append the unchanged photo migration as 107. This supersedes the earlier proposed photo slot. Verify the production ledger before a separate owner application. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).

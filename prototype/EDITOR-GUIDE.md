@@ -130,3 +130,7 @@ A local build without the hosted editor uses **Publish (demo)**. Reloading clear
 Custom pages move to **Deleted pages** and can be restored as private drafts, including their versions. Published custom pages must first be archived and that archive published. If an old address has been reused, restore to another valid address. Only explicit **Delete forever** removes the recovery copy. Built-in pages can be archived except Home; they cannot be permanently deleted. Limits are 40 active and 40 deleted pages.
 
 In **Navigation**, choose a website page, rename its label, move it up/down or remove it. Custom HTTPS links are supported. Main navigation and footer each allow ten links. Publish new pages before their menu links; settings publication rejects missing/unpublished/archived destinations. Larger or long-label menus use the compact Menu control.
+
+## Check a website photo’s permissions
+
+On the connected site, open **Admin → Image consent → Website photos**. Search by photo name, source or permission reference. Choose **Reload consent records** to see another editor’s latest uploads. A photo upload records the staff member’s confirmation immediately, even before a page is published. Only enter an internal file ID in the private reference box. The credit and location can appear publicly. Photos showing identifiable people require separate review. The standalone demo has fictional records.

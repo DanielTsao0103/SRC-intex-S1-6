@@ -74,7 +74,6 @@ function PillarGrid() {
     )}</div>
     {cards.map(({ slot, name, picture }) => picture &&
       <p key={slot} className="content-note">{name} · {pictureCredit(picture)}</p>)}
-    
   </>;
 }
 
