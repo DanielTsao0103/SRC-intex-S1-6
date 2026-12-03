@@ -1,5 +1,7 @@
 # SR&C live backend audit
 
+**Latest follow-up.** The [five-round hosted QA handoff](2026-12-03-five-round-hosted-qa.md) records the subsequent staff, field, publishing and inquiry releases through `1036c8f`. The entries below preserve what was observed on each earlier version.
+
 ## Hosted field training verified
 
 On December 2, 2026, Mountain time, the course site deployed `c83a4e5` from [PR #36](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/36). Elastic Beanstalk reported Ready and Green, and RDS was available. The deployment verified the running version, database readiness and staff setup. The previous application version was `9f3fbf5`. [Release run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47039241534)

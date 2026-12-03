@@ -1,5 +1,9 @@
 # Project status
 
+## Five hosted QA rounds
+
+**Verified result, December 3 UTC.** [Release 1036c8f and five repeatable checks](handoffs/2026-12-03-five-round-hosted-qa.md) supersede the earlier review and pending-hosted notes below for inquiry follow-up, repeat submissions, staff totals, page drafts and field recovery. All six release runs passed. AWS reported Ready / Green and RDS available. Both synthetic inquiry batches were archived and all four testers disabled. The hosted consent list was empty. Withdrawal and linked-copy checks used local fixtures only. Two brief HTTP 502 interruptions recovered after reload. [Release and rollback](handoffs/2026-12-03-five-round-hosted-qa.md#release-history-and-rollback)
+
 ## Repeat inquiry contact fix under review
 
 Two concurrent requests reproduced duplicate contacts. With the fix, six local browser submissions shared one contact while retaining six conversations. Hosted verification is pending. [CRM01 evidence](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)

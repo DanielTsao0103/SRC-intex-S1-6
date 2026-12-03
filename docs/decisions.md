@@ -573,3 +573,9 @@ Next: restore a working scoped migration login through the existing administrato
 ### 2026-12-03T05:21:29Z · Field receipts after recovery
 
 **Implementation decision for Daniel’s QA request.** Local queue membership changes on restore. Match a saved receipt against the record, operation and exact capture to distinguish a delivered copy from a new draft. Keep changed data eligible for a separate revision. [Recovery procedure](handoffs/field-training-access.md#recover-a-delivered-visit).
+
+## December 3 hosted release scope
+
+**Confirmed decision.** Dan authorized the five reviewed changes and the fixes found during QA. The [release record](handoffs/2026-12-03-five-round-hosted-qa.md#release-history-and-rollback) supersedes the review-only status of the editor, consent, staff, inquiry and field changes. The editor release included consent and the linked-copy fix together so duplicating a page cannot detach protected media history. Restoring an unchanged field capture preserves its receipt. A new inquiry keeps a separate conversation even when one eligible public contact matches.
+
+**Verification boundary.** The [five rounds](handoffs/2026-12-03-five-round-hosted-qa.md#run-the-five-checks-again) used independent hosted readbacks and isolated SQL fixtures. The empty live grant list leaves real withdrawal untested. A browser receipt alone cannot establish the number of people stored in the hosted database. No requirement or infrastructure change was made.
