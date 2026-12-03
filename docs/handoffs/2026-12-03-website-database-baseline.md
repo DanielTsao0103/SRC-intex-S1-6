@@ -89,3 +89,19 @@ A fresh visitor tab showed the empty Education results and count messages. The d
 | Released Education entries | `0` |
 
 The browser showed the missing-count state. The zero is the API’s empty-set sum. The deployed approval projection returned no individual observation for a row match. Independent SQL remains open: the workstation timed out on the private database socket, and the existing VPC CloudShell could not reach its credential-service and TLS certificate prerequisites. Production data and access settings were untouched. The earlier PostgreSQL 18.6 receipt above covers the populated synthetic case in isolation.
+
+## Home program figures
+
+Home reads one aggregate response from `GET /api/v1/public/field/program-figures` and refreshes every minute while visible. The API uses the existing field release approval rules and reads PostgreSQL as `intex_app`. It returns only the three aggregate values. Missing approved counts return `null` and display an empty state for that figure. A recorded zero displays as zero.
+
+The education and basic-needs figures count service instances, which can include repeat service. The jobs figure sums the latest eligible month-end paid headcount per reporting business. Enrollment, water-station totals and organization-wide employment each need their own approved source. Home uses new editor keys for the overview copy formerly containing static statistics, so legacy saved overrides of those paragraphs do not restore the old figures.
+
+In disposable PostgreSQL 18.6, a recorder submitted labeled fictional observations through the app API and a separate Admin independently approved and released them. Fresh signed-out browser tabs matched the API to an independent read-only SQL read of the redacted release rows.
+
+| Fixture measure | Redacted released rows | Home and public API |
+| --- | --- | --- |
+| Education service instances | 27 | 27 |
+| Basic-needs service instances | 0 | 0 |
+| Paid employees | October 2026: 4. November 2026: 8. | 8 |
+
+Before explicit release, and again after withdrawal through the app API, the public API returned three nulls and fresh Home tabs showed all three empty states. The build and browser checks used no production data. AWS deployment and a live browser-to-production match remain pending review.

@@ -2,12 +2,14 @@ import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
 import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
+import { hostedEditor } from '../../editor/hosted';
 import { ServiceGallery } from './Journeys';
 import { useId, useState } from 'react';
 import { DeferredPhoto } from '../../components/DeferredPhoto';
 import { pictureCredit, pictureProps, useSectionPictures } from '../../components/SitePictures';
 import { Reveal } from '../../components/Reveal';
-import { pillars, resultsMessage, type InquiryType } from '../../fixtures/public';
+import { pillars, type InquiryType } from '../../fixtures/public';
+import { useTickerSnapshot } from '../../data/measurementTickers';
 import { zeffyDonationUrl } from '../../config/donations';
 import { Marked } from '../../components/Needed';
 
@@ -17,8 +19,15 @@ const paths: { id: string; name: string; detail: string; title: string; descript
   { id: 'business', name: 'Businesses & NGOs', detail: 'Build something together', title: 'Different strengths. Shared purpose.', description: 'Offer expertise, in-kind support or a partnership. SR&C is planning its own businesses, including a café and shave ice shop and a farming and gardens project.', items: ['Introduce your organization', 'Share your interests and capabilities', 'Explore the right partnership'], type: 'business' },
   { id: 'volunteer', name: 'Volunteers', detail: 'Give your time', title: 'Your time could open a door.', description: 'Tell us how you could volunteer. ADDITIONAL INFO NEEDED: open volunteer roles and availability.', items: ['Tell us what you would like to contribute', 'Share your skills and interests', 'Ask about future opportunities'], type: 'volunteer/mentor' },
 ];
-const descriptions = ['977 children and youth in school this year, with school fees paid from nursery to Form 7.', '105 water and sanitation stations built, serving 450+ people, plus home repair and food support.', '110 local employees, and new SR&C-owned businesses being planned.'];
+const descriptions = ['School fees and supplies help children and youth stay in school.', 'Clean water, sanitation, home repairs and food support help families meet basic needs.', 'Local crews do the work, and SR&C is planning businesses to create employment.'];
 const photos = ['education-kids', 'water-tank-workers', 'field-officers'] as const;
+const programFigures = [
+  { key: 'educationServices', label: 'Recorded education service instances', empty: 'No released education service counts yet.' },
+  { key: 'basicNeedsServices', label: 'Recorded basic-needs service instances', empty: 'No released basic-needs service counts yet.' },
+  { key: 'paidEmployees', label: 'Paid employees at reporting businesses', empty: 'No released paid employee counts yet.' },
+] as const;
+type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null>;
+const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null };
 const questions = [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
@@ -57,7 +66,7 @@ function PillarGrid() {
           <div className="pillar-number">0{index + 1}</div>
           <div className="pillar-caption">
             <EditableElement id={`${slot}-title`} as="h3">{name}</EditableElement>
-            <EditableElement id={`${slot}-description`} as="p">{descriptions[index]}</EditableElement>
+            <EditableElement id={`${slot}-overview`} as="p">{descriptions[index]}</EditableElement>
             <EditableElement id={`${slot}-action`} as="a" className="text-link" href={`#/pillars/${slug}`}>Explore {name.toLowerCase()} <span aria-hidden="true">→</span></EditableElement>
           </div>
         </article>
@@ -72,18 +81,33 @@ function PillarGrid() {
 function AccountabilitySection() {
   const pictureFor = useSectionPictures();
   const picture = pictureFor('accountability-background');
-  return <section className="accountability-section">
+  const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures', 60_000, hostedEditor);
+  const data = hostedEditor ? snapshot : emptyProgramFigures;
+  return <section className="accountability-section" aria-label="Program results">
     <DeferredPhoto {...pictureProps('accountability-background', 'Accountability background', picture, 'island-coast')}
       className="landscape" width={1800} height={1200} decoding="async" />
     <div className="night-shade" />
     <Reveal>
       <EditableElement id="accountability-kicker" as="p" className="section-kicker">Results and accountability</EditableElement>
       <EditableElement id="accountability-heading" as="h2">Good intentions.<br /><em>Clear evidence.</em></EditableElement>
-      <EditableElement id="accountability-description" as="p">Headline results as of November 2026, from SR&C program data. Funding is reported monthly to donors and authorities.</EditableElement>
+      <EditableElement id="accountability-overview" as="p">These figures come from reviewed and released field records.</EditableElement>
       <EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement>
     </Reveal>
-    <div className="accountability-grid">{[['977', 'children and youth in school'], ['105', 'water and sanitation stations built'], ['110', 'local employees']].map(([number, label]) => <Reveal key={label}><h3>{number}</h3><p>{label}</p></Reveal>)}</div>
-    <p className="content-note">{resultsMessage} Funds raised and spent: <mark className="needed">ADDITIONAL INFO NEEDED</mark> · <a href="#/impact">See the impact map</a></p>
+    {failed ? <div className="accountability-grid">
+      <p role="status">Program results are unavailable.</p>
+      <button type="button" className="pill pill-white" onClick={retry}>Retry loading program results</button>
+    </div> : !data ? <div className="accountability-grid"><p role="status">Loading program results…</p></div>
+      : <dl className="accountability-grid">{programFigures.map(({ key, label, empty }) => {
+        const value = data[key];
+        return <div key={key} className="accountability-figure">
+          <dt>{label}</dt>
+          <dd className={value === null ? undefined : 'accountability-value'}>
+            {value === null ? empty : BigInt(value).toLocaleString('en')}
+          </dd>
+        </div>;
+      })}</dl>}
+    {data && <p className="content-note">Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
+    <p className="content-note"><a href="#/impact">See the impact map</a></p>
     {picture && <p className="content-note">{pictureCredit(picture)}</p>}
   </section>;
 }
@@ -109,7 +133,7 @@ export function Home({ headline }: { headline: string }) {
       <PillarGrid />
     </section>
 
-    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body">About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
+    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><EditableElement id="islands-overview" as="p">SR&amp;C works with families and young people in the Solomon Islands who face barriers to education, basic services and employment.</EditableElement></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
 
     <SupportSection />
 
