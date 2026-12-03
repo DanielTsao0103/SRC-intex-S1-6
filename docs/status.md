@@ -890,3 +890,7 @@ Verified during the December 2 check that the production staff setup endpoint re
 ## Integrated inquiry branch verification
 
 The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.
+
+## December 2 live backend audit
+
+**Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
