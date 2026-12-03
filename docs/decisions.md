@@ -1,5 +1,11 @@
 # Decision register
 
+## Employee MFA coverage update
+
+**December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. Linked versus active totals are Admin 0/3, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.
+
+**Still blocked.** Management must privately verify all four usernames, roles and invitation destinations. The identity administrator verifies or invites each approved employee and confirms the canonical username and immutable provider subject. Seth’s database owner links the existing records and returns fresh aggregate coverage. The release operator needs an exact isolated HTTPS origin, approved test identities and an independent recovery operator. Rehearse linked Admin access, invitation, first password change, authenticator enrollment, fresh code after sign-out, role access, lost-phone recovery, application and staff readiness, and rollback with MFA intact. The [pinned handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/blob/ad34d2b2f6f4b382456b85623c73c3c0eba46009/docs/handoffs/2026-12-03-in-app-staff-mfa.md#seth-and-the-database-owner) governs the release process. Daniel owns the cutover. No activation is authorized by this update.
+
 ## December 3, 2026 - Staff MFA readiness review
 
 **Team update from Seth, relayed by Daniel.** Seth reports a production staff pool and confidential client. This supersedes the earlier staging-only inventory for planning. Verify the existing resources and runtime permissions before considering any provisioning. Seth’s agent owns the database work. The [course brief](sources/2026-12-01/brief.txt#L90) requires staff MFA. The employee-only form and in-app authenticator are Daniel’s implementation choice.
