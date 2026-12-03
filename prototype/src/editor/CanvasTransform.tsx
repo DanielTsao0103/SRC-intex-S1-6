@@ -5,8 +5,21 @@ import { contentBox, peerElements, snapBox, measureGaps, formatMeasure, defaultC
 import type { EditingPreview, ElementSelection } from './PageComposer';
 
 export function readElement(element:HTMLElement):ElementSelection {
- const style=element.ownerDocument.defaultView!.getComputedStyle(element);
- return {id:element.dataset.editId!,text:element.textContent||'',href:element.getAttribute('href')||undefined,field:element.dataset.editField as 'title'|'body'|undefined,kind:element.dataset.editKind==='decoration'?'decoration':'text',label:element.getAttribute('aria-label')||element.textContent?.trim().slice(0,60)||element.dataset.editId!,width:element.offsetWidth||parseFloat(style.width),height:element.offsetHeight||parseFloat(style.height),fontSize:parseFloat(style.fontSize)};
+ const style = element.ownerDocument.defaultView!.getComputedStyle(element);
+ const isImage = element.dataset.editKind === 'image';
+ // Decorative arrows and icons stay attached to the control, outside its editable label.
+ const copy = element.cloneNode(true) as HTMLElement;
+ copy.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
+ copy.querySelectorAll('br').forEach(node => node.replaceWith('\n'));
+ const text = copy.textContent?.trim() || '';
+ return {
+   id: element.dataset.editId!, text, href: element.dataset.editField === 'button' ? undefined : element.getAttribute('href') || undefined,
+   field: element.dataset.editField as ElementSelection['field'],
+   kind: isImage ? 'image' : element.dataset.editKind === 'decoration' ? 'decoration' : 'text',
+   label: element.getAttribute('aria-label') || element.getAttribute('alt') || text.slice(0,60) || (isImage ? 'Section photo' : element.dataset.editId!),
+   width: element.offsetWidth || parseFloat(style.width), height: element.offsetHeight || parseFloat(style.height),
+   fontSize: parseFloat(style.fontSize),
+ };
 }
 interface Rect { left:number;top:number;width:number;height:number }
 /** Keep transient pointer movement out of history; commit exactly once on pointer-up. */

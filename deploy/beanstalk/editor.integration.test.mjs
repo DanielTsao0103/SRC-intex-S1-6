@@ -8,6 +8,7 @@ import { createAccount, createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
 import { consentFixture } from './consent.fixture.mjs';
+import { staticEditorPages } from '../../prototype/src/editor/registryData.ts';
 import { initialEditor, initialSite, blankSection } from '../../prototype/src/editor/model.ts';
 
 test('editor persists private drafts, explicitly publishes and preserves public aliases', async t => {
@@ -150,6 +151,23 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await read('/')).page, null);
   assert.equal((await request('/pages/home/publish', admin, { version: 2, revision: 2 })).status, 200);
   assert.equal((await read('/')).page.document.sections.length, home.sections.length);
+
+  await t.test('story photos use approved library images without changing the registered fields', async () => {
+    const story = staticEditorPages().about.draft;
+    const save = version => request('/pages/about/draft', editor, { version, document: story });
+    const release = (version, revision) => request('/pages/about/publish', admin, { version, revision });
+    story.sections[0].image = 'education-kids';
+    assert.equal((await save(0)).status, 422);
+    story.sections[0].image = 'palm-island';
+    assert.equal((await save(0)).status, 200);
+    assert.equal((await read('/about')).page, null);
+    assert.equal((await release(1, 1)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+    delete story.sections[0].image;
+    assert.equal((await save(2)).status, 200);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+  });
 
   await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {
     const otherAdmin = await login('Admin', 'Two');

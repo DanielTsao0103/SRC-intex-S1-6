@@ -1,5 +1,6 @@
-// End-to-end DOM simulation of the local editor contract; iframe rendering is browser-checked.
+// End-to-end DOM simulation of the local editor contract; pointer geometry is browser-checked.
 import assert from 'node:assert/strict';
+import { displayedSection, initialEditor } from '../src/editor/model.ts';
 import { createRequire } from 'node:module';
 import { readFileSync,readdirSync } from 'node:fs';
 const {JSDOM}=createRequire(import.meta.url)('jsdom');
@@ -53,4 +54,69 @@ await route('/admin/content');await set('View as','Viewer');assert.equal(d.query
 await set('View as','Editor');await set('Headline draft','<img src=x onerror=alert(1)>');await click(button('Save draft'));await click(button('Publish (demo)'));await route('/');assert.equal(d.querySelector('h1').textContent,'<img src=x onerror=alert(1)>');assert.equal(d.querySelectorAll('h1 img').length,0);
 await route('/admin/content');await click(button('Reset demo'));assert.equal(field('Headline draft').value,'Rising Together, Caring Forever');assert.equal(outline().length,originalSections);await route('/work-with-us');assert.ok(d.querySelector('h1').textContent.includes('Help families'));
 console.log('PASS Viewer read-only, Editor publication, literal text rendering, Reset across all pages and no storage/network calls.');
+
+const priorities = initialEditor().donor.draft.sections.find(section => section.slot === 'priorities');
+const legacy = { ...priorities, title: 'Three connected\npriorities.', body: 'Each one helps families stand on their own.' };
+assert.deepEqual(displayedSection(legacy), priorities);
+const elements = { 'work-paths-heading': { text: 'Earlier canvas edit' } };
+assert.equal(displayedSection({ ...legacy, elements }).title, 'Earlier canvas edit');
+assert.equal(displayedSection({ ...legacy, elements, title: 'Later inspector edit' }).title, 'Later inspector edit');
+assert.equal(displayedSection({ ...legacy, title: undefined }).title, undefined);
+
+// JSDOM does not load srcDoc. Trigger the normal iframe preparation before
+// exercising the preview, the inspector and visitor view in the same session.
+await route('/admin/content');
+const frame = d.querySelector('iframe[title="Website preview"]');
+frame.contentWindow.scrollTo = () => {};
+frame.dispatchEvent(new w.Event('load'));
+await settle();
+const canvas = frame.contentDocument;
+const target = id => canvas.querySelector(`[data-edit-id="${id}"]`);
+async function edit(id, expected, next) {
+  await click(target(id));
+  assert.equal(field('Element text')?.value, expected, id);
+  await set('Element text', next);
+  assert.ok(target(id).textContent.includes(next), id);
+}
+await edit('hero-wordmark', 'Solomon Rise and Care', 'A synthetic masthead');
+assert.equal(canvas.querySelector('h1').textContent, 'Rising Together, Caring Forever');
+await click(target('faq-about-question').nextElementSibling);
+assert.ok(target('faq-about-answer').closest('details').open);
+await click(target('faq-about-answer'));
+assert.equal(field('Element text').value, target('faq-about-answer').textContent);
+await edit('donate-action', 'Donate', 'Support a family');
+assert.equal(target('donate-action').getAttribute('href'), '#/work-with-us');
+assert.equal(target('donate-action').querySelector('[aria-hidden="true"]').textContent, '→');
+await click(target('field-image'));
+assert.equal(canvas.querySelector('.canvas-transform'), null, 'Choosing a photo must not start a drag');
+await set('Page', 'donor');
+await edit('choose-path-action', 'Choose your path', 'Show the options');
+assert.equal(target('choose-path-action').tagName, 'BUTTON');
+assert.equal(target('choose-path-action').querySelector('[aria-hidden="true"]').textContent, '↓');
+await edit('work-paths-heading', 'Three ways to work with SR&C.', 'Three partnerships');
+assert.equal(field('Heading').value, 'Three partnerships');
+await set('Supporting text', 'A synthetic introduction');
+assert.equal(target('work-paths-description').textContent, 'A synthetic introduction');
+await edit('work-path-donor-extra', 'Representing an institutional funder?', 'For institutions');
+assert.equal(target('work-path-donor-extra').getAttribute('href'), '#/inquiry?type=funder');
+for (const [page, id] of [['about','about-accountability-action'], ['university','university-inquiry-action'],
+  ['businesses','business-inquiry-action'], ['mission-video','mission-about-action'],
+  ['education','pillar-education-support'], ['needs','pillar-basic-needs-support'], ['jobs','pillar-job-creation-support']]) {
+  await set('Page', page);
+  const action = target(id);
+  assert.ok(action?.getAttribute('href'), id);
+  await click(action);
+  assert.equal(field('Link destination')?.value, action.getAttribute('href'));
+  assert.equal(canvas.querySelector('.story-results [data-edit-id], .sample-note [data-edit-id], .needed [data-edit-id]'), null);
+  if (!['businesses','university'].includes(page)) assert.equal(target('field-image').dataset.editKind, 'image');
+}
+await set('Page','contact');
+await edit('contact-volunteer-action','Open the inquiry form','Introduce yourself');
+assert.equal(target('contact-volunteer-action').closest('a').getAttribute('href'), '#/inquiry?type=volunteer%2Fmentor');
+await click(button('Save draft'));
+await click(button('Publish (demo)'));
+await route('/contact');
+assert.equal(d.querySelector('[data-edit-id="contact-volunteer-action"]').textContent, 'Introduce yourself ↗');
+assert.equal(d.querySelector('[data-edit-id="contact-donor-action"]').textContent, 'Open the inquiry form ↗');
+console.log('PASS canvas label editing, fixed arrows, in-page action, image selection, field bindings, static-page links and independent contact cards.');
 console.log('LIMIT: prototype state guards are not server authorization; browser test covers iframe selection/rendering.');w.close();
