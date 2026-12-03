@@ -10,6 +10,7 @@ import {
   type Box,
   type AlignAction,
 } from './alignment';
+import { MotionInspector } from './MotionInspector';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { focusAdminHeading } from '../app/focusAdminHeading';
@@ -1034,6 +1035,23 @@ function EditorCanvas({ images }: { images?: string[] }) {
                 ))}
               </select>
             </label>
+          )}
+          {element && (
+            <MotionInspector
+              key={[pageId, selected.id, element.id].join('/')}
+              motion={override?.motion}
+              disabled={!editable}
+              showCanvas={() => { if (narrowCanvas()) setPanel('canvas'); }}
+              target={() => previewDocument()?.querySelector<HTMLElement>(
+                `[data-section-id="${selected.id}"] [data-edit-id="${element.id}"]`,
+              )}
+              change={(motion) => {
+                const next = { ...override };
+                if (motion) next.motion = motion;
+                else delete next.motion;
+                setOverride(element.id, next);
+              }}
+            />
           )}
           {element && element.kind !== 'image' && (
             <div className="element-inspector">
