@@ -7,6 +7,7 @@ export interface LocalRecord {
   savedAt: string;
   status: 'local-draft' | 'queued';
   data: FieldDraft;
+  training?: { staffId: string; projectId: string };
   // Optional additive fields preserve existing v1 text-only drafts without a destructive migration.
   location?: CapturedLocation;
   photos?: LocalPhoto[];

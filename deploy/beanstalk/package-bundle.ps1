@@ -41,6 +41,8 @@ try {
         $relative = $file.FullName.Substring($dist.Length + 1).Replace('\', '/')
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file.FullName, "dist/$relative")
     }
+    $training = Join-Path $PSScriptRoot 'field-training.mjs'
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $training, 'field-training.mjs')
 } finally {
     $bundle.Dispose()
 }

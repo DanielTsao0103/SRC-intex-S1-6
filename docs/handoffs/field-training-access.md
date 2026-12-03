@@ -1,0 +1,36 @@
+# How to run a private SR&C field practice visit
+
+Use the [staff sign-in](https://solomonriseandcare.1-06.is404.net/#/login). You do not need an AWS login, database connection or GitHub password to use the app. Use fictional information only. The private practice project uses a generated note and simulated coordinates at (0, 0). A review does not publish a visit or update public totals.
+
+## Get access or recover it
+
+1. A current site Admin opens [Field review](https://solomonriseandcare.1-06.is404.net/#/admin/field-review) and reads **Field training**. The saved panel identifies the recorder and reviewer usernames, including whether either employee is disabled. This is the authoritative list for this environment.
+2. In [Employees & roles](https://solomonriseandcare.1-06.is404.net/#/admin/employees?task=directory), find those exact usernames. Use **Reset password** for each tester who needs a new password. Use different generated passwords. Share each one privately with its assigned tester through a password manager. Enable the accounts only while supervised testing is underway. Both use the Editor role, which also grants ordinary Editor access elsewhere in the app.
+3. Sign in to the two accounts in separate browser profiles or on different devices. Two tabs in the same profile normally share one login. The main Admin can stay signed in separately.
+4. After testing, disable both training accounts in the directory. Reload and check for **Disabled**. The pairing and review history remain available for the next exercise. Repeat step 2 for the next session.
+
+A site Admin can issue a new password without knowing the old one. The existing login system stores a salted password verifier. Keep passwords, recovery codes, cookies, access keys and database credentials out of this public repository, task cards and screenshots. If no Admin can sign in, contact the designated course environment owner for account recovery. Never share a personal AWS login.
+
+## First setup only
+
+If a pair is already displayed, reuse it. Otherwise the Admin creates two dedicated Editor employees in **Employees & roles**. Give each a unique username starting with `training.` and a clear display name indicating recorder or reviewer. In **Field review**, select the two roles, verify the names, check the confirmation and choose **Set up field training**. Reload and verify both names. The pair is fixed for this course environment. Reset credentials or re-enable these same accounts if a tester changes.
+
+## Send and review
+
+1. The recorder opens the [field app](https://solomonriseandcare.1-06.is404.net/field/), then **Review & send** and **Check database connection**. Use **Queue training visit** once. This saves a fictional record on that browser. It uses no personal GPS or camera.
+2. Choose **Send training visit** while online. Wait for a server receipt. If the response is lost, use **Retry pending visit** on the same device. Reload and check the connection again to see the saved revision.
+3. The reviewer opens **Field review** and chooses **Load database visits**. Match the entry and revision, enter a review reason and approve or reject the saved visit. Ignore the separate simulated example.
+4. The recorder reopens **Field review**, loads visits and verifies the same revision, decision and reason. A device-local queue alone does not establish delivery.
+
+## If a step is missing
+
+- **Wrong screen or account** — sign out and check the selected username. Reopen the field app while online after closing other field tabs so an older offline version can finish updating. Preserve browser data while any drafts remain unsent.
+- **No setup panel** — confirm the site Admin is signed in and the course release is active. The package enables `FIELD_TRAINING_ENABLED`. Explicit environment overrides take precedence. The separately configured operational service, `FIELD_CONNECTION_ENABLED`, takes priority over practice mode.
+- **Unable to connect** — the Admin checks that both selected accounts are active Editors. A Viewer, an unlinked employee or the setup Admin cannot send or decide a practice visit. Do not guess database identifiers.
+- **Real program data** — this exercise covers private text visits only. General operations need [separate approved identity links and project assignments](2026-12-02-drew-field-database-connection.md). Photos, stories, people counts and business metrics continue to use device storage.
+
+## Maintainer notes
+
+The Admin setup uses `GET` and `POST /api/v1/field-training`. The transaction creates two dedicated project identities and a planned Education project. It records the explicit pair and setup actor once. There is no separate login credential on those project identities. Retries reuse the saved pairing. The deployment performs no enrollment on startup.
+
+The standard bootstrap, queue, receipt, visit and review services keep practice entries separate from operational work. Training is restricted to this project, generated test coordinates and one assigned recorder and reviewer. For a temporary pause disable the two directory accounts. To turn off the training feature across the environment, the environment owner can set `FIELD_TRAINING_ENABLED=false` and verify that setup disappears. Preserve existing records and local drafts.

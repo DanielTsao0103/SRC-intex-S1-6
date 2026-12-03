@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { enroll, projectRef, readPair, setupStatus, trainingAccess } from './field-training.mjs';
 
 export class FieldError extends Error {
   constructor(status, code, details = {}) { super(code); Object.assign(this, { status, code, details }); }
@@ -36,11 +37,13 @@ async function audit(query, who, action, ref) {
   await query(`INSERT INTO src_course.audit_event(event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
     VALUES($1,$2,$3,'field_revision',$4,clock_timestamp(),$3)`, [randomUUID(),who,action,ref]);
 }
-async function targetExists(query, body) {
+async function targetExists(query, body, practice) {
   const sql = body.targetKind==='project'
-    ? `SELECT 1 FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.project_id=$1 AND m.pillar_code=$2 AND p.archived_at IS NULL FOR SHARE OF p,m`
+    ? `SELECT 1 FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.project_id=$1 AND m.pillar_code=$2 AND p.archived_at IS NULL AND (p.project_ref=$3)=$4 FOR SHARE OF p,m`
     : `SELECT 1 FROM src_course.business p JOIN src_course.business_pillar m USING(business_id) WHERE p.business_id=$1 AND m.pillar_code=$2 AND p.archived_at IS NULL FOR SHARE OF p,m`;
-  if (!(await query(sql,[body.targetId,body.pillar])).rowCount) problem(422,'invalid_target');
+  const values = [body.targetId, body.pillar];
+  if (body.targetKind === 'project') values.push(projectRef, practice);
+  if (!(await query(sql,values)).rowCount) problem(422,'invalid_target');
 }
 function readAccountMap() {
   try {
@@ -49,11 +52,20 @@ function readAccountMap() {
     return value;
   } catch { return {}; }
 }
-export function registerField(router, { requireStaff, fail }, database, { enabled = process.env.FIELD_CONNECTION_ENABLED === 'true', accountMap = readAccountMap() } = {}) {
+export function registerField(router, { requireStaff, fail }, database, { enabled = process.env.FIELD_CONNECTION_ENABLED === 'true', accountMap = readAccountMap(),
+  trainingEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' } = {}) {
+  // General operator mapping takes precedence. Never mix a training visit into the operational inbox.
+  const practice = !enabled && trainingEnabled;
+  const prefix = practice ? 'field-training:' : 'field-web:';
+  async function access(query, staff, write = false) {
+    const training = practice ? await trainingAccess(query, staff, problem, write) : null;
+    const who = await actor(query, staff, training?.map ?? accountMap, write);
+    return { who, training };
+  }
   const gate = requireStaff({roles:['Admin','Editor']});
   const writeGate = requireStaff({roles:['Admin','Editor'],write:true});
   const handle = fn => async(req,res) => {
-    if (!enabled) return fail(res,503,'field_connection_disabled');
+    if (!enabled && !practice) return fail(res,503,'field_connection_disabled');
     if (req.method!=='GET' && req.get('x-field-staff-id')!==req.session.user.id) return fail(res,409,'field_account_changed');
     try { await fn(req,res); }
     catch(error) {
@@ -63,12 +75,25 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       return fail(res,503,'unavailable');
     }
   };
+  router.get('/field-training', requireStaff({roles:['Admin']}), async (_req, res) => {
+    try {
+      const pair = practice ? await readPair(database.query) : null;
+      res.set('Cache-Control','no-store').json(setupStatus(practice, pair));
+    } catch { fail(res,503,'unavailable'); }
+  });
+  router.post('/field-training', requireStaff({roles:['Admin'],write:true}), handle(async (req,res) => {
+    if (!practice) return fail(res,409,'field_connection_disabled');
+    const pair = await database.transaction(query => enroll(query, req.body, req.session.user.id, problem));
+    res.json(setupStatus(true, pair));
+  }));
   router.get('/field/bootstrap', gate, handle(async(req,res)=> {
-    const actorId=await actor(database.query,req.session.user,accountMap);
+    const { who: actorId, training } = await access(database.query,req.session.user);
+    if (training) return res.json({ actorId, staffId:req.session.user.id, trainingRole:training.role,
+      targets:[training.target], supportedTypes:['visit'], mediaSupported:false });
     const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar
-      FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL
+      FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL AND p.project_ref<>$1
       UNION ALL SELECT 'business',b.business_id::text,b.name,m.pillar_code FROM src_course.business b JOIN src_course.business_pillar m USING(business_id)
-      WHERE b.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`);
+      WHERE b.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`, [projectRef]);
     res.json({actorId,staffId:req.session.user.id,targets,supportedTypes:['visit'],mediaSupported:false});
   }));
   router.post('/field-entries/sync', writeGate, handle(async(req,res)=> {
@@ -76,15 +101,19 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     const fingerprint=createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const result=await database.transaction(async query=> {
       await query('SET LOCAL search_path=src_course,pg_catalog');
-      const who=await actor(query,req.session.user,accountMap,true);
+      const { who, training } = await access(query,req.session.user,true);
+      if (training && (training.role !== 'recorder' || body.targetKind !== 'project' || body.targetId !== training.target.id ||
+          body.pillar !== 'EDU' || body.latitude !== 0 || body.longitude !== 0 || !body.note.startsWith('[Training] ')))
+        problem(422,'invalid_training_visit');
+      if (!training && body.note.startsWith('[Training] ')) problem(422,'invalid_target');
       await query(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`,['field-client:'+body.clientId]);
       const scope='field-visit:'+who;
       const {rows:[prior]}=await query(`SELECT fingerprint,result FROM src_course.request_receipt WHERE scope=$1 AND request_key=$2`,[scope,body.operationId]);
       if (prior) { if(prior.fingerprint!==fingerprint) problem(409,'operation_reused'); return prior.result; }
-      await targetExists(query,body);
+      await targetExists(query,body,practice);
       let {rows:[entry]}=await query(`SELECT field_entry_id::text AS id,recorded_by::text AS owner,project_id::text,business_id::text,pillar_code,entry_type,entry_ref
         FROM src_course.field_entry WHERE client_uuid=$1 FOR UPDATE`,[body.clientId]);
-      if (entry && (entry.owner!==who || entry.entry_ref!==`field-web:${body.clientId}`)) problem(403,'forbidden');
+      if (entry && (entry.owner!==who || entry.entry_ref!==prefix + body.clientId)) problem(403,'forbidden');
       if (entry && (entry.entry_type!=='visit' || entry.pillar_code!==body.pillar ||
         entry.project_id!==(body.targetKind==='project'?body.targetId:null) || entry.business_id!==(body.targetKind==='business'?body.targetId:null))) problem(409,'entry_identity_changed');
       const {rows:[latest]}=entry ? await query(`SELECT field_revision_id::text AS id,version_no FROM src_course.field_revision WHERE field_entry_id=$1 ORDER BY version_no DESC LIMIT 1`,[entry.id]) : {rows:[]};
@@ -92,7 +121,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       if (!entry) {
         const result=await query(`INSERT INTO src_course.field_entry(client_uuid,entry_ref,entry_type,project_id,business_id,pillar_code,recorded_by,captured_at,synced_at)
           VALUES($1,$2,'visit',$3,$4,$5,$6,$7,clock_timestamp()) RETURNING field_entry_id::text AS id`,
-          [body.clientId,`field-web:${body.clientId}`,body.targetKind==='project'?body.targetId:null,body.targetKind==='business'?body.targetId:null,body.pillar,who,body.capturedAt]);
+          [body.clientId,prefix + body.clientId,body.targetKind==='project'?body.targetId:null,body.targetKind==='business'?body.targetId:null,body.pillar,who,body.capturedAt]);
         entry=result.rows[0];
       }
       const {rows:[revision]}=await query(`INSERT INTO src_course.field_revision(field_entry_id,version_no,base_revision_id,client_operation_uuid,occurred_on,latitude,longitude,location_status,note,created_by,created_at)
@@ -107,7 +136,7 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     res.json(result);
   }));
   router.get('/field-entries',gate,handle(async(req,res)=> {
-    await actor(database.query,req.session.user,accountMap);
+    const { training } = await access(database.query,req.session.user);
     const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
       r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
       coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
@@ -117,7 +146,8 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       JOIN src_course.account a ON a.account_id=e.recorded_by JOIN src_course.person p ON p.person_id=a.person_id
       LEFT JOIN src_course.project pr USING(project_id) LEFT JOIN src_course.business b USING(business_id)
       LEFT JOIN src_course.field_visit_duration d USING(field_revision_id) LEFT JOIN src_course.field_review q USING(field_revision_id)
-      WHERE e.entry_ref LIKE 'field-web:%' AND e.entry_type='visit' ORDER BY r.created_at DESC LIMIT 100`);
+      WHERE e.entry_ref LIKE $1 AND e.entry_type='visit' AND ($2::bigint IS NULL OR e.project_id=$2)
+      ORDER BY r.created_at DESC LIMIT 100`, [prefix+'%', training?.target.id ?? null]);
     res.json({entries});
   }));
   router.post('/field-entries/:id/review',writeGate,handle(async(req,res)=> {
@@ -125,9 +155,11 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     if(!id(req.params.id)||!exactKeys(body,['revisionId','decision','reason'])||!id(body.revisionId)||!['approved','rejected'].includes(body.decision)||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>700) problem(422,'invalid_review');
     const result=await database.transaction(async query=> {
       await query('SET LOCAL search_path=src_course,pg_catalog');
-      const who=await actor(query,req.session.user,accountMap,true);
+      const { who, training } = await access(query,req.session.user,true);
+      if (training && training.role !== 'reviewer') problem(403,'independent_review_required');
       const {rows:[entry]}=await query(`SELECT recorded_by::text AS owner FROM src_course.field_entry
-        WHERE field_entry_id=$1 AND entry_type='visit' AND entry_ref LIKE 'field-web:%' FOR UPDATE`,[req.params.id]);
+        WHERE field_entry_id=$1 AND entry_type='visit' AND entry_ref LIKE $2
+          AND ($3::bigint IS NULL OR project_id=$3) FOR UPDATE`,[req.params.id,prefix+'%',training?.target.id ?? null]);
       if(!entry) problem(404,'not_found');
       if(entry.owner===who) problem(403,'independent_review_required');
       const {rows:[revision]}=await query(`SELECT field_revision_id::text AS id FROM src_course.field_revision WHERE field_entry_id=$1 ORDER BY version_no DESC LIMIT 1`,[req.params.id]);
