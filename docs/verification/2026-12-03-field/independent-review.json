@@ -51,6 +51,12 @@
       "standalone training session refresh/cleanup and account response guards"
     ],
     "result": "No new actionable P1/P2 in read-only final integration review",
-    "limits": "Parent final database/browser reruns are separate evidence"
+    "limits": "Parent final database/browser reruns are separate evidence",
+    "additionalBase": "9dd733c",
+    "additionalChecks": [
+      "Updated authApi cold CSRF/provider logout",
+      "Lost login/logout replies retain uncertain state without automatic replay",
+      "Current training guards and field redirect retained"
+    ]
   }
 }

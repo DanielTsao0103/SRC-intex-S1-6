@@ -1,5 +1,5 @@
 {
-  "baseMain": "6373047",
+  "baseMain": "9dd733c",
   "backend": {
     "tests": 42,
     "passed": 42,
@@ -8,9 +8,9 @@
     "engine": "disposable PostgreSQL 18 plus isolated PGlite for nine password-auth tests"
   },
   "frontend": {
-    "suites": 24,
-    "passed": 24,
-    "scope": "Combined-main regression before final standalone training auth-refresh correction; subsequent typecheck/build and targeted training browser pass verify that correction"
+    "suites": 25,
+    "passed": 25,
+    "scope": "Full regression on final9dd733c integration; shipping build and targeted native training/quota/reload/logout also passed afterward"
   },
   "schema": {
     "migrations": 37,
@@ -22,7 +22,7 @@
     "typecheck": true,
     "normalAndShipping": true,
     "actualReleasePageAssembly": true,
-    "rawFieldInstallBytes": 368203,
+    "rawFieldInstallBytes": 371238,
     "rootAndRepositorySubpathWorker": true
   },
   "independentReviews": 3,
@@ -30,5 +30,13 @@
   "manualWCAG": false,
   "independentHumanAcceptance": false,
   "liveFieldActivated": false,
-  "productionRestore": false
+  "productionRestore": false,
+  "implementationCommit": "79f982734748cf9c64fbd3ed171d25480f267ca7",
+  "githubCI": {
+    "run": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895",
+    "implementationCommit": "79f982734748cf9c64fbd3ed171d25480f267ca7",
+    "database": "success",
+    "windowsPackage": "success",
+    "deploy": "skipped"
+  }
 }

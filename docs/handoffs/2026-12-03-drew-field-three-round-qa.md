@@ -77,3 +77,26 @@ All six accessibility snapshots again scored100;320px review layout had no horiz
 ## Publication status
 
 Final implementation/evidence is committed on the existing task branch and submitted through [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28). Push/check identifiers follow after actual readback. No main merge, field deployment, live migrations or activation is claimed. Main may automatically deploy after a merge, so schema-owner and release review must precede that action.
+
+## Final publication receipt
+
+Recorded December 3, 2026 at09:38:54 UTC.
+
+Teammate main advanced to `9dd733c` with staff draft protection and bounded request handling. Reconciled without application-source conflict, retaining those behaviors and both work histories. The independent reviewer rechecked field login/logout/training against this delta: cold CSRF/provider logout and lost sign-in/out response cases passed with no automatic write replay or new concrete regression. The final **25 frontend suites**, shipping typecheck/build, actual website assembly, training browser, quota/reopen/real-logout browser and worker tests passed. Final raw install budget: **371,238 bytes**. Backend code is unchanged by this last frontend-only main update; the42 local backend tests and37 migration/catalog/runtime checks above remain applicable, and current GitHub CI reran schema/feature tests successfully.
+
+Final shipping measurement on this source:
+
+| Screen | Readable | Encoded page bytes |
+| --- | ---: | ---: |
+| field initial sign-in | 2,491 ms | 135,216 |
+| /impact | 4,015 ms | 270,905 |
+| /admin/field-review | 4,003 ms | 235,003 |
+| /pillars/education | 3,989 ms | 234,618 |
+| /pillars/basic-needs | 3,986 ms | 234,618 |
+| /pillars/job-creation | 4,005 ms | 234,618 |
+
+All six Lighthouse accessibility snapshots scored100 again. Full-page LCP, physical Android, manual WCAG/screen-reader and hosted field acceptance are not established by these automated local results. The ten-entry/actual-admin proof above was performed before this final staff-request wrapper delta; its affected authentication and training paths were rerun separately afterward.
+
+**Pushed implementation:** `79f982734748cf9c64fbd3ed171d25480f267ca7`, [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28). [Current implementation CI47077423895](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895) passed PostgreSQL migrations/restricted CRUD and Windows Beanstalk ZIP; **deployment skipped**. Earlier nondeploy run47077086130 passed36a83e1 before the last reconciliation. Documentation receipts can follow the tested implementation without implying another deployment.
+
+**State:** source pushed, PR read back mergeable; not merged, deployed, owner-applied or enabled. Schema/release review and authorized owner activation remain required. Drew was asked whether an authorized AWS/database owner is now available; absent an answer, no access/approval is inferred. Physical Android availability is still unconfirmed since Drew's earlier “no Android phone” answer. Next owner: schema/AWS operator for102/103/configuration and hosted synthetic acceptance; Drew for device access and independent human tester.
