@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 returning sign-in after recovery
+
+**Verified result.** After signing out of the recovered Viewer account, Daniel signed back in through the regular staff route. CloudTrail recorded the staging client's password step at 08:06:21 UTC and successful authenticator and token requests at 08:06:36 UTC, with no new enrollment in that sign-in. Chrome showed the expected Viewer dashboard before and after reload. This completes the pending check below.
+
+The same person operated both test roles in separate browsers with disposable local staff data. A second person still needs to rehearse the organization's identity check before real employee recovery. No live account was used.
+
 ## December 3 replacement enrollment verified
 
 **Verified result.** After removal of the staging Viewer’s previous factor at 07:51:41 UTC, CloudTrail recorded a new association at 07:53:12 and successful verification for the same subject at 07:53:42. The local client completed its token exchange one second later. Daniel reported successful login. Chrome showed the Recovery Tester dashboard with Viewer access after reload. These are separate from the original administrator’s enrollment and repeat sign-in.

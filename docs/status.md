@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 recovery test passed.** The [recovered Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-returning-sign-in-after-recovery) signed out and signed back in with the replacement authenticator. Chrome retained Viewer access after reload. [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) includes a [first-time installation guide](backend/staff-cognito-mfa.md#first-time-installation). This supersedes the pending staging sign-in checks below. Production still uses password login.
+
 **December 3 replacement enrollment passed.** The [staging Viewer regained access](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-replacement-enrollment-verified). A separate repeat login with the replacement is pending. [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) adds an [authenticator installation guide](backend/staff-cognito-mfa.md#first-time-installation), reconciles the latest staff, editor and inquiry work, and keeps the existing production login mode. Local checks passed. GitHub checks, merge and deployment need separate verification.
 
 **December 3 staging reset succeeded.** The [Viewer reset](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) ended the old app session even after access was restored. Cognito removed only the Viewer’s authenticator. The Admin stayed signed in. Replacement enrollment and a new regular Viewer sign-in are pending. Production was unchanged.
@@ -36,13 +38,13 @@ The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-dece
 
 The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. At initial review the region had zero pools and the deployed login advertised the legacy password flow. The staging update above supersedes that inventory. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
 
-## Fresh connections during rollout
-
-**Verified observation.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
-
 ## Our work navigation review
 
-**Verified on the hosted site.** [Release a43180f](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-a43180f) passed six panel return paths and nine destination checks. Further keyboard inspection found clipping in landscape. The [local follow-up](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression) passed all 48 action visibility checks. Hosted confirmation of the follow-up is pending. Physical-device and screen-reader acceptance remain open.
+**Verified on the hosted site.** [Release 76659a7](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-76659a7) kept all 24 focused actions fully visible across four viewport sizes. The rollout recorded 1,140 successful fresh HTTP checks, 130 successful donor journeys and 69 landscape rounds. Only the 40 rounds on the prior version showed clipping. The earlier archived inquiry still appeared once with its original details. Physical-device and screen-reader acceptance remain open.
+
+## Fresh connections during rollout
+
+**Verified observation on #48.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
 
 ## Inquiry interface review
 
