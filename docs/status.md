@@ -24,7 +24,7 @@
 
 **December 3 · Public donation and inquiry tickers live on AWS.** PR #80 deployed as `3ca7005` after the owner applied migration 104. Fresh Home and Impact tabs matched the production API and redacted PostgreSQL readback. Both showed their empty states because no approved releases were available. [AWS release and verification](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback).
 
-**December 3 · Home program figures ready for review.** Home reads released education and basic-needs service counts and the latest released paid headcount per reporting business from the app API. A fresh browser matched the redacted SQL rows on disposable PostgreSQL, including an observed zero and empty states after withdrawal. [Home verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures). AWS verification is pending.
+**December 3 · Home program figures live on AWS.** PR #86 shipped in `0d97ede`. A fresh signed-out Home tab showed all three empty states, matching the production app API. The independent PostgreSQL comparison needs a renewed private SQL session. [AWS release and browser verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws).
 
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open for the other routes.
 
