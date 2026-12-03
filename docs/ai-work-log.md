@@ -1758,3 +1758,7 @@ Daniel requested five review and retest rounds. Codex reproduced a missing deliv
 ## 2026-12-03T05:22:00Z-daniel-linked-copy-check
 
 Dan requested further backend QA. Codex on `daniel/hold-linked-pages` reproduced a detached page copy on the combined editor and consent branch. The hosted editor now marks linked history read-only and checks the stored copy source at first save. [Verification and limits](handoffs/2026-12-03-media-consent.md#linked-page-copies) cover the six passing PostgreSQL tests and local Chrome before-and-after checks. The release owner has branch review and hosted verification pending.
+
+## 2026-12-03T05:24:15Z-daniel-repeat-inquiry-contact
+
+Dan requested independent functional QA and fixes. On `daniel/repeat-inquiry-contact`, Codex reproduced the CRM01 duplicate with concurrent HTTP submissions, updated `deploy/beanstalk/inquiries.mjs` and added a PostgreSQL regression in `crud.integration.test.mjs`. The combined CRM and staff overview build passed seven backend checks and a Chrome walkthrough covering all six types, lost responses, owner, notes, contacts, overdue follow-up, archive, queue totals and My account. The [handoff](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries) records the choice to leave ambiguous records separate. Dan and the release owner still need review and hosted verification. [Status](status.md#repeat-inquiry-contact-fix-under-review) and [decision](decisions.md#repeat-public-submitter-matching).

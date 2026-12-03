@@ -208,6 +208,29 @@ async function detailItem(query, row, user) {
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
 }
 
+async function publicSubmitter(query, id, payload, country, region) {
+  // Serialize the lookup and insert for this normalized address across distinct intake requests.
+  await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['public-inquiry-contact:' + payload.email]);
+  // The public form originally used its inquiry reference as the new person's reference.
+  // Only reuse that exact provenance, never an account or an unrelated contact with the same email.
+  const matches = await query(`
+    SELECT p.person_id
+    FROM src_course.person p
+    JOIN src_course.inquiry q ON q.submitter_person_id=p.person_id AND q.inquiry_ref=p.person_ref
+    JOIN src_course.inquiry_revision r ON r.inquiry_id=q.inquiry_id AND r.version_no=1
+    WHERE p.email=$1 AND r.submitted_email=$1 AND p.person_ref LIKE 'INQ-%'
+      AND NOT EXISTS (SELECT 1 FROM src_course.account a WHERE a.person_id=p.person_id)
+    LIMIT 2`, [payload.email]);
+  if (matches.rowCount === 1) return matches.rows[0].person_id;
+
+  // Ambiguous historical contacts stay separate. Each inquiry keeps its own submitted answers.
+  const { rows: [person] } = await query(`
+    INSERT INTO src_course.person (person_ref,full_name,email,phone,country_code,region,created_at)
+    VALUES ($1,$2,$3,nullif($4,''),$5,$6,now()) RETURNING person_id`,
+  [id, payload.name, payload.email, payload.phone, country, region]);
+  return person.person_id;
+}
+
 export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false } = {}) {
   const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
@@ -251,18 +274,15 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
       if (!rate.rowCount) return { limited: true };
       const id = 'INQ-' + randomUUID();
       const [country, region] = places.get(payload.country);
+      const personId = await publicSubmitter(query, id, payload, country, region);
       const { rows: [created] } = await query(`
-        WITH person AS (
-          INSERT INTO src_course.person (person_ref,full_name,email,phone,country_code,region,created_at)
-          VALUES ($1,$2,$3,nullif($4,''),$5,$6,now()) RETURNING person_id
-        )
         INSERT INTO src_course.inquiry (inquiry_ref,submitter_person_id,owner_account_id,created_at)
-        SELECT $1,person_id,(
+        VALUES ($1,$2,(
           SELECT account.account_id FROM src_course.inquiry_routing routing
           JOIN src_course.account account ON account.account_id=routing.owner_account_id
-          WHERE routing.inquiry_type_code=$7 AND account.disabled_at IS NULL
-        ),now() FROM person RETURNING inquiry_id,created_at`,
-      [id, payload.name, payload.email, payload.phone, country, region, types.get(payload.type)]);
+          WHERE routing.inquiry_type_code=$3 AND account.disabled_at IS NULL
+        ),now()) RETURNING inquiry_id,created_at`,
+      [id, personId, types.get(payload.type)]);
       const { rows: [revision] } = await query(`
         INSERT INTO src_course.inquiry_revision
           (inquiry_id,version_no,inquiry_type_code,submitted_name,submitted_email,submitted_phone,submitted_organization,
