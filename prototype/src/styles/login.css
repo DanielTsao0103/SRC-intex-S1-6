@@ -25,3 +25,8 @@
 .login-page .login-back { margin: 0 0 18px; font-size: 15px; }
 .login-page .login-back a { color: #0f2547; font-weight: 600; text-decoration: none; }
 .login-page .login-back a:hover, .login-page .login-back a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.login-password { position: relative; display: block; }
+.login-password input { width: 100%; box-sizing: border-box; padding-right: 76px; }
+.login-show { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #1b5e9e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.login-show:hover { background: #e6f1ff; }
+.login-show:focus-visible { outline: 3px solid #59aeea; outline-offset: 1px; }

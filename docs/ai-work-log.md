@@ -1654,3 +1654,6 @@ Final verification: all 24 frontend verification suites passed via the corrected
 
 ## 2026-12-03T03:05:00Z-ivy-nav-order
 - Header order is now Home, About, Our work, Volunteer, Accountability, Work With Us (last, as the blue pill). Verification: all 18 suites pass.
+
+## 2026-12-03T03:20:00Z-ivy-show-password
+- Login page: added a Show/Hide button inside the password field (toggles the field type; screen readers hear "Show password"). Verification: all 24 suites pass after rebasing on Daniel's latest main.
