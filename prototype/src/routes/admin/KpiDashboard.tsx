@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { currentUser } from '../../data/authApi';
+import { MeasurementTickers } from './MeasurementTickers';
 import { liveInquiries } from '../../data/inquiryApi';
 import { statuses } from '../../fixtures/admin';
 import { InquiryCounts } from './InquiryCounts';
@@ -88,6 +90,7 @@ export function KpiDashboard() {
   if (!liveInquiries) return <ImpactPreview />;
   return <div className="kpi-dashboard">
     <Title>KPI dashboard</Title>
+    {currentUser()?.role === 'Admin' && <MeasurementTickers />}
     <h2>Inquiries by status</h2>
     <p>Open a status to see its inquiries. Overdue replies can appear in any status.</p>
     <InquiryCounts>{counts =>

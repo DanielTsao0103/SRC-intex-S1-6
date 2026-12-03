@@ -8,6 +8,7 @@ import { createAccount, createAuthRouter } from './auth.mjs';
 import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
 import { inquiryCsvCell, registerInquiries } from './inquiries.mjs';
 import { registerEditor } from './editor.mjs';
+import { registerMeasurementTickers } from './measurement-tickers.mjs';
 import { blankSection } from '../../prototype/src/editor/model.ts';
 
 test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', async (t) => {
@@ -189,6 +190,7 @@ async function inquiryFixture(t) {
     registerFeatures: (router, auth) => {
       registerInquiries(router, auth, db, { allowLocalHttp: true });
       registerEditor(router, auth, db, { allowLocalHttp: true });
+      registerMeasurementTickers(router, auth, db);
     },
   }));
   const server = app.listen(0, '127.0.0.1');
@@ -200,6 +202,58 @@ async function inquiryFixture(t) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { db, request, origin };
+}
+
+async function addTickerGiftFixtures(db) {
+  return db.transaction(async query => {
+    await query('SET LOCAL search_path=pg_catalog,src_course');
+    const token = randomBytes(12).toString('hex');
+    const accounts = {};
+    for (const role of ['editor', 'admin']) {
+      const { rows: [person] } = await query(
+        'INSERT INTO src_course.person(person_ref,full_name,created_at) VALUES ($1,$2,now()) RETURNING person_id',
+        [token + role, 'Synthetic ' + role]);
+      const { rows: [account] } = await query(
+        'INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at) VALUES ($1,$2,$3,now()) RETURNING account_id',
+        [person.person_id, token + role, token + role + '@example.invalid']);
+      await query('INSERT INTO src_course.account_access_role(account_id,role_code,granted_at) VALUES ($1,$2,now())',
+        [account.account_id, role]);
+      accounts[role] = { id: account.account_id, person: person.person_id };
+    }
+    const { rows: [organization] } = await query(
+      "INSERT INTO src_course.organization(organization_ref,name) VALUES ($1,'Ticker test office') RETURNING organization_id", [token]);
+    const { rows: [document] } = await query(
+      "INSERT INTO src_course.document(document_ref,title,access_class) VALUES ($1,'Synthetic receipt evidence','private') RETURNING document_id", [token]);
+    const { rows: [evidence] } = await query(
+      `INSERT INTO src_course.document_version(document_id,version_no,object_key,sha256,mime_type,uploaded_by,uploaded_at)
+       VALUES ($1,1,$2,repeat('1',64),'text/plain',$3,now()) RETURNING document_version_id`,
+      [document.document_id, 'ticker-fixture/' + token, accounts.editor.id]);
+    for (const { currency, suffix, approved } of [
+      { currency: 'SBD', suffix: 'sbd', approved: true },
+      { currency: 'USD', suffix: 'usd', approved: true },
+      { currency: 'USD', suffix: 'pending', approved: false },
+    ]) {
+      const reference = token + '-' + suffix;
+      const { rows: [gift] } = await query(
+        `INSERT INTO src_course.donation(donation_ref,provider,provider_account_ref,external_transaction_ref,
+         recipient_organization_id,donor_person_id,created_at)
+         VALUES ($1,'fixture',$2,$1,$3,$4,now()) RETURNING donation_id`,
+        [reference, token, organization.organization_id, accounts.editor.person]);
+      const { rows: [revision] } = await query(
+        `INSERT INTO src_course.donation_revision(donation_id,version_no,received_on,currency_code,gross_amount,
+         fee_amount,evidence_version_id,recorded_by,created_at)
+         VALUES ($1,1,current_date,$2,100.25,1.10,$3,$4,now()) RETURNING donation_revision_id`,
+        [gift.donation_id, currency, evidence.document_version_id, accounts.editor.id]);
+      if (!approved) continue;
+      await query("INSERT INTO src_course.donation_review(donation_revision_id,decision,reviewed_by,reviewed_at) VALUES ($1,'approved',$2,now())",
+        [revision.donation_revision_id, accounts.admin.id]);
+      if (currency === 'SBD') {
+        await query(`INSERT INTO src_course.donation_event(donation_id,external_event_ref,event_type,amount,
+          effective_on,evidence_version_id,recorded_by) VALUES ($1,$2,'refund',12.05,current_date,$3,$4)`,
+          [gift.donation_id, reference + '-refund', evidence.document_version_id, accounts.admin.id]);
+      }
+    }
+  });
 }
 
 test('Work With Us persists consented intake, audited status and archive through the API', async (t) => {
@@ -216,6 +270,20 @@ test('Work With Us persists consented intake, audited status and archive through
     users[role] = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': login.csrfToken };
     staff[role] = login.user;
   }
+  const tickerPath = '/metrics/tickers';
+  assert.equal((await request('GET', tickerPath)).status, 401);
+  for (const role of ['Editor', 'Viewer']) {
+    assert.equal((await request('GET', tickerPath, users[role])).status, 403);
+  }
+  async function readTickers() {
+    const response = await request('GET', tickerPath, users.Admin);
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const { data } = await response.json();
+    assert.ok(Number.isFinite(new Date(data.asOf).valueOf()));
+    return { inquiries: data.inquiries, donations: data.donations };
+  }
+  assert.deepEqual(await readTickers(), { inquiries: '0', donations: [] });
   const payload = { type: 'university', name: 'Synthetic tester', email: 'test@example.invalid', phone: '',
     country: 'Solomon Islands', individual: false, organization: 'Test org and role', pillars: ['Education'],
     support: ['student projects'], range: '', university: 'Test university and program', message: 'Synthetic inquiry',
@@ -232,6 +300,7 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await request('POST', '/inquiries', key, { ...payload, message: 'Changed' })).status, 409);
   const intakeHits = await db.query("SELECT hits FROM src_course.intake_window WHERE bucket LIKE 'inquiry:%' AND period_start=date_trunc('hour',now())");
   assert.deepEqual(intakeHits.rows, [{ hits: 1 }], 'receipt retries do not consume another intake slot');
+  assert.deepEqual(await readTickers(), { inquiries: '1', donations: [] }, 'one persisted intake despite an idempotent replay');
   const path = '/inquiries/' + receipt.id;
   const detail = await request('GET', path, users.Editor);
   assert.equal(detail.status, 200, await detail.clone().text());
@@ -258,6 +327,11 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await archive.json()).data.items[0].id, receipt.id);
   const active = await request('GET', '/inquiries?q=' + receipt.id, users.Admin);
   assert.deepEqual((await active.json()).data.items, []);
+  await addTickerGiftFixtures(db);
+  assert.deepEqual(await readTickers(), { inquiries: '0', donations: [
+    { currency: 'SBD', grossAmount: '100.25', adjustedAmount: '87.10' },
+    { currency: 'USD', grossAmount: '100.25', adjustedAmount: '99.15' },
+  ] });
   const { rows: [persisted] } = await db.query(`
     SELECT q.archived_at IS NOT NULL AS archived, q.row_version, r.message,
       (SELECT count(*)::int FROM src_course.inquiry_status_event WHERE inquiry_id=q.inquiry_id) AS events,

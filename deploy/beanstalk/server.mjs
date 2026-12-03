@@ -11,6 +11,7 @@ import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
+import { registerMeasurementTickers } from './measurement-tickers.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
@@ -120,6 +121,7 @@ if (database) {
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
+      registerMeasurementTickers(router, guards, database);
       const ai = registerAi(router, guards, database);
       registerInquiries(router, guards, database, { onCreated: ai.configured && process.env.AI_AUTO_TRIAGE === 'true' ? id => ai.generate({ inquiryRef: id, purpose: 'triage', requestId: 'auto-intake-triage-v1' }) : undefined });
     },
