@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { measurePhoto } from './photoFrame';
 import { createPortal } from 'react-dom';
 import { bounded, effectiveLayout, elementDeclarations, type ElementLayout } from './elementLayout';
@@ -36,6 +36,13 @@ export function readElement(element:HTMLElement):ElementSelection {
    color: solidColor(style.color), fill: solidColor(style.backgroundColor), weight: parseInt(style.fontWeight, 10),
  };
 }
+// This existing focus stop works in both the iframe and WebKit's host input mode.
+function canvasHost(element: HTMLElement) {
+ return element.ownerDocument.defaultView?.frameElement?.closest<HTMLElement>('.editor-preview-host');
+}
+function isHistoryShortcut(event: KeyboardEvent) {
+ return (event.metaKey || event.ctrlKey) && ['z', 'y'].includes(event.key.toLowerCase());
+}
 interface Rect { left:number;top:number;width:number;height:number }
 /** Keep transient pointer movement out of history; commit exactly once on pointer-up. */
 export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,HTMLDivElement>) {
@@ -60,6 +67,8 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
  function begin(event:ReactPointerEvent,sectionId:string,element:HTMLElement,mode:'move'|'resize',edge='se') {
   if(!editing?.inspect||!editing.transform||event.button!==0)return;
   event.preventDefault();event.stopPropagation();cancel.current?.();suppressClick.current=false;
+  // preventDefault keeps native links inert but also suppresses focus on click.
+  if (event.pointerType !== 'touch') canvasHost(element)?.focus({ preventScroll: true });
   const selection=readElement(element);editing.selectElement?.(sectionId,selection);setTarget(element);measure(element);
   if(editing.selected!==sectionId||editing.element!==selection.id)return;
   // Capturing on the section retargets clicks and breaks double-click editing.
@@ -104,14 +113,49 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();abort();}};
   cancel.current=abort;eventView.addEventListener('pointermove',move);eventView.addEventListener('pointerup',finish);eventView.addEventListener('pointercancel',abort);eventView.addEventListener('keydown',key);eventView.addEventListener('blur',abort);
  }
- function nudge(event:ReactKeyboardEvent,resize=false) {
-  if(!editing?.transform||!target||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
-  event.preventDefault();const amount=event.shiftKey?10:1,dx=event.key==='ArrowRight'?amount:event.key==='ArrowLeft'?-amount:0,dy=event.key==='ArrowDown'?amount:event.key==='ArrowUp'?-amount:0;
-  const section=editing.document.sections.find(s=>s.id===editing.selected)!;const value=effectiveLayout(section.elements?.[editing.element!]?.layout,editing.breakpoint);
-  const patch=resize?{width:bounded('width',target.offsetWidth+dx),height:bounded('height',target.offsetHeight+dy)}:{x:bounded('x',(value.x||0)+dx),y:bounded('y',(value.y||0)+dy)};
-  editing.transform(editing.selected,editing.element!,patch,editing.document);
+ function selectionKey(event: KeyboardEvent, resize = false) {
+  if (!editing?.inspect || !editing.transform || !target || !editing.element ||
+      event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === 'Escape') {
+   event.preventDefault();
+   if (cancel.current) cancel.current();
+   else editing.select(editing.selected);
+   return;
+  }
+  if (cancel.current) return;
+  if (event.key === 'Enter' && !resize && target.dataset.editKind !== 'decoration') {
+   event.preventDefault();
+   if (!event.repeat) editing.editText?.(editing.selected, readElement(target));
+   return;
+  }
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  const section = editing.document.sections.find(s => s.id === editing.selected);
+  if (!section) return;
+  const value = effectiveLayout(section.elements?.[editing.element]?.layout, editing.breakpoint);
+  const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+  const delta = (event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1) * (event.shiftKey ? 10 : 1);
+  // Override just the changed axis. The other one should still inherit desktop adjustments.
+  const axis = resize ? (horizontal ? 'width' : 'height') : (horizontal ? 'x' : 'y');
+  const start = resize ? (horizontal ? target.offsetWidth : target.offsetHeight) : (horizontal ? value.x : value.y) ?? 0;
+  const next = bounded(axis, start + delta);
+  if (next !== start) editing.transform(editing.selected, editing.element, { [axis]: next }, editing.document);
  }
- useLayoutEffect(()=>{const view=target?.ownerDocument.defaultView||nodes.get(editing?.selected||'')?.ownerDocument.defaultView;if(!view||!editing?.inspect)return;const history=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(el?.closest?.('dialog,input,textarea,select,[contenteditable=true]'))return;if((e.metaKey||e.ctrlKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();cancel.current?.();editing.history?.(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');}};view.addEventListener('keydown',history);return()=>view.removeEventListener('keydown',history);},[target,editing?.history,editing?.inspect,editing?.selected]);
- const overlay=editing?.inspect&&target&&rect&&createPortal(<><div className="canvas-guide-layer" aria-hidden="true" data-canvas-ui="true">{guides.map((g,i)=><div key={`guide-${i}`} className={`canvas-smart-guide guide-${g.axis}`} style={g.axis==='x'?{left:g.at,top:g.from,height:g.to-g.from}:{left:g.from,top:g.at,width:g.to-g.from}}/>)}{options.measurements&&gaps.map((g,i)=><div key={`gap-${i}`} className={`canvas-gap gap-${g.axis}`} style={g.axis==='x'?{left:g.from,top:g.at,width:g.to-g.from}:{left:g.at,top:g.from,height:g.to-g.from}}><span>{formatMeasure(g.distance,options.unit)}</span></div>)}</div><div className="canvas-transform" style={rect} data-canvas-ui="true"><button className="canvas-move-handle" aria-label="Move selected element" title="Drag to move. Arrow keys nudge; Shift moves 10px. Escape cancels." onPointerDown={e=>begin(e,editing.selected,target,'move')} onKeyDown={e=>nudge(e)}>{target.dataset.editKind==='decoration'?'Bubble':target.dataset.editField==='title'?'Heading':'Element'} <span aria-hidden="true">↔</span></button>{options.measurements&&<span className="canvas-size-label" aria-hidden="true">{formatMeasure(rect.width,options.unit)} × {formatMeasure(rect.height,options.unit)}</span>}{['nw','ne','sw','se'].map(edge=><button key={edge} className={`canvas-resize-handle handle-${edge}`} aria-label={`Resize selected element ${edge}`} title="Drag to resize. Arrow keys adjust size." onPointerDown={e=>begin(e,editing.selected,target,'resize',edge)} onKeyDown={e=>nudge(e,true)}/>)}</div></>,target.ownerDocument.body);
+ useLayoutEffect(() => {
+  if (!target || !editing?.inspect) return;
+  const host = canvasHost(target);
+  if (!host) return;
+  // Only the focused preview region owns these shortcuts. Never intercept typing or tabbing.
+  const onKey = (event: KeyboardEvent) => {
+   if (event.target !== host || target.ownerDocument.querySelector('dialog[open]')) return;
+   // The host window owns undo/redo. Restore any transient drag before it reads the draft.
+   if (isHistoryShortcut(event)) cancel.current?.();
+   else selectionKey(event);
+  };
+  host.addEventListener('keydown', onKey);
+  return () => host.removeEventListener('keydown', onKey);
+ });
+ useLayoutEffect(()=>{const view=target?.ownerDocument.defaultView||nodes.get(editing?.selected||'')?.ownerDocument.defaultView;if(!view||!editing?.inspect)return;const history=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(el?.closest?.('dialog,input,textarea,select,[contenteditable=true]'))return;if(isHistoryShortcut(e)){e.preventDefault();cancel.current?.();editing.history?.(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');}};view.addEventListener('keydown',history);return()=>view.removeEventListener('keydown',history);},[target,editing?.history,editing?.inspect,editing?.selected]);
+ const overlay=editing?.inspect&&target&&rect&&createPortal(<><div className="canvas-guide-layer" aria-hidden="true" data-canvas-ui="true">{guides.map((g,i)=><div key={`guide-${i}`} className={`canvas-smart-guide guide-${g.axis}`} style={g.axis==='x'?{left:g.at,top:g.from,height:g.to-g.from}:{left:g.from,top:g.at,width:g.to-g.from}}/>)}{options.measurements&&gaps.map((g,i)=><div key={`gap-${i}`} className={`canvas-gap gap-${g.axis}`} style={g.axis==='x'?{left:g.from,top:g.at,width:g.to-g.from}:{left:g.at,top:g.from,height:g.to-g.from}}><span>{formatMeasure(g.distance,options.unit)}</span></div>)}</div><div className="canvas-transform" style={rect} data-canvas-ui="true"><button className="canvas-move-handle" aria-label="Move selected element" title="Drag to move. Arrow keys nudge; Shift moves 10px. Escape cancels." onPointerDown={e=>begin(e,editing.selected,target,'move')} onKeyDown={e=>selectionKey(e.nativeEvent)}>{target.dataset.editKind==='decoration'?'Bubble':target.dataset.editField==='title'?'Heading':'Element'} <span aria-hidden="true">↔</span></button>{options.measurements&&<span className="canvas-size-label" aria-hidden="true">{formatMeasure(rect.width,options.unit)} × {formatMeasure(rect.height,options.unit)}</span>}{['nw','ne','sw','se'].map(edge=><button key={edge} className={`canvas-resize-handle handle-${edge}`} aria-label={`Resize selected element ${edge}`} title="Drag to resize. Arrow keys adjust size." onPointerDown={e=>begin(e,editing.selected,target,'resize',edge)} onKeyDown={e=>selectionKey(e.nativeEvent,true)}/>)}</div></>,target.ownerDocument.body);
  return {begin,overlay,refresh:()=>{if(target)measure(target);},consumeClick:()=>{const result=suppressClick.current;suppressClick.current=false;return result;}};
 }

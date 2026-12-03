@@ -967,9 +967,11 @@ function EditorCanvas({ images }: { images?: string[] }) {
             />
           )}
           <p className="canvas-caption">
-            {inspect
-              ? 'Select to style. Double-click text to edit. Drag the handle to move.'
-              : 'Preview only: navigation stays in the editor.'}
+            {!inspect
+              ? 'Preview only: navigation stays in the editor.'
+              : element && element.kind !== 'image'
+                ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
+                : 'Select to style. Double-click text to edit. Drag the handle to move.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
