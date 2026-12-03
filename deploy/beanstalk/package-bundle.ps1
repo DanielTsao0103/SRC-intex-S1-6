@@ -7,7 +7,9 @@ if (-not $UseExistingFrontendBuild) {
     Push-Location $prototype
     $previousPublishingMode = $env:VITE_WEBSITE_API
     $previousInquiryMode = $env:VITE_WORK_WITH_US_API
+    $previousLoginMode = $env:VITE_REQUIRE_STAFF_LOGIN
     try {
+        $env:VITE_REQUIRE_STAFF_LOGIN = 'true'
         $env:VITE_WEBSITE_API = 'true'
         $env:VITE_WORK_WITH_US_API = 'true'
         npm.cmd ci
@@ -19,6 +21,7 @@ if (-not $UseExistingFrontendBuild) {
         npm.cmd exec -- vite build --config vite.field.config.ts --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Field build failed.' }
     } finally {
+        $env:VITE_REQUIRE_STAFF_LOGIN = $previousLoginMode
         $env:VITE_WEBSITE_API = $previousPublishingMode
         $env:VITE_WORK_WITH_US_API = $previousInquiryMode
         Pop-Location

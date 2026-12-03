@@ -23,9 +23,13 @@ export function registerWebsiteEntry(app, html) {
   registerBundle(app, ['/', '/index.html'], html, 'html', 'no-cache');
 }
 
-/** Only Vite's content-hashed field scripts and styles are immutable.
- * The service worker, manifest, HTML and API keep their existing freshness rules. */
+/** Serve the complete field app in one revalidated response. Retain the
+ * hashed assets for older HTML during the transition from a split build. */
 export function registerFieldAssets(app, directory) {
+  // A string route also matches /field in Express. Let static middleware
+  // redirect that path so relative icons, fonts and worker scope resolve.
+  const field = readFileSync(join(directory, '..', 'index.html'));
+  registerBundle(app, [/^\/field\/$/, '/field/index.html'], field, 'html', 'no-cache');
   for (const file of readdirSync(directory)) {
     const match = /^[\w-]+-[\w-]{8,}\.(css|js)$/.exec(file);
     if (!match) continue;

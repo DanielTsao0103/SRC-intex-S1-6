@@ -1,0 +1,64 @@
+-- Only the ephemeral, socket-only cluster created by the drill accepts this fixture.
+BEGIN;
+SET LOCAL search_path = src_course, public;
+DO $check$
+BEGIN
+  IF current_setting('src.restore_drill', true) IS DISTINCT FROM 'synthetic'
+     OR current_setting('listen_addresses') <> '' OR current_user <> 'intex_app' THEN
+    RAISE EXCEPTION 'Run restore_drill.py with its private database';
+  END IF;
+END $check$;
+
+INSERT INTO person(person_ref, full_name, created_at)
+VALUES ('sender', 'Synthetic recorder', now()), ('reviewer', 'Synthetic reviewer', now()),
+       ('guest', 'Synthetic guest', now());
+INSERT INTO account(person_id, auth_subject, login_email, created_at)
+SELECT person_id, person_ref, person_ref || '@example.invalid', now()
+FROM person WHERE person_ref IN ('sender', 'reviewer');
+INSERT INTO account_access_role(account_id, role_code, granted_at)
+SELECT account_id, 'editor', now() FROM account WHERE auth_subject IN ('sender', 'reviewer');
+SELECT account_id AS sender FROM account WHERE auth_subject = 'sender' \gset
+SELECT account_id AS reviewer FROM account WHERE auth_subject = 'reviewer' \gset
+
+INSERT INTO inquiry(inquiry_ref, submitter_person_id, owner_account_id, created_at)
+SELECT 'INQ-synthetic', person_id, :reviewer, now() FROM person WHERE person_ref = 'guest'
+RETURNING inquiry_id \gset
+INSERT INTO inquiry_revision(inquiry_id, version_no, inquiry_type_code, submitted_name, submitted_email,
+                             country_code, region, message, source_page, contact_consent_at, created_at)
+VALUES (:inquiry_id, 1, 'other', 'Synthetic guest', 'guest@example.invalid', 'SB', 'Oceania',
+        'Synthetic recovery request', '/work-with-us', now(), now())
+RETURNING inquiry_revision_id \gset
+INSERT INTO inquiry_pillar VALUES (:inquiry_revision_id, 'EDU');
+INSERT INTO inquiry_support VALUES (:inquiry_revision_id, 'MENTOR');
+INSERT INTO inquiry_status_event(inquiry_id, event_no, to_status, actor_account_id, changed_at, staff_response)
+SELECT :inquiry_id, 1, 'new', account_id, now(), false FROM account WHERE auth_subject = 'system:form-recorder';
+INSERT INTO inquiry_status_event(inquiry_id, event_no, to_status, actor_account_id, changed_at, staff_response)
+VALUES (:inquiry_id, 2, 'contacted', :reviewer, clock_timestamp(), true);
+
+INSERT INTO project(project_ref, name, description, status)
+VALUES ('drill', 'Synthetic project', 'Local recovery drill', 'active') RETURNING project_id \gset
+INSERT INTO project_pillar(project_id, pillar_code) VALUES (:project_id, 'EDU');
+INSERT INTO field_entry(client_uuid, entry_ref, entry_type, project_id, pillar_code, recorded_by, captured_at, synced_at)
+VALUES (gen_random_uuid(), 'visit-drill', 'visit', :project_id, 'EDU', :sender, now(), now())
+RETURNING field_entry_id \gset
+INSERT INTO field_revision(field_entry_id, version_no, client_operation_uuid, occurred_on, latitude, longitude,
+                           location_status, note, created_by, created_at)
+VALUES (:field_entry_id, 1, gen_random_uuid(), current_date, 0, 0, 'captured', 'Synthetic visit', :sender, now())
+RETURNING field_revision_id \gset
+INSERT INTO field_visit_duration(field_revision_id, minutes) VALUES (:field_revision_id, 45);
+
+-- Split a one-pixel PNG across two database rows to verify byte order and integrity.
+SELECT decode(:'png', 'hex') AS image \gset
+INSERT INTO media_asset(media_ref, object_key, sha256, mime_type, byte_size, alt_text, uploaded_by, uploaded_at)
+VALUES ('pixel', 'synthetic/pixel.png', encode(sha256(:'image'::bytea), 'hex'), 'image/png',
+        octet_length(:'image'::bytea), 'Synthetic pixel', :sender, now())
+RETURNING media_asset_id \gset
+INSERT INTO field_photo_transfer(media_asset_id, next_offset, complete, no_people_declared)
+VALUES (:media_asset_id, octet_length(:'image'::bytea), true, true);
+INSERT INTO field_photo_chunk(media_asset_id, start_offset, bytes)
+VALUES (:media_asset_id, 0, substring(:'image'::bytea FROM 1 FOR 32)),
+       (:media_asset_id, 32, substring(:'image'::bytea FROM 33));
+INSERT INTO field_media(field_revision_id, media_asset_id) VALUES (:field_revision_id, :media_asset_id);
+INSERT INTO field_review(field_revision_id, decision, reviewed_by, reviewed_at, reason)
+VALUES (:field_revision_id, 'approved', :reviewer, clock_timestamp(), 'Synthetic verification');
+COMMIT;

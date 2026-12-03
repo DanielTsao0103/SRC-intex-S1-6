@@ -1,0 +1,19 @@
+-- Only for the small, private synthetic clusters. Sort rows so heap order is irrelevant.
+-- The owner can also count tables unavailable to the runtime grants.
+SELECT format($sql$
+  SELECT %L, %L, count(*), encode(sha256(convert_to(
+    coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)), '[]'::jsonb)::text, 'UTF8')), 'hex')
+  FROM %I.%I AS t
+$sql$, nspname || '.' || relname, relkind, nspname, relname)
+FROM pg_class JOIN pg_namespace ON pg_namespace.oid = relnamespace
+WHERE (nspname IN ('src_course', 'staff_auth') OR (nspname = 'public' AND relname = 'src_migration'))
+  AND relkind IN ('r', 'p')
+ORDER BY nspname, relname
+\gexec
+
+-- A restored sequence must generate the same next value. Its internal cache can differ.
+SELECT format('SELECT %L, %L, last_value, is_called FROM %I.%I',
+              schemaname || '.' || sequencename, 'S', schemaname, sequencename)
+FROM pg_sequences WHERE schemaname IN ('src_course', 'staff_auth')
+ORDER BY schemaname, sequencename
+\gexec

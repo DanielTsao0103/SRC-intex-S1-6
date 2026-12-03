@@ -36,8 +36,15 @@ export function releasePage(html, readAsset) {
     .replace(script, () => '<script type="module">' + code + '</script>');
 }
 
+export function checkBuildModes(modes) {
+  if (modes?.website !== true || modes.inquiries !== true || modes.staffLogin !== true) {
+    throw Error('The Beanstalk package needs website publishing, inquiry delivery and staff login. Rebuild with package-bundle.ps1.');
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [, , dist, output] = process.argv;
+  checkBuildModes(JSON.parse(readFileSync(join(dist, 'build-modes.json'), 'utf8')));
   const html = readFileSync(join(dist, 'index.html'), 'utf8');
   writeFileSync(output, releasePage(html, file => readFileSync(join(dist, 'assets', file), 'utf8')));
 }

@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
+
 **December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.
 
 **December 3 staff release.** [Release 8dff9ea](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) passed the hosted receipt and archive checks. At 320 pixels, the inbox table fit the available 253 pixels and both update controls were visible. Across #51 and #53, 2,157 HTTP requests and 353 browser checks passed. On the emulated slow network the field heading appeared at 2,492 ms, while the largest paint on Work With Us still took 11,560 ms. Physical-device and screen-reader acceptance remain open.

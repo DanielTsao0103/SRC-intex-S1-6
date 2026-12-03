@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releasePage } from './release-page.mjs';
+import { checkBuildModes, releasePage } from './release-page.mjs';
 
 const html = `<script type="module" crossorigin src="./assets/index-a_1.js"></script>
 <link rel="stylesheet" crossorigin href="./assets/index-b-2.css">`;
@@ -26,5 +26,16 @@ test('unexpected output stops packaging instead of shipping a broken page', () =
   }
   for (const bad of ['', '</ScRiPt>', '</STYLE>', 'import("./next.js")', 'import.meta.url', "import './chunk.js'", '@import "./next.css"']) {
     assert.throws(() => releasePage(html, () => bad));
+  }
+});
+
+test('packaging requires a connected website, inquiry delivery and staff login', () => {
+  const hosted = { website: true, inquiries: true, staffLogin: true };
+  assert.doesNotThrow(() => checkBuildModes(hosted));
+  assert.throws(() => checkBuildModes(null), /Rebuild/);
+  for (const key of Object.keys(hosted)) {
+    for (const bad of [false, undefined, 'true']) {
+      assert.throws(() => checkBuildModes({ ...hosted, [key]: bad }), /Rebuild/);
+    }
   }
 });
