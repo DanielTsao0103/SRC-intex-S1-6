@@ -1,4 +1,5 @@
 import { editorMessage, hostedEditor, sendSettings, useWorkspace } from './hosted';
+import { useDraftWarning } from './useDraftWarning';
 import { useId, useState } from 'react';
 import { useDemoState } from '../demo/state';
 import { changeSite, publishSite, saveSite, travelSite, revertSiteDraft, siteDestinationErrors } from './actions';
@@ -68,6 +69,7 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
   const errors = validateSite(settings);
   const destinationErrors = siteDestinationErrors(settings);
   const unsaved = JSON.stringify(settings) !== JSON.stringify(state.site.saved);
+  useDraftWarning(hostedEditor && unsaved);
   const unpublished = JSON.stringify(state.site.saved) !== JSON.stringify(state.site.published);
   const pageOptions: PageOption[] = Object.values(state.editor).filter(page => !page.draft.meta?.archived).map(page => ({ href: `#${page.draft.meta!.slug}`, label: page.draft.meta!.label, status: (state.site.destinations?.includes(page.draft.meta!.slug) ??
     (page.publishedRevision > 0 && !page.published.meta?.archived && page.published.meta?.slug === page.draft.meta?.slug)) ? 'Published' : 'Draft' }));

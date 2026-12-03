@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { actorId } from './database.mjs';
 import { practicePath, readPracticePage } from './consent-practice.mjs';
 import { registerMediaConsent } from './consents.mjs';
@@ -177,6 +178,10 @@ async function writePage(query, req, publish, images) {
   const pageId = await lockEditable(query, id, version || 1);
   const { rows: [latest] } = await query(`SELECT content_revision_id,version_no,body FROM content_revision
     WHERE content_page_id=$1 ORDER BY version_no DESC LIMIT 1`, [pageId]);
+  // A no-op save must not invalidate another editor's version or crowd out real revisions.
+  if (!publish && latest && isDeepStrictEqual(document, JSON.parse(latest.body))) {
+    return (await drafts(query, id))[0];
+  }
   const actor = await actorId(query, req.session.user);
   if (publish) {
     if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');
