@@ -5,7 +5,8 @@ import test from 'node:test';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import express from 'express';
 import pg from 'pg';
-import { checkStaffSetup } from './database.mjs';
+import { checkStaffSetup, createDatabase } from './database.mjs';
+import { registerField } from './field.mjs';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
 
@@ -49,9 +50,12 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
     VALUES ($1, $2, 'legacy-csrf', now() + interval '1 hour')`,
   [createHash('sha256').update(oldToken).digest('hex'), account.id]);
 
+  const {rows:[person]}=await query("INSERT INTO src_course.person(person_ref,full_name,created_at) VALUES(gen_random_uuid(),'Synthetic MFA field user',now()) RETURNING person_id");
+  const {rows:[domain]}=await query("INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at) VALUES($1,gen_random_uuid(),'mfa-field@example.invalid',now()) RETURNING account_id::text AS id",[person.person_id]);
+  await query("INSERT INTO src_course.account_access_role(account_id,role_code,granted_at) VALUES($1,'admin',now())",[domain.id]);
   const app = express();
   app.set('trust proxy', 'loopback');
-  const auth = createAuthRouter({ query, cognito: config });
+  const auth = createAuthRouter({ query, cognito: config, registerFeatures:(router,guards)=>registerField(router,guards,createDatabase(runtime),{enabled:true,accountMap:{[account.id]:domain.id},security:{sealKey:''}}) });
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const verifier = CognitoJwtVerifier.create({ userPoolId: config.poolId, tokenUse: 'id', clientId: config.clientId });
   verifier.cacheJwks({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' }] });
@@ -136,6 +140,10 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   const cookieHeader = { cookie: sessionCookie.split(';')[0] };
   const session = await (await fetchApp('/api/v1/session', { headers: cookieHeader })).json();
   assert.equal(session.user.role, 'Admin');
+  const fieldSecurity=await fetchApp('/api/v1/field/security',{headers:cookieHeader});assert.equal(fieldSecurity.status,200);assert.deepEqual(await fieldSecurity.json(),{staffId:String(account.id),actorId:domain.id,enrolled:true,verified:true,expiresAt:null,method:'staff-mfa'});
+  assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,200,'Trusted Cognito MFA bootstraps the real field router without a local seal key');
+  assert.equal((await fetchApp('/api/v1/field/security',{headers:{cookie:`__Host-src_session=${oldToken}`,'x-mfa-verified':'true'}})).status,401,'Headers cannot upgrade an unverified legacy session');
+
   await t.test('recovery suspends only the Viewer and re-enabling requires a fresh sign-in', async () => {
     const { rows: [viewer] } = await owner.query(
       "INSERT INTO staff_account (username, role, password_hash) VALUES ('RecoveryViewer', 'Viewer', '!') RETURNING id");

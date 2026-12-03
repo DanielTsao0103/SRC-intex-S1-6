@@ -162,7 +162,8 @@ export function registerField(router, { requireStaff, fail }, database, { enable
       throw error;
     }
     const { rows: [row] } = await database.query(`SELECT count(*)::int AS pending ${visitRows}`, visitParams(training, true));
-    res.json({ state: 'ready', pending: row.pending, training: Boolean(training) });
+    const {rows:[full]}=training?{rows:[{pending:0}]}:await database.query("SELECT count(*)::int AS pending FROM src_course.field_entry e JOIN LATERAL(SELECT * FROM src_course.field_revision r WHERE r.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true LEFT JOIN src_course.field_review q USING(field_revision_id) WHERE e.entry_ref LIKE 'field-v2:%' AND q.field_revision_id IS NULL AND EXISTS(SELECT 1 FROM src_course.request_receipt p WHERE p.scope='field-delivered' AND p.request_key=r.field_revision_id::text)");
+    res.json({ state: 'ready', pending: row.pending+full.pending, training: Boolean(training) });
   }));
   router.get('/field-entries',gate,handle(async(req,res)=> {
     res.set('Cache-Control', 'no-store');

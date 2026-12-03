@@ -739,3 +739,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 interrupted delivery
 
 Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.
+
+## December 3 — Drew resumed field completion and requested three independent QA rounds
+
+**Confirmed decision — Drew:** resume the paused low-bandwidth field app, follow existing requirements strictly, finish admin/database integration, test adversarially/fix failures and run three independent QA rounds. Supersedes the earlier pause, not owner/device/acceptance gates. **Verified local result:** all three AI rounds completed with reproducible vault/queue/recovery/filter/MFA/backup/logout fixes, separately exercised by parent database/native-browser tests. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md), [audit](verification/2026-12-03-field/independent-review.json), [acceptance](backend/field-acceptance.md). Existing trusted Cognito MFA may satisfy field MFA; password mode retains the seal-key-backed fallback. No production activation, owner migration or physical acceptance is inferred from these results.

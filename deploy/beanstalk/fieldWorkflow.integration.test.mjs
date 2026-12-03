@@ -90,6 +90,19 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     assert.ok((await call('GET','/public/field/photos/'+row.release)).headers.get('cache-control').includes('no-store'));
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
+  const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
+  const jobs=await (await call('GET','/public/field/results?pillar=JOB&province=SB-GU')).json();assert.equal(jobs.paidEmployees,7);assert.equal(jobs.serviceInstances,0);assert.ok(jobs.monthly.length>0&&jobs.monthly.every(row=>row.pillar==='JOB'&&row.province==='SB-GU'));
+  const emptyProvince=await (await call('GET','/public/field/results?province=SB-ML')).json();assert.equal(emptyProvince.monthly.length,0);assert.equal(emptyProvince.paidEmployees,0);assert.equal(emptyProvince.serviceInstances,0);
+  await call('GET','/public/field/results?pillar=forged',{},undefined,422);
+  // Rejected immutable operations may be retired, never silently rewritten or replayed.
+  const rejected=body(60);rejected.people[0].date='2099-01-01';await call('POST','/field/records/sync',owner,rejected,422);
+  const operation={clientId:rejected.clientId,operationId:rejected.operationId};
+  await call('POST','/field/records/retire',viewer,operation,403);await call('POST','/field/records/retire',{...owner,'x-csrf-token':'forged'},operation,403);
+  const retired=await (await call('POST','/field/records/retire',owner,operation)).json();assert.equal(retired.state,'cancelled');assert.deepEqual(await (await call('POST','/field/records/retire',owner,operation)).json(),retired);
+  rejected.people[0].date='2026-11-30';await call('POST','/field/records/sync',owner,rejected,410);
+  const corrected=await deliver({...rejected,operationId:randomUUID()});assert.equal(corrected.clientId,rejected.clientId);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=$1',[rejected.clientId])).rows[0].n,1);
+  const accepted=await (await call('POST','/field/records/retire',owner,{clientId:corrected.clientId,operationId:corrected.operationId})).json();assert.equal(accepted.state,'accepted');assert.deepEqual(accepted.receipt,corrected,'A lost metadata ACK must recover its accepted receipt rather than retire it');
   // Pending/rejected changes retain the prior approved public count.
   const change={...records[5].body,operationId:randomUUID(),baseRevisionId:records[5].capture.revisionId,metrics:{count:99,source:'Synthetic correction'}};
   const changed=await deliver(change);assert.equal((await (await call('GET','/public/field/results')).json()).serviceInstances,18);
@@ -109,6 +122,10 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const resolved=await (await call('POST','/field/records/'+second.revisionId+'/resolve',owner,{conflictId:second.conflictId,choose:'server',reason:'Keep Phone A after comparing both'})).json();
   const detail=await (await call('GET','/field/records/'+resolved.revisionId,reviewer)).json();assert.equal(detail.capture.snapshot.note,'Phone A');assert.equal(detail.conflicts.length,0);assert.ok(detail.history.length>=4);
   await call('POST','/field/records/'+resolved.revisionId+'/review',reviewer,{decision:'approved',reason:'Synthetic resolved approval'});
+  const recovery=await (await call('GET','/field/records/'+second.revisionId+'/recovery',owner)).json();assert.equal(recovery.state,'resolved');assert.equal(recovery.resolution.revisionId,resolved.revisionId);assert.equal(recovery.resolution.note,'Phone A');
+  await call('GET','/field/records/'+second.revisionId+'/recovery',reviewer,undefined,403);
+  const nextCorrection=await deliver({...records[0].body,operationId:randomUUID(),baseRevisionId:recovery.resolution.revisionId,note:'Phone B corrected after reading staff selection'});assert.notEqual(nextCorrection.state,'conflict');
+  const pendingOnly=await (await call('GET','/field/records?review=pending',reviewer)).json();assert.ok(pendingOnly.entries.every(row=>row.reviewStatus==='pending'));
   // Withdrawal is immediate on direct URLs and cannot be undone by restoring old permission.
   await call('POST','/field/records/'+records[1].capture.revisionId+'/withdraw',reviewer,{consentId:records[1].capture.consents[0].consentId,reason:'Synthetic withdrawal'});
   await call('GET','/public/field/photos/'+records[1].release,{},undefined,404);

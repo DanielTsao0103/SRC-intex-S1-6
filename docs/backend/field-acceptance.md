@@ -2,6 +2,8 @@
 
 **Confirmed decision — Drew, December 2, 2026:** finish all seven checklist areas. DONE requires proven offline capture → reliable delivery → independent staff approval → accurate public results. Drew confirms no Android phone is available and requests preparation of verified-consent publication support. No hardware, owner or independent-tester gate is waived.
 
+**December 3 resumed QA:** all three requested independent AI review rounds completed; parent native-browser/database tests caught and verified further fixes. [Current handoff and final publication receipt](../handoffs/2026-12-03-drew-field-three-round-qa.md). This does not close Android, independent human, owner/hosted or restore gates.
+
 **Source provenance:** original course/client requirements remain in the authoritative HTML PRD (FLD01–07, PUB03–04, CONS01 and performance/security sections). The seven-part acceptance checklist is Drew’s confirmed direction. Implementation choices below are Assistant proposals implemented locally; test outcomes are Verified results with the scope stated. Historical incremental evidence is preserved in dated handoffs, superseded as current implementation descriptions by the [completion record](../handoffs/2026-12-02-drew-field-completion.md).
 
 | Area | Implemented and locally verified | Required acceptance still open |

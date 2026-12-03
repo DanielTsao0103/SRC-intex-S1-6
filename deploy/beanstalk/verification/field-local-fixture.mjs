@@ -1,5 +1,9 @@
 // Disposable localhost-only browser fixture. Never imported by the release server.
 import express from 'express';
+import {readFileSync} from 'node:fs';
+import {releasePage} from '../release-page.mjs';
+import {registerWebsiteEntry} from '../website-entry.mjs';
+import {registerEditor} from '../editor.mjs';
 import {compressedBuildFiles} from '../staticFiles.mjs';
 import pg from 'pg';
 import {once} from 'node:events';
@@ -25,6 +29,6 @@ export async function startFieldFixture({operational=true,training=false}={}){
  await database.query("INSERT INTO src_course.project_pillar(project_id,pillar_code) VALUES($1,'EDU')",[project.id]);await database.query("INSERT INTO src_course.business_pillar(business_id,pillar_code) VALUES($1,'JOB')",[business.id]);
  const faults={offline:false,dropMetadata:false,dropChunk:false,droppedMetadata:0,droppedChunks:0};
  const app=express();app.use((req,res,next)=>{if(faults.offline&&req.path.startsWith('/api/'))return res.status(503).json({status:'error',code:'unavailable'});if(req.method==='POST'&&req.path==='/api/v1/field/records/sync'&&faults.dropMetadata){const send=res.json.bind(res);res.json=value=>{if(value?.revisionId){faults.dropMetadata=false;faults.droppedMetadata++;res.destroy();return res;}return send(value);};}else if(req.method==='POST'&&/^\/api\/v1\/field\/records\/\d+\/photos\/\d+$/.test(req.path)&&faults.dropChunk){const send=res.json.bind(res);res.json=value=>{if(value?.offset>0){faults.dropChunk=false;faults.droppedChunks++;res.destroy();return res;}return send(value);};}next();});
- app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>{registerField(router,auth,database,{enabled:operational,trainingEnabled:training,accountMap,security:{sealKey}});registerInquiries(router,auth,database);}}));app.use('/api',(_req,res)=>res.status(404).json({code:'not_found'}));app.use(compressedBuildFiles(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));app.use(express.static(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));
+ app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>{registerField(router,auth,database,{enabled:operational,trainingEnabled:training,accountMap,security:{sealKey}});registerInquiries(router,auth,database);registerEditor(router,auth,database);}}));app.use('/api',(_req,res)=>res.status(404).json({code:'not_found'}));const dist=new URL('../../../prototype/dist/',import.meta.url);registerWebsiteEntry(app,releasePage(readFileSync(new URL('index.html',dist),'utf8'),file=>readFileSync(new URL('assets/'+file,dist),'utf8')));app.use(compressedBuildFiles(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));app.use(express.static(fileURLToPath(new URL('../../../prototype/dist/',import.meta.url))));
  const server=app.listen(0,'127.0.0.1');await once(server,'listening');return {origin:'http://127.0.0.1:'+server.address().port,users,project,business,database,faults,close:async()=>{await new Promise(resolve=>server.close(resolve));await pool.end();}};
 }

@@ -118,7 +118,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
       return null;
     }
     if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
-    return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
+    return { tokenHash: row.token_hash, csrf: row.csrf_token, mfaVerified:Boolean(cognito), user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
   const signedOut = () => ({ authenticated: false, ...(cognito && { signInMethod: 'cognito' }) });
   const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf });

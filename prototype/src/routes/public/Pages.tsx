@@ -1,7 +1,7 @@
-import {lazy,Suspense,type ReactNode} from 'react';
-const LiveFieldResults=import.meta.env.VITE_REQUIRE_STAFF_LOGIN==='false'?(()=>null):lazy(()=>import('../../field/complete/PublicResults').then(value=>({default:value.PublicResults})));
-const liveResults=(pillar?:string)=>import.meta.env.VITE_REQUIRE_STAFF_LOGIN!=='false'?<Suspense fallback={<p>Loading reviewed results…</p>}><LiveFieldResults pillar={pillar}/></Suspense>:null;
-import { EditableElement, EditableImage, MediaCredit } from '../../editor/PageComposer';
+import type {ReactNode} from 'react';
+import {PublicResults as LiveFieldResults} from '../../field/complete/PublicResults';
+const liveResults=(pillar?:string)=>import.meta.env.VITE_REQUIRE_STAFF_LOGIN!=='false'?<LiveFieldResults pillar={pillar}/>:null;
+import {EditableElement,EditableImage,MediaCredit} from '../../editor/PageComposer';
 import { Landscape } from '../../components/Landscape';
 import { SocialLinks } from '../../components/SocialPresence';
 import { pillars } from '../../fixtures/public';

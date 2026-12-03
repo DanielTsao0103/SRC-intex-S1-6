@@ -13,7 +13,7 @@ export function registerFieldSecurity(router,auth,database,{actor,accountMap,ena
   const requireVerified=async(req,res,next)=>{
     try{
       if(!enabled)return send(res,503,'field_connection_disabled');
-      // A future shared identity-provider integration can provide this trusted server assertion.
+      // Only the server-verified Cognito session can provide this assertion; request headers cannot.
       if(!requireMfa||req.session.mfaVerified===true)return next();
       if(!configured)return send(res,503,'field_mfa_not_configured');
       const actorId=await who(database.query,req);
@@ -23,7 +23,10 @@ export function registerFieldSecurity(router,auth,database,{actor,accountMap,ena
   };
   const gate=auth.requireStaff({roles:['Admin','Editor']});const write=auth.requireStaff({roles:['Admin','Editor'],write:true});
   const safe=fn=>handle(async(req,res)=>{if(!enabled)return send(res,503,'field_connection_disabled');if(!configured)return send(res,503,'field_mfa_not_configured');return fn(req,res);});
-  router.get('/field/security',gate,safe(async(req,res)=>{
+  router.get('/field/security',gate,handle(async(req,res)=>{
+    if(!enabled)return send(res,503,'field_connection_disabled');
+    if(req.session.mfaVerified===true){const actorId=await who(database.query,req);return res.json({staffId:req.session.user.id,actorId,enrolled:true,verified:true,expiresAt:null,method:'staff-mfa'});}
+    if(!configured)return send(res,503,'field_mfa_not_configured');
     const actorId=await who(database.query,req);
     const {rows:[row]}=await database.query('SELECT enrolled_at FROM src_course.field_mfa_enrollment WHERE account_id=$1',[actorId]);
     const {rows:[proof]}=await database.query('SELECT expires_at FROM src_course.field_mfa_proof WHERE account_id=$1 AND session_hash=$2 AND expires_at>$3',[actorId,req.session.tokenHash,new Date(now())]);

@@ -46,3 +46,11 @@ Server photos are bounded immutable PostgreSQL chunks with SHA-256/JPEG completi
 ## Separate fictional course practice
 
 Merged teammate PR36 adds an operator-paired text-visit exercise. Open `/field/?training=1` after ordinary staff sign-in, or the fictional-practice link in Field review. This entry generates its own note and coordinates(0,0); it mounts no GPS/camera or real-data form. It retains only tagged fictional text visits in the older practice store and uses the existing recorder/reviewer pair. It never enables version2 capture or public results. Operational legacy/full routes still require MFA. No training result satisfies the real-app, Android or independent operational acceptance gates. [Pair setup and cleanup](handoffs/field-training-access.md).
+
+## December 3 recovery and existing staff MFA
+
+[Latest verification and owner gates](handoffs/2026-12-03-drew-field-three-round-qa.md). If the staff site uses Cognito, follow its authenticator sign-in and return to the field app, then choose **Use existing staff sign in**. Its verified session needs no duplicate field-factor enrollment. Password-mode servers still use the field authenticator setup. Online sign-out refreshes the current session, checks the owning account and ends the provider session where configured.
+
+If staff resolved a delivery conflict, use **Use staff-selected resolution as correction base; retain both**, inspect the selected note/version, and deliberately correct your local draft before queuing. Both original versions remain. For an unaccepted blocked snapshot choose **Check rejected snapshot so I can correct it**; after the server confirms retirement, fix the saved draft and queue again. It uses a new operation and the same entry identity. If already accepted, the original receipt resumes instead.
+
+If storage fails, keep the tab open. Backup stops rather than excluding unsaved edits. A failed lock hides private work and pauses delivery while retaining unsaved edits and a close warning. Unlock that tab and retry saving before closing or backing up. This memory-only fallback cannot survive a tab/browser crash or device loss.
