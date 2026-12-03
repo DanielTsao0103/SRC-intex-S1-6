@@ -1,5 +1,5 @@
-import { validElementLayouts, type ElementLayouts } from './elementLayout';
-import { defaultHeadline } from '../fixtures/admin';
+import { validElementLayouts, type ElementLayouts } from './elementLayout.ts';
+export const defaultHeadline = 'Rising Together, Caring Forever';
 
 export type PageId = string;
 export type Breakpoint = 'desktop' | 'tablet' | 'mobile';
@@ -22,7 +22,7 @@ export interface SectionData {
 }
 export interface PageDocument { schema: 1; meta?: PageMeta; template?: string; sections: SectionData[] }
 export interface PageRevision { id: number; document: PageDocument; at: string; actor: string }
-export interface EditorPage { aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
+export interface EditorPage { version?: number; aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
 export const pages: { id: PageId; label: string; href: string }[] = [{id:'home',label:'Home',href:'#/'},{id:'donor',label:'Work With Us',href:'#/work-with-us'},{id:'volunteer',label:'Volunteer',href:'#/volunteer'}];
 export const destinations = [['#/work-with-us','Donor page'],['#/volunteer','Volunteer page'],['#/inquiry?type=donor','Donor inquiry'],['#/inquiry?type=volunteer%2Fmentor','Volunteer inquiry'],['#/about','About SR&C'],['#/impact','Accountability']] as const;
 export const media = [

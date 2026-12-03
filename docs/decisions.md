@@ -541,3 +541,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## 2026-12-03T03:39:21Z - Staff login destination
 
 **Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.
+
+## 2026-12-03T04:46:00Z — Website editor publication boundary
+
+**Implementation choice for review.** The [hosted editor](handoffs/2026-12-03-hosted-page-publishing.md) uses immutable page revisions, an explicit publication event and the existing safe public view. Unverified photos require an editor's choice of approved replacements. Source-linked pages require the source-aware workflow. This keeps public readback independent of the staff canvas and preserves private revisions across reloads.

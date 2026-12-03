@@ -5,8 +5,10 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $prototype = Join-Path $repoRoot 'prototype'
 if (-not $UseExistingFrontendBuild) {
     Push-Location $prototype
+    $previousPublishingMode = $env:VITE_WEBSITE_API
     $previousInquiryMode = $env:VITE_WORK_WITH_US_API
     try {
+        $env:VITE_WEBSITE_API = 'true'
         $env:VITE_WORK_WITH_US_API = 'true'
         npm.cmd ci
         if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency install failed.' }
@@ -17,6 +19,7 @@ if (-not $UseExistingFrontendBuild) {
         npm.cmd exec -- vite build --config vite.field.config.ts --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Field build failed.' }
     } finally {
+        $env:VITE_WEBSITE_API = $previousPublishingMode
         $env:VITE_WORK_WITH_US_API = $previousInquiryMode
         Pop-Location
     }
@@ -32,10 +35,14 @@ $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'ou
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'editor.mjs',
         '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
+    }
+    foreach ($name in @('model.ts', 'elementLayout.ts', 'registryData.ts')) {
+        $source = Join-Path $prototype "src/editor/$name"
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "editor/$name")
     }
     foreach ($file in Get-ChildItem -LiteralPath $dist -File -Recurse) {
         $relative = $file.FullName.Substring($dist.Length + 1).Replace('\', '/')

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
 export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: () => void; editor?: boolean; staff?: boolean }) {
   const banner = useRef<HTMLElement>(null);
@@ -14,7 +15,7 @@ export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: ()
     return () => observer.disconnect();
   }, []);
   return <aside ref={banner} className="demo-banner" aria-label="Demo notice">
-    <p>{editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
-    <button type="button" onClick={onReset}>Reset demo</button>
+    <p>{hostedEditor ? (editor ? 'Save draft keeps edits private. Publish updates the public website.' : 'Staff accounts, website pages and submitted inquiries use the database.') : editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
+    {!hostedEditor && <button type="button" onClick={onReset}>Reset demo</button>}
   </aside>;
 }

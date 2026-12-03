@@ -1,0 +1,167 @@
+import { existsSync } from 'node:fs';
+import { actorId } from './database.mjs';
+
+// The release ZIP carries the same TypeScript document rules used by the canvas.
+const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
+const { initialEditor, safeIdentifier, validatePage } = await import(source + 'model.ts');
+const { staticEditorPages } = await import(source + 'registryData.ts');
+const builtins = { ...initialEditor(), ...staticEditorPages() };
+const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
+const originalRoutes = new Map(Object.values(builtins).map(page => [page.published.meta.slug, page.id]));
+
+class EditorError extends Error {
+  constructor(status, code) { super(code); this.status = status; }
+}
+
+async function availableImages(query) {
+  const result = await query(`SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
+    AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`);
+  return result.rows.map(row => row.image_key);
+}
+
+function validate(id, document, images) {
+  if (!safeIdentifier(id) || (!Object.hasOwn(builtins, id) && !id.startsWith('page-')) ||
+      !document?.meta || !document.template || validatePage(document).length ||
+      Buffer.byteLength(JSON.stringify(document)) > 80000) throw new EditorError(422, 'invalid_page');
+  const { slug, archived } = document.meta;
+  if (reserved.has(slug) || (originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
+      (id === 'home' && (slug !== '/' || archived)) ||
+      (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
+  for (const section of document.sections) {
+    if (section.image && !images.includes(section.image)) throw new EditorError(422, 'unavailable_image');
+    if (section.kind !== 'builtin') continue;
+    const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);
+    if (!original || JSON.stringify(original.fields) !== JSON.stringify(section.fields) ||
+        (['accountability', 'evidence'].includes(section.slot) || document.template === 'impact') &&
+        (section.title !== undefined || section.body !== undefined ||
+         Object.values(section.elements ?? {}).some(item => item.text !== undefined || item.href !== undefined))) {
+      throw new EditorError(422, 'protected_content');
+    }
+  }
+}
+
+const aliases = `ARRAY(SELECT address FROM editor_address a WHERE a.content_page_id=c.content_page_id
+  AND a.was_published ORDER BY address)`;
+
+// Only approved public revisions are eligible. An archived or withdrawn replacement
+// also suppresses the original built-in route, without returning its document.
+async function publicPage(query, path, images) {
+  const { rows } = await query(`SELECT c.editor_key AS id, c.archived_at, r.body, ${aliases} AS aliases
+    FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
+    WHERE c.editor_key IS NOT NULL AND c.editor_key <> '_website' AND EXISTS (
+      SELECT FROM content_revision cr JOIN publication p USING(content_revision_id)
+      WHERE cr.content_page_id=c.content_page_id)`);
+  const hidden = [];
+  let page = null;
+  for (const row of rows) {
+    const document = row.body && JSON.parse(row.body);
+    if (row.archived_at || !document || document.meta.archived ||
+        document.sections.some(item => item.image && !images.includes(item.image))) {
+      if (Object.hasOwn(builtins, row.id)) hidden.push(row.id);
+      continue;
+    }
+    if (document.meta.slug === path || row.aliases.includes(path)) page = { id: row.id, document };
+  }
+  return { page, hidden };
+}
+
+async function drafts(query, id = null) {
+  const { rows } = await query(`SELECT c.editor_key AS id, c.editor_custom AS custom,
+    c.editor_version AS version, ${aliases} AS aliases, r.body AS published,
+    r.version_no AS "publishedRevision", history.revisions
+    FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
+    CROSS JOIN LATERAL (
+      SELECT json_agg(item ORDER BY item.id) AS revisions FROM (
+        SELECT cr.version_no AS id, cr.created_at AS at, person.full_name AS actor, cr.body AS document
+        FROM content_revision cr JOIN account a ON a.account_id=cr.author_account_id
+        JOIN person ON person.person_id=a.person_id WHERE cr.content_page_id=c.content_page_id
+        ORDER BY cr.version_no DESC LIMIT 10
+      ) item
+    ) history
+    WHERE c.archived_at IS NULL AND c.editor_key IS NOT NULL AND c.editor_key <> '_website'
+      AND ($1::text IS NULL OR c.editor_key=$1) ORDER BY c.content_page_id`, [id]);
+  return rows.map(row => ({ ...row, published: row.published && JSON.parse(row.published),
+    revisions: row.revisions.map(item => ({ ...item, document: JSON.parse(item.document) })) }));
+}
+
+async function reserve(query, id, address, published) {
+  const result = await query(`INSERT INTO editor_address(address,content_page_id,was_published) VALUES($1,$2,$3)
+    ON CONFLICT(address) DO UPDATE SET was_published=editor_address.was_published OR excluded.was_published
+    WHERE editor_address.content_page_id=excluded.content_page_id`, [address, id, published]);
+  if (!result.rowCount) throw new EditorError(409, 'address_taken');
+}
+
+async function writePage(query, req, publish, images) {
+  const { id } = req.params;
+  const { version, document } = req.body ?? {};
+  const allowedFields = publish ? ['version', 'revision'] : ['version', 'document'];
+  if (!Number.isSafeInteger(version) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id) || id === '_website')
+    throw new EditorError(422, 'invalid_page');
+  if (!publish) validate(id, document, images);
+  if (!version && !publish) {
+    // Count under the same creation lock as the local editor, including the built-in routes.
+    await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms'))");
+    const { rows: [count] } = await query('SELECT count(*)::int AS total FROM content_page WHERE editor_custom AND archived_at IS NULL');
+    if (!Object.hasOwn(builtins, id) && count.total + originalRoutes.size >= 40) throw new EditorError(409, 'page_limit');
+    await query(`INSERT INTO content_page(slug,editor_key,editor_custom,page_kind,created_at)
+      VALUES($1,$2,$3,'page',now())`, ['@draft/' + id, id, !Object.hasOwn(builtins, id)]);
+  }
+  const { rows: [page] } = await query(`SELECT content_page_id, editor_version FROM content_page
+    WHERE editor_key=$1 AND archived_at IS NULL FOR UPDATE`, [id]);
+  if (!page || (version === 0 ? publish : version !== page.editor_version)) throw new EditorError(409, 'stale_page');
+  const pageId = page.content_page_id;
+  const { rows: [latest] } = await query(`SELECT content_revision_id,version_no,body FROM content_revision
+    WHERE content_page_id=$1 ORDER BY version_no DESC LIMIT 1`, [pageId]);
+  // Pages with field evidence need the full source-aware editor. Saving here must never remove those links.
+  if (latest && (await query(`SELECT FROM content_revision cr WHERE cr.content_page_id=$1 AND (
+    EXISTS (SELECT FROM content_media WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_source WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_field_release WHERE content_revision_id=cr.content_revision_id))`, [pageId])).rowCount)
+    throw new EditorError(409, 'linked_page');
+  const actor = await actorId(query, req.session.user);
+  if (publish) {
+    if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');
+    const saved = JSON.parse(latest.body);
+    validate(id, saved, images);
+    if (Object.hasOwn(builtins, id)) await reserve(query, pageId, builtins[id].published.meta.slug, true);
+    await reserve(query, pageId, saved.meta.slug, true);
+    await query('UPDATE content_page SET slug=$2 WHERE content_page_id=$1', [pageId, saved.meta.slug]);
+    await query(`INSERT INTO publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+      SELECT $1,coalesce(max(event_no),0)+1,'publish',$2,clock_timestamp() FROM publication WHERE content_revision_id=$1`,
+      [latest.content_revision_id, actor]);
+    if (!(await query('SELECT FROM safe_public_content WHERE content_revision_id=$1', [latest.content_revision_id])).rowCount)
+      throw new EditorError(422, 'protected_content');
+  } else {
+    await query('DELETE FROM editor_address WHERE content_page_id=$1 AND NOT was_published AND address<>$2', [pageId, document.meta.slug]);
+    await reserve(query, pageId, document.meta.slug, false);
+    await query(`INSERT INTO content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+      VALUES($1,$2,$3,$4,$5,clock_timestamp())`, [pageId, (latest?.version_no ?? 0) + 1, document.meta.label, JSON.stringify(document), actor]);
+  }
+  if (version) await query('UPDATE content_page SET editor_version=editor_version+1 WHERE content_page_id=$1', [pageId]);
+  return (await drafts(query, id))[0];
+}
+
+export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false } = {}) {
+  const roles = ['Admin', 'Editor'];
+  const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
+    ? next() : fail(res, 426, 'https_required');
+  const handle = action => wrap(async (req, res) => {
+    try {
+      const result = await db.transaction(async query => {
+        if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        await query('SET LOCAL search_path = pg_catalog, src_course');
+        return action(query, req, await availableImages(query));
+      });
+      res.json(result);
+    } catch (error) {
+      if (error instanceof EditorError) return fail(res, error.status, error.message);
+      if (error.code === '23505') return fail(res, 409, 'stale_page');
+      throw error;
+    }
+  });
+  router.get('/public/pages', handle((query, req, images) => publicPage(query, req.query.slug, images)));
+  router.get('/pages', secure, requireStaff({ roles }), handle(async (query, _req, images) => ({ pages: await drafts(query), images })));
+  const change = requireStaff({ roles, write: true });
+  router.post('/pages/:id/draft', secure, change, handle((query, req, images) => writePage(query, req, false, images)));
+  router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
+}

@@ -11,7 +11,7 @@ const workPillars = [
   { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
-export function Layout({ path, onReset, children, preview=false }: { path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
+export function Layout({ path, onReset, children, preview=false, hiddenPages=[] }: { hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
   const settings = preview ? state.site.draft : state.site.published;
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
@@ -26,7 +26,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
     const entries = Object.values(state.editor);
     const published = entries.find(page => (page.published.meta?.slug === target || page.aliases?.includes(target)) && page.publishedRevision > 0);
     if(preview && entries.some(page=>page.draft.meta?.slug===target&&!page.draft.meta.archived))return true;
-    if (published) return !published.published.meta?.archived;
+    if (published) return !hiddenPages.includes(published.id) && !published.published.meta?.archived;
     if (entries.some(page => page.draft.meta?.slug === target || page.published.meta?.slug === target)) return false;
     return false;
   }
