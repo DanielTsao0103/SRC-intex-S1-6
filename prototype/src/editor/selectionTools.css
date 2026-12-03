@@ -18,4 +18,4 @@
 
 /* Scroll the header with the page while selecting, so it cannot cover the
    first line or drag handle. Preview mode keeps the site's sticky header. */
-.editor-canvas.canvas-inspecting .public-site .site-header { position: relative; top: auto; }
+.editor-canvas.canvas-inspecting .public-site .site-bar { position: relative; top: auto; }

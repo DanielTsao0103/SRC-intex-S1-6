@@ -833,3 +833,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 **Confirmed direction from Daniel, CMS01.** Staff need assurance that edits survive reload and reach the actual website only when published. Preserve Ivy’s public design and the existing review rules.
 
 **Implementation decision.** Check the saved page or shared settings after PostgreSQL commits, then separately verify publication through the same public read used by visitors. Match the document and version rather than trusting the response status. Never replay an uncertain write. A missing public confirmation permits a read-only check. If both the publish response and the private recovery read fail, reload before publishing again because the browser may hold an older revision. [Staff instructions](../prototype/EDITOR-GUIDE.md#verify-a-save-or-publication).
+
+## December 3 published header links
+
+Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).

@@ -1132,3 +1132,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 editor save and publication checks
 
 **Verified locally.** A draft save checks the committed PostgreSQL revision. A separate public read verifies the published document. Interrupted responses, differing documents, private reload, public rendering and recovery are covered by the [editor tests](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks). These checks cover the editor portion of the [website database baseline](handoffs/2026-12-03-website-database-baseline.md). Built-in pages can still use templates before their first publication. See the [work log](ai-work-log.md#2026-12-03t212500z-daniel-editor-save-proof) and the associated PR for the separate AWS result.
+
+## December 3 published header links
+
+**Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.
