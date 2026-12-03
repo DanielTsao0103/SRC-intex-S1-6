@@ -2,7 +2,7 @@
 
 ## Rolling release preparation
 
-**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). The combined change rolled back during the stack update. The settings remain proposed pending an authorized configuration change, readback and monitored release. Configuration validation alone cannot establish availability.
+**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). The combined change and a second policy-only update both rolled back during the stack update. A separate workflow filter is under review to skip automatic releases for documentation and monitor-only pushes. The operator saved `/health/ready` directly on the target group. The Beanstalk declaration remains `/`, so replacement can undo the change. The policy still needs an authorized stack update and a monitored rollout. Configuration validation alone cannot establish availability.
 
 ## Five hosted QA rounds
 

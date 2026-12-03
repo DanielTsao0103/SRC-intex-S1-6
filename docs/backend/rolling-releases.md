@@ -2,7 +2,9 @@
 
 Use this guide for the existing **intex-web** environment in **us-west-1**. The operator checks the environment settings. The release owner verifies the build, watches the public site and records the result. [GitHub Actions](../../.github/workflows/intex-beanstalk.yml) deploys an application version. The rollout policy and load balancer health path live in Beanstalk.
 
-**Proposed configuration.** The initial combined update rolled back. Check the active policy and health path independently before assuming either change is in effect.
+**Operator record, December 3 at 05:45 UTC.** The combined change and a separate policy-only attempt both rolled back when the underlying stack update was denied. Beanstalk retained `AllAtOnce`, `Percentage`, `100` and the declared path `/`. The operator saved `/health/ready` directly on the load balancer target group. Changing a health path cannot keep a second instance available during restart.
+
+**Configuration drift.** The active target group can differ from the Beanstalk declaration. A replacement target group or environment update can reinstate `/`. Check the effective path and healthy targets after every replacement or configuration change. An authorized operator should reconcile the Beanstalk declaration and verify the rollout policy separately. The table below is the intended configuration.
 
 ## Why the policy matters
 
@@ -28,6 +30,12 @@ Keep the 15-second health interval, healthy threshold of 3, unhealthy threshold 
 
 After a settings change, wait for Ready and Green again. Reopen Configuration and compare the saved [Beanstalk options](https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/command-options-general.html) to the table. In the load balancer target group, independently verify the active health path and healthy targets. Confirm the application version did not change. Avoid capturing environment variable values in evidence.
 
+## When a push runs the release workflow
+
+The [push filter](../../.github/workflows/intex-beanstalk.yml) skips automatic runs when every changed path is under `docs/`, is a Markdown file at the repository root, or is one of the two standalone monitor files. None of these files are inputs to the [application bundle](../../deploy/beanstalk/package-bundle.ps1). The filter is intentionally narrow. A mixed application and documentation push, a change to this workflow or a nested README outside `docs/` still triggers the workflow. Pull requests to `main` retain their checks. Manual runs retain the existing deploy switch.
+
+Review the [GitHub path filter limits](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#git-diff-comparisons) for large pushes. Check the resulting run explicitly when a diff spans more than 300 files. Revisit the exclusions if the build starts consuming files from those paths.
+
 ## Monitor a release
 
 From the repository root, run the [Node monitor](../../deploy/beanstalk/monitor-release.mjs) in a separate terminal. Allow enough time for the full rollout and the return to steady capacity.
@@ -49,4 +57,4 @@ The deploy job has 35 minutes. The [AWS deployment action](https://github.com/aw
 
 - **New batch fails health checks.** Pause further releases. Read Beanstalk events and target health before taking action. Check the database probe and version on the serving targets. Keep healthy capacity available. Do not force unhealthy instances into service.
 - **Application regression.** After the environment stabilizes, the authorized operator can select the recorded last working version in **Application versions** and deploy it to `intex-web`. Monitor the rollback like a new release. Confirm the version and saved data afterward. An application rollback leaves the database and environment policy in place.
-- **Configuration regression.** Restore only the recorded previous settings through Beanstalk, then verify the effective options, target group path, health and instance count. The original values were `AllAtOnce`, `Percentage`, `100` and `/` for the policy, batch type, batch size and health path respectively. Returning to them reintroduces the interruption risk. Never restore unrelated configuration or change scaling limits as part of this rollback.
+- **Configuration regression.** Reverse a direct target-group change on the same target group using its recorded previous path. For a Beanstalk change, restore only the recorded previous options through Beanstalk. Then verify the effective options, target group path, health and instance count. The original values were `AllAtOnce`, `Percentage`, `100` and `/` for the policy, batch type, batch size and health path respectively. Returning to them reintroduces the interruption risk. Never restore unrelated configuration or change scaling limits as part of this rollback.

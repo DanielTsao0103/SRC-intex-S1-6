@@ -9,6 +9,12 @@ on:
         default: false
   push:
     branches: [main]
+    # These files are outside the application ZIP. Mixed code pushes still deploy.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'deploy/beanstalk/monitor-release.mjs'
+      - 'deploy/beanstalk/monitor-release.test.mjs'
   pull_request:
     branches: [main]
 

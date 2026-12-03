@@ -583,3 +583,5 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 deployment continuity
 
 **Implementation choice for review.** Use [one temporary additional instance](backend/rolling-releases.md) for each deployment batch on the existing load-balanced course environment. This keeps a healthy target available while the new application starts, with temporary compute cost and no permanent increase to the scaling limits. Have the default process check database readiness before routing traffic. Record failures during deployment even if the final health checks pass. This supersedes the earlier instruction to leave the health path at the site root.
+
+**Release trigger.** Skip the automatic main push workflow for [documentation and standalone monitor changes](backend/rolling-releases.md#when-a-push-runs-the-release-workflow) that cannot affect the packaged application. Keep the normal checks on PRs, explicit manual runs and releases containing application changes. This reduces unnecessary restarts while the rollout policy remains pending.
