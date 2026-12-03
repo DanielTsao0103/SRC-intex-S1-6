@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 recovery Viewer enrolled
+
+**Verified result.** Daniel completed the second account’s setup. Chrome showed Recovery Tester with the Viewer role and retained the dashboard on reload. Both staging identities were enabled and confirmed with distinct subjects matching their expected local mappings. CloudTrail recorded software-token verification for the Viewer at 07:42:46 UTC and a local client token exchange a second later. The user lookup omitted the MFA settings list.
+
+The earlier server restart cleared the operator session. Refreshing the separate admin tab showed the sign-in form. Leave the Viewer signed in while the operator signs back into the staff directory. Next, [suspend only the recovery Viewer](../backend/staff-cognito-mfa.md#recovery-rehearsal) and verify the existing Viewer session ends before testing factor replacement. No accounts or factors changed during this check.
+
 ## December 3 recovery invitation delivered
 
 **Verified result.** With Daniel’s approval, Codex checked the project role, invite-only staging pool, mandatory MFA and username settings, then created one new staging identity. Cognito sent the temporary password directly by email. Gmail returned one matching message ID. The new identity is enabled and awaiting its first password change. No alias, password or factor was changed on the existing administrator.

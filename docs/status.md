@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 recovery Viewer enrolled.** [AWS verification and the Viewer dashboard reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-enrolled) passed. The separate administrator must sign back in after the demo restart. Session revocation, replacement enrollment and a fresh Viewer sign-in are pending.
+
 **December 3 recovery invitation delivered.** The [separate staging Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) is mapped in the restarted local demo. Both password prompts passed. Viewer enrollment, role verification and replacement are pending. The administrator’s factor and production are unchanged.
 
 **December 3 repeat staging sign-in passed.** Daniel confirmed a fresh sign-in and the [second dashboard survived a reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-repeat-staff-sign-in-verified). This supersedes the pending phone-code check below. An optional separate Viewer mapping and [recovery rehearsal](backend/staff-cognito-mfa.md#recovery-rehearsal) are ready locally. Both frontend builds, browser tests, simulated replacement and the PostgreSQL session-revocation test passed. A second staging invitation, supervised Cognito recovery and release review remain open. The original administrator and production are unchanged.
