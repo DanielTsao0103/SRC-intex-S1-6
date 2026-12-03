@@ -8,6 +8,7 @@ import { createAccount, createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
 import { consentFixture } from './consent.fixture.mjs';
+import { staticEditorPages } from '../../prototype/src/editor/registryData.ts';
 import { initialEditor, initialSite, blankSection } from '../../prototype/src/editor/model.ts';
 
 test('editor persists private drafts, explicitly publishes and preserves public aliases', async t => {
@@ -124,9 +125,26 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.ok(!(await read()).destinations.includes('/community'));
   assert.equal((await publishSite(4, 3)).status, 422);
   const home = initialEditor().home.draft;
-  const saveHome = () => request('/pages/home/draft', editor, { version: 0, document: home });
-  assert.equal((await saveHome()).status, 422);
+  const saveHome = (version = 1) => request('/pages/home/draft', editor, { version, document: home });
+  await t.test('text changes on the original templates stay private until their photos are approved', async () => {
+    for (const [id, page] of Object.entries(initialEditor())) {
+      page.draft.sections[0].title = 'Private headline';
+      const response = await request('/pages/' + id + '/draft', editor, { version: 0, document: page.draft });
+      assert.equal(response.status, 200);
+      const saved = await response.json();
+      assert.deepEqual(saved.revisions.at(-1).document, JSON.parse(JSON.stringify(page.draft)));
+      const blocked = await request('/pages/' + id + '/publish', admin, { version: 1, revision: 1 });
+      assert.equal(blocked.status, 422);
+      assert.equal((await blocked.json()).code, 'unavailable_image');
+      assert.equal((await read(page.draft.meta.slug)).page, null);
+    }
+    home.sections[0].image = 'beach-gathering';
+    assert.equal((await saveHome()).status, 422, 'A different unapproved photo cannot be introduced');
+  });
   for (const section of home.sections) if (section.image) section.image = 'shoreline';
+  home.sections[0].elements = { 'learn-more-action': { text: '  ' } };
+  assert.equal((await saveHome()).status, 422, 'An action must retain its visible label');
+  delete home.sections[0].elements;
   const protectedSection = home.sections.find(item => item.slot === 'accountability');
   protectedSection.elements = { figures: { text: 'Unapproved figures' } };
   assert.equal((await saveHome()).status, 422);
@@ -134,8 +152,25 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   home.sections.push(...Array.from({ length: 4 }, (_, i) => ({ ...blankSection('text', 'item-' + i), body: 'a'.repeat(1100) })));
   assert.equal((await saveHome()).status, 200);
   assert.equal((await read('/')).page, null);
-  assert.equal((await request('/pages/home/publish', admin, { version: 1, revision: 1 })).status, 200);
+  assert.equal((await request('/pages/home/publish', admin, { version: 2, revision: 2 })).status, 200);
   assert.equal((await read('/')).page.document.sections.length, home.sections.length);
+
+  await t.test('story photos use approved library images without changing the registered fields', async () => {
+    const story = staticEditorPages().about.draft;
+    const save = version => request('/pages/about/draft', editor, { version, document: story });
+    const release = (version, revision) => request('/pages/about/publish', admin, { version, revision });
+    story.sections[0].image = 'education-kids';
+    assert.equal((await save(0)).status, 422);
+    story.sections[0].image = 'palm-island';
+    assert.equal((await save(0)).status, 200);
+    assert.equal((await read('/about')).page, null);
+    assert.equal((await release(1, 1)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+    delete story.sections[0].image;
+    assert.equal((await save(2)).status, 200);
+    assert.equal((await release(3, 2)).status, 200);
+    assert.deepEqual((await read('/about')).page.document, story);
+  });
 
   await t.test('media grant withdrawal is permanent, audited, restricted, and respected on restore', async () => {
     const otherAdmin = await login('Admin', 'Two');

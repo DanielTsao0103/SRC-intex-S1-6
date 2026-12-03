@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 website editor.** [Editor use and verification](handoffs/2026-12-03-visual-editor.md) records the deployed inquiry and field release, then local checks of direct page editing, private draft recovery and publication. The public defaults and reviewed content stay intact. Confirm the candidate on AWS after the release workflow completes.
+
 **December 3 inquiry and field recovery.** [PR #55 and follow-up checks](handoffs/2026-12-03-inquiry-and-field-recovery.md) include hosted release verification, inbox return, late submissions and original-visit retries. The follow-up passed local checks and awaits release verification.
 
 **December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.

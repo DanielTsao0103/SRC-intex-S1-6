@@ -4,9 +4,29 @@ import { bounded, effectiveLayout, elementDeclarations, type ElementLayout } fro
 import { contentBox, peerElements, snapBox, measureGaps, formatMeasure, defaultCanvasOptions, type Guide, type Gap } from './alignment';
 import type { EditingPreview, ElementSelection } from './PageComposer';
 
+// Only an opaque computed sRGB value can be represented by a solid color input.
+function solidColor(value: string): number | undefined {
+ const parts = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(value);
+ return parts ? (Number(parts[1]) << 16) + (Number(parts[2]) << 8) + Number(parts[3]) : undefined;
+}
+
 export function readElement(element:HTMLElement):ElementSelection {
- const style=element.ownerDocument.defaultView!.getComputedStyle(element);
- return {id:element.dataset.editId!,text:element.textContent||'',href:element.getAttribute('href')||undefined,field:element.dataset.editField as 'title'|'body'|undefined,kind:element.dataset.editKind==='decoration'?'decoration':'text',label:element.getAttribute('aria-label')||element.textContent?.trim().slice(0,60)||element.dataset.editId!,width:element.offsetWidth||parseFloat(style.width),height:element.offsetHeight||parseFloat(style.height),fontSize:parseFloat(style.fontSize)};
+ const style = element.ownerDocument.defaultView!.getComputedStyle(element);
+ const isImage = element.dataset.editKind === 'image';
+ // Decorative arrows and icons stay attached to the control, outside its editable label.
+ const copy = element.cloneNode(true) as HTMLElement;
+ copy.querySelectorAll('[aria-hidden="true"]').forEach(node => node.remove());
+ copy.querySelectorAll('br').forEach(node => node.replaceWith('\n'));
+ const text = copy.textContent?.trim() || '';
+ return {
+   id: element.dataset.editId!, text, href: element.dataset.editField === 'button' ? undefined : element.getAttribute('href') || undefined,
+   field: element.dataset.editField as ElementSelection['field'],
+   kind: isImage ? 'image' : element.dataset.editKind === 'decoration' ? 'decoration' : 'text',
+   label: element.getAttribute('aria-label') || element.getAttribute('alt') || text.slice(0,60) || (isImage ? 'Section photo' : element.dataset.editId!),
+   width: element.offsetWidth || parseFloat(style.width), height: element.offsetHeight || parseFloat(style.height),
+   fontSize: parseFloat(style.fontSize),
+   color: solidColor(style.color), fill: solidColor(style.backgroundColor), weight: parseInt(style.fontWeight, 10),
+ };
 }
 interface Rect { left:number;top:number;width:number;height:number }
 /** Keep transient pointer movement out of history; commit exactly once on pointer-up. */
@@ -19,6 +39,7 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
  useLayoutEffect(()=>{
   cancel.current?.();
   const element=editing?.inspect&&editing.element?nodes.get(editing.selected)?.querySelector<HTMLElement>(`[data-edit-id="${editing.element}"]`):null;
+  if(element?.dataset.editKind==='image'){setTarget(null);setRect(null);setGaps([]);return;}
   setTarget(element||null);setGuides([]);if(!element){setRect(null);setGaps([]);return;}
   const view=element.ownerDocument.defaultView!;const update=()=>measure(element);update();
   const scroll=()=>{cancel.current?.();update();};
@@ -33,17 +54,25 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
   event.preventDefault();event.stopPropagation();cancel.current?.();suppressClick.current=false;
   const selection=readElement(element);editing.selectElement?.(sectionId,selection);setTarget(element);measure(element);
   if(editing.selected!==sectionId||editing.element!==selection.id)return;
-  const capture=event.currentTarget as HTMLElement,pointerId=event.pointerId;try{capture.setPointerCapture(pointerId);}catch{/* Older embedded browsers still receive window events. */}
+  // Capturing on the section retargets clicks and breaks double-click editing.
+  // A resize or move handle keeps its own capture outside the page content.
+  const origin = event.currentTarget as HTMLElement;
+  const capture = origin.hasAttribute('data-section-id') ? element : origin;
+  const pointerId = event.pointerId;
+  try{capture.setPointerCapture(pointerId);}catch{/* Older embedded browsers still receive window events. */}
   const section=editing.document.sections.find(s=>s.id===sectionId)!;
   const original=effectiveLayout(section.elements?.[selection.id]?.layout,editing.breakpoint);
   const startRect=element.getBoundingClientRect(),sectionNode=element.closest<HTMLElement>('[data-section-id]');
   const snapTargets=sectionNode?[contentBox(element,sectionNode),...peerElements(element,sectionNode).map(p=>p.getBoundingClientRect())]:[];
   const start={x:event.clientX,y:event.clientY,width:element.offsetWidth,height:element.offsetHeight,font:selection.fontSize||16};
   const view=element.ownerDocument.defaultView!,css=element.getAttribute('style');let patch:ElementLayout={};let moved=false;
-  // Native pointer coordinates already use the iframe's CSS pixels, including canvas zoom.
+  // A host-side pointer uses the scaled viewport. All document geometry is
+  // measured in the preview's original CSS pixels.
+  const eventView=origin.ownerDocument.defaultView!;
+  const scale=eventView===view?1:origin.getBoundingClientRect().width/view.innerWidth;
   const move=(e:PointerEvent)=>{
    if(e.pointerId!==pointerId)return;
-   let dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)+Math.abs(dy)<2&&!moved)return;moved=true;active.current=true;
+   let dx=(e.clientX-start.x)/scale,dy=(e.clientY-start.y)/scale;if(Math.abs(dx)+Math.abs(dy)<2&&!moved)return;moved=true;active.current=true;
    const candidate=mode==='move'?{left:startRect.left+dx,top:startRect.top+dy,width:startRect.width,height:startRect.height}:{left:startRect.left+(edge.includes('w')?dx:0),top:startRect.top+(edge.includes('n')?dy:0),width:startRect.width+(edge.includes('w')?-dx:dx),height:startRect.height+(edge.includes('n')?-dy:dy)};
    const documentBox=(r:{left:number;top:number;width:number;height:number})=>({left:r.left+view.scrollX,top:r.top+view.scrollY,width:r.width,height:r.height});
    const snapped=snapBox(documentBox(candidate),snapTargets.map(documentBox),{...options,snap:options.snap&&!e.altKey&&(mode==='move'||!original.rotate)},mode==='resize'?edge:undefined);
@@ -57,15 +86,15 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
     if(selection.kind!=='decoration')patch.fontSize=bounded('fontSize',start.font*nextWidth/Math.max(1,start.width));
    }
    for(const [key,value] of Object.entries(elementDeclarations({...original,...patch})))element.style.setProperty(key,value,'important');
-   element.style.setProperty('max-width','none','important');element.style.setProperty('box-sizing','border-box');measure(element);
+   if(mode==='resize')element.style.setProperty('max-width','none','important');element.style.setProperty('box-sizing','border-box');measure(element);
    const actual=element.getBoundingClientRect();setGuides(snapped.guides.map(g=>({...g,at:g.at-(g.axis==='x'?view.scrollX:view.scrollY),from:g.from-(g.axis==='x'?view.scrollY:view.scrollX),to:g.to-(g.axis==='x'?view.scrollY:view.scrollX)})).filter(g=>(g.axis==='x'?[actual.left,actual.left+actual.width/2,actual.right]:[actual.top,actual.top+actual.height/2,actual.bottom]).some(v=>Math.abs(v-g.at)<1)));
   };
   const restore=()=>{if(css===null)element.removeAttribute('style');else element.setAttribute('style',css);};
-  const cleanup=()=>{try{if(capture.hasPointerCapture(pointerId))capture.releasePointerCapture(pointerId);}catch{/* Capture can end before cancellation. */}view.removeEventListener('pointermove',move);view.removeEventListener('pointerup',finish);view.removeEventListener('pointercancel',abort);view.removeEventListener('keydown',key);view.removeEventListener('blur',abort);active.current=false;cancel.current=null;setGuides([]);};
+  const cleanup=()=>{try{if(capture.hasPointerCapture(pointerId))capture.releasePointerCapture(pointerId);}catch{/* Capture can end before cancellation. */}eventView.removeEventListener('pointermove',move);eventView.removeEventListener('pointerup',finish);eventView.removeEventListener('pointercancel',abort);eventView.removeEventListener('keydown',key);eventView.removeEventListener('blur',abort);active.current=false;cancel.current=null;setGuides([]);};
   const abort=(e?:Event)=>{if(e?.type==='pointercancel'&&(e as PointerEvent).pointerId!==pointerId)return;cleanup();restore();measure(element);};
   const finish=(e:PointerEvent)=>{if(e.pointerId!==pointerId)return;suppressClick.current=moved;cleanup();restore();if(moved)editing.transform?.(sectionId,selection.id,patch,editing.document);measure(element);};
   const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();abort();}};
-  cancel.current=abort;view.addEventListener('pointermove',move);view.addEventListener('pointerup',finish);view.addEventListener('pointercancel',abort);view.addEventListener('keydown',key);view.addEventListener('blur',abort);
+  cancel.current=abort;eventView.addEventListener('pointermove',move);eventView.addEventListener('pointerup',finish);eventView.addEventListener('pointercancel',abort);eventView.addEventListener('keydown',key);eventView.addEventListener('blur',abort);
  }
  function nudge(event:ReactKeyboardEvent,resize=false) {
   if(!editing?.transform||!target||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
@@ -74,7 +103,7 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
   const patch=resize?{width:bounded('width',target.offsetWidth+dx),height:bounded('height',target.offsetHeight+dy)}:{x:bounded('x',(value.x||0)+dx),y:bounded('y',(value.y||0)+dy)};
   editing.transform(editing.selected,editing.element!,patch,editing.document);
  }
- useLayoutEffect(()=>{const view=target?.ownerDocument.defaultView||nodes.get(editing?.selected||'')?.ownerDocument.defaultView;if(!view||!editing?.inspect)return;const history=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(el?.closest?.('input,textarea,select,[contenteditable=true]'))return;if((e.metaKey||e.ctrlKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();cancel.current?.();editing.history?.(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');}};view.addEventListener('keydown',history);return()=>view.removeEventListener('keydown',history);},[target,editing?.history,editing?.inspect,editing?.selected]);
+ useLayoutEffect(()=>{const view=target?.ownerDocument.defaultView||nodes.get(editing?.selected||'')?.ownerDocument.defaultView;if(!view||!editing?.inspect)return;const history=(e:KeyboardEvent)=>{const el=e.target as HTMLElement;if(el?.closest?.('dialog,input,textarea,select,[contenteditable=true]'))return;if((e.metaKey||e.ctrlKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();cancel.current?.();editing.history?.(e.key.toLowerCase()==='y'||e.shiftKey?'redo':'undo');}};view.addEventListener('keydown',history);return()=>view.removeEventListener('keydown',history);},[target,editing?.history,editing?.inspect,editing?.selected]);
  const overlay=editing?.inspect&&target&&rect&&createPortal(<><div className="canvas-guide-layer" aria-hidden="true" data-canvas-ui="true">{guides.map((g,i)=><div key={`guide-${i}`} className={`canvas-smart-guide guide-${g.axis}`} style={g.axis==='x'?{left:g.at,top:g.from,height:g.to-g.from}:{left:g.from,top:g.at,width:g.to-g.from}}/>)}{options.measurements&&gaps.map((g,i)=><div key={`gap-${i}`} className={`canvas-gap gap-${g.axis}`} style={g.axis==='x'?{left:g.from,top:g.at,width:g.to-g.from}:{left:g.at,top:g.from,height:g.to-g.from}}><span>{formatMeasure(g.distance,options.unit)}</span></div>)}</div><div className="canvas-transform" style={rect} data-canvas-ui="true"><button className="canvas-move-handle" aria-label="Move selected element" title="Drag to move. Arrow keys nudge; Shift moves 10px. Escape cancels." onPointerDown={e=>begin(e,editing.selected,target,'move')} onKeyDown={e=>nudge(e)}>{target.dataset.editKind==='decoration'?'Bubble':target.dataset.editField==='title'?'Heading':'Element'} <span aria-hidden="true">↔</span></button>{options.measurements&&<span className="canvas-size-label" aria-hidden="true">{formatMeasure(rect.width,options.unit)} × {formatMeasure(rect.height,options.unit)}</span>}{['nw','ne','sw','se'].map(edge=><button key={edge} className={`canvas-resize-handle handle-${edge}`} aria-label={`Resize selected element ${edge}`} title="Drag to resize. Arrow keys adjust size." onPointerDown={e=>begin(e,editing.selected,target,'resize',edge)} onKeyDown={e=>nudge(e,true)}/>)}</div></>,target.ownerDocument.body);
- return {begin,overlay,consumeClick:()=>{const result=suppressClick.current;suppressClick.current=false;return result;}};
+ return {begin,overlay,refresh:()=>{if(target)measure(target);},consumeClick:()=>{const result=suppressClick.current;suppressClick.current=false;return result;}};
 }

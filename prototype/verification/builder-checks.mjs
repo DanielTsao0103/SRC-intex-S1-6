@@ -228,8 +228,8 @@ try {
   await click(button('Reset mobile design')); assert.equal(field('Heading size').value, '');
   await click(button('Undo')); assert.equal(field('Heading size').value, '30');
   await set('Device preview', 'iPhone Plus'); assert.equal(field('Preview width').value, '430');
-  await set('Preview width', '5000'); assert.equal(field('Preview width').value, '1920');
-  await set('Preview width', '100'); assert.equal(field('Preview width').value, '280');
+  field('Preview width').focus(); await set('Preview width', '5000'); field('Preview width').blur(); await settle(); assert.equal(field('Preview width').value, '1920');
+  field('Preview width').focus(); await set('Preview width', '100'); field('Preview width').blur(); await settle(); assert.equal(field('Preview width').value, '280');
   await click(button('Save draft')); await click(button('Publish (demo)')); await route('/');
   const rules = d.querySelector('[data-page-id="home"][data-section-id="hero"] style').textContent;
   assert.ok(rules.includes('font-size:70px')); assert.ok(rules.includes('@media(max-width:600px)')); assert.ok(rules.includes('font-size:30px'));
@@ -249,7 +249,11 @@ try {
   await route('/'); assert.ok(!d.querySelector('[data-edit-id="learn-more-action"]').textContent.includes('<img'));
   await route('/admin/content'); await click(button('Save draft')); await click(button('Publish (demo)')); await route('/');
   const elementLink = d.querySelector('[data-edit-id="learn-more-action"]');
-  assert.equal(elementLink.textContent, '<img src=x onerror=alert(1)>'); assert.equal(elementLink.getAttribute('href'), '#/volunteer'); assert.equal(elementLink.querySelector('img'), null);
+  const editedLabel = elementBackup.pages.home.document.sections[0].elements['learn-more-action'].text;
+  assert.equal(elementLink.textContent, editedLabel + ' →');
+  assert.equal(elementLink.querySelector('[aria-hidden="true"]').textContent, '→');
+  assert.equal(elementLink.getAttribute('href'), '#/volunteer');
+  assert.equal(elementLink.querySelector('img'), null);
   await route('/admin/content'); await click(button('Reset demo'));
   await route('/learning-together'); assert.ok(!d.querySelector('main').textContent.includes('Learning with our community'));
   console.log('PASS Android/iPhone/custom viewport controls, responsive isolation/reset/undo, emitted media rules, site settings publication, malformed JSON, Viewer UI, literal element text/link publication and Reset.');
