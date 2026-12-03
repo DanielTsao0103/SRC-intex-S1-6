@@ -1,0 +1,147 @@
+"""Test hosted inquiry submission in Chromium. All traffic stays in the fixture.
+
+From the repository root, run
+    VITE_WEBSITE_API=true VITE_WORK_WITH_US_API=true npm run build --prefix prototype
+    python3 prototype/verification/inquiry-submission-browser.py
+
+Optionally pass a local build directory containing the assembled release page.
+"""
+from argparse import ArgumentParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import Page, Route, expect, sync_playwright
+
+
+ORIGIN = 'https://preview.test/'
+FORM = ORIGIN + '#/inquiry?type=donor'
+DONE = ORIGIN + '#/inquiry/done'
+POST = ORIGIN + 'api/v1/inquiries'
+FIRST = 'INQ-00000000-0000-4000-8000-000000000001'
+SECOND = 'INQ-00000000-0000-4000-8000-000000000002'
+
+
+def fill(page: Page, message: str) -> None:
+    page.goto(FORM)
+    page.locator('#name').fill('Fictional Test')
+    page.locator('#email').fill('fictional@example.invalid')
+    page.locator('#country').select_option(label='Solomon Islands')
+    page.get_by_label('Education', exact=True).check()
+    page.get_by_label('expertise', exact=True).check()
+    page.locator('#message').fill(message)
+    page.locator('#consent').check()
+
+
+def confirm(route: Route, reference: str) -> None:
+    route.fulfill(status=201, json={'data': {
+        'status': 'New', 'id': reference, 'receivedAt': '2026-12-03T08:00:00Z',
+    }})
+
+
+def check(page: Page, build: Path) -> None:
+    posts: list[Route] = []
+
+    def serve(route: Route) -> None:
+        url = urlsplit(route.request.url)
+        if url.hostname != 'preview.test':
+            route.abort()
+        elif route.request.url == POST and route.request.method == 'POST':
+            posts.append(route)  # The test controls when each response arrives.
+        elif url.path == '/api/v1/public/pages':
+            route.fulfill(json={'page': None, 'hidden': [], 'destinations': [], 'site': None})
+        else:
+            asset = (build / (url.path.lstrip('/') or 'index.html')).resolve()
+            if build in asset.parents and asset.is_file():
+                route.fulfill(path=asset)
+            else:
+                route.abort()
+
+    def submit() -> Route:
+        count = len(posts)
+        with page.expect_request(POST):
+            page.get_by_role('button', name='Submit inquiry', exact=True).click()
+        expect(page.get_by_role('button', name='Submitting…')).to_be_disabled()
+        expect(page.locator('form [role="status"]')).to_contain_text('inquiry reference')
+        expect(page.locator('#message')).to_be_disabled()
+        expect(page.locator('#consent')).to_be_disabled()
+        expect(page.locator('#type')).to_be_disabled()
+        assert len(posts) == count + 1
+        return posts[-1]
+
+    page.route('**/*', serve)
+    fill(page, 'First test message')
+    first = submit()
+    page.locator('form.inquiry-form').evaluate('form => form.requestSubmit()')
+    assert first.request.post_data_json['message'] == 'First test message'
+    first.abort()
+    expect(page.locator('form [role="alert"]')).to_contain_text('could not confirm')
+    expect(page.locator('#message')).to_be_editable()
+    expect(page.locator('#message')).to_have_value('First test message')
+    expect(page.locator('#consent')).to_be_checked()
+    assert len(posts) == 1
+
+    retry = submit()
+    key = first.request.headers['idempotency-key']
+    assert retry.request.headers['idempotency-key'] == key
+    assert retry.request.post_data_json == first.request.post_data_json
+    confirm(retry, 'unexpected-reference')
+    expect(page.locator('form [role="alert"]')).to_contain_text('could not confirm')
+    expect(page).to_have_url(FORM)
+    accepted = submit()
+    assert accepted.request.headers['idempotency-key'] == key
+    confirm(accepted, FIRST)
+    expect(page).to_have_url(DONE)
+    expect(page.locator('main strong')).to_have_text(FIRST)
+    page.reload()
+    expect(page.locator('main strong')).to_have_text(FIRST)
+
+    fill(page, 'Second test message')
+    rejected = submit()
+    rejected.fulfill(status=422, json={'code': 'validation'})
+    expect(page.locator('form [role="alert"]')).to_contain_text('Check the submitted fields')
+    expect(page.locator('#message')).to_have_value('Second test message')
+    page.locator('#message').fill('Corrected test message')
+    second = submit()
+    assert second.request.headers['idempotency-key'] not in (key, rejected.request.headers['idempotency-key'])
+    assert second.request.post_data_json['message'] == 'Corrected test message'
+    confirm(second, SECOND)
+    expect(page.locator('main strong')).to_have_text(SECOND)
+    page.go_back()
+    expect(page).to_have_url(FORM)
+    page.go_back()
+    expect(page.locator('main strong')).to_have_text(FIRST)
+    page.go_forward()
+    expect(page).to_have_url(FORM)
+    page.go_forward()
+    expect(page.locator('main strong')).to_have_text(SECOND)
+
+    fill(page, 'Delayed test message')
+    delayed = submit()
+    page.goto(ORIGIN + '#/contact')
+    expect(page.locator('main h1')).to_contain_text('Get in touch')
+    with page.expect_event('requestfinished', predicate=lambda req: req == delayed.request):
+        confirm(delayed, 'INQ-00000000-0000-4000-8000-000000000003')
+    page.wait_for_load_state('networkidle')
+    expect(page).to_have_url(ORIGIN + '#/contact')
+    page.goto(DONE)
+    expect(page.locator('main')).to_contain_text('No confirmation is available')
+    assert len(posts) == 6
+
+
+if __name__ == '__main__':
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('build', type=Path, nargs='?', default=Path(__file__).resolve().parents[1] / 'dist')
+    directory = parser.parse_args().build.resolve()
+    assert (directory / 'index.html').is_file(), 'Build the hosted site first.'
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for width in (320, 1280):
+            tab = browser.new_page(viewport={'width': width, 'height': 840}, reduced_motion='reduce',
+                                   service_workers='block')
+            tab.set_default_timeout(5000)
+            try:
+                check(tab, directory)
+            finally:
+                tab.close()
+            print(f'PASS {width}px pending edits, retry, receipt history and delayed navigation')
+        browser.close()

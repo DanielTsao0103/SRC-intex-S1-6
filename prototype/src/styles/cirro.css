@@ -473,6 +473,7 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 }
 .page-inquiry .error-summary:focus, .page-inquiry main :focus-visible { outline-color: #135990; }
 .inquiry-form .inquiry-privacy { margin: 4px 0 16px; }
+.public-inner .inquiry-answers { border: 0; margin: 0; padding: 0; }
 .inquiry-form .inquiry-contact > * { min-width: 0; }
 @media (min-width: 760px) {
   .inquiry-contact { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
