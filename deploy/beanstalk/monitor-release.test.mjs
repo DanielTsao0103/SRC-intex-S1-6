@@ -143,3 +143,32 @@ test('network failures are classified without retries or exception details', asy
     assert.ok(!JSON.stringify(result).includes('private'));
   }
 });
+
+test('502 evidence retains only a bounded gateway hint, never a raw header', async t => {
+  const cases = [
+    [502, 'awselb/2.0', 'load-balancer'],
+    [502, 'nginx/1.26.2', 'web-proxy'],
+    [502, 'nginx-proxy private details', 'unknown'],
+    [502, undefined, 'unknown'],
+    [503, 'nginx', undefined],
+    [200, 'awselb/2.0', undefined],
+  ];
+  let calls = 0;
+  await localServer(t, (_req, res) => {
+    const [status, server] = cases[calls++];
+    if (server) res.setHeader('Server', server);
+    res.writeHead(status, { 'X-Record': 'private details' });
+    res.end(status === 200 ? '{"status":"ready"}' : 'private details');
+  });
+  for (const [status, server, hint] of cases) {
+    const result = await sample('/health/ready');
+    assert.equal(result.status, status);
+    assert.equal(result.gatewayHint, hint);
+    assert.equal(Object.hasOwn(result, 'gatewayHint'), status === 502);
+    assert.equal(result.error, status === 200 ? null : 'http');
+    const serialized = JSON.stringify(result);
+    assert.ok(!serialized.includes('private details'));
+    if (server) assert.ok(!serialized.includes(server));
+  }
+  assert.equal(calls, cases.length);
+});

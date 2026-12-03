@@ -26,6 +26,15 @@ async function readText(response) {
   }
 }
 
+// A response can pass through several intermediaries. Keep only a bounded hint
+// for correlation with service metrics. Never persist raw headers or versions.
+function gatewayHint(server) {
+  if (typeof server !== 'string') return 'unknown';
+  if (/^awselb(?:\/[0-9.]+)?$/i.test(server)) return 'load-balancer';
+  if (/^nginx(?:\/[0-9.]+)?$/i.test(server)) return 'web-proxy';
+  return 'unknown';
+}
+
 // Connection: close requests closure after the response. Disabling the agent
 // also makes each probe start on its own socket, independently of previous rounds.
 function freshRequest(url, { headers, signal }) {
@@ -37,6 +46,7 @@ function freshRequest(url, { headers, signal }) {
       // Expose the status before reading the body so a broken 502 is still a 502.
       resolve({
         status: response.statusCode,
+        headers: response.headers,
         body: { cancel: () => response.destroy() },
         text: () => readText(response),
       });
@@ -64,6 +74,7 @@ export async function sample(path, request = freshRequest) {
   const signal = AbortSignal.timeout(8000);
   let status = null;
   let error = null;
+  let hint;
   try {
     const response = await request(origin + path, {
       headers: { Connection: 'close' }, redirect: 'manual', cache: 'no-store', signal,
@@ -71,6 +82,10 @@ export async function sample(path, request = freshRequest) {
     status = response.status;
     if (status !== 200) {
       error = 'http';
+      if (status === 502) {
+        const headers = response.headers;
+        hint = gatewayHint(headers?.get?.('server') ?? headers?.server);
+      }
       await response.body?.cancel();
     } else if (!checks[path](await response.text())) {
       error = 'unexpected-body';
@@ -79,7 +94,9 @@ export async function sample(path, request = freshRequest) {
     // A deadline during body consumption can surface as a socket reset.
     error ??= classifyError(signal.aborted ? signal.reason : cause);
   }
-  return { path, status, error, ms: Math.round(performance.now() - start) };
+  const result = { path, status, error, ms: Math.round(performance.now() - start) };
+  if (hint) result.gatewayHint = hint;
+  return result;
 }
 
 async function monitor(seconds) {
