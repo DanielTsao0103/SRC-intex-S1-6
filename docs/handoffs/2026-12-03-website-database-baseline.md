@@ -105,3 +105,17 @@ In disposable PostgreSQL 18.6, a recorder submitted labeled fictional observatio
 | Paid employees | October 2026: 4. November 2026: 8. | 8 |
 
 Before explicit release, and again after withdrawal through the app API, the public API returned three nulls and fresh Home tabs showed all three empty states. The build and browser checks used no production data. AWS deployment and a live browser-to-production match remain pending review.
+
+## Home program figures on AWS
+
+[PR #86](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/86) merged as `1a4bd00`. The initial workflow skipped its older package after main advanced. Beanstalk deployed main revision `0d97ede`, which contains the Home change. The [AWS workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47223320026) rolled out `gh-0d97ede075f1bbc62233517144a28b7cec32c472-47223320026-1`. Beanstalk reported Ready/Green. Application and staff setup readiness both returned `ready`.
+
+Fresh signed-out browser tabs matched the live public API.
+
+| Program figure | Production API | Home |
+| --- | --- | --- |
+| Education service instances | `educationServices: null` | No released education service counts yet. |
+| Basic-needs service instances | `basicNeedsServices: null` | No released basic-needs service counts yet. |
+| Paid employees at reporting businesses | `paidEmployees: null` | No released paid employee counts yet. |
+
+Independent PostgreSQL verification remains pending. The previous authenticated SQL session expired. The private shell could not reach the credential service, and the credential-capable shell could not reach the private database. The account holder needs to reconnect PostgreSQL in the existing private environment. No records were seeded or published.
