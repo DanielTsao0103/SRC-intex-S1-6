@@ -8,7 +8,7 @@ Use this guide for the existing **intex-web** environment in **us-west-1**. The 
 
 ## Unblock the rolling policy
 
-The earlier [monitored release](../handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) used `AllAtOnce` on one instance and recorded six HTTP 502 responses. During the next approved release, verify an additional healthy target serves before the old target rotates. Run the monitor through recovery and compare external samples with load balancer metrics.
+The earlier [monitored release](../handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) used `AllAtOnce` on one instance and recorded six HTTP 502 responses. The [December 3 release](../handoffs/2026-12-03-rolling-release-qa.md#release-availability) confirmed the additional batch and two consecutive Green checks. For future releases, verify an additional healthy target serves before the old target rotates. Run the monitor through recovery and compare external samples with load balancer metrics.
 
 If a future configuration update rolls back with a stack authorization error, have the environment owner review the denied `cloudformation:UpdateStack` action on `awseb-e-n9hkzu7pfg-stack`. Apply settings through Beanstalk and read back the declared process and effective target group after the environment returns to Ready / Green.
 

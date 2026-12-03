@@ -615,3 +615,7 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 3 monitored release outcome
 
 **Verified result.** The [hosted trial](handoffs/2026-12-03-consent-practice.md#hosted-result) completed the one-time course exercise. Keep its synthetic withdrawal history. The text-only check leaves storage, cache and real-media acceptance open. The [monitored rollout](handoffs/2026-12-03-monitored-consent-release.md) confirmed the need for overlapping capacity. The main push filter is merged. The additional batch remains proposed pending the [operator handoff](backend/rolling-releases.md#unblock-the-rolling-policy). The direct target group path needs a separate check after replacement.
+
+## December 3 confirmed release checks
+
+**Verified result.** The [monitored rollout](handoffs/2026-12-03-rolling-release-qa.md#release-availability) confirmed the bounded recovery check on the expected version. Five Red observations with successful HTTP probes preceded two Green rounds. Keep the HTTP, browser and AWS results separate in future handoffs. An HTTP response alone missed the earlier mixed-version script failure. The [website response](handoffs/2026-12-03-rolling-release-qa.md#browser-and-staff-checks) now supports compression without changing the public document or field assets.
