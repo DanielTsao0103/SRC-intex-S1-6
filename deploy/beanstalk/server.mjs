@@ -13,6 +13,7 @@ import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
+import { registerMeasurementTickers } from './measurement-tickers.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
@@ -124,6 +125,7 @@ if (database) {
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
+      registerMeasurementTickers(router, guards, database);
       const ai = registerAi(router, guards, database);
       automaticTriage = ai.automatic;
       registerInquiries(router, guards, database, { onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });

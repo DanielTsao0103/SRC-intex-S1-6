@@ -52,7 +52,8 @@ INSERT INTO pg_temp.src_expected VALUES (34, '100_staff_enrollment.sql', '9eb18f
 INSERT INTO pg_temp.src_expected VALUES (35, '101_android_pairing.sql', '6bf813ff51e1a7b7e2687476fe61f183f8f0c0c87a58621e7a387a4c80faacfa');
 INSERT INTO pg_temp.src_expected VALUES (36, '102_field_verified_photo_release.sql', 'c62b6db2f07d91ab14f9adc8df43fdb4abe7090a53f7443874fcf7d0a23e8c60');
 INSERT INTO pg_temp.src_expected VALUES (37, '103_field_session_stepup.sql', '3c87e864698caddee3dcb137f1de99c7bd6667b063c103ab0b467fa8ead73da3');
-INSERT INTO pg_temp.src_expected VALUES (38, '104_website_photo_register.sql', '8ac0cd3324011bec60756b03ebb7f17353b0ab46bde3808b71c7df593e06ad3b');
+INSERT INTO pg_temp.src_expected VALUES (38, '104_public_measurement_tickers.sql', 'df500cebc11dd0f8a621d6243a25c114f4b11e0b9c5158f9484b2a74efbd77e0');
+INSERT INTO pg_temp.src_expected VALUES (39, '105_website_photo_register.sql', '8ac0cd3324011bec60756b03ebb7f17353b0ab46bde3808b71c7df593e06ad3b');
 
 DO $history$
 BEGIN
@@ -3244,10 +3245,36 @@ $migration$;
   END IF;
 END $apply$;
 
--- 104_website_photo_register.sql
+-- 104_public_measurement_tickers.sql
 DO $apply$
 BEGIN
-  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='104_website_photo_register.sql') THEN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='104_public_measurement_tickers.sql') THEN
+    EXECUTE $migration$CREATE TABLE src_course.public_ticker_gift (
+  donation_id bigint PRIMARY KEY REFERENCES src_course.donation(donation_id),
+  included boolean NOT NULL,
+  changed_by bigint NOT NULL REFERENCES src_course.account(account_id),
+  changed_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+
+CREATE TABLE src_course.public_ticker_inquiry_month (
+  reporting_month date PRIMARY KEY CHECK (extract(day FROM reporting_month) = 1),
+  lower_bound integer NOT NULL CHECK (lower_bound >= 10 AND lower_bound % 5 = 0),
+  published_by bigint NOT NULL REFERENCES src_course.account(account_id),
+  published_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+
+CREATE TRIGGER public_ticker_inquiry_month_immutable
+BEFORE UPDATE OR DELETE ON src_course.public_ticker_inquiry_month
+FOR EACH ROW EXECUTE FUNCTION src_course.reject_history_mutation();
+$migration$;
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='104_public_measurement_tickers.sql';
+  END IF;
+END $apply$;
+
+-- 105_website_photo_register.sql
+DO $apply$
+BEGIN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='105_website_photo_register.sql') THEN
     EXECUTE $migration$-- The owner imports private permission records separately. Report dates are not signature dates.
 -- These rows describe website use only. Never manufacture a personal grant.
 CREATE TABLE website_photo_source (
@@ -3346,7 +3373,7 @@ SELECT metadata->>'id', metadata->>'name', 'Staff upload', recorded_by, NULL,
        archived_at, created_at, proof->>'permissionRef', metadata->>'place'
   FROM uploads WHERE metadata->>'kind'='photo' AND slug='@editor-image/' || (metadata->>'id');
 $migration$;
-    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='104_website_photo_register.sql';
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='105_website_photo_register.sql';
   END IF;
 END $apply$;
 COMMIT;

@@ -1,6 +1,6 @@
 # Website photo register
 
-Daniel asked to move consent tracking from visitor captions into PostgreSQL. [Sprint card](https://trello.com/c/HA0djRDu) · [CONS01](../prd-readable.md#story-and-photo-consent) · [Migration 104](../../ops/database/migrations/104_website_photo_register.sql)
+Daniel asked to move consent tracking from visitor captions into PostgreSQL. [Sprint card](https://trello.com/c/HA0djRDu) · [CONS01](../prd-readable.md#story-and-photo-consent) · [Migration 105](../../ops/database/migrations/105_website_photo_register.sql)
 
 ## Photo history
 
@@ -23,8 +23,8 @@ Only the three licensed images have simulated approvals. The separate practice t
 
 ## Owner rollout
 
-1. Review the branch with the database owner before deployment. Confirm the existing ledger, including the approval and installation status of 102 and 103. Follow the [owner procedure](../../ops/database/README.md) for the correct private target, verified recovery snapshot, installer, runtime grants and catalog checks. Never skip an outstanding migration or edit a previously installed one.
-2. After 104, run Daniel’s private batch in the authorized owner session with psql error stopping enabled. It rejects changed hashes, withdrawals and conflicting entries. Reconcile any failure with Daniel. Do not force an update.
+1. Review the branch with the database owner before deployment. Confirm the existing ledger, including the approval and installation status of 102 through 104. Follow the [owner procedure](../../ops/database/README.md) for the correct private target, verified recovery snapshot, installer, runtime grants and catalog checks. Never skip an outstanding migration or edit a previously installed one.
+2. After 105, run Daniel’s private batch in the authorized owner session with psql error stopping enabled. It rejects changed hashes, withdrawals and conflicting entries. Reconcile any failure with Daniel. Do not force an update.
 3. Read back the results below. Expect 14 bundled rows grouped by basis, with three licenses. Compare the remaining rows against the private receipt. Check the three practice records separately. After the application release, check the Admin register and an authorized upload through a second login. Confirm the published metadata omits the private reference.
 
 ```sql
@@ -37,4 +37,15 @@ A code rollback can leave the additive relations in place. Preserve all withdraw
 
 ## Local evidence
 
-PostgreSQL 16 upgraded from the previous checked-in schema, replayed the generated installer, verified the 38 migration digests and catalog and passed restricted-role probes. A deliberately mismatched test batch rolled back. The correct private batch was applied twice and the second pass changed zero rows. All 34 backend checks and 28 frontend suites passed, including file hashes, private upload reference isolation, Admin search and the existing withdrawal flow. The hosted-mode build passed. The AWS connections checked did not match the project account. No production migration, deployment or hosted acceptance occurred.
+PostgreSQL 16 upgraded from the previous checked-in schema, replayed the generated installer, verified the 38 migration digests and catalog and passed restricted-role probes. A deliberately mismatched test batch rolled back. The correct private batch was applied twice and the second pass changed zero rows. All 34 backend checks and 28 frontend suites passed, including file hashes, private upload reference isolation, Admin search and the existing withdrawal flow. The hosted-mode build passed. At that check both AWS Core connections used the student account. See the follow-up below for the corrected identity.
+
+
+## December 3 follow-up on AWS access and migration order
+
+The project AWS console session was already using the right role while both saved AWS Core connections returned the student identity. The project connection was reauthorized with the active INTEX role. The underlying reason the previous authorization changed is unknown. The latest AWS identity read confirmed the project account and Intex-AppDeployer on the named connection. Primary retained the student identity. An environment read and a private RDS instance read both succeeded. This supersedes the account mismatch above. Confirm the account and role with STS before using the named connection on future tasks.
+
+The [owner installer](../../ops/database/install_rds.py) explicitly excludes Intex-AppDeployer. No IAM policy, production database or application was changed by this repair. The live owner import is outstanding.
+
+[PR 80](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/80) landed the public ticker migration at 104. The unpublished photo migration now uses **105**. Keep 104 intact. If any environment installed the old photo draft under 104, stop and reconcile its ledger with the owner before upgrading. Never rename an applied ledger entry.
+
+Local PostgreSQL upgraded from main through 104 to 105 and replayed the installer. The catalog matched all 39 migrations. All 35 backend checks, the photo register component test and TypeScript passed. A changed hash rolled back the whole batch. Replaying the valid batch changed zero rows, and the readback matched the original private CSV exactly.

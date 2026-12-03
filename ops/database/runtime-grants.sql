@@ -18,6 +18,8 @@ grant execute on function src_course.register_oidc_public(text,text,text,text) t
 grant usage on schema src_course to intex_app;
 revoke all privileges on all tables in schema src_course from intex_app;
 grant select on all tables in schema src_course to intex_app;
+grant insert, update(included,changed_by,changed_at) on src_course.public_ticker_gift to intex_app;
+grant insert on src_course.public_ticker_inquiry_month to intex_app;
 revoke select on src_course.media_archive_namespace,src_course.media_archive_source,src_course.media_archive_bytes,src_course.media_archive_manifest from intex_app;
 grant select on public.src_migration to intex_app;
 grant insert, delete, update(approved_session) on src_course.android_pairing to intex_app;

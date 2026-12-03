@@ -2254,6 +2254,10 @@ Daniel asked Codex to refine the editor and prove that a saved change reaches th
 
 Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work-log conflict, reran the four PR checks, merged `32406e9` and followed [the successful AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712). **Verified:** exact Beanstalk version Ready/Green, database and staff readiness, and a fresh browser matching the zero released Education entries returned by the live API. **Open:** independent restricted SQL and a populated production record match. Private CloudShell’s service calls and the workstation’s private PostgreSQL connection timed out. No production data or access settings were edited. See the [AWS release evidence](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt) and [status](status.md).
 
+## 2026-12-03T21:30:08Z-seth-measurement-ticker-preview
+
+Seth asked to start donation and inquiry tickers using the app API and PostgreSQL. On `codex/measurement-ticker-preview`, Codex implemented an Admin dashboard preview backed by a single restricted PostgreSQL read. Antigravity independently identified the canonical gift view and the public eligibility gaps. **Verified locally:** hosted-mode build, all nine real PostgreSQL CRUD tests and a signed-in Chrome readback, including two currencies, a refund, an unapproved gift, inquiry replay and archival. **Proposed public follow-up:** confirm donation basis and reporting period, exclude test records, and agree on inquiry eligibility and a privacy-safe publication cadence. [Contract](backend/api-contract.md#proposed-routes) and [preview handoff](handoffs/2026-12-03-measurement-tickers.md). The ticker branch awaits review.
+
 ## 2026-12-03T21:41:40Z-daniel-editor-header
 
 Daniel asked Codex to verify the path from the editing workshop to the public website. On `daniel/editor-header-compatibility`, Codex checked the new header from `b4f3c1e` against the [CMS01 publishing work](#2026-12-03t212500z-daniel-editor-save-proof). Daniel owns [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload).
@@ -2266,6 +2270,10 @@ Daniel asked Codex to verify the path from the editing workshop to the public we
 
 - Verified one linked active Admin and four active accounts still awaiting links. The operator authorized cutover with those four accounts awaiting onboarding. Isolated recovery and MFA-capable rollback passed.
 - Package the live origin, staff mode and Cognito identifiers with the new code so the existing fleet does not receive incompatible settings before rollout. The package uses a server-side Secrets Manager reference. Check the GitHub deployment and both app readiness endpoints after merge.
+
+## 2026-12-03T21:50:35Z-seth-public-ticker-postgres-readback
+
+Seth asked Codex to continue PR #80 with verified donation totals, a privacy-safe public inquiry count and a fresh-browser PostgreSQL match. On `codex/measurement-ticker-preview`, implemented an additive public release migration and Admin controls, an unfiltered public API, per-currency verified gift balances, and one immutable reviewed inquiry range per closed month. Antigravity confirmed the source tables lack canonical synthetic and spam flags and reviewed the explicit inclusion approach. **Verified locally:** fresh Chrome contexts matched the restricted PostgreSQL receipts on Home and Impact, including a donation withdrawal, refresh and reinclusion. The catalog, grants, build and ten CRUD checks passed. [Redacted evidence, public rules and rollout order](handoffs/2026-12-03-measurement-tickers.md). Owner application and approved production publication remain pending.
 
 ## 2026-12-03T21:55:05Z — seth — drew-field-presentation
 
@@ -2286,3 +2294,17 @@ Daniel asked Codex to verify that editor changes reach the public site. While re
 ## 2026-12-03T22:18:30Z-daniel-website-photo-register
 
 Daniel requested GitHub source tracing, private consent records and automatic upload tracking. Codex on `daniel/photo-consent-register` traced 14 photographs, reconciled Ivy’s imports with Daniel’s clarification, prepared owner migration 104, a separate private input, the Admin register and upload tests, and removed review prompts from visitor captions. Origin, website permission and personal releases remain distinct. [Handoff and sources](handoffs/2026-12-03-website-photo-register.md) · [Decision](decisions.md#website-photo-approval-and-personal-releases) · [Status](status.md#website-photo-source-tracking-under-review). Local PostgreSQL upgrade, replay, rollback, file checks, 34 backend tests, 28 frontend suites and hosted build passed. No connected AWS identity matched the target. Seth or the authorized owner must verify the ledger, install and import before hosted acceptance.
+
+## 2026-12-03T22:29:21Z — seth — drew-field-aws-release
+
+- Requester / owner / AI tool: Seth / Seth / Codex. Deploy Drew’s field update and verify School Fee Support sync and independent review.
+- Merged [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) after frontend, database, package, and packaged-runtime checks passed. The first package was superseded before touching AWS. The subsequent main revision retained the field changes.
+- Verified [AWS workflow 47215290353](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353), commit c4ad12d76428c88d57c47c931eb1147dc5b7d073 and version gh-c4ad12d76428c88d57c47c931eb1147dc5b7d073-47215290353-1 on intex-web in us-west-1. Prior rollback version was gh-e3676ccf49be477eba500a8b1d663abdd21ef147-47213199766-1. This field UI release required no live schema change.
+- The AWS workflow completed stable release health, database readiness, and staff setup checks. The public field page returned 200 and included the new navigation and confirmed-send text. The link was emailed to the requester.
+- Open: the existing workspace requires staff sign-in and its offline passphrase. Confirm the School Fee Support delivery receipt from the authenticated workspace and check whether a separate authorized staff account can open it.
+
+## 2026-12-03T22:35:07Z-daniel-intex-connection
+
+Daniel asked Codex to diagnose and repair AWS account selection. On `daniel/photo-consent-register`, both Core links initially returned the same source identity while the console already had the project role. With Daniel’s approval Codex reconnected the named link only. STS, Beanstalk and RDS reads confirmed the repair. Primary stayed unchanged. The project installer still requires an authorized database owner. No IAM or production data changed. [Decision](decisions.md#december-3-intex-connection-and-photo-migration-order) · [Status](status.md#website-photo-source-tracking-under-review).
+
+[PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) now preserves main’s 104 ticker migration and uses 105 for the unpublished photo register. Regenerated the installer, preserved both catalog additions, updated the [owner handoff](handoffs/2026-12-03-website-photo-register.md#december-3-follow-up-on-aws-access-and-migration-order), and refreshed the private input outside GitHub. Verified 39 migrations, 35 backend tests, admin component, type checking, changed-hash rollback and identical private readback. The owner must apply and verify before live acceptance.

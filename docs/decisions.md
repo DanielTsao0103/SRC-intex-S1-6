@@ -14,6 +14,8 @@
 
 **Proposed follow-up.** Use reviewed donation receipts with explicit currency, reporting period and refund rules. Give public inquiries a separate aggregate contract with an eligibility definition and privacy review. Exclude synthetic records from production metrics. Treat missing data separately from recorded zero. See the [Education evidence and follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance).
 
+**PR #80 implementation choices.** Publish only explicitly included verified donation balances, separately by original currency. The inquiry publication uses a closed Solomon Islands calendar month, a seven-day delay, at least 10 distinct submitters, and a count rounded down to a multiple of five. Each month can be published once. The anonymous endpoint serves the latest published range without filters. [Public ticker policy](handoffs/2026-12-03-measurement-tickers.md#public-ticker-policy).
+
 ## December 3, 2026 - Set motion directly on the selected item
 
 **Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
@@ -877,3 +879,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## Website photo approval and personal releases
 
 December 3, 2026 · Daniel · CONS01. Daniel confirmed the SR&C origin of Ivy’s 11 imports and requested database monitoring. Track reported website approval separately from personal and guardian grants. Keep the owner import private, preserve public license credits and isolate fictional examples from publication. [Evidence and implementation](handoffs/2026-12-03-website-photo-register.md).
+
+## December 3 INTEX connection and photo migration order
+
+Daniel authorized reconnecting the INTEX-specific AWS Core link while leaving Primary unchanged. Verify the effective identity before each operation. Keep deployment access separate from database ownership. The unpublished photo register follows the merged ticker migration as 105. [Checks and owner handoff](handoffs/2026-12-03-website-photo-register.md#december-3-follow-up-on-aws-access-and-migration-order).

@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
+
 **December 3 · Drew’s field app handoff verified locally.** The connected app on `main` already contains Drew’s connected field implementation and a newer public results view. The local `codex/drew-field-presentation` branch carries over the original Records layout and shows queued entries and server-confirmed delivery receipts separately. See the [handoff investigation and verification](ai-work-log.md#2026-12-03t215505z-seth-drew-field-presentation). Native Chrome verified ten synthetic offline entries, resumed delivery and independent staff access. Seth’s hosted School Fee Support receipt and independent review remain unverified.
 
 **December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
@@ -9,6 +11,8 @@
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 
 **December 3 · Education release live on AWS.** PR #75 deployed as `32406e9`. Beanstalk returned Ready/Green and the fresh browser matched the PostgreSQL-backed API’s empty result. [AWS receipt](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt). A populated production record and independent SQL match are still unverified.
+
+**December 3 · Public donation and inquiry tickers ready for review.** PR #80 adds verified donation totals by original currency, an inquiry lower bound for each reviewed monthly release, and Admin publication controls. Fresh Home and Impact browsers matched redacted PostgreSQL rows in the hosted-mode fixture. [Policy, readback and deployment order](handoffs/2026-12-03-measurement-tickers.md). Migration 104 and production disclosure remain pending.
 
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open.
 
@@ -1157,4 +1161,6 @@ The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-
 
 ## Website photo source tracking under review
 
-December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 104, private import, reviewed release and hosted readback.
+December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 105, private import, reviewed release and hosted readback.
+
+**December 3 follow-up.** The named AWS Core project connection now reaches the INTEX environment and private RDS metadata. Primary stayed on the student account. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) uses photo migration 105 after the merged ticker migration 104. The [owner import](handoffs/2026-12-03-website-photo-register.md#owner-rollout) still needs a separate database owner session.

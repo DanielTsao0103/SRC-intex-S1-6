@@ -6,6 +6,8 @@ This directory contains the applied SR&C schema through `101_android_pairing.sql
 
 To implement a feature, consult the [table guide](table-guide.md), [field reference](verification/data-dictionary.md), and [app integration guide](../../docs/backend/aws-intex-db-integration.md).
 
+Migration `104_public_measurement_tickers.sql` is prepared for owner application. It adds explicit public gift decisions and an immutable monthly inquiry range. Apply it with the restricted runtime grants before deploying an app bundle that serves the public tickers. The migration adds no sample or published data.
+
 ## Schema changes
 
 Append forward migrations to [migrations/](migrations/). Preserve the bytes of applied files and regenerate `create.sql` with `python3 build_create.py`. Refresh the [physical catalog](verification/catalog.json) using a disposable PostgreSQL instance and adjust [runtime-grants.sql](runtime-grants.sql) as needed. The PR workflow compares schema metadata and migration digests, then tests PostgreSQL access as the restricted `intex_app` login. Use expand/contract changes to keep the running release compatible while AWS is deploying.
@@ -14,4 +16,4 @@ The authorized database operator applies approved changes separately from deploy
 
 If the ledger contains unknown or edited migration entries, preserve the database and reconcile the checkout with the operator. Keep destructive recovery, staff bootstrap, and sample-data population off the web process and deploy runner.
 
-**Prepared for owner review on December 3.** [104_website_photo_register.sql](migrations/104_website_photo_register.sql) adds two metadata tables and the read-only website register view. The installer now includes 38 migrations, 123 tables, 755 columns, 227 foreign keys and 28 views. [Owner rollout and private input](../../docs/handoffs/2026-12-03-website-photo-register.md#owner-rollout). The runtime needs SELECT only, covered by the existing grants script.
+**Prepared for owner review on December 3.** [105_website_photo_register.sql](migrations/105_website_photo_register.sql) adds two metadata tables and the read-only website register view. The installer now includes 39 migrations, 125 tables, 763 columns, 230 foreign keys and 28 views. [Owner rollout and private input](../../docs/handoffs/2026-12-03-website-photo-register.md#owner-rollout). The runtime needs SELECT only, covered by the existing grants script.
