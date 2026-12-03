@@ -91,7 +91,8 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
     const response = await fetchApp('/auth/login');
     assert.equal(response.status, 303);
     const authorize = new URL(response.headers.get('location'));
-    assert.equal(authorize.searchParams.get('acr_values'), 'urn:cognito:loa:4');
+    assert.equal(authorize.searchParams.get('prompt'), 'login');
+    assert.equal(authorize.searchParams.has('acr_values'), false);
     challenge = authorize.searchParams.get('code_challenge');
     claims = { nonce: authorize.searchParams.get('nonce'), sub: 'staff-subject',
       iss: config.issuer, aud: config.clientId, token_use: 'id', exp: Math.floor(Date.now() / 1000) + 60,

@@ -63,7 +63,9 @@ export function mountCognitoStaffRoutes(app, { config, query, issueSession, now 
       response_type: 'code', client_id: config.clientId, redirect_uri: redirectUri, scope: 'openid',
       state, nonce, code_challenge_method: 'S256',
       code_challenge: createHash('sha256').update(verifierSecret).digest('base64url'),
-      acr_values: ACR, prompt: 'login', max_age: String(TTL),
+      // Required pool MFA handles initial enrollment and replacement. Cognito rejects
+      // an explicit step-up target while the user has no authenticator enrolled.
+      prompt: 'login',
     }).toString();
     res.cookie(COOKIE, browserToken, { ...flowFlags, maxAge: TTL * 1000 });
     res.redirect(303, url.toString());
