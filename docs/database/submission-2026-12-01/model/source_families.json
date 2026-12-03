@@ -1,0 +1,2458 @@
+{
+  "notice": "These are constructed examples, not client records. For analysis, assume each source record has a stable reference such as Q01 or B01. This is a modeling assumption, not evidence that the client already uses those identifiers. Generated database IDs are added on the Surrogate keys tab. The examples show selected fields; the complete register below lists every final relation and its source-key attributes.",
+  "families": [
+    {
+      "id": "F01",
+      "title": "Inquiry interests and contact facts",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "form_ref",
+          "person_ref",
+          "person_name",
+          "org_ref",
+          "org_name",
+          "pillars",
+          "support_types"
+        ],
+        "rows": [
+          [
+            "Q01",
+            "P01",
+            "Example Contact",
+            "O01",
+            "Example College",
+            "EDU:Education; JOB:Job creation",
+            "MENTOR:Mentoring; FUND:Funding"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "InquiryPillarWide",
+              "columns": [
+                "form_ref",
+                "pillar_code",
+                "pillar_label",
+                "person_ref",
+                "person_name",
+                "org_ref",
+                "org_name"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "EDU",
+                  "Education",
+                  "P01",
+                  "Example Contact",
+                  "O01",
+                  "Example College"
+                ],
+                [
+                  "Q01",
+                  "JOB",
+                  "Job creation",
+                  "P01",
+                  "Example Contact",
+                  "O01",
+                  "Example College"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "pillar_code"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref, org_ref",
+                "person_ref -> current person_name",
+                "org_ref -> current org_name",
+                "pillar_code -> pillar_label"
+              ]
+            },
+            {
+              "name": "InquirySupportWide",
+              "columns": [
+                "form_ref",
+                "support_code",
+                "support_label"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "MENTOR",
+                  "Mentoring"
+                ],
+                [
+                  "Q01",
+                  "FUND",
+                  "Funding"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "support_code"
+              ],
+              "dependencies": [
+                "support_code -> support_label"
+              ]
+            }
+          ],
+          "explanation": "Split the pillar and support lists into separate rows. The two selections are independent, so do not create every pillar/support combination. See F09 for optional login records. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Inquiry2NF",
+              "columns": [
+                "form_ref",
+                "person_ref",
+                "person_name",
+                "org_ref",
+                "org_name"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "P01",
+                  "Example Contact",
+                  "O01",
+                  "Example College"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref, org_ref",
+                "person_ref -> current person_name",
+                "org_ref -> current org_name"
+              ]
+            },
+            {
+              "name": "InquiryPillar",
+              "columns": [
+                "form_ref",
+                "pillar_code"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "EDU"
+                ],
+                [
+                  "Q01",
+                  "JOB"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "pillar_code"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "Pillar",
+              "columns": [
+                "pillar_code",
+                "pillar_label"
+              ],
+              "rows": [
+                [
+                  "EDU",
+                  "Education"
+                ],
+                [
+                  "JOB",
+                  "Job creation"
+                ]
+              ],
+              "key": [
+                "pillar_code"
+              ],
+              "dependencies": [
+                "pillar_code -> pillar_label"
+              ]
+            },
+            {
+              "name": "InquirySupport",
+              "columns": [
+                "form_ref",
+                "support_code"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "MENTOR"
+                ],
+                [
+                  "Q01",
+                  "FUND"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "support_code"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "SupportType",
+              "columns": [
+                "support_code",
+                "support_label"
+              ],
+              "rows": [
+                [
+                  "MENTOR",
+                  "Mentoring"
+                ],
+                [
+                  "FUND",
+                  "Funding"
+                ]
+              ],
+              "key": [
+                "support_code"
+              ],
+              "dependencies": [
+                "support_code -> support_label"
+              ]
+            }
+          ],
+          "explanation": "Move facts that depend on form_ref alone into Inquiry2NF, and move each label to its code table. Current person and organization names still remain here; 3NF removes those transitive dependencies. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Inquiry",
+              "columns": [
+                "form_ref",
+                "person_ref",
+                "org_ref"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "P01",
+                  "O01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref, org_ref"
+              ]
+            },
+            {
+              "name": "Person",
+              "columns": [
+                "person_ref",
+                "person_name"
+              ],
+              "rows": [
+                [
+                  "P01",
+                  "Example Contact"
+                ]
+              ],
+              "key": [
+                "person_ref"
+              ],
+              "dependencies": [
+                "person_ref -> current person_name"
+              ]
+            },
+            {
+              "name": "Organization",
+              "columns": [
+                "org_ref",
+                "org_name"
+              ],
+              "rows": [
+                [
+                  "O01",
+                  "Example College"
+                ]
+              ],
+              "key": [
+                "org_ref"
+              ],
+              "dependencies": [
+                "org_ref -> current org_name"
+              ]
+            },
+            {
+              "name": "InquiryPillar",
+              "columns": [
+                "form_ref",
+                "pillar_code"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "EDU"
+                ],
+                [
+                  "Q01",
+                  "JOB"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "pillar_code"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "InquirySupport",
+              "columns": [
+                "form_ref",
+                "support_code"
+              ],
+              "rows": [
+                [
+                  "Q01",
+                  "MENTOR"
+                ],
+                [
+                  "Q01",
+                  "FUND"
+                ]
+              ],
+              "key": [
+                "form_ref",
+                "support_code"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "Pillar",
+              "columns": [
+                "pillar_code",
+                "pillar_label"
+              ],
+              "rows": [
+                [
+                  "EDU",
+                  "Education"
+                ],
+                [
+                  "JOB",
+                  "Job creation"
+                ]
+              ],
+              "key": [
+                "pillar_code"
+              ],
+              "dependencies": [
+                "pillar_code -> pillar_label"
+              ]
+            },
+            {
+              "name": "SupportType",
+              "columns": [
+                "support_code",
+                "support_label"
+              ],
+              "rows": [
+                [
+                  "MENTOR",
+                  "Mentoring"
+                ],
+                [
+                  "FUND",
+                  "Funding"
+                ]
+              ],
+              "key": [
+                "support_code"
+              ],
+              "dependencies": [
+                "support_code -> support_label"
+              ]
+            }
+          ],
+          "explanation": "Move current person and organization details into their own tables. Keep historical submitted text on inquiry_revision because it records what the person submitted at that time. F09 separately handles optional login records. "
+        }
+      },
+      "anomalies": [
+        "Renaming a pillar requires many updates in the wide rows.",
+        "Deleting a sole interest row could accidentally delete the inquiry/contact facts.",
+        "Do not replace historical submitted text with current contact values."
+      ],
+      "physical_tables": [
+        "person",
+        "account",
+        "session",
+        "access_role",
+        "account_access_role",
+        "person_role",
+        "organization",
+        "affiliation",
+        "support_type",
+        "inquiry_type",
+        "inquiry",
+        "inquiry_authentication",
+        "inquiry_revision",
+        "inquiry_pillar",
+        "inquiry_support",
+        "inquiry_contact",
+        "inquiry_note",
+        "inquiry_status_event"
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Business reports and document lists",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "business_ref",
+          "business_name",
+          "month",
+          "currency",
+          "sales",
+          "documents"
+        ],
+        "rows": [
+          [
+            "B01",
+            "Example Farm",
+            "2026-01-01",
+            "SBD:Solomon Islands dollar",
+            1000,
+            "D01; D02"
+          ],
+          [
+            "B01",
+            "Example Farm",
+            "2026-02-01",
+            "SBD:Solomon Islands dollar",
+            1200,
+            "D02"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "ReportDocumentWide",
+              "columns": [
+                "business_ref",
+                "month",
+                "document_ref",
+                "business_name",
+                "currency_code",
+                "currency_label",
+                "sales"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D01",
+                  "Example Farm",
+                  "SBD",
+                  "Solomon Islands dollar",
+                  1000
+                ],
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D02",
+                  "Example Farm",
+                  "SBD",
+                  "Solomon Islands dollar",
+                  1000
+                ],
+                [
+                  "B01",
+                  "2026-02-01",
+                  "D02",
+                  "Example Farm",
+                  "SBD",
+                  "Solomon Islands dollar",
+                  1200
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "month",
+                "document_ref"
+              ],
+              "dependencies": [
+                "business_ref -> business_name",
+                "business_ref, month -> currency_code, sales",
+                "currency_code -> currency_label"
+              ]
+            }
+          ],
+          "explanation": "Unnest document references; the wide relation repeats monthly amounts, exposing the risk rather than recommending this as the final design. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Business",
+              "columns": [
+                "business_ref",
+                "business_name"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "Example Farm"
+                ]
+              ],
+              "key": [
+                "business_ref"
+              ],
+              "dependencies": [
+                "business_ref -> business_name"
+              ]
+            },
+            {
+              "name": "Report2NF",
+              "columns": [
+                "business_ref",
+                "month",
+                "currency_code",
+                "currency_label",
+                "sales"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "2026-01-01",
+                  "SBD",
+                  "Solomon Islands dollar",
+                  1000
+                ],
+                [
+                  "B01",
+                  "2026-02-01",
+                  "SBD",
+                  "Solomon Islands dollar",
+                  1200
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "month"
+              ],
+              "dependencies": [
+                "business_ref, month -> currency_code, sales",
+                "currency_code -> currency_label"
+              ]
+            },
+            {
+              "name": "ReportDocument",
+              "columns": [
+                "business_ref",
+                "month",
+                "document_ref"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D01"
+                ],
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D02"
+                ],
+                [
+                  "B01",
+                  "2026-02-01",
+                  "D02"
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "month",
+                "document_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Move business-only and business-month facts out of the three-part key. Keep document links separate. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Business",
+              "columns": [
+                "business_ref",
+                "business_name"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "Example Farm"
+                ]
+              ],
+              "key": [
+                "business_ref"
+              ],
+              "dependencies": [
+                "business_ref -> business_name"
+              ]
+            },
+            {
+              "name": "BusinessReport",
+              "columns": [
+                "business_ref",
+                "month",
+                "currency_code",
+                "sales"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "2026-01-01",
+                  "SBD",
+                  1000
+                ],
+                [
+                  "B01",
+                  "2026-02-01",
+                  "SBD",
+                  1200
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "month"
+              ],
+              "dependencies": [
+                "business_ref, month -> currency_code, sales"
+              ]
+            },
+            {
+              "name": "Currency",
+              "columns": [
+                "currency_code",
+                "currency_label"
+              ],
+              "rows": [
+                [
+                  "SBD",
+                  "Solomon Islands dollar"
+                ]
+              ],
+              "key": [
+                "currency_code"
+              ],
+              "dependencies": [
+                "currency_code -> currency_label"
+              ]
+            },
+            {
+              "name": "ReportDocument",
+              "columns": [
+                "business_ref",
+                "month",
+                "document_ref"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D01"
+                ],
+                [
+                  "B01",
+                  "2026-01-01",
+                  "D02"
+                ],
+                [
+                  "B01",
+                  "2026-02-01",
+                  "D02"
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "month",
+                "document_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Currency label depends on currency_code, not the report key; move it to Currency. Full model then versions report facts/evidence and pins issued annual inputs. "
+        }
+      },
+      "anomalies": [
+        "After expanding documents in 1NF, sales repeat and sum to 3200. The two business-months total 2200.",
+        "Business name is not unique; B01 is the identity.",
+        "Headcounts are month-end snapshots, never annual sums."
+      ],
+      "physical_tables": [
+        "currency",
+        "exchange_rate",
+        "document",
+        "document_version",
+        "business_report",
+        "report_revision",
+        "report_review",
+        "report_evidence",
+        "annual_issue",
+        "annual_issue_month"
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Business-project participation periods",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "business_ref",
+          "business_name",
+          "project_list"
+        ],
+        "rows": [
+          [
+            "B01",
+            "Example Farm",
+            "PR01:Garden [2026-01-01,2026-03-01); PR02:Training [2026-02-01,open)"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "ParticipationWide",
+              "columns": [
+                "business_ref",
+                "project_ref",
+                "start_on",
+                "business_name",
+                "project_name",
+                "end_on"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "PR01",
+                  "2026-01-01",
+                  "Example Farm",
+                  "Garden",
+                  "2026-03-01"
+                ],
+                [
+                  "B01",
+                  "PR02",
+                  "2026-02-01",
+                  "Example Farm",
+                  "Training",
+                  null
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "project_ref",
+                "start_on"
+              ],
+              "dependencies": [
+                "business_ref -> business_name",
+                "project_ref -> project_name",
+                "business_ref, project_ref, start_on -> end_on"
+              ]
+            }
+          ],
+          "explanation": "One row per participation period; project lists are no longer stored in a cell. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Business",
+              "columns": [
+                "business_ref",
+                "business_name"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "Example Farm"
+                ]
+              ],
+              "key": [
+                "business_ref"
+              ],
+              "dependencies": [
+                "business_ref -> business_name"
+              ]
+            },
+            {
+              "name": "Project",
+              "columns": [
+                "project_ref",
+                "project_name"
+              ],
+              "rows": [
+                [
+                  "PR01",
+                  "Garden"
+                ],
+                [
+                  "PR02",
+                  "Training"
+                ]
+              ],
+              "key": [
+                "project_ref"
+              ],
+              "dependencies": [
+                "project_ref -> project_name"
+              ]
+            },
+            {
+              "name": "ParticipationPeriod",
+              "columns": [
+                "business_ref",
+                "project_ref",
+                "start_on",
+                "end_on"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "PR01",
+                  "2026-01-01",
+                  "2026-03-01"
+                ],
+                [
+                  "B01",
+                  "PR02",
+                  "2026-02-01",
+                  null
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "project_ref",
+                "start_on"
+              ],
+              "dependencies": [
+                "business_ref, project_ref, start_on -> end_on"
+              ]
+            }
+          ],
+          "explanation": "Business/project names depend on only a subset of the composite episode key; remove those partial dependencies. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Business",
+              "columns": [
+                "business_ref",
+                "business_name"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "Example Farm"
+                ]
+              ],
+              "key": [
+                "business_ref"
+              ],
+              "dependencies": [
+                "business_ref -> business_name"
+              ]
+            },
+            {
+              "name": "Project",
+              "columns": [
+                "project_ref",
+                "project_name"
+              ],
+              "rows": [
+                [
+                  "PR01",
+                  "Garden"
+                ],
+                [
+                  "PR02",
+                  "Training"
+                ]
+              ],
+              "key": [
+                "project_ref"
+              ],
+              "dependencies": [
+                "project_ref -> project_name"
+              ]
+            },
+            {
+              "name": "ParticipationPeriod",
+              "columns": [
+                "business_ref",
+                "project_ref",
+                "start_on",
+                "end_on"
+              ],
+              "rows": [
+                [
+                  "B01",
+                  "PR01",
+                  "2026-01-01",
+                  "2026-03-01"
+                ],
+                [
+                  "B01",
+                  "PR02",
+                  "2026-02-01",
+                  null
+                ]
+              ],
+              "key": [
+                "business_ref",
+                "project_ref",
+                "start_on"
+              ],
+              "dependencies": [
+                "business_ref, project_ref, start_on -> end_on"
+              ]
+            }
+          ],
+          "explanation": "No additional transitive dependency is asserted. Keep 2NF design unchanged rather than inventing an unnecessary split. Full model separates enduring association from its episodes for lifecycle clarity. "
+        }
+      },
+      "anomalies": [
+        "Changing project title in only one episode produces contradictory names.",
+        "A single business/project pair cannot identify repeated episodes.",
+        "Multiple project links must not multiply business financial reports."
+      ],
+      "physical_tables": [
+        "project",
+        "business",
+        "project_pillar",
+        "business_pillar",
+        "business_project",
+        "participation_period",
+        "pillar"
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Field photos and person consent",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "entry_ref",
+          "date",
+          "photo_subjects"
+        ],
+        "rows": [
+          [
+            "E01",
+            "2026-01-15",
+            "M01:[C01/P01, C02/P02]; M02:[C01/P01]"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "PhotoConsentWide",
+              "columns": [
+                "entry_ref",
+                "media_ref",
+                "consent_ref",
+                "occurred_on",
+                "object_key",
+                "person_ref",
+                "scope"
+              ],
+              "rows": [
+                [
+                  "E01",
+                  "M01",
+                  "C01",
+                  "2026-01-15",
+                  "photo-a.jpg",
+                  "P01",
+                  "public story"
+                ],
+                [
+                  "E01",
+                  "M01",
+                  "C02",
+                  "2026-01-15",
+                  "photo-a.jpg",
+                  "P02",
+                  "public story"
+                ],
+                [
+                  "E01",
+                  "M02",
+                  "C01",
+                  "2026-01-15",
+                  "photo-b.jpg",
+                  "P01",
+                  "public story"
+                ]
+              ],
+              "key": [
+                "entry_ref",
+                "media_ref",
+                "consent_ref"
+              ],
+              "dependencies": [
+                "entry_ref -> occurred_on",
+                "media_ref -> object_key",
+                "consent_ref -> person_ref, scope"
+              ]
+            }
+          ],
+          "explanation": "Expand each actual media/consent association; a photo may show several people. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "FieldEntry",
+              "columns": [
+                "entry_ref",
+                "occurred_on"
+              ],
+              "rows": [
+                [
+                  "E01",
+                  "2026-01-15"
+                ]
+              ],
+              "key": [
+                "entry_ref"
+              ],
+              "dependencies": [
+                "entry_ref -> occurred_on"
+              ]
+            },
+            {
+              "name": "Media",
+              "columns": [
+                "media_ref",
+                "object_key"
+              ],
+              "rows": [
+                [
+                  "M01",
+                  "photo-a.jpg"
+                ],
+                [
+                  "M02",
+                  "photo-b.jpg"
+                ]
+              ],
+              "key": [
+                "media_ref"
+              ],
+              "dependencies": [
+                "media_ref -> object_key"
+              ]
+            },
+            {
+              "name": "Consent",
+              "columns": [
+                "consent_ref",
+                "person_ref",
+                "scope"
+              ],
+              "rows": [
+                [
+                  "C01",
+                  "P01",
+                  "public story"
+                ],
+                [
+                  "C02",
+                  "P02",
+                  "public story"
+                ]
+              ],
+              "key": [
+                "consent_ref"
+              ],
+              "dependencies": [
+                "consent_ref -> person_ref, scope"
+              ]
+            },
+            {
+              "name": "FieldMedia",
+              "columns": [
+                "entry_ref",
+                "media_ref"
+              ],
+              "rows": [
+                [
+                  "E01",
+                  "M01"
+                ],
+                [
+                  "E01",
+                  "M02"
+                ]
+              ],
+              "key": [
+                "entry_ref",
+                "media_ref"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "MediaConsent",
+              "columns": [
+                "media_ref",
+                "consent_ref"
+              ],
+              "rows": [
+                [
+                  "M01",
+                  "C01"
+                ],
+                [
+                  "M01",
+                  "C02"
+                ],
+                [
+                  "M02",
+                  "C01"
+                ]
+              ],
+              "key": [
+                "media_ref",
+                "consent_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Extract entry, media and consent facts by their determinants; retain true association rows. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "FieldEntry",
+              "columns": [
+                "entry_ref",
+                "occurred_on"
+              ],
+              "rows": [
+                [
+                  "E01",
+                  "2026-01-15"
+                ]
+              ],
+              "key": [
+                "entry_ref"
+              ],
+              "dependencies": [
+                "entry_ref -> occurred_on"
+              ]
+            },
+            {
+              "name": "Media",
+              "columns": [
+                "media_ref",
+                "object_key"
+              ],
+              "rows": [
+                [
+                  "M01",
+                  "photo-a.jpg"
+                ],
+                [
+                  "M02",
+                  "photo-b.jpg"
+                ]
+              ],
+              "key": [
+                "media_ref"
+              ],
+              "dependencies": [
+                "media_ref -> object_key"
+              ]
+            },
+            {
+              "name": "Consent",
+              "columns": [
+                "consent_ref",
+                "person_ref",
+                "scope"
+              ],
+              "rows": [
+                [
+                  "C01",
+                  "P01",
+                  "public story"
+                ],
+                [
+                  "C02",
+                  "P02",
+                  "public story"
+                ]
+              ],
+              "key": [
+                "consent_ref"
+              ],
+              "dependencies": [
+                "consent_ref -> person_ref, scope"
+              ]
+            },
+            {
+              "name": "FieldMedia",
+              "columns": [
+                "entry_ref",
+                "media_ref"
+              ],
+              "rows": [
+                [
+                  "E01",
+                  "M01"
+                ],
+                [
+                  "E01",
+                  "M02"
+                ]
+              ],
+              "key": [
+                "entry_ref",
+                "media_ref"
+              ],
+              "dependencies": []
+            },
+            {
+              "name": "MediaConsent",
+              "columns": [
+                "media_ref",
+                "consent_ref"
+              ],
+              "rows": [
+                [
+                  "M01",
+                  "C01"
+                ],
+                [
+                  "M01",
+                  "C02"
+                ],
+                [
+                  "M02",
+                  "C01"
+                ]
+              ],
+              "key": [
+                "media_ref",
+                "consent_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Already 3NF under listed dependencies. Subject identity references Person; names are not copied into every photo. Full model adds revision-specific story consent, including stories with no photos. "
+        }
+      },
+      "anomalies": [
+        "One checkbox for a photo cannot establish consent for every person.",
+        "Deleting one photograph must not erase a consent record shared by another asset."
+      ],
+      "physical_tables": [
+        "field_entry",
+        "field_revision",
+        "field_review",
+        "media_asset",
+        "consent",
+        "media_consent",
+        "field_media",
+        "field_consent"
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "Gift allocations and giver identity",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "gift_ref",
+          "giver_ref",
+          "giver_name",
+          "currency",
+          "amount",
+          "allocations"
+        ],
+        "rows": [
+          [
+            "G01",
+            "P01",
+            "Example Contact",
+            "USD",
+            100,
+            "1:PR01=60; 2:PR02=40"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "GiftAllocationWide",
+              "columns": [
+                "gift_ref",
+                "allocation_no",
+                "giver_ref",
+                "giver_name",
+                "currency_code",
+                "gift_amount",
+                "project_ref",
+                "allocation_amount"
+              ],
+              "rows": [
+                [
+                  "G01",
+                  1,
+                  "P01",
+                  "Example Contact",
+                  "USD",
+                  100,
+                  "PR01",
+                  60
+                ],
+                [
+                  "G01",
+                  2,
+                  "P01",
+                  "Example Contact",
+                  "USD",
+                  100,
+                  "PR02",
+                  40
+                ]
+              ],
+              "key": [
+                "gift_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "gift_ref -> giver_ref, currency_code, gift_amount",
+                "giver_ref -> current giver_name",
+                "gift_ref, allocation_no -> project_ref, allocation_amount"
+              ]
+            }
+          ],
+          "explanation": "Unnest allocation rows but retain original receipt identity. Role alias: Gift.giver_ref joins Person.person_ref; Person.person_name reconstructs giver_name."
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Gift2NF",
+              "columns": [
+                "gift_ref",
+                "giver_ref",
+                "giver_name",
+                "currency_code",
+                "gift_amount"
+              ],
+              "rows": [
+                [
+                  "G01",
+                  "P01",
+                  "Example Contact",
+                  "USD",
+                  100
+                ]
+              ],
+              "key": [
+                "gift_ref"
+              ],
+              "dependencies": [
+                "gift_ref -> giver_ref, currency_code, gift_amount",
+                "giver_ref -> current giver_name"
+              ]
+            },
+            {
+              "name": "GiftAllocation",
+              "columns": [
+                "gift_ref",
+                "allocation_no",
+                "project_ref",
+                "allocation_amount"
+              ],
+              "rows": [
+                [
+                  "G01",
+                  1,
+                  "PR01",
+                  60
+                ],
+                [
+                  "G01",
+                  2,
+                  "PR02",
+                  40
+                ]
+              ],
+              "key": [
+                "gift_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "gift_ref, allocation_no -> project_ref, allocation_amount"
+              ]
+            }
+          ],
+          "explanation": "Gift amount and giver facts depend on gift_ref only; remove them from allocation rows. Role alias: Gift.giver_ref joins Person.person_ref; Person.person_name reconstructs giver_name."
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Gift",
+              "columns": [
+                "gift_ref",
+                "giver_ref",
+                "currency_code",
+                "gift_amount"
+              ],
+              "rows": [
+                [
+                  "G01",
+                  "P01",
+                  "USD",
+                  100
+                ]
+              ],
+              "key": [
+                "gift_ref"
+              ],
+              "dependencies": [
+                "gift_ref -> giver_ref, currency_code, gift_amount"
+              ]
+            },
+            {
+              "name": "Person",
+              "columns": [
+                "person_ref",
+                "person_name"
+              ],
+              "rows": [
+                [
+                  "P01",
+                  "Example Contact"
+                ]
+              ],
+              "key": [
+                "person_ref"
+              ],
+              "dependencies": [
+                "person_ref -> current person_name"
+              ]
+            },
+            {
+              "name": "GiftAllocation",
+              "columns": [
+                "gift_ref",
+                "allocation_no",
+                "project_ref",
+                "allocation_amount"
+              ],
+              "rows": [
+                [
+                  "G01",
+                  1,
+                  "PR01",
+                  60
+                ],
+                [
+                  "G01",
+                  2,
+                  "PR02",
+                  40
+                ]
+              ],
+              "key": [
+                "gift_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "gift_ref, allocation_no -> project_ref, allocation_amount"
+              ]
+            }
+          ],
+          "explanation": "Current giver name depends on giver_ref. Original gift remains one receipt of 100, not two receipts of 100. Final model distinguishes person/organization legal giver and representative. Role alias: Gift.giver_ref joins Person.person_ref; Person.person_name reconstructs giver_name."
+        }
+      },
+      "anomalies": [
+        "Summing repeated gift amount in the 1NF illustration produces 200 instead of 100.",
+        "Unallocated gifts need zero allocation rows, not a fake project."
+      ],
+      "physical_tables": [
+        "donation",
+        "donation_revision",
+        "donation_review",
+        "donation_allocation",
+        "donation_event"
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Work sessions and split minutes",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "work_ref",
+          "worker_ref",
+          "worker_name",
+          "date",
+          "class",
+          "minutes",
+          "allocations"
+        ],
+        "rows": [
+          [
+            "W01",
+            "P02",
+            "Example Worker",
+            "2026-01-15",
+            "volunteer",
+            60,
+            "1:PR01=40; 2:PR02=20"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "WorkAllocationWide",
+              "columns": [
+                "work_ref",
+                "allocation_no",
+                "worker_ref",
+                "worker_name",
+                "work_date",
+                "actual_minutes",
+                "project_ref",
+                "minutes"
+              ],
+              "rows": [
+                [
+                  "W01",
+                  1,
+                  "P02",
+                  "Example Worker",
+                  "2026-01-15",
+                  60,
+                  "PR01",
+                  40
+                ],
+                [
+                  "W01",
+                  2,
+                  "P02",
+                  "Example Worker",
+                  "2026-01-15",
+                  60,
+                  "PR02",
+                  20
+                ]
+              ],
+              "key": [
+                "work_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "work_ref -> worker_ref, work_date, actual_minutes",
+                "worker_ref -> current worker_name",
+                "work_ref, allocation_no -> project_ref, minutes"
+              ]
+            }
+          ],
+          "explanation": "One atomic allocation per row; 60 actual minutes is repeated only to expose the source anomaly. Role alias: Work.worker_ref joins Person.person_ref; Person.person_name reconstructs worker_name."
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Work2NF",
+              "columns": [
+                "work_ref",
+                "worker_ref",
+                "worker_name",
+                "work_date",
+                "actual_minutes"
+              ],
+              "rows": [
+                [
+                  "W01",
+                  "P02",
+                  "Example Worker",
+                  "2026-01-15",
+                  60
+                ]
+              ],
+              "key": [
+                "work_ref"
+              ],
+              "dependencies": [
+                "work_ref -> worker_ref, work_date, actual_minutes",
+                "worker_ref -> current worker_name"
+              ]
+            },
+            {
+              "name": "WorkAllocation",
+              "columns": [
+                "work_ref",
+                "allocation_no",
+                "project_ref",
+                "minutes"
+              ],
+              "rows": [
+                [
+                  "W01",
+                  1,
+                  "PR01",
+                  40
+                ],
+                [
+                  "W01",
+                  2,
+                  "PR02",
+                  20
+                ]
+              ],
+              "key": [
+                "work_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "work_ref, allocation_no -> project_ref, minutes"
+              ]
+            }
+          ],
+          "explanation": "Session facts depend on only work_ref; allocation minutes depend on the entire composite key. Role alias: Work.worker_ref joins Person.person_ref; Person.person_name reconstructs worker_name."
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Work",
+              "columns": [
+                "work_ref",
+                "worker_ref",
+                "work_date",
+                "actual_minutes"
+              ],
+              "rows": [
+                [
+                  "W01",
+                  "P02",
+                  "2026-01-15",
+                  60
+                ]
+              ],
+              "key": [
+                "work_ref"
+              ],
+              "dependencies": [
+                "work_ref -> worker_ref, work_date, actual_minutes"
+              ]
+            },
+            {
+              "name": "Person",
+              "columns": [
+                "person_ref",
+                "person_name"
+              ],
+              "rows": [
+                [
+                  "P02",
+                  "Example Worker"
+                ]
+              ],
+              "key": [
+                "person_ref"
+              ],
+              "dependencies": [
+                "person_ref -> current person_name"
+              ]
+            },
+            {
+              "name": "WorkAllocation",
+              "columns": [
+                "work_ref",
+                "allocation_no",
+                "project_ref",
+                "minutes"
+              ],
+              "rows": [
+                [
+                  "W01",
+                  1,
+                  "PR01",
+                  40
+                ],
+                [
+                  "W01",
+                  2,
+                  "PR02",
+                  20
+                ]
+              ],
+              "key": [
+                "work_ref",
+                "allocation_no"
+              ],
+              "dependencies": [
+                "work_ref, allocation_no -> project_ref, minutes"
+              ]
+            }
+          ],
+          "explanation": "Move current worker name to Person. Actual minutes is independently measured; allocation sum must reconcile to it at approval. Role alias: Work.worker_ref joins Person.person_ref; Person.person_name reconstructs worker_name."
+        }
+      },
+      "anomalies": [
+        "Joining two allocations must not turn one hour into two.",
+        "Worked-by, recorded-by and reviewed-by are different relationships."
+      ],
+      "physical_tables": [
+        "work_log",
+        "work_revision",
+        "work_review",
+        "work_allocation"
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Payroll handoff without rebuilding payroll",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "batch_ref",
+          "provider_ref",
+          "provider_name",
+          "period",
+          "employee_items"
+        ],
+        "rows": [
+          [
+            "X01",
+            "PAY01",
+            "Example Provider",
+            "2026-01",
+            "EMP01/W02/EXT01; EMP02/W03/EXT02"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "ExportWide",
+              "columns": [
+                "batch_ref",
+                "work_ref",
+                "provider_ref",
+                "provider_name",
+                "employee_ref",
+                "external_employee_ref"
+              ],
+              "rows": [
+                [
+                  "X01",
+                  "W02",
+                  "PAY01",
+                  "Example Provider",
+                  "EMP01",
+                  "EXT01"
+                ],
+                [
+                  "X01",
+                  "W03",
+                  "PAY01",
+                  "Example Provider",
+                  "EMP02",
+                  "EXT02"
+                ]
+              ],
+              "key": [
+                "batch_ref",
+                "work_ref"
+              ],
+              "dependencies": [
+                "batch_ref -> provider_ref",
+                "provider_ref -> provider_name",
+                "provider_ref, employee_ref -> external_employee_ref",
+                "work_ref -> employee_ref"
+              ]
+            }
+          ],
+          "explanation": "Unnest batch items. Provider identity is not inferred from employee name. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "Batch2NF",
+              "columns": [
+                "batch_ref",
+                "provider_ref",
+                "provider_name"
+              ],
+              "rows": [
+                [
+                  "X01",
+                  "PAY01",
+                  "Example Provider"
+                ]
+              ],
+              "key": [
+                "batch_ref"
+              ],
+              "dependencies": [
+                "batch_ref -> provider_ref",
+                "provider_ref -> provider_name"
+              ]
+            },
+            {
+              "name": "WorkEmployee",
+              "columns": [
+                "work_ref",
+                "employee_ref"
+              ],
+              "rows": [
+                [
+                  "W02",
+                  "EMP01"
+                ],
+                [
+                  "W03",
+                  "EMP02"
+                ]
+              ],
+              "key": [
+                "work_ref"
+              ],
+              "dependencies": [
+                "work_ref -> employee_ref"
+              ]
+            },
+            {
+              "name": "EmployeeMapping",
+              "columns": [
+                "provider_ref",
+                "employee_ref",
+                "external_employee_ref"
+              ],
+              "rows": [
+                [
+                  "PAY01",
+                  "EMP01",
+                  "EXT01"
+                ],
+                [
+                  "PAY01",
+                  "EMP02",
+                  "EXT02"
+                ]
+              ],
+              "key": [
+                "provider_ref",
+                "employee_ref"
+              ],
+              "dependencies": [
+                "provider_ref, employee_ref -> external_employee_ref"
+              ]
+            },
+            {
+              "name": "ExportItem",
+              "columns": [
+                "batch_ref",
+                "work_ref"
+              ],
+              "rows": [
+                [
+                  "X01",
+                  "W02"
+                ],
+                [
+                  "X01",
+                  "W03"
+                ]
+              ],
+              "key": [
+                "batch_ref",
+                "work_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Extract batch facts and work-to-worker relationship. Mapping depends on employee plus provider, not employee alone. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Batch",
+              "columns": [
+                "batch_ref",
+                "provider_ref"
+              ],
+              "rows": [
+                [
+                  "X01",
+                  "PAY01"
+                ]
+              ],
+              "key": [
+                "batch_ref"
+              ],
+              "dependencies": [
+                "batch_ref -> provider_ref"
+              ]
+            },
+            {
+              "name": "Provider",
+              "columns": [
+                "provider_ref",
+                "provider_name"
+              ],
+              "rows": [
+                [
+                  "PAY01",
+                  "Example Provider"
+                ]
+              ],
+              "key": [
+                "provider_ref"
+              ],
+              "dependencies": [
+                "provider_ref -> provider_name"
+              ]
+            },
+            {
+              "name": "WorkEmployee",
+              "columns": [
+                "work_ref",
+                "employee_ref"
+              ],
+              "rows": [
+                [
+                  "W02",
+                  "EMP01"
+                ],
+                [
+                  "W03",
+                  "EMP02"
+                ]
+              ],
+              "key": [
+                "work_ref"
+              ],
+              "dependencies": [
+                "work_ref -> employee_ref"
+              ]
+            },
+            {
+              "name": "EmployeeMapping",
+              "columns": [
+                "provider_ref",
+                "employee_ref",
+                "external_employee_ref"
+              ],
+              "rows": [
+                [
+                  "PAY01",
+                  "EMP01",
+                  "EXT01"
+                ],
+                [
+                  "PAY01",
+                  "EMP02",
+                  "EXT02"
+                ]
+              ],
+              "key": [
+                "provider_ref",
+                "employee_ref"
+              ],
+              "dependencies": [
+                "provider_ref, employee_ref -> external_employee_ref"
+              ]
+            },
+            {
+              "name": "ExportItem",
+              "columns": [
+                "batch_ref",
+                "work_ref"
+              ],
+              "rows": [
+                [
+                  "X01",
+                  "W02"
+                ],
+                [
+                  "X01",
+                  "W03"
+                ]
+              ],
+              "key": [
+                "batch_ref",
+                "work_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Provider name moves from Batch to Provider. Full model pins approved paid-work revisions; no tax, pay-rate or bank fields are added. "
+        }
+      },
+      "anomalies": [
+        "Two providers may use the same external employee number.",
+        "Re-downloading a batch is not a second approved payroll instruction."
+      ],
+      "physical_tables": [
+        "employee_profile",
+        "payroll_provider",
+        "payroll_mapping",
+        "payroll_export_batch",
+        "payroll_export_item"
+      ]
+    },
+    {
+      "id": "F08",
+      "title": "Content versions and reviewed output provenance",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "page_slug",
+          "revision",
+          "title",
+          "author_ref",
+          "author_name",
+          "source_entries"
+        ],
+        "rows": [
+          [
+            "impact",
+            1,
+            "Example results",
+            "P03",
+            "Example Editor",
+            "E01; E02"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "ContentSourceWide",
+              "columns": [
+                "page_slug",
+                "version_no",
+                "entry_ref",
+                "title",
+                "author_ref",
+                "author_name"
+              ],
+              "rows": [
+                [
+                  "impact",
+                  1,
+                  "E01",
+                  "Example results",
+                  "P03",
+                  "Example Editor"
+                ],
+                [
+                  "impact",
+                  1,
+                  "E02",
+                  "Example results",
+                  "P03",
+                  "Example Editor"
+                ]
+              ],
+              "key": [
+                "page_slug",
+                "version_no",
+                "entry_ref"
+              ],
+              "dependencies": [
+                "page_slug, version_no -> title, author_ref",
+                "author_ref -> current author_name"
+              ]
+            }
+          ],
+          "explanation": "Separate repeated source-entry references; body is an authored document, not a substitute for relational business tables. Role alias: author_ref joins Person.person_ref; Person.person_name reconstructs author_name."
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "ContentRevision2NF",
+              "columns": [
+                "page_slug",
+                "version_no",
+                "title",
+                "author_ref",
+                "author_name"
+              ],
+              "rows": [
+                [
+                  "impact",
+                  1,
+                  "Example results",
+                  "P03",
+                  "Example Editor"
+                ]
+              ],
+              "key": [
+                "page_slug",
+                "version_no"
+              ],
+              "dependencies": [
+                "page_slug, version_no -> title, author_ref",
+                "author_ref -> current author_name"
+              ]
+            },
+            {
+              "name": "ContentSource",
+              "columns": [
+                "page_slug",
+                "version_no",
+                "entry_ref"
+              ],
+              "rows": [
+                [
+                  "impact",
+                  1,
+                  "E01"
+                ],
+                [
+                  "impact",
+                  1,
+                  "E02"
+                ]
+              ],
+              "key": [
+                "page_slug",
+                "version_no",
+                "entry_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Revision facts depend only on page/version; remove them from each source link. Role alias: author_ref joins Person.person_ref; Person.person_name reconstructs author_name."
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "ContentRevision",
+              "columns": [
+                "page_slug",
+                "version_no",
+                "title",
+                "author_ref"
+              ],
+              "rows": [
+                [
+                  "impact",
+                  1,
+                  "Example results",
+                  "P03"
+                ]
+              ],
+              "key": [
+                "page_slug",
+                "version_no"
+              ],
+              "dependencies": [
+                "page_slug, version_no -> title, author_ref"
+              ]
+            },
+            {
+              "name": "Person",
+              "columns": [
+                "person_ref",
+                "person_name"
+              ],
+              "rows": [
+                [
+                  "P03",
+                  "Example Editor"
+                ]
+              ],
+              "key": [
+                "person_ref"
+              ],
+              "dependencies": [
+                "person_ref -> current person_name"
+              ]
+            },
+            {
+              "name": "ContentSource",
+              "columns": [
+                "page_slug",
+                "version_no",
+                "entry_ref"
+              ],
+              "rows": [
+                [
+                  "impact",
+                  1,
+                  "E01"
+                ],
+                [
+                  "impact",
+                  1,
+                  "E02"
+                ]
+              ],
+              "key": [
+                "page_slug",
+                "version_no",
+                "entry_ref"
+              ],
+              "dependencies": []
+            }
+          ],
+          "explanation": "Current author facts belong to Person. Approved output and email body snapshots intentionally preserve what was reviewed/sent, rather than being editable master copies. Role alias: author_ref joins Person.person_ref; Person.person_name reconstructs author_name."
+        }
+      },
+      "anomalies": [
+        "Changing a current author profile must not rewrite historic submitted evidence.",
+        "AI draft generation is not permission to send; delivery needs approval and an idempotent outbox key."
+      ],
+      "physical_tables": [
+        "content_page",
+        "content_revision",
+        "publication",
+        "content_media",
+        "content_source",
+        "ai_run",
+        "ai_source",
+        "ai_override",
+        "email_outbox",
+        "audit_event"
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Optional inquiry authentication and person identity",
+      "source": "Constructed example using the assignment fields and confirmed business rules. Identifier assumptions are explained at the top of this tab.",
+      "unf": {
+        "columns": [
+          "form_ref",
+          "auth_subject",
+          "person_ref"
+        ],
+        "rows": [
+          [
+            "Q11",
+            "AUTH01",
+            "P01"
+          ],
+          [
+            "Q12",
+            "AUTH01",
+            "P01"
+          ],
+          [
+            "Q13",
+            null,
+            "P02"
+          ]
+        ]
+      },
+      "stages": {
+        "1NF": {
+          "relations": [
+            {
+              "name": "AuthenticatedInquiryWide",
+              "columns": [
+                "form_ref",
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject",
+                "auth_subject -> person_ref; applies to the authenticated subset"
+              ]
+            },
+            {
+              "name": "GuestInquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "Atomic source rows use one form reference as key. Separate the authenticated subset from guest rows for precise dependency analysis; no empty-string or fabricated account for guests. "
+        },
+        "2NF": {
+          "relations": [
+            {
+              "name": "AuthenticatedInquiry2NF",
+              "columns": [
+                "form_ref",
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject",
+                "auth_subject -> person_ref; transitive dependency remains"
+              ]
+            },
+            {
+              "name": "GuestInquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "The single-attribute source key has no partial dependency, so 2NF makes no change. On authenticated rows form_ref -> auth_subject -> person_ref remains transitive. "
+        },
+        "3NF": {
+          "relations": [
+            {
+              "name": "Inquiry",
+              "columns": [
+                "form_ref",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "P01"
+                ],
+                [
+                  "Q12",
+                  "P01"
+                ],
+                [
+                  "Q13",
+                  "P02"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> actual submitter person_ref"
+              ]
+            },
+            {
+              "name": "InquiryAuthentication",
+              "columns": [
+                "form_ref",
+                "auth_subject"
+              ],
+              "rows": [
+                [
+                  "Q11",
+                  "AUTH01"
+                ],
+                [
+                  "Q12",
+                  "AUTH01"
+                ]
+              ],
+              "key": [
+                "form_ref"
+              ],
+              "dependencies": [
+                "form_ref -> auth_subject used for this submission"
+              ]
+            },
+            {
+              "name": "Account",
+              "columns": [
+                "auth_subject",
+                "person_ref"
+              ],
+              "rows": [
+                [
+                  "AUTH01",
+                  "P01"
+                ]
+              ],
+              "key": [
+                "auth_subject"
+              ],
+              "dependencies": [
+                "auth_subject -> person_ref"
+              ]
+            }
+          ],
+          "explanation": "Separate authentication provenance and account identity. Inquiry retains actual submitter identity for every submission. Reconstruct original rows with Inquiry LEFT JOIN InquiryAuthentication ON form_ref, then LEFT JOIN Account ON auth_subject; assert account person equals inquiry person when authenticated. Guest Q13 keeps its person and NULL account. These cross-relation identity constraints do not place account->person twice in one relation. "
+        }
+      },
+      "anomalies": [
+        "Changing account identity in one wide row could disagree with another inquiry from the same account.",
+        "An inner join would drop guest Q13; optional authentication requires a left join.",
+        "Actual submitter identity and authenticated-account provenance are different facts; preserve both without repeating their determinants in one relation."
+      ],
+      "physical_tables": [
+        "inquiry",
+        "inquiry_authentication",
+        "account"
+      ]
+    }
+  ]
+}

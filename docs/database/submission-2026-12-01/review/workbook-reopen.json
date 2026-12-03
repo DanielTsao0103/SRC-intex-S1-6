@@ -1,0 +1,30 @@
+{
+  "application": "LibreOffice headless reopen/recalculation, not Microsoft Excel",
+  "source_workbook_sha256": "aaad78f2b06951ee2cb87b6f20040543808448e26adebdf21bb63a73e1cc10b6",
+  "sheets": [
+    "Read me",
+    "Original",
+    "1NF",
+    "2NF",
+    "3NF",
+    "Surrogate keys",
+    "Field dictionary",
+    "Decisions",
+    "Checks"
+  ],
+  "errors": [],
+  "checks": [
+    [
+      60,
+      "Matches"
+    ],
+    [
+      120,
+      "Reject"
+    ],
+    [
+      100,
+      "Matches"
+    ]
+  ]
+}

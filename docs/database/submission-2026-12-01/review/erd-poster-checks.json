@@ -1,0 +1,10 @@
+{
+  "pages": 1,
+  "tables": 67,
+  "fields": 408,
+  "connectors": 125,
+  "svg_viewbox": "0.0 0.0 4867.0 2537.0",
+  "pdf_sha256": "4351d4343bc4e2990bafd813044e8241cfba12f4aaf60ffac5c39d6e661a32fb",
+  "svg_sha256": "a5fe7b9f4d07cca66d19a124385b8630ca66af3e2a625b1ab5ac479f14da6a21",
+  "schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb"
+}

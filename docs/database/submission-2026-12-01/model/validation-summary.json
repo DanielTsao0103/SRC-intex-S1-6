@@ -1,0 +1,22 @@
+{
+  "status": "PASS - bounded five-round local database validation",
+  "baseline_checks_passed": 20,
+  "additional_cases_passed": 34,
+  "concurrent_session_cases_passed": 2,
+  "synthetic_seed_rows": 112,
+  "tables": 67,
+  "columns": 408,
+  "foreign_keys": 125,
+  "worked_families": 9,
+  "application_demo": "actual PostgreSQL read/update/reread; rolled back",
+  "combined_sql": "executed successfully in fresh disposable database",
+  "schema_sha256": "d2e6b29b2f853ceb9ddd14b6d9f4a35281683c219bd07325e0417171c0f2ece4",
+  "limits": [
+    "local PostgreSQL16.15 only; RDS18.3 unverified",
+    "not deployment or app integration",
+    "two concurrency cases only; not stress/load test",
+    "not authorization/privacy/accounting compliance certification"
+  ],
+  "key_constraints_matched": 252,
+  "server": "temporary local PostgreSQL stopped after final verification"
+}

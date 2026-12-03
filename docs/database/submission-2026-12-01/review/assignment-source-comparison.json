@@ -1,0 +1,8 @@
+{
+  "live_article_chars": 19175,
+  "live_html_sha256": "80c42b6d7246d2b0294a7ddce49104c4263201c2a56954526fc5ae6580801ea0",
+  "all_live_article_words_in_saved_sequence": false,
+  "note": "No changed substantive wording in current full article versus Dec1 18:30:01Z saved brief.",
+  "article_token_content_matches_saved_brief": true,
+  "comparison": "Complete article compared token-for-token ignoring whitespace and saved table-pipe separators; outgoing-link ordering excluded."
+}

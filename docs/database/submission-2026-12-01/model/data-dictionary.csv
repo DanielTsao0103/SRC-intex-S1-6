@@ -1,0 +1,409 @@
+Table,Purpose,Field,SQL type,Nullable,PK,FK targets,Description
+person,Person independent of website login,person_id,bigint,False,True,,Person id
+person,Person independent of website login,person_ref,text,False,False,,Person ref
+person,Person independent of website login,full_name,text,False,False,,Full name
+person,Person independent of website login,email,text,True,False,,Email
+person,Person independent of website login,phone,text,True,False,,Phone
+person,Person independent of website login,country_code,text,True,False,,Country code
+person,Person independent of website login,region,text,True,False,,Region
+person,Person independent of website login,is_minor,boolean,True,False,,Is minor
+person,Person independent of website login,created_at,timestamptz,False,False,,Created at
+account,Verified login identity,account_id,bigint,False,True,,Account id
+account,Verified login identity,person_id,bigint,False,False,person(person_id) via (person_id),Person id
+account,Verified login identity,auth_subject,text,False,False,,Auth subject
+account,Verified login identity,login_email,text,False,False,,Login email
+account,Verified login identity,created_at,timestamptz,False,False,,Created at
+account,Verified login identity,disabled_at,timestamptz,True,False,,Disabled at
+session,Server session reference without plaintext credentials,session_id,bigint,False,True,,Session id
+session,Server session reference without plaintext credentials,session_hash,text,False,False,,Session hash
+session,Server session reference without plaintext credentials,account_id,bigint,False,False,account(account_id) via (account_id),Account id
+session,Server session reference without plaintext credentials,created_at,timestamptz,False,False,,Created at
+session,Server session reference without plaintext credentials,expires_at,timestamptz,False,False,,Expires at
+session,Server session reference without plaintext credentials,revoked_at,timestamptz,True,False,,Revoked at
+access_role,Staff authorization role,role_code,text,False,True,,Role code
+access_role,Staff authorization role,label,text,False,False,,Label
+account_access_role,Role granted to an account,account_id,bigint,False,True,account(account_id) via (account_id),Account id
+account_access_role,Role granted to an account,role_code,text,False,True,access_role(role_code) via (role_code),Role code
+account_access_role,Role granted to an account,granted_at,timestamptz,False,False,,Granted at
+person_role,Overlapping public or work role,person_id,bigint,False,True,person(person_id) via (person_id),Person id
+person_role,Overlapping public or work role,role_code,text,False,True,,Role code
+person_role,Overlapping public or work role,since_on,date,False,False,,Since on
+organization,Organization independent of representatives,organization_id,bigint,False,True,,Organization id
+organization,Organization independent of representatives,organization_ref,text,False,False,,Organization ref
+organization,Organization independent of representatives,name,text,False,False,,Name
+organization,Organization independent of representatives,country_code,text,True,False,,Country code
+organization,Organization independent of representatives,website,text,True,False,,Website
+organization,Organization independent of representatives,archived_at,timestamptz,True,False,,Archived at
+affiliation,Dated person and organization position,affiliation_id,bigint,False,True,,Affiliation id
+affiliation,Dated person and organization position,person_id,bigint,False,False,person(person_id) via (person_id),Person id
+affiliation,Dated person and organization position,organization_id,bigint,False,False,organization(organization_id) via (organization_id),Organization id
+affiliation,Dated person and organization position,position_title,text,False,False,,Position title
+affiliation,Dated person and organization position,started_on,date,False,False,,Started on
+affiliation,Dated person and organization position,ended_on,date,True,False,,Ended on
+affiliation,Dated person and organization position,verification_state,text,False,False,,Verification state
+currency,Supported currency code,currency_code,text,False,True,,Currency code
+currency,Supported currency code,label,text,False,False,,Label
+currency,Supported currency code,decimal_places,integer,False,False,,Decimal places
+exchange_rate,Dated sourced display conversion,exchange_rate_id,bigint,False,True,,Exchange rate id
+exchange_rate,Dated sourced display conversion,from_currency,text,False,False,currency(currency_code) via (from_currency),From currency
+exchange_rate,Dated sourced display conversion,to_currency,text,False,False,currency(currency_code) via (to_currency),To currency
+exchange_rate,Dated sourced display conversion,effective_at,timestamptz,False,False,,Effective at
+exchange_rate,Dated sourced display conversion,source,text,False,False,,Source
+exchange_rate,Dated sourced display conversion,rate_type,text,False,False,,Rate type
+exchange_rate,Dated sourced display conversion,rate,"numeric(20,10)",False,False,,Rate
+pillar,Program pillar,pillar_code,text,False,True,,Pillar code
+pillar,Program pillar,label,text,False,False,,Label
+support_type,Kind of support offered,support_code,text,False,True,,Support code
+support_type,Kind of support offered,label,text,False,False,,Label
+inquiry_type,Inquiry classification,inquiry_type_code,text,False,True,,Inquiry type code
+inquiry_type,Inquiry classification,label,text,False,False,,Label
+inquiry,Distinct submitted inquiry,inquiry_id,bigint,False,True,,Inquiry id
+inquiry,Distinct submitted inquiry,inquiry_ref,text,False,False,,Inquiry ref
+inquiry,Distinct submitted inquiry,submitter_person_id,bigint,False,False,person(person_id) via (submitter_person_id),Submitter person id
+inquiry,Distinct submitted inquiry,acting_organization_id,bigint,True,False,organization(organization_id) via (acting_organization_id),Acting organization id
+inquiry,Distinct submitted inquiry,owner_account_id,bigint,True,False,account(account_id) via (owner_account_id),Owner account id
+inquiry,Distinct submitted inquiry,created_at,timestamptz,False,False,,Created at
+inquiry,Distinct submitted inquiry,archived_at,timestamptz,True,False,,Archived at
+inquiry_authentication,Verified account used for one inquiry submission,inquiry_id,bigint,False,True,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+inquiry_authentication,Verified account used for one inquiry submission,account_id,bigint,False,False,account(account_id) via (account_id),Account id
+inquiry_revision,Immutable submitted inquiry version,inquiry_revision_id,bigint,False,True,,Inquiry revision id
+inquiry_revision,Immutable submitted inquiry version,inquiry_id,bigint,False,False,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+inquiry_revision,Immutable submitted inquiry version,version_no,integer,False,False,,Version no
+inquiry_revision,Immutable submitted inquiry version,inquiry_type_code,text,False,False,inquiry_type(inquiry_type_code) via (inquiry_type_code),Inquiry type code
+inquiry_revision,Immutable submitted inquiry version,submitted_name,text,False,False,,Submitted name
+inquiry_revision,Immutable submitted inquiry version,submitted_email,text,False,False,,Submitted email
+inquiry_revision,Immutable submitted inquiry version,submitted_phone,text,True,False,,Submitted phone
+inquiry_revision,Immutable submitted inquiry version,submitted_organization,text,True,False,,Submitted organization
+inquiry_revision,Immutable submitted inquiry version,submitted_position,text,True,False,,Submitted position
+inquiry_revision,Immutable submitted inquiry version,country_code,text,False,False,,Country code
+inquiry_revision,Immutable submitted inquiry version,region,text,False,False,,Region
+inquiry_revision,Immutable submitted inquiry version,giving_range,text,True,False,,Giving range
+inquiry_revision,Immutable submitted inquiry version,university_name,text,True,False,,University name
+inquiry_revision,Immutable submitted inquiry version,university_program,text,True,False,,University program
+inquiry_revision,Immutable submitted inquiry version,message,text,False,False,,Message
+inquiry_revision,Immutable submitted inquiry version,source_page,text,False,False,,Source page
+inquiry_revision,Immutable submitted inquiry version,contact_consent_at,timestamptz,False,False,,Contact consent at
+inquiry_revision,Immutable submitted inquiry version,newsletter_opt_in_at,timestamptz,True,False,,Newsletter opt in at
+inquiry_revision,Immutable submitted inquiry version,created_at,timestamptz,False,False,,Created at
+inquiry_pillar,Independent inquiry pillar choice,inquiry_revision_id,bigint,False,True,inquiry_revision(inquiry_revision_id) via (inquiry_revision_id),Inquiry revision id
+inquiry_pillar,Independent inquiry pillar choice,pillar_code,text,False,True,pillar(pillar_code) via (pillar_code),Pillar code
+inquiry_support,Independent inquiry support choice,inquiry_revision_id,bigint,False,True,inquiry_revision(inquiry_revision_id) via (inquiry_revision_id),Inquiry revision id
+inquiry_support,Independent inquiry support choice,support_code,text,False,True,support_type(support_code) via (support_code),Support code
+inquiry_contact,Additional contact on an inquiry,inquiry_id,bigint,False,True,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+inquiry_contact,Additional contact on an inquiry,person_id,bigint,False,True,person(person_id) via (person_id),Person id
+inquiry_contact,Additional contact on an inquiry,contact_role,text,False,False,,Contact role
+inquiry_note,Staff inquiry note,inquiry_note_id,bigint,False,True,,Inquiry note id
+inquiry_note,Staff inquiry note,inquiry_id,bigint,False,False,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+inquiry_note,Staff inquiry note,note_no,integer,False,False,,Note no
+inquiry_note,Staff inquiry note,author_account_id,bigint,False,False,account(account_id) via (author_account_id),Author account id
+inquiry_note,Staff inquiry note,body,text,False,False,,Body
+inquiry_note,Staff inquiry note,created_at,timestamptz,False,False,,Created at
+inquiry_status_event,Append-only inquiry status transition,inquiry_status_event_id,bigint,False,True,,Inquiry status event id
+inquiry_status_event,Append-only inquiry status transition,inquiry_id,bigint,False,False,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+inquiry_status_event,Append-only inquiry status transition,event_no,integer,False,False,,Event no
+inquiry_status_event,Append-only inquiry status transition,to_status,text,False,False,,To status
+inquiry_status_event,Append-only inquiry status transition,actor_account_id,bigint,False,False,account(account_id) via (actor_account_id),Actor account id
+inquiry_status_event,Append-only inquiry status transition,changed_at,timestamptz,False,False,,Changed at
+inquiry_status_event,Append-only inquiry status transition,staff_response,boolean,False,False,,Staff response
+project,Project master record,project_id,bigint,False,True,,Project id
+project,Project master record,project_ref,text,False,False,,Project ref
+project,Project master record,name,text,False,False,,Name
+project,Project master record,description,text,False,False,,Description
+project,Project master record,public_location,text,True,False,,Public location
+project,Project master record,status,text,False,False,,Status
+project,Project master record,archived_at,timestamptz,True,False,,Archived at
+business,Business master record,business_id,bigint,False,True,,Business id
+business,Business master record,business_ref,text,False,False,,Business ref
+business,Business master record,name,text,False,False,,Name
+business,Business master record,activity,text,False,False,,Activity
+business,Business master record,started_on,date,True,False,,Started on
+business,Business master record,public_location,text,True,False,,Public location
+business,Business master record,self_sustaining_note,text,True,False,,Self sustaining note
+business,Business master record,ownership_state,text,False,False,,Ownership state
+business,Business master record,archived_at,timestamptz,True,False,,Archived at
+project_pillar,Project membership in a pillar,project_id,bigint,False,True,project(project_id) via (project_id),Project id
+project_pillar,Project membership in a pillar,pillar_code,text,False,True,pillar(pillar_code) via (pillar_code),Pillar code
+business_pillar,Business membership in a pillar,business_id,bigint,False,True,business(business_id) via (business_id),Business id
+business_pillar,Business membership in a pillar,pillar_code,text,False,True,pillar(pillar_code) via (pillar_code),Pillar code
+business_project,Enduring business and project association,business_project_id,bigint,False,True,,Business project id
+business_project,Enduring business and project association,business_id,bigint,False,False,business(business_id) via (business_id),Business id
+business_project,Enduring business and project association,project_id,bigint,False,False,project(project_id) via (project_id),Project id
+participation_period,One participation episode,participation_period_id,bigint,False,True,,Participation period id
+participation_period,One participation episode,business_project_id,bigint,False,False,business_project(business_project_id) via (business_project_id),Business project id
+participation_period,One participation episode,started_on,date,False,False,,Started on
+participation_period,One participation episode,ended_on,date,True,False,,Ended on
+field_entry,Stable offline field submission,field_entry_id,bigint,False,True,,Field entry id
+field_entry,Stable offline field submission,client_uuid,uuid,False,False,,Client uuid
+field_entry,Stable offline field submission,entry_ref,text,False,False,,Entry ref
+field_entry,Stable offline field submission,entry_type,text,False,False,,Entry type
+field_entry,Stable offline field submission,project_id,bigint,True,False,"project(project_id) via (project_id); project_pillar(project_id,pillar_code) via (project_id,pillar_code)",Project id
+field_entry,Stable offline field submission,business_id,bigint,True,False,"business(business_id) via (business_id); business_pillar(business_id,pillar_code) via (business_id,pillar_code)",Business id
+field_entry,Stable offline field submission,pillar_code,text,False,False,"pillar(pillar_code) via (pillar_code); project_pillar(project_id,pillar_code) via (project_id,pillar_code); business_pillar(business_id,pillar_code) via (business_id,pillar_code)",Pillar code
+field_entry,Stable offline field submission,recorded_by,bigint,False,False,account(account_id) via (recorded_by),Recorded by
+field_entry,Stable offline field submission,captured_at,timestamptz,False,False,,Captured at
+field_entry,Stable offline field submission,synced_at,timestamptz,False,False,,Synced at
+field_revision,Immutable field observation revision,field_revision_id,bigint,False,True,,Field revision id
+field_revision,Immutable field observation revision,field_entry_id,bigint,False,False,field_entry(field_entry_id) via (field_entry_id),Field entry id
+field_revision,Immutable field observation revision,version_no,integer,False,False,,Version no
+field_revision,Immutable field observation revision,base_revision_id,bigint,True,False,field_revision(field_revision_id) via (base_revision_id),Base revision id
+field_revision,Immutable field observation revision,client_operation_uuid,uuid,False,False,,Client operation uuid
+field_revision,Immutable field observation revision,occurred_on,date,False,False,,Occurred on
+field_revision,Immutable field observation revision,latitude,"numeric(10,7)",True,False,,Latitude
+field_revision,Immutable field observation revision,longitude,"numeric(10,7)",True,False,,Longitude
+field_revision,Immutable field observation revision,location_status,text,False,False,,Location status
+field_revision,Immutable field observation revision,people_served_count,integer,True,False,,People served count
+field_revision,Immutable field observation revision,story_text,text,True,False,,Story text
+field_revision,Immutable field observation revision,note,text,True,False,,Note
+field_revision,Immutable field observation revision,created_by,bigint,False,False,account(account_id) via (created_by),Created by
+field_revision,Immutable field observation revision,created_at,timestamptz,False,False,,Created at
+field_review,Decision on a field revision,field_review_id,bigint,False,True,,Field review id
+field_review,Decision on a field revision,field_revision_id,bigint,False,False,field_revision(field_revision_id) via (field_revision_id),Field revision id
+field_review,Decision on a field revision,decision,text,False,False,,Decision
+field_review,Decision on a field revision,reviewed_by,bigint,False,False,account(account_id) via (reviewed_by),Reviewed by
+field_review,Decision on a field revision,reviewed_at,timestamptz,False,False,,Reviewed at
+field_review,Decision on a field revision,reason,text,True,False,,Reason
+media_asset,Protected photo asset metadata,media_asset_id,bigint,False,True,,Media asset id
+media_asset,Protected photo asset metadata,media_ref,text,False,False,,Media ref
+media_asset,Protected photo asset metadata,object_key,text,False,False,,Object key
+media_asset,Protected photo asset metadata,sha256,text,False,False,,Sha256
+media_asset,Protected photo asset metadata,mime_type,text,False,False,,Mime type
+media_asset,Protected photo asset metadata,byte_size,bigint,False,False,,Byte size
+media_asset,Protected photo asset metadata,alt_text,text,False,False,,Alt text
+media_asset,Protected photo asset metadata,uploaded_by,bigint,False,False,account(account_id) via (uploaded_by),Uploaded by
+media_asset,Protected photo asset metadata,uploaded_at,timestamptz,False,False,,Uploaded at
+media_asset,Protected photo asset metadata,withdrawn_at,timestamptz,True,False,,Withdrawn at
+consent,Consent grant for a depicted person,consent_id,bigint,False,True,,Consent id
+consent,Consent grant for a depicted person,consent_ref,text,False,False,,Consent ref
+consent,Consent grant for a depicted person,subject_person_id,bigint,False,False,person(person_id) via (subject_person_id),Subject person id
+consent,Consent grant for a depicted person,given_by_person_id,bigint,False,False,person(person_id) via (given_by_person_id),Given by person id
+consent,Consent grant for a depicted person,subject_was_minor,boolean,False,False,,Subject was minor
+consent,Consent grant for a depicted person,guardian_relationship,text,True,False,,Guardian relationship
+consent,Consent grant for a depicted person,scope,text,False,False,,Scope
+consent,Consent grant for a depicted person,granted_at,timestamptz,False,False,,Granted at
+consent,Consent grant for a depicted person,withdrawn_at,timestamptz,True,False,,Withdrawn at
+media_consent,Subject consent attached to an asset,media_asset_id,bigint,False,True,media_asset(media_asset_id) via (media_asset_id),Media asset id
+media_consent,Subject consent attached to an asset,consent_id,bigint,False,True,consent(consent_id) via (consent_id),Consent id
+field_media,Photo evidence for a field revision,field_revision_id,bigint,False,True,field_revision(field_revision_id) via (field_revision_id),Field revision id
+field_media,Photo evidence for a field revision,media_asset_id,bigint,False,True,media_asset(media_asset_id) via (media_asset_id),Media asset id
+field_media,Photo evidence for a field revision,caption,text,True,False,,Caption
+field_consent,Person consent supporting a story revision,field_revision_id,bigint,False,True,field_revision(field_revision_id) via (field_revision_id),Field revision id
+field_consent,Person consent supporting a story revision,consent_id,bigint,False,True,consent(consent_id) via (consent_id),Consent id
+document,Logical supporting document,document_id,bigint,False,True,,Document id
+document,Logical supporting document,document_ref,text,False,False,,Document ref
+document,Logical supporting document,title,text,False,False,,Title
+document,Logical supporting document,access_class,text,False,False,,Access class
+document,Logical supporting document,archived_at,timestamptz,True,False,,Archived at
+document_version,Immutable supporting file version,document_version_id,bigint,False,True,,Document version id
+document_version,Immutable supporting file version,document_id,bigint,False,False,document(document_id) via (document_id),Document id
+document_version,Immutable supporting file version,version_no,integer,False,False,,Version no
+document_version,Immutable supporting file version,object_key,text,False,False,,Object key
+document_version,Immutable supporting file version,sha256,text,False,False,,Sha256
+document_version,Immutable supporting file version,mime_type,text,False,False,,Mime type
+document_version,Immutable supporting file version,uploaded_by,bigint,False,False,account(account_id) via (uploaded_by),Uploaded by
+document_version,Immutable supporting file version,uploaded_at,timestamptz,False,False,,Uploaded at
+document_version,Immutable supporting file version,correction_note,text,True,False,,Correction note
+business_report,One official business and month,business_report_id,bigint,False,True,,Business report id
+business_report,One official business and month,business_id,bigint,False,False,business(business_id) via (business_id),Business id
+business_report,One official business and month,report_month,date,False,False,,"First day of the month being reported, independent of the date staff submitted the report."
+business_report,One official business and month,created_at,timestamptz,False,False,,Created at
+report_revision,Business-month metrics as submitted,report_revision_id,bigint,False,True,,Report revision id
+report_revision,Business-month metrics as submitted,business_report_id,bigint,False,False,business_report(business_report_id) via (business_report_id),Business report id
+report_revision,Business-month metrics as submitted,version_no,integer,False,False,,Version no
+report_revision,Business-month metrics as submitted,field_revision_id,bigint,True,False,field_revision(field_revision_id) via (field_revision_id),Field revision id
+report_revision,Business-month metrics as submitted,currency_code,text,False,False,currency(currency_code) via (currency_code),"Original currency shared by this revision’s sales, donation and grant amounts; not a display conversion."
+report_revision,Business-month metrics as submitted,sales_amount,"numeric(14,2)",True,False,,Sales amount
+report_revision,Business-month metrics as submitted,donation_amount,"numeric(14,2)",True,False,,Donation amount
+report_revision,Business-month metrics as submitted,grant_amount,"numeric(14,2)",True,False,,Grant amount
+report_revision,Business-month metrics as submitted,paid_minutes,integer,True,False,,Paid employee work minutes for this business-month from the declared hours source; never added again to the same underlying logs.
+report_revision,Business-month metrics as submitted,volunteer_minutes,integer,True,False,,"Unpaid volunteer minutes for this business-month, kept separate from paid work."
+report_revision,Business-month metrics as submitted,employee_headcount,integer,True,False,,"Paid employee headcount at the end of this reporting month; not volunteers, hires during the month, or a yearly sum."
+report_revision,Business-month metrics as submitted,hours_source,text,False,False,,Hours source
+report_revision,Business-month metrics as submitted,source_reference,text,True,False,,Source reference
+report_revision,Business-month metrics as submitted,revenue_basis,text,False,False,,Revenue basis
+report_revision,Business-month metrics as submitted,submitted_by,bigint,False,False,account(account_id) via (submitted_by),Submitted by
+report_revision,Business-month metrics as submitted,submitted_at,timestamptz,True,False,,Submitted at
+report_revision,Business-month metrics as submitted,created_at,timestamptz,False,False,,Created at
+report_review,Decision on a monthly report revision,report_review_id,bigint,False,True,,Report review id
+report_review,Decision on a monthly report revision,report_revision_id,bigint,False,False,report_revision(report_revision_id) via (report_revision_id),Report revision id
+report_review,Decision on a monthly report revision,decision,text,False,False,,Decision
+report_review,Decision on a monthly report revision,reviewed_by,bigint,False,False,account(account_id) via (reviewed_by),Reviewed by
+report_review,Decision on a monthly report revision,reviewed_at,timestamptz,False,False,,Reviewed at
+report_review,Decision on a monthly report revision,reason,text,True,False,,Reason
+report_evidence,Exact document version supporting a report revision,report_revision_id,bigint,False,True,report_revision(report_revision_id) via (report_revision_id),Report revision id
+report_evidence,Exact document version supporting a report revision,document_version_id,bigint,False,True,document_version(document_version_id) via (document_version_id),Document version id
+annual_issue,Issued annual report version,annual_issue_id,bigint,False,True,,Annual issue id
+annual_issue,Issued annual report version,business_id,bigint,False,False,business(business_id) via (business_id),Business id
+annual_issue,Issued annual report version,period_start,date,False,False,,Period start
+annual_issue,Issued annual report version,period_end,date,False,False,,Period end
+annual_issue,Issued annual report version,issue_no,integer,False,False,,Issue no
+annual_issue,Issued annual report version,issued_at,timestamptz,False,False,,Issued at
+annual_issue,Issued annual report version,issued_by,bigint,False,False,account(account_id) via (issued_by),Issued by
+annual_issue,Issued annual report version,supersedes_id,bigint,True,False,annual_issue(annual_issue_id) via (supersedes_id),Supersedes id
+annual_issue,Issued annual report version,document_version_id,bigint,False,False,document_version(document_version_id) via (document_version_id),Document version id
+annual_issue_month,Approved monthly input pinned to an annual issuance,annual_issue_id,bigint,False,True,annual_issue(annual_issue_id) via (annual_issue_id),Annual issue id
+annual_issue_month,Approved monthly input pinned to an annual issuance,report_revision_id,bigint,False,True,report_revision(report_revision_id) via (report_revision_id),Report revision id
+donation,Received-gift identity from an external source,donation_id,bigint,False,True,,Donation id
+donation,Received-gift identity from an external source,donation_ref,text,False,False,,Donation ref
+donation,Received-gift identity from an external source,provider,text,False,False,,Provider
+donation,Received-gift identity from an external source,provider_account_ref,text,False,False,,Provider account ref
+donation,Received-gift identity from an external source,external_transaction_ref,text,False,False,,External transaction ref
+donation,Received-gift identity from an external source,recipient_organization_id,bigint,False,False,organization(organization_id) via (recipient_organization_id),Recipient organization id
+donation,Received-gift identity from an external source,donor_person_id,bigint,True,False,person(person_id) via (donor_person_id),Donor person id
+donation,Received-gift identity from an external source,donor_organization_id,bigint,True,False,organization(organization_id) via (donor_organization_id),Donor organization id
+donation,Received-gift identity from an external source,acting_person_id,bigint,True,False,person(person_id) via (acting_person_id),Acting person id
+donation,Received-gift identity from an external source,created_at,timestamptz,False,False,,Created at
+donation_revision,Evidence-backed gift facts and correction,donation_revision_id,bigint,False,True,,Donation revision id
+donation_revision,Evidence-backed gift facts and correction,donation_id,bigint,False,False,donation(donation_id) via (donation_id),Donation id
+donation_revision,Evidence-backed gift facts and correction,version_no,integer,False,False,,Version no
+donation_revision,Evidence-backed gift facts and correction,received_on,date,False,False,,Received on
+donation_revision,Evidence-backed gift facts and correction,currency_code,text,False,False,currency(currency_code) via (currency_code),Currency code
+donation_revision,Evidence-backed gift facts and correction,gross_amount,"numeric(14,2)",False,False,,Gross amount
+donation_revision,Evidence-backed gift facts and correction,fee_amount,"numeric(14,2)",False,False,,Fee amount
+donation_revision,Evidence-backed gift facts and correction,restriction_text,text,True,False,,Restriction text
+donation_revision,Evidence-backed gift facts and correction,evidence_version_id,bigint,False,False,document_version(document_version_id) via (evidence_version_id),Evidence version id
+donation_revision,Evidence-backed gift facts and correction,recorded_by,bigint,False,False,account(account_id) via (recorded_by),Recorded by
+donation_revision,Evidence-backed gift facts and correction,created_at,timestamptz,False,False,,Created at
+donation_review,Staff gift verification decision,donation_review_id,bigint,False,True,,Donation review id
+donation_review,Staff gift verification decision,donation_revision_id,bigint,False,False,donation_revision(donation_revision_id) via (donation_revision_id),Donation revision id
+donation_review,Staff gift verification decision,decision,text,False,False,,Decision
+donation_review,Staff gift verification decision,reviewed_by,bigint,False,False,account(account_id) via (reviewed_by),Reviewed by
+donation_review,Staff gift verification decision,reviewed_at,timestamptz,False,False,,Reviewed at
+donation_review,Staff gift verification decision,reason,text,True,False,,Reason
+donation_allocation,Part of one gift assigned to one destination,donation_allocation_id,bigint,False,True,,Donation allocation id
+donation_allocation,Part of one gift assigned to one destination,donation_revision_id,bigint,False,False,donation_revision(donation_revision_id) via (donation_revision_id),Donation revision id
+donation_allocation,Part of one gift assigned to one destination,allocation_no,integer,False,False,,Allocation no
+donation_allocation,Part of one gift assigned to one destination,project_id,bigint,True,False,project(project_id) via (project_id),Project id
+donation_allocation,Part of one gift assigned to one destination,business_id,bigint,True,False,business(business_id) via (business_id),Business id
+donation_allocation,Part of one gift assigned to one destination,pillar_code,text,True,False,pillar(pillar_code) via (pillar_code),Pillar code
+donation_allocation,Part of one gift assigned to one destination,amount,"numeric(14,2)",False,False,,Amount
+donation_event,Append-only refund or dispute adjustment,donation_event_id,bigint,False,True,,Donation event id
+donation_event,Append-only refund or dispute adjustment,donation_id,bigint,False,False,donation(donation_id) via (donation_id),Donation id
+donation_event,Append-only refund or dispute adjustment,external_event_ref,text,False,False,,External event ref
+donation_event,Append-only refund or dispute adjustment,event_type,text,False,False,,Event type
+donation_event,Append-only refund or dispute adjustment,amount,"numeric(14,2)",False,False,,Amount
+donation_event,Append-only refund or dispute adjustment,currency_code,text,False,False,currency(currency_code) via (currency_code),Currency code
+donation_event,Append-only refund or dispute adjustment,effective_on,date,False,False,,Effective on
+donation_event,Append-only refund or dispute adjustment,evidence_version_id,bigint,False,False,document_version(document_version_id) via (evidence_version_id),Evidence version id
+donation_event,Append-only refund or dispute adjustment,recorded_by,bigint,False,False,account(account_id) via (recorded_by),Recorded by
+work_log,One actual work session,work_log_id,bigint,False,True,,Work log id
+work_log,One actual work session,work_ref,text,False,False,,Work ref
+work_log,One actual work session,worker_person_id,bigint,False,False,person(person_id) via (worker_person_id),Worker person id
+work_log,One actual work session,sponsoring_organization_id,bigint,True,False,organization(organization_id) via (sponsoring_organization_id),Sponsoring organization id
+work_log,One actual work session,created_at,timestamptz,False,False,,Created at
+work_revision,Immutable work-session facts,work_revision_id,bigint,False,True,,Work revision id
+work_revision,Immutable work-session facts,work_log_id,bigint,False,False,work_log(work_log_id) via (work_log_id),Work log id
+work_revision,Immutable work-session facts,version_no,integer,False,False,,Version no
+work_revision,Immutable work-session facts,client_operation_uuid,uuid,False,False,,Client operation uuid
+work_revision,Immutable work-session facts,work_date,date,False,False,,Work date
+work_revision,Immutable work-session facts,work_class,text,False,False,,Work class
+work_revision,Immutable work-session facts,actual_minutes,integer,False,False,,Actual duration of this one work session before splitting its minutes among project/business allocations.
+work_revision,Immutable work-session facts,description,text,False,False,,Description
+work_revision,Immutable work-session facts,recorded_by,bigint,False,False,account(account_id) via (recorded_by),Recorded by
+work_revision,Immutable work-session facts,submitted_at,timestamptz,False,False,,Submitted at
+work_review,Staff work verification decision,work_review_id,bigint,False,True,,Work review id
+work_review,Staff work verification decision,work_revision_id,bigint,False,False,work_revision(work_revision_id) via (work_revision_id),Work revision id
+work_review,Staff work verification decision,decision,text,False,False,,Decision
+work_review,Staff work verification decision,reviewed_by,bigint,False,False,account(account_id) via (reviewed_by),Reviewed by
+work_review,Staff work verification decision,reviewed_at,timestamptz,False,False,,Reviewed at
+work_review,Staff work verification decision,reason,text,True,False,,Reason
+work_allocation,Part of a session assigned to one target,work_allocation_id,bigint,False,True,,Work allocation id
+work_allocation,Part of a session assigned to one target,work_revision_id,bigint,False,False,work_revision(work_revision_id) via (work_revision_id),Work revision id
+work_allocation,Part of a session assigned to one target,allocation_no,integer,False,False,,Allocation no
+work_allocation,Part of a session assigned to one target,project_id,bigint,True,False,"project(project_id) via (project_id); project_pillar(project_id,pillar_code) via (project_id,pillar_code)",Project id
+work_allocation,Part of a session assigned to one target,business_id,bigint,True,False,"business(business_id) via (business_id); business_pillar(business_id,pillar_code) via (business_id,pillar_code)",Business id
+work_allocation,Part of a session assigned to one target,pillar_code,text,False,False,"pillar(pillar_code) via (pillar_code); project_pillar(project_id,pillar_code) via (project_id,pillar_code); business_pillar(business_id,pillar_code) via (business_id,pillar_code)",Pillar code
+work_allocation,Part of a session assigned to one target,minutes,integer,False,False,,Minutes
+employee_profile,Employee classification without pay calculation,employee_profile_id,bigint,False,True,,Employee profile id
+employee_profile,Employee classification without pay calculation,person_id,bigint,False,False,person(person_id) via (person_id),Person id
+employee_profile,Employee classification without pay calculation,employee_ref,text,False,False,,Employee ref
+employee_profile,Employee classification without pay calculation,pay_basis,text,False,False,,Pay basis
+employee_profile,Employee classification without pay calculation,active_from,date,False,False,,Active from
+employee_profile,Employee classification without pay calculation,inactive_on,date,True,False,,Inactive on
+payroll_provider,External payroll destination,payroll_provider_id,bigint,False,True,,Payroll provider id
+payroll_provider,External payroll destination,provider_ref,text,False,False,,Provider ref
+payroll_provider,External payroll destination,name,text,False,False,,Name
+payroll_provider,External payroll destination,template_version,text,True,False,,Template version
+payroll_provider,External payroll destination,mapping_verified_at,timestamptz,True,False,,Mapping verified at
+payroll_mapping,Employee identity in an external payroll system,payroll_mapping_id,bigint,False,True,,Payroll mapping id
+payroll_mapping,Employee identity in an external payroll system,employee_profile_id,bigint,False,False,employee_profile(employee_profile_id) via (employee_profile_id),Employee profile id
+payroll_mapping,Employee identity in an external payroll system,payroll_provider_id,bigint,False,False,payroll_provider(payroll_provider_id) via (payroll_provider_id),Payroll provider id
+payroll_mapping,Employee identity in an external payroll system,external_employee_ref,text,False,False,,External employee ref
+payroll_export_batch,Traceable staff-reviewed hours handoff,payroll_export_batch_id,bigint,False,True,,Payroll export batch id
+payroll_export_batch,Traceable staff-reviewed hours handoff,batch_ref,text,False,False,,Batch ref
+payroll_export_batch,Traceable staff-reviewed hours handoff,payroll_provider_id,bigint,False,False,payroll_provider(payroll_provider_id) via (payroll_provider_id),Payroll provider id
+payroll_export_batch,Traceable staff-reviewed hours handoff,period_start,date,False,False,,Period start
+payroll_export_batch,Traceable staff-reviewed hours handoff,period_end,date,False,False,,Period end
+payroll_export_batch,Traceable staff-reviewed hours handoff,created_by,bigint,False,False,account(account_id) via (created_by),Created by
+payroll_export_batch,Traceable staff-reviewed hours handoff,created_at,timestamptz,False,False,,Created at
+payroll_export_batch,Traceable staff-reviewed hours handoff,status,text,False,False,,Status
+payroll_export_batch,Traceable staff-reviewed hours handoff,replaces_batch_id,bigint,True,False,payroll_export_batch(payroll_export_batch_id) via (replaces_batch_id),Replaces batch id
+payroll_export_item,Exact approved paid-work revision handed off,payroll_export_batch_id,bigint,False,True,payroll_export_batch(payroll_export_batch_id) via (payroll_export_batch_id),Payroll export batch id
+payroll_export_item,Exact approved paid-work revision handed off,work_revision_id,bigint,False,True,work_revision(work_revision_id) via (work_revision_id),Work revision id
+payroll_export_item,Exact approved paid-work revision handed off,external_employee_ref,text,False,False,,External employee ref
+payroll_export_item,Exact approved paid-work revision handed off,earning_code,text,True,False,,Earning code
+content_page,Public content identity,content_page_id,bigint,False,True,,Content page id
+content_page,Public content identity,slug,text,False,False,,Slug
+content_page,Public content identity,page_kind,text,False,False,,Page kind
+content_page,Public content identity,created_at,timestamptz,False,False,,Created at
+content_page,Public content identity,archived_at,timestamptz,True,False,,Archived at
+content_revision,Immutable page draft version,content_revision_id,bigint,False,True,,Content revision id
+content_revision,Immutable page draft version,content_page_id,bigint,False,False,content_page(content_page_id) via (content_page_id),Content page id
+content_revision,Immutable page draft version,version_no,integer,False,False,,Version no
+content_revision,Immutable page draft version,title,text,False,False,,Title
+content_revision,Immutable page draft version,body,text,False,False,,Body
+content_revision,Immutable page draft version,author_account_id,bigint,False,False,account(account_id) via (author_account_id),Author account id
+content_revision,Immutable page draft version,created_at,timestamptz,False,False,,Created at
+publication,Publication or withdrawal event,publication_id,bigint,False,True,,Publication id
+publication,Publication or withdrawal event,content_revision_id,bigint,False,False,content_revision(content_revision_id) via (content_revision_id),Content revision id
+publication,Publication or withdrawal event,event_no,integer,False,False,,Event no
+publication,Publication or withdrawal event,action,text,False,False,,Action
+publication,Publication or withdrawal event,actor_account_id,bigint,False,False,account(account_id) via (actor_account_id),Actor account id
+publication,Publication or withdrawal event,occurred_at,timestamptz,False,False,,Occurred at
+content_media,Media explicitly used by a content revision,content_revision_id,bigint,False,True,content_revision(content_revision_id) via (content_revision_id),Content revision id
+content_media,Media explicitly used by a content revision,media_asset_id,bigint,False,True,media_asset(media_asset_id) via (media_asset_id),Media asset id
+content_source,Approved field revision supporting public content,content_revision_id,bigint,False,True,content_revision(content_revision_id) via (content_revision_id),Content revision id
+content_source,Approved field revision supporting public content,field_revision_id,bigint,False,True,field_revision(field_revision_id) via (field_revision_id),Field revision id
+ai_run,AI draft or triage generation with provenance,ai_run_id,bigint,False,True,,Ai run id
+ai_run,AI draft or triage generation with provenance,run_ref,text,False,False,,Run ref
+ai_run,AI draft or triage generation with provenance,inquiry_revision_id,bigint,True,False,inquiry_revision(inquiry_revision_id) via (inquiry_revision_id),Inquiry revision id
+ai_run,AI draft or triage generation with provenance,purpose,text,False,False,,Purpose
+ai_run,AI draft or triage generation with provenance,provider,text,False,False,,Provider
+ai_run,AI draft or triage generation with provenance,model,text,False,False,,Model
+ai_run,AI draft or triage generation with provenance,prompt_version,text,False,False,,Prompt version
+ai_run,AI draft or triage generation with provenance,input_field_allowlist,text,False,False,,Input field allowlist
+ai_run,AI draft or triage generation with provenance,output_text,text,False,False,,Output text
+ai_run,AI draft or triage generation with provenance,status,text,False,False,,Status
+ai_run,AI draft or triage generation with provenance,created_at,timestamptz,False,False,,Created at
+ai_run,AI draft or triage generation with provenance,reviewed_by,bigint,True,False,account(account_id) via (reviewed_by),Reviewed by
+ai_run,AI draft or triage generation with provenance,reviewed_at,timestamptz,True,False,,Reviewed at
+ai_source,Approved field revision supporting AI output,ai_run_id,bigint,False,True,ai_run(ai_run_id) via (ai_run_id),Ai run id
+ai_source,Approved field revision supporting AI output,field_revision_id,bigint,False,True,field_revision(field_revision_id) via (field_revision_id),Field revision id
+ai_override,Human override of one AI suggestion,ai_override_id,bigint,False,True,,Ai override id
+ai_override,Human override of one AI suggestion,ai_run_id,bigint,False,False,ai_run(ai_run_id) via (ai_run_id),Ai run id
+ai_override,Human override of one AI suggestion,override_no,integer,False,False,,Override no
+ai_override,Human override of one AI suggestion,field_name,text,False,False,,Field name
+ai_override,Human override of one AI suggestion,old_value,text,True,False,,Old value
+ai_override,Human override of one AI suggestion,new_value,text,False,False,,New value
+ai_override,Human override of one AI suggestion,reason,text,False,False,,Reason
+ai_override,Human override of one AI suggestion,actor_account_id,bigint,False,False,account(account_id) via (actor_account_id),Actor account id
+ai_override,Human override of one AI suggestion,created_at,timestamptz,False,False,,Created at
+email_outbox,Retry-safe email queued for delivery,email_outbox_id,bigint,False,True,,Email outbox id
+email_outbox,Retry-safe email queued for delivery,idempotency_key,text,False,False,,Idempotency key
+email_outbox,Retry-safe email queued for delivery,inquiry_id,bigint,True,False,inquiry(inquiry_id) via (inquiry_id),Inquiry id
+email_outbox,Retry-safe email queued for delivery,ai_run_id,bigint,True,False,ai_run(ai_run_id) via (ai_run_id),Ai run id
+email_outbox,Retry-safe email queued for delivery,kind,text,False,False,,Kind
+email_outbox,Retry-safe email queued for delivery,recipient_email,text,False,False,,Recipient email
+email_outbox,Retry-safe email queued for delivery,subject,text,False,False,,Subject
+email_outbox,Retry-safe email queued for delivery,body_snapshot,text,False,False,,Body snapshot
+email_outbox,Retry-safe email queued for delivery,status,text,False,False,,Status
+email_outbox,Retry-safe email queued for delivery,attempt_count,integer,False,False,,Attempt count
+email_outbox,Retry-safe email queued for delivery,created_at,timestamptz,False,False,,Created at
+email_outbox,Retry-safe email queued for delivery,sent_at,timestamptz,True,False,,Sent at
+audit_event,Append-only technical action record,audit_event_id,bigint,False,True,,Audit event id
+audit_event,Append-only technical action record,event_ref,text,False,False,,Event ref
+audit_event,Append-only technical action record,actor_account_id,bigint,True,False,account(account_id) via (actor_account_id),Actor account id
+audit_event,Append-only technical action record,action,text,False,False,,Action
+audit_event,Append-only technical action record,object_type,text,False,False,,Object type
+audit_event,Append-only technical action record,object_ref,text,False,False,,Object ref
+audit_event,Append-only technical action record,occurred_at,timestamptz,False,False,,Occurred at
+audit_event,Append-only technical action record,summary,text,False,False,,Summary

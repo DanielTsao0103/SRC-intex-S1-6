@@ -1,0 +1,8 @@
+BEGIN
+DELETE 1
+ now_invalid 
+-------------
+           1
+(1 row)
+
+ROLLBACK
