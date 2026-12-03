@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { EditorIcon } from './EditorIcon';
 import type { CanvasOptions } from './alignment';
 import { devices } from './BuilderTools';
 
@@ -56,13 +57,38 @@ export function CanvasSettings({
   canvasOptions,
   setCanvasOptions,
 }: Props) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: Event) => {
+      if (menu.current && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    // The preview lives in a separate document, so clicks there blur the host.
+    const blur = () => {
+      if (menu.current && document.activeElement instanceof HTMLIFrameElement) menu.current.open = false;
+    };
+    window.addEventListener('blur', blur);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      window.removeEventListener('blur', blur);
+    };
+  }, []);
   return (
-    <details className="canvas-options">
-      <summary>
+    <details
+      className="canvas-options"
+      ref={menu}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      }}
+    >
+      <summary title="Canvas settings">
+        <EditorIcon name="settings" />
         <span>
           {width} × {height}
-        </span>{' '}
-        Canvas settings
+        </span>
+        <span className="visually-hidden">Canvas settings</span>
       </summary>
       <div className="canvas-option-fields">
         <div className="device-preset-row">

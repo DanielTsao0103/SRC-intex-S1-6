@@ -15,7 +15,11 @@ export function CanvasText({ item, close }: { item: InlineText; close: (text?: s
   const [text, setText] = useState(item.initial);
   useDraftWarning(hostedEditor && text !== item.initial);
   const frame = item.target.ownerDocument.defaultView?.frameElement as HTMLIFrameElement | null;
-  const host = frame?.hasAttribute('data-host-input') ? frame : null;
+  // In a magnified preview the edges of a dialog inside the frame can be
+  // outside the visible pane. Use the same host dialog as WebKit in that case.
+  const pane = frame?.closest<HTMLElement>('.editor-preview-host');
+  const clipped = frame && pane && frame.getBoundingClientRect().width > pane.clientWidth + 1;
+  const host = frame?.hasAttribute('data-host-input') || clipped ? frame : null;
   const doc = host?.ownerDocument ?? item.target.ownerDocument;
   const view = doc.defaultView!;
   const target = item.target.getBoundingClientRect();

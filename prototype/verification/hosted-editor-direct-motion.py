@@ -19,7 +19,8 @@ def check(browser: Browser, origin: str) -> None:
     errors = []
     gestures['open_editor'](page, origin, errors)
     iframe = page.locator('iframe[title="Website preview"]')
-    title = page.frame_locator('iframe[title="Website preview"]').locator('[data-edit-id="hero-wordmark"]')
+    frame = page.frame_locator('iframe[title="Website preview"]')
+    title = frame.locator('[data-edit-id="hero-wordmark"]')
     panel = page.locator('.motion-inspector')
 
     def button(name: str) -> Locator:
@@ -98,6 +99,13 @@ def check(browser: Browser, origin: str) -> None:
     button('Done').click()
     expect(end).to_have_count(0)
     at_offset(0, 0)
+    handles = frame.locator('.canvas-transform')
+    expect(handles).to_be_visible()
+    bounds, selection = title.bounding_box(), handles.bounding_box()
+    assert bounds and selection
+    for edge in ('x', 'y', 'width', 'height'):
+        assert abs(bounds[edge] - selection[edge]) < 2, (edge, bounds, selection)
+    expect(frame.locator('.canvas-gap,.canvas-size-label')).to_have_count(0)
     button('Undo').click()
     coordinates('End', *last)
     button('Undo').click()
@@ -106,8 +114,22 @@ def check(browser: Browser, origin: str) -> None:
     button('Redo').click()
     coordinates('End', *last)
     coordinates('Start', *first)
+    print('PASS keyboard nudge, Done, undo, redo and handles aligned at rest')
+
+    x, y = gestures['center'](title)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    try:
+        page.mouse.move(x + 12, y + 17, steps=6)
+        expect(frame.locator('.canvas-size-label')).to_be_visible()
+        expect(frame.locator('.canvas-gap').first).to_be_visible()
+        page.keyboard.press('Escape')
+    finally:
+        page.mouse.up()
+    expect(frame.locator('.canvas-gap,.canvas-size-label')).to_have_count(0)
+    at_offset(0, 0)
     assert not errors, errors
-    print('PASS keyboard nudge, Done, one undo per edit, redo and original resting position')
+    print('PASS distance labels appear during a layout drag and clear on cancel')
 
 
 def drag_touch_start(page: Page, title: Locator) -> None:

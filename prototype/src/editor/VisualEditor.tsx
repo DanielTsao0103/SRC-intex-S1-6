@@ -59,8 +59,11 @@ import { replacePhoto } from './photoFrame';
 import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
+import { EditorIcon } from './EditorIcon';
+import { LayerList, layerName } from './LayerList';
 import './editor.css';
 import './studio.css';
+import './workspace.css';
 
 const originals = initialEditor();
 const narrowCanvas = () =>
@@ -121,6 +124,9 @@ function EditorCanvas() {
   const [canvasOptions, setCanvasOptions] = useState(defaultCanvasOptions);
   const [revertTarget, setRevertTarget] = useState<'saved' | 'published' | null>(null);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [collapsed, setCollapsed] = useState<string | null>(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
   const [panel, setPanel] = useState('canvas');
   const [inline, setInline] = useState<InlineText | null>(null);
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -179,6 +185,8 @@ function EditorCanvas() {
     // Remember just this tab's selection. Reload still fetches the authorized draft from the server.
     if (hostedEditor) window.history.replaceState({ ...window.history.state, editorPage: id }, '');
     setPageId(id);
+    setCollapsed(null);
+    setReviewOpen(false);
     scrollSection();
     setInline(null);
     setPhotoId(null);
@@ -281,6 +289,19 @@ function EditorCanvas() {
     !errors.length &&
     !unapproved.length &&
     (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
+  function selectLayer(item: ElementSelection) {
+    // A layer may be below the fold or beyond the edge of a magnified canvas.
+    selectMany(selected.id, [item], false, !item.screenReaderOnly);
+    if (item.screenReaderOnly) return;
+    setPanel('canvas');
+    setInspect(true);
+    requestAnimationFrame(() => {
+      const node = previewDocument()?.querySelector<HTMLElement>(
+        `[data-section-id="${selected.id}"] [data-edit-id="${item.id}"]`,
+      );
+      node?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    });
+  }
   function focusSection(id: string) {
     setSelectedId(id);
     setElement(null);
@@ -304,6 +325,8 @@ function EditorCanvas() {
     if (surface) surface.scrollTop = (view.scrollY * surface.clientWidth) / Math.max(1, view.innerWidth);
   }
   function reviewPhoto(item: SectionData) {
+    setFocused(false);
+    setReviewOpen(false);
     focusSection(item.id);
     setPanel('inspector');
     setPhotoId(item.id);
@@ -406,7 +429,7 @@ function EditorCanvas() {
     const shell = document.querySelector<HTMLElement>('.visual-editor');
     const inactive = Array.from(
       shell?.querySelectorAll<HTMLElement>(
-        '.editor-topbar,.editor-title-row,.editor-outline,.editor-inspector,.canvas-toolbar,.editor-panel-tabs,.editor-review,.canvas-options',
+        '.editor-topbar,.editor-title-row,.editor-outline,.editor-inspector,.canvas-toolbar,.canvas-dock,.editor-panel-tabs,.editor-review,.canvas-options',
       ) ?? [],
     );
     inactive.forEach((node) => (node.inert = true));
@@ -679,143 +702,117 @@ function EditorCanvas() {
     setNotice('Section removed from draft. Undo is available.');
   }
   return (
-    <div className="visual-editor" data-panel={panel}>
-      <div className="editor-title-row">
-        <div>
+    <div className="visual-editor" data-panel={panel} data-focused={focused}>
+      <header className="workspace-bar">
+        <div className="editor-title-row">
           <Title>Website editor</Title>
+          <span className="workspace-crumb" aria-hidden="true">/</span>
+          <strong className="workspace-page">{page.draft.meta?.label || pageId}</strong>
         </div>
-        <div className="editor-header-actions">
-          <a className="editor-site-link" href="#/admin/home">
-            Back to workspace
-          </a>
-          {hostedEditor && (
-            <a className="editor-site-link" href="#/admin/settings?task=website&media=header-logo">
-              Logos and menu photos
-            </a>
-          )}
-          {hostedEditor && (
-            <a className="editor-site-link" href="#/admin/settings?task=website">
-              Navigation and footer
-            </a>
-          )}
-          {!hostedEditor && (
-            <>
-              <button
-                className="button-secondary"
-                disabled={!editable}
-                aria-expanded={toolsOpen}
-                onClick={() => setToolsOpen(!toolsOpen)}
-              >
-                Website tools
-              </button>
-              <button
-                className="button-secondary"
-                disabled={!editable}
-                aria-expanded={toolsOpen}
-                onClick={() => setToolsOpen(true)}
-              >
-                Navigation
-              </button>
-            </>
-          )}
-          {hasPublicPage && (
-            <a
-              className="editor-site-link"
-              href={hostedEditor ? '#' + page.published.meta?.slug : current.href}
-              target={hostedEditor ? '_blank' : undefined}
-              rel={hostedEditor ? 'noopener' : undefined}
-              aria-label={hostedEditor ? 'View public page in a new tab' : undefined}
+        <div className="editor-topbar">
+          <div className="editor-save-state">
+            <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
+            {draftStatus()}
+            {publication && !showPublication && <small>{publication}</small>}
+          </div>
+          <div className="editor-toolbar-actions">
+            <button
+              className="button-secondary"
+              disabled={!editable || !page.past.length}
+              onClick={() => history('undo')}
+              title="Undo (Ctrl/Cmd+Z)"
             >
-              View public page ↗
-            </a>
-          )}
-        </div>
-      </div>
-      <div className="editor-topbar">
-        <div className="editor-save-state">
-          <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
-          {draftStatus()}
-          {publication && !showPublication && <small>{publication}</small>}
-        </div>
-        <div className="editor-toolbar-actions">
-          <button
-            className="button-secondary"
-            disabled={!editable || !page.past.length}
-            onClick={() => history('undo')}
-            title="Undo (Ctrl/Cmd+Z)"
-          >
-            Undo
-          </button>
-          <button
-            className="button-secondary"
-            disabled={!editable || !page.future.length}
-            onClick={() => history('redo')}
-            title="Redo (Ctrl/Cmd+Shift+Z)"
-          >
-            Redo
-          </button>
-          <details
-            className="editor-restore-menu"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.currentTarget.removeAttribute('open');
-                event.currentTarget.querySelector('summary')?.focus();
-              }
-            }}
-          >
-            <summary ref={restoreMenu}>Restore</summary>
-            <div className="editor-recovery">
-              <h3>Revert page changes</h3>
-              <button
-                className="button-secondary"
-                disabled={!editable || !dirty}
-                onClick={(event) => {
-                  setRevertTarget('saved');
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                }}
+              <EditorIcon name="undo" size={17} /><span className="visually-hidden">Undo</span>
+            </button>
+            <button
+              className="button-secondary"
+              disabled={!editable || !page.future.length}
+              onClick={() => history('redo')}
+              title="Redo (Ctrl/Cmd+Shift+Z)"
+            >
+              <EditorIcon name="redo" size={17} /><span className="visually-hidden">Redo</span>
+            </button>
+            <details
+              className="editor-restore-menu"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.removeAttribute('open');
+                  event.currentTarget.querySelector('summary')?.focus();
+                }
+              }}
+            >
+              <summary ref={restoreMenu} aria-label="Restore" title="Restore a previous version"><EditorIcon name="history" size={17} /><span>Restore</span></summary>
+              <div className="editor-recovery">
+                <h3>Revert page changes</h3>
+                <button
+                  className="button-secondary"
+                  disabled={!editable || !dirty}
+                  onClick={(event) => {
+                    setRevertTarget('saved');
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                  }}
+                >
+                  Revert to saved draft
+                </button>
+                <button
+                  className="button-secondary"
+                  disabled={!canRestorePublic}
+                  onClick={(event) => {
+                    setRevertTarget('published');
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                  }}
+                >
+                  Restore {recoverySource}
+                </button>
+                <p className="editor-hint">
+                  Restoring changes only the draft. You can undo it.
+                </p>
+              </div>
+            </details>
+            {hasPublicPage && (
+              <a
+                className="editor-site-link"
+                href={hostedEditor ? '#' + page.published.meta?.slug : current.href}
+                title="View public page"
+                target={hostedEditor ? '_blank' : undefined}
+                rel={hostedEditor ? 'noopener' : undefined}
+                aria-label={hostedEditor ? 'View public page in a new tab' : 'View public page'}
               >
-                Revert to saved draft
-              </button>
-              <button
-                className="button-secondary"
-                disabled={!canRestorePublic}
-                onClick={(event) => {
-                  setRevertTarget('published');
-                  event.currentTarget.closest('details')?.removeAttribute('open');
-                }}
-              >
-                Restore {recoverySource}
-              </button>
-              <p className="editor-hint">
-                Restoring changes only the draft. You can undo it.
-              </p>
-            </div>
-          </details>
-          <button
-            ref={saveButton}
-            className="button-secondary editor-save"
-            disabled={!canSave}
-            onClick={save}
-            title="Save private draft (⌘/Ctrl S)"
-          >
-            Save draft
-          </button>
-          <button
-            className="editor-publish"
-            disabled={!canPublish}
-            aria-describedby={unapproved.length ? 'editor-photos' : undefined}
-            onClick={() => {
-              if (hostedEditor) return void persist(true);
-              publishPage(pageId);
-              setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
-            }}
-          >
-            {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
-          </button>
+                <EditorIcon name="external" /> <span>View public page</span>
+              </a>
+            )}
+            <button
+              ref={saveButton}
+              className="button-secondary editor-save"
+              disabled={!canSave}
+              onClick={save}
+              title="Save private draft (⌘/Ctrl S)"
+            >
+              Save draft
+            </button>
+            <button
+              className="editor-publish"
+              disabled={!canPublish}
+              aria-describedby={unapproved.length ? 'editor-photos' : undefined}
+              onClick={() => {
+                if (hostedEditor) return void persist(true);
+                publishPage(pageId);
+                setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
+              }}
+            >
+              {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
       {!!unapproved.length && (
-        <div className="editor-review" id="editor-photos">
+        <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
+          <EditorIcon name="alert" size={15} />
+          <button type="button" className="review-toggle" disabled={state.role === 'Viewer'} aria-expanded={reviewOpen}
+            onClick={() => setReviewOpen(!reviewOpen)}>
+            {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}
+            <EditorIcon name="arrow" size={14} />
+          </button>
           <span>
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}{' '}
             before publishing
@@ -871,16 +868,16 @@ function EditorCanvas() {
             disabled={busy || state.role === 'Viewer'}
             key={tab}
             aria-pressed={panel === tab}
-            onClick={() => setPanel(tab)}
+            onClick={() => { setPanel(tab); setFocused(false); }}
           >
-            {tab}
+            <EditorIcon name={tab === 'pages' ? 'layers' : tab === 'inspector' ? 'inspect' : 'frame'} />{tab}
           </button>
         ))}
       </div>
       <div className="editor-layout">
         <aside className="editor-outline" aria-label="Pages and sections">
-          <label className="editor-field">
-            Page
+          <label className="editor-field page-switch">
+            <span><EditorIcon name="page" />Page</span>
             <select
               aria-label="Page"
               disabled={busy}
@@ -905,10 +902,9 @@ function EditorCanvas() {
             notice={setNotice}
           />
           <div className="editor-outline-heading">
-            <h2>Sections</h2>
+            <h2><EditorIcon name="layers" /> Layers</h2>
             <span>{page.draft.sections.length}</span>
           </div>
-          <p className="editor-hint">Drag to reorder, or use Move up / down.</p>
           <ol className="section-outline">
             {page.draft.sections.map((section, i) => (
               <li
@@ -930,23 +926,37 @@ function EditorCanvas() {
                   move(from, i);
                 }}
               >
-                <button
-                  disabled={!editable}
-                  type="button"
-                  aria-pressed={section.id === selected.id}
-                  onClick={() => {
-                    focusSection(section.id);
-                    setPanel('inspector');
-                  }}
-                >
-                  <span className="section-grip" aria-hidden="true">
-                    {i === 0 ? '◈' : '⠿'}
-                  </span>
-                  <span>
-                    {section.name}
-                    {section.hidden && <small>Hidden on page</small>}
-                  </span>
-                </button>
+                <div className="section-row" data-current={section.id === selected.id}>
+                  <button
+                    disabled={!editable}
+                    type="button"
+                    className="section-choose"
+                    title={i ? 'Drag to reorder or use Arrange in the inspector' : 'The welcome section stays first'}
+                    aria-pressed={section.id === selected.id}
+                    onClick={() => {
+                      focusSection(section.id);
+                      setPanel('inspector');
+                    }}
+                  >
+                    <span className="section-grip" aria-hidden="true">
+                      <EditorIcon name={section.hidden ? 'hidden' : 'frame'} size={15} />
+                    </span>
+                    <span>
+                      {section.name}
+                      {section.hidden && <small className="visually-hidden">Hidden on page</small>}
+                    </span>
+                  </button>
+                  {section.id === selected.id && !!catalog.length && (
+                    <button type="button" className="layer-toggle" disabled={!editable} aria-expanded={collapsed !== section.id}
+                      aria-label={`Toggle layers in ${section.name}`}
+                      onClick={() => setCollapsed(collapsed === section.id ? null : section.id)}>
+                      <EditorIcon name="arrow" size={14} />
+                    </button>
+                  )}
+                </div>
+                {section.id === selected.id && collapsed !== section.id && !!catalog.length && (
+                  <LayerList items={catalog} selected={selectionIds} choose={selectLayer} disabled={!editable} />
+                )}
               </li>
             ))}
           </ol>
@@ -974,14 +984,45 @@ function EditorCanvas() {
               ))}
             </div>
           )}
-          <p className="editor-hint">
-            {hostedEditor
-              ? 'Keep the welcome section first. New pages are available at their published address.'
-              : 'Keep a welcome section first. Edit shared navigation and footer in Website settings in Website tools.'}
-          </p>
+          <div className="editor-site-tools">
+            <a className="editor-site-link" href="#/admin/home">
+              <EditorIcon name="back" /> Back to workspace
+            </a>
+            {hostedEditor && (
+              <a className="editor-site-link" href="#/admin/settings?task=website&media=header-logo">
+                <EditorIcon name="image" /> Logos and menu photos
+              </a>
+            )}
+            {hostedEditor && (
+              <a className="editor-site-link" href="#/admin/settings?task=website">
+                <EditorIcon name="menu" /> Navigation and footer
+              </a>
+            )}
+            {!hostedEditor && (
+              <>
+                <button
+                  className="button-secondary"
+                  disabled={!editable}
+                  aria-expanded={toolsOpen}
+                  onClick={() => setToolsOpen(!toolsOpen)}
+                >
+                  Website tools
+                </button>
+                <button
+                  className="button-secondary"
+                  disabled={!editable}
+                  aria-expanded={toolsOpen}
+                  onClick={() => setToolsOpen(true)}
+                >
+                  Navigation
+                </button>
+              </>
+            )}
+          </div>
         </aside>
         <section className="editor-stage" aria-label="Page canvas">
           <div className="canvas-toolbar">
+            <CanvasSettings {...{ width, height, setWidth, setHeight, canvasOptions, setCanvasOptions }} />
             <div className="device-controls" role="group" aria-label="Preview size">
               {(
                 [
@@ -991,7 +1032,7 @@ function EditorCanvas() {
                 ] as const
               ).map(([size, label]) => (
                 <button
-                  key={size}
+                  key={size} title={label} aria-label={label}
                   disabled={busy || state.role === 'Viewer'}
                   aria-pressed={width === size}
                   onClick={() => {
@@ -999,43 +1040,37 @@ function EditorCanvas() {
                     setHeight(size === 390 ? 844 : size === 768 ? 1024 : 900);
                   }}
                 >
-                  {label}
+                  <EditorIcon name={size === 1280 ? 'desktop' : size === 768 ? 'tablet' : 'mobile'} size={17} />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
-            {inspect && editable && (
-              <button
-                type="button"
-                className="box-select"
-                aria-pressed={marquee}
-                title="Drag over elements in one section. Shift-click adds or removes an item."
-                onClick={() => setMarquee(!marquee)}
-              >
-                Box select
-              </button>
-            )}
             <button
               className="preview-toggle"
+              title={inspect ? 'Preview mode' : 'Back to editing'}
+              aria-label={inspect ? 'Preview mode' : 'Back to editing'}
               disabled={busy || state.role === 'Viewer'}
               aria-pressed={!inspect}
               onClick={() => { setMarquee(false); setInspect(!inspect); }}
             >
-              {inspect ? 'Preview mode' : 'Back to editing'}
+              <EditorIcon name={inspect ? 'preview' : 'edit'} />
+              <span>{inspect ? 'Preview' : 'Edit'}</span>
             </button>
           </div>
-          <CanvasSettings {...{ width, height, setWidth, setHeight, canvasOptions, setCanvasOptions }} />
           <a
             className="skip-canvas"
             href="#selected-section"
             onClick={(e) => {
               e.preventDefault();
+              setFocused(false);
               setPanel('inspector');
-              document.querySelector<HTMLElement>('#selected-section')?.focus();
+              requestAnimationFrame(() => document.querySelector<HTMLElement>('#selected-section')?.focus());
             }}
           >
             Skip preview to inspector
           </a>
-          <PreviewFrame width={width} height={height} inspect={inspect && editable}>
+          <PreviewFrame width={width} height={height} inspect={inspect && editable}
+            tools={state.role === 'Viewer' ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
             <PreviewContext.Provider
               value={{
                 canvasOptions,
@@ -1094,9 +1129,14 @@ function EditorCanvas() {
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
           <div className="inspector-heading">
-            <h2 id="selected-section" tabIndex={-1}>
-              {selected.name}
-            </h2>
+            <div className="selection-identity">
+              <h2 id="selected-section" tabIndex={-1}>
+                <EditorIcon name={element?.kind === 'image' ? 'image' : element ? 'layers' : 'frame'} />
+                <span>{selected.name}</span>
+              </h2>
+              {element && <span title={layerName(element)}>{selectionIds.length > 1
+                ? selectionIds.length + ' selected' : layerName(element)}</span>}
+            </div>
             {element && (
               <button
                 className="button-secondary"
@@ -1138,7 +1178,7 @@ function EditorCanvas() {
                 <option value="">Choose an element, or click it</option>
                 {catalog.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.label || item.text.trim().slice(0, 65) || item.id}
+                    {layerName(item)}
                   </option>
                 ))}
               </select>
@@ -1152,7 +1192,13 @@ function EditorCanvas() {
               direct={inspect && !marquee && !inline && !selected.hidden}
               defaultPath={getDefaultPath(pageId, selected.slot, element.id)}
               disabled={!editable}
-              showInspector={() => { if (narrowCanvas()) setPanel('inspector'); }}
+              editText={element.kind === 'text' && selectionIds.length === 1 && !protectedText(selected)
+                ? () => editText(selected.id, element) : undefined}
+              showInspector={() => {
+                setFocused(false);
+                if (narrowCanvas()) setPanel('inspector');
+                else requestAnimationFrame(() => document.querySelector<HTMLElement>('#selected-section')?.focus());
+              }}
               targets={(phase) => {
                 // Preview the coordinated row without selecting or editing the other column.
                 const ids = phase === 'path' && selectionIds.length === 1 &&
