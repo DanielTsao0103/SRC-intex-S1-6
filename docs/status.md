@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Defer the Mission poster on smaller phones.** [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) records the live workshop check and the follow-up for a slow connection. The video still requires Play.
+
 **December 3 · Edit motion paths and groups on the canvas.** [Mission and editor verification](handoffs/2026-12-03-mission-studio.md) covers the new Home example, authoring controls and release checks. The separate community film remains outstanding.
 
 **December 3 · Prepare the site to read scroll paths, groups and copies.** [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the compatible reader. Verify its release before the editor can write the new fields.

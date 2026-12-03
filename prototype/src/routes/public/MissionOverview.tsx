@@ -1,5 +1,6 @@
 import { useContext, useRef, useState } from 'react';
 import { EditableElement, EditableText, PreviewContext } from '../../editor/PageComposer';
+import { DeferredPhoto } from '../../components/DeferredPhoto';
 import { Reveal } from '../../components/Reveal';
 import './missionOverview.css';
 
@@ -29,7 +30,7 @@ function OverviewPlayer() {
         {(!started || failed) && (
           <button type="button" className="mission-play"
             onClick={play} tabIndex={editing?.inspect ? -1 : 0}>
-            <img src={import.meta.env.BASE_URL + 'images/island-coast.webp'} alt="" width="1600" height="1100" loading="lazy" />
+            <DeferredPhoto src={import.meta.env.BASE_URL + 'images/island-coast.webp'} alt="" width="1600" height="1100" />
             <span className="mission-triangle" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5Z" fill="currentColor" /></svg>
             </span>
