@@ -19,9 +19,13 @@
 
 ## First-time installation
 
-**Implementation choice.** In Cognito mode, staff can expand **I need an authenticator app** before starting setup. An existing compatible time-based code app works. The guide offers Google Authenticator from the [iPhone App Store](https://apps.apple.com/us/app/google-authenticator/id388497605) and [Android Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2). Install while connected. A Google account is optional and codes work offline after setup. The device signing in to the site needs internet. [Google Authenticator help](https://support.google.com/accounts/answer/1066447?hl=en)
+**Implementation choice.** In Cognito mode, first-time setup shows the private account QR first on every device. Scan it from your authenticator, or use the setup key if the app is on this device. If you need an app, expand **Don’t have an authenticator app?** under the code. The login page also offers **I need an authenticator app** before sign-in. An existing compatible time-based code app works. The guide offers Google Authenticator from the [iPhone App Store](https://apps.apple.com/us/app/google-authenticator/id388497605) and [Android Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2). Install while connected. A Google account is optional and codes work offline after setup. The device signing in to the site needs internet. [Google Authenticator help](https://support.google.com/accounts/answer/1066447?hl=en)
 
-Start on a computer and scan the private QR code in the app. On a single phone, use manual entry only when the provider offers a setup key. Otherwise use a second screen or contact the staff administrator. Staff should never send a QR image, setup key or sign-in code to support. For a new invitation use the temporary password. After an approved authenticator reset use the existing password.
+- **On a computer**, choose **Apple** or **Android**. Use your phone’s camera to scan the single download code, or follow the matching store link.
+- **On a phone or tablet**, tap **Open App Store** or **Open Google Play**. The guide uses browser hints to suggest the store. Choose **Install on another device** to switch platforms or get a QR code. An unrecognized device gets the computer choices.
+- **After installing**, close the guide or choose **Continue to account setup**. On the same device, reveal the setup key when available and enter it in the authenticator. With two devices, use the app to scan the private account QR code. The store links and download codes contain only public store URLs.
+
+Keep the account QR code, setup key and sign-in codes private. For a new invitation use the temporary password. After an approved authenticator reset use the existing password.
 
 The [browser check](../../prototype/verification/staff-mfa-browser.py) covers official destinations, keyboard navigation, phone-width layout and the distinction between password and Cognito mode. Installation on a new physical phone and independent screen-reader validation remain manual checks.
 

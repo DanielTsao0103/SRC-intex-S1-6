@@ -122,3 +122,7 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel found that logos and photos could not be changed. Check shared artwork and page images separately. Prove a private reload and a fresh visitor read after publication. Never publish an unrelated pending draft as a QA shortcut.
 
 - 2026-12-03 — Daniel found the animation controls too dependent on trips to the inspector. Verify direct manipulation by checking the actual item and both inspector axes while the pointer is still down. On phones, keep the item selected on the canvas and verify that changing endpoints after a drag does not tap the underlying page.
+
+- 2026-12-03 — Daniel wants one Google Authenticator installation choice at a time. On desktop, show the selected Apple or Android QR code. On phones and tablets, lead with the appropriate store link. Keep the public install code separate from private pairing.
+
+- 2026-12-03 — Daniel clarified that the first QR on the enrollment screen must always be the private account code. Put app installation behind a separate option below it. Device detection determines how to download the app, never whether to show the pairing QR.
