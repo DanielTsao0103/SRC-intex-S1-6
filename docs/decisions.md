@@ -883,3 +883,5 @@ December 3, 2026 · Daniel · CONS01. Daniel confirmed the SR&C origin of Ivy’
 ## December 3 INTEX connection and photo migration order
 
 Daniel authorized reconnecting the INTEX-specific AWS Core link while leaving Primary unchanged. Verify the effective identity before each operation. Keep deployment access separate from database ownership. The unpublished photo register follows the merged ticker migration as 105. [Checks and owner handoff](handoffs/2026-12-03-website-photo-register.md#december-3-follow-up-on-aws-access-and-migration-order).
+
+Daniel requested a retry and a private handoff to Seth if the installer still requires an owner. Keep the existing caller check and transfer the verified batch separately from the public PR. [Retry evidence](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer).
