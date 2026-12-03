@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
+
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.

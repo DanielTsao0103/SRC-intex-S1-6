@@ -49,8 +49,9 @@ import { PreviewContext, type ElementSelection } from './PageComposer';
 import { PreviewFrame } from './PreviewFrame';
 import { timestamp, Title } from '../routes/admin/shared';
 import { CanvasSettings } from './CanvasSettings';
-import { PhotoReview } from './PhotoReview';
+import { PhotoFraming } from './PhotoFraming';
 import { replacePhoto } from './photoFrame';
+import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
 import './editor.css';
 import './studio.css';
@@ -102,6 +103,7 @@ function Workspace() {
 
 function EditorCanvas({ images }: { images?: string[] }) {
   const saveButton = useRef<HTMLButtonElement>(null);
+  const restoreMenu = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
@@ -194,6 +196,31 @@ function EditorCanvas({ images }: { images?: string[] }) {
   const hasPublicPage =
     !hostedEditor || (!page.published.meta?.archived && (!page.custom || page.publishedRevision > 0));
   const heroLabel = catalog.find((item) => item.id === 'hero-wordmark');
+  const latestPublished = !!page.publishedRevision && page.publishedRevision === page.revisions.at(-1)?.id;
+  const publishedState = page.published.meta?.archived ? 'Archived' : 'Published';
+  const publication = page.publishedRevision ? publishedState + ' version ' + page.publishedRevision : '';
+  const showPublication = hostedEditor && latestPublished && !current.unsaved;
+  function draftStatus() {
+    if (current.unsaved) return 'Unsaved changes';
+    if (!hostedEditor) return 'Saved in session';
+    if (showPublication) return publication;
+    return page.version ? 'Saved privately' : 'Original version';
+  }
+  // Before the first publication, hosted built-ins use the original template as
+  // their published document. A new custom page has no such recovery source.
+  const originalTemplate =
+    hostedEditor &&
+    !page.custom &&
+    !page.publishedRevision &&
+    !page.published.meta?.archived &&
+    !page.draft.meta?.archived;
+  const canRestorePublic =
+    editable && (originalTemplate || !!page.publishedRevision) && !sameDocument(page.draft, page.published);
+  const recoverySource = originalTemplate
+    ? 'original template'
+    : page.publishedRevision && page.published.meta?.archived
+      ? 'archived version'
+      : 'published version';
   const unapproved = page.draft.sections.filter(
     (section) => section.image && images && !images.includes(section.image),
   );
@@ -209,7 +236,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
     !dirty &&
     !errors.length &&
     !unapproved.length &&
-    (!hostedEditor || (!!page.version && page.publishedRevision !== page.revisions.at(-1)?.id));
+    (!hostedEditor || (!!page.version && !latestPublished));
   function focusSection(id: string) {
     setSelectedId(id);
     setElement(null);
@@ -633,20 +660,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
       <div className="editor-topbar">
         <div className="editor-save-state">
           <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
-          {current.unsaved
-            ? 'Unsaved changes'
-            : hostedEditor
-              ? page.version
-                ? 'Saved privately'
-                : 'Original version'
-              : 'Saved in session'}
-          <small>
-            {hostedEditor && !page.publishedRevision
-              ? page.custom
-                ? 'Private draft'
-                : ''
-              : 'Published version ' + page.publishedRevision}
-          </small>
+          {draftStatus()}
+          {publication && !showPublication && <small>{publication}</small>}
         </div>
         <div className="editor-toolbar-actions">
           <button
@@ -674,7 +689,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
               }
             }}
           >
-            <summary>Restore</summary>
+            <summary ref={restoreMenu}>Restore</summary>
             <div className="editor-recovery">
               <h3>Revert page changes</h3>
               <button
@@ -689,18 +704,16 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </button>
               <button
                 className="button-secondary"
-                disabled={
-                  !editable || page.publishedRevision === 0 || sameDocument(page.draft, page.published)
-                }
+                disabled={!canRestorePublic}
                 onClick={(event) => {
                   setRevertTarget('published');
                   event.currentTarget.closest('details')?.removeAttribute('open');
                 }}
               >
-                Restore published version
+                Restore {recoverySource}
               </button>
               <p className="editor-hint">
-                Both restore the draft only and can be undone. Ctrl/Cmd+Z undoes; Shift+Ctrl/Cmd+Z redoes.
+                Restoring changes only the draft. You can undo it.
               </p>
             </div>
           </details>
@@ -748,22 +761,28 @@ function EditorCanvas({ images }: { images?: string[] }) {
       {revertTarget && (
         <div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore">
           <p>
-            Replace this draft with the {revertTarget === 'saved' ? 'last saved' : 'published'} version? You
-            can Undo this restore.
+            Replace this draft with the {revertTarget === 'saved' ? 'last saved version' : recoverySource}?
+            The public page stays unchanged. You can undo this.
           </p>
           <button
-            disabled={!editable}
+            disabled={revertTarget === 'saved' ? !editable || !dirty : !canRestorePublic}
             onClick={() => {
-              if (editable) {
-                changePage(pageId, () => page[revertTarget]);
-                setNotice('Draft restored. Public page unchanged; Undo is available.');
-              }
+              changePage(pageId, () => page[revertTarget]);
+              setNotice('Draft restored. The public page is unchanged. You can undo this.');
               setRevertTarget(null);
+              restoreMenu.current?.focus();
             }}
           >
             Restore draft
           </button>
-          <button className="button-secondary" disabled={!editable} onClick={() => setRevertTarget(null)}>
+          <button
+            autoFocus
+            className="button-secondary"
+            onClick={() => {
+              setRevertTarget(null);
+              restoreMenu.current?.focus();
+            }}
+          >
             Cancel restore
           </button>
         </div>
@@ -966,9 +985,11 @@ function EditorCanvas({ images }: { images?: string[] }) {
             />
           )}
           <p className="canvas-caption">
-            {inspect
-              ? 'Select to style. Double-click text to edit. Drag the handle to move.'
-              : 'Preview only: navigation stays in the editor.'}
+            {!inspect
+              ? 'Preview only: navigation stays in the editor.'
+              : element && element.kind !== 'image'
+                ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
+                : 'Select to style. Double-click text to edit. Drag the handle to move.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
@@ -1178,6 +1199,17 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </p>
             </div>
           )}
+          {element?.photo && (selected.image === undefined || element.photo.id === selected.image) &&
+            (!images || images.includes(element.photo.id) || pending.some((s) => s.id === selected.id)) && (
+              <PhotoFraming
+                key={[pageId, selected.id, element.photo.id, breakpointFor(width)].join('/')}
+                photo={element.photo}
+                breakpoint={breakpointFor(width)}
+                value={selected.elements?.[element.id]}
+                disabled={!editable}
+                change={(value) => setOverride(element.id, value)}
+              />
+            )}
           {(!element || element.kind === 'image') &&
             (selected.fields.includes('image') ||
               catalog.some((item) => item.kind === 'image') ||
@@ -1200,7 +1232,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   apply={(image) => {
                     if (image === selected.image) return;
                     update(replacePhoto(selected, image));
-                    setNotice('Photo updated in the draft.');
+                    setNotice('Photo updated in the draft. Undo restores the previous photo and framing.');
                   }}
                 />
               </details>
@@ -1291,7 +1323,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
               <div className="revision-row" key={revision.id}>
                 <strong>
                   Version {revision.id}
-                  {page.publishedRevision === revision.id ? ' · Published' : ''}
+                  {page.publishedRevision === revision.id ? ' · ' + publishedState : ''}
                 </strong>
                 <small>
                   {revision.actor} · {timestamp(revision.at)}

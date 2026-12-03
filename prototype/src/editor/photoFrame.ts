@@ -1,5 +1,46 @@
-import type { SectionData } from './model';
-import type { ElementLayout } from './elementLayout';
+import { media, type SectionData } from './model';
+import { bounded, type ElementLayout } from './elementLayout';
+
+export interface FramedPhoto {
+  id: string;
+  aspect: number;
+  x: number;
+  y: number;
+  /** Percent of the original photo visible in the current frame. */
+  width: number;
+  height: number;
+}
+
+/** Only measure decoded, registered assets. Never reuse a DOM URL for the picker. */
+export function measurePhoto(image: HTMLImageElement, style: CSSStyleDeclaration): FramedPhoto | undefined {
+  const asset = media.find((item) => item.id === image.dataset.photoKey);
+  if (
+    !asset ||
+    image.dataset.editId !== 'field-image' ||
+    style.objectFit !== 'cover' ||
+    !image.complete ||
+    !image.naturalWidth ||
+    !image.naturalHeight ||
+    !image.clientWidth ||
+    !image.clientHeight
+  )
+    return;
+  const position = /^(\d+(?:\.\d+)?)% (\d+(?:\.\d+)?)%$/.exec(style.objectPosition);
+  if (!position) return;
+  // A cover frame shows one complete axis. The other is clipped in proportion
+  // to the difference between the frame and the original image aspect ratios.
+  const ratio = image.clientWidth / image.clientHeight / (image.naturalWidth / image.naturalHeight);
+  if (Math.abs(1 - ratio) < 0.001) return;
+  return {
+    id: asset.id,
+    aspect: image.naturalWidth / image.naturalHeight,
+    // WebKit serializes some percentages with extra floating point digits.
+    x: bounded('focalX', Number(position[1])),
+    y: bounded('focalY', Number(position[2])),
+    width: 100 * Math.min(1, ratio),
+    height: 100 * Math.min(1, 1 / ratio),
+  };
+}
 
 export function clearFocus(style: ElementLayout): ElementLayout {
   const next = { ...style };

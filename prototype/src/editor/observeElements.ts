@@ -25,11 +25,17 @@ export function observeElements(node: HTMLElement, publish: (elements: ElementSe
   doc.fonts?.ready.then(schedule);
   doc.fonts?.addEventListener('loadingdone', schedule);
   doc.head.addEventListener('load', schedule, true);
+  // A replacement or a lazy photo can finish loading without resizing the section.
+  const loaded = (event: Event) => {
+    if ((event.target as HTMLElement)?.dataset?.editKind === 'image') schedule();
+  };
+  node.addEventListener('load', loaded, true);
   return () => {
     active = false;
     if (scheduled) cancelAnimationFrame(scheduled);
     resize?.disconnect();
     doc.fonts?.removeEventListener('loadingdone', schedule);
     doc.head.removeEventListener('load', schedule, true);
+    node.removeEventListener('load', loaded, true);
   };
 }

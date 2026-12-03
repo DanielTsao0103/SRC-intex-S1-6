@@ -8,7 +8,7 @@ import argparse
 import os
 from urllib.parse import urlsplit
 
-from playwright.sync_api import FrameLocator, Locator, Page, Route, sync_playwright
+from playwright.sync_api import FrameLocator, Locator, Page, Route, expect, sync_playwright
 
 
 def open_editor(page: Page, origin: str, errors: list[str]) -> None:
@@ -74,10 +74,57 @@ def check_anchor(page: Page, section: str) -> None:
     }""", arg=section)
 
 
+def selection_keys(page: Page, frame: FrameLocator, mast: Locator) -> None:
+    """Use real keyboard focus after picking a title, including WebKit's pointer overlay."""
+    page.mouse.click(*center(mast))
+    x = page.get_by_label('Element x offset', exact=True)
+    y = page.get_by_label('Element y offset', exact=True)
+    before_x, before_y = x.input_value(), y.input_value()
+    page.keyboard.press('ArrowRight')
+    expect(x).to_have_value(str(int(before_x or 0) + 1))
+    expect(y).to_have_value(before_y)
+    page.keyboard.press('Shift+ArrowDown')
+    expect(y).to_have_value(str(int(before_y or 0) + 10))
+    page.keyboard.press('Control+z')
+    expect(y).to_have_value(before_y)
+    page.keyboard.press('Control+z')
+    expect(x).to_have_value(before_x)
+
+    # Cancelling a drag must restore the provisional style before mouse-up can commit.
+    for shortcut in ('Escape', 'Control+z'):
+        start_x, start_y = center(mast)
+        page.mouse.move(start_x, start_y)
+        page.mouse.down()
+        page.mouse.move(start_x + 30, start_y + 20, steps=6)
+        page.keyboard.press(shortcut)
+        page.mouse.up()
+        expect(x).to_have_value(before_x)
+        expect(y).to_have_value(before_y)
+        assert abs(center(mast)[0] - start_x) < 1
+
+    page.keyboard.press('Enter')
+    host = page if page.locator('.canvas-input').count() else frame
+    dialog = host.locator('dialog.canvas-text-edit[open]')
+    expect(dialog.locator('textarea')).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(dialog).to_have_count(0)
+    expect(x).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.get_by_label('Elements', exact=True)).to_have_value('')
+
+    page.mouse.click(*center(mast))
+    label = page.get_by_label('Element text', exact=True)
+    label.focus()
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('Escape')
+    expect(label).to_be_focused()
+    expect(x).to_have_value(before_x)
+
+
 def desktop(page: Page, frame: FrameLocator, mast: Locator) -> None:
     undo = page.get_by_role('button', name='Undo', exact=True)
     original = mast.inner_text()
-    page.mouse.click(*center(mast))
+    selection_keys(page, frame, mast)
     label = page.get_by_label('Element text', exact=True)
     assert label.input_value() == original
     label.fill('Temporary masthead')

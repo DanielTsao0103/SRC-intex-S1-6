@@ -141,6 +141,21 @@ try {
     assert.equal(w.commits.length, 1); assert.equal(w.commits[0][2].width, 250); assert.equal(w.commits[0][2].height, 100); assert.equal(w.commits[0][2].fontSize, 40); assert.ok(w.commits[0][3].sections);
     handle('Move selected element').dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true })); await wait(); assert.equal(w.commits[1][2].x, 15);
   });
+  await check('keyboard adjustments preserve the untouched axis and modified browser shortcuts', async () => {
+    await mount({ breakpoint: 'mobile' });
+    const key = (name, key, options = {}) => handle(name).dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, ...options }));
+    key('Move selected element', 'ArrowRight', { altKey: true });
+    key('Move selected element', 'ArrowDown', { metaKey: true });
+    key('Move selected element', 'ArrowLeft', { ctrlKey: true });
+    key('Move selected element', 'ArrowLeft', { isComposing: true });
+    await wait();
+    assert.equal(w.commits.length, 0);
+    key('Move selected element', 'ArrowLeft');
+    key('Resize selected element se', 'ArrowDown', { shiftKey: true });
+    await wait();
+    assert.deepEqual({ ...w.commits[0][2] }, { x: 4 });
+    assert.deepEqual({ ...w.commits[1][2] }, { height: 90 });
+  });
   await check('ResizeObserver measurement updates preserve an active resize until pointer-up', async () => {
     await mount(); const before = target().getAttribute('style');
     assert.ok([...resizeObservers].some(observer => observer.targets.has(target())), 'Selected element is observed');
