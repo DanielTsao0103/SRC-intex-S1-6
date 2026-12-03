@@ -7,6 +7,7 @@ import { Control, History, Panel, Table, timestamp, Title } from './shared';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { liveInquiries, liveInquiryApi, secureInquiries, type ContactDetails, type InquiryChange, type StaffInquiry } from '../../data/inquiryApi';
 import { ApiError, type ApiResponse } from '../../data/http';
+import './inquiries.css';
 
 export function Inquiries({ query }: { query: URLSearchParams }) {
   return liveInquiries ? <LiveInbox query={query} /> : <DemoInquiries query={query} />;
@@ -134,14 +135,14 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
     finally { if (version === generation.current) setPending(false); }
   }
   if (!secureInquiries()) return <><Title>Inquiries (Forms)</Title><p>Open the secure site to access the live inquiry inbox.</p></>;
-  return <><Title>Inquiries (Forms)</Title>
+  return <div className="live-inbox"><Title>Inquiries (Forms)</Title>
     <div className="inbox-filters">
       <Control label="Search inquiries"><input ref={searchInput} type="search" maxLength={100} placeholder={readers?.role === 'Viewer' ? 'Inquiry ID' : 'Name or inquiry ID'} value={search} onChange={e => setSearch(e.target.value)} /></Control>
-      <label className="check-label"><input type="checkbox" checked={archived} onChange={e => {
+      <label className="check-label"><input type="checkbox" aria-label="Archived inquiries" checked={archived} onChange={e => {
         setArchived(e.target.checked);
         if (e.target.checked) setOverdue(false);
-      }} />Archived inquiries</label>
-      {!archived && <label className="check-label"><input type="checkbox" checked={overdue} onChange={e => setOverdue(e.target.checked)} />Overdue only</label>}
+      }} />Archived</label>
+      {!archived && <label className="check-label"><input type="checkbox" aria-label="Overdue only" checked={overdue} onChange={e => setOverdue(e.target.checked)} />Overdue</label>}
       {hasFilters && <button type="button" className="button-secondary" onClick={clearFilters}>Clear filters</button>}
     </div>
     <details className="inbox-advanced" open={['type', 'status', 'pillar', 'owner'].some(key => Boolean(query.get(key)))}>
@@ -157,18 +158,37 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
       rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
       hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
       archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}</p>
-    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
-      {rows.map(row => <tr key={row.id}><th scope="row"><a href={`#/admin/inquiries/${row.id}${filterQuery.size ? '?' + filterQuery : ''}`} onClick={() => {
-        window.history.replaceState(window.history.state, '', '#/admin/inquiries' + (filterQuery.size ? '?' + filterQuery : ''));
-      }}>{row.id}</a></th>
-        <td>{row.name}</td><td>{typeLabels[row.type]}</td><td>{row.status}</td><td>{row.owner}</td><td>{timestamp(row.received)}</td>
-        <td>{row.overdue ? <StatusBadge>Overdue</StatusBadge> : 'None'}</td></tr>)}
+    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received']}>
+      {rows.map(row => {
+        const reference = row.id.slice(0, 12);
+        const viewer = readers?.role === 'Viewer';
+        const ownerName = row.owner === 'Unassigned intake queue' ? 'Unassigned' : row.owner;
+        const received = <time dateTime={row.received}>{timestamp(row.received)}</time>;
+        const suffix = filterQuery.size ? '?' + filterQuery : '';
+        return <tr key={row.id}>
+          <th scope="row">
+            <a href={`#/admin/inquiries/${row.id}${suffix}`} onClick={() => {
+              window.history.replaceState(window.history.state, '', '#/admin/inquiries' + suffix);
+            }}>
+              <span className="inquiry-name">{viewer ? reference : row.name}</span>
+              <span className="inquiry-meta">{typeLabels[row.type]}{!viewer && ` · ${reference}`}</span>
+            </a>
+            <span className="inquiry-compact">{received}</span>
+          </th>
+          <td>{row.status}
+            {row.overdue && <div><StatusBadge>Overdue</StatusBadge></div>}
+            <span className="inquiry-compact">{ownerName}</span>
+          </td>
+          <td>{ownerName}</td>
+          <td>{received}</td>
+        </tr>;
+      })}
     </Table>}
     {next && failure && <p role="alert">{failure} Your loaded inquiries are still here.</p>}
     {next && <button type="button" disabled={pending} onClick={more}>
       {failure ? 'Retry loading more inquiries' : 'Load more inquiries'}
     </button>}
-  </>;
+  </div>;
 }
 
 const emptyContact: ContactDetails = { name: '', email: '', phone: '' };
@@ -194,6 +214,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
     return key;
   }
   const [failure, setFailure] = useState('');
+  const [copyResult, setCopyResult] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
@@ -242,41 +263,63 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
     } catch (error) { setFailure(message(error)); }
     finally { setBusy(false); }
   }
+  async function copyReference(reference: string) {
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopyResult('ID copied.');
+    } catch {
+      setCopyResult('Select the inquiry ID and copy it manually.');
+    }
+  }
   if (!secureInquiries()) return <><Title>Inquiry</Title><p>Open the secure site to view this inquiry.</p></>;
   const original = item?.original;
   const canEdit = item && !item.archived && (user?.role === 'Admin' || user?.role === 'Editor');
-  return <><a className="cta-link" href={back}>Back to inquiries</a><Title>{item ? `Inquiry ${item.id}` : 'Inquiry'}</Title>
+  const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
+  return <div className="live-inquiry">
+    <a className="cta-link" href={back}>Back to inquiries</a>
+    <Title>{heading}</Title>
     {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Reload inquiry</button></p>}
     {notice && <p role="status">{notice}</p>}
     {!item && !failure && <p role="status">Loading inquiry…</p>}
     {item && <>
-      <p>{item.name} · {typeLabels[item.type]} · {item.status}</p>
+      <p className="inquiry-summary">
+        <span>{original && `${typeLabels[item.type]} · `}<strong>{item.status}</strong></span>
+        <time dateTime={item.received}>{timestamp(item.received)}</time>
+      </p>
+      <div className="inquiry-reference">
+        <code>{item.id}</code>
+        <button type="button" className="button-secondary" onClick={() => copyReference(item.id)}>Copy ID</button>
+      </div>
+      {copyResult && <p role="status">{copyResult}</p>}
       {item.archived && <StatusBadge>Archived</StatusBadge>}
       {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
-      <Panel title="Status and owner"><p>Current owner: {item.owner}</p>{canEdit && <>
-        {refresh > 0 && !failure && !busy && (draftStatus !== null || draftOwner !== null) &&
-          <p role="status">Review your unsaved choices against the latest status and owner before updating.</p>}
-        <Control label="Status">
-          <select disabled={busy} value={status} onChange={e => {
-            const choice = e.target.value as DemoInquiry['status'];
-            setDraftStatus(choice === item.status ? null : choice);
+      <Panel title="Status and owner">
+        {(!canEdit || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
+        {canEdit && <div className="inquiry-updates">
+          {refresh > 0 && !failure && !busy && (draftStatus !== null || draftOwner !== null) &&
+            <p role="status">Review your unsaved choices against the latest status and owner before updating.</p>}
+          <Control label="Status">
+            <select disabled={busy} value={status} onChange={e => {
+              const choice = e.target.value as DemoInquiry['status'];
+              setDraftStatus(choice === item.status ? null : choice);
+            }}>
+              {statuses.map(s => <option key={s}>{s}</option>)}
+            </select>
+          </Control>
+          <button type="button" disabled={busy || status === item.status} onClick={() => save({ kind: 'status', status })} aria-label="Update status">Update</button>
+          <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
+            setDraftOwner(e.target.value === selectedOwner(item) ? null : e.target.value);
           }}>
-            {statuses.map(s => <option key={s}>{s}</option>)}
-          </select>
-        </Control>
-        <button type="button" disabled={busy || status === item.status} onClick={() => save({ kind: 'status', status })}>Update status</button>
-        <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
-          setDraftOwner(e.target.value === selectedOwner(item) ? null : e.target.value);
-        }}>
-          <option value="">Unassigned intake queue</option>
-          {ownerUnavailable && <option disabled value={owner}>Owner unavailable. Choose another.</option>}
-          {item.hasOwner && !item.owners?.some(o => o.id === item.ownerStaffId) &&
-            <option disabled value={selectedOwner(item)}>{item.owner} (current owner)</option>}
-          {item.owners?.map(o => <option key={o.id} value={o.id}>{o.name} · Staff #{o.id}</option>)}
-        </select></Control>
-        <button type="button" disabled={busy || ownerUnavailable || owner === selectedOwner(item) || owner === 'routed'}
-          onClick={() => save({ kind: 'owner', ownerStaffId: owner || null })}>Update owner</button>
-      </>}</Panel>
+            <option value="">Unassigned</option>
+            {ownerUnavailable && <option disabled value={owner}>Owner unavailable. Choose another.</option>}
+            {item.hasOwner && !item.owners?.some(o => o.id === item.ownerStaffId) &&
+              <option disabled value={selectedOwner(item)}>{item.owner} (current owner)</option>}
+            {item.owners?.map(o => <option key={o.id} value={o.id}>{o.name} · Staff #{o.id}</option>)}
+          </select></Control>
+          <button type="button" disabled={busy || ownerUnavailable || owner === selectedOwner(item) || owner === 'routed'}
+            onClick={() => save({ kind: 'owner', ownerStaffId: owner || null })} aria-label="Update owner">Update</button>
+        </div>}
+      </Panel>
       {original ? <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">
         {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
           'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
@@ -338,7 +381,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           <button type="button" onClick={() => setConfirmArchive(true)}>Archive inquiry</button>}
       </Panel>}
     </>}
-  </>;
+  </div>;
 }
 function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
   const state = useDemoState(); const readonly = state.role === 'Viewer';
