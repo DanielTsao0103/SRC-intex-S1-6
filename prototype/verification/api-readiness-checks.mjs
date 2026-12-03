@@ -66,9 +66,10 @@ try {
   const inbox = createInquiryApi(client);
   const record = { id: 'INQ-1', type: 'business', name: 'Fictional tester', owner: 'Staff',
     received: '2026-12-01T10:00:00Z', status: 'New', archived: false, overdue: false, pillars: ['Education'],
-    original: {}, contacts: [], notes: [], owners: [{ id: '4', name: 'Staff' }], ownerStaffId: '4', hasOwner: true };
+    original: {}, responseRecordedAt: null, contacts: [], notes: [], owners: [{ id: '4', name: 'Staff' }], ownerStaffId: '4', hasOwner: true };
   response = () => new Response(JSON.stringify({ data: record }), { headers: { 'Content-Type': 'application/json', ETag: '"v2"' } });
   for (const [change, method, suffix, body] of [
+    [{ kind: 'response' }, 'PATCH', '', { staffResponse: true }],
     [{ kind: 'owner', ownerStaffId: '4' }, 'PATCH', '', { ownerStaffId: '4' }],
     [{ kind: 'owner', ownerStaffId: null }, 'PATCH', '', { ownerStaffId: null }],
     [{ kind: 'notes', body: { text: 'Recorded' }, key }, 'POST', '/notes', { text: 'Recorded' }],

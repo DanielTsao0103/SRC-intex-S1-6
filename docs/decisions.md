@@ -522,7 +522,7 @@ Next: restore a working scoped migration login through the existing administrato
 
 ## Inquiry staff follow-up — 2026-12-03
 
-**Implementation choice for review.** Extend the initial Work With Us status workflow with active Admin and Editor ownership, append-only dated notes and inquiry-specific contact links. Reuse the disabled domain identity for staff attribution, preserving existing staff permissions and the visitor’s original answers. Keep contact retirement reversible for administrators. [Implementation and verification](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up)
+**Implementation choice for review.** Extend the initial Work With Us status workflow with active Admin and Editor ownership, append-only dated notes and inquiry-specific contact links. Reuse the disabled domain identity for staff attribution, preserving existing staff permissions and the visitor’s original answers. Keep contact retirement reversible for administrators. Record a manual reply explicitly, independently of notes and workflow status. [Implementation and verification](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up)
 
 ## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
 

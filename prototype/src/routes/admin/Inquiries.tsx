@@ -172,6 +172,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
+  const [responded, setResponded] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const back = '#/admin/inquiries' + (query.size ? '?' + query : '');
   useEffect(() => {
@@ -202,7 +203,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         if (change.kind === 'owner' || owner === selectedOwner(record.data)) setOwner(selectedOwner(result.data));
         if (change.kind === 'notes') { setNote(''); delete retries.current.notes; }
         if (change.kind === 'contacts') { setContact(emptyContact); delete retries.current.contacts; }
-        setNotice({ status: 'Inquiry status saved.', owner: 'Owner saved.', notes: 'Note added.',
+        setNotice({ status: 'Inquiry status saved.', owner: 'Owner saved.', notes: 'Note added.', response: 'Staff response recorded.',
           contacts: 'Contact added.', contactState: 'Contact list updated.' }[change.kind]);
       }
     } catch (error) { setFailure(message(error)); }
@@ -238,6 +239,15 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
       </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}
+      {original && <Panel title="First staff response">
+        {item.responseRecordedAt ? <p>Recorded on <time dateTime={item.responseRecordedAt}>{timestamp(item.responseRecordedAt)}</time></p> :
+          canEdit ? <>
+            <p>Recording a reply clears the overdue flag and keeps the current status. This action sends no message.</p>
+            <label className="check-label"><input type="checkbox" disabled={busy} checked={responded}
+              onChange={e => setResponded(e.target.checked)} />I have already replied to this inquiry outside the website.</label>
+            <button type="button" disabled={busy || !responded} onClick={() => save({ kind: 'response' })}>Record staff response</button>
+          </> : <p>No staff response recorded.</p>}
+      </Panel>}
       {item.notes && <Panel title="Dated notes">
         {item.notes.length ? item.notes.map(n => <article key={n.number}>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.text}</p>

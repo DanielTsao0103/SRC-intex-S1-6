@@ -11,12 +11,14 @@ export const liveInquiryApi = () => createInquiryApi(createApiClient({ origin: w
 export interface ContactDetails { name: string; email: string; phone: string }
 export type InquiryChange =
   | { kind: 'status'; status: InquiryStatus }
+  | { kind: 'response' }
   | { kind: 'owner'; ownerStaffId: string | null }
   | { kind: 'notes'; body: { text: string }; key: string }
   | { kind: 'contacts'; body: ContactDetails; key: string }
   | { kind: 'contactState'; id: string; archived: boolean };
 
 export interface StaffInquiry {
+  responseRecordedAt?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
   notes?: { number: number; actor: string; at: string; text: string }[];
   contacts?: (ContactDetails & { id: string; archived: boolean })[];
@@ -29,6 +31,7 @@ function decodeItem(value: unknown): StaffInquiry {
       !statuses.some(status => status === value.status) || typeof value.received !== 'string' || !Number.isFinite(Date.parse(value.received)) ||
       !Array.isArray(value.pillars) || !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
   if (value.original !== undefined && (
+    !(value.responseRecordedAt === null || (typeof value.responseRecordedAt === 'string' && Number.isFinite(Date.parse(value.responseRecordedAt)))) ||
     !Array.isArray(value.owners) || !value.owners.every(o => isRecord(o) && typeof o.id === 'string' && typeof o.name === 'string') ||
     !(value.ownerStaffId === null || typeof value.ownerStaffId === 'string') || typeof value.hasOwner !== 'boolean' ||
     !Array.isArray(value.contacts) || !value.contacts.every(c => isRecord(c) && typeof c.id === 'string' &&
@@ -70,7 +73,8 @@ export function createInquiryApi(client: ApiClient) {
         return client.request({ ...shared, path: `${path}/contacts/${encodeURIComponent(change.id)}`, method: 'PATCH',
           body: { archived: change.archived } });
       }
-      const body = change.kind === 'status' ? { status: change.status } : { ownerStaffId: change.ownerStaffId };
+      const body = change.kind === 'status' ? { status: change.status } :
+        change.kind === 'response' ? { staffResponse: true } : { ownerStaffId: change.ownerStaffId };
       return client.request({ ...shared, path, method: 'PATCH', body });
     },
     archive(id: string, etag: string) {

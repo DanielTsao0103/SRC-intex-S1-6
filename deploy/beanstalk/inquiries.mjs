@@ -40,15 +40,19 @@ const readRows = `
          r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
          r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
          coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
-         q.owner_account_id, staff_owner.id AS owner_staff_id,
+         q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
          coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
                    FROM src_course.inquiry_calendar WHERE singleton), false)
-         AND NOT EXISTS (SELECT FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id AND e.staff_response) AS overdue,
+         AND response.recorded_at IS NULL AS overdue,
          coalesce((SELECT to_status FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') AS status,
          coalesce((SELECT array_agg(pillar_code ORDER BY pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS pillars,
          coalesce((SELECT array_agg(support_code ORDER BY support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS support
   FROM src_course.inquiry q
   JOIN LATERAL (SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+  LEFT JOIN LATERAL (
+    SELECT changed_at AS recorded_at FROM src_course.inquiry_status_event
+    WHERE inquiry_id=q.inquiry_id AND staff_response ORDER BY event_no LIMIT 1
+  ) response ON true
   LEFT JOIN src_course.account owner_account ON owner_account.account_id=q.owner_account_id
   LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id
   LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
@@ -75,7 +79,8 @@ async function detailItem(query, row, user) {
   const { rows } = await query(`
     SELECT person.full_name AS actor, history.at, history.status, history.action
     FROM (
-      SELECT actor_account_id, changed_at AS at, to_status AS status, NULL AS action
+      SELECT actor_account_id, changed_at AS at, to_status AS status,
+             CASE WHEN staff_response THEN 'Staff response recorded' END AS action
       FROM src_course.inquiry_status_event WHERE inquiry_id=$1
       UNION ALL
       SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
@@ -98,9 +103,9 @@ async function detailItem(query, row, user) {
     SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
     FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
   return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
-    hasOwner: row.owner_account_id !== null,
+    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
     history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
-      action: entry.status ? `Status: ${fromCode(statuses, entry.status)}` : entry.action })) };
+      action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
 }
 
 async function actorId(query, user) {
@@ -126,6 +131,7 @@ function commandFor(kind, body) {
   const keys = Object.keys(body);
   const validText = (value, max) => typeof value === 'string' && value.length <= max && !value.includes('\0');
   if (kind === 'update' && keys.length === 1) {
+    if (body.staffResponse === true) return { kind: 'response' };
     if (statuses.has(body.status)) return { kind: 'status', status: statuses.get(body.status) };
     const id = body.ownerStaffId;
     if (id === null || (typeof id === 'string' && /^[1-9][0-9]{0,18}$/.test(id))) return { kind: 'assign', id };
@@ -163,6 +169,7 @@ async function applyCommand(query, current, user, command) {
     }
     if (command.id === current.owner_staff_id && (command.id !== null || owner === null)) return {};
   }
+  if (command.kind === 'response' && current.recorded_at) return {};
   if (command.kind === 'status' && command.status === current.status) return {};
   if (command.kind === 'contactState') {
     const link = await query(`UPDATE src_course.inquiry_contact c SET archived_at=CASE WHEN $3 THEN now() END
@@ -177,10 +184,12 @@ async function applyCommand(query, current, user, command) {
   for (const person of people) identities.set(person.id, await actorId(query, person));
   const actor = identities.get(user.id);
   switch (command.kind) {
+    case 'response':
     case 'status':
+      // A manual response keeps the current status. Moving an inquiry to Contacted alone never clears the deadline.
       await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
-        SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),false FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
-      [id, command.status, actor]);
+        SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),$4 FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
+      [id, command.status ?? current.status, actor, command.kind === 'response']);
       break;
     case 'assign':
       owner = assignee ? identities.get(assignee.id) : null;
