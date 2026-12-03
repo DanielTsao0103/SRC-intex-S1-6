@@ -883,3 +883,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3, 2026 - Device-aware authenticator installation
 
 **Confirmed decision from Daniel.** Simplify the [first design](#december-3-2026---authenticator-installation). Show only the selected store code on computers. Suggest the matching direct store link on phones and tablets, with a manual choice when using a different device. Browser detection guides the interface only. Private enrollment stays separate.
+
+## December 3, 2026 - Pairing QR first
+
+**Confirmed decision from Daniel.** Show the account QR immediately during enrollment on every device. This supersedes the key-first mobile layout. The setup key remains available. Keep [device-aware installation](#december-3-2026---device-aware-authenticator-installation) behind **Don’t have an authenticator app?** and show only one QR at a time.

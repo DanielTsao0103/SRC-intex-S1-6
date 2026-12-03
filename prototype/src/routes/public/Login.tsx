@@ -32,7 +32,7 @@ function AuthenticatorGuide({ mode }: { mode: 'managed' | 'login' | 'pairing' })
   const store = selected && stores[selected];
 
   return <details className="login-guide">
-    <summary ref={summary}>I need an authenticator app</summary>
+    <summary ref={summary}>{mode === 'pairing' ? 'Don’t have an authenticator app?' : 'I need an authenticator app'}</summary>
     <p>Install <strong>Google Authenticator</strong> by Google LLC. You can use it without a Google account.</p>
     {choosing && <div className="login-platforms" role="group" aria-label="Choose your device">
       {(['apple', 'android'] as const).map(id =>
@@ -70,24 +70,18 @@ function AuthenticatorGuide({ mode }: { mode: 'managed' | 'login' | 'pairing' })
 
 function Pairing({ qr, setupKey }: { qr?: string; setupKey?: string }) {
   const [device] = useState(installDevice);
-  const sameDevice = device.kind !== 'desktop' && Boolean(setupKey);
-  const scan = <>
-    <p>In your authenticator, tap <strong>+</strong>, choose <strong>Scan a QR code</strong> and scan this private code.</p>
-    <img alt="Authenticator enrollment QR code" width="216" height="216" src={qr} />
-  </>;
   return <div className="login-pair">
-    <AuthenticatorGuide mode="pairing" />
     <div className="login-account">
-      <strong>Connect your account</strong>
-      {!sameDevice && scan}
+      <p>In your authenticator app, tap <strong>+</strong>, then <strong>Scan a QR code</strong>.</p>
+      {qr && <img alt="Authenticator enrollment QR code" width="216" height="216" src={qr} />}
       {setupKey && <details>
-        <summary>{sameDevice ? 'Show setup key for this ' + device.kind : 'Use a setup key instead'}</summary>
+        <summary>{device.kind === 'desktop' ? 'Use a setup key instead' : 'Show setup key for this ' + device.kind}</summary>
         <p>In the app, tap <strong>+</strong> and choose <strong>Enter a setup key</strong>. Use your staff username as the label, choose <strong>Time based</strong> and enter this private key.</p>
         <code>{setupKey}</code>
       </details>}
-      {sameDevice && <details><summary>Scan with another device</summary>{scan}</details>}
-      <p className="login-note">Keep your QR code and key private. Support will never ask for them.</p>
+      <p className="login-note">Keep your QR code and setup key private.</p>
     </div>
+    <AuthenticatorGuide mode="pairing" />
   </div>;
 }
 
@@ -243,10 +237,10 @@ function EmployeeSignIn() {
     <p className="login-back">{first ? <a href="#/">&larr; Back to home</a> :
       <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>
     <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
-      step === 'setup' ? 'Set up your app' : 'Enter your code'}</h1>
+      step === 'setup' ? 'Connect your app' : 'Enter your code'}</h1>
     <p className="login-lead" id="login-instructions">{first ? 'Enter your staff username and password. New employees can find them in their invitation.' :
       step === 'new-password' ? 'Replace your temporary password with one only you know.' :
-      step === 'setup' ? 'Connect your authenticator once. It can then make codes without cell service.' :
+      step === 'setup' ? 'Your authenticator app will generate six-digit codes for signing in to SR&C.' :
       <>Open your authenticator app and find the six-digit code for <strong>{username.trim()}</strong>.</>}</p>
     <div className="login-card">
       {step === 'setup' && <Pairing qr={challenge?.qr} setupKey={challenge?.key} />}
