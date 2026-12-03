@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Defer the Mission poster on smaller phones
+
+Use the existing deferred photo component when the Mission poster is more than 320 pixels below the viewport. See [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) for the measured reason and rollback.
+
 ## December 3, 2026 - Edit motion paths and groups on the canvas
 
 Keep the Mission scroll effect local to the intro. Use the existing page document for per-layer paths and section groups. Stack columns on smaller screens and keep the player still during use. See [Mission and editor verification](handoffs/2026-12-03-mission-studio.md).

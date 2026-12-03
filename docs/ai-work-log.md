@@ -2014,3 +2014,7 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 ## 2026-12-03T18:07:38Z-daniel-mission-studio
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/mission-studio`. Daniel requested editable scroll and timed paths, the Mission text and video transition, a selection box, groups and copying. [Mission and editor verification](handoffs/2026-12-03-mission-studio.md) documents the implementation, compatible reader, QA procedure and limits. Synthetic draft and publication checks ran on disposable PostgreSQL. The author guide includes shortcuts and the homepage settings. Check the release PR for deployment evidence. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T18:28:20Z-daniel-mission-poster
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/defer-mission-poster`. The new homepage video poster competed with the hero photo on a throttled phone. [Mission poster loading and QA](handoffs/2026-12-03-mission-poster.md) covers the existing performance request, isolated before and after comparison, added browser check and rollout. Keep real mobile loading speeds separate from lab timings. See [status](status.md) and [decisions](decisions.md).
