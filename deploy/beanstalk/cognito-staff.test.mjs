@@ -6,7 +6,7 @@ import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import express from 'express';
 import pg from 'pg';
 import { createStaffInvitation } from './staff-invitations.mjs';
-import { checkStaffSetup, createDatabase } from './database.mjs';
+import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
 import { registerField } from './field.mjs';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
@@ -56,7 +56,8 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   await query("INSERT INTO src_course.account_access_role(account_id,role_code,granted_at) VALUES($1,'admin',now())",[domain.id]);
   const app = express();
   app.set('trust proxy', 'loopback');
-  const auth = createAuthRouter({ query, cognito: config, registerFeatures:(router,guards)=>registerField(router,guards,createDatabase(runtime),{enabled:true,accountMap:{[account.id]:domain.id},security:{sealKey:''}}) });
+  const accountMap={[account.id]:domain.id};
+  const auth = createAuthRouter({ query, cognito: config, registerFeatures:(router,guards)=>registerField(router,guards,createDatabase(runtime),{enabled:true,accountMap,security:{sealKey:''}}) });
   const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
   const verifier = CognitoJwtVerifier.create({ userPoolId: config.poolId, tokenUse: 'id', clientId: config.clientId });
   verifier.cacheJwks({ keys: [{ ...publicKey.export({ format: 'jwk' }), kid: 'test-key', alg: 'RS256', use: 'sig' }] });
@@ -144,6 +145,32 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   const fieldSecurity=await fetchApp('/api/v1/field/security',{headers:cookieHeader});assert.equal(fieldSecurity.status,200);assert.deepEqual(await fieldSecurity.json(),{staffId:String(account.id),actorId:domain.id,enrolled:true,verified:true,expiresAt:null,method:'staff-mfa'});
   assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,200,'Trusted Cognito MFA bootstraps the real field router without a local seal key');
   assert.equal((await fetchApp('/api/v1/field/security',{headers:{cookie:`__Host-src_session=${oldToken}`,'x-mfa-verified':'true'}})).status,401,'Headers cannot upgrade an unverified legacy session');
+
+  await t.test('staff MFA opens field review without a manual map or second enrollment',async()=>{
+    const placeholder=await createDatabase(runtime).transaction(q=>actorId(q,{id:String(account.id),username:'MFATestAdmin'}));
+    accountMap[account.id]=String(placeholder);
+    const responses=await Promise.all([fetchApp('/api/v1/field/records/options',{headers:cookieHeader}),fetchApp('/api/v1/field/records/options',{headers:cookieHeader})]);
+    for(const response of responses)assert.equal(response.status,200,await response.clone().text());
+    const [one,two]=await Promise.all(responses.map(response=>response.json()));
+    assert.equal(one.actorId,two.actorId,'Concurrent first access must reuse one stable staff identity');
+    const {rows:[linked]}=await query('SELECT account_id::text AS id,disabled_at FROM src_course.account WHERE auth_subject=$1',['staff_auth:'+account.id]);
+    assert.equal(one.actorId,linked.id);assert.equal(linked.disabled_at,null);
+    delete accountMap[account.id];
+    assert.equal((await (await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).json()).actorId,linked.id,'An absent legacy map uses the same initialized audit identity');
+    assert.equal((await query('SELECT count(*)::int AS n FROM src_course.field_mfa_enrollment WHERE account_id=$1',[linked.id])).rows[0].n,0,'No field authenticator is enrolled');
+    assert.equal((await query("SELECT count(*)::int AS n FROM src_course.audit_event WHERE actor_account_id=$1 AND action='field.staff.connected'",[linked.id])).rows[0].n,1);
+    await owner.query("UPDATE staff_account SET role='Editor' WHERE id=$1",[account.id]);
+    assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,200);
+    assert.deepEqual((await query('SELECT role_code FROM src_course.account_access_role WHERE account_id=$1 ORDER BY role_code',[linked.id])).rows.map(row=>row.role_code),['editor']);
+    await owner.query("UPDATE staff_account SET role='Viewer' WHERE id=$1",[account.id]);
+    assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,403);
+    await owner.query("UPDATE staff_account SET role='Admin' WHERE id=$1",[account.id]);
+    await query('UPDATE src_course.account SET disabled_at=clock_timestamp() WHERE account_id=$1',[linked.id]);
+    assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,403,'Explicitly disabled operational identity remains disabled');
+    await query('DELETE FROM src_course.account_access_role WHERE account_id=$1',[linked.id]);
+    assert.equal((await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).status,403,'Removing domain roles must not reactivate a disabled identity');
+    accountMap[account.id]=domain.id;
+  });
 
   await t.test('recovery suspends only the Viewer and re-enabling requires a fresh sign-in', async () => {
     const { rows: [viewer] } = await owner.query(
