@@ -22,8 +22,8 @@ const server = spawn(process.execPath, ['server.mjs'], {
   cwd: root, env: { PORT: new URL(origin).port, NODE_ENV: 'production' }, stdio: 'inherit',
 });
 
-async function get(path, status = 200) {
-  const response = await fetch(origin + path, { signal: AbortSignal.timeout(3000), redirect: 'error' });
+async function get(path, status = 200, headers) {
+  const response = await fetch(origin + path, { headers, signal: AbortSignal.timeout(3000), redirect: 'error' });
   assert.equal(response.status, status, path);
   return response;
 }
@@ -47,7 +47,11 @@ try {
   await waitForBoot();
   // An isolated process can boot but must not report a connected database.
   assert.equal((await (await get('/health/ready', 503)).json()).status, 'unavailable');
-  const entry = await (await get('/')).text();
+  const response = await get('/', 200, { 'Accept-Encoding': 'gzip, deflate, br' });
+  assert.equal(response.headers.get('content-encoding'), 'br');
+  const packed = readFileSync(join(root, 'website.br'));
+  assert.equal(Number(response.headers.get('content-length')), packed.length, 'Expected packaged Brotli size');
+  const entry = await response.text();
   assert.ok(entry === read('dist/index.html'), 'The served website differs from the ZIP');
   assert.ok(entry.includes('<script type="module">') && entry.includes('<style>'), 'Missing inline website resources');
 

@@ -2003,8 +2003,18 @@ Daniel requested a repair and direct responsive editing while preserving Ivy’s
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/inquiries-follow-up`. The original CRM brief requires repeat-contact handling and filtered Admin CSV. [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) documents the website editor release and the new inquiry router, API contract, inbox controls, PostgreSQL and browser tests. Eight CRUD checks, all 25 prototype suites, local export and history journeys, 58 automated accessibility scans and 72 enlarged-text checks passed. The application uses existing grants and tables. Next, verify the deployed build with a synthetic filter and leave unrelated inbox records alone. See [status](status.md) and [decisions](decisions.md).
 
+## 2026-12-03T10:35:29Z-daniel-page-delivery-and-photo-compatibility
+
+Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/browser-compatibility-and-speed`. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) records public contrast and keyboard checks, existing Home parity, delivery packaging and responsive photo compatibility. The 25 frontend suites, 16 delivery checks, 5 editor, 8 CRUD and 6 field PostgreSQL tests passed. The 58 staff scans had no automated findings and 72 enlarged text checks had no page overflow. Verify the real ZIP and both live instances, then enable staff photo controls in a separate release. See [status](status.md) and [decisions](decisions.md).
+
 ## 2026-12-03T13:05:47Z-daniel-zeffy-overnight
 
 Daniel requested continued overnight integration and usability checks without waiting for clarification. Codex on `daniel/zeffy-guest-donations` verified 40 of 40 simulated guest visits over 195 minutes. No external payments were attempted. [Draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) passed the [HTTPS revision checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47081229565), with deployment skipped.
 
 **Morning integration.** Reconciled `df20580` into the draft, retaining the new FAQ, editor actions, inquiry history and teammate records in Home, Journeys, the editor defaults and shared documents. Ran all 25 suites, 12 donation cases, packaged submission checks and four synthetic HTTPS-to-PostgreSQL retry journeys on the combined source. See [status](status.md), [decisions](decisions.md) and [evidence](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results). Daniel owns review with the team. Live giving remains off pending SR&C authorization and an actual provider test.
+
+## 2026-12-03T16:24:11Z-daniel-work-with-us-navigation
+
+**Confirmed by Daniel.** Keep the blue Work With Us button and place direct giving inside that page. Codex on `daniel/zeffy-guest-donations` incorporated `d49159d`, preserved both sets of project records and restored Ivy’s header, footer and homepage destinations. App, Layout, Home, Journeys and the donation styles now keep checkout separate from general navigation. Updated AGENTS, the [decision](decisions.md), [status](status.md), [demo instructions](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck) and [browser checks](../prototype/verification/zeffy-browser.py).
+
+**Verified locally.** All 25 frontend suites and 12 Chromium cases passed, including the blue navigation button, both entry points, keyboard focus and mobile menus. Daniel and the team can review [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). SR&C still owns campaign setup and approval before live testing. No payment or deployment was performed.

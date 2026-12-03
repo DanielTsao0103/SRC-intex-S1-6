@@ -84,7 +84,7 @@ export function App() {
     return <PublicPageNotice title="Page not found" />;
   }
 
-  return <Layout path={route.path} donationOpen={donationOpen} hiddenPages={publication.hidden} publishedSite={publication.site}
+  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
     destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}

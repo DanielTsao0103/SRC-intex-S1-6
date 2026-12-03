@@ -1,5 +1,9 @@
 # Project status
 
+**December 3 · [Work With Us navigation](handoffs/2026-12-03-zeffy-guest-donations.md#navigation-recheck).** The blue button and original homepage link now lead to Work With Us in [draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56). Direct giving stays on that page. All 25 frontend suites and 12 browser cases passed locally. The preview remains read-only pending SR&C’s Zeffy setup and approval.
+
+**December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
+
 **December 3 morning · [Guest giving draft #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56).** All 40 overnight recovery cycles passed. After reconciling the editor and inquiry changes through `df20580`, [local checks](handoffs/2026-12-03-zeffy-guest-donations.md#overnight-results) again verified all four guest inquiry paths and one record per retry. The preview is read-only. SR&C still needs to complete Zeffy setup.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.

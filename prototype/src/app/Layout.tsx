@@ -1,4 +1,4 @@
-import { DonorPageVisible, giving, givingPath } from '../config/donations';
+import { DonorPageVisible } from '../config/donations';
 import { SocialLinks } from '../components/SocialPresence';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -13,7 +13,7 @@ const workPillars = [
   { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
-export function Layout({ path, donationOpen = false, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { donationOpen?: boolean; publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
+export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
@@ -41,11 +41,7 @@ export function Layout({ path, donationOpen = false, onReset, children, preview=
   const headerMenu = customButton
     ? [...settings.navigation.filter(link => link.href !== buttonHref), { label: settings.actionLabel, href: buttonHref }]
     : settings.navigation;
-  const publishedLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : [];
-  const donorPageVisible = visibleLink(givingPath);
-  const showGiving = isPublic && giving && donorPageVisible && !publishedLinks.some(link => link.href === givingPath);
-  const mainLinks = showGiving ? [...publishedLinks, { label: 'Donate', href: givingPath }] : publishedLinks;
-  const primaryHref = showGiving && !customButton ? givingPath : buttonHref;
+  const mainLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : [];
   const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : [];
   const [menuOpen, setMenuOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
@@ -76,7 +72,7 @@ export function Layout({ path, donationOpen = false, onReset, children, preview=
   }, [workOpen]);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = publishedLinks.length > 7 || publishedLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
+  const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -142,10 +138,10 @@ export function Layout({ path, donationOpen = false, onReset, children, preview=
     }}>
       <a className="logo" href="#/login" title="Staff log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> staff sign-in</span></a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === primaryHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={(donationOpen ? href === givingPath : href !== givingPath && path === href.slice(1).split('?')[0]) ? 'page' : undefined}>{label}</a>)}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
-        <nav>{mainLinks.map((link, index) => <a key={index} className={link.href === primaryHref ? 'login-pill' : undefined}>{link.label}</a>)}</nav>
+        <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
     {workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
@@ -168,7 +164,7 @@ export function Layout({ path, donationOpen = false, onReset, children, preview=
       </a>)}
     </dialog>}
     <main id="main" tabIndex={-1}>
-      <DonorPageVisible.Provider value={donorPageVisible}>{children}</DonorPageVisible.Provider>
+      <DonorPageVisible.Provider value={visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
     </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{settings.brand}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (

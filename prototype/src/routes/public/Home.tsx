@@ -6,7 +6,7 @@ import { useContext, useId, useState } from 'react';
 import { Landscape } from '../../components/Landscape';
 import { Reveal } from '../../components/Reveal';
 import { pillars, resultsMessage, type InquiryType } from '../../fixtures/public';
-import { DonorPageVisible, giving, givingPath } from '../../config/donations';
+import { DonorPageVisible, giving } from '../../config/donations';
 import { Marked } from '../../components/Needed';
 
 const paths: { id: string; name: string; detail: string; title: string; description: string; items: string[]; type: InquiryType }[] = [
@@ -21,31 +21,29 @@ const questions = (live: boolean) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
   ['donations', 'Can I donate through this website?', live
-    ? 'Choose Donate to give through Zeffy. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
+    ? 'Choose Donate on the Work With Us page to give through Zeffy. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
     : 'Online giving is not available yet. You can still ask our team about making a gift.'],
   ['impact', 'Where can I see the impact?', 'The Impact & Accountability page shows SR&C’s headline results and how funds are received, used and reported. ADDITIONAL INFO NEEDED: annual reports, governance documents and the impact map locations.'],
 ];
 
 /** Duplicated editor sections keep their controls and selected option independent. */
 function SupportSection() {
-  const visible = useContext(DonorPageVisible);
   const panelId = useId();
   const [selected, setSelected] = useState(0);
   const path = paths[selected];
   return (
     <section className="support-section section-space"><Reveal><div className="section-heading centered"><EditableElement id="support-kicker" as="p" className="section-kicker">Find your place</EditableElement><EditableElement id="support-heading" as="h2">There’s more than one way<br /><em>to make a difference.</em></EditableElement><EditableElement id="support-description" as="p">Bring your care, your ideas or your experience.</EditableElement></div></Reveal>
       <div className="support-picker"><div className="support-options" aria-label="Ways to support">{paths.map((item, index) => <button key={item.name} type="button" aria-pressed={selected === index} aria-controls={panelId} onClick={() => setSelected(index)}><span className="support-icon" aria-hidden="true">{["♡", "⌘", "◇", "✧"][index]}</span><span><strong>{item.name}</strong><small>{item.detail}</small></span></button>)}</div>
-        <div className="support-stage"><div className="stage-cloud cloud-one" aria-hidden="true" /><div className="stage-cloud cloud-two" aria-hidden="true" /><div id={panelId} className="support-detail" aria-live="polite"><div className="detail-label"><span className="status-dot" /> A place for {path.name.toLowerCase()}</div><div className="support-copy" key={path.name}><EditableElement id={`support-${path.id}-title`} as="h3">{path.title}</EditableElement><EditableElement id={`support-${path.id}-description`} as="p">{path.description}</EditableElement><ul>{path.items.map(item => <li key={item}><span aria-hidden="true">↗</span>{item}</li>)}</ul>{path.id === 'donor' && visible && giving && <a className="pill pill-dark support-donate" href={givingPath}>Donate <span aria-hidden="true">→</span></a>}<EditableElement id={`support-${path.id}-action`} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(path.type)}`}>Send an inquiry <span aria-hidden="true">→</span></EditableElement></div></div></div>
+        <div className="support-stage"><div className="stage-cloud cloud-one" aria-hidden="true" /><div className="stage-cloud cloud-two" aria-hidden="true" /><div id={panelId} className="support-detail" aria-live="polite"><div className="detail-label"><span className="status-dot" /> A place for {path.name.toLowerCase()}</div><div className="support-copy" key={path.name}><EditableElement id={`support-${path.id}-title`} as="h3">{path.title}</EditableElement><EditableElement id={`support-${path.id}-description`} as="p">{path.description}</EditableElement><ul>{path.items.map(item => <li key={item}><span aria-hidden="true">↗</span>{item}</li>)}</ul><EditableElement id={`support-${path.id}-action`} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(path.type)}`}>Send an inquiry <span aria-hidden="true">→</span></EditableElement></div></div></div>
       </div>
     </section>
   );
 }
 
-/** Keep the editor's original inquiry link when giving is unconfigured. */
+/** Keep the original homepage action, with an inquiry fallback for an unpublished page. */
 function HomeGivingAction({ visible }: { visible: boolean }) {
   const style = 'pill pill-glass pill-donate';
   if (!visible) return <a className={style} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></a>;
-  if (giving) return <a className={style} href={givingPath}>Donate <span aria-hidden="true">→</span></a>;
   return <EditableElement id="donate-action" as="a" className={style} href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement>;
 }
 
@@ -83,7 +81,7 @@ export function Home({ headline }: { headline: string }) {
 
     <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
         ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
-        : <p><Marked text={answer} />{id === 'donations' && <> <a className="giving-faq-link" href={live ? givingPath : '#/inquiry?type=donor'}>{live ? 'Donate' : 'Ask about giving'}</a></>}</p>}</details>)}</div></section>
+        : <p><Marked text={answer} />{id === 'donations' && !live && <> <a className="giving-faq-link" href="#/inquiry?type=donor">Ask about giving</a></>}</p>}</details>)}</div></section>
 
     <SocialPresence />
 

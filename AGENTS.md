@@ -110,3 +110,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel clarified that the admin experience comes first. Preserve Ivy’s public layouts, photography, copy and intended links during staff workflow and performance work. Keep public changes focused on the specific issue being fixed. This release excludes a wholesale public redesign.
 
 - 2026-12-03 — Daniel requested direct control in the Website editor and preservation of Ivy’s public design. Compare the default public routes before changing editor registration. Test real pointer, keyboard, touch scrolling, saved drafts and an independent visitor before judging the preview complete.
+
+- 2026-12-03 — Daniel wants Work With Us to stay blue in the public navigation. Keep the original homepage Donate link pointing to Work With Us. Offer direct giving within that page only, with no extra Donate item in the menu or footer.

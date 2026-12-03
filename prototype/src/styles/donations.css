@@ -24,7 +24,6 @@
 .public-site .giving-faq-link { text-decoration: underline; text-underline-offset: 3px; }
 .public-site .journey-hero button.giving-paths { color: white; background: transparent; }
 .public-site .journey-hero .content-note a { color: inherit; text-decoration: underline; }
-.public-site .support-copy .support-donate { margin: 0 10px 8px 0; }
 @media (max-width: 860px) {
   .public-site .giving { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 20px; padding-inline: 16px; margin-top: 28px; }
   .public-site .giving-intro { padding-top: 0; }
