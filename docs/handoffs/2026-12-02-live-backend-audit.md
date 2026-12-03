@@ -1,5 +1,24 @@
 # SR&C live backend audit
 
+## Hosted release follow-up
+
+The December 2 audit below describes build `76482e6`. The team subsequently released the [field recorder patch](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) and the [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31). The combined GitHub tree matched a separate merge of the two reviewed revisions. Each deployment passed PostgreSQL tests, packaging, and checks for the active application version, database readiness and staff setup. Both releases used the existing schema.
+
+| Release on intex-web | AWS version | Deployment |
+| --- | --- | --- |
+| Field recorder and previous version for rollback | `gh-68fb6678595380e1079004ba312d21f47f2b5608-47036717759-1` | [Field workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47036717759) |
+| Field recorder and inquiry intake | `gh-9f3fbf5277a98ac38099398ec477aea68b143d78-47036844561-1` | [Combined workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47036844561) |
+
+### Live results on December 2, 2026, Mountain time
+
+AWS reported the Beanstalk application Ready and Green and the database available. The [hosted website](https://solomonriseandcare.1-06.is404.net/) returned a distinct receipt for each of the six inquiry types. All six receipts survived reload. The form enforced contact consent. An administrator independently read back all six messages and checked the phone, university program and business source fields. An editor marked the donor inquiry Contacted and reopened it. The administrator saw the new status and who recorded it. The viewer saw the restricted detail and status. After the administrator archived the six synthetic inquiries, all six appeared in the archive and zero matched in the active queue.
+
+The staff field shortcut opened the [offline recorder](https://solomonriseandcare.1-06.is404.net/field/). Four distinct drafts covering a visit, people served, business metrics and a story survived an offline reload. The recorder preserved explicit zero values and one synthetic photo. The authenticated recorder and staff review screens still reported that the database connection was disabled.
+
+The website editor, tagline, simulated consent withdrawal, practice field approval and mentorship changes reverted on reload. The dashboard still showed placeholders, and email delivery remained inactive. The initial audit and branch checks below remain historical evidence for comparison with this release.
+
+## Original audit on build `76482e6`
+
 **December 2, 2026, Mountain time.** The hosted staff directory and staff sign-in use PostgreSQL. The public inquiry form, staff inbox, website editor, consent screen and website settings lose their changes on reload. The field recorder can retain a draft on one device, but the hosted service currently declines delivery and review. A green database health check coexists with all of these failures.
 
 ## What the team would lose today

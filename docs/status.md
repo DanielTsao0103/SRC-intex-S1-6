@@ -907,6 +907,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **Verified result.** The recorder shipped on release `76482e6` retained one of four records after repeated **+ New** saves offline. Selecting **Start another record** when the previous draft appeared preserved all four. The local field patch preserved all four drafts and the compressed photo through ordinary **+ New** saves. The inquiry branch also passed checks for all six inquiry types. Hosted acceptance remains pending. [Reproduction and verification](handoffs/2026-12-02-live-backend-audit.md#offline-field-retest)
 
+## December 2 live inquiry and offline recorder release
+
+**Verified result.** Hosted build `9f3fbf5` retained all six inquiry types across reloads, staff status changes and archive. All four field draft types, zero values and a synthetic photo survived offline reload. The staff shortcut opens the recorder. Field delivery and review remain disabled, while website publishing, consent changes and mentorship still reset on reload. The dashboard and email workflows remain unfinished. [Release and browser evidence](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up)
+
 ## 2026-12-03T04:46:00Z — Hosted website drafts and publishing
 
 **Verified locally.** The [website editor branch](handoffs/2026-12-03-hosted-page-publishing.md) lets Admins and Editors save private page revisions, reopen them and publish to independent visitors. The hosted build passed disposable PostgreSQL and separate Chrome visitor checks. Shared navigation, footer, source-linked pages and production verification remain open.
