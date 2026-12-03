@@ -123,3 +123,24 @@ Independent final-round recheck executed the generated worker in an isolated VM:
 All six Lighthouse accessibility snapshots scored100 again; each measured screen met the local1MB/five-second content-readability constraint. Desktop CPU, emulated network and heading readiness remain the measurement limits. Android, human tester, manual WCAG/screen-reader, hosted acceptance and production restore remain open.
 
 Publication uses the existing PR28. Earlier immutable commit/CI receipts above remain historical evidence for their stated snapshots. The current source is the reviewed rolling-release integration on5464032; final GitHub package/runtime check status is visible on [PR28 checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28/checks). No main merge, live activation, migration/configuration or deployment is inferred from publishing it.
+
+## Frozen review candidate on main d49159d
+
+**Recorded December 3,2026 at16:17:14 UTC.** Drew asked where work stood during release preparation. The tested5464032 snapshot was pushed as11dc4ff; [CI47080220543](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080220543) passed all four PostgreSQL, frontend, Windows package and extracted-package runtime jobs; deployment skipped. Meanwhile main received PR57–60. This frozen candidate integrates those known changes at **d49159d**, retaining the newer editor/public wrappers, inquiry workflows, legacy field retry and checked root precompression. Later main changes require release-owner reconciliation; this record does not promise a moving latest-main acceptance.
+
+Conflicts retained main's EditableImage/MediaCredit/EditableElement controls while inserting only the reviewed impact/pillar data component. The work log was reconstructed from all **245 exact main records plus seven previously published task records**, ordered by UTC. A duplicate append/conflict-marker check failed during intermediate local reconciliation; the head was repaired from verified sources before publication, preserving both histories. No runtime source or team record was discarded.
+
+**Verified frozen source:** all **50 backend/auth/release tests pass, no skips**; all **25 frontend suites** pass; shipping typecheck/build, actual entry assembly, encrypted vault/queue tests, root/subpath worker checks and37 migration/catalog/runtime rollback probes pass. Raw field installation: **373,033bytes**. Parent native Chrome again passes stale-shell integrity retry, all ten offline photo captures/close/reopen/lost-ACK/exact database and main-admin IDs plus a separate reviewer's private-photo decode. Quota recovery/reload/logout and fictional-training isolation/review also pass. The fixture now uses the same checked precompressed root website delivery as the package; field serving retains main's compressed inline document.
+
+| Frozen shipping screen | Readable | Encoded bytes |
+| --- | ---: | ---: |
+| field initial sign-in | 1,984 ms | 128,938 |
+| /impact | 3,635 ms | 247,806 |
+| /admin/field-review | 3,627 ms | 211,907 |
+| /pillars/education | 3,641 ms | 211,519 |
+| /pillars/basic-needs | 3,798 ms | 211,519 |
+| /pillars/job-creation | 3,611 ms | 211,519 |
+
+Six Lighthouse snapshots again scored100. These are desktop Chrome/local PostgreSQL/synthetic inputs, not Android, real carrier, full-page LCP, human staff acceptance, manual WCAG or hosted restoration proof. Three independent AI QA rounds and narrow integration rechecks identified no remaining concrete regression in their stated scopes; the final reviewer executed updated legacy retry checks and inspected the narrow field/editor/compression integration without touching the shared DB.
+
+**Release state:** publish this frozen candidate through the same PR28, then read its package/runtime checks. The earlier CI receipts apply only to their named immutable commits; current results are tracked on [PR28 checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28/checks). No main merge, live deployment, migration, secret, permission, mapping or operational enablement occurred. Awaiting authorized owner availability, physical Android, independent human, manual accessibility and production restore gates. Prior access-review restrictions remain respected.

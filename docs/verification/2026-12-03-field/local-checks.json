@@ -1,8 +1,8 @@
 {
-  "baseMain": "5464032",
+  "baseMain": "d49159d",
   "backend": {
-    "tests": 44,
-    "passed": 44,
+    "tests": 50,
+    "passed": 50,
     "failed": 0,
     "skipped": 0,
     "engine": "disposable PostgreSQL 18 plus isolated PGlite for nine password-auth tests"
@@ -10,7 +10,7 @@
   "frontend": {
     "suites": 25,
     "passed": 25,
-    "scope": "All25 suites pass after inline/integrity worker integration; final shipping build and all three native journeys pass"
+    "scope": "All25 suites pass on frozen d49159d integration, plus final shipping build and all native journeys"
   },
   "schema": {
     "migrations": 37,
@@ -22,10 +22,11 @@
     "typecheck": true,
     "normalAndShipping": true,
     "actualReleasePageAssembly": true,
-    "rawFieldInstallBytes": 371365,
+    "rawFieldInstallBytes": 373033,
     "rootAndRepositorySubpathWorker": true,
     "matchingFieldHtmlIntegrity": true,
-    "staleShellBrowserRetry": true
+    "staleShellBrowserRetry": true,
+    "websitePrecompressedLikePackage": true
   },
   "independentReviews": 3,
   "physicalAndroid": false,
@@ -34,12 +35,11 @@
   "liveFieldActivated": false,
   "productionRestore": false,
   "githubCI": {
-    "run": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895",
-    "implementationCommit": "79f982734748cf9c64fbd3ed171d25480f267ca7",
-    "database": "success",
-    "windowsPackage": "success",
-    "deploy": "skipped",
-    "scope": "Previous9dd733c integration only; latest5464032 integration checks are tracked on PR28"
+    "previousPassedRun": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080220543",
+    "previousImplementation": "11dc4ff2b2dab2560b00c415ad487b7d10a9cb2a",
+    "previousBase": "5464032",
+    "currentScope": "Frozen d49159d release candidate; current checks tracked on PR28",
+    "deploy": "not requested"
   },
   "restoreValidation": {
     "unitPassed": 3,

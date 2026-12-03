@@ -9,6 +9,7 @@ Append an entry whenever a prompt changes code, plans, understanding, decisions 
 Copy below the latest entry. Use Unknown or Not applicable rather than inventing details.
 
 ```markdown
+
 ## YYYY-MM-DDTHH:MM:SSZ — owner — task-slug
 - Requester / owner / AI tool:
 - Branch / commit or PR: (add final link in PR or handoff if not yet known)
@@ -538,6 +539,7 @@ Verified: [PR #11](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/11) mer
 - Open / next: Seth/team confirm runtime, AWS account/region/domain ownership, egress/cost ceiling, actual devices/background/resume requirements, role matrix and current handoff rules. Implementation and deployment need the chosen scope and access. Source-update publication receipt is the commit containing this entry, not proof of AWS deployment.
 
 **Follow-up scope:** teammate onboarding guidance covers individual Identity Center access, MFA, permission-set/account assignments, CLI SSO profiles and verification, constrained IAM-role fallback, and separation from app/runtime/database identities. No live credential or role creation.
+
 ## Publication blocker
 
 The documentation-only GitHub create-tree action was rejected by automatic approval review, which characterized the payload as exporting extensive project documentation and potentially sensitive team/course details to an external repository beyond the slideshow request without explicit payload/destination authorization. No remote tree/commit/ref change was made. Existing remote content had been fetched from the same repository and retained with additive research entries, but the rejection was not bypassed. The local brief and appended status/decisions/log are uncommitted and unsynced. Ask Seth for explicit approval before retrying publication of these four documentation files to DanielTsao0103/SRC-intex-S1-6. The deck is complete and no AWS/app/identity changes were made.
@@ -1187,12 +1189,14 @@ Seth / Codex / local main snapshot: user reports all setup completed. Gave condi
 - Price evidence: official regional public RDS price list fetched using Node after PowerShell TLS failed; correct instance usage0.021/hour and gp30.138/GB-month, plus secret0.40/month,730h baseline18.49USD. Detailed exclusions/SKUs/date in research; no credit eligibility/total-infrastructure quote asserted.
 - Review/checks: Antigravity report inspected against source/official CLI and secrets docs; no reviewer edits. Bash structure syntax check passed, no AWS live test. Captured private SQL bootstrap, separate restricted app secret/permissions, TLS/pool/rotation/restore/cleanup gates. Corrected reviewer's policy certainty: effective IAM still unverified.
 - Files: status, decisions, research, log; four-file documentation-only diff/whitespace checked. No code/schema/credentials/AWS mutation or deployment. Shared-brain fast path; next Seth executes concrete paid-capacity command after reading settings/cost, reports creation metadata, then wait/verify availability.
+
 ## 2026-12-01T23:04:08Z — seth — rds-create-response
 
 - Requester/owner/tool: Seth Sherman / Seth / Codex desktop; CloudShell execution by Seth, documentation by Codex.
 - User API receipt: intex-db accepted with status creating, PostgreSQL18.3/db.t4g.micro, private/Single-AZ/encrypted, RDS-managed master secret ARN (no value). Availability, endpoint, actual attachments, SQL access and integration remain unverified.
 - Next: one read-only wait/describe command, then private connection/bootstrap plan. No duplicate creation. Seth reports low remaining chat usage; status and AWS research note preserve the resume point.
 - Files: status, research, log. Shared-brain context writeback; no AWS action or app change by Codex.
+
 ## 2026-12-01T23:11:41Z — seth — rds-available-and-private-connection-path
 
 - Requester/owner/tool: Seth Sherman / Seth / Codex desktop; AWS API output supplied by Seth.
@@ -1460,7 +1464,6 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Rationale/next: dev database access works without CodePipeline; subsequent synthetic SQL belongs in reviewed PR. Last observed pipeline S3 permission error remains independent. Browser psql prompt retained for continuation.
 - Supersedes: prior inability to create the required private environment; does not assert standard CloudShell or broader deployment permissions.
 
-
 ## 2026-12-02T07:17:35Z - daniel - aws-plugin-audit-permission-plan
 
 - Entry ID: 2026-12-02T07:17:35Z-daniel-aws-plugin-audit-permission-plan. Requester/owner: Daniel; tool: OpenAI Codex, AWS Data Analytics plugin and its aws-iam guidance; branch: context-only main based on 599b86c019a497e20cda504b00f44b3b0cf6de7b.
@@ -1473,7 +1476,6 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Trello: confirmed Daniel owns [AWS planning task](https://trello.com/c/ZzR9LCg9); appended inspection result, limits and next steps; verified saved text. Existing accepted planning status preserved; no deployment completion or new acceptance inferred.
 - Limits: no IAM/configuration changes, secret retrieval, schema/data changes, app implementation or deployment. Local unrelated changes preserved.
 - Next owner: Seth/authorized administrator reviews inspection access; Codex completes blocked reads after access, then prepares scoped changes for the agreed implementation.
-
 
 ## 2026-12-02T07:39:23Z - daniel - overnight-development-feasibility
 
@@ -1492,7 +1494,6 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Review scope: source and workflow plus this handoff. [Current status](status.md), [runtime and manual release notes](../deploy/beanstalk/README.md), [workflow](../.github/workflows/intex-beanstalk.yml). CodePipeline, live database migrations, and AWS configuration are outside the PR.
 - Verification: source patch applied to the clean base. Review the PR diff and the first Actions build. A skipped deploy is the expected initial result. Confirm readiness on a separately authorized manual deployment before enabling automatic deploys.
 
-
 ## 2026-12-02T18:07:29Z - daniel - aws-core-reconnection-and-access
 
 - Entry ID: 2026-12-02T18:07:29Z-daniel-aws-core-reconnection-and-access. Requester/owner: Daniel. AI: Codex. Context-only main based on cac00c87e557f15728cf40e28aab3a3d37712c76; unrelated dirty checkout preserved.
@@ -1503,7 +1504,6 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Rationale: report actual identity, live reads and simulated writes separately. Do not request broad grants for plugin routing; pipeline-definition editing is a conditional additional permission.
 - Files: [handoff](handoffs/2026-12-02-aws-core-reconnection-and-access.md), status, decisions and this log. JSON/CloudShell block is a reviewed documentation proposal, not applied configuration.
 - Limits/next: no deployment, IAM grant, migration, secret-value retrieval or end-to-end HTTP/persistence test. Daniel completes plugin registration; Seth/domain owner coordinates DNS; Codex can continue scoped Core work. Trello planning update pending.
-
 
 ## 2026-12-02T18:21:21Z - daniel - live-aws-publication
 
@@ -1532,7 +1532,6 @@ The earlier 66-table/407-field/120-FK and 20-case checkpoint is historical, supe
 - Files: Beanstalk routes, package and additive SQL migration, existing authApi.ts client, [usage example and rollout](backend/staff-cognito-mfa.md), status and decisions.
 - Verified locally: 11 backend tests with PGlite and a synthetic Cognito signing key, TypeScript and Vite production build, and package archive entries. Antigravity review was requested and timed out. Real Cognito, HTTPS and staff enrollment remain staging checks.
 - Next owners: Ivy integrates the example in the page. The deployment owner configures the pool, applies migrations and stages the cutover. This PR alone does not activate Cognito mode.
-
 
 ## 2026-12-02T19:32:49Z - Daniel - database access distinction
 
@@ -1609,6 +1608,7 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-02T23:55:00Z-ivy-people-framing
 - Verified the real SR&C figures and contact details (977, 105 with 450+ people, 110, address, phone, email, CT 134 of 2026, Lindley and Orchard Charities, founding 2025, country statistics) are unchanged and not mixed with sample data. The sample impact map KPI tiles now read "sample ..." so they cannot be mistaken for the real headline results on the same page.
 - Reframed the Our work panel photos so the people are visible (per-photo focal point). CSS and component change only. Verification: all 18 suites pass.
+
 ## 2026-12-02T23:19:31Z — Seth — work-with-us-crud-checkpoint
 
 - **Request.** Wire the existing Work With Us form and staff inquiry pages to the applied PostgreSQL schema. Verify create, view, update and archive through the deployed app. Seth requested a pause at a local checkpoint.
@@ -1623,7 +1623,6 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 - **Verified locally.** PostgreSQL 18 API lifecycle, duplicate-retry and stale-edit behavior, role and CSRF/Origin denials, retained archive history and live-mode DOM flow against the same API. The independent Antigravity request timed out and did not change files.
 - **Release gate.** The existing AWS certificate is pending DNS validation, the connector cannot access the authoritative Cloudflare zone, and the Beanstalk load balancer listens on HTTP 80 only. The [handoff](handoffs/2026-12-02-work-with-us-crud.md) records the exact record and smoke test. No deployed CRUD claim is made.
 
-
 ## 2026-12-03T00:29:00Z - Daniel - Wednesday FigJam usability evidence
 
 - Daniel asked Codex to document Wednesday's walkthrough using the deployed landing page and an existing local test administrator account. Team members tested one another's navigation and used automated checks.
@@ -1634,7 +1633,6 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-03T01:12:10Z - Daniel - independent database build verification
 
 Daniel asked Codex to verify and start building the application database. Comparing the live PostgreSQL catalog and migration ledger to main showed the full checked-in schema was already installed. Codex ran a reversible live write as the migration owner and rebuilt from scratch on local PostgreSQL using the restricted runtime login for verification. No live DDL or grant changes were needed. The inquiry feature owner still needs to verify the deployed browser workflow. Documentation only on main. [Live receipt and test scope](handoffs/2026-12-02-live-db-migration.md) · [Current status](status.md)
-
 
 ## 2026-12-03T02:22:17Z — drew — field-database-connection
 
@@ -1647,12 +1645,14 @@ Daniel asked Codex to verify and start building the application database. Compar
 - Publication: local only; no push, merge, deployment or live data/configuration changes. Existing publication pause retained. Implementation documentation stays with this task branch for review; shared main is not claimed current.
 
 Final verification: all 24 frontend verification suites passed via the corrected dual-build wrapper; normal staff-login-required public/admin and field builds were restored. The PostgreSQL feature suite and existing restricted-CRUD suite also passed; schema installer regeneration check and whitespace checks passed. Final blocked-IDB cleanup was checked by the focused connection suite. No deployed/Android/slow-3G claim.
+
 ## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
 
 - **Requester and scope.** Daniel asked Codex to validate website workflows, database fields, CRUD reliability and delivery from GitHub to AWS.
 - **Verified result.** Checked the live Beanstalk version, load balancer, certificate, S3 object checksum, every packaged public asset and 31 signed-out browser routes. Rebuilt and verified all 35 migrations. Tested employee management from the packaged UI against restricted PostgreSQL, reran PR 23's retry-to-archive browser journey, and ran the separate local application's full default regression and 118-table lifecycle check.
 - **Evidence and files.** The [workflow matrix](handoffs/2026-12-02-aws-vertical-slice-validation.md) maps observed behavior to fields and distinguishes the deployed commit, inquiry PR and local development build. [Current status](status.md). Context-only writeback on `main`. No new requirement or architecture decision.
 - **Open work.** The course DNS operator and AWS operator own certificate validation and the HTTPS listener. The inquiry owner owns review and hosted acceptance of PR 23. Public authenticated CRUD and real external-provider delivery remain unverified.
+
 ## 2026-12-03T02:30:00Z-ivy-src-photos
 - Stats on Home: numbers slightly smaller, labels larger (CSS only).
 - Replaced the archival Navy and Church Charities photos with SR&C-supplied photos from Ivy's zip: Volunteer hero, Work With Us hero, and a four-photo Volunteer gallery (classroom, small business class, office team, school group). Captions describe only what is visible; who, where, when, photographer and consent are marked ADDITIONAL INFO NEEDED. Removed the old service-cambodia, service-ecuador and solomon-learning images and updated credits.txt and journey-checks.
@@ -2022,7 +2022,18 @@ Daniel asked for repeated independent release QA and production readiness, then 
 
 [PR #54 and the local rollback rehearsal](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) are verified. The next [release checks](backend/rolling-releases.md#december-3-release-checks) passed locally including mixed versions, two independent database write tests and four recovery tests. See [decisions](decisions.md) and [status](status.md). The release operator must still verify the new jobs on GitHub, then the actual AWS artifact and its field restart. Hosted backup restoration and production fault notifications remain unverified.
 
-<<<<<<< HEAD
+## 2026-12-03T09:38:54Z-drew-field-publication-receipt
+
+**Verified result — Drew/Codex, `codex/field-complete-checklist`:** [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28) now publishes implementation `79f9827`, reconciled onto `9dd733c`; [CI47077423895](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895) passed PostgreSQL and Windows ZIP with deployment skipped. [Final handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#final-publication-receipt), [check receipt](verification/2026-12-03-field/local-checks.json), [status](status.md), [decision](decisions.md#december-3--drew-resumed-field-completion-and-requested-three-independent-qa-rounds). Final25 frontend suites, shipping typecheck/build/assembled HTML/worker and targeted native training/quota/reopen/logout checks pass. Earlier combined42 backend tests had no skips; all37 catalog/digest/runtime probes pass. Latest local cold measurements and six accessibility100 scores are retained in the handoff;371,238 raw install bytes. The earlier ten-photo offline/reopen/lost-ACK test includes exact database/admin counts and separate reviewer photo inspection. Three independent AI rounds plus narrow final-main rechecks identified no remaining reproducible P1/P2 in their stated scope.
+
+This publishes source/evidence, not full acceptance: schema-owner102/103 review/application/configuration, hosted synthetic workflow, Android, independent human use, manual accessibility and production restore remain open. No live DDL, permissions/secrets/mappings, production data or activation changed. The owner-availability question is pending; no answer/permission is inferred. Preserve the existing private-IAM automatic-review access boundary. Schema/AWS owner and Drew supply remaining access/device/tester gates. Documentation is part of this implementation PR, not an unrelated context-only main update.
+
+## 2026-12-03T09:48:59Z-drew-field-rolling-integration
+
+**Verified result — Drew/Codex, existing field branch/PR28:** reconciled main5464032 after PR55 changed field HTML/SW/package handling. Retained the integrity-checked inline document, build-mode artifact, new frontend/runtime CI jobs and deployment gates, adding only the encrypted delivery runner and install PNG caching. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#rolling-release-integration-on-main-5464032), [evidence](verification/2026-12-03-field/local-checks.json), [status](status.md), [acceptance](backend/field-acceptance.md). The independent reviewer rechecked the generated worker with isolated VM mocks and identified no concrete regression. Parent independently ran all44 backend/release/auth tests (zero skips),25 frontend suites, shipping build/assembly/worker and three native journeys. A deliberately stale shell was rejected/retried before all10 offline-photo/reopen/lost-ACK/exact-admin/database checks passed. Quota/reload/logout and separate training pass; six accessibility100 snapshots and final371,365-byte installation budget recorded. Restore validation: three unit passes, one local-binary integration skip; production restore remains unproven.
+
+Existing37 migration/catalog/runtime verification remains intact; no applied001–101 migration changed. Current source/evidence will be pushed to the same PR, whose package/runtime checks must pass. No main merge/deployment/live DDL, secret/permission/mapping or activation change. Owner availability is still unanswered; Android, independent human, manual accessibility, authorized owner/hosted and production restore gates remain open. The earlier commit/CI receipts apply to their historical snapshots, not automatically to this new worker. Next: publish/read back current checks; authorized owners and Drew complete the explicit remaining gates.
+
 ## 2026-12-03T09:53:00Z-daniel-inquiry-field-recovery
 
 Daniel asked for repeated independent reviews, faster staff workflows, reliable database delivery and preservation of Ivy’s public design. Codex and reviewers used branch `daniel/inquiry-and-field-recovery` to update the inbox, submission and receipt navigation, field delivery state and regression tests. A second reviewer caught an omitted retry for an older visit when a newer edit was too long to send. Only the earlier pending version can be retried. The [handoff](handoffs/2026-12-03-inquiry-and-field-recovery.md) records browser and database evidence, the separate PR #55 deployment result and remaining device and infrastructure risks. See [status](status.md) and [decisions](decisions.md). This candidate still needs CI and live verification.
@@ -2039,17 +2050,10 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/browser-compatibility-and-speed`. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) records public contrast and keyboard checks, existing Home parity, delivery packaging and responsive photo compatibility. The 25 frontend suites, 16 delivery checks, 5 editor, 8 CRUD and 6 field PostgreSQL tests passed. The 58 staff scans had no automated findings and 72 enlarged text checks had no page overflow. Verify the real ZIP and both live instances, then enable staff photo controls in a separate release. See [status](status.md) and [decisions](decisions.md).
 
-## 2026-12-03T09:05:10Z-drew-field-three-round-qa
-=======
-## 2026-12-03T09:38:54Z-drew-field-publication-receipt
->>>>>>> b078e75 (Record final field QA and nondeployment CI receipts)
+## 2026-12-03T16:17:14Z-drew-field-frozen-review-candidate
 
-**Verified result — Drew/Codex, `codex/field-complete-checklist`:** [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28) now publishes implementation `79f9827`, reconciled onto `9dd733c`; [CI47077423895](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47077423895) passed PostgreSQL and Windows ZIP with deployment skipped. [Final handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#final-publication-receipt), [check receipt](verification/2026-12-03-field/local-checks.json), [status](status.md), [decision](decisions.md#december-3--drew-resumed-field-completion-and-requested-three-independent-qa-rounds). Final25 frontend suites, shipping typecheck/build/assembled HTML/worker and targeted native training/quota/reopen/logout checks pass. Earlier combined42 backend tests had no skips; all37 catalog/digest/runtime probes pass. Latest local cold measurements and six accessibility100 scores are retained in the handoff;371,238 raw install bytes. The earlier ten-photo offline/reopen/lost-ACK test includes exact database/admin counts and separate reviewer photo inspection. Three independent AI rounds plus narrow final-main rechecks identified no remaining reproducible P1/P2 in their stated scope.
+Drew requested status during active completion. **Verified result — Codex, existing field branch/PR28:** prior11dc4ff passed [all four CI jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47080220543), deployment skipped. Later main PR57–60 required integration; freeze this candidate atd49159d for review instead of claiming an indefinitely moving-main acceptance. Retained all public editable/photo wrappers, inquiry/editor workflows, legacy retry and root precompression; reviewed field results remain narrowly inserted. All245 exact current-main log records and seven previously published task records were recovered/ordered without discarding team history after an intermediate duplicate-append conflict check. The final head is marker-free.
 
-This publishes source/evidence, not full acceptance: schema-owner102/103 review/application/configuration, hosted synthetic workflow, Android, independent human use, manual accessibility and production restore remain open. No live DDL, permissions/secrets/mappings, production data or activation changed. The owner-availability question is pending; no answer/permission is inferred. Preserve the existing private-IAM automatic-review access boundary. Schema/AWS owner and Drew supply remaining access/device/tester gates. Documentation is part of this implementation PR, not an unrelated context-only main update.
+[Handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#frozen-review-candidate-on-main-d49159d), [check receipt](verification/2026-12-03-field/local-checks.json), [status](status.md), [acceptance](backend/field-acceptance.md). All50 backend/auth/release tests (zero skips),25 frontend suites, final shipping/worker/vault/queue and37 migration/catalog/runtime probes pass. Native stale-shell retry, ten offline-photo/reopen/lost-ACK/exact-main-admin/database proof, independent-account private-photo inspection, quota/reload/logout and synthetic training pass. Final373,033 raw bytes and six accessibility100 scores; current measurement JSON is linked. Independent reviewer executed legacy retry contracts and inspected the narrow current integration; parent DB/browser evidence stays separate. Fixture now exercises checked package-equivalent root precompression.
 
-## 2026-12-03T09:48:59Z-drew-field-rolling-integration
-
-**Verified result — Drew/Codex, existing field branch/PR28:** reconciled main5464032 after PR55 changed field HTML/SW/package handling. Retained the integrity-checked inline document, build-mode artifact, new frontend/runtime CI jobs and deployment gates, adding only the encrypted delivery runner and install PNG caching. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#rolling-release-integration-on-main-5464032), [evidence](verification/2026-12-03-field/local-checks.json), [status](status.md), [acceptance](backend/field-acceptance.md). The independent reviewer rechecked the generated worker with isolated VM mocks and identified no concrete regression. Parent independently ran all44 backend/release/auth tests (zero skips),25 frontend suites, shipping build/assembly/worker and three native journeys. A deliberately stale shell was rejected/retried before all10 offline-photo/reopen/lost-ACK/exact-admin/database checks passed. Quota/reload/logout and separate training pass; six accessibility100 snapshots and final371,365-byte installation budget recorded. Restore validation: three unit passes, one local-binary integration skip; production restore remains unproven.
-
-Existing37 migration/catalog/runtime verification remains intact; no applied001–101 migration changed. Current source/evidence will be pushed to the same PR, whose package/runtime checks must pass. No main merge/deployment/live DDL, secret/permission/mapping or activation change. Owner availability is still unanswered; Android, independent human, manual accessibility, authorized owner/hosted and production restore gates remain open. The earlier commit/CI receipts apply to their historical snapshots, not automatically to this new worker. Next: publish/read back current checks; authorized owners and Drew complete the explicit remaining gates.
+Source and evidence will be pushed to PR28 and its current package/runtime checks read back. No main merge/deployment/live migration/configuration or activation. Owner availability remains unanswered; Android, independent human, manual accessibility, hosted owner acceptance and production restore remain open. Later main changes need a separate release reconciliation. Next: publish frozen candidate; authorized owner/Drew resolve remaining access/device/tester gates.
