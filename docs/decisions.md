@@ -1,5 +1,9 @@
 # Decision register
 
+## Repeat public submitter matching
+
+**Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
 **Confirmed user direction:** continue beyond Seth's completed checkpoint using browser control/AWS CLI, preserving existing resources. This supersedes user-operated-only guidance for this continuation, not the existing course-demo architecture or evidence requirements. **Verified access limit:** available browser is signed into a different account; correct project identity is required. **Implementation boundary:** source publication or serving the current frontend does not establish real backend/database functionality. [Continuation handoff](handoffs/2026-12-02-aws-browser-resume.md).

@@ -1,5 +1,9 @@
 # Project status
 
+## Repeat inquiry contact fix under review
+
+Two concurrent requests reproduced duplicate contacts. With the fix, six local browser submissions shared one contact while retaining six conversations. Hosted verification is pending. [CRM01 evidence](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+
 ## Field app entry under review
 
 The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
