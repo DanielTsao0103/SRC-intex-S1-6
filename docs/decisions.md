@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 correction to the login page
+
+**Confirmed by Daniel.** [Ivy’s original navigation and login card](handoffs/2026-12-03-logo-login.md) are the design reference. The logo takes visitors to `#/login`. All password and authenticator steps happen there. Remove the separate login button and overlay. This corrects the earlier interpretation of “on this page” while retaining public registration, staff invitations and the signed-in employee shortcut.
+
 ## December 3 public account entry and staff invitations
 
 **Confirmed decision from Daniel.** Replace the public employee-only entry with [same-page login and registration](handoffs/2026-12-03-public-account-dialog.md). Collect name, email and password, then set up an authenticator and offer optional, overlapping public profile choices. Managers originate employee accounts. Keep protected staff bookmarks and the existing valid-session shortcut. This supersedes the assumption that every visitor logging in is an employee.

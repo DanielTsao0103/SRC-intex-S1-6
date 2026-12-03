@@ -48,9 +48,10 @@ try {
     }
     await route('/');
     assert.equal(d.querySelectorAll('footer a[href="#/impact"]').length, 1, 'one footer destination for impact');
-    assert.equal(d.querySelector('header a.logo').getAttribute('href'), '#/');
-    assert.equal(d.querySelector('header button.account-open').textContent, 'Log in');
-    assert.equal(d.querySelector('footer button.account-link').getAttribute('aria-haspopup'), 'dialog');
+    assert.equal(d.querySelector('header a.logo').getAttribute('href'), '#/login');
+    assert.equal(d.querySelector('header a.login-pill').getAttribute('href'), '#/work-with-us');
+    assert.equal(d.querySelector('header button.account-open, dialog.account-dialog'), null);
+    assert.equal(d.querySelector('footer a.staff-link').getAttribute('href'), '#/admin');
     await route('/admin/inquiries');
     const detail = d.querySelector('a[href^="#/admin/inquiries/record"],a[href^="#/admin/inquiries/INQ"]');
     assert.ok(detail, 'Synthetic inquiry detail link'); await route(detail.hash.slice(1)); assertReferences('inquiry detail');

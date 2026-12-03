@@ -22,7 +22,7 @@ const issues: Record<string, string> = {
 };
 
 /** A public profile never supplies a staff role or a verified affiliation. */
-export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSession?: (active: boolean) => void }) {
+export function PublicAccount() {
   const [step, setStep] = useState<Step>('login');
   const [checking, setChecking] = useState(true);
   const [staff, setStaff] = useState(false);
@@ -31,6 +31,7 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [hasPassword, setHasPassword] = useState(false);
   const [show, setShow] = useState(false);
   const [retry, setRetry] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,23 +45,21 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
     requestJson<{ profile: Profile | null }>('GET', '/public-account').then(({ profile }) => {
       if (!live) return;
       setProfile(profile);
-      onSession?.(Boolean(profile));
       setStep(profile ? profile.interests ? 'profile' : 'welcome' : 'login');
-    }).catch(() => { if (live) setError('We couldn’t check your profile. Close this window and try again.'); })
+    }).catch(() => { if (live) setError('We couldn’t check your profile. Refresh the page and try again.'); })
       .finally(() => { if (live) setChecking(false); });
     return () => { live = false; };
-  }, [onSession]);
+  }, []);
 
   useEffect(() => {
     if (checking || staff) return;
     if (step === 'code' || (step === 'setup' && retry)) digits.current?.focus();
     else heading.current?.focus();
-    if (embedded && !retry && heading.current) heading.current.closest('dialog')?.scrollTo(0, 0);
-    if (!embedded) document.title = headings[step] + ' | SR&C';
-  }, [step, checking, staff, embedded, retry]);
+    document.title = headings[step] + ' | SR&C';
+  }, [step, checking, staff, retry]);
 
   function change(next: Step) {
-    setError(''); setShow(false); setRetry(0); setChallenge(null); setStep(next);
+    setError(''); setShow(false); setHasPassword(false); setRetry(0); setChallenge(null); setStep(next);
   }
   useEffect(() => {
     if (!challenge) return;
@@ -77,7 +76,6 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
       const result = await requestJson<Response>('POST', '/public-account', body);
       if ('profile' in result) {
         setProfile(result.profile);
-        onSession?.(Boolean(result.profile));
         if (!result.profile) setEmail('');
         change(result.profile ? result.profile.interests ? 'profile' : 'welcome' : 'login');
       } else {
@@ -86,7 +84,7 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
     } catch (cause) {
       const code = cause instanceof AuthError ? cause.code : '';
       if (code === 'restart' || (pairing && code === 'registered')) {
-        setProfile(null); onSession?.(false); change('login');
+        setProfile(null); change('login');
       }
       if (code === 'invalid_code') setRetry(n => n + 1);
       setError(issues[code] || 'We couldn’t finish that step. Try again.');
@@ -105,18 +103,21 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
         university: fields.get('university'), organization: fields.get('organization') });
     } else {
       const password = fields.get('password');
+      setHasPassword(false);
       event.currentTarget.querySelector<HTMLInputElement>('input[name=password]')!.value = '';
       void send({ step, name: fields.get('name'), email: email.trim(), password });
     }
   }
 
+  const feedback = <div role="alert" aria-live="assertive">{error && <p className="login-error">{error}</p>}</div>;
   if (checking) return <p role="status">Checking your profile…</p>;
-  if (staff) return <Login embedded={embedded} onBack={() => setStaff(false)} />;
+  if (staff) return <Login onBack={() => setStaff(false)} />;
   return <div className="login-page login-in-app public-account">
-    {(registering || pairing) && <p className="login-back"><button type="button" disabled={busy}
-      onClick={() => change('login')}>← Back to log in</button></p>}
+    <p className="login-back">{registering || pairing ?
+      <button type="button" disabled={busy} onClick={() => change('login')}>← Back to log in</button> :
+      <a href="#/">&larr; Back to home</a>}</p>
     <h1 ref={heading} tabIndex={-1}>{headings[step]}</h1>
-    <p className="login-lead">{step === 'login' ? 'Use your email to access your SR&C profile.' :
+    <p className="login-lead">{step === 'login' ? 'Enter your email and password. Invited employees can choose Staff log in below.' :
       registering ? 'After this, you’ll connect an authenticator app to protect your account.' :
       step === 'setup' ? 'Connect an authenticator once. It can make codes even without cell service.' :
       step === 'code' ? <>Enter the six-digit code for <strong>{email}</strong> from your authenticator.</> :
@@ -144,22 +145,22 @@ export function PublicAccount({ embedded, onSession }: { embedded: boolean; onSe
           <div className="login-field"><label htmlFor="public-password">Password</label>
             <span className="login-password">
               <input id="public-password" name="password" type={show ? 'text' : 'password'} autoComplete={registering ? 'new-password' : 'current-password'}
-                required minLength={registering ? 12 : 1} maxLength={128} aria-describedby={registering ? 'public-password-help' : undefined} />
+                required onChange={event => setHasPassword(Boolean(event.target.value))} minLength={registering ? 12 : 1} maxLength={128} aria-describedby={registering ? 'public-password-help' : undefined} />
               <button type="button" className="login-show" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}<span className="visually-hidden"> password</span></button>
             </span>
             {registering && <span className="login-note" id="public-password-help">Use at least 12 characters.</span>}
           </div>
         </>}
         {pairing && <p className="login-note">Codes change every 30 seconds. Use the newest one in your app.</p>}
-        <button className="login-submit" type="submit" disabled={busy}>{busy ? 'Please wait…' : editing ? 'Save profile' :
+        {feedback}
+        <button className="login-submit" type="submit" disabled={busy || (step === 'login' && (!email.trim() || !hasPassword))}>{busy ? 'Please wait…' : editing ? 'Save profile' :
           registering ? 'Continue to setup' : step === 'setup' ? 'Verify and continue' : step === 'code' ? 'Verify and log in' : 'Log in'}</button>
       </form>}
-      <div role="alert">{error && <p className="login-error">{error}</p>}</div>
-      {step === 'login' && <>
-        <p className="account-create">New here? <button className="account-link" disabled={busy} onClick={() => change('register')}>Create an account</button></p>
-        <div className="account-staff"><button type="button" className="account-link" disabled={busy} onClick={() => { change('login'); setStaff(true); }}>Staff log in</button>
-          <span>Use the invitation from your manager.</span></div>
-      </>}
+      {step === 'profile' && feedback}
+      {step === 'login' && <div className="account-options">
+        <button type="button" className="account-link" disabled={busy} onClick={() => change('register')}>Create an account</button>
+        <button type="button" className="account-link" disabled={busy} onClick={() => { change('login'); setStaff(true); }}>Staff log in</button>
+      </div>}
       {step === 'edit' && <button type="button" className="account-link" disabled={busy} onClick={() => change('profile')}>Cancel</button>}
       {profile && <button type="button" className="account-link" disabled={busy} onClick={() => void send({ step: 'logout' })}>Sign out</button>}
     </div>

@@ -1,5 +1,7 @@
 # Same-page account access
 
+**Superseded UI.** Daniel restored the [dedicated logo login page](2026-12-03-logo-login.md). The local server command and earlier evidence below are retained for history. Use the newer page instructions for all current interactions.
+
 **Confirmed direction from Daniel, December 3.** Public visitors should see email, password and Create an account. A manager invites employees. An invited employee can use Staff log in without first creating a public account. Sign-in, password changes and authenticator enrollment stay on the current page in the new flow. Only a successfully authenticated employee enters the staff workspace. The logo returns home.
 
 **Team context.** Drew’s [overlapping profile decision](../decisions.md) allows a donor to represent an institution. A personal declaration never links a donation, verifies an affiliation, authorizes updates to an institution’s page or grants staff access. Guest inquiries and giving remain independent. Public authenticator setup reflects Daniel’s latest demo request. Coverage of specific staff groups remains a separate rollout decision.

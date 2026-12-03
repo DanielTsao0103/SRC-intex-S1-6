@@ -2,7 +2,7 @@
 
 The [staff MFA handoff](staff-cognito-mfa.md) covers the Cognito redirect, callback and sign-in method. The app serves staff session and account endpoints. The [Work With Us release handoff](../handoffs/2026-12-02-work-with-us-crud.md) records the first domain CRUD slice and its separate live-release status. The [hosted page editor handoff](../handoffs/2026-12-03-hosted-page-publishing.md) describes the versioned draft and publish requests under review. The remaining domain routes below are feature contracts. See [Add a database-backed feature](aws-intex-db-integration.md) for the shared implementation and verification path.
 
-The [architecture review](architecture-review.md) describes the hosting and authentication plan. The [same-page demo](../handoffs/2026-12-03-public-account-dialog.md) implements personal profile access locally. Only its loopback server advertises `publicAccounts: true` on the session summary and handles `GET/POST /api/v1/public-account`. The demo uses a separate cookie and supplies no staff permissions. Durable public identity, verified affiliation and the proposed production profile endpoints remain open.
+The [architecture review](architecture-review.md) describes the hosting and authentication plan. The [dedicated login demo](../handoffs/2026-12-03-logo-login.md) implements personal profile access locally. Only its loopback server advertises `publicAccounts: true` on the session summary and handles `GET/POST /api/v1/public-account`. The demo uses a separate cookie and supplies no staff permissions. Durable public identity, verified affiliation and the proposed production profile endpoints remain open.
 
 ## Shared conventions
 

@@ -110,3 +110,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel clarified that the admin experience comes first. Preserve Ivy’s public layouts, photography, copy and intended links during staff workflow and performance work. Keep public changes focused on the specific issue being fixed. This release excludes a wholesale public redesign.
 
 - 2026-12-03 - Daniel clarified that public Log in opens on the current page. Donors and university or organization representatives can create a personal profile and set up an authenticator. Managers invite employees separately. Keep staff roles and verified organization permissions out of self-registration. This supersedes the employee-only public entry assumption from December 2 while preserving protected staff bookmarks.
+
+- 2026-12-03 - Daniel corrected the account entry design. Clicking the public SR&C logo opens Ivy’s dedicated login page at `#/login`. Keep sign-in, registration and authenticator steps on that page using the original card. This supersedes the earlier overlay interpretation. Keep the public and manager-invited employee paths separate.

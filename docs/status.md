@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 login design correction, local demo.** The [restored logo link and dedicated login page](handoffs/2026-12-03-logo-login.md) supersede the dialog described below. The initial form controls matched Ivy’s build at phone and desktop widths. Synthetic public and staff browser tests passed. Production configuration and real first-time staff enrollment remain pending.
+
 **December 3 public login, local demo.** [Same-page account access](handoffs/2026-12-03-public-account-dialog.md) passed synthetic registration, phone-code simulation, private profile editing, repeat sign-in and unfinished inquiry preservation. Staff use a separate invitation. The new staging employee reached password replacement. Phone setup remains pending. The live service still has no public registration or verified organization management.
 
 **December 3 in-app staff MFA is in staging development.** The [production handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records a separate staging API client, a local login using the employee design, the tested owner linking scripts and a locally checked production template. AWS denied pool creation. The [real in-app Viewer sign-in](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) passed after a retry. A separate first-time enrollment invitation was delivered. Production provisioning and approved employee links remain pending. The hosted login remains unchanged.

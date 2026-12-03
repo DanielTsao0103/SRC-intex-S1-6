@@ -41,8 +41,8 @@ export function Pairing({ qr, setupKey, visitor = false }: { qr?: string; setupK
   </div>;
 }
 
-type LoginOptions = { onBack?: () => void; embedded?: boolean };
-export function Login({ onBack, embedded }: LoginOptions = {}) {
+type LoginOptions = { onBack?: () => void };
+export function Login({ onBack }: LoginOptions = {}) {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
   const providerError = staffSignInError();
   const [username, setUsername] = useState('');
@@ -60,11 +60,11 @@ export function Login({ onBack, embedded }: LoginOptions = {}) {
     finally { setBusy(false); }
   }
 
-  if (method === 'cognito-app') return <EmployeeSignIn onBack={onBack} embedded={embedded} />;
+  if (method === 'cognito-app') return <EmployeeSignIn onBack={onBack} />;
 
   return <div className="login-page">
-    {onBack ? <button className="account-link" onClick={onBack}>← Back to log in</button> :
-      !embedded && <p className="login-back"><a href="#/">&larr; Back to home</a></p>}
+    <p className="login-back">{onBack ? <button type="button" onClick={onBack}>← Back to log in</button> :
+      <a href="#/">&larr; Back to home</a>}</p>
     <h1 tabIndex={-1}>{method === 'cognito' ? 'Staff sign-in' : 'Employee log in'}</h1>
     <p className="login-lead">{method === 'cognito'
       ? 'Use your SR&C account to open the staff dashboard.'
@@ -124,7 +124,7 @@ type Challenge = {
   retry?: boolean;
 };
 
-function EmployeeSignIn({ onBack, embedded }: LoginOptions) {
+function EmployeeSignIn({ onBack }: LoginOptions) {
   const [username, setUsername] = useState('');
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
@@ -145,8 +145,8 @@ function EmployeeSignIn({ onBack, embedded }: LoginOptions) {
     // Returning staff and anyone retrying a code can start typing immediately.
     if (step === 'code' || (step === 'setup' && challenge?.retry)) codeInput.current?.focus();
     else heading.current?.focus();
-    if (!embedded) document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
-  }, [challenge, step, embedded]);
+    document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
+  }, [challenge, step]);
   useEffect(() => {
     if (!challenge) return;
     const timer = window.setTimeout(() => reset('Your sign-in expired. Enter your password again.'), challenge.expiresIn * 1000);
@@ -185,8 +185,8 @@ function EmployeeSignIn({ onBack, embedded }: LoginOptions) {
   }
 
   return <div className="login-page login-in-app">
-    {(!first || onBack || !embedded) && <p className="login-back">{first && !onBack ? <a href="#/">&larr; Back to home</a> :
-      <button type="button" disabled={busy} onClick={first ? onBack : cancel}>&larr; Back to log in</button>}</p>}
+    <p className="login-back">{first && !onBack ? <a href="#/">&larr; Back to home</a> :
+      <button type="button" disabled={busy} onClick={first ? onBack : cancel}>&larr; Back to log in</button>}</p>
     <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
       step === 'setup' ? 'Set up your app' : 'Enter your code'}</h1>
     <p className="login-lead" id="login-instructions">{first ? 'Use your staff username and password. Your manager sends your first sign-in details by email.' :
@@ -218,7 +218,7 @@ function EmployeeSignIn({ onBack, embedded }: LoginOptions) {
         {code && <p className="login-note" id="login-code-help">If the code changes, use the newest one. No text message is needed.</p>}
         <div id="login-error" role="alert">{error && <p className="login-error">{error}</p>}</div>
         <button className="login-submit" disabled={busy || !value || (first && !username.trim()) || (code && value.length !== 6)}
-          type="submit">{busy ? 'Checking…' : code ? 'Verify and log in' : first ? 'Continue' : 'Save and continue'}</button>
+          type="submit">{busy ? 'Checking…' : code ? 'Verify and log in' : first ? 'Log in' : 'Save and continue'}</button>
       </form>
       {first && <AuthenticatorGuide inApp />}
       <details className="login-help"><summary>Need help signing in?</summary>

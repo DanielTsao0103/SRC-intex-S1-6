@@ -8,9 +8,7 @@ import { Login } from '../public/Login';
 // VITE_REQUIRE_STAFF_LOGIN=false so the demo suites can exercise the synthetic pages.
 const required = import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false';
 
-export function StaffGate({ children, embedded = false, onSession }: {
-  children?: ReactNode; embedded?: boolean; onSession?: (active: boolean) => void;
-}) {
+export function StaffGate({ children }: { children?: ReactNode }) {
   const loginRoute = children === undefined;
   const checkSession = required || loginRoute;
   const publicAccounts = useSyncExternalStore(subscribeAuth, publicAccountsEnabled);
@@ -28,22 +26,20 @@ export function StaffGate({ children, embedded = false, onSession }: {
     // Replace the login entry so Back returns to the page visited before sign-in.
     if (!checked) return;
     if (loginRoute && user) {
-      // An overlay never added a history entry. Preserve the underlying public page for Back.
-      if (embedded) window.location.hash = '/admin';
-      else window.location.replace(takeStaffDestination());
+      window.location.replace(takeStaffDestination());
       return;
     }
-    if (embedded) return;
     // A session check can change the page heading without changing its hash.
     const heading = document.querySelector('main h1');
     if (heading) document.title = `${heading.textContent} | SR&C prototype`;
     if (user && showedForm.current) focusAdminHeading();
     showedForm.current = !user;
-  }, [loginRoute, checked, user, embedded]);
+  }, [loginRoute, checked, user]);
 
   if (!checkSession) return <>{children}</>;
   if (!checked) return <p className="login-page" role="status">Checking your sign-in…</p>;
-  if (!user && loginRoute && publicAccounts) return <PublicAccount embedded={embedded} onSession={onSession} />;
-  if (!user) return <Login embedded={embedded} />;
+  // Only the general login page offers registration. Admin bookmarks always require an employee.
+  if (!user && loginRoute && publicAccounts) return <PublicAccount />;
+  if (!user) return <Login />;
   return <>{children}</>;
 }

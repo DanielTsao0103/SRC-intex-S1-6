@@ -1,7 +1,6 @@
 import { SocialLinks } from '../components/SocialPresence';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { StaffGate } from '../routes/admin/StaffGate';
 import { DemoBanner } from './DemoBanner';
 import { useDemoState } from '../demo/state';
 import { safeHref, type SiteSettings } from '../editor/model';
@@ -44,14 +43,6 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const mainLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : [];
   const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : [];
   const [menuOpen, setMenuOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [hasProfile, setHasProfile] = useState(false);
-  const accountLabel = hasProfile ? 'My profile' : 'Log in';
-  function openAccount() {
-    if (preview) return;
-    setMenuOpen(false);
-    setAccountOpen(true);
-  }
   const [workOpen, setWorkOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDialogElement>(null);
@@ -61,7 +52,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     setMenuOpen(false);
     setWorkOpen(true);
   }
-  useEffect(() => { setMenuOpen(false); setWorkOpen(false); setAccountOpen(false); }, [path]);
+  useEffect(() => { setMenuOpen(false); setWorkOpen(false); }, [path]);
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!workOpen || !panel) return;
@@ -144,17 +135,14 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href="#/" title="Home"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span></a>
-      {path !== '/login' && <button type="button" className="account-open" aria-haspopup="dialog" onClick={openAccount}>{accountLabel}</button>}
+      <a className="logo" href="#/login" title="Log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> log in</span></a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
       <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
-        <span className="account-open">{accountLabel}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
-    {accountOpen && <AccountDialog close={() => setAccountOpen(false)} onSession={setHasProfile} />}
     {workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
       onCancel={event => { event.preventDefault(); setWorkOpen(false); }}
       onKeyDown={event => {
@@ -180,30 +168,9 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
-      ))}</nav>{path !== '/login' && <button type="button" className="staff-link account-link" aria-haspopup="dialog" onClick={openAccount}>{accountLabel}</button>}</div></div></div>
+      ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in (demo)' : 'Staff sign-in'}</a></div></div></div>
       <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Named contact: <mark className="needed">ADDITIONAL INFO NEEDED</mark></p></div>
       <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
   </div>;
-}
-
-/** Native dialog keeps the page, form values and scroll position in place during sign-in. */
-function AccountDialog({ close, onSession }: { close: () => void; onSession: (active: boolean) => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const dialog = ref.current!;
-    const body = dialog.ownerDocument.body;
-    const previous = body.style.overflow;
-    dialog.showModal();
-    body.style.overflow = 'hidden';
-    return () => {
-      dialog.close();
-      body.style.overflow = previous;
-    };
-  }, []);
-  return <dialog ref={ref} className="account-dialog" aria-label="SR&C account"
-    onCancel={event => { event.preventDefault(); close(); }}>
-    <button type="button" className="account-close" aria-label="Close account window" onClick={close}>×</button>
-    <StaffGate embedded onSession={onSession} />
-  </dialog>;
 }

@@ -103,7 +103,7 @@ def verify() -> None:
                 setup.click()
                 expect(page).to_have_url(f"{origin}/auth/enroll")
                 page.goto(f"{origin}/#/login?staffAuth=mfa_required")
-                expect(page.get_by_text("Your staff password and authenticator stay the same.", exact=False)).to_be_visible()
+                expect(page.get_by_text("Your password and authenticator stay the same.", exact=False)).to_be_visible()
                 expect(page.get_by_role("alert")).to_contain_text("authenticator app")
                 page.get_by_role("button", name="Continue to staff sign-in").click()
                 expect(page).to_have_url(f"{origin}/auth/login")
@@ -158,7 +158,7 @@ def verify() -> None:
                 def enter_password() -> None:
                     page.get_by_label("Username", exact=True).fill("SyntheticAdmin")
                     page.get_by_label("Password", exact=True).fill("Synthetic fixture only")
-                    page.get_by_role("button", name="Continue", exact=True).click()
+                    page.get_by_role("button", name="Log in", exact=True).click()
 
                 enter_password()
                 page.get_by_label("New password", exact=True).fill("New fixture only 2!")
