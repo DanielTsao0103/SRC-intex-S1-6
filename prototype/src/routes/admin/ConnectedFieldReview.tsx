@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentUser, subscribeAuth } from '../../data/authApi';
 import { api, ConnectionError, type Bootstrap, type ReviewEntry } from '../../field/connection';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { FieldTrainingSetup } from './FieldTrainingSetup';
 
 interface VisitPage extends Pick<Bootstrap, 'actorId' | 'staffId' | 'trainingRole'> {
@@ -29,6 +30,9 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
   const nextFocus = useRef<string | null>(null);
   const entries = page?.entries ?? [];
   const before = page?.nextBefore;
+  // A refresh can confirm a decision whose response was lost. Completed visits no longer need a warning.
+  const hasDraft = entries.some(entry => entry.reviewStatus === 'pending' && reasons[entry.revisionId]?.trim());
+  useDraftWarning(hasDraft, 'Leave and discard unsaved review reasons? Cancel to keep reviewing.');
 
   // A completed action can remove the focused button. Move to the newly loaded
   // visit or the next review only after React has rendered the new list.
@@ -140,8 +144,10 @@ function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: st
         entry.recorderId === page?.actorId ? <p>Another staff member must review your entry.</p>
           : entry.hasProtectedAttachments ? <p>This visit has protected attachments and needs the full consent/media review workflow.</p>
           : <>
-            <label>Review reason<textarea maxLength={700} disabled={busy} value={reasons[entry.revisionId] ?? ''}
+            <label>Review reason<textarea required aria-describedby={`reason-help-${entry.revisionId}`}
+              maxLength={700} disabled={busy} value={reasons[entry.revisionId] ?? ''}
               onChange={event => setReasons(old => ({ ...old, [entry.revisionId]: event.target.value }))} /></label>
+            <small id={`reason-help-${entry.revisionId}`}>Enter a reason before approving or rejecting this visit.</small>
             <div className="admin-actions">
               <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'approved')}>Approve saved visit</button>
               <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'rejected')}>Reject saved visit</button>

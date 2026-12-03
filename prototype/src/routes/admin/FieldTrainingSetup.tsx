@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { listAccounts, type StaffAccount } from '../../data/authApi';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { api } from '../../field/connection';
 import { Control, Panel } from './shared';
 
@@ -9,6 +10,10 @@ interface TrainingSetup {
   recorderId?: string;
   reviewerId?: string;
   project?: string;
+}
+
+function isEligible(account: StaffAccount): boolean {
+  return account.active && account.role === 'Editor' && /^training\./i.test(account.username);
 }
 
 const directory = <a href="#/admin/employees?task=directory">Employees &amp; roles</a>;
@@ -25,6 +30,9 @@ export function FieldTrainingSetup({ adminId }: { adminId: string }) {
   const [refresh, setRefresh] = useState(0);
   const [attempted, setAttempted] = useState(false);
 
+  useDraftWarning(Boolean((recorderId || reviewerId) && !setup?.configured),
+    'Leave and discard the training account choices? Cancel to keep editing.');
+
   useEffect(() => {
     let active = true;
     async function load() {
@@ -32,6 +40,10 @@ export function FieldTrainingSetup({ adminId }: { adminId: string }) {
         const saved = await api<TrainingSetup>('/field-training');
         const directoryAccounts = saved.enabled ? await listAccounts() : [];
         if (!active) return;
+        // A drop after sending can mean success. Trust the readback and retain only still-eligible choices.
+        const eligibleIds = new Set(directoryAccounts.filter(isEligible).map(account => account.id));
+        setRecorderId(id => !saved.configured && eligibleIds.has(id) ? id : '');
+        setReviewerId(id => !saved.configured && eligibleIds.has(id) ? id : '');
         setAccounts(directoryAccounts);
         setSetup(saved);
       } catch {
@@ -46,14 +58,10 @@ export function FieldTrainingSetup({ adminId }: { adminId: string }) {
     setLoadFailed(false);
     setSetup(null);
     setConfirmed(false);
-    setRecorderId('');
-    setReviewerId('');
     setRefresh(value => value + 1);
   }
 
-  const eligible = accounts.filter(account =>
-    account.active && account.role === 'Editor' && /^training\./i.test(account.username)
-  );
+  const eligible = accounts.filter(isEligible);
   const completePair = recorderId !== reviewerId && [recorderId, reviewerId].every(id =>
     eligible.some(account => account.id === id)
   );
