@@ -38,6 +38,8 @@
 
 **December 3 · On-canvas animation editing.** The [interaction and test notes](handoffs/2026-12-03-direct-motion.md) cover dragging Start and End, live inspector values, phone controls and the local save-to-visitor check. See the associated PR for release status.
 
+**December 3 · Simpler Website editor (local branch, not merged).** Adds Left, Center and Right placement, brand palette, font choices, four new section types, Before and after, and a Simple or Advanced switch. See the work log entry editor-simple-tools. Needs review and a hosted round trip test before release.
+
 **December 3 · Field app deployed to Beanstalk.** Migrations 102/103 are installed. Operational delivery remains disabled pending eligible accounts, MFA configuration and an approved project or business. See the [production release receipt](ai-work-log.md#2026-12-03t194200z-seth-field-production-release).
 
 **December 3 · AWS field release candidate reconciled.** The existing Beanstalk environment is healthy and serves the practice field app. The complete field release remains pending schema-owner review, verified live migration/configuration and hosted acceptance. See the [release preflight](ai-work-log.md#2026-12-03t184504z-seth-field-aws-release-preflight).

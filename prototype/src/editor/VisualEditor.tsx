@@ -16,6 +16,7 @@ import { readElement } from './CanvasTransform';
 import { useSelectionTools } from './SelectionTools';
 import { applyMotion, applyPositions, canCombine, independent, members, moveLayers } from './layerSelection';
 import { MotionInspector } from './MotionInspector';
+import { EditorModeContext } from './editorMode';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { focusAdminHeading } from '../app/focusAdminHeading';
@@ -37,6 +38,9 @@ import {
   availableSlug,
 } from './actions';
 import {
+  addableKinds,
+  blankSection,
+  kindNames,
   destinations,
   displayedSection,
   initialEditor,
@@ -133,6 +137,14 @@ function EditorCanvas() {
   const [width, setWidth] = useState(() => (narrowCanvas() ? 390 : 1280));
   const [inspect, setInspect] = useState(true);
   const [insert, setInsert] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [advanced, setAdvancedState] = useState(() => {
+    try { return localStorage.getItem('src-editor-advanced') === 'true'; } catch { return false; }
+  });
+  function setAdvanced(next: boolean): void {
+    setAdvancedState(next);
+    try { localStorage.setItem('src-editor-advanced', String(next)); } catch { /* private mode */ }
+  }
   const [feedback, setFeedback] = useState<{ message: string; saved?: boolean }>({ message: '' });
   const setNotice = (message: string) => setFeedback({ message });
   const [height, setHeight] = useState(() => (narrowCanvas() ? 844 : 900));
@@ -667,22 +679,8 @@ function EditorCanvas() {
   }
   function add(kind: Exclude<SectionKind, 'builtin'>): void {
     const id = `added-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const name = { text: 'Text section', photo: 'Photo story', cta: 'Call to action' }[kind];
-    const section: SectionData = {
-      id,
-      slot: id,
-      name,
-      kind,
-      fields: ['title', 'body', ...(kind === 'photo' ? ['image' as const] : [])],
-      title: 'A little care. A new possibility.',
-      body: 'Write your verified message here. Use fictional content while exploring this prototype.',
-      image: kind === 'photo' ? 'shoreline' : undefined,
-      button: kind === 'cta' ? 'Get involved' : undefined,
-      href: kind === 'cta' ? '#/work-with-us' : undefined,
-      hidden: false,
-      theme: 'light',
-      spacing: 'original',
-    };
+    const section: SectionData = blankSection(kind, id);
+    const name = section.name;
     changePage(pageId, (doc) => ({
       ...doc,
       sections: [...doc.sections.slice(0, index + 1), section, ...doc.sections.slice(index + 1)],
@@ -711,7 +709,8 @@ function EditorCanvas() {
     setNotice('Section removed from draft. Undo is available.');
   }
   return (
-    <div className="visual-editor" data-panel={panel} data-focused={focused}>
+    <EditorModeContext.Provider value={{ advanced }}>
+    <div className="visual-editor" data-panel={panel} data-focused={focused} data-advanced={advanced}>
       <header className="workspace-bar">
         <div className="editor-title-row">
           <Title>Website editor</Title>
@@ -725,6 +724,19 @@ function EditorCanvas() {
             {publication && !showPublication && !busy && !unconfirmed && <small>{publication}</small>}
           </div>
           <div className="editor-toolbar-actions">
+            <div className="mode-switch" data-view-only role="group" aria-label="Editing mode">
+              <button type="button" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>Simple</button>
+              <button type="button" aria-pressed={advanced} onClick={() => setAdvanced(true)}>Advanced</button>
+            </div>
+            <button
+              className="button-secondary"
+              aria-pressed={compare}
+              data-view-only
+              onClick={() => setCompare(!compare)}
+              title="Show the live page next to your changes"
+            >
+              Before and after
+            </button>
             <button
               className="button-secondary"
               disabled={!editable || !page.past.length}
@@ -984,14 +996,14 @@ function EditorCanvas() {
           {insert && (
             <div className="section-library">
               <h3>Insert after selection</h3>
-              {(['text', 'photo', 'cta'] as const).map((kind) => (
+              {addableKinds.map((kind) => (
                 <button
                   key={kind}
                   disabled={!editable}
                   className="button-secondary"
                   onClick={() => add(kind)}
                 >
-                  {kind === 'text' ? 'Text section' : kind === 'photo' ? 'Photo story' : 'Call to action'}{' '}
+                  {kindNames[kind]}{' '}
                   <span aria-hidden="true">+</span>
                 </button>
               ))}
@@ -1082,6 +1094,28 @@ function EditorCanvas() {
           >
             Skip preview to inspector
           </a>
+          {compare && (
+            <div className="compare-grid">
+              <div>
+                <h3 className="compare-label">Before: live page</h3>
+                <PreviewFrame width={width} height={height}>
+                  <Layout path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
+                    <RenderEditorPage id={pageId} document={page.published} />
+                  </Layout>
+                </PreviewFrame>
+              </div>
+              <div>
+                <h3 className="compare-label">After: your changes</h3>
+                <PreviewFrame width={width} height={height}>
+                  <Layout path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+                    <RenderEditorPage id={pageId} document={page.draft} />
+                  </Layout>
+                </PreviewFrame>
+              </div>
+            </div>
+          )}
+          {!compare && (
+          <>
           <PreviewFrame width={width} height={height} inspect={inspect && editable}
             tools={state.role === 'Viewer' ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
             <PreviewContext.Provider
@@ -1115,6 +1149,8 @@ function EditorCanvas() {
               </Layout>
             </PreviewContext.Provider>
           </PreviewFrame>
+          </>
+          )}
           {inline && (
             <CanvasText
               item={inline}
@@ -1198,7 +1234,7 @@ function EditorCanvas() {
             </label>
           )}
           {selectionTools}
-          {element && !element.screenReaderOnly && (
+          {advanced && element && !element.screenReaderOnly && (
             <MotionInspector
               key={[pageId, selected.id, element.id].join('/')}
               motion={override?.motion}
@@ -1310,7 +1346,7 @@ function EditorCanvas() {
                   } else setOverride(element.id, value);
                 }}
               />
-              <details className="inspector-fold">
+              {advanced && <details className="inspector-fold">
                 <summary>Align & space</summary>
                 <AlignmentTools
                   key={`${pageId}-${selected.id}-${element.id}`}
@@ -1321,7 +1357,7 @@ function EditorCanvas() {
                   readOnly={!editable}
                   arrange={arrangeElements}
                 />
-              </details>
+              </details>}
               <button
                 className="button-secondary"
                 disabled={!editable || !selected.elements?.[element.id]}
@@ -1485,6 +1521,8 @@ function EditorCanvas() {
                       <option value="original">Original design</option>
                       <option value="light">Light</option>
                       <option value="blue">Soft blue</option>
+                      <option value="sand">Sand</option>
+                      <option value="navy">Navy</option>
                     </select>
                   </label>
                   <label className="editor-field">
@@ -1629,5 +1667,6 @@ function EditorCanvas() {
         </aside>
       )}
     </div>
+    </EditorModeContext.Provider>
   );
 }
