@@ -134,7 +134,7 @@ def check(browser: Browser, origin: str) -> None:
     visitor.evaluate("window.scrollTo({top:0, behavior:'instant'})")
     visitor.wait_for_function("!document.getAnimations().some(a => a.id === 'editor-exit')")
     expect(visitor.locator('.hero-description')).to_have_css('animation-name', 'none')
-    expect(visitor.locator('.intro-section > .reveal')).to_have_css('transition-property', 'none')
+    expect(visitor.locator('.intro-section .mission-copy > .reveal')).to_have_css('transition-property', 'none')
     neighbor = visitor.locator('.hero-description [data-edit-id="learn-more-action"]')
     expect(neighbor).to_have_css('animation-name', 'arrive')
     # Its 100 ms delay plus 900 ms arrival can outlast the custom title.

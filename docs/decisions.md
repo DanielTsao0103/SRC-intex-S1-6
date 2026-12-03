@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Edit motion paths and groups on the canvas
+
+Keep the Mission scroll effect local to the intro. Use the existing page document for per-layer paths and section groups. Stack columns on smaller screens and keep the player still during use. See [Mission and editor verification](handoffs/2026-12-03-mission-studio.md).
+
 ## December 3, 2026 - Prepare the site to read scroll paths, groups and copies
 
 Keep animation paths and group membership in the existing versioned page document. Stage the optional overview video and reader first. The future community film remains a separate deliverable. See [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md).
