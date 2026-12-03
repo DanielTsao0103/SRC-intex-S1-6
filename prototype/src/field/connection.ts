@@ -44,6 +44,14 @@ export async function api<T>(path: string, body?: unknown, expectedStaffId?: str
 export const bootstrap = () => api<Bootstrap>('/field/bootstrap');
 export const captureSignature = (record: LocalRecord) => JSON.stringify({data:record.data,location:record.location,photos:record.photos?.map(p=>p.id),consent:record.consentEvidence,training:record.training});
 
+/** A receipt confirms only the exact capture saved before delivery. */
+export function deliveryReceipt(record: LocalRecord, job?: VisitJob): Receipt | undefined {
+  if (record.status === 'queued' && job?.receipt?.clientId === record.id &&
+      job.receipt.operationId === job.payload.operationId && job.signature === captureSignature(record)) {
+    return job.receipt;
+  }
+}
+
 export function trainingTarget(info: Bootstrap): Target | undefined {
   const [target] = info.targets;
   if (info.trainingRole === 'recorder' && info.targets.length === 1 && target.kind === 'project' && target.pillar === 'EDU') return target;

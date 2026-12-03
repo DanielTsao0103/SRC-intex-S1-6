@@ -538,6 +538,8 @@ Next: restore a working scoped migration login through the existing administrato
 
 **Confirmed request, December 2.** Dan authorized setting up recorder and reviewer access and documenting how to recover it. The course app uses an explicit Admin selection and a separate synthetic project. Staff use the existing login and password reset workflow. The public guide contains no reusable credentials. Real staff-to-project mappings still require operator review.
 
+**Receipt display, 2026-12-03.** The field card and send control use the same stored receipt and saved capture comparison. A changed capture requires a separate delivery. Staff decisions remain in Field review.
+
 ## 2026-12-03T02:49:34Z — Field publication verified
 
 **Verified result:** Drew's authorized publication completed through [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26), main `73561fb` and successful AWS code rollout. This supersedes the field task's prior local-only publication state. It does not approve or claim verified account mapping, field enablement, public data release or full field acceptance. [Release evidence](handoffs/2026-12-02-drew-field-database-connection.md).
