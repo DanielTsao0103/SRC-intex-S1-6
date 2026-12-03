@@ -78,7 +78,7 @@ export function CanvasPath({ node, peers, path, current, select, draft, preview,
   const { host, box } = useCanvasBox(node, true);
   const drag = useRef<Drag | null>(null);
   const exit = useRef(close);
-  exit.current = close;
+  exit.current = playing ? play : close;
   const displayed = draft ?? path;
   const active = displayed[current];
   usePose(node, active, path.unit, playing);
@@ -114,7 +114,12 @@ export function CanvasPath({ node, peers, path, current, select, draft, preview,
   const other = position(displayed[current === 'from' ? 'to' : 'from']);
   const compact = box.hostWidth < 400;
   const width = Math.min(box.hostWidth - 10, compact ? 346 : 382);
-  const toolbar = anchor(box, here.x, here.y, width, compact ? 88 : 72);
+  // A floating bar at End can cover the entire animation. During playback
+  // keep just Stop at the edge farther from the path, then restore the bar.
+  const toolbar = playing
+    ? { right: 6, top: (here.y + other.y) / 2 > (box.top + box.bottom) / 2
+        ? box.top + 6 : Math.max(box.top + 6, box.bottom - 56) }
+    : { ...anchor(box, here.x, here.y, width, compact ? 88 : 72), width };
   const same = here.x === other.x && here.y === other.y;
   const offscreen = here.x < 0 || here.x > box.hostWidth || here.y < box.top || here.y > box.bottom;
   const label = current === 'from' ? 'Start' : 'End';
@@ -184,7 +189,7 @@ export function CanvasPath({ node, peers, path, current, select, draft, preview,
         <button type="button" className="canvas-path-object" aria-label="Drag animation position"
           style={{ left: here.x, top: here.y, width: box.width, height: box.height }} {...handlers(current)} />
       </>}
-      <div className="motion-bar" style={{ ...toolbar, width }}>
+      <div className="motion-bar" style={toolbar} data-playing={playing}>
         <div className="motion-bar-row">
           {(['from','to'] as const).map(key => {
             const name = key === 'from' ? 'Start' : 'End';
@@ -203,8 +208,8 @@ export function CanvasPath({ node, peers, path, current, select, draft, preview,
           <button type="button" className="motion-done" onClick={close}>Done</button>
         </div>
         <div className="motion-readout">
-          <span>{note || (playing ? 'Playing motion' : hint)}</span>
-          {!playing && <span>X {active.x}{path.unit} · Y {active.y}{path.unit}</span>}
+          <span>{note || hint}</span>
+          <span>X {active.x}{path.unit} · Y {active.y}{path.unit}</span>
         </div>
       </div>
     </div>, host,

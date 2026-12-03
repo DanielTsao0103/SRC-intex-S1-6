@@ -91,3 +91,6 @@
 
 .editor-stage:not(:has(.canvas-path)) .motion-caption,
 .editor-stage:has(.canvas-path) .layout-caption { display: none; }
+
+.staff-site .visual-editor .motion-bar[data-playing=true] .motion-bar-row > :not(.motion-play),
+.motion-bar[data-playing=true] .motion-readout { display: none; }
