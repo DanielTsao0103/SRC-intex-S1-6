@@ -26,9 +26,10 @@ const spacing: Measurement[] = [
 ];
 
 /** Preserve partial numbers while typing. Clamp only on commit, so 1 can become 128. */
-function MeasurementInput({
+export function MeasurementInput({
   name,
   label,
+  ariaLabel = 'Element ' + label.toLowerCase(),
   step = 1,
   value,
   hint,
@@ -36,6 +37,7 @@ function MeasurementInput({
 }: {
   name: keyof ElementLayout;
   label: string;
+  ariaLabel?: string;
   step?: number;
   value?: number;
   hint?: number;
@@ -47,7 +49,7 @@ function MeasurementInput({
       {label}
       <input
         type="number"
-        aria-label={'Element ' + label.toLowerCase()}
+        aria-label={ariaLabel}
         min={layoutBounds[name][0]}
         max={layoutBounds[name][1]}
         step={step}

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { measurePhoto } from './photoFrame';
 import { createPortal } from 'react-dom';
 import { bounded, effectiveLayout, elementDeclarations, type ElementLayout } from './elementLayout';
 import { contentBox, peerElements, snapBox, measureGaps, formatMeasure, defaultCanvasOptions, type Guide, type Gap } from './alignment';
@@ -19,6 +20,7 @@ export function readElement(element:HTMLElement):ElementSelection {
  copy.querySelectorAll('br').forEach(node => node.replaceWith('\n'));
  const text = copy.textContent?.trim() || '';
  return {
+   photo: isImage ? measurePhoto(element as HTMLImageElement, style) : undefined,
    id: element.dataset.editId!, text, href: element.dataset.editField === 'button' ? undefined : element.getAttribute('href') || undefined,
    field: element.dataset.editField as ElementSelection['field'],
    kind: isImage ? 'image' : element.dataset.editKind === 'decoration' ? 'decoration' : 'text',

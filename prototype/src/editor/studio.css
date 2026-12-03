@@ -210,3 +210,20 @@
 
 .staff-site .visual-editor .editor-field .editor-field-error { color: #9a3718; font-weight: 600; }
 .staff-site .visual-editor .editor-field [aria-invalid=true] { border-color: #b34821; }
+
+.visual-editor .photo-framing { min-width: 0; padding: 0; border: 0; margin: 16px 0; }
+.visual-editor .photo-framing legend span { text-transform: capitalize; margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 450; }
+.staff-site .visual-editor .photo-framing p { margin: 6px 0 10px; }
+.staff-site .visual-editor button.focal-picker {
+  display: block; position: relative; width: 100%; padding: 0; margin: 0 auto 12px; border: 0;
+  overflow: hidden; border-radius: 8px; background: #efeff3; cursor: crosshair; touch-action: pan-y pinch-zoom;
+}
+.visual-editor .focal-picker img { display: block; width: 100%; height: auto; pointer-events: none; }
+.visual-editor .focal-picker span { position: absolute; pointer-events: none; box-sizing: border-box; }
+.visual-editor .focal-crop { border: 2px solid #fff; box-shadow: 0 0 0 500px #1019278f, inset 0 0 0 1px #142034aa; }
+.visual-editor .focal-point {
+  width: 18px; height: 18px; transform: translate(-50%,-50%); border: 3px solid white;
+  border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 1px #182434, 0 1px 4px #152033;
+}
+.visual-editor .focal-source { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
+.staff-site .visual-editor .focal-source button { min-height: 34px; font-size: 12px; padding: 6px 8px; }

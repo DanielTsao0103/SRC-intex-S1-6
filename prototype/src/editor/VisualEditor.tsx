@@ -49,8 +49,9 @@ import { PreviewContext, type ElementSelection } from './PageComposer';
 import { PreviewFrame } from './PreviewFrame';
 import { timestamp, Title } from '../routes/admin/shared';
 import { CanvasSettings } from './CanvasSettings';
-import { PhotoReview } from './PhotoReview';
+import { PhotoFraming } from './PhotoFraming';
 import { replacePhoto } from './photoFrame';
+import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
 import './editor.css';
 import './studio.css';
@@ -1178,6 +1179,17 @@ function EditorCanvas({ images }: { images?: string[] }) {
               </p>
             </div>
           )}
+          {element?.photo && (selected.image === undefined || element.photo.id === selected.image) &&
+            (!images || images.includes(element.photo.id) || pending.some((s) => s.id === selected.id)) && (
+              <PhotoFraming
+                key={[pageId, selected.id, element.photo.id, breakpointFor(width)].join('/')}
+                photo={element.photo}
+                breakpoint={breakpointFor(width)}
+                value={selected.elements?.[element.id]}
+                disabled={!editable}
+                change={(value) => setOverride(element.id, value)}
+              />
+            )}
           {(!element || element.kind === 'image') &&
             (selected.fields.includes('image') ||
               catalog.some((item) => item.kind === 'image') ||
@@ -1200,7 +1212,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   apply={(image) => {
                     if (image === selected.image) return;
                     update(replacePhoto(selected, image));
-                    setNotice('Photo updated in the draft.');
+                    setNotice('Photo updated in the draft. Undo restores the previous photo and framing.');
                   }}
                 />
               </details>
