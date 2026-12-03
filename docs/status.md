@@ -868,3 +868,7 @@ Drew explicitly requested main publication of the initial field connection. Late
 ## 2026-12-03T03:09:16Z - Daniel - published staff login
 
 Verified during the December 2 check that the production staff setup endpoint returned ready and the load balancer served HTTP only. The domain’s certificate was pending validation. Three sign-in attempts in the preceding two-hour log window returned 401, with no username in the access logs. Secure browser authentication as SRCAdmin remains unverified. The password secret’s description records an earlier successful comparison with the active database account. The DNS validation record is prepared in the course portal and awaits publication. Group 1-06 can access the course DNS portal using the instructor-supplied shared credentials. [IS 404 Lab 6, section 2](https://byu.instructure.com/courses/36707/pages/lab-6-instructions#lab-6-section-2) · [Staff workflow verification](handoffs/2026-12-02-aws-vertical-slice-validation.md).
+
+## 2026-12-03T03:28:59Z - Live HTTPS and staff login verified
+
+**Verified result.** The public SR&C website redirects HTTP to HTTPS. The database and staff setup endpoints returned 200 over verified TLS. Daniel's existing `SRCAdmin` account signed in through the published login form, opened the protected employee directory, and retained Admin access after a full reload. This supersedes the earlier pending certificate and login entry. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
