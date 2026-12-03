@@ -5,12 +5,14 @@ import { captureLocation, compressPhoto, consentIssues, MAX_PHOTOS, type Capture
 import { CaptureFields } from './CaptureFields';
 import { RecordCard } from './RecordCard';
 import { captureIssues } from './validation';
+import { deliveryReceipt, readJobs, type VisitJob } from './connection';
 import { VisitConnection } from './VisitConnection';
 
 export type FieldView = 'records' | 'new' | 'queue' | 'missing';
 
 export function Records({ view = 'records', navigate = () => {} }: { view?: FieldView; navigate?: (view: FieldView) => void }) {
   const [records, setRecords] = useState<LocalRecord[]>([]);
+  const [jobs, setJobs] = useState<VisitJob[]>([]);
   const [draft, setDraft] = useState(freshFieldDraft);
   const [editingSnapshot, setEditingSnapshot] = useState<LocalRecord | null>(null);
   const editing = editingSnapshot?.id;
@@ -83,7 +85,15 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
   useEffect(() => {
     let active = true;
     setLoading(true); setReadFailed(false);
-    readRecords().then(items => { if (active) setRecords(items); })
+    readRecords().then(async items => {
+      // Restore receipts offline. A missing delivery store must not block access to local drafts.
+      const hasVisits = items.some(item => item.data.entryType === 'visit');
+      const savedJobs = hasVisits ? await readJobs().catch(() => []) : [];
+      if (active) {
+        setRecords(items);
+        setJobs(savedJobs);
+      }
+    })
       .catch(() => { if (active) { setReadFailed(true); setError('Could not read this browser’s records. Retry reading without clearing browser data.'); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -150,7 +160,13 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       const updated = await setRecordTrashed(record.id, record.localVersion ?? record.savedAt, trashed);
       applySave({ record: updated });
       if (editing === record.id) resetCaptureForm();
-      setMessage(trashed ? 'Moved to Trash. The entry and photos are retained; restore it from Trash on Records.' : 'Entry restored as a local draft with its photos. Review it before queuing again.');
+      if (trashed) {
+        setMessage('Moved to Trash. The entry and photos are retained. Restore it from Trash on Records.');
+      } else if (receiptFor(updated)) {
+        setMessage('Restored this device copy. This version was already delivered for staff review.');
+      } else {
+        setMessage('Entry restored as a local draft with its photos. Review it before queuing again.');
+      }
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not update Trash. The saved entry is unchanged.'); }
     finally { saving.current = false; setBusy(false); notice.current?.focus(); }
   }
@@ -173,7 +189,9 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
   const unresolvedConsent = draft.entryType === 'story' || photos.length > 0 ? consentIssues(draft.consents, evidence, peopleComplete, freshFieldDraft().date) : [];
   const activeRecords = records.filter(record => !record.trashedAt);
   const trashedRecords = records.filter(record => record.trashedAt);
-  const queued = activeRecords.filter(record => record.status === 'queued');
+  const jobsById = new Map(jobs.map(job => [job.recordId, job]));
+  const receiptFor = (record: LocalRecord) => deliveryReceipt(record, jobsById.get(record.id));
+  const queued = activeRecords.filter(record => record.status === 'queued' && !receiptFor(record));
   return <section className="records" aria-label="Field records workspace">
     <nav className="field-navigation" aria-label="Field navigation"><a href="#/field" aria-current={view === 'records' ? 'page' : undefined}>Records</a><a href="#/field/queue" aria-current={view === 'queue' ? 'page' : undefined}>Review &amp; send ({queued.length})</a></nav>
     <p className="testing">Practice version: use fictional names and non-identifying test photos only. Saved drafts and location are visible to anyone using this browser. The optional database test connection is available in Review & send.</p>
@@ -184,14 +202,14 @@ export function Records({ view = 'records', navigate = () => {} }: { view?: Fiel
       <p>Saved records stay on this browser. Delivery and staff approval are separate steps.</p><a className="new-entry-link" href="#/field/new" onClick={() => {
         if (!dirty && !processing && !busy) resetCaptureForm();
       }}>{dirty ? 'Resume unsaved entry' : '+ New'}</a>
-      {loading ? <p role="status">Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records yet.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} />)}</ul>}
+      {loading ? <p role="status">Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records yet.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} receipt={receiptFor(record)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} />)}</ul>}
     </div>}
     {view === 'records' && !loading && !readFailed && <details className="trash-records"><summary>Trash ({trashedRecords.length})</summary><p>Entries and photos stay on this browser. Restore returns an entry to draft, without queuing or sending it.</p>{trashedRecords.length === 0 ? <p>Trash is empty.</p> : <ul className="saved-records">{trashedRecords.map(record => <RecordCard key={record.id} record={record} issues={[]} disabled={dirty || busy || processing} onEdit={() => {}} onRestore={() => void trash(record, false)} />)}</ul>}</details>}
     {view === 'queue' && <div>
       <h2>Review before sending</h2><p>Check saved information and resolve missing fields before adding a draft to the local queue. Queuing does not submit it for staff review.</p>
       <p className="testing">Full delivery is still under development. The separate connection below supports text-only test visits; other entries remain local.</p>
-      <VisitConnection records={records} disabled={loading || readFailed || dirty || busy || processing} />
-      {loading ? <p>Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records to review.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} onQueue={() => void queue(record)} />)}</ul>}
+      <VisitConnection records={records} jobs={jobs} setJobs={setJobs} onQueued={applySave} disabled={loading || readFailed || dirty || busy || processing} />
+      {loading ? <p>Reading saved records…</p> : readFailed ? null : activeRecords.length === 0 ? <p>No saved records to review.</p> : <ul className="saved-records">{activeRecords.map(record => <RecordCard key={record.id} record={record} receipt={receiptFor(record)} otherVersion={records.find(item => item.id === record.conflictOf) ?? records.find(item => item.conflictOf === record.id)} issues={issuesFor(record)} disabled={dirty || busy || processing} onEdit={() => edit(record)} onTrash={() => void trash(record, true)} onQueue={() => void queue(record)} />)}</ul>}
     </div>}
     <div hidden={view !== 'new'}>
     <h3 id="entry-title" ref={heading} tabIndex={-1}>{editing ? 'Edit local draft' : 'New local draft'}</h3>

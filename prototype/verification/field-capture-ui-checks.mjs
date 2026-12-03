@@ -7,6 +7,7 @@ const asset = html.match(/<script[^>]*src="([^"]+)"/)?.[1];
 assert.ok(asset, 'Built field entry script is required');
 const source = readFileSync(new URL(asset, new URL('../dist/field/', import.meta.url)), 'utf8');
 const rows = new Map();
+const jobs = new Map();
 let failSave = false, failRead = false, w, d, dom;
 const settle = () => new Promise(resolve => setTimeout(resolve, 25));
 async function until(check) {
@@ -23,18 +24,19 @@ async function open() {
   w.createImageBitmap = async () => ({ width: 1600, height: 1200, close() {} });
   w.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {}, drawImage() {} });
   w.HTMLCanvasElement.prototype.toBlob = function(callback, type) { callback(new Blob(['compressed-test-photo'], { type })); };
-  w.indexedDB = { open() {
+  w.indexedDB = { open(name) {
+    const store = name === 'src-field-connection' ? jobs : rows;
     const db = { close() {}, transaction() {
       const tx = { abort() { tx.cancelled = true; queueMicrotask(() => tx.onabort()); }, objectStore() { return {
-        getAll() { if (failRead) tx.readFailed = true; return { result: [...rows.values()].map(row => structuredClone(row)) }; },
-        get(id) { const request = { result: structuredClone(rows.get(id)) }; queueMicrotask(() => request.onsuccess()); return request; },
+        getAll() { if (failRead) tx.readFailed = true; return { result: [...store.values()].map(row => structuredClone(row)) }; },
+        get(id) { const request = { result: structuredClone(store.get(id)) }; queueMicrotask(() => request.onsuccess()); return request; },
         put(record) { tx.record = structuredClone(record); },
       }; } };
       setTimeout(() => {
         if (tx.cancelled) return;
         if (tx.readFailed) { tx.error = new Error('Device read failed'); tx.onabort(); }
         else if (tx.record && failSave) { tx.error = new Error('Quota exceeded'); tx.onabort(); }
-        else { if (tx.record) rows.set(tx.record.id, tx.record); tx.oncomplete(); }
+        else { if (tx.record) store.set(tx.record.recordId ?? tx.record.id, tx.record); tx.oncomplete(); }
       }, 0);
       return tx;
     } };
@@ -211,3 +213,60 @@ console.log('PASS Trash/Restore: failed write preserves active record; queued en
 console.log('PASS built field UI: GPS denial, photo/zero/consent persistence, failed-save recovery, stable IDs, separate views preserve inputs and conflicting edits persist both photo-bearing versions. API/codec/IDB doubles only.');
 console.log('PASS ten photo-bearing drafts queued/reopened locally, queue failure leaves saved work intact, queued edits return to draft; photo delivery remains unavailable. Test doubles, not airplane-mode/server acceptance.');
 console.log('PASS failed reads do not pretend storage is empty, pause writes and recover on retry without deleting records.');
+
+// A persisted training receipt follows only the matching saved capture, including offline reopens.
+rows.clear();
+await open();
+w.location.hash = '/field/queue'; await settle();
+w.fetch = async (path, options) => {
+  if (path === '/api/v1/field/bootstrap') return Response.json({
+    staffId: '100', actorId: '101', trainingRole: 'recorder',
+    targets: [{ kind: 'project', id: '30', name: 'Fictional training project', pillar: 'EDU' }],
+  });
+  if (path === '/api/v1/session') return Response.json({ authenticated: true, user: { id: '100' }, csrfToken: 'fixture' });
+  assert.equal(path, '/api/v1/field-entries/sync');
+  const { clientId, operationId } = JSON.parse(options.body);
+  return Response.json({ clientId, operationId, entryId: '4', revisionId: '9', version: 1, reviewStatus: 'pending' });
+};
+const card = () => d.querySelector('.saved-records > li');
+await click(button('Check database connection'));
+await click(button('Queue training visit'));
+assert.match(card().textContent, /Queued locally/);
+await click(button('Send training visit'));
+await until(() => card().textContent.includes('Delivered for staff review'));
+assert.ok(button('This saved version was delivered').disabled);
+assert.doesNotMatch(card().textContent, /Queued|Check delivery/);
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(0\)/);
+dom.window.close();
+await open(); // Default fetch throws. Reading the saved receipt must work offline.
+assert.match(card().textContent, /Receipt for revision 9/);
+w.location.hash = '/field/queue'; await settle();
+assert.doesNotMatch(card().textContent, /Queued|Check delivery/);
+dom.window.close();
+// Trash changes only the local state. It must not erase an acknowledged delivery.
+await open();
+await click(button('Move to Trash'));
+dom.window.close();
+await open();
+await click(button('Restore entry'));
+assert.match(card().textContent, /Receipt for revision 9/);
+assert.match(d.body.textContent, /already delivered/i);
+dom.window.close();
+await open();
+w.location.hash = '/field/queue'; await settle();
+assert.match(card().textContent, /Delivered for staff review/);
+assert.doesNotMatch(card().textContent, /Add to local queue|Queued locally/);
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(0\)/);
+assert.equal(jobs.size, 1);
+dom.window.close();
+console.log('PASS restoring an unchanged delivered visit offline preserves the receipt without another send.');
+
+const [savedVisit] = rows.values();
+savedVisit.status = 'queued';
+savedVisit.data.note += ' (newer edit)';
+await open();
+assert.match(card().textContent, /Queued locally/);
+assert.doesNotMatch(card().textContent, /Delivered for staff review/);
+assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(1\)/);
+dom.window.close();
+console.log('PASS training receipt updates both views immediately and offline after reload. Changed versions remain queued.');

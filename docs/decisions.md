@@ -520,6 +520,10 @@ Next: restore a working scoped migration login through the existing administrato
 
 
 
+## Inquiry staff follow-up — 2026-12-03
+
+**Implementation choice for review.** Extend the initial Work With Us status workflow with active Admin and Editor ownership, append-only dated notes and inquiry-specific contact links. Reuse the disabled domain identity for staff attribution, preserving existing staff permissions and the visitor’s original answers. Keep contact retirement reversible for administrators. Record a manual reply explicitly, independently of notes and workflow status. [Implementation and verification](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up)
+
 ## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
 
 **Confirmed request:** Drew authorizes setting up the field connection and reports no known teammate building its submission/photo API. **Implemented local choice:** reuse the existing staff router, pool, schema and grants; begin with text-only visit delivery and private independent review. The server stays disabled until the owner supplies an explicit one-to-one staff/domain-account map and enables the test configuration. This mapping is an implementation proposal requiring owner verification before enablement, not a new approved identity schema or a claim of deployed support. Keep other capture types/media blocked until their contracts are mapped; preserve the original complete acceptance checklist. [Details](handoffs/2026-12-02-drew-field-database-connection.md).
@@ -530,6 +534,12 @@ Next: restore a working scoped migration login through the existing administrato
 **Confirmed decision:** Drew authorizes publishing the task branch through PR checks to main. This supersedes the earlier local-only/publication pause for the field connection. Main's existing automatic deployment is expected; retain default-off feature configuration and do not infer permission to enable mappings, change database permissions, or publish field data.
 
 
+## Field training access
+
+**Confirmed request, December 2.** Dan authorized setting up recorder and reviewer access and documenting how to recover it. The course app uses an explicit Admin selection and a separate synthetic project. Staff use the existing login and password reset workflow. The public guide contains no reusable credentials. Real staff-to-project mappings still require operator review.
+
+**Receipt display, 2026-12-03.** The field card and send control use the same stored receipt and saved capture comparison. A changed capture requires a separate delivery. Staff decisions remain in Field review.
+
 ## 2026-12-03T02:49:34Z — Field publication verified
 
 **Verified result:** Drew's authorized publication completed through [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26), main `73561fb` and successful AWS code rollout. This supersedes the field task's prior local-only publication state. It does not approve or claim verified account mapping, field enablement, public data release or full field acceptance. [Release evidence](handoffs/2026-12-02-drew-field-database-connection.md).
@@ -537,6 +547,10 @@ Next: restore a working scoped migration login through the existing administrato
 ## 2026-12-03T03:28:59Z - Daniel - publish HTTPS for staff sign-in
 
 **Confirmed decision.** Daniel authorized publishing the course DNS validation record and enabling HTTPS for the live staff site. The deployment readiness check now uses the public HTTPS hostname. The DNS validation record stays in place for certificate renewal. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
+
+## Staff queue counts and account navigation
+
+**Implementation choice for review, December 2.** Use the same active inquiry rows, status and reply-deadline rules for queue links and counts. Show no estimated field count until that source is connected. Keep the existing direct sign-in destination and give My account its own settings view. CRM04 still needs team confirmation of the business calendar.
 
 ## 2026-12-03T03:39:21Z - Staff login destination
 
@@ -551,3 +565,7 @@ Next: restore a working scoped migration login through the existing administrato
 **Implementation choice for review.** Use the existing personal media consent grant for final, audited withdrawal by an Admin. The [scope and tests](handoffs/2026-12-03-media-consent.md) exclude field-linked grants, the operator-managed library and any inference about licensed or previously supplied photos. The public eligibility check must still apply when an old revision is restored.
 
 **Follow-up for review.** Apply the hosted editor’s existing linked-history restriction to duplication. Saving a copy from a stored source requires a current, unlinked source revision. See [the combined check](handoffs/2026-12-03-media-consent.md#linked-page-copies).
+
+### 2026-12-03T05:21:29Z · Field receipts after recovery
+
+**Implementation decision for Daniel’s QA request.** Local queue membership changes on restore. Match a saved receipt against the record, operation and exact capture to distinguish a delivered copy from a new draft. Keep changed data eligible for a separate revision. [Recovery procedure](handoffs/field-training-access.md#recover-a-delivered-visit).

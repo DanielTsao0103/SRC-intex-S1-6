@@ -8,7 +8,20 @@ export const liveInquiries = import.meta.env?.VITE_WORK_WITH_US_API === 'true';
 export const secureInquiries = () => window.location.protocol === 'https:';
 export const liveInquiryApi = () => createInquiryApi(createApiClient({ origin: window.location.origin, csrfToken: currentCsrfToken }));
 
+export interface ContactDetails { name: string; email: string; phone: string }
+export type InquiryChange =
+  | { kind: 'status'; status: InquiryStatus }
+  | { kind: 'response' }
+  | { kind: 'owner'; ownerStaffId: string | null }
+  | { kind: 'notes'; body: { text: string }; key: string }
+  | { kind: 'contacts'; body: ContactDetails; key: string }
+  | { kind: 'contactState'; id: string; archived: boolean };
+
 export interface StaffInquiry {
+  responseRecordedAt?: string | null;
+  owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
+  notes?: { number: number; actor: string; at: string; text: string }[];
+  contacts?: (ContactDetails & { id: string; archived: boolean })[];
   id: string; type: InquiryType; name: string; status: InquiryStatus;
   pillars: string[]; owner: string; received: string; archived: boolean; overdue: boolean; original?: InquirySubmission; history?: HistoryLine[];
 }
@@ -17,10 +30,32 @@ function decodeItem(value: unknown): StaffInquiry {
       typeof value.name !== 'string' || typeof value.owner !== 'string' || typeof value.archived !== 'boolean' || typeof value.overdue !== 'boolean' ||
       !statuses.some(status => status === value.status) || typeof value.received !== 'string' || !Number.isFinite(Date.parse(value.received)) ||
       !Array.isArray(value.pillars) || !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
+  if (value.original !== undefined && (
+    !(value.responseRecordedAt === null || (typeof value.responseRecordedAt === 'string' && Number.isFinite(Date.parse(value.responseRecordedAt)))) ||
+    !Array.isArray(value.owners) || !value.owners.every(o => isRecord(o) && typeof o.id === 'string' && typeof o.name === 'string') ||
+    !(value.ownerStaffId === null || typeof value.ownerStaffId === 'string') || typeof value.hasOwner !== 'boolean' ||
+    !Array.isArray(value.contacts) || !value.contacts.every(c => isRecord(c) && typeof c.id === 'string' &&
+      typeof c.name === 'string' && typeof c.email === 'string' && typeof c.phone === 'string' && typeof c.archived === 'boolean') ||
+    !Array.isArray(value.notes) || !value.notes.every(n => isRecord(n) && Number.isInteger(n.number) &&
+      typeof n.text === 'string' && typeof n.actor === 'string' && typeof n.at === 'string' && Number.isFinite(Date.parse(n.at)))
+  )) throw new Error('Invalid inquiry follow-up.');
   return value as unknown as StaffInquiry;
 }
+export interface InquirySummary { volunteers: number; giving: number; overdue: number }
+
+function decodeCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error('Invalid inquiry count.');
+  return value;
+}
+
 export function createInquiryApi(client: ApiClient) {
   return {
+    summary(signal?: AbortSignal): Promise<ApiResponse<InquirySummary>> {
+      return client.request({ path: '/api/v1/inquiry-summary', signal, decode: value => {
+        if (!isRecord(value)) throw new Error('Invalid inquiry summary.');
+        return { volunteers: decodeCount(value.volunteers), giving: decodeCount(value.giving), overdue: decodeCount(value.overdue) };
+      } });
+    },
     submit(submission: InquirySubmission, idempotencyKey: string, signal?: AbortSignal): Promise<ApiResponse<InquiryCreated>> {
       return client.request({ path: '/api/v1/inquiries', method: 'POST', publicInquiry: true,
         body: submission, idempotencyKey, signal, decode: value => {
@@ -40,8 +75,20 @@ export function createInquiryApi(client: ApiClient) {
     get(id: string, signal?: AbortSignal) {
       return client.request({ path: `/api/v1/inquiries/${id}`, signal, decode: decodeItem });
     },
-    update(id: string, status: InquiryStatus, etag: string) {
-      return client.request({ path: `/api/v1/inquiries/${id}`, method: 'PATCH', body: { status }, etag, decode: decodeItem });
+    update(id: string, change: InquiryChange, etag: string) {
+      const path = `/api/v1/inquiries/${id}`;
+      const shared = { etag, decode: decodeItem };
+      if (change.kind === 'contacts' || change.kind === 'notes') {
+        return client.request({ ...shared, path: `${path}/${change.kind}`, method: 'POST',
+          body: change.body, idempotencyKey: change.key });
+      }
+      if (change.kind === 'contactState') {
+        return client.request({ ...shared, path: `${path}/contacts/${encodeURIComponent(change.id)}`, method: 'PATCH',
+          body: { archived: change.archived } });
+      }
+      const body = change.kind === 'status' ? { status: change.status } :
+        change.kind === 'response' ? { staffResponse: true } : { ownerStaffId: change.ownerStaffId };
+      return client.request({ ...shared, path, method: 'PATCH', body });
     },
     archive(id: string, etag: string) {
       return client.request({ path: `/api/v1/inquiries/${id}`, method: 'DELETE', etag, decode: () => undefined });

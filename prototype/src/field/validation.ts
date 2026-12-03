@@ -6,7 +6,7 @@ import type { LocalRecord } from './storage';
 export function captureIssues(record: LocalRecord, today: string): string[] {
   const issues: string[] = [];
   const data = record.data;
-  if (!(fieldProjects as readonly string[]).includes(data.project)) issues.push('Choose a practice project or business.');
+  if (record.training ? !data.project.trim() : !(fieldProjects as readonly string[]).includes(data.project)) issues.push('Choose a practice project or business.');
   if (!['Education', 'Basic human needs', 'Job creation'].includes(data.pillar)) issues.push('Choose a pillar.');
   if (!(fieldTypes as readonly string[]).includes(data.entryType)) issues.push('Choose a supported entry type.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) || Number.isNaN(Date.parse(data.date)) || new Date(data.date).toISOString().slice(0, 10) !== data.date) issues.push('Enter a valid observation date.');

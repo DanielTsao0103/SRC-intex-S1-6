@@ -58,11 +58,46 @@ try {
   await assert.rejects(pages.read('page-1'), e => e.kind === 'invalid-response');
   const anonymous = createApiClient({ origin: 'https://example.test', fetcher: async () => { throw Error('Must not send protected mutation'); } });
   await assert.rejects(anonymous.request({ path: '/api/v1/pages', method: 'POST', idempotencyKey: key, decode: x => x }), /CSRF/);
+  const totals = { volunteers: 0, giving: 3, overdue: 1 };
+  const inquiries = createInquiryApi(client);
+  response = () => Response.json({ data: { ...totals, unrelated: 'omitted' } });
+  assert.deepEqual((await inquiries.summary()).data, totals);
+  assert.equal(new URL(requests.at(-1).url).pathname, '/api/v1/inquiry-summary');
+  for (const giving of [-1, 1.2, '1', undefined, null, Number.MAX_SAFE_INTEGER + 1]) {
+    response = () => Response.json({ data: { ...totals, giving } });
+    await assert.rejects(inquiries.summary(), e => e.kind === 'invalid-response');
+  }
   const publicClient = createApiClient({ origin: 'https://example.test', fetcher: async (_url, init) => {
     assert.equal(init.headers.has('X-CSRF-Token'), false);
     return new Response(JSON.stringify({ data: { id: 'inquiry-1', receivedAt: '2026-12-01T00:00:00Z', status: 'New', privateField: 'not returned' } }), { headers: { 'Content-Type': 'application/json' } });
   } });
   assert.equal((await createInquiryApi(publicClient).submit({ message: 'Fictional contract test' }, key)).data.privateField, undefined);
+  const inbox = createInquiryApi(client);
+  const record = { id: 'INQ-1', type: 'business', name: 'Fictional tester', owner: 'Staff',
+    received: '2026-12-01T10:00:00Z', status: 'New', archived: false, overdue: false, pillars: ['Education'],
+    original: {}, responseRecordedAt: null, contacts: [], notes: [], owners: [{ id: '4', name: 'Staff' }], ownerStaffId: '4', hasOwner: true };
+  response = () => new Response(JSON.stringify({ data: record }), { headers: { 'Content-Type': 'application/json', ETag: '"v2"' } });
+  for (const [change, method, suffix, body] of [
+    [{ kind: 'response' }, 'PATCH', '', { staffResponse: true }],
+    [{ kind: 'owner', ownerStaffId: '4' }, 'PATCH', '', { ownerStaffId: '4' }],
+    [{ kind: 'owner', ownerStaffId: null }, 'PATCH', '', { ownerStaffId: null }],
+    [{ kind: 'notes', body: { text: 'Recorded' }, key }, 'POST', '/notes', { text: 'Recorded' }],
+    [{ kind: 'contacts', body: { name: 'Fictional contact' }, key }, 'POST', '/contacts', { name: 'Fictional contact' }],
+    [{ kind: 'contactState', id: 'CONTACT-1', archived: true }, 'PATCH', '/contacts/CONTACT-1', { archived: true }],
+  ]) {
+    const saved = await inbox.update('INQ-1', change, '"v1"');
+    assert.equal(saved.etag, '"v2"');
+    const { url, init } = requests.at(-1);
+    assert.equal(url, 'https://example.test/api/v1/inquiries/INQ-1' + suffix);
+    assert.equal(init.method, method);
+    assert.deepEqual(JSON.parse(init.body), body);
+    assert.equal(init.headers.get('If-Match'), '"v1"');
+    assert.equal(init.headers.get('X-CSRF-Token'), 'csrf-fixture');
+    if (method === 'POST') assert.equal(init.headers.get('Idempotency-Key'), key);
+  }
+  response = () => new Response(JSON.stringify({ data: { ...record, notes: [{ at: 'bad date' }] } }),
+    { headers: { 'Content-Type': 'application/json' } });
+  await assert.rejects(inbox.get('INQ-1'), e => e.kind === 'invalid-response');
   const networkClient = createApiClient({ origin: 'https://example.test', fetcher: async () => { throw Error('network failure'); } });
   await assert.rejects(networkClient.request({ path: '/api/v1/pages', decode: x => x }), e => e.kind === 'network');
   const blockedFetch = (_url, init) => new Promise((_resolve, reject) => {

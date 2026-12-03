@@ -119,14 +119,16 @@ test('Work With Us persists consented intake, audited status and archive through
     method, headers: { origin, 'content-type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  const users = {};
+  const users = {}, staff = {};
   for (const role of ['Admin', 'Editor', 'Viewer']) {
     const username = 'Inquiry' + role + randomBytes(3).toString('hex');
     const password = randomBytes(24).toString('hex');
     assert.equal((await createAccount(db.query, { username, password, role })).ok, true);
     const logged = await request('POST', '/session/login', {}, { username, password });
     assert.equal(logged.status, 200);
-    users[role] = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': (await logged.json()).csrfToken };
+    const login = await logged.json();
+    users[role] = { cookie: logged.headers.get('set-cookie').split(';')[0], 'x-csrf-token': login.csrfToken };
+    staff[role] = login.user;
   }
   const payload = { type: 'university', name: 'Synthetic tester', email: 'test@example.invalid', phone: '',
     country: 'Solomon Islands', individual: false, organization: 'Test org and role', pillars: ['Education'],
@@ -176,10 +178,139 @@ test('Work With Us persists consented intake, audited status and archive through
       (SELECT count(*)::int FROM src_course.audit_event WHERE object_ref=q.inquiry_ref AND action='archive' AND actor_account_id IS NOT NULL) AS audits
     FROM src_course.inquiry q JOIN src_course.inquiry_revision r USING (inquiry_id) WHERE q.inquiry_ref=$1`, [receipt.id]);
   assert.deepEqual(persisted, { archived: true, row_version: 3, message: payload.message, events: 2, audits: 1 });
+  assert.equal((await request('GET', '/inquiry-summary')).status, 401);
+  async function summary(user) {
+    const response = await request('GET', '/inquiry-summary', user);
+    assert.equal(response.status, 200, await response.clone().text());
+    assert.match(response.headers.get('cache-control'), /no-store/);
+    return (await response.json()).data;
+  }
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+  const refs = [];
+  for (const type of ['donor', 'funder', 'volunteer/mentor']) {
+    const created = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
+      { ...payload, type, university: '', range: type === 'volunteer/mentor' ? '' : 'discuss' });
+    assert.equal(created.status, 201, await created.clone().text());
+    refs.push('/inquiries/' + (await created.json()).data.id);
+  }
+  assert.deepEqual(await summary(users.Editor), { volunteers: 1, giving: 2, overdue: 0 });
+  await db.query("UPDATE src_course.inquiry SET created_at=now()-interval '14 days' WHERE inquiry_ref=$1",
+    [refs[0].split('/').pop()]);
+  const donor = await request('GET', refs[0], users.Editor);
+  assert.equal((await request('PATCH', refs[0], { ...users.Editor, 'if-match': donor.headers.get('etag') },
+    { status: 'Contacted' })).status, 200);
+  assert.deepEqual(await summary(users.Admin), { volunteers: 1, giving: 1, overdue: 1 });
+  for (const ref of refs) {
+    const detail = await request('GET', ref, users.Admin);
+    assert.equal((await request('DELETE', ref, { ...users.Admin, 'if-match': detail.headers.get('etag') })).status, 204);
+  }
+  assert.deepEqual(await summary(users.Viewer), { volunteers: 0, giving: 0, overdue: 0 });
+
   const business = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
     { ...payload, type: 'business', university: '', source: '#/businesses' });
   assert.equal(business.status, 201);
   const businessRef = (await business.json()).data.id;
   const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
+  await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
+    await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
+  });
 });
+
+async function checkFollowUp({ request, db, users, staff, ref, original }) {
+  const path = '/inquiries/' + ref;
+  const read = async role => (await (await request('GET', path, users[role])).json()).data;
+  // Backdate this disposable fixture past the five business days in the installed inquiry calendar.
+  await db.query("UPDATE src_course.inquiry SET created_at=now()-interval '14 days' WHERE inquiry_ref=$1", [ref]);
+  const start = await request('GET', path, users.Admin);
+  const { data: initial } = await start.json();
+  assert.equal(initial.overdue, true);
+  assert.equal(initial.responseRecordedAt, null);
+  assert.ok(initial.owners.some(person => person.id === staff.Editor.id));
+  assert.ok(!initial.owners.some(person => person.id === staff.Viewer.id));
+  let version = start.headers.get('etag');
+  const write = async (role, method, suffix, body, expected = 200, key = randomBytes(20).toString('hex'), match = version) => {
+    const response = await request(method, path + suffix, { ...users[role], 'if-match': match, 'idempotency-key': key }, body);
+    assert.equal(response.status, expected, await response.clone().text());
+    if (response.ok) version = response.headers.get('etag');
+    return expected === 200 ? (await response.json()).data : null;
+  };
+  const contacted = await write('Editor', 'PATCH', '', { status: 'Contacted' });
+  assert.equal(contacted.overdue, true, 'a status change does not record a response');
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 422);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
+  const assigned = await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
+  assert.equal(assigned.owner, staff.Editor.username);
+  assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
+  const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
+  assert.ok((await list.json()).data.items.some(item => item.id === ref));
+  assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
+  const note = { text: '  Follow up next week.  ' };
+  await write('Viewer', 'POST', '/notes', note, 403);
+  await write('Editor', 'POST', '/notes', { text: '   ' }, 422);
+  await write('Editor', 'POST', '/notes', { ...note, actor: 'Other' }, 422);
+  const initialVersion = version, noteKey = randomBytes(20).toString('hex');
+  await write('Editor', 'POST', '/notes', note, 200, noteKey);
+  const afterNote = version;
+  const retry = await write('Editor', 'POST', '/notes', note, 200, noteKey, initialVersion);
+  assert.equal(afterNote, version);
+  assert.equal(retry.notes.length, 1);
+  assert.equal(retry.overdue, true, 'notes and ownership changes do not record a response');
+  assert.equal(retry.notes[0].actor, staff.Editor.username);
+  assert.ok(Number.isFinite(Date.parse(retry.notes[0].at)));
+  await write('Editor', 'POST', '/notes', { text: 'Other' }, 409, noteKey);
+  await write('Admin', 'POST', '/notes', { text: 'New entry' }, 412, undefined, initialVersion);
+  await write('Admin', 'POST', '/notes', { text: 'Scheduled' });
+  const contact = { name: 'Fictional coordinator', email: ' Test2@Example.invalid ', phone: ' 000-555 ' };
+  await write('Editor', 'POST', '/contacts', { name: ' ' }, 422);
+  await write('Editor', 'POST', '/contacts', { ...contact, email: 'invalid' }, 422);
+  const contactVersion = version, contactKey = randomBytes(20).toString('hex');
+  await write('Editor', 'POST', '/contacts', contact, 200, contactKey);
+  const saved = await write('Editor', 'POST', '/contacts', contact, 200, contactKey, contactVersion);
+  assert.equal(saved.contacts.length, 1);
+  const [person] = saved.contacts;
+  assert.deepEqual(person, { ...contact, id: person.id, email: 'test2@example.invalid', phone: '000-555', archived: false });
+  const link = '/contacts/' + person.id;
+  await write('Editor', 'PATCH', link, { archived: true }, 403);
+  await write('Admin', 'PATCH', link, { archived: true });
+  assert.deepEqual((await read('Editor')).contacts, []);
+  assert.equal((await read('Admin')).contacts[0].archived, true);
+  await write('Admin', 'PATCH', link, { archived: false });
+  assert.deepEqual((await read('Editor')).contacts, [person]);
+  const viewer = await read('Viewer');
+  for (const field of ['contacts','notes','owners','history','ownerStaffId','original','responseRecordedAt']) assert.equal(viewer[field], undefined);
+  const overdue = async () => (await (await request('GET', '/inquiries?overdue=true&q=' + ref, users.Editor)).json()).data.items;
+  assert.equal((await overdue()).length, 1);
+  await write('Viewer', 'PATCH', '', { staffResponse: true }, 403);
+  await write('Editor', 'PATCH', '', { staffResponse: false }, 422);
+  await write('Editor', 'PATCH', '', { staffResponse: true, status: 'Closed' }, 422);
+  const response = await write('Editor', 'PATCH', '', { staffResponse: true });
+  assert.equal(response.status, 'Contacted');
+  assert.equal(response.overdue, false);
+  assert.ok(Number.isFinite(Date.parse(response.responseRecordedAt)));
+  assert.equal((await read('Admin')).responseRecordedAt, response.responseRecordedAt);
+  assert.equal((await overdue()).length, 0);
+  const respondedVersion = version;
+  await write('Admin', 'PATCH', '', { staffResponse: true });
+  assert.equal(version, respondedVersion, 'recording the first response twice does not add another event');
+  await write('Admin', 'DELETE', '', undefined, 204);
+  await write('Editor', 'POST', '/notes', { text: 'After archive' }, 409);
+  const archived = await read('Admin');
+  assert.equal(archived.original.message, original);
+  assert.equal(archived.owner, staff.Admin.username);
+  assert.deepEqual(archived.notes.map(n => [n.number, n.text]), [[1, 'Follow up next week.'], [2, 'Scheduled']]);
+  assert.deepEqual(archived.contacts, [person]);
+  assert.deepEqual(archived.history.map(event => event.action), ['Status: New', 'Status: Contacted', 'Assigned to ' + staff.Editor.username,
+    'Returned to intake queue', 'Assigned to ' + staff.Admin.username, 'Note added', 'Note added',
+    'Additional contact added', 'Additional contact archived', 'Additional contact restored', 'Staff response recorded', 'Archived']);
+  assert.equal(archived.history.at(-2).actor, staff.Editor.username);
+  const { rows } = await db.query(`SELECT
+    a.auth_subject AS owner, a.disabled_at IS NOT NULL AS reference_only,
+    (SELECT count(*)::int FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id AND staff_response) AS responses,
+    (SELECT count(*)::int FROM src_course.inquiry_contact c WHERE c.inquiry_id=q.inquiry_id) AS contacts,
+    (SELECT count(*)::int FROM src_course.inquiry_note n WHERE n.inquiry_id=q.inquiry_id) AS notes,
+    (SELECT count(*)::int FROM src_course.inquiry_revision r WHERE r.inquiry_id=q.inquiry_id) AS revisions
+    FROM src_course.inquiry q JOIN src_course.account a ON a.account_id=q.owner_account_id WHERE q.inquiry_ref=$1`, [ref]);
+  assert.deepEqual(rows, [{ owner: 'staff_auth:' + staff.Admin.id, reference_only: true, responses: 1, contacts: 1, notes: 2, revisions: 1 }]);
+}

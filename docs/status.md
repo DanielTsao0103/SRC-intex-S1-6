@@ -885,6 +885,16 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 **Verified locally.** The staff entry change passed all 24 prototype verification suites and the Chromium staff task test against disposable PostgreSQL. The browser covered cookie restoration in another tab, sign-in, sign-out, revoked sessions and protected bookmarks. See the [work log](ai-work-log.md#2026-12-03t033921z-daniel-staff-login-redirect) for release verification.
 
+## Private field practice
+
+**Verified locally.** Two dedicated staff Editors can exercise text-only delivery and review in a private project after Admin setup. The normal field mappings remain separate. See [access and recovery](handoffs/field-training-access.md). The course release still needs hosted verification.
+
+## Hosted field training verified
+
+**Verified December 2, Mountain time.** The recorder and reviewer independently reopened the same private Education visit, approval and reason on `c83a4e5`. Both practice accounts are disabled and their pairing is retained. The six archived test inquiries survived the deployment. General field operations and media delivery remain open. [Access guide](handoffs/field-training-access.md) · [Live evidence and remaining review work](handoffs/2026-12-02-live-backend-audit.md#hosted-field-training-verified)
+
+**Receipt follow-up, verified locally.** In the [field app](handoffs/field-training-access.md#send-and-review), a matching saved receipt marks the visit delivered across offline reloads. Only outstanding versions count toward Review & send. Deployment remains pending.
+
 ## Direct staff login is live
 
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
@@ -895,6 +905,10 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.
 
+## Inquiry staff follow-up under review
+
+**Verified locally.** The database inbox now supports assigning or clearing an owner, dated staff notes and additional contacts in the [CRM review branch](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up). A separate Editor session read the Admin’s changes. Viewer detail stayed restricted. Repeated requests, concurrent edits, archival and readback passed with disposable PostgreSQL. The overdue flag cleared across staff sessions only when the tester explicitly recorded a manual reply. Review and hosted acceptance remain open.
+
 ## December 2 live backend audit
 
 **Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
@@ -902,6 +916,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## December 2 inquiry and field patch verification
 
 **Verified result.** The [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31) and [staff field shortcut](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) passed local browser checks. The inquiry test verified the expected rows in disposable PostgreSQL. Both pull requests are open for review. The [audit handoff](handoffs/2026-12-02-live-backend-audit.md#patch-handoff) records the branch results and the pending hosted checks.
+
+## Staff overview and account under review
+
+**Verified locally on December 2.** The overview counts active volunteer, donor and overdue inquiries in PostgreSQL, including records beyond one inbox page. It shows when totals cannot load and lets staff retry. Settings opens the signed-in employee’s profile. These changes are in review and have no effect on the deployed site yet.
 
 ## December 2 offline field draft loss
 
@@ -920,3 +938,7 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 **Verified locally.** Admins can review and withdraw existing non-field media grants on the [consent branch](handoffs/2026-12-03-media-consent.md). A second Admin saw the recorded action, and reloading and republishing the linked historical revision left it unavailable to visitors. Storage access, external cache handling and hosted acceptance remain open. Field and licensed-library controls remain separate.
 
 **Linked pages, verified locally.** The [combined editor and consent check](handoffs/2026-12-03-media-consent.md#linked-page-copies) caught an ordinary duplicate losing its media link. Linked pages are now read-only in the editor. Copies of unlinked pages still publish after a separate save and review.
+
+### Field recovery after Trash
+
+**Verified locally.** [An unchanged restored visit](handoffs/field-training-access.md#recover-a-delivered-visit) now retains its receipt through offline reload. No server request is needed to recover it. Hosted verification is pending.

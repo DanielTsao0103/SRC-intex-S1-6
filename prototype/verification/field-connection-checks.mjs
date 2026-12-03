@@ -13,11 +13,12 @@ globalThis.indexedDB={open(){
   setTimeout(()=>{if(cancelled)return;if(failWrite&&writes.size){failWrite=false;tx.error=new Error('Quota');tx.onabort();return;}for(const [key,item]of writes)rows.set(key,item);tx.oncomplete();},0);return tx;}}};
   queueMicrotask(()=>request.onsuccess());return request;
 }};
+let trainingRole;
 const target={kind:'project',id:'11',name:'Synthetic',pillar:'EDU'};
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json'}});
 globalThis.fetch=async(path,options)=>{
   assert.equal(options.cache,'no-store');assert.equal(options.credentials,'same-origin');
-  if(path==='/api/v1/field/bootstrap')return json({staffId:user,actorId:'501',targets:[target],supportedTypes:['visit'],mediaSupported:false});
+  if(path==='/api/v1/field/bootstrap')return json({staffId:user,actorId:'501',trainingRole,targets:[target],supportedTypes:['visit'],mediaSupported:false});
   if(path==='/api/v1/session')return json({authenticated:true,user:{id:user},csrfToken:'test-csrf'});
   assert.equal(path,'/api/v1/field-entries/sync');posts++;
   const body=JSON.parse(options.body);assert.equal(options.headers['X-CSRF-Token'],'test-csrf');assert.equal(options.headers['X-Field-Staff-Id'],user);
@@ -39,7 +40,33 @@ let job=await sendVisit(edited,target);assert.equal(job.payload.operationId,orig
 job=await sendVisit(edited,target);assert.equal(job.payload.baseRevisionId,'30');assert.equal(job.payload.note,'Newer local edit');assert.equal(deliveries.size,2);
 const before=posts;await sendVisit(edited,target);assert.equal(posts,before,'Do not redeliver an unchanged acknowledged capture');
 user='102';await assert.rejects(sendVisit(edited,target),/another staff login/);assert.equal(posts,before);
-user='101';globalThis.fetch=async()=>new Response('<html>Static host</html>',{status:404,headers:{'content-type':'text/html'}});await assert.rejects(sendVisit(edited,target));assert.equal((await readJobs())[0].receipt.revisionId,'31','Static-host/auth/network failures retain the receipt');
+user='101';
+const training = { ...record, id: crypto.randomUUID(), training: { staffId: user, projectId: target.id },
+  data: { ...record.data, note: '[Training] Education practice visit' },
+  location: { ...record.location, latitude: 0, longitude: 0, accuracy: 0 } };
+await assert.rejects(sendVisit(training, target), /original recorder/);
+trainingRole = 'reviewer';
+await assert.rejects(sendVisit(training, target), /original recorder/);
+trainingRole = 'recorder';
+await assert.rejects(sendVisit(record, target), /original recorder/);
+await assert.rejects(sendVisit({ ...training, location: record.location }, target), /fictional location/);
+await assert.rejects(sendVisit(training, { ...target, id: '12' }), /assigned Education/);
+assert.equal(posts, before);
+loseAck = true;
+await assert.rejects(sendVisit(training, target));
+const pending = (await readJobs()).find(item => item.recordId === training.id);
+assert.equal(pending.payload.latitude, 0);
+assert.equal(pending.payload.longitude, 0);
+assert.equal(pending.payload.pillar, 'EDU');
+trainingRole = undefined;
+await assert.rejects(sendVisit(training, target), /original recorder/);
+trainingRole = 'recorder';
+const delivered = await sendVisit(training, target);
+assert.equal(delivered.payload.operationId, pending.payload.operationId);
+assert.ok(delivered.receipt);
+assert.equal(deliveries.size, 3, 'Practice retry must reuse the original operation');
+trainingRole = undefined;
+globalThis.fetch=async()=>new Response('<html>Static host</html>',{status:404,headers:{'content-type':'text/html'}});await assert.rejects(sendVisit(edited,target));assert.equal((await readJobs())[0].receipt.revisionId,'31','Static-host/auth/network failures retain the receipt');
 let closedAfterBlock=0;globalThis.indexedDB={open(){const request={result:{close(){closedAfterBlock++;}}};queueMicrotask(()=>{request.onblocked();queueMicrotask(()=>request.onsuccess());});return request;}};
 await assert.rejects(readJobs(),/Close other field tabs/);await new Promise(resolve=>setImmediate(resolve));assert.equal(closedAfterBlock,1);
-console.log('PASS client connection: write-before-send, failed storage, lost acknowledgment/reopen, stable retry, edit revision, duplicate prevention, account switch, unsupported capture and static-host recovery. API authorization/persistence is tested separately against PostgreSQL.');
+console.log('PASS client connection: write-before-send, failed storage, lost acknowledgment/reopen, stable retry, edit revision, duplicate prevention, account switch, training isolation and retry, unsupported capture and static-host recovery. API authorization/persistence is tested separately against PostgreSQL.');
