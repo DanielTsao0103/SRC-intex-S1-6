@@ -1,5 +1,9 @@
 # Project status
 
+## Our work navigation review
+
+**Verified locally.** The [navigation checks](handoffs/2026-12-03-our-work-navigation-qa.md) cover both entry points, keyboard focus, touch dismissal after scrolling and three destinations at three sizes. All nine destination checks passed. Hosted and physical-device verification remain open.
+
 ## Inquiry interface review
 
 **Verified locally.** The [public and staff checks](handoffs/2026-12-03-inquiry-interface-qa.md) cover privacy links, validation feedback, previously hidden queue filters and empty results. The public form stays open while visitors read privacy information in a separate tab. The review introduces no draft storage. Hosted verification of these UI changes is pending. [The 48-run review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) traced two failed workflows to health readings after application delivery. The latest successful application at that snapshot was `fa7488f`.
