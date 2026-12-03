@@ -7,7 +7,7 @@ import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
-import { initialEditor, blankSection } from '../../prototype/src/editor/model.ts';
+import { initialEditor, initialSite, blankSection } from '../../prototype/src/editor/model.ts';
 
 test('editor persists private drafts, explicitly publishes and preserves public aliases', async t => {
   const port = Number(process.env.INTEX_TEST_PGPORT);
@@ -50,7 +50,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await request(draft, { cookie: editor.cookie }, create)).status, 403);
   assert.equal((await request(draft, editor, create)).status, 200);
   assert.equal((await request('/pages/page-other/draft', admin, create)).status, 409);
-  assert.deepEqual(await read(), { page: null, hidden: [] });
+  assert.equal((await read()).page, null);
   const saved = await (await request('/pages', admin)).json();
   assert.equal(saved.pages.find(item => item.id === 'page-community').revisions[0].document.sections[0].title, 'Community update');
   assert.equal((await request(publish, admin, { version: 1, revision: 1 })).status, 200);
@@ -64,10 +64,29 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await request(publish, admin, { version: 2, revision: 1 })).status, 409);
   assert.equal((await request(publish, editor, { version: 3, revision: 2 })).status, 200);
   assert.deepEqual(await read(), await read('/new-address'));
+  const settings = initialSite().draft;
+  const saveSite = version => request('/pages/_website/draft', editor, { version, document: settings });
+  const publishSite = (version, revision) => request('/pages/_website/publish', admin, { version, revision });
+  settings.brand = 'Local verification';
+  settings.footerLinks.push({ label: 'Our story', href: '#/missing-page' });
+  assert.equal((await saveSite(0)).status, 200);
+  assert.equal((await publishSite(1, 1)).status, 422);
+  assert.equal((await read()).site, null);
+  assert.equal((await (await request('/pages', admin)).json()).site.revisions[0].document.brand, settings.brand);
+  settings.footerLinks.at(-1).href = '#/community';
+  assert.equal((await saveSite(1)).status, 200);
+  assert.equal((await publishSite(1, 1)).status, 409);
+  assert.equal((await publishSite(2, 2)).status, 200);
+  assert.deepEqual((await read()).site, settings);
+  settings.tagline = 'Private second tagline';
+  assert.equal((await saveSite(3)).status, 200);
+  assert.notEqual((await read()).site.tagline, settings.tagline);
   document.meta.archived = true;
   assert.equal((await request(draft, editor, { version: 4, document })).status, 200);
   assert.equal((await request(publish, editor, { version: 5, revision: 3 })).status, 200);
-  assert.deepEqual(await read(), { page: null, hidden: [] });
+  assert.equal((await read()).page, null);
+  assert.ok(!(await read()).destinations.includes('/community'));
+  assert.equal((await publishSite(4, 3)).status, 422);
   const home = initialEditor().home.draft;
   const saveHome = () => request('/pages/home/draft', editor, { version: 0, document: home });
   assert.equal((await saveHome()).status, 422);

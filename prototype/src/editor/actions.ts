@@ -1,5 +1,5 @@
 import { historyLine, updateDemo, getDemoState } from '../demo/state';
-import { blankSection, media, safeIdentifier, safeSlug, validateSite, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
+import { blankSection, media, safeIdentifier, safeSlug, validateSite, unavailableLinks, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
 
 /** Built-in page renderers stay attached to their original template. */
 function validIdentity(id:string,document:PageDocument):boolean {
@@ -81,6 +81,8 @@ export function revertSiteDraft(source:'saved'|'published'):void { if(['saved','
 /** Known internal pages must be published and unarchived before a menu goes public. */
 export function siteDestinationErrors(settings:SiteSettings):string[] {
  const state=getDemoState();
+ if(state.site.destinations)return unavailableLinks(settings,state.site.destinations).map(label =>
+   '“' + label + '” points to an unpublished, archived or missing page. Publish the page or choose another destination.');
  const available=new Set(['/inquiry','/inquiry/done','/mentorship','/our-work']);
  for(const page of Object.values(state.editor))if(page.publishedRevision>0&&!page.published.meta?.archived){available.add(page.published.meta!.slug);for(const alias of page.aliases||[])available.add(alias);}
  return [{label:'Header button',href:settings.actionHref},...settings.navigation,...settings.footerLinks].filter(link=>link.href.startsWith('#/')&&!available.has(link.href.slice(1).split('?')[0])).map(link=>`“${link.label}” points to an unpublished, archived or missing page. Publish the page or choose another destination.`);

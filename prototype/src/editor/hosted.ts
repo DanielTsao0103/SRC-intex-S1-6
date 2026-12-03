@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AuthError, requestJson } from '../data/authApi';
 import { updateDemo } from '../demo/state';
-import { initialEditor, type EditorPage, type PageDocument, type PageRevision } from './model';
+import { initialEditor, initialSite, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
 import { staticEditorPages } from './registryData';
 
 export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
@@ -9,11 +9,16 @@ type SavedPage = {
   id: string; custom: boolean; version: number; aliases: string[]; revisions: PageRevision[];
   published: PageDocument | null; publishedRevision: number | null;
 };
-type Workspace = { pages: SavedPage[]; images: string[] };
-type PublicResult = { page: { id: string; document: PageDocument } | null; hidden: string[] };
+type SavedSettings = {
+  version: number; published: SiteSettings | null; revisions: { id: number; document: SiteSettings }[];
+};
+type Workspace = { pages: SavedPage[]; images: string[]; site: SavedSettings | null; destinations: string[] };
+type PublicResult = { page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
 
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const messages: Record<string, string> = {
+  invalid_settings: 'Check your website labels and links.',
+  unpublished_link: 'A linked page is unavailable. Refresh and choose a published destination.',
   invalid_page: 'Check the page name, address, size and sections.',
   page_limit: 'The website has reached its 40-page limit.',
   unavailable_image: 'Replace the unavailable photo with one from the image library.',
@@ -36,6 +41,25 @@ function fromServer(row: SavedPage): EditorPage {
     publishedRevision: row.publishedRevision ?? 0, past: [], future: [] };
 }
 
+function siteFromServer(row: SavedSettings | null, destinations: string[]): SiteEditorState {
+  const site = initialSite();
+  if (!row) return { ...site, destinations };
+  const latest = row.revisions.at(-1)!;
+  return { ...site, destinations, version: row.version, revision: latest.id, saved: latest.document,
+    draft: latest.document, published: row.published ?? site.published };
+}
+
+export async function sendSettings(site: SiteEditorState, publish: boolean): Promise<void> {
+  const version = site.version ?? 0;
+  const body = publish ? { version, revision: site.revision } : { version, document: site.draft };
+  const row = await requestJson<SavedSettings>('POST', '/pages/_website/' + (publish ? 'publish' : 'draft'), body);
+  updateDemo(state => {
+    if (state.site !== site) return state;
+    const saved = siteFromServer(row, site.destinations ?? []);
+    return { ...state, site: { ...saved, past: site.past, future: site.future } };
+  });
+}
+
 /** The canvas needs private history while mounted. Drop it when leaving the staff editor. */
 export function useWorkspace() {
   const [workspace, setWorkspace] = useState<{ images: string[] } | null>(null);
@@ -43,7 +67,7 @@ export function useWorkspace() {
   useEffect(() => {
     if (!hostedEditor) return;
     let active = true;
-    void requestJson<Workspace>('GET', '/pages').then(({ pages, images }) => {
+    void requestJson<Workspace>('GET', '/pages').then(({ pages, images, site, destinations }) => {
       if (!active) return;
       const editor = structuredClone(builtins);
       for (const page of Object.values(editor)) {
@@ -51,12 +75,12 @@ export function useWorkspace() {
         page.publishedRevision = 0;
       }
       for (const row of pages) editor[row.id] = fromServer(row);
-      updateDemo(state => ({ ...state, editor }));
+      updateDemo(state => ({ ...state, editor, site: siteFromServer(site, destinations) }));
       setWorkspace({ images });
     }).catch(reason => { if (active) setError(editorMessage(reason)); });
     return () => {
       active = false;
-      updateDemo(state => ({ ...state, editor: builtins }));
+      updateDemo(state => ({ ...state, editor: builtins, site: initialSite() }));
     };
   }, []);
   return { workspace, error };
@@ -78,7 +102,8 @@ export async function sendPage(page: EditorPage, publish: boolean): Promise<void
 
 /** Public navigation always requests just the selected published document. */
 export function usePublication(path: string) {
-  const enabled = hostedEditor && !/^\/(admin|login|field|inquiry|mentorship)(\/|$)/.test(path);
+  const enabled = hostedEditor && !/^\/(admin|field)(\/|$)/.test(path);
+  const needsPage = enabled && !/^\/(login|inquiry|mentorship)(\/|$)/.test(path);
   const [result, setResult] = useState<{ path: string; value?: PublicResult } | null>(null);
   useEffect(() => {
     if (!enabled) { setResult(null); return; }
@@ -92,6 +117,7 @@ export function usePublication(path: string) {
   const hidden = current?.value?.hidden ?? [];
   const page = current?.value?.page;
   const original = Object.values(builtins).find(item => item.published.meta?.slug === path && !hidden.includes(item.id));
-  return { hidden, loading: enabled && !current, failed: enabled && !!current && !current.value,
+  return { hidden, site: current?.value?.site, destinations: current?.value?.destinations,
+    loading: needsPage && !current, failed: needsPage && !!current && !current.value,
     active: page ? { id: page.id, published: page.document } : original };
 }

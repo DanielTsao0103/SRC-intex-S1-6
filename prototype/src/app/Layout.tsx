@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { DemoBanner } from './DemoBanner';
 import { navigation, footerLinks } from './nav';
 import { useDemoState } from '../demo/state';
-import { safeHref } from '../editor/model';
+import { safeHref, type SiteSettings } from '../editor/model';
 import { liveInquiries } from '../data/inquiryApi';
 
 const workPillars = [
@@ -11,9 +11,9 @@ const workPillars = [
   { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
-export function Layout({ path, onReset, children, preview=false, hiddenPages=[] }: { hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
+export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
-  const settings = preview ? state.site.draft : state.site.published;
+  const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
   const liveInquiryPage = liveInquiries && (/^\/(inquiry|admin\/inquiries)(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
   // External resources and inquiry forms are destinations, not editable page records.
@@ -22,6 +22,10 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[] 
     if (!safeHref(href)) return false;
     if (/^https:\/\//i.test(href)) return true;
     const target = href.slice(1).split('?')[0];
+    if (destinations) {
+      if (href === '#/our-work') return workPillars.some(pillar => destinations.includes(pillar.href.slice(1)));
+      return target === '/inquiry' || destinations.includes(target);
+    }
     if (target === '/inquiry' || target === '/mentorship' || target === '/our-work') return true;
     const entries = Object.values(state.editor);
     const published = entries.find(page => (page.published.meta?.slug === target || page.aliases?.includes(target)) && page.publishedRevision > 0);
@@ -30,7 +34,12 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[] 
     if (entries.some(page => page.draft.meta?.slug === target || page.published.meta?.slug === target)) return false;
     return false;
   }
-  const mainLinks = isPublic ? settings.navigation.filter(link => visibleLink(link.href)) : navigation.map(([href, label]) => ({ href: `#${href}`, label }));
+  const customButton = publishedSite && (settings.actionHref !== '#/work-with-us' || settings.actionLabel !== 'Get involved');
+  const buttonHref = customButton ? settings.actionHref : '#/work-with-us';
+  const headerMenu = customButton
+    ? [...settings.navigation.filter(link => link.href !== buttonHref), { label: settings.actionLabel, href: buttonHref }]
+    : settings.navigation;
+  const mainLinks = isPublic ? headerMenu.filter(link => visibleLink(link.href)) : navigation.map(([href, label]) => ({ href: `#${href}`, label }));
   const bottomLinks = isPublic ? settings.footerLinks.filter(link => visibleLink(link.href)) : footerLinks.map(([href, label]) => ({ href: `#${href}`, label }));
   const [menuOpen, setMenuOpen] = useState(false);
   const [workOpen, setWorkOpen] = useState(false);
@@ -105,14 +114,14 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[] 
     }}>
       <a className="logo" href={isPublic ? '#/login' : '#/'} title={isPublic ? 'Staff log in' : settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === '#/work-with-us' ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
     {isPublic && workOpen && <div id="work-panel" className="work-panel" role="region" aria-label="Our work, three pillars">
-      {workPillars.map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)`, backgroundPosition: pillar.position }}>
+      {workPillars.filter(pillar => visibleLink(pillar.href)).map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)`, backgroundPosition: pillar.position }}>
         <span className="work-panel-shade" aria-hidden="true" /><span className="work-panel-copy"><strong>{pillar.label}</strong><span>{pillar.line}</span><span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span></span>
       </a>)}
     </div>}

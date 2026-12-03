@@ -56,5 +56,5 @@ export function App() {
     route.path === '/login' ? <StaffGate /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
     (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
-  return <Layout path={route.path} hiddenPages={publication.hidden} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;
+  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site} destinations={publication.destinations} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;
 }

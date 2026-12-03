@@ -1,5 +1,5 @@
 import { hostedEditor } from '../../editor/hosted';
-import { SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
+import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -43,8 +43,9 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
   if (website) return <>
     <a className="cta-link" href="#/admin/settings">Back to settings</a>
     <Title>Website settings</Title>
-    {hostedEditor ? <p>Shared menus and footer settings are in preview only. <a href="#/admin/content">Edit and publish individual pages</a>.</p> :
-      <div className="workspace-site-settings"><SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone /></div>}
+    <div className="workspace-site-settings">{hostedEditor
+      ? (user?.role === 'Viewer' ? <p>Only Admins and Editors can open private settings.</p> : <HostedSettings />)
+      : <SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone />}</div>
   </>;
 
   return <><Title>Settings</Title>

@@ -913,4 +913,4 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 ## 2026-12-03T04:46:00Z — Hosted website drafts and publishing
 
-**Verified locally.** The [website editor branch](handoffs/2026-12-03-hosted-page-publishing.md) lets Admins and Editors save private page revisions, reopen them and publish to independent visitors. The hosted build passed disposable PostgreSQL and separate Chrome visitor checks. Shared navigation, footer, source-linked pages and production verification remain open.
+**Verified locally.** The [website editor branch](handoffs/2026-12-03-hosted-page-publishing.md) lets Admins and Editors save private page revisions, reopen them and publish to independent visitors. The hosted build passed disposable PostgreSQL and separate Chrome visitor checks. Shared website settings, navigation and footer publication also passed local staff and visitor checks. Source-linked page editing and production verification remain open.
