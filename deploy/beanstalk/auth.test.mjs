@@ -6,10 +6,70 @@ import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import express from 'express';
 import { createAuthRouter, createAccount } from './auth.mjs';
+import { postgresDiagnostic } from './database.mjs';
 
 let PGlite;
 try { ({ PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite')); } catch { /* skipped below */ }
 const skip = PGlite ? false : 'PGlite not installed; cannot run against a PostgreSQL engine';
+
+test('failed staff requests return a safe reference and a matching stdout diagnostic', async t => {
+  const privateText = 'postgres://secret:secret@database.internal/private';
+  const driverError = Object.assign(new Error(privateText), {
+    code: 'ECONNREFUSED', detail: 'private query value', address: '192.0.2.5',
+  });
+  let failure = driverError;
+  const app = express();
+  app.use('/api/v1', createAuthRouter({ query: async () => { throw failure; }, secureCookie: false }));
+  const server = http.createServer(app);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const cookie = `src_session=${'T'.repeat(43)}`;
+  const stdout = t.mock.method(console, 'log', () => {});
+  const loginFailure = await fetch(`${origin}/api/v1/session/login`, {
+    method: 'POST',
+    headers: { origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ username: 'test-user', password: 'test-password' }),
+  });
+  const guardFailure = await fetch(`${origin}/api/v1/staff-accounts?ignore=private`, {
+    headers: { cookie },
+  });
+  assert.equal(stdout.mock.callCount(), 2);
+  for (const [index, response] of [loginFailure, guardFailure].entries()) {
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { status: 'error', code: 'database_unavailable' });
+    const line = stdout.mock.calls[index].arguments[0];
+    assert.doesNotMatch(line, /private|secret|192\.0\.2\.5|test-(user|password)|T{43}/);
+    const event = JSON.parse(line);
+    assert.equal(event.requestId, response.headers.get('x-request-id'));
+    assert.match(event.requestId, /^[a-f0-9-]{36}$/);
+    assert.equal(event.event, 'postgres_api_error');
+    assert.equal(event.code, 'ECONNREFUSED');
+    assert.equal(event.reason, 'connection_refused');
+    assert.equal(event.phase, index === 0 ? 'handler' : 'session_guard');
+    assert.equal(event.route, index === 0 ? '/session/login' : '/staff-accounts');
+  }
+
+  failure = Object.assign(new Error(privateText), { code: '42501' });
+  const permissionFailure = await fetch(`${origin}/api/v1/staff-accounts`, {
+    headers: { cookie },
+  });
+  assert.equal(permissionFailure.status, 503);
+  assert.equal((await permissionFailure.json()).code, 'unavailable');
+  assert.equal(JSON.parse(stdout.mock.calls[2].arguments[0]).reason, 'insufficient_privilege');
+});
+
+test('PostgreSQL diagnostics distinguish TLS, credential, pool, and query failures', () => {
+  for (const [error, reason, connectionFailure] of [
+    [{ code: 'ERR_TLS_CERT_ALTNAME_INVALID' }, 'tls_failed', true],
+    [{ code: '28P01' }, 'authentication_failed', true],
+    [{ message: 'timeout exceeded when trying to connect' }, 'pool_acquire_timed_out', true],
+    [{ message: 'Connection terminated due to connection timeout' }, 'connection_timed_out', true],
+    [{ message: 'Query read timeout' }, 'query_timed_out_or_cancelled', false],
+  ]) {
+    assert.deepEqual(postgresDiagnostic(error), { code: error.code ?? null, reason, connectionFailure });
+  }
+});
 
 async function boot(options = {}) {
   const db = new PGlite();

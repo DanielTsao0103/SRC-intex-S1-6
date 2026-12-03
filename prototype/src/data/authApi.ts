@@ -6,7 +6,8 @@ export interface StaffUser { id: string; username: string; displayName: string; 
 export interface StaffAccount extends StaffUser { active: boolean; createdAt: string; lastLoginAt: string | null }
 
 export class AuthError extends Error {
-  constructor(public readonly code: string, public readonly status: number, public readonly fields: Record<string, string> = {}) {
+  constructor(public readonly code: string, public readonly status: number, public readonly fields: Record<string, string> = {},
+    public readonly requestId: string | null = null) {
     super(code);
     this.name = 'AuthError';
   }
@@ -14,7 +15,9 @@ export class AuthError extends Error {
 export const authMessages: Record<string, string> = {
   invalid_credentials: 'That username and password do not match. Check them and try again.',
   rate_limited: 'Too many attempts. Wait about 15 minutes, then try again.',
-  unavailable: 'Login is not connected on this site yet. It will work once the server and database are running.',
+  database_unavailable: 'The staff database is temporarily unavailable. Try again in a moment.',
+  unavailable: 'The staff service is temporarily unavailable. Try again in a moment.',
+  not_configured: 'Staff sign-in is unavailable on this site.',
   forbidden: 'Only an Admin can do that.',
   unauthenticated: 'Please sign in again.',
   validation: 'Check the highlighted fields.',
@@ -22,16 +25,22 @@ export const authMessages: Record<string, string> = {
   last_admin: 'Keep at least one active Admin.',
   network: 'Could not reach the server. Try again.',
 };
-export const authMessage = (error: unknown) => error instanceof AuthError ? authMessages[error.code] ?? 'Something went wrong. Try again.' : 'Something went wrong. Try again.';
+export function authMessage(error: unknown) {
+  if (!(error instanceof AuthError)) return 'Something went wrong. Try again.';
+  const message = authMessages[error.code] ?? 'Something went wrong. Try again.';
+  return error.requestId ? `${message} Reference ${error.requestId}.` : message;
+}
 
 let csrfToken: string | null = null;
 let current: StaffUser | null = null;
 let checked = false;
+let checkError: string | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 export const subscribeAuth = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const currentUser = () => current;
 export const sessionChecked = () => checked;
+export const sessionError = () => checkError;
 
 async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -43,28 +52,44 @@ async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: un
     });
   } catch { throw new AuthError('network', 0); }
   // A static host answers /api with an HTML 404; that means "no server here", not "bad request".
-  if (!(response.headers.get('content-type') ?? '').includes('application/json')) throw new AuthError('unavailable', response.status);
+  if (!(response.headers.get('content-type') ?? '').includes('application/json')) {
+    throw new AuthError(response.status === 404 ? 'not_configured' : 'unavailable', response.status);
+  }
   let data: Record<string, unknown> = {};
   try { data = await response.json(); } catch { throw new AuthError('unavailable', response.status); }
-  if (!response.ok) throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {});
+  if (!response.ok) {
+    const requestId = response.headers.get('X-Request-Id');
+    const reference = requestId && /^[a-f0-9-]{36}$/i.test(requestId) ? requestId : null;
+    throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {}, reference);
+  }
   return data as T;
 }
 function apply(data: { authenticated?: boolean; user?: StaffUser; csrfToken?: string }) {
   current = data.authenticated && data.user ? data.user : null;
   csrfToken = data.authenticated && data.csrfToken ? data.csrfToken : null;
   checked = true;
+  checkError = null;
   emit();
   return current;
 }
 export async function refreshSession(): Promise<StaffUser | null> {
   try { return apply(await call('GET', '/session')); }
-  catch (error) { checked = true; current = null; csrfToken = null; emit(); throw error; }
+  catch (error) {
+    checked = true;
+    current = null;
+    csrfToken = null;
+    checkError = authMessage(error);
+    emit();
+    throw error;
+  }
 }
 export async function login(username: string, password: string): Promise<StaffUser | null> {
   return apply(await call('POST', '/session/login', { username, password }));
 }
 export async function logout(): Promise<void> {
-  try { await call('POST', '/session/logout', {}); } finally { current = null; csrfToken = null; emit(); }
+  try { await call('POST', '/session/logout', {}); }
+  catch (error) { if (!(error instanceof AuthError && error.status === 401)) throw error; }
+  apply({ authenticated: false });
 }
 export async function listAccounts(): Promise<StaffAccount[]> { return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts')).accounts; }
 export async function createAccount(input: { username: string; displayName: string; role: StaffRole; password: string }): Promise<StaffAccount> {

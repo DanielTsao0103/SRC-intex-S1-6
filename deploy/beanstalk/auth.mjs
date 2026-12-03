@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
 import express from 'express';
+import { logPostgres, postgresDiagnostic } from './database.mjs';
 
 const scrypt = promisify(crypto.scrypt);
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64, maxmem: 64 * 1024 * 1024 };
@@ -106,7 +107,21 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
   const summary = (session) => ({ authenticated: true, user: session.user, csrfToken: session.csrf });
-  const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
+  function reportFailure(error, req, res, phase) {
+    const requestId = crypto.randomUUID();
+    const diagnostic = postgresDiagnostic(error);
+    logPostgres('postgres_api_error', {
+      requestId, phase, method: req.method, route: req.route?.path, ...diagnostic,
+    });
+    if (!res.headersSent) {
+      res.set('X-Request-Id', requestId);
+      fail(res, 503, diagnostic.connectionFailure ? 'database_unavailable' : 'unavailable');
+    }
+  }
+  const wrap = (handler) => async (req, res) => {
+    try { await handler(req, res); }
+    catch (error) { reportFailure(error, req, res, 'handler'); }
+  };
 
   // Requires a session, a matching Origin and the per-session CSRF header for writes.
   const guardMw = ({ roles, write = false } = {}) => async (req, res, next) => {
@@ -117,7 +132,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
       if (roles && !roles.includes(session.user.role)) return fail(res, 403, 'forbidden');
       req.session = session;
       next();
-    } catch { fail(res, 503, 'unavailable'); }
+    } catch (error) { reportFailure(error, req, res, 'session_guard'); }
   };
 
   router.get('/session', wrap(async (req, res) => {
