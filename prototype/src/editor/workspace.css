@@ -27,6 +27,8 @@
 }
 .staff-site .admin-editor-shell .workspace-bar .editor-topbar { flex: 1; }
 .staff-site .workspace-bar .editor-save-state { font-size: 12px; line-height: 1.25; gap: 6px; }
+.workspace-bar .checking-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+.workspace-bar .editor-save-state :is(.checking-dot,.dirty-dot,.saved-dot) { flex: none; }
 .staff-site .workspace-bar .editor-toolbar-actions { gap: 3px; margin-left: auto; flex: none; }
 .staff-site .workspace-bar .editor-toolbar-actions :is(button,summary,a) {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -180,6 +182,12 @@
 /* Feedback must never push the item down between Undo, Redo and the next drag. */
 .staff-site .admin-workspace .visual-editor .editor-notice {
   order: 2; text-align: center; border: 0; font-size: 12px; padding: 6px 12px;
+}
+.staff-site .admin-workspace .visual-editor .editor-notice[data-tone=success] { background: #edf8f1; color: #135c3b; }
+.staff-site .admin-workspace .visual-editor .editor-notice[data-tone=warning] { background: #fff5df; color: #714108; }
+.staff-site .visual-editor .editor-notice .verify-live {
+  min-height: 32px; margin-inline-start: 6px; color: inherit; font: inherit; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px; background: transparent; border: 0; padding: 3px 6px;
 }
 .staff-site .visual-editor .motion-phases button { transition: none; }
 .staff-site .visual-editor .editor-inspector > h3 { margin-bottom: 10px; }

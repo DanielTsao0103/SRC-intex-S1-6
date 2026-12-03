@@ -17,7 +17,7 @@ export function PageTools({pageId,select,readOnly,notice,hosted=false}:{hosted?:
  const nav=state.site.draft.navigation,href=`#${page.draft.meta?.slug}`;
  const inNavigation=nav.some(link=>link.href===href);
  function add(copy=false){
-  const id=createPage(name,slug,copy?pageId:undefined);
+  const id=createPage(name,slug,copy?pageId:undefined,hosted);
   if(id){if(includeNav&&nav.length<10)changeSite({navigation:[...nav,{label:name,href:`#${slug}`}]});select(id);setConfirm(false);notice(includeNav&&nav.length<10?'New page and navigation link created in draft. Publish the page first, then save and publish website settings.':'New page created as a draft. Save and publish when ready.');}
   else notice('Use a unique address such as /our-community and a short page name.');
  }

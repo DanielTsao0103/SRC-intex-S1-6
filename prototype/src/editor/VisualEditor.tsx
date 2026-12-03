@@ -1,5 +1,6 @@
 import { hostedEditor, sendPage, useWorkspace, editorMessage } from './hosted';
 import { useDraftWarning } from './useDraftWarning';
+import { useEditorDelivery } from './useEditorDelivery';
 import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
 import {
   alignmentDelta,
@@ -114,7 +115,6 @@ function EditorCanvas() {
   const { images, uploading } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
-  const [busy, setBusy] = useState(false);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
     const previous = hostedEditor && window.history.state?.editorPage;
@@ -168,7 +168,8 @@ function EditorCanvas() {
     if (p.linked) status = ' · Read only';
     else if (hostedEditor && unsaved) status = ' · Unsaved';
     else if (p.draft.meta?.archived) status = ' · Archived';
-    else if (!p.publishedRevision && (!hostedEditor || p.custom)) status = ' · Draft';
+    else if (hostedEditor ? (p.version || p.custom) && p.revisions.at(-1)?.id !== p.publishedRevision :
+      !p.publishedRevision) status = ' · Draft';
     return {
       id: p.id,
       label: (p.draft.meta?.label || p.id) + status,
@@ -179,6 +180,8 @@ function EditorCanvas() {
   });
   useDraftWarning(hostedEditor && pages.some((option) => option.unsaved));
   const page = state.editor[pageId] || state.editor.home;
+  const delivery = useEditorDelivery(page.id, page.published);
+  const { busy, unconfirmed, pending: progress } = delivery;
   const current = pages.find((p) => p.id === pageId) || pages[0];
   const editable = state.role !== 'Viewer' && !busy && !uploading && !page.linked;
   const choosePage = (id: string) => {
@@ -232,14 +235,16 @@ function EditorCanvas() {
     !hostedEditor || (!page.published.meta?.archived && (!page.custom || page.publishedRevision > 0));
   const heroLabel = catalog.find((item) => item.id === 'hero-wordmark');
   const latestPublished = !!page.publishedRevision && page.publishedRevision === page.revisions.at(-1)?.id;
-  const publishedState = page.published.meta?.archived ? 'Archived' : 'Published';
+  const publishedState = unconfirmed ? 'Unverified' : page.published.meta?.archived ? 'Archived' : 'Published';
   const publication = page.publishedRevision ? publishedState + ' version ' + page.publishedRevision : '';
   const showPublication = hostedEditor && latestPublished && !current.unsaved;
   function draftStatus() {
+    if (progress) return progress;
     if (current.unsaved) return 'Unsaved changes';
     if (!hostedEditor) return 'Saved in session';
+    if (unconfirmed) return 'Live status unknown';
     if (showPublication) return publication;
-    return page.version ? 'Saved privately' : 'Original version';
+    return page.version ? 'Saved privately · v' + page.revisions.at(-1)?.id : 'Original version';
   }
   // Before the first publication, hosted built-ins use the original template as
   // their published document. A new custom page has no such recovery source.
@@ -285,6 +290,7 @@ function EditorCanvas() {
   const saveFirst = hostedEditor && current.unsaved;
   const canPublish =
     editable &&
+    !delivery.reloadRequired &&
     (!dirty || saveFirst) &&
     !errors.length &&
     !unapproved.length &&
@@ -469,25 +475,28 @@ function EditorCanvas() {
     };
   });
   async function persist(publish: boolean) {
-    setBusy(true);
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
-      await sendPage(page, publish, publish && saveFirst);
-      const published = page.draft.meta?.archived
+      await delivery.write(publish, () => sendPage(page, publish, publish && saveFirst));
+      const nextStep = unapproved.length ? 'Review photos before publishing.' :
+        hasPublicPage ? 'The live page is unchanged.' : 'Publish when ready.';
+      const message = !publish ? 'Draft saved privately. ' + nextStep : page.draft.meta?.archived
         ? 'Archived. This page is hidden from visitors.'
-        : 'Published to the website.';
-      setFeedback({
-        saved: true,
-        message: publish
-          ? published
-          : unapproved.length
-            ? 'Draft saved privately. Review photos before publishing.'
-            : 'Draft saved privately. Publish when ready.',
-      });
+        : 'Published to the website. Live page verified.';
+      setFeedback({ saved: true, message });
+    } catch (error) {
+      const saved = getDemoState().editor[page.id];
+      const savedFirst = publish && saveFirst && saved && saved.version === (page.version ?? 0) + 1;
+      setNotice((savedFirst ? 'Draft saved. ' : '') + editorMessage(error));
+    }
+  }
+  async function recheck() {
+    try {
+      await delivery.recheck();
+      setNotice(page.published.meta?.archived ? 'Verified. This page is hidden from visitors.' :
+        'Verified live version ' + page.publishedRevision + '.');
     } catch (error) {
       setNotice(editorMessage(error));
-    } finally {
-      setBusy(false);
     }
   }
   const update = (patch: Partial<SectionData>): void =>
@@ -710,10 +719,10 @@ function EditorCanvas() {
           <strong className="workspace-page">{page.draft.meta?.label || pageId}</strong>
         </div>
         <div className="editor-topbar">
-          <div className="editor-save-state">
-            <span className={current.unsaved ? 'dirty-dot' : 'saved-dot'} />
+          <div className="editor-save-state" aria-live="polite" aria-atomic="true">
+            <span className={busy ? 'checking-dot' : current.unsaved || unconfirmed ? 'dirty-dot' : 'saved-dot'} />
             {draftStatus()}
-            {publication && !showPublication && <small>{publication}</small>}
+            {publication && !showPublication && !busy && !unconfirmed && <small>{publication}</small>}
           </div>
           <div className="editor-toolbar-actions">
             <button
@@ -828,10 +837,14 @@ function EditorCanvas() {
           ))}
         </div>
       )}
-      <p className="editor-notice" role="status">
+      <p className="editor-notice" role="status" data-tone={unconfirmed ? 'warning' : feedback.saved && notice && !errors.length ? 'success' : undefined}>
         {page.linked
           ? 'Read only. Linked media or field evidence requires source review.'
           : errors[0] || notice || ''}
+        {delivery.reloadRequired ? <button type="button" className="verify-live" disabled={busy}
+          onClick={() => window.location.reload()}>Reload editor</button> : unconfirmed && <button type="button" className="verify-live" disabled={busy} onClick={recheck}>
+          Check live version
+        </button>}
       </p>
       {revertTarget && (
         <div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore">
@@ -1537,12 +1550,18 @@ function EditorCanvas() {
             <summary>
               Version history <span>{page.revisions.length}</span>
             </summary>
-            <p>Restoring only changes the draft. Save and publish to apply it.</p>
+            {hostedEditor && !!page.publishedRevision && !unconfirmed && (
+              <button className="button-secondary" type="button" disabled={busy} onClick={recheck}>
+                Check live version
+              </button>
+            )}
+            <p>{page.revisions.length ? 'Restoring only changes the draft. Save and publish to apply it.' :
+              'Save your first draft to start version history.'}</p>
             {[...page.revisions].reverse().map((revision) => (
               <div className="revision-row" key={revision.id}>
                 <strong>
                   Version {revision.id}
-                  {page.publishedRevision === revision.id ? ' · ' + publishedState : ''}
+                  {page.publishedRevision === revision.id ? ' · ' + (busy ? 'Checking' : publishedState) : ''}
                 </strong>
                 <small>
                   {revision.actor} · {timestamp(revision.at)}

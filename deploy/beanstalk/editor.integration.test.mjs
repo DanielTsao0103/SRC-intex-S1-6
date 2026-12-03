@@ -78,6 +78,30 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal(row.publishedRevision, 1);
     assert.equal((await request(draft, editor, { version: 1, document })).status, 409);
   });
+  await t.test('a mismatched draft readback cannot acknowledge a committed edit or repeat it', async t => {
+    const proof = JSON.parse(JSON.stringify(document));
+    proof.meta.slug = '/receipt-check';
+    const query = db.query;
+    const observed = [];
+    // The router uses a separate pool query after its transaction has released the client.
+    // Keep the database intact and change only the result returned to the receipt check.
+    t.mock.method(db, 'query', async (sql, values) => {
+      const result = await query(sql, values);
+      observed.push({ values, rows: result.rows });
+      return { ...result, rows: [{ body: JSON.stringify(document) }] };
+    });
+    const response = await request('/pages/page-receipt/draft', editor, { version: 0, document: proof });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, 'unavailable');
+    assert.equal(observed.length, 1);
+    assert.deepEqual(observed[0].values, ['page-receipt', 1]);
+    assert.deepEqual(observed[0].rows.map(row => JSON.parse(row.body)), [proof]);
+    const workspace = await (await request('/pages', admin)).json();
+    const page = workspace.pages.find(item => item.id === 'page-receipt');
+    assert.equal(page.version, 1);
+    assert.deepEqual(page.revisions.map(revision => revision.document), [proof]);
+    assert.equal((await read(proof.meta.slug)).page, null);
+  });
   const copy = structuredClone(document);
   copy.meta = { ...copy.meta, slug: '/community-copy', label: 'Community copy' };
   const saveCopy = version => request('/pages/page-community-copy/draft', editor,
@@ -118,7 +142,16 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await publishSite(2, 2)).status, 200);
   assert.deepEqual((await read()).site, settings);
   settings.tagline = 'Private second tagline';
-  assert.equal((await saveSite(3)).status, 200);
+  await t.test('a missing settings receipt keeps the committed draft private and recoverable', async t => {
+    const receipt = t.mock.method(db, 'query', async () => ({ rows: [] }));
+    assert.equal((await saveSite(3)).status, 503);
+    assert.equal(receipt.mock.callCount(), 1);
+    assert.deepEqual(receipt.mock.calls[0].arguments[1], ['_website', 3]);
+    const { site } = await (await request('/pages', admin)).json();
+    assert.equal(site.version, 4);
+    assert.equal(site.publishedRevision, 2);
+    assert.deepEqual(site.revisions.at(-1).document, settings);
+  });
   assert.notEqual((await read()).site.tagline, settings.tagline);
   document.meta.archived = true;
   assert.equal((await request(draft, editor, { version: 4, document })).status, 200);

@@ -48,9 +48,8 @@ try {
     }
     await route('/');
     assert.equal(d.querySelectorAll('footer a[href="#/impact"]').length, 1, 'one footer destination for impact');
-    assert.match(d.querySelector('header a.logo').textContent, /staff sign-in/i);
-    assert.equal(d.querySelector('header a.logo').getAttribute('href'), '#/login');
-    assert.equal(d.querySelector('header a.login-pill').getAttribute('href'), '#/work-with-us');
+    assert.match(d.querySelector('header a.bar-login').textContent, /log in/i);
+    assert.equal(d.querySelector('header a.bar-login').getAttribute('href'), '#/login');
     assert.equal(d.querySelector('header button.account-open, dialog.account-dialog'), null);
     assert.equal(d.querySelector('footer a.staff-link').getAttribute('href'), '#/admin');
     await route('/admin/inquiries');

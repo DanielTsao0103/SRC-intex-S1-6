@@ -1,9 +1,11 @@
 import { SocialLinks } from '../components/SocialPresence';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner } from './DemoBanner';
 import { useDemoState } from '../demo/state';
-import { safeHref, type SiteSettings } from '../editor/model';
+import { pages, safeHref, type SiteSettings } from '../editor/model';
+import { PreviewContext } from '../editor/PageComposer';
+import { additionalPages } from '../editor/registryData';
 import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
 import { useMediaLibrary } from '../editor/ImageLibrary';
@@ -15,8 +17,20 @@ const workPillars = [
   { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
-export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
+interface LayoutProps {
+  path: string;
+  onReset: () => void;
+  children: ReactNode;
+  preview?: boolean;
+  publishedTemplate?: string;
+  publishedSite?: SiteSettings | null;
+  destinations?: string[];
+  hiddenPages?: string[];
+}
+
+export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
   const state = useDemoState();
+  const canvas = useContext(PreviewContext);
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
   const { resolve } = useMediaLibrary();
   const headerLogo = resolve(settings.pictures?.['header-logo']);
@@ -41,7 +55,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     if (entries.some(page => page.draft.meta?.slug === target || page.published.meta?.slug === target)) return false;
     return false;
   }
-  const customButton = publishedSite && (settings.actionHref !== '#/work-with-us' || settings.actionLabel !== 'Get involved');
+  const customButton = settings.actionHref !== '#/work-with-us' || settings.actionLabel !== 'Get involved';
   const buttonHref = customButton ? settings.actionHref : '#/work-with-us';
   const headerMenu = customButton
     ? [...settings.navigation.filter(link => link.href !== buttonHref), { label: settings.actionLabel, href: buttonHref }]
@@ -75,30 +89,72 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       target?.focus({ preventScroll: true });
     };
   }, [workOpen]);
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || (!headerLogo && settings.brand.length > 18);
-  // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
-  useLayoutEffect(() => {
+  // The bar has no background, so sample what sits under each side and flip those controls light or dark.
+  useEffect(() => {
     const header = headerRef.current;
-    const measure = measureRef.current;
-    if (!header || !measure) return;
-    const view = header.ownerDocument.defaultView;
-    let active = true;
-    const update = () => {
-      if (!active || !header.clientWidth || !measure.scrollWidth) return;
-      const needsCompact = measure.scrollWidth + 42 > header.clientWidth;
-      setCompact(needsCompact);
-      if (!needsCompact && !forceCompact && (view?.innerWidth ?? 0) > 809) setMenuOpen(false);
+    const view = header?.ownerDocument.defaultView;
+    if (!header || !view || !isPublic) return;
+    const doc = header.ownerDocument;
+    const luminanceDark = (colour?: string | null) => {
+      const match = colour?.match(/[\d.]+/g);
+      if (!match || (match.length >= 4 && Number(match[3]) < 0.5)) return null;
+      const [r, g, b] = match.map(Number);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b < 140;
     };
-    const observer = view?.ResizeObserver ? new view.ResizeObserver(update) : null;
-    observer?.observe(header);
-    observer?.observe(measure);
-    view?.addEventListener('resize', update);
-    header.ownerDocument.fonts?.ready.then(update);
-    update();
-    return () => { active = false; observer?.disconnect(); view?.removeEventListener('resize', update); };
-  }, [isPublic, settings, forceCompact, mainLinks.map(link => link.label + link.href).join('|')]);
+    // Full-width bands are painted as a huge box-shadow spread (invisible to hit testing), so collect them once per page.
+    let bands: { el: Element; dark: boolean }[] = [];
+    const collectBands = () => {
+      bands = [];
+      doc.querySelectorAll('main *').forEach(el => {
+        const shadow = view.getComputedStyle(el).boxShadow;
+        if (shadow === 'none') return;
+        const lengths = shadow.replace(/rgba?\([^)]*\)/g, '').match(/\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+        if (Math.max(0, ...lengths) < 300) return;
+        const dark = luminanceDark(shadow.match(/rgba?\([^)]*\)/)?.[0]);
+        if (dark !== null) bands.push({ el, dark });
+      });
+    };
+    const bandAt = (y: number) => {
+      let upcoming: { dark: boolean; gap: number } | null = null;
+      for (const band of bands) {
+        const r = band.el.getBoundingClientRect();
+        if (r.top <= y && r.bottom >= y) return band.dark;
+        // Padding above a band's content still belongs to that band, so use the band just below within a short gap.
+        const gap = r.top - y;
+        if (gap > 0 && gap < 180 && view.scrollY < 300 && (!upcoming || gap < upcoming.gap)) upcoming = { dark: band.dark, gap };
+      }
+      return upcoming ? upcoming.dark : null;
+    };
+    const isDark = (x: number, y: number) => {
+      // elementsFromPoint already lists the stack top to bottom (ancestors included), so judge each layer on its own.
+      for (const el of doc.elementsFromPoint?.(x, y) ?? []) {
+        if (header.contains(el) || el === doc.documentElement) continue;
+        if (el instanceof view.HTMLImageElement || el instanceof view.HTMLVideoElement) return true;
+        const style = view.getComputedStyle(el);
+        if (/url\(/.test(style.backgroundImage)) return true;
+        const dark = luminanceDark(style.backgroundColor);
+        // A page-wide background sits behind full-width bands, so a band at this height wins over it.
+        if (dark !== null) return (bands.some(band => band.el !== el && el.contains(band.el)) ? bandAt(y) : null) ?? dark;
+        const gradient = style.backgroundImage.match(/rgba?\([^)]*\)/)?.[0];
+        const gradientDark = gradient ? luminanceDark(gradient) : null;
+        if (gradientDark !== null) return gradientDark;
+      }
+      return bandAt(y) ?? false;
+    };
+    const update = () => {
+      const bar = header.getBoundingClientRect(), y = Math.max(8, bar.top + 46);
+      header.dataset.toneLeft = isDark(Math.min(view.innerWidth - 4, bar.left + 90), y) ? 'dark' : 'light';
+      header.dataset.toneRight = isDark(Math.max(4, bar.right - 36), y) ? 'dark' : 'light';
+      header.dataset.toneCenter = isDark(bar.left + bar.width / 2, y) ? 'dark' : 'light';
+    };
+    let frame = 0;
+    const schedule = () => { view.cancelAnimationFrame(frame); frame = view.requestAnimationFrame(update); };
+    collectBands(); schedule();
+    const later = view.setTimeout(() => { collectBands(); update(); }, 400);
+    view.addEventListener('scroll', schedule, { passive: true });
+    view.addEventListener('resize', schedule);
+    return () => { view.cancelAnimationFrame(frame); view.clearTimeout(later); view.removeEventListener('scroll', schedule); view.removeEventListener('resize', schedule); };
+  }, [isPublic, path]);
   useLayoutEffect(() => {
     const header = headerRef.current;
     const nav = header?.querySelector<HTMLElement>('#public-navigation');
@@ -129,30 +185,36 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     <DemoBanner onReset={onReset}/><header className="field-site-header"><a href="#/field" className="logo">SR&amp;C <span>Field notes</span></a><nav aria-label="Field workspace shortcuts"><a href="#/admin/field-review">Staff review</a><a href="#/">View website <span aria-hidden="true">↗</span></a></nav></header>
     <main id="main" tabIndex={-1}>{children}</main><footer className="field-site-footer">SR&amp;C field workspace · Local simulation · No device storage or server sync</footer>
   </div>;
-  const template=Object.values(state.editor).find(p=>(preview?p.draft:p.published).meta?.slug===path)?.draft.template;
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${path === '/' || template==='home' ? 'public-home' : ['/work-with-us', '/volunteer'].includes(path)||['donor','volunteer'].includes(template||'') ? 'public-journey' : 'public-inner'} page-${path === '/' ? 'home' : path.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-')}`}>
+  // Template CSS follows the design through copies, renames and aliases. Links still use the actual route.
+  const template = preview ? canvas?.document.template : publishedTemplate;
+  const stylePath = pages.find(item => item.id === template)?.href.slice(1)
+    ?? additionalPages.find(([id]) => id === template)?.[2] ?? path;
+  const layout = stylePath === '/' ? 'public-home'
+    : ['/work-with-us', '/volunteer'].includes(stylePath) ? 'public-journey' : 'public-inner';
+  const pageClass = stylePath === '/' ? 'home' : stylePath.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
+  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${layout} page-${pageClass}`}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
     {!preview && !hostedEditor && !liveInquiryPage && <DemoBanner onReset={onReset} login={path === '/login'} />}
-    <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-header" data-compact-menu={compact || forceCompact ? true : undefined} onKeyDown={event => {
+    <header ref={headerRef} onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false); }} className="site-bar" onKeyDown={event => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false);
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href="#/login" title="Staff log in" data-site-picture="header-logo"
-        aria-label={headerLogo ? `${settings.brand} staff sign-in` : undefined}>
-        {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> :
-          <><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span></>}
-        <span className="visually-hidden"> staff sign-in</span>
-      </a>
-      <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
-      <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
-        <span className="logo">{headerLogo ? <span className="site-header-mark" /> : <><span className="brand-symbol" />{settings.brand}</>}</span>
-        <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
+      <div className="bar-left">
+        <a className="bar-login" href="#/login">SR&amp;C log in</a>
+        <a className="bar-cta" href={buttonHref}>{customButton ? settings.actionLabel : 'Work With Us'}</a>
       </div>
+      <a className="logo bar-logo" href="#/" title={settings.brand} data-site-picture="header-logo">
+        {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> : <span className="brand-symbol" aria-hidden="true" />}
+        <span className="bar-brand-name">{settings.brand}</span>
+      </a>
+      <div className="bar-right">
+        <button className={`menu-toggle${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}><span aria-hidden="true" /><span aria-hidden="true" /><span aria-hidden="true" /></button>
+      </div>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
     </header>
     {workOpen && <dialog ref={panelRef} id="work-panel" className="work-panel" aria-label="Our work"
       onCancel={event => { event.preventDefault(); setWorkOpen(false); }}
