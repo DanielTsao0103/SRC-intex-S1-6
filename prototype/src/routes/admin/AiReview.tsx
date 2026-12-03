@@ -9,12 +9,18 @@ export function AiDonorUpdates(){return currentUser()?.role==='Admin'?<AiWorkspa
 function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
   const api=useMemo(aiApi,[]);
   const [items,setItems]=useState<AiRun[]>([]),[configured,setConfigured]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
+  const [automatic,setAutomatic]=useState(false);
   const [month,setMonth]=useState(()=>new Date().toISOString().slice(0,7));
   const retryKeys=useRef<Record<string,string>>({});
   const alive=useRef(true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false};},[]);
-  async function load(){const result=await api.list(path);if(alive.current){setItems(result.data.items);setConfigured(result.data.configured);}}
+  async function load(){const result=await api.list(path);if(alive.current){setItems(result.data.items);setConfigured(result.data.configured);setAutomatic(result.data.automaticEnabled);}}
   useEffect(()=>{void load().catch(()=>{if(alive.current)setNotice('AI history could not load. Manual inquiry tools remain available.');});},[path]);
+  useEffect(()=>{
+    if(!items.some(row=>row.automatic&&(row.state==='queued'||row.state==='generating')))return;
+    const timer=window.setTimeout(()=>{void load().catch(()=>{if(alive.current)setNotice('Automatic status could not refresh. Reload AI history to check it.');});},10000);
+    return()=>window.clearTimeout(timer);
+  },[items,path]);
   async function generate(purpose:string,manual=false){
     setBusy(true);setNotice('');
     const key=purpose+':'+month+':'+manual;
@@ -30,6 +36,7 @@ function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
   return <Panel title={donor?'Donor update drafts':'AI assistance'}>
     <p>{donor?'Uses approved, publicly cleared field figures for the selected month. Figures and source references are added by the application.':'Uses selected inquiry fields and coarse message signals. Names, contact details, raw messages, photos and private notes are never sent to the model.'}</p>
     <p>Suggestions can be wrong. Staff review is required. Nothing is emailed or published automatically.</p>
+    {!donor&&automatic&&<p>New inquiries are queued for automatic triage. Original form details and staff assignments stay authoritative.</p>}
     {!configured&&<p>The AI service is not configured. Manual drafts remain available.</p>}
     {donor&&<Control label="Reporting month"><input type="month" required value={month} onChange={event=>setMonth(event.target.value)} /></Control>}
     <div className="admin-filters">
@@ -60,7 +67,8 @@ function AiRunReview({row,onChange}:{row:AiRun;onChange:(row:AiRun)=>void}){
   return <article className="admin-panel">
     <h3>{row.purpose==='triage'?'Inquiry triage':row.purpose==='reply_draft'?'Reply draft':'Donor update'} · {row.status}</h3>
     <p>{timestamp(row.createdAt)} · {row.provider} / {row.model}{row.costUsd!=null?` · Reported cost $${row.costUsd.toFixed(6)}`:''}</p>
-    {row.state==='generating'&&<p>Generation has not finished. Reload history; a server interruption may require a new attempt.</p>}
+    {row.state==='queued'&&<p>{row.error==='ai_monthly_request_limit'?'Automatic triage is waiting for the next monthly request allowance. Manual processing remains available.':'Automatic triage is queued. Temporary provider failures are retried a limited number of times.'}</p>}
+    {row.state==='generating'&&<p>{row.automatic?'Automatic triage is processing. Interrupted work is recovered by the server.':'Generation has not finished. Reload history; a server interruption may require a new attempt.'}</p>}
     {row.status==='failed'&&<p>Manual review needed. No usable output was saved.</p>}
     {row.output&&<>
       {row.purpose==='triage'?<>
