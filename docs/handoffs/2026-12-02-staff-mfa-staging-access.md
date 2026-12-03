@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 recovery invitation delivered
+
+**Verified result.** With Daniel’s approval, Codex checked the project role, invite-only staging pool, mandatory MFA and username settings, then created one new staging identity. Cognito sent the temporary password directly by email. Gmail returned one matching message ID. The new identity is enabled and awaiting its first password change. No alias, password or factor was changed on the existing administrator.
+
+The loopback server was restarted on port 4191 at `a0c76a0` with distinct Admin and Viewer subjects. This cleared the disposable app sessions. The [staging browser check](../../deploy/beanstalk/demo/verify-staging.py) reached the returning password prompt and the new user’s setup password prompt. Next, Daniel enrolls the Viewer separately and confirms the staff role. Then follow the [supervised recovery steps](../backend/staff-cognito-mfa.md#recovery-rehearsal) for that Viewer only. No recovery action or live deployment has occurred.
+
 ## December 3 repeat staff sign-in verified
 
 **Verified result.** Daniel confirmed a second sign-in in a separate Chrome browser using the regular staff button. CloudTrail for the local staging client recorded the password step at 07:31:25 UTC, the TOTP step at 07:31:41 and the token exchange at 07:31:42. The local app at commit `05d5382` showed the demo administrator dashboard and retained that session after reload. This resolves the repeat-login question below. The account read still omitted the MFA preference fields. The successful second challenge and signed callback provide the evidence for this test.

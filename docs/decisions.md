@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Authorize one recovery test invitation
+
+**Confirmed decision.** Daniel approved the [second staging invitation](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) for the separate Viewer. Keep the administrator’s authenticator intact and limit the replacement rehearsal to the Viewer.
+
 ## December 3, 2026 - Keep recovery testing separate from the staging administrator
 
 **Implementation choice.** The local staging server can optionally map a second approved Cognito identity to a Viewer for the [recovery rehearsal](backend/staff-cognito-mfa.md#recovery-rehearsal). This lets the administrator verify session revocation without losing access. The mapping is off by default. No new invitation or production access is implied.
