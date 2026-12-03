@@ -100,3 +100,8 @@ main button { min-height: 44px; }
 .review-detail button { margin: .35rem; }
 [hidden] { display: none !important; }
 @media (max-width: 600px) { header { padding: 1rem; } header nav { gap: .25rem; } header nav a { font-size: .875rem; padding: .4rem; } main { padding: 1.5rem 1rem; } }
+
+.records .new-entry-link { margin-top: 1rem; }
+.connection-dot.is-offline { background: #6b7886; }
+.field-queue-count { border: 1px solid currentColor; border-radius: 100px; font-size: .8125rem; margin-inline-start: .5rem; padding-inline: .4rem; }
+@media (hover: hover) and (pointer: fine) { .field-navigation a[aria-current="page"]:hover { background: #103262; } }
