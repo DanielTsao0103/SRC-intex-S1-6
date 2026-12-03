@@ -743,7 +743,7 @@ test('all inquiry paths send a matched email pair and accept a single private fo
     assert.ok(message.text.includes(receipt.id) && message.html.includes(receipt.id));
     assert.ok(!message.text.includes(payload.message) && !JSON.stringify(receipt).includes(token));
     const invitation = (await (await follow(token)).json()).data;
-    assert.deepEqual(invitation, { complete: false, participant, type });
+    assert.deepEqual(invitation, { complete: false, participant, type, canReuse: !individual });
     if (type === 'other') {
       const provider = { configured: true, provider: 'fixture', model: 'test', async generate(_purpose, signals) {
         assert.ok(!JSON.stringify(signals).includes(payload.organization));
@@ -753,8 +753,15 @@ test('all inquiry paths send a matched email pair and accept a single private fo
       await createAiService(db, { provider }).generate({ inquiryRef: receipt.id, purpose: 'triage', requestId: key });
       assert.equal((await (await follow(token)).json()).data.participant, 'university');
     }
-    const answers = { participant: 'person', goal: 'Sample goal ' + type, timing: 'Next term', details: 'Remote' };
-    assert.equal((await follow(token, { ...answers, participant: 'business' })).status, 422);
+    const keyForTopic = { university: 'team', business: 'capacity', funder: 'fundingCriteria',
+      donor: 'projectFocus', 'volunteer/mentor': 'skills', other: 'mission' };
+    const answers = { participant, goal: 'Sample goal ' + type, timing: 'Next term', details: 'Remote',
+      useOriginal: !individual, [keyForTopic[type]]: 'Sample answer ' + type, nextStep: 'Reply by email' };
+    assert.equal((await follow(token, { ...answers, participant: 'business', useOriginal: false })).status, 422);
+    assert.equal((await follow(token, { ...answers, nextStep: 'Made up' })).status, 422);
+    assert.equal((await follow(token, { ...answers, [keyForTopic[type]]: 'x'.repeat(301) })).status, 422);
+    assert.equal((await follow(token, { ...answers, [type === 'university' ? 'skills' : 'team']: 'Wrong path' })).status, 422);
+    if (individual) assert.equal((await follow(token, { ...answers, useOriginal: true })).status, 422);
     const saved = await Promise.all([follow(token, answers), follow(token, answers)]);
     const responses = await Promise.all(saved.map(async result => (await result.json()).data));
     assert.deepEqual(responses.map(x => x.alreadySaved).sort(), [false, true]);
@@ -763,7 +770,11 @@ test('all inquiry paths send a matched email pair and accept a single private fo
     const detail = (await (await request('GET', path, users.Admin)).json()).data;
     assert.equal(detail.partnership.goal, answers.goal);
     assert.ok(detail.history.some(entry => entry.actor === 'Submitter' && entry.action === 'Partnership details received'));
-    assert.equal(detail.partnership.participant, 'person');
+    assert.equal(detail.partnership.participant, participant);
+    assert.equal(detail.partnership.originalAffiliation, individual ? null : payload.organization);
+    assert.equal(detail.partnership.responses.length, 2);
+    assert.ok(detail.partnership.responses.some(entry => entry.answer === 'Sample answer ' + type && entry.label.endsWith('?')));
+    assert.ok(detail.partnership.responses.some(entry => entry.answer === 'Reply by email'));
     assert.equal(detail.original.message, payload.message);
     assert.equal(detail.responseRecordedAt, null);
     assert.equal(detail.status, 'New');

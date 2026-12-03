@@ -12,37 +12,54 @@ const address = value => typeof value === 'string' && /^[^\s,;<>@]+@[a-z0-9.-]+\
 const secretToken = (secret, ref) => createHmac('sha256', secret).update('partnership:v1:' + ref).digest('base64url');
 export const invitationKey = token => 'partner-v1:' + createHash('sha256').update(token).digest('hex');
 
+const nextSteps = {
+  university: ['University projects', 'Tell us about your project', 'Who would take part, what would your team produce, and when does the term end?'],
+  business: ['Business partnerships', 'Tell us how you’d like to help', 'What could your business contribute, and what support would you need from us?'],
+  donor: ['Giving', 'Tell us what matters to you', 'Is there a project you’d like to support or a question we can answer before you give?'],
+  funder: ['Funding', 'Share the funding requirements', 'What are the eligibility criteria, application deadlines and reporting requirements?'],
+  volunteer_mentor: ['Volunteering', 'Tell us how you’d like to help', 'What skills would you like to share, and when could you volunteer or mentor?'],
+  other: ['Partnerships', 'Tell us about your idea', 'What would you like to do together, and what would help you get started?'],
+};
+
 export function confirmation(type, reference = '', name = '') {
-  const greeting = /^[\p{L}\p{M}][\p{L}\p{M} ’'-]{0,59}$/u.test(name) ? 'Hello ' + name + ',' : '';
+  const [topic, heading, invite] = nextSteps[type] ?? nextSteps.other;
+  const personal = /^[\p{L}\p{M}][\p{L}\p{M} ’'-]{0,35}$/u.test(name);
   return {
     subject: 'We received your inquiry | SR&C',
-    greeting, reference,
-    intro: `Thanks for reaching out to Solomon Rise and Care Association about ${topics[type] ?? topics.other}. Our team will review your message.`,
-    invite: 'If you’d like to take the next step, tell us what you have in mind and when you’d like to start.',
-    footer: 'This private link works for 7 days. You can also reply directly to this email.',
+    topic, heading, invite, reference,
+    greeting: personal ? 'Thank you, ' + name + '.' : 'Thanks for reaching out.',
+    intro: `We received your inquiry about ${topics[type] ?? topics.other}. Our team at Solomon Rise and Care Association will review your message.`,
+    footer: 'This private link is valid for 7 days. You can also reply to this email.',
   };
 }
 
-// Only the validated greeting and generated reference vary within a topic. Never echo the inquiry text.
+// Older queue entries retain their saved wording. Never interpolate the free-text inquiry.
 export function renderConfirmation(copy, origin, token) {
   const url = `${origin}/#/inquiry/partnership?key=${token}`;
   const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-  const text = [copy.greeting, copy.intro, copy.invite, 'Add partnership details\n' + url, copy.footer, 'The SR&C team',
+  const action = 'Add partnership details';
+  const text = [copy.greeting, copy.intro, copy.heading, copy.invite, action + '\n' + url, copy.footer, 'The SR&C team',
     copy.reference && 'Reference ' + copy.reference].filter(Boolean).join('\n\n');
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;background:#f2f8ff;color:#0a1a33;font:16px/1.55 Arial,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 14px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:white;border-radius:24px;border:1px solid #dae5f1">
-<tr><td style="padding:32px 7% 18px;font-size:22px;font-weight:bold;letter-spacing:-1px">
-<img width="31" height="26" alt="" src="${escape(origin)}/brand/shell-blue.png" style="vertical-align:middle;margin-right:7px">SR&amp;C</td></tr>
-<tr><td style="padding:0 7% 32px">
-<h1 style="font-size:34px;line-height:1.1;letter-spacing:-1.4px;margin:10px 0 22px">We received your inquiry.</h1>
-${copy.greeting ? '<p style="margin:0 0 12px">' + escape(copy.greeting) + '</p>' : ''}
-<p style="margin:0 0 16px">${escape(copy.intro)}</p><p style="margin:0 0 24px">${escape(copy.invite)}</p>
-<a href="${escape(url)}" style="color:white;display:inline-block;background:#0a1a33;border-radius:28px;padding:14px 22px;text-decoration:none;font-weight:bold;font-size:15px">Add partnership details</a>
-<p style="margin:22px 0 0;font-size:14px;color:#516078">${escape(copy.footer)}</p>
-<p style="margin:26px 0 0;padding-top:20px;border-top:1px solid #dae5f1;font-size:14px;font-weight:bold">The SR&amp;C team</p>
-${copy.reference ? '<p style="margin:6px 0 0;color:#516078;font:12px/1.5 Arial,sans-serif;overflow-wrap:anywhere">Reference ' + escape(copy.reference) + '</p>' : ''}
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escape(copy.subject)}</title><style>@media only screen and (max-width:480px){.outer{padding:12px 6px!important}.inside{padding:24px 18px!important}.step{padding:20px 16px!important}.title{font-size:32px!important}.cta{display:block!important;text-align:center!important;padding:14px 10px!important}.topic{font-size:12px!important}}</style></head>
+<body style="margin:0;background:#edf4fa;color:#0b213e;font-family:Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td class="outer" align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#fff;border-radius:22px;border:1px solid #dae5f1">
+<tr><td class="inside" style="padding:32px 38px;font-family:Arial,sans-serif;color:#0b213e;overflow-wrap:anywhere">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
+<td style="font-size:23px;font-weight:bold;letter-spacing:-1px;white-space:nowrap"><img width="33" height="28" alt="" src="${escape(origin)}/brand/shell-blue.png" style="vertical-align:middle;margin-right:7px">SR&amp;C</td>
+<td class="topic" align="right" style="font-size:14px;font-weight:bold;color:#23569e;padding-left:8px">${escape(copy.topic ?? 'Partnerships')}</td>
+</tr></table>
+<h1 class="title" style="margin:30px 0 12px;font:700 40px/1.12 Arial,sans-serif;letter-spacing:-1.6px;overflow-wrap:anywhere">${escape(copy.greeting || 'We received your inquiry.')}</h1>
+<p style="margin:0 0 24px;font:16px/1.55 Arial,sans-serif;color:#334c69">${escape(copy.intro)}</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef5ff;border-radius:16px"><tr><td class="step" style="padding:24px">
+<h2 style="margin:0 0 8px;font:700 21px/1.2 Arial,sans-serif;letter-spacing:-.5px">${escape(copy.heading ?? 'Take the next step')}</h2>
+<p style="margin:0 0 18px;font:16px/1.5 Arial,sans-serif;color:#334c69">${escape(copy.invite)}</p>
+<a class="cta" href="${escape(url)}" style="display:inline-block;color:#fff;background:#144fc5;border-radius:26px;padding:14px 22px;font:700 15px/1.35 Arial,sans-serif;text-decoration:none">${action}</a>
+</td></tr></table>
+<p style="margin:20px 0 16px;font:14px/1.55 Arial,sans-serif;color:#425b78">${escape(copy.footer)}</p>
+<p style="margin:0;font:700 15px/1.5 Arial,sans-serif">The SR&amp;C team</p>
+${copy.reference ? '<p style="margin:20px 0 0;border-top:1px solid #dae5f1;padding-top:14px;color:#516078;font:12px/1.5 Arial,sans-serif;overflow-wrap:anywhere">Reference &nbsp;' + escape(copy.reference) + '</p>' : ''}
 </td></tr></table></td></tr></table></body></html>`;
   return { subject: copy.subject, text, html };
 }
@@ -83,13 +100,15 @@ export function configuredMail(env = process.env) {
   return { mode: 'ses', origin, secret, staffEmail, send: sesTransport(client, { from, replyTo, configurationSet }) };
 }
 
-// Keep ordinary intake available during a staged release if migration 104 is still pending.
+// Keep ordinary intake available during a staged release if the partnership migrations are still pending.
 export async function readyMail(query, config) {
   if (!config) return null;
   try {
     const { rows: [row] } = await query(`SELECT
       has_table_privilege(to_regclass('src_course.inquiry_partnership'), 'SELECT')
-      AND has_table_privilege(to_regclass('src_course.inquiry_partnership'), 'INSERT') AS ready`);
+      AND has_table_privilege(to_regclass('src_course.inquiry_partnership'), 'INSERT')
+      AND has_table_privilege(to_regclass('src_course.inquiry_partnership_answer'), 'SELECT')
+      AND has_table_privilege(to_regclass('src_course.inquiry_partnership_answer'), 'INSERT') AS ready`);
     if (row?.ready) return config;
   } catch { /* Report readiness without connection details. */ }
   console.error(JSON.stringify({ event: 'inquiry_mail_storage_unavailable' }));

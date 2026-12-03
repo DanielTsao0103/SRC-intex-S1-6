@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
+
 **December 3 · Two Gmail examples received.** The [inbox check](ai-work-log.md#2026-12-03t222206z-daniel-inbox-smoke-test) verified locally generated university and volunteer confirmations, sent separately through the requester’s Gmail. Both temporary forms opened with the correct selection. The deployed service and SES remain untested by this check.
 
 **December 3 · Reviewed email workflow built locally.** [Drew’s handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends) cover staff previews, protected donor updates, preferences, delivery attempts and retry limits. Live sending is off. Database and SES activation remain pending.
@@ -12,7 +14,7 @@
 
 **December 3 · [Mandatory staff MFA](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in).** [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) replaces password-only onboarding with an Admin invitation and requires authenticator verification on every new sign-in. The local Admin-to-Admin test passed with simulated Cognito and disposable PostgreSQL. Keep production on hold pending the project pool, permissions, migrations, verified existing staff links and a real invitation rehearsal.
 
-**December 3 · Inquiry confirmations built locally.** All six website inquiry types have a confirmation and private follow-up form. Admin and Editor can see the saved details. [Local verification and release steps](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) update the earlier proposal. SES is off. Migration 104, sender setup, production access, deployment and real delivery tests remain open.
+**December 3 · Inquiry confirmations built locally.** All six website inquiry types have a confirmation and private follow-up form. Admin and Editor can see the saved details. [Local verification and release steps](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) update the earlier proposal. SES is off. Partnership migrations 105 and 106, sender setup, production access, deployment and real delivery tests remain open.
 
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 

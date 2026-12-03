@@ -4267,6 +4267,51 @@
       "default_value": "clock_timestamp()"
     },
     {
+      "table_name": "inquiry_partnership",
+      "column_name": "use_original_organization",
+      "position": 9,
+      "data_type": "boolean",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": "false"
+    },
+    {
+      "table_name": "inquiry_partnership_answer",
+      "column_name": "inquiry_id",
+      "position": 1,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership_answer",
+      "column_name": "question_code",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership_answer",
+      "column_name": "question_label",
+      "position": 3,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "inquiry_partnership_answer",
+      "column_name": "answer",
+      "position": 4,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
       "table_name": "inquiry_pillar",
       "column_name": "inquiry_revision_id",
       "position": 1,
@@ -11666,19 +11711,6 @@
       "definition": "PRIMARY KEY (inquiry_note_id)"
     },
     {
-      "constraint_name": "inquiry_partnership_check",
-      "kind": "c",
-      "table_name": "inquiry_partnership",
-      "columns": [
-        "participant_type",
-        "organization_name",
-        "contact_role"
-      ],
-      "target_table": null,
-      "target_columns": null,
-      "definition": "CHECK (\nCASE\n    WHEN (participant_type = 'person'::text) THEN ((organization_name IS NULL) AND (contact_role IS NULL))\n    ELSE ((organization_name IS NOT NULL) AND (contact_role IS NOT NULL))\nEND)"
-    },
-    {
       "constraint_name": "inquiry_partnership_contact_role_check",
       "kind": "c",
       "table_name": "inquiry_partnership",
@@ -11767,6 +11799,78 @@
       "target_table": null,
       "target_columns": null,
       "definition": "CHECK (((length(btrim(timing)) >= 1) AND (length(btrim(timing)) <= 160)))"
+    },
+    {
+      "constraint_name": "partnership_affiliation",
+      "kind": "c",
+      "table_name": "inquiry_partnership",
+      "columns": [
+        "participant_type",
+        "use_original_organization",
+        "organization_name",
+        "contact_role"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (\nCASE\n    WHEN (participant_type = 'person'::text) THEN ((NOT use_original_organization) AND (organization_name IS NULL) AND (contact_role IS NULL))\n    WHEN use_original_organization THEN ((organization_name IS NULL) AND (contact_role IS NULL))\n    ELSE ((organization_name IS NOT NULL) AND (contact_role IS NOT NULL))\nEND)"
+    },
+    {
+      "constraint_name": "inquiry_partnership_answer_answer_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership_answer",
+      "columns": [
+        "answer"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(answer)) >= 1) AND (length(btrim(answer)) <= 300)))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_answer_inquiry_id_fkey",
+      "kind": "f",
+      "table_name": "inquiry_partnership_answer",
+      "columns": [
+        "inquiry_id"
+      ],
+      "target_table": "inquiry_partnership",
+      "target_columns": [
+        "inquiry_id"
+      ],
+      "definition": "FOREIGN KEY (inquiry_id) REFERENCES inquiry_partnership(inquiry_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "inquiry_partnership_answer_pkey",
+      "kind": "p",
+      "table_name": "inquiry_partnership_answer",
+      "columns": [
+        "inquiry_id",
+        "question_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (inquiry_id, question_code)"
+    },
+    {
+      "constraint_name": "inquiry_partnership_answer_question_code_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership_answer",
+      "columns": [
+        "question_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((question_code ~ '^[a-zA-Z]{1,40}$'::text))"
+    },
+    {
+      "constraint_name": "inquiry_partnership_answer_question_label_check",
+      "kind": "c",
+      "table_name": "inquiry_partnership_answer",
+      "columns": [
+        "question_label"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(question_label)) >= 1) AND (length(btrim(question_label)) <= 160)))"
     },
     {
       "constraint_name": "inquiry_pillar_fk1",

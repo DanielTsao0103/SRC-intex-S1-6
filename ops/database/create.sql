@@ -54,6 +54,7 @@ INSERT INTO pg_temp.src_expected VALUES (36, '102_field_verified_photo_release.s
 INSERT INTO pg_temp.src_expected VALUES (37, '103_field_session_stepup.sql', '3c87e864698caddee3dcb137f1de99c7bd6667b063c103ab0b467fa8ead73da3');
 INSERT INTO pg_temp.src_expected VALUES (38, '104_public_measurement_tickers.sql', 'df500cebc11dd0f8a621d6243a25c114f4b11e0b9c5158f9484b2a74efbd77e0');
 INSERT INTO pg_temp.src_expected VALUES (39, '105_inquiry_partnership.sql', '355676be4aa84dffdf23d2c44d7fb48415b0758e80ac2539557d4fdcab14430d');
+INSERT INTO pg_temp.src_expected VALUES (40, '106_partner_questions.sql', '1416f865393b0dfab80b78f3966c3815ce1da7bcf736ded7b637ef8238a70459');
 
 DO $history$
 BEGIN
@@ -3292,6 +3293,33 @@ CREATE TRIGGER partnership_history BEFORE UPDATE OR DELETE ON inquiry_partnershi
   FOR EACH ROW EXECUTE FUNCTION reject_history_mutation();
 $migration$;
     INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='105_inquiry_partnership.sql';
+  END IF;
+END $apply$;
+
+-- 106_partner_questions.sql
+DO $apply$
+BEGIN
+  IF NOT EXISTS (SELECT FROM public.src_migration WHERE name='106_partner_questions.sql') THEN
+    EXECUTE $migration$-- Reuse the affiliation on the original inquiry without showing it on an email link.
+ALTER TABLE inquiry_partnership ADD COLUMN use_original_organization boolean NOT NULL DEFAULT false;
+ALTER TABLE inquiry_partnership DROP CONSTRAINT inquiry_partnership_check;
+ALTER TABLE inquiry_partnership ADD CONSTRAINT partnership_affiliation CHECK (
+  CASE WHEN participant_type='person' THEN NOT use_original_organization AND organization_name IS NULL AND contact_role IS NULL
+       WHEN use_original_organization THEN organization_name IS NULL AND contact_role IS NULL
+       ELSE organization_name IS NOT NULL AND contact_role IS NOT NULL END
+);
+
+CREATE TABLE inquiry_partnership_answer (
+  inquiry_id bigint NOT NULL REFERENCES inquiry_partnership(inquiry_id) ON DELETE RESTRICT,
+  question_code text NOT NULL CHECK (question_code ~ '^[a-zA-Z]{1,40}$'),
+  question_label text NOT NULL CHECK (length(btrim(question_label)) BETWEEN 1 AND 160),
+  answer text NOT NULL CHECK (length(btrim(answer)) BETWEEN 1 AND 300),
+  PRIMARY KEY (inquiry_id,question_code)
+);
+CREATE TRIGGER partnership_answer_history BEFORE UPDATE OR DELETE ON inquiry_partnership_answer
+  FOR EACH ROW EXECUTE FUNCTION reject_history_mutation();
+$migration$;
+    INSERT INTO public.src_migration(name,checksum) SELECT name,checksum FROM pg_temp.src_expected WHERE name='106_partner_questions.sql';
   END IF;
 END $apply$;
 COMMIT;

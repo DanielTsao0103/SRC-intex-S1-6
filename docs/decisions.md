@@ -889,3 +889,9 @@ Use the same published destination check for the header button and its menu entr
 ## December 3 uploaded logo sizing
 
 Size only images within the editor's header logo slot. Preserve the original aspect ratio, cap width on phones and leave the built-in brand symbol alone. Test the actual image bounds within the header after loading a published response. A successful image download alone missed the regression. [Work log](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit).
+
+## December 3 tailored partnership questions
+
+**Daniel/team request.** Improve the confirmation and ask for details specific to each prospective partner. Daniel confirmed receiving the earlier samples.
+
+**Assistant implementation for review.** Keep a single invitation, let the sender correct the suggested role and reuse the original affiliation, then ask optional questions from a [shared list](../prototype/src/data/partnershipFields.ts). The chosen topic takes priority for volunteering, giving and funding. The sender controls the answers. Preserve the label alongside each answer so later wording changes leave earlier submissions readable. This updates the original form proposal. See the [handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form). Production wording and deployment remain pending.

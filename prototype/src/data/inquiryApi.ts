@@ -44,6 +44,9 @@ function decodeItem(value: unknown): StaffInquiry {
       !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
   const details = value.partnership;
   if (details != null && (!isRecord(details) || !isParticipant(details.participant) ||
+    (details.originalAffiliation != null && typeof details.originalAffiliation !== 'string') ||
+    (details.responses !== undefined && (!Array.isArray(details.responses) || !details.responses.every(entry =>
+      isRecord(entry) && typeof entry.label === 'string' && typeof entry.answer === 'string'))) ||
     typeof details.goal !== 'string' || typeof details.timing !== 'string' ||
     ![details.organization, details.role, details.details].every(item => item === null || typeof item === 'string') ||
     typeof details.submittedAt !== 'string' || !Number.isFinite(Date.parse(details.submittedAt)))) throw Error('Invalid partnership details.');

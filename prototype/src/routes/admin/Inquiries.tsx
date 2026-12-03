@@ -386,10 +386,12 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         <p>Received {timestamp(item.partnership.submittedAt)}</p>
         <dl className="admin-details">
           <div><dt>Representing</dt><dd>{item.partnership.participant === 'person' ? 'Individual' : participantLabels[item.partnership.participant]}</dd></div>
+          {item.partnership.originalAffiliation && <div><dt>Organization and role from inquiry</dt><dd>{item.partnership.originalAffiliation}</dd></div>}
           {item.partnership.organization && <div><dt>Organization</dt><dd>{item.partnership.organization}</dd></div>}
           {item.partnership.role && <div><dt>Role</dt><dd>{item.partnership.role}</dd></div>}
           <div><dt>Goal</dt><dd>{item.partnership.goal}</dd></div>
           <div><dt>Start time</dt><dd>{item.partnership.timing}</dd></div>
+          {item.partnership.responses?.map(entry => <div key={entry.label}><dt>{entry.label}</dt><dd>{entry.answer}</dd></div>)}
           {item.partnership.details && <div><dt>More information</dt><dd>{item.partnership.details}</dd></div>}
         </dl>
       </Panel>}

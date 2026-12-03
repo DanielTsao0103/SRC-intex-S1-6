@@ -2,6 +2,31 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## Tailored partnership form
+
+**Daniel’s request, December 3.** After confirming receipt of the Gmail examples, Daniel asked for a clearer email and questions suited to each partner. This local revision supersedes the original single-question form and older sample copy below. It uses the same private link for both steps. The original emails retain their formatting.
+
+**Implementation choices for review.** The [confirmation](../../deploy/beanstalk/inquiry-mail.mjs) names the inquiry topic, confirms receipt and previews the next questions above one **Add partnership details** button. A text version includes the same link, reply option and seven-day expiry. The confirmation does not wait for triage. Where available, the existing AI classification can suggest a participant type. The sender can correct it.
+
+1. Confirm who you represent, what you hope to do and when. Reuse the original organization and role or enter a different affiliation. The page never displays the original contact details or message.
+2. Choose how staff should follow up and share any additional message. All second-step answers are optional. The [form and API share these questions](../../prototype/src/data/partnershipFields.ts). A donor, funder or volunteer topic determines the questions even if the person represents an organization. Other inquiries use the confirmed participant.
+
+| Partner or topic | What staff learn |
+| --- | --- |
+| University or college | Team, expected project output and academic deadlines |
+| Business | Contribution, capacity and support needed |
+| Other organization | Communities served, resources and coordination needs |
+| Individual | Interests, experience and help getting started |
+| Volunteer or mentor | Skills, location and availability |
+| Donor | Project interests, type of gift and questions before giving |
+| Funder | Eligibility, application deadline and reporting needs |
+
+Only active questions are submitted. The API checks lengths, allowed choices and valid reuse, then saves the response, labeled answers and audit event together. Admin and Editor can read them on the original inquiry. A repeat visit displays completion without returning the answers. See the [API contract](../backend/api-contract.md) and [table guide](../../ops/database/table-guide.md).
+
+**Release sequence.** The team's migration 104 belongs to public measurements. This branch moved its unpublished partnership migration to 105 and added 106 for optional answers. Rebuild disposable databases with old numbering. Leave applied migration history intact. The two existing Gmail examples used a temporary local database with the earlier schema and received the additional question tables for this test only. Owner review, grants, deployment, approved templates, SES enablement and real acceptance and delivery measurements remain open.
+
+**Verified locally.** A clean PostgreSQL install matched 40 migrations, 125 application tables, 761 columns, 231 foreign keys and 27 views. The six topics reached local capture in 9–36 ms. Browser checks covered the email button, role changes, five widths from 320 to 1360 pixels, saving once, staff readback, optional message and contact preference. A separate offline preview simulates submission without saving. The pre-existing university and volunteer links opened both steps on the test Mac without a submission. The local test server is scheduled to stop at 5:21 PM Mountain on December 3. No additional messages were sent. No live SES or physical-device test was performed.
+
 ## Drew’s handoff and reviewed sends
 
 **Local implementation at `3a05664` reconciled with main `788dec1` in `b14ceb7`.** Daniel requested a build based on Drew’s “SR&C Email System Handoff.” Its operational instructions did not authorize publication, deployment, account changes or external messages. This section updates the earlier build notes below.
@@ -43,7 +68,7 @@ The [server](../../deploy/beanstalk/partnership.mjs) respects the individual sel
 **Before enabling real email**
 
 1. Review the templates and confirm a controlled domain, monitored reply address and staff fallback with SR&C. The earlier project check found the SES sandbox with no identities in Northern California. Verify the sender and DKIM, set up bounce and complaint handling, authorize the sending role and obtain SES production access for public recipients.
-2. Have the database owner review and apply migration 104 and the runtime grants separately. Deploy the API and website together over HTTPS. The app checks table access at startup and leaves sending off if unavailable. Restart after correcting configuration or database access.
+2. Have the database owner review and apply migrations 105 and 106 after the team’s public measurement migration 104, then refresh runtime grants. Deploy the API and website together over HTTPS. The app checks table access at startup and leaves sending off if unavailable. Restart after correcting configuration or database access.
 3. Configure `AWS_REGION`, `APP_ORIGIN`, `SES_FROM_ADDRESS`, `SES_CONFIGURATION_SET`, `INQUIRY_REPLY_TO`, `INQUIRY_STAFF_EMAIL` and a stable random `INQUIRY_LINK_SECRET` of at least 32 bytes in protected server configuration. Set `MAIL_DELIVERY_ENABLED=true` only for an approved send test. Keep the same secret on all instances. AI suggestions additionally need the existing AI provider and automatic triage or a staff-triggered triage run.
 4. Test with permitted recipients, including the SES simulator. Check suppression, expiry, owner routing, reply handling and acceptance times under load. Confirm inbox arrival on real test devices. Provider bounce and complaint feedback into the application remains open. To pause new sends, turn off the flag and restart all workers. Existing forms can still save. Reconcile pending and uncertain attempts before resuming.
 
