@@ -945,3 +945,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 no-reply confirmations
 
 **Confirmed direction from Daniel.** Release the site with required email collection. Use a service-managed no-reply sender and exclude the organization’s Gmail account. This supersedes earlier monitored-reply copy. Use the private form for details. Staff alerts are optional when no suitable address is available. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
+
+## December 3 sender domain authorization
+
+**Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [AWS release and remaining activation checks](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).
