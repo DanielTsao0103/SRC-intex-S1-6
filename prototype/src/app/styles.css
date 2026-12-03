@@ -150,9 +150,9 @@ dd { margin: 0 0 var(--space-4); }
 
 /* Staff tables retain their scrollable data layout while matching the quieter workspace. */
 .staff-site .admin-table-scroll { max-width: 100%; background: #fff; border-radius: 14px; overscroll-behavior-x: contain; }
-.staff-site .admin-table-scroll caption { padding: 18px; background: #f2f6fc; color: #344762; font-size: 13px; }
+.staff-site .admin-table-scroll caption { padding: 18px; background: #f2f6fc; color: #344862; font-size: 13px; }
 .staff-site .admin-table-scroll :is(th, td) { padding: 14px 16px; line-height: 1.5; }
-.staff-site .admin-table-scroll thead th { background: #f8fafd; color: #56657b; font-size: 12px; font-weight: 600; }
+.staff-site .admin-table-scroll thead th { background: #f8fafd; color: #56667b; font-size: 12px; font-weight: 600; }
 .staff-site .admin-table-scroll tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .staff-site .admin-details :is(dt, dd) { overflow-wrap: anywhere; }
 
@@ -160,20 +160,20 @@ dd { margin: 0 0 var(--space-4); }
 .workspace-site:not(.staff-site) {
   --font-body: Figtree, sans-serif; --font-display: Figtree, sans-serif;
   --color-paper: #f2f7fd; --color-surface: #fff; --color-mist: #eaf2fc;
-  --color-sun: #dfecfc; --color-ink: #172b46; --color-muted: #52657c;
-  --color-primary: #235caf; --color-primary-strong: #173f7c;
-  --color-rule: #d7e2ef; --color-border: #8395aa;
+  --color-sun: #dfecfc; --color-ink: #172b46; --color-muted: #52647c;
+  --color-primary: #2360af; --color-primary-strong: #00306e;
+  --color-rule: #d7e1ef; --color-border: #8394aa;
   background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body);
 }
 .workspace-site .field-app .field-header { padding-bottom: 24px; }
 .workspace-site .field-app .field-nav { gap: 10px; margin-block: 24px; }
 .workspace-site .field-app .field-nav a { border-radius: 100px; padding-inline: 20px; background: #fff; }
-.workspace-site .field-app .field-nav [aria-current="page"] { background: #173f7c; color: #fff; border-color: #173f7c; }
+.workspace-site .field-app .field-nav [aria-current="page"] { background: #00306e; color: #fff; border-color: #00306e; }
 .workspace-site .field-app .field-records { display: grid; gap: 16px; }
-.workspace-site .field-app .field-record { padding: 24px; border: 1px solid #d7e2ef; border-radius: 20px; background: #fff; }
+.workspace-site .field-app .field-record { padding: 24px; border: 1px solid #d7e1ef; border-radius: 20px; background: #fff; }
 .workspace-site .field-app .field-record h2 { margin-bottom: 8px; }
 .workspace-site .field-app .field-record > :last-child { margin-bottom: 0; }
-.workspace-site .field-app .field-form { padding: 28px; border: 1px solid #d7e2ef; border-radius: 24px; background: #fff; }
+.workspace-site .field-app .field-form { padding: 28px; border: 1px solid #d7e1ef; border-radius: 24px; background: #fff; }
 .workspace-site .field-app .field-form :is(input:not([type="checkbox"]), select, textarea) { border-radius: 10px; }
 @media (max-width: 809px) {
   /* 16px fields avoid automatic focus zoom in phone browsers. */
@@ -187,4 +187,4 @@ dd { margin: 0 0 var(--space-4); }
 }
 
 /* Field capture uses compact workspace navigation rather than marketing navigation. */
-.field-site{font-family:Figtree,sans-serif;background:#f2f7fc;min-height:100vh}.field-site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#fff;border-bottom:1px solid #d5e2ef}.field-site-header .logo{display:inline-flex;align-items:center;gap:12px;color:#173f63;text-decoration:none;font-size:25px;font-weight:600}.field-site-header .logo>span{font-size:12px;font-weight:400;border-left:1px solid #cfdfed;padding-left:12px;letter-spacing:0}.field-site-header nav{display:flex;gap:14px;flex-wrap:wrap}.field-site-header nav a{display:inline-flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none;color:#173f63}.field-site main{max-width:940px;margin:0 auto;padding:32px 24px 60px}.field-site-footer{padding:20px 24px!important;margin:0!important;background:#e9f1f9!important;border-top:1px solid #d5e2ef;color:#536b81!important;font-size:11px}.field-site .demo-banner{font-size:11px;padding:8px 24px}.field-site .demo-banner button{font-size:11px;min-height:32px;padding:5px 12px}.field-site .field-app{padding-top:0}.field-site .field-header p{font-size:12px;line-height:1.6}.field-site .field-app h1{margin-top:0}@media(max-width:600px){.field-site-header{padding:10px 16px;gap:10px}.field-site-header nav{gap:10px}.field-site-header .logo>span{display:none}.field-site main{padding:26px 16px 48px}.field-site .demo-banner{padding:7px 16px}.field-site .demo-banner button{white-space:nowrap}}
+.field-site{font-family:Figtree,sans-serif;background:#f2f6fc;min-height:100vh}.field-site-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px;background:#fff;border-bottom:1px solid #d5e0ef}.field-site-header .logo{display:inline-flex;align-items:center;gap:12px;color:#002a61;text-decoration:none;font-size:25px;font-weight:600}.field-site-header .logo>span{font-size:12px;font-weight:400;border-left:1px solid #cfdced;padding-left:12px;letter-spacing:0}.field-site-header nav{display:flex;gap:14px;flex-wrap:wrap}.field-site-header nav a{display:inline-flex;align-items:center;min-height:44px;font-size:12px;text-decoration:none;color:#002a61}.field-site main{max-width:940px;margin:0 auto;padding:32px 24px 60px}.field-site-footer{padding:20px 24px!important;margin:0!important;background:#e9f0f9!important;border-top:1px solid #d5e0ef;color:#536781!important;font-size:11px}.field-site .demo-banner{font-size:11px;padding:8px 24px}.field-site .demo-banner button{font-size:11px;min-height:32px;padding:5px 12px}.field-site .field-app{padding-top:0}.field-site .field-header p{font-size:12px;line-height:1.6}.field-site .field-app h1{margin-top:0}@media(max-width:600px){.field-site-header{padding:10px 16px;gap:10px}.field-site-header nav{gap:10px}.field-site-header .logo>span{display:none}.field-site main{padding:26px 16px 48px}.field-site .demo-banner{padding:7px 16px}.field-site .demo-banner button{white-space:nowrap}}
