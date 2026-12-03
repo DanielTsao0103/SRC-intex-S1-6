@@ -1717,6 +1717,10 @@ Dan requested working recorder and reviewer access with reusable GitHub instruct
 
 **Verified locally.** All 24 frontend suites and five PostgreSQL integration tests passed. Separate phone-width Chrome profiles completed enrollment, queue, delivery, reload, approval and independent readback. Direct SQL showed one revision, distinct staff and zero public releases. See [status](status.md#private-field-practice) and [decision](decisions.md#field-training-access). The release operator must verify the hosted deployment and disable both testers after use. General field operations and media transfer remain separate.
 
+## 2026-12-03T05:10:25Z-daniel-field-receipt-status
+
+Dan requested continuing backend verification. After the live training check exposed conflicting labels, Codex connected the [field record cards](handoffs/field-training-access.md#send-and-review) and queue count to saved delivery receipts on `daniel/field-delivery-receipt-status`. **Verified locally.** The field build, typecheck, connection, storage and built-UI tests passed. The new test covers delivery, offline reopen and a newer queued version using simulated HTTP and IndexedDB. Release review and live confirmation remain with Daniel's release owner.
+
 ## 2026-12-03T04:31:47Z-daniel-offline-field-retest
 
 Dan requested independent persistence checks and a reviewable field fix. Codex matched the live recorder JavaScript to the isolated test bundle by SHA-256, then repeated four offline captures with synthetic inputs. **+ New** reopened an existing draft, and only the final story survived. The local patch retained all four drafts and the compressed photo. The inquiry branch passed checks for all six types. This follow-up on main adds the high-priority finding and test matrix to the [audit](handoffs/2026-12-02-live-backend-audit.md#offline-field-retest) and appends [project status](status.md#december-2-offline-field-draft-loss). The field and inquiry owners can repeat the acceptance checks on the deployed revisions after review. [Field PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) · [Inquiry PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31)

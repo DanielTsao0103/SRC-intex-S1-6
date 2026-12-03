@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { freshFieldDraft } from '../fixtures/field';
 import { saveVersionedRecord, type LocalRecord } from './storage';
-import { bootstrap, captureSignature, matchesConnection, readJobs, sendVisit, trainingTarget, type Bootstrap, type VisitJob } from './connection';
-export function VisitConnection({records, disabled, onQueued}: {
+import { bootstrap, captureSignature, deliveryReceipt, matchesConnection, readJobs, sendVisit, trainingTarget, type Bootstrap, type VisitJob } from './connection';
+export function VisitConnection({records, disabled, onQueued, jobs, setJobs}: {
+  jobs: VisitJob[]; setJobs: (jobs: VisitJob[]) => void;
   records: LocalRecord[]; disabled: boolean; onQueued: (result: { record: LocalRecord }) => void;
 }) {
-  const [info,setInfo]=useState<Bootstrap|null>(null);const [jobs,setJobs]=useState<VisitJob[]>([]);
+  const [info,setInfo]=useState<Bootstrap|null>(null);
   const [selection,setSelection]=useState<Record<string,string>>({});const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');
   const training = info && trainingTarget(info);
   async function check() {
@@ -66,7 +67,7 @@ export function VisitConnection({records, disabled, onQueued}: {
       <button type="button" disabled={busy || disabled} onClick={() => void queueTraining()}>Queue training visit</button>
     </> : <p role="alert">A single Education training project is required. Check the connection again.</p>)}
     {records.filter(record=>matchesConnection(record, info)&&!record.trashedAt&&record.status==='queued').map(record=>{
-      const job=jobs.find(item=>item.recordId===record.id);const delivered=Boolean(job?.receipt&&job.signature===captureSignature(record));
+      const job=jobs.find(item=>item.recordId===record.id);const delivered=Boolean(deliveryReceipt(record, job));
       return <div key={record.id}><h4>{record.data.project} · {record.id}</h4>
         {job?.receipt&&<p>Delivered revision {job.receipt.revisionId}. Staff review may have changed; check staff review for current status.</p>}
         {job&&!job.receipt&&<p>A pending snapshot is retained. Retrying sends that same snapshot before any newer edits.</p>}
