@@ -40,7 +40,11 @@
         "UserPoolTier": "ESSENTIALS",
         "DeletionProtection": "ACTIVE",
         "AdminCreateUserConfig": {
-          "AllowAdminCreateUserOnly": true
+          "AllowAdminCreateUserOnly": true,
+          "InviteMessageTemplate": {
+            "EmailSubject": "Your SR&C staff invitation",
+            "EmailMessage": "Your manager invited you to SR&amp;C. Open the SR&amp;C website and choose Log in, then Staff log in.<br><br>Username<br>{username}<br><br>Temporary password<br>{####}<br><br>Choose a new password and connect an authenticator app. Keep your password and setup key private."
+          }
         },
         "UsernameConfiguration": {
           "CaseSensitive": false

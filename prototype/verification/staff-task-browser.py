@@ -32,7 +32,7 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     lookups = []
     returning.route('**/api/v1/session', lambda route: lookups.append(route), times=1)
     with returning.expect_request('**/api/v1/session'):
-        returning.get_by_role('banner').get_by_role('link', name='SR&C staff sign-in', exact=True).click()
+        returning.get_by_role('banner').get_by_role('button', name='Log in', exact=True).click()
     expect(returning.get_by_text('Checking your sign-in…')).to_be_visible()
     expect(returning.get_by_label('Username', exact=True)).to_have_count(0)
     lookups[0].continue_()

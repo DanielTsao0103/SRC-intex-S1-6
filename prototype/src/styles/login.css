@@ -70,3 +70,54 @@
 .login-pair img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
 .login-pair summary { padding-block: 12px; cursor: pointer; color: #174d79; font-weight: 700; }
 .login-pair code { display: block; user-select: all; background: #f2f7fc; padding: 12px; margin-bottom: 12px; border-radius: 12px; }
+
+/* One account entry stays visible next to the menu on small screens. */
+.public-site .account-open { order: 2; flex: none; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 17px; border: 0; border-radius: 99px; font: 700 14px/1.2 Figtree, sans-serif; color: white; background: #0a1a33; white-space: nowrap; cursor: pointer; }
+.public-site .account-open:hover { background: #174d79; }
+.public-site .site-header[data-compact-menu=true] > .account-open { order: 0; margin-left: auto; }
+.public-site .site-header[data-compact-menu=true]:has(.account-open) > .logo { max-width: calc(100% - 194px); }
+.public-site .site-header[data-compact-menu=true] > .menu-toggle { gap: 8px; padding-right: 0; padding-left: 14px; }
+@media (max-width: 809px) {
+  .public-site .site-header > .account-open { order: 0; margin-left: auto; padding-inline: 13px; }
+  .public-site .site-header:has(.account-open) > .logo { max-width: calc(100% - 178px); }
+}
+@media (max-width: 400px) {
+  .public-site .site-header[data-compact-menu=true]:has(.account-open) { padding-inline: 12px; }
+  .public-site .site-header[data-compact-menu=true]:has(.account-open) > .logo { max-width: calc(100% - 165px); font-size: 18px; gap: 4px; }
+  .public-site .site-header[data-compact-menu=true] > .menu-toggle { padding-left: 10px; gap: 4px; }
+  .public-site .account-open { padding-inline: 10px; }
+}
+.account-dialog { margin: auto; position: fixed; inset: 0; width: min(480px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; color: #0a1a33; background: white; border: 0; border-radius: 28px; box-shadow: 0 20px 80px #081a3540; overscroll-behavior: contain; }
+.account-dialog::backdrop { background: #07192d80; }
+.account-dialog .login-page { padding: 32px; margin: 0; max-width: none; }
+.account-dialog .login-page h1 { font-size: clamp(30px, 5vw, 38px); margin: 0 32px 10px 0; text-align: left; }
+.account-dialog .login-page .login-lead { margin-bottom: 22px; font-size: 16px; }
+.account-dialog .login-page .login-card { padding: 0; box-shadow: none; border: none; }
+.account-dialog .login-page .login-back { margin: -8px 0 10px; }
+.login-page .login-card form { border-top: none; margin: 0; padding: 0; }
+.account-dialog .login-page .login-back button { min-height: 44px; }
+.account-dialog .login-page .login-field input { min-height: 48px; }
+.account-dialog .login-show { padding-inline: 10px; }
+.account-dialog .account-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; font: 400 26px/1 Figtree, sans-serif; width: 44px; height: 44px; border: none; border-radius: 50%; background: #eff6fd; color: #174d79; cursor: pointer; }
+.account-dialog .account-close:hover { background: #dfedff; }
+.account-dialog > [role=status] { padding: 32px; }
+.public-site .account-link { background: none; border: none; padding: 0; font: 700 15px/1.35 Figtree, sans-serif; color: #174d79; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.public-site :is(.account-link, .account-open, .account-close):focus-visible { outline: 3px solid #2f8fd6; outline-offset: 2px; }
+.public-account .account-create { text-align: center; margin: 12px 0; font-size: 15px; }
+.public-account .account-staff { border-top: 1px solid #dae5f1; padding-top: 10px; display: flex; align-items: center; gap: 12px; }
+.public-account .account-staff button { flex: none; }
+.public-account .account-staff span, .public-account .account-demo { color: #516078; font-size: 14px; line-height: 1.4; }
+.public-account .account-demo { margin: 16px 0 0; font-size: 13px; }
+.public-account .login-error { margin-top: 12px; }
+.public-account fieldset { min-width: 0; margin: 0; padding: 0; border: none; }
+.public-account legend { padding: 0; font-weight: 600; margin-bottom: 6px; }
+.public-account .account-choice { min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.public-account .account-choice input { accent-color: #174d79; width: 20px; height: 20px; margin: 0; flex: none; }
+.public-account fieldset .login-field { margin: 4px 0 12px 30px; }
+.public-account .login-card h2 { font-size: 24px; margin: 0; }
+.public-account .login-setup { display: block; width: 100%; margin-top: 20px; }
+.public-account .login-card > .account-link { margin-top: 10px; margin-right: 20px; }
+@media (max-width: 480px) {
+  .account-dialog .login-page { padding: 26px 20px 20px; }
+  .account-dialog .account-close { top: 12px; right: 10px; }
+}

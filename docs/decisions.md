@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3 public account entry and staff invitations
+
+**Confirmed decision from Daniel.** Replace the public employee-only entry with [same-page login and registration](handoffs/2026-12-03-public-account-dialog.md). Collect name, email and password, then set up an authenticator and offer optional, overlapping public profile choices. Managers originate employee accounts. Keep protected staff bookmarks and the existing valid-session shortcut. This supersedes the assumption that every visitor logging in is an employee.
+
+**Implementation choice.** Use an isolated local public account service for testing. Keep a separate staff option for existing invitation usernames. Public descriptions of affiliations are private and unverified. Production email verification, recovery, organization review and account linking remain open.
+
 ## December 3 first-time in-app enrollment test
 
 **Confirmed decision.** Daniel authorized one new [staging invitation](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) to test onboarding without resetting either existing factor. Keep this Viewer in its own loopback app and disposable database. The approval covers this staging test only.

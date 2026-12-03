@@ -6,6 +6,7 @@ export interface StaffUser { id: string; username: string; displayName: string; 
 type StaffSignInMethod = 'password' | 'cognito' | 'cognito-app';
 interface SessionResponse {
   authenticated: boolean;
+  publicAccounts?: boolean;
   user?: StaffUser;
   csrfToken?: string;
   signInMethod?: StaffSignInMethod;
@@ -35,6 +36,8 @@ export const authMessages: Record<string, string> = {
 export const authMessage = (error: unknown) => error instanceof AuthError ? authMessages[error.code] ?? 'Something went wrong. Try again.' : 'Something went wrong. Try again.';
 
 let csrfToken: string | null = null;
+let publicAccounts = false;
+export const publicAccountsEnabled = () => publicAccounts;
 let current: StaffUser | null = null;
 let signInMethod: StaffSignInMethod | null = null;
 let pendingRefresh: Promise<StaffUser | null> | null = null;
@@ -99,6 +102,7 @@ export { call as requestJson };
 
 function apply(data: SessionResponse | null) {
   signInMethod = null;
+  publicAccounts = data?.publicAccounts === true;
   if (typeof data?.authenticated === 'boolean') {
     const method = data.signInMethod ?? 'password';
     if (method === 'cognito' || method === 'cognito-app' || method === 'password') signInMethod = method;

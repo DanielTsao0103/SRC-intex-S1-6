@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import { AuthError, authMessage, login, refreshSession, requestJson, staffSignInError, staffSignInMethod, startStaffSignIn, subscribeAuth } from '../../data/authApi';
 import '../../styles/login.css';
 
-function AuthenticatorGuide({ inApp = false }: { inApp?: boolean }) {
+function AuthenticatorGuide({ inApp = false, visitor = false }: { inApp?: boolean; visitor?: boolean }) {
   return <details className="login-guide">
     <summary>I need an authenticator app</summary>
     <ol>
@@ -15,20 +15,34 @@ function AuthenticatorGuide({ inApp = false }: { inApp?: boolean }) {
         </div>
       </li>
       <li>
-        <strong>Connect your staff account.</strong>
-        <p>{inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
-        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, name it SR&amp;C, and enter the key as time-based. Otherwise, open staff sign-in on a computer or ask your administrator for help.</p>
+        <strong>Connect your account.</strong>
+        <p>{visitor ? 'Keep this window open.' : inApp ? 'Sign in on a computer with your invitation or current password.' : <>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts.</>} When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
+        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, use your email or username as the label, and enter the key as time-based. You can also open this page on a computer.</p>
       </li>
       <li>
         <strong>Confirm the six-digit code.</strong>
-        <p>Return to the sign-in page and enter the code beside your staff account. If it changes, use the new code. {inApp ? 'Next time, open the app for a fresh code after entering your password.' : <>Next time, choose <strong>Continue to staff sign-in</strong> and open the app for a fresh code.</>}</p>
+        <p>Return to the sign-in page and enter the code beside your account. If it changes, use the new code. {inApp ? 'Next time, open the app for a fresh code after entering your password.' : <>Next time, choose <strong>Continue to staff sign-in</strong> and open the app for a fresh code.</>}</p>
       </li>
     </ol>
-    <p>Keep your QR code, setup key and six-digit codes private. If you can’t install an app, contact your staff administrator before starting.</p>
+    <p>Keep your QR code, setup key and six-digit codes private. If you can’t install an app, contact SR&amp;C for help before starting.</p>
   </details>;
 }
 
-export function Login() {
+export function Pairing({ qr, setupKey, visitor = false }: { qr?: string; setupKey?: string; visitor?: boolean }) {
+  return <div className="login-pair">
+    <AuthenticatorGuide inApp visitor={visitor} />
+    <p>Tap <strong>+</strong> in your authenticator, choose <strong>Scan a QR code</strong> and point your camera here.</p>
+    <img alt="Authenticator enrollment QR code" width="216" height="216" src={qr} />
+    <details><summary>Using just this phone?</summary>
+      <p>Choose <strong>Enter a setup key</strong> in your app. Use your email or username as the label, choose <strong>Time based</strong> and enter this private key.</p>
+      <code>{setupKey}</code>
+    </details>
+    <p className="login-note">Keep this QR code and key private. Support will never ask for them.</p>
+  </div>;
+}
+
+type LoginOptions = { onBack?: () => void; embedded?: boolean };
+export function Login({ onBack, embedded }: LoginOptions = {}) {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
   const providerError = staffSignInError();
   const [username, setUsername] = useState('');
@@ -46,10 +60,11 @@ export function Login() {
     finally { setBusy(false); }
   }
 
-  if (method === 'cognito-app') return <EmployeeSignIn />;
+  if (method === 'cognito-app') return <EmployeeSignIn onBack={onBack} embedded={embedded} />;
 
   return <div className="login-page">
-    <p className="login-back"><a href="#/">&larr; Back to home</a></p>
+    {onBack ? <button className="account-link" onClick={onBack}>← Back to log in</button> :
+      !embedded && <p className="login-back"><a href="#/">&larr; Back to home</a></p>}
     <h1 tabIndex={-1}>{method === 'cognito' ? 'Staff sign-in' : 'Employee log in'}</h1>
     <p className="login-lead">{method === 'cognito'
       ? 'Use your SR&C account to open the staff dashboard.'
@@ -109,7 +124,7 @@ type Challenge = {
   retry?: boolean;
 };
 
-function EmployeeSignIn() {
+function EmployeeSignIn({ onBack, embedded }: LoginOptions) {
   const [username, setUsername] = useState('');
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
@@ -130,8 +145,8 @@ function EmployeeSignIn() {
     // Returning staff and anyone retrying a code can start typing immediately.
     if (step === 'code' || (step === 'setup' && challenge?.retry)) codeInput.current?.focus();
     else heading.current?.focus();
-    document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
-  }, [challenge, step]);
+    if (!embedded) document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
+  }, [challenge, step, embedded]);
   useEffect(() => {
     if (!challenge) return;
     const timer = window.setTimeout(() => reset('Your sign-in expired. Enter your password again.'), challenge.expiresIn * 1000);
@@ -170,25 +185,16 @@ function EmployeeSignIn() {
   }
 
   return <div className="login-page login-in-app">
-    <p className="login-back">{first ? <a href="#/">&larr; Back to home</a> :
-      <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>
+    {(!first || onBack || !embedded) && <p className="login-back">{first && !onBack ? <a href="#/">&larr; Back to home</a> :
+      <button type="button" disabled={busy} onClick={first ? onBack : cancel}>&larr; Back to log in</button>}</p>}
     <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
       step === 'setup' ? 'Set up your app' : 'Enter your code'}</h1>
-    <p className="login-lead" id="login-instructions">{first ? 'Use your staff username and password. New here? Use the temporary password in your invitation.' :
+    <p className="login-lead" id="login-instructions">{first ? 'Use your staff username and password. Your manager sends your first sign-in details by email.' :
       step === 'new-password' ? 'Replace your temporary password with one only you know.' :
       step === 'setup' ? 'Connect your authenticator once. It can then make codes without cell service.' :
       <>Open your authenticator app and find the six-digit code for <strong>{username.trim()}</strong>.</>}</p>
     <div className="login-card">
-      {step === 'setup' && <div className="login-pair">
-        <AuthenticatorGuide inApp />
-        <p>Tap <strong>+</strong> in your authenticator, choose <strong>Scan a QR code</strong> and point your camera here.</p>
-        <img alt="Authenticator enrollment QR code" width="216" height="216" src={challenge?.qr} />
-        <details><summary>Using just this phone?</summary>
-          <p>Choose <strong>Enter a setup key</strong> in your app. Name it SR&amp;C, choose <strong>Time based</strong> and enter this private key.</p>
-          <code>{challenge?.key}</code>
-        </details>
-        <p className="login-note">Keep this QR code and key private. Support will never ask for them.</p>
-      </div>}
+      {step === 'setup' && <Pairing qr={challenge?.qr} setupKey={challenge?.key} />}
       <form onSubmit={submit} key={step}>
         {first && <label className="login-field">Username
           <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required maxLength={32}
