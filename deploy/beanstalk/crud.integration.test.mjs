@@ -312,8 +312,14 @@ test('Work With Us persists consented intake, audited status and archive through
     assert.equal(await submit('#/outreach', 'Direct entry', legacyKey), draftInquiry);
     const retryKey = randomBytes(20).toString('hex');
     const original = await submit('#/outreach', '#/outreach', retryKey);
+    // A previous release must be able to replay a receipt created by this release.
+    const { rows: [stored] } = await db.query(`SELECT fingerprint FROM src_course.request_receipt
+      WHERE scope='work-with-us' AND request_key=$1`, [digest(retryKey)]);
+    assert.equal(stored.fingerprint, digest(JSON.stringify(legacyBody)));
+    // These two pages share the deployed Direct entry bucket. Keep the first source immutable.
+    assert.equal(await submit('#/about', '#/outreach', retryKey), original);
     assert.equal((await request('POST', '/inquiries', { 'idempotency-key': retryKey },
-      { ...payload, source: '#/about' })).status, 409);
+      { ...payload, source: '#/work-with-us' })).status, 409);
     document.meta.slug = '/new-outreach';
     assert.equal((await save(2)).status, 200);
     assert.equal((await publish(3, 2)).status, 200);

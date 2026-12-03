@@ -974,3 +974,5 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
+
+**Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.

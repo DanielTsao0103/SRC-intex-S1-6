@@ -9,7 +9,7 @@ const support = new Map([['funding', 'FUND'], ['student projects', 'STUDENT'], [
 const statuses = new Map([['New', 'new'], ['Contacted', 'contacted'], ['In conversation', 'in_conversation'], ['Partner/Donor', 'partner_donor'], ['Closed', 'closed']]);
 const places = new Map([['United States', ['US', '']], ['United States — Utah', ['US', 'Utah']],
   ['Solomon Islands', ['SB', '']], ['Other', ['ZZ', '']]]);
-// Older receipts normalized every other route to direct entry before hashing.
+// Keep the deployed source buckets for receipt matching across versions and rollbacks.
 const legacySources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/businesses', '#/mentorship']);
 const fieldLimits = { name: 200, email: 254, phone: 80, organization: 200, country: 80, range: 40, university: 200, message: 3000, source: 200 };
 const inputFields = new Set([...Object.keys(fieldLimits), 'type', 'individual', 'pillars', 'support', 'newsletter', 'consent']);
@@ -258,18 +258,16 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const key = req.get('idempotency-key') ?? '';
     const payload = validate(req.body);
     if (!payload || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
-    // Fingerprint the submitted path, independent of changes to the site between retries.
-    const fingerprint = 'v2:' + digest(JSON.stringify(payload));
+    // Match the deployed hash format. The validated source is stored only on first intake.
+    const fingerprint = digest(JSON.stringify({
+      ...payload, source: legacySources.has(payload.source) ? payload.source : 'Direct entry',
+    }));
     const result = await inquiryTransaction(async query => {
       const requestKey = digest(key);
       await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['inquiry:' + requestKey]);
       const previous = await query("SELECT fingerprint,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$1", [requestKey]);
       if (previous.rowCount) {
-        const saved = previous.rows[0];
-        const expected = saved.fingerprint.startsWith('v2:') ? fingerprint : digest(JSON.stringify({
-          ...payload, source: legacySources.has(payload.source) ? payload.source : 'Direct entry',
-        }));
-        return saved.fingerprint === expected ? { receipt: saved.result } : { conflict: true };
+        return previous.rows[0].fingerprint === fingerprint ? { receipt: previous.rows[0].result } : { conflict: true };
       }
       // A retry of an already accepted submission returns its receipt even when new intake is limited.
       const bucket = 'inquiry:' + digest(req.ip);

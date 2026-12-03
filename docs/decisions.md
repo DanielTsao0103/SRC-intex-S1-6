@@ -2,7 +2,7 @@
 
 ## Inquiry page attribution
 
-**Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival.
+**Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival. [Mixed-version compatibility](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersedes the proposed versioned hash. Both releases must recognize the same request without overwriting its original source.
 
 ## Pending field visits
 

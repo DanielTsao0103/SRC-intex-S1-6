@@ -1794,3 +1794,7 @@ Dan requested broader regression testing. Codex confirmed that the hosted form s
 ## 2026-12-03T06:35:33Z-daniel-field-count
 
 Dan requested continued backend QA. Codex added a linked staff count to the overview on `daniel/functional-regressions` using the same scope as the pending queue. [Evidence](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the 101-visit check, Chrome retry and explicit unlinked states. Local verification passed. The release owner should verify with the designated training pair after review.
+
+## 2026-12-03T06:37:08Z-daniel-inquiry-replay
+
+Dan requested continued regression fixes. On `daniel/functional-regressions`, Codex replaced the proposed versioned receipt hash with the deployed format. The [compatibility decision](decisions.md#inquiry-page-attribution) and [test results](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersede the earlier rollback caveat. Five local requests across both versions returned two distinct inquiry IDs with original source values unchanged. [Status](status.md#inquiry-source-fix-under-review) remains pending review and hosted verification.
