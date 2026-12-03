@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import express from 'express';
+import pg from 'pg';
+import { createAccount, createAuthRouter } from './auth.mjs';
+import { createDatabase } from './database.mjs';
+import { registerField, validateVisit } from './field.mjs';
+
+test('visit validation rejects extra actor/media/state fields and invalid dates',()=> {
+  const value={clientId:randomUUID(),operationId:randomUUID(),baseRevisionId:null,targetKind:'project',targetId:'1',pillar:'EDU',date:'2026-12-01',capturedAt:'2026-12-01T01:00:00.000Z',latitude:0,longitude:0,minutes:0,note:''};
+  assert.equal(validateVisit(value).minutes,0);
+  for(const patch of [{recordedBy:'1'},{photos:[]},{reviewStatus:'approved'},{date:'2026-02-30'},{minutes:1441},{minutes:0.1},{latitude:'1'},{longitude:NaN},{baseRevisionId:1},{targetId:'0'}]) assert.throws(()=>validateVisit({...value,...patch}));
+});
+
+test('authenticated field visits persist, replay safely and require independent review',async t=> {
+  assert.ok(process.env.INTEX_TEST_PGPORT,'Use the disposable PostgreSQL fixture');
+  const pool=new pg.Pool({host:'127.0.0.1',port:Number(process.env.INTEX_TEST_PGPORT),database:'intex',user:'intex_app',password:'intex_ci_only',options:'-c search_path=pg_catalog,staff_auth'});
+  t.after(()=>pool.end());const database=createDatabase(pool);const accountMap={};const suffix=randomUUID().slice(0,8);
+  const users={};
+  for(const [name,role] of [['Sender','Editor'],['Reviewer','Admin'],['Viewer','Viewer'],['Unlinked','Editor']]) {
+    const password=randomUUID();const result=await createAccount(database.query,{username:name+suffix,role,password,displayName:'Synthetic '+name});assert.equal(result.ok,true);
+    users[name]={id:result.account.id,password,username:result.account.username};
+    if(name==='Unlinked') continue;
+    await database.transaction(async query=> {
+      await query('SET LOCAL search_path=src_course,pg_catalog');
+      const {rows:[person]}=await query(`INSERT INTO person(person_ref,full_name,email,created_at)VALUES($1,$2,$3,now()) RETURNING person_id`,[randomUUID(),'Synthetic '+name,`${name.toLowerCase()}-${suffix}@example.invalid`]);
+      const {rows:[account]}=await query(`INSERT INTO account(person_id,auth_subject,login_email,created_at)VALUES($1,$2,$3,now()) RETURNING account_id::text AS id`,[person.person_id,'fixture:'+randomUUID(),`${name.toLowerCase()}-${suffix}@example.invalid`]);
+      await query(`INSERT INTO account_access_role(account_id,role_code,granted_at)VALUES($1,$2,now())`,[account.id,role.toLowerCase()]);accountMap[result.account.id]=account.id;
+    });
+  }
+  const {rows:[target]}=await database.query(`INSERT INTO src_course.project(project_ref,name,description,status)VALUES($1,'Synthetic field project','Disposable API test','active')RETURNING project_id::text AS id`,[randomUUID()]);
+  await database.query(`INSERT INTO src_course.project_pillar(project_id,pillar_code)VALUES($1,'EDU')`,[target.id]);
+  const app=express();app.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap})}));
+  const server=app.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>server.close(resolve)));await once(server,'listening');
+  const origin=`http://127.0.0.1:${server.address().port}`;
+  const disabled=express();disabled.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:false,accountMap})}));
+  const disabledServer=disabled.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>disabledServer.close(resolve)));await once(disabledServer,'listening');
+  async function request(method,path,headers={},body) {
+    return fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json',...headers},body:body===undefined?undefined:JSON.stringify(body)});
+  }
+  async function login(name){const user=users[name];const response=await request('POST','/session/login',{}, {username:user.username,password:user.password});assert.equal(response.status,200);const data=await response.json();return {cookie:response.headers.get('set-cookie').split(';')[0],'x-csrf-token':data.csrfToken,'x-field-staff-id':user.id};}
+  const sender=await login('Sender'),reviewer=await login('Reviewer'),viewer=await login('Viewer'),unlinked=await login('Unlinked');
+  assert.equal((await request('GET','/field/bootstrap')).status,401);
+  assert.equal((await fetch(`http://127.0.0.1:${disabledServer.address().port}/api/v1/field/bootstrap`,{headers:sender})).status,503);
+  assert.equal((await request('GET','/field/bootstrap',viewer)).status,403);
+  assert.equal((await request('GET','/field/bootstrap',unlinked)).status,409);
+  const boot=await (await request('GET','/field/bootstrap',sender)).json();assert.equal(boot.actorId,accountMap[users.Sender.id]);assert.ok(boot.targets.some(item=>item.id===target.id));
+  const payload={clientId:randomUUID(),operationId:randomUUID(),baseRevisionId:null,targetKind:'project',targetId:target.id,pillar:'EDU',date:'2026-12-01',capturedAt:'2026-12-01T01:00:00.000Z',latitude:-9.4,longitude:159.9,minutes:45,note:'Synthetic visit'};
+  assert.equal((await request('POST','/field-entries/sync',{cookie:sender.cookie},payload)).status,403);
+  assert.equal((await request('POST','/field-entries/sync',{...sender,origin:'https://invalid.example'},payload)).status,403);
+  assert.equal((await request('POST','/field-entries/sync',viewer,payload)).status,403);
+  assert.equal((await request('POST','/field-entries/sync',{...sender,'x-field-staff-id':users.Reviewer.id},payload)).status,409);
+  assert.equal((await request('POST','/field-entries/sync',sender,{...payload,photos:[]})).status,422);
+  let response=await request('POST','/field-entries/sync',sender,payload);assert.equal(response.status,200,await response.clone().text());const receipt=await response.json();
+  const concurrent=await Promise.all([request('POST','/field-entries/sync',sender,payload),request('POST','/field-entries/sync',sender,payload)]);
+  for(const replay of concurrent){assert.equal(replay.status,200);assert.deepEqual(await replay.json(),receipt);}
+  assert.equal((await request('POST','/field-entries/sync',sender,{...payload,note:'Changed under same key'})).status,409);
+  assert.equal((await request('POST','/field-entries/sync',reviewer,{...payload,operationId:randomUUID()})).status,403);
+  const {rows:[count]}=await database.query(`SELECT count(*)::int AS n FROM src_course.field_revision WHERE field_entry_id=$1`,[receipt.entryId]);assert.equal(count.n,1);
+  const reviewBody={revisionId:receipt.revisionId,decision:'approved',reason:'Synthetic independent check'};
+  assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,sender,reviewBody)).status,403);
+  response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody);assert.equal(response.status,200,await response.clone().text());
+  assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody)).status,200);
+  assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,decision:'rejected'})).status,409);
+  const nextPayload={...payload,operationId:randomUUID(),baseRevisionId:receipt.revisionId,note:'Synthetic correction'};
+  response=await request('POST','/field-entries/sync',sender,nextPayload);assert.equal(response.status,200,await response.clone().text());const next=await response.json();assert.equal(next.version,2);
+  assert.equal((await request('POST','/field-entries/sync',sender,{...nextPayload,operationId:randomUUID()})).status,409);
+  assert.equal((await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,reviewBody)).status,409);
+  response=await request('GET','/field-entries',reviewer);assert.equal(response.status,200,await response.clone().text());let list=await response.json();const item=list.entries.find(e=>e.entryId===receipt.entryId);assert.equal(item.reviewStatus,'pending');assert.equal(item.minutes,45);
+  response=await request('POST',`/field-entries/${receipt.entryId}/review`,reviewer,{...reviewBody,revisionId:next.revisionId,decision:'rejected'});assert.equal(response.status,200);
+  const {rows:history}=await database.query(`SELECT decision FROM src_course.field_review q JOIN src_course.field_revision r USING(field_revision_id) WHERE field_entry_id=$1 ORDER BY version_no`,[receipt.entryId]);assert.deepEqual(history.map(row=>row.decision),['approved','rejected']);
+  const {rows:[audit]}=await database.query(`SELECT count(*)::int AS n FROM src_course.audit_event WHERE object_type='field_revision' AND object_ref=ANY($1::text[])`,[[receipt.revisionId,next.revisionId]]);assert.equal(audit.n,4);
+  // Public release is a separate workflow; private approval never inserts a release.
+  const {rows:[release]}=await database.query(`SELECT count(*)::int AS n FROM src_course.field_public_release WHERE field_revision_id=ANY($1::bigint[])`,[[receipt.revisionId,next.revisionId]]);assert.equal(release.n,0);
+  // Invalid targets roll back without consuming an entry or creating a receipt.
+  response=await request('POST','/field-entries/sync',sender,{...payload,clientId:randomUUID(),operationId:randomUUID(),pillar:'JOB'});assert.equal(response.status,422);
+  const restarted=express();restarted.use('/api/v1',createAuthRouter({query:database.query,secureCookie:false,registerFeatures:(router,auth)=>registerField(router,auth,database,{enabled:true,accountMap})}));
+  const nextServer=restarted.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>nextServer.close(resolve)));await once(nextServer,'listening');
+  const restartOrigin=`http://127.0.0.1:${nextServer.address().port}`;
+  response=await fetch(restartOrigin+'/api/v1/field-entries/sync',{method:'POST',headers:{...sender,origin:restartOrigin,'content-type':'application/json'},body:JSON.stringify(payload)});
+  assert.equal(response.status,200);assert.deepEqual(await response.json(),receipt,'A new server replays the original durable receipt');
+  response=await fetch(restartOrigin+'/api/v1/field-entries',{headers:reviewer});assert.equal((await response.json()).entries.find(item=>item.entryId===receipt.entryId).reviewStatus,'rejected');
+  await database.query('DELETE FROM src_course.account_access_role WHERE account_id=$1',[accountMap[users.Sender.id]]);
+  assert.equal((await request('GET','/field/bootstrap',sender)).status,403,'A live staff session cannot override removed domain permissions');
+});

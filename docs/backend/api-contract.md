@@ -87,3 +87,8 @@ Local development should proxy `/api` from Vite to the future local API for same
 - Add integration tests with PostgreSQL: refresh/restart durability, multi-client edit conflict, draft privacy, read-after-write and restoration. Browser mock tests cannot satisfy this gate.
 - Exercise expired cookies/MFA recovery, CSRF/origin rejection, rate limits, offline recovery, safe field validation feedback and keyboard focus after errors.
 - Test deployed custom HTTPS origin, secrets retrieval/rotation, DB TLS and network isolation, budget/health alarms and backup restore.
+
+
+## Initial field implementation — 2026-12-03T02:22:17Z
+
+Merged through PR #26 at main `73561fb` and code-deployed on December 2, 2026 (America/Denver), the field routes now implement **text-only visits** behind disabled-by-default configuration. Bootstrap returns real target memberships and the explicitly linked recorder; sync accepts a strict visit DTO and returns durable revision/idempotency receipts. Admin queue/review use persisted records and require an independent linked staff actor, CSRF/Origin and expected staff ID. Photos, other observation types, public projections and full server-conflict resolution remain unimplemented. No schema/grant change or production activation is included. [Exact routes, DTO scope, configuration and tests](../handoffs/2026-12-02-drew-field-database-connection.md). This does not supersede or waive the broader proposed API contract.

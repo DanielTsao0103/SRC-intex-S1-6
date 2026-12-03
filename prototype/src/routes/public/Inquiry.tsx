@@ -107,8 +107,10 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     </form></>;
 }
 export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
-  if (liveInquiries) return <><h1 tabIndex={-1}>{receipt?.created ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
-    {receipt?.created ? <p>SR&amp;C received your inquiry. Your reference is <strong>{receipt.created.id}</strong>.</p> : <p>No confirmation is available in this tab.</p>}
+  const savedReference = window.history.state?.inquiryReference;
+  const reference = receipt?.created?.id ?? (typeof savedReference === 'string' && /^INQ-[a-f0-9-]{36}$/.test(savedReference) ? savedReference : null);
+  if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
+    {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab.</p>}
     <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
   return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}<h2>In the real system…</h2><ul><li>The validated inquiry would be saved with status New.</li><li>An owner would be assigned, with a fallback intake queue.</li><li>One acknowledgment would be sent to the submitter, plus one staff notification.</li><li>An acknowledgment is not a staff reply. No partnership or reply date is promised.</li></ul><p>These production behaviors are not implemented in this prototype.</p><a className="cta-link" href="#/inquiry">Start a new demo inquiry</a><p><a className="cta-link" href="#/">Return home</a></p></>;
 }

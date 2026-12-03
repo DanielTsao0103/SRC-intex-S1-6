@@ -1,3 +1,4 @@
+import { liveInquiries } from '../../data/inquiryApi';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
@@ -9,7 +10,7 @@ import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools
 import { Control, Title } from './shared';
 import './admin.css';
 import './workspace.css';
-import { currentUser, subscribeAuth } from '../../data/authApi';
+import { authMessage, currentUser, logout, subscribeAuth } from '../../data/authApi';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
 const navigation = [
   { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['field-review', 'Field review']] },
@@ -36,11 +37,11 @@ function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
       <a className="button-secondary" href="#/admin/settings">Settings</a>
     </nav>
     <h2>Work queues</h2>
-    <p>These counts use this session’s sample inquiries and field entries.</p>
+    <p>{liveInquiries ? 'Open a queue to check its current records.' : 'These counts use this session’s sample inquiries and field entries.'}</p>
     <div className="admin-metrics">{metrics.map(metric =>
       <section className="admin-panel" key={metric.label}>
         <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
-        <p className="admin-count">{metric.count} <span>demo data</span></p>
+        {(!liveInquiries || metric.href.startsWith('field-review')) && <p className="admin-count">{metric.count} <span>demo data</span></p>}
 
       </section>
     )}</div>
@@ -55,6 +56,14 @@ export function Admin({ route }: { route: Route }) {
   const sidebar = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const user = useSyncExternalStore(subscribeAuth, currentUser);
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+  async function signOut() {
+    setSigningOut(true);
+    setSignOutError('');
+    try { await logout(); window.location.replace('#/login'); }
+    catch (error) { setSignOutError(authMessage(error)); setSigningOut(false); }
+  }
   const state = useDemoState();
   // Signed-in staff use their assigned role throughout the sample workflows.
   useLayoutEffect(() => {
@@ -127,7 +136,9 @@ export function Admin({ route }: { route: Route }) {
         )}</nav>
         {user && <div className="workspace-profile">
           <strong>{user.displayName || user.username}</strong>
-          <span>{user.role}</span><a href="#/login">My account</a>
+          <span>{user.role}</span>
+          <button type="button" className="button-secondary" disabled={signingOut} onClick={signOut}>Sign out</button>
+          {signOutError && <p role="alert">{signOutError}</p>}
         </div>}
         {!user && <details className="workspace-demo-controls" open>
           <summary>Demo controls</summary>

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
+import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
 
@@ -109,7 +110,13 @@ async function refreshStaffSetup() {
 if (database) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 app.use('/api/v1', database
-  ? createAuthRouter({ query: database.query, registerFeatures: (router, auth) => registerInquiries(router, auth, database) })
+  ? createAuthRouter({
+      query: database.query,
+      registerFeatures(router, auth) {
+        registerField(router, auth, database);
+        registerInquiries(router, auth, database);
+      },
+    })
   : (_req, res) => res.set('Cache-Control', 'no-store').status(503).json({ status: 'error', code: 'unavailable' }));
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));

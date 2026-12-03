@@ -1,5 +1,9 @@
 # Project status
 
+## Wednesday FigJam evidence · December 2, 2026
+
+The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06?node-id=8405-364) contains the team's backlog, burndown, sprint goal, peer feedback, and five page evaluations. The hosted landing page and four signed-in local admin pages each scored 100/100 on desktop Lighthouse accessibility. The team still needs a deployed save confirmation and matching redacted database row for the working-page demo.
+
 ## 2026-12-02T20:55:00Z - Ivy - Real client content on the public site; gh-pages updated
 
 Original client content from the founders bio, company profile and BYU briefing now replaces placeholder copy across the public pages. Every missing requirement is marked ADDITIONAL INFO NEEDED (search the repo or the site). A reserved impact map spot with a text fallback is on the Impact page. gh-pages was rebuilt with the staff login gate off, as for earlier static demos. 18 verification suites pass. Details and open conflicts (110 vs about 115 employees, Lindley family vs Orchard Charities as funder, legal status wording): [work log](ai-work-log.md#2026-12-02t205500z-ivy-real-content-pass).
@@ -841,3 +845,48 @@ The team CRUD integration branch imports the applied migration sources and grant
 ## 2026-12-02 — Work With Us vertical slice
 
 The Work With Us branch connects the existing inquiry form and staff inbox to the running schema contract. The local PostgreSQL 18 API and live-mode DOM checks covered create, view, status update and archive with synthetic data and the restricted runtime login. Production still requires the custom hostname’s HTTPS certificate and listener. See the [release handoff](handoffs/2026-12-02-work-with-us-crud.md).
+
+
+## 2026-12-03T01:12:10Z - Live database build verified
+
+The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
+
+
+## 2026-12-03T02:22:17Z — Drew — initial field database connection (local)
+
+Implemented a disabled-by-default, linked-staff connection for text-only GPS visits: durable local send snapshots/receipts, real PostgreSQL revision/idempotency/audit writes, and persisted independent admin review. Based on main 32f0a4b in a separate worktree; existing dirty capture/AI work preserved. PostgreSQL 18 restricted-role API tests and focused client recovery checks pass. No live configuration, schema, database or deployment changed. Photos/stories/counts/business metrics/public projections and full account-isolated/Android acceptance remain open. [Enablement, evidence and limitations](handoffs/2026-12-02-drew-field-database-connection.md). Local/unpushed/unmerged/undeployed.
+## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
+
+**Verified result.** Beanstalk is serving commit `8018a3c`. All 38 public assets match the deployed artifact, private database readiness passes, and the public hostname goes directly to the load balancer. Its only listener is HTTP. Employee account and session changes passed in a disposable browser-to-PostgreSQL test of the packaged release. The hosted inquiries, editor, field workflows and dashboards still use demo data. The inquiry branch passed its submission, retry, update and archive test separately. [Workflow matrix, database fields, delivery evidence and HTTPS dependency](handoffs/2026-12-02-aws-vertical-slice-validation.md)
+
+
+## 2026-12-03T02:43:36Z — Field publication authorized
+
+Drew explicitly requested main publication of the initial field connection. Latest main website changes are preserved on the integration branch. Publication follows PR database/build checks; the feature remains disabled pending verified staff/domain-account mapping and owner configuration. Merge/deployment have not yet been claimed. [Scope and enablement](handoffs/2026-12-02-drew-field-database-connection.md).
+
+
+## 2026-12-03T02:49:34Z — Field connection merged and deployed
+
+**Verified:** [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26) merged at `73561fb` after passing PR database/build checks; [automatic AWS deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47022415357) succeeded with exact release `gh-73561fb743ac4da991ad81262e6f3fa5b6199cf6-47022415357-1`. All eight live field files match its ZIP; public database/staff readiness returned ready. Default-off field configuration/mapping unchanged; no authenticated live submission/review or Android acceptance claimed. Earlier local-only field status is superseded for source/code delivery only. [Receipt, limitations and rollback](handoffs/2026-12-02-drew-field-database-connection.md#publication-verified--2026-12-03t024934z).
+
+## 2026-12-03T03:09:16Z - Daniel - published staff login
+
+Verified during the December 2 check that the production staff setup endpoint returned ready and the load balancer served HTTP only. The domain’s certificate was pending validation. Three sign-in attempts in the preceding two-hour log window returned 401, with no username in the access logs. Secure browser authentication as SRCAdmin remains unverified. The password secret’s description records an earlier successful comparison with the active database account. The DNS validation record is prepared in the course portal and awaits publication. Group 1-06 can access the course DNS portal using the instructor-supplied shared credentials. [IS 404 Lab 6, section 2](https://byu.instructure.com/courses/36707/pages/lab-6-instructions#lab-6-section-2) · [Staff workflow verification](handoffs/2026-12-02-aws-vertical-slice-validation.md).
+
+## 2026-12-03T03:28:59Z - Live HTTPS and staff login verified
+
+**Verified result.** The public SR&C website redirects HTTP to HTTPS. The database and staff setup endpoints returned 200 over verified TLS. Daniel's existing `SRCAdmin` account signed in through the published login form, opened the protected employee directory, and retained Admin access after a full reload. This supersedes the earlier pending certificate and login entry. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
+
+## 2026-12-03T03:39:21Z - Direct staff sign-in
+
+**Verified locally.** The staff entry change passed all 24 prototype verification suites and the Chromium staff task test against disposable PostgreSQL. The browser covered cookie restoration in another tab, sign-in, sign-out, revoked sessions and protected bookmarks. See the [work log](ai-work-log.md#2026-12-03t033921z-daniel-staff-login-redirect) for release verification.
+
+## Direct staff login is live
+
+**Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
+
+**Verified follow-up.** A staff tab left open across the release could still show the old confirmation screen. Reloading that tab preserved its session and opened Staff overview automatically. [Browser reproduction](ai-work-log.md#2026-12-03t040243z-daniel-stale-staff-tab).
+
+## Integrated inquiry branch verification
+
+The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.

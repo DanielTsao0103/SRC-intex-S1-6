@@ -68,3 +68,8 @@ Review the [original paper sketches and frontend prototype brief](docs/prototype
 ## Reviewed website and current context — December 1, 2026
 
 The current prototype includes the reviewed public redesign, full-tab visual editor, responsive manipulation, donor/volunteer journeys, prospective collaborator strip, chart-first KPI previews and sample social platform access points. Daniel authorized pushing this source and research to main after review; earlier local-only statements are historical. See the [release handoff](docs/handoffs/2026-12-01-daniel-reviewed-site-release.md), [research brief](docs/research/solomon-islands-story-context-2026-12-01.md) and [work log](docs/ai-work-log.md). A main source push does not update the separate gh-pages demo or deploy AWS. Production data/authentication/persistence and original course acceptance remain open.
+
+
+## Initial field database connection
+
+The isolated offline `/field/` app and initial text-visit submission/private staff-review connection were merged in [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26) at `73561fb` and deployed through the existing AWS pipeline. The connection is disabled by default; account mapping and feature enablement remain separate owner tasks. `npm run build --prefix prototype` builds both public/admin and field entries. See [owner enablement and test scope](docs/handoffs/2026-12-02-drew-field-database-connection.md). Other observation types, photos and public-result integration remain pending.

@@ -28,10 +28,11 @@ assert.deepEqual(programs.map(a => a.href), ['https://hxp.org/', 'https://www.ju
 assert.ok(programs.every(a => a.rel.includes('noreferrer')));
 assert.ok(d.querySelector('.service-programs').textContent.includes('not SR&C partners'));
 for (const img of d.querySelectorAll('.service-photo')) {
-  assert.ok(img.alt.includes('Latter-day Saint Charities'));
+  assert.ok(img.alt.length > 20);
   assert.ok(existsSync(`prototype/public${new URL(img.src).pathname}`));
 }
-assert.equal(d.querySelectorAll('.service-gallery figcaption a[href^="https://commons.wikimedia.org/"]').length, 2);
+assert.equal(d.querySelectorAll('.service-gallery figure').length, 4);
+assert.ok(!d.querySelector('.service-gallery').textContent.includes('Latter-day Saint Charities'));
 await click('main a[href="#/inquiry?type=volunteer%2Fmentor"]');
 assert.equal(d.getElementById('type').value, 'volunteer/mentor');
 assert.equal(d.querySelector('[name="sourcePage"]').value, '#/volunteer');

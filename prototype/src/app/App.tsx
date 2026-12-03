@@ -1,4 +1,3 @@
-import { Login } from '../routes/public/Login';
 import { RenderEditorPage } from '../editor/registry';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
@@ -44,9 +43,12 @@ export function App() {
   const knownOriginal=['/','/about','/work-with-us','/volunteer','/pillars/education','/pillars/basic-needs','/pillars/job-creation','/businesses','/university-project-board','/impact','/solomon-islands','/mission-video','/privacy','/contact'].includes(route.path);
   const content = activePage ? (activePage.published.meta?.archived?<><h1 tabIndex={-1}>Page unavailable</h1><p>This page is currently archived.</p><a href="#/">Return home</a></>:<RenderEditorPage id={activePage.id} document={activePage.published}/>) : knownOriginal ? <StaticPage path="/missing"/> : route.path === '/' ? <Home headline={demo.content.published} /> : route.path === '/about' ? <About /> :
     route.path === '/work-with-us' ? <WorkWithUs /> : route.path === '/volunteer' ? <Volunteer /> :
-    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => { if (!liveInquiries) addInquiry(value); setReceipt({ type: value.type, source: value.source, created }); navigate('/inquiry/done'); }} /> :
+    route.path === '/inquiry' ? <Inquiry key={`${route.key}-${resetVersion}`} initialType={route.query.get('type') || ''} source={route.source} onSubmit={(value, created) => { if (!liveInquiries) addInquiry(value);
+      setReceipt({ type: value.type, source: value.source, created });
+      navigate('/inquiry/done');
+      if (created) window.history.replaceState({ inquiryReference: created.id }, ''); }} /> :
     route.path === '/inquiry/done' ? <InquiryDone receipt={receipt} /> : (route.path === '/admin' || route.path.startsWith('/admin/')) ? <StaffGate><Admin key={resetVersion} route={route} /></StaffGate> :
-    route.path === '/login' ? <Login /> :
+    route.path === '/login' ? <StaffGate /> :
     route.path === '/mentorship' && demo.mentorship ? <Mentorship /> :
     (route.path === '/field' || route.path.startsWith('/field/')) ? <FieldApp key={resetVersion} path={route.path} /> : <StaticPage path={route.path} />;
   return <Layout path={route.path} onReset={reset}><p className="reset-notice" role="status">{resetNotice}</p>{content}</Layout>;

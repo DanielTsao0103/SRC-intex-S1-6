@@ -11,8 +11,6 @@
 .login-card .login-submit:disabled { opacity: .6; cursor: progress; }
 .login-error { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8a1f17; font-size: 14px; }
 .login-note { margin: 18px 0 0; font-size: 13px; color: #516078; line-height: 1.5; }
-.login-signed-in { display: grid; gap: 16px; }
-.login-signed-in .login-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .account-manager { margin-top: 32px; }
 .account-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; align-items: end; margin: 16px 0; }
 .account-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
@@ -22,3 +20,11 @@
 .account-table td, .account-table th { vertical-align: middle; }
 .account-table select { min-height: 36px; }
 .account-table .inline-reset { display: flex; gap: 8px; margin-top: 8px; }
+.login-page .login-back { margin: 0 0 18px; font-size: 15px; }
+.login-page .login-back a { color: #0f2547; font-weight: 600; text-decoration: none; }
+.login-page .login-back a:hover, .login-page .login-back a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.login-password { position: relative; display: block; }
+.login-password input { width: 100%; box-sizing: border-box; padding-right: 76px; }
+.login-show { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #1b5e9e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.login-show:hover { background: #e6f1ff; }
+.login-show:focus-visible { outline: 3px solid #59aeea; outline-offset: 1px; }

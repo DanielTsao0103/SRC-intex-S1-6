@@ -118,6 +118,13 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     if (!payload || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
     const fingerprint = digest(JSON.stringify(payload));
     const result = await inquiryTransaction(async query => {
+      const requestKey = digest(key);
+      await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['inquiry:' + requestKey]);
+      const previous = await query("SELECT fingerprint,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$1", [requestKey]);
+      if (previous.rowCount) {
+        return previous.rows[0].fingerprint === fingerprint ? { receipt: previous.rows[0].result } : { conflict: true };
+      }
+      // A retry of an already accepted submission returns its receipt even when new intake is limited.
       const bucket = 'inquiry:' + digest(req.ip);
       const rate = await query(`
         INSERT INTO src_course.intake_window (bucket,period_start,hits)
@@ -125,12 +132,6 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         ON CONFLICT (bucket,period_start) DO UPDATE SET hits=src_course.intake_window.hits+1
         WHERE src_course.intake_window.hits < 20 RETURNING hits`, [bucket]);
       if (!rate.rowCount) return { limited: true };
-      const requestKey = digest(key);
-      await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['inquiry:' + requestKey]);
-      const previous = await query("SELECT fingerprint,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$1", [requestKey]);
-      if (previous.rowCount) {
-        return previous.rows[0].fingerprint === fingerprint ? { receipt: previous.rows[0].result } : { conflict: true };
-      }
       const id = 'INQ-' + randomUUID();
       const [country, region] = places.get(payload.country);
       const { rows: [created] } = await query(`

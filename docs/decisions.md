@@ -517,3 +517,27 @@ Next: restore a working scoped migration login through the existing administrato
 ## Work With Us intake cutover — 2026-12-02
 
 **Confirmed direction.** Use the existing form, staff inbox, roles and normalized inquiry tables for the first real CRUD slice. The initial live update is workflow status, and archive preserves the submission and records the actor. Keep the other demo features separate and require HTTPS for all live inquiry data. [Release handoff](handoffs/2026-12-02-work-with-us-crud.md).
+
+
+
+## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
+
+**Confirmed request:** Drew authorizes setting up the field connection and reports no known teammate building its submission/photo API. **Implemented local choice:** reuse the existing staff router, pool, schema and grants; begin with text-only visit delivery and private independent review. The server stays disabled until the owner supplies an explicit one-to-one staff/domain-account map and enables the test configuration. This mapping is an implementation proposal requiring owner verification before enablement, not a new approved identity schema or a claim of deployed support. Keep other capture types/media blocked until their contracts are mapped; preserve the original complete acceptance checklist. [Details](handoffs/2026-12-02-drew-field-database-connection.md).
+
+
+## 2026-12-03T02:43:36Z — Drew — publish initial field connection
+
+**Confirmed decision:** Drew authorizes publishing the task branch through PR checks to main. This supersedes the earlier local-only/publication pause for the field connection. Main's existing automatic deployment is expected; retain default-off feature configuration and do not infer permission to enable mappings, change database permissions, or publish field data.
+
+
+## 2026-12-03T02:49:34Z — Field publication verified
+
+**Verified result:** Drew's authorized publication completed through [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26), main `73561fb` and successful AWS code rollout. This supersedes the field task's prior local-only publication state. It does not approve or claim verified account mapping, field enablement, public data release or full field acceptance. [Release evidence](handoffs/2026-12-02-drew-field-database-connection.md).
+
+## 2026-12-03T03:28:59Z - Daniel - publish HTTPS for staff sign-in
+
+**Confirmed decision.** Daniel authorized publishing the course DNS validation record and enabling HTTPS for the live staff site. The deployment readiness check now uses the public HTTPS hostname. The DNS validation record stays in place for certificate renewal. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
+
+## 2026-12-03T03:39:21Z - Staff login destination
+
+**Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.

@@ -46,7 +46,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   const headerRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 6 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
+  const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -83,7 +83,7 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
   }, [menuOpen]);
   if (path === '/admin'  || path.startsWith('/admin/')) return <div className={`workspace-site staff-site ${path==='/admin/content'?'editor-tab-shell':''}`}>
     <a className="skip-link" href="#main" onClick={event=>{event.preventDefault();(document.querySelector<HTMLElement>('.staff-site main h1') ?? document.getElementById('main'))?.focus();}}>Skip to main content</a>
-    {!liveInquiryPage && <DemoBanner onReset={onReset} staff editor={path==='/admin/content'}/>}<header className="staff-header"><a className="logo" href="#/admin/home">SR&amp;C <span>Workspace</span></a><nav aria-label="Workspace shortcuts"><a href="#/">View website ↗</a><a href="#/field">Field app</a></nav></header>
+    <DemoBanner onReset={onReset} staff editor={path==='/admin/content'}/><header className="staff-header"><a className="logo" href="#/admin/home">SR&amp;C <span>Workspace</span></a><nav aria-label="Workspace shortcuts"><a href="#/">View website ↗</a><a href="#/field">Field app</a></nav></header>
     <main id="main" tabIndex={-1}>{children}</main><footer className="staff-footer">SR&amp;C staff workspace</footer>
   </div>;
   if (path === '/field' || path.startsWith('/field/')) return <div className="workspace-site field-site">
@@ -103,12 +103,12 @@ export function Layout({ path, onReset, children, preview=false }: { path: strin
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href="#/" title={settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
+      <a className="logo" href={isPublic ? '#/login' : '#/'} title={isPublic ? 'Staff log in' : settings.brand}><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{isPublic ? settings.brand : 'SR&C'}</span><span className="brand-name">Solomon Rise and Care Association</span></a>
       {isPublic && <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>}
-      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}{isPublic && <a className="login-pill" href="#/login" onClick={() => setMenuOpen(false)}>Log in</a>}</nav>
+      <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={() => { setWorkOpen(open => !open); setMenuOpen(false); }}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === '#/work-with-us' ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
         <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
-        <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}{isPublic && <a>Log in</a>}</nav>
+        <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
     {isPublic && workOpen && <div id="work-panel" className="work-panel" role="region" aria-label="Our work, three pillars">

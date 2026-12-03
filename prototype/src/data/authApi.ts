@@ -3,6 +3,7 @@
 export type StaffRole = 'Admin' | 'Editor' | 'Viewer';
 export const staffRoles: StaffRole[] = ['Admin', 'Editor', 'Viewer'];
 export interface StaffUser { id: string; username: string; displayName: string; role: StaffRole }
+interface SessionResponse { authenticated?: boolean; user?: StaffUser; csrfToken?: string }
 export interface StaffAccount extends StaffUser { active: boolean; createdAt: string; lastLoginAt: string | null }
 
 export class AuthError extends Error {
@@ -26,13 +27,12 @@ export const authMessage = (error: unknown) => error instanceof AuthError ? auth
 
 let csrfToken: string | null = null;
 let current: StaffUser | null = null;
-let checked = false;
+let pendingRefresh: Promise<StaffUser | null> | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 export const subscribeAuth = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const currentUser = () => current;
 export const currentCsrfToken = () => csrfToken;
-export const sessionChecked = () => checked;
 
 async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -50,22 +50,32 @@ async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: un
   if (!response.ok) throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {});
   return data as T;
 }
-function apply(data: { authenticated?: boolean; user?: StaffUser; csrfToken?: string }) {
+function apply(data: SessionResponse) {
   current = data.authenticated && data.user ? data.user : null;
   csrfToken = data.authenticated && data.csrfToken ? data.csrfToken : null;
-  checked = true;
   emit();
   return current;
 }
-export async function refreshSession(): Promise<StaffUser | null> {
-  try { return apply(await call('GET', '/session')); }
-  catch (error) { checked = true; current = null; csrfToken = null; emit(); throw error; }
+export function refreshSession(): Promise<StaffUser | null> {
+  if (pendingRefresh) return pendingRefresh;
+  // A late session lookup must not undo a newer login or sign-out.
+  const request: Promise<StaffUser | null> = call<SessionResponse>('GET', '/session')
+    .then(data => pendingRefresh === request ? apply(data) : current)
+    .catch(error => { if (pendingRefresh === request) apply({}); throw error; })
+    .finally(() => { if (pendingRefresh === request) pendingRefresh = null; });
+  pendingRefresh = request;
+  return request;
 }
 export async function login(username: string, password: string): Promise<StaffUser | null> {
-  return apply(await call('POST', '/session/login', { username, password }));
+  const data = await call<SessionResponse>('POST', '/session/login', { username, password });
+  pendingRefresh = null;
+  return apply(data);
 }
 export async function logout(): Promise<void> {
-  try { await call('POST', '/session/logout', {}); } finally { current = null; csrfToken = null; emit(); }
+  try { await call('POST', '/session/logout', {}); }
+  catch (error) { if (!(error instanceof AuthError && error.status === 401)) throw error; }
+  pendingRefresh = null;
+  apply({});
 }
 export async function listAccounts(): Promise<StaffAccount[]> { return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts')).accounts; }
 export async function createAccount(input: { username: string; displayName: string; role: StaffRole; password: string }): Promise<StaffAccount> {

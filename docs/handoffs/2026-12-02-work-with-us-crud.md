@@ -12,7 +12,9 @@ Static and local demo builds retain their in-memory flows. This slice covers con
 
 On disposable PostgreSQL 18, the restricted `intex_app` login exercised HTTP create, read, status update, archive, idempotent retry and conflict, Viewer masking, CSRF/Origin and role denials, stale-version rejection, audit rows, and retained submission history. A live-mode DOM test exercised the existing Work With Us form, reference confirmation, staff inbox and detail, status update, archive confirmation, and archive list against that API and database. These are synthetic local checks.
 
-## Production release prerequisite
+## Earlier production release prerequisite
+
+The [later HTTPS verification](2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in) supersedes the DNS blocker below. This branch retains the deployed staff login and field routes alongside inquiry intake. Production acceptance still requires a reviewed merge and a receipt read back from the deployed inbox.
 
 The custom website hostname timed out over HTTPS. ACM certificate `419af14c-dc73-4e87-b2bf-e529df7277f6` is pending DNS validation. The Cloudflare connector returned no access to the relevant zone. The existing `intex-web` load balancer showed only HTTP port 80.
 
@@ -25,3 +27,7 @@ The authorized `is404.net` DNS owner needs to create the DNS-only CNAME below. A
 | Target | `_1b0fca2cf52c9beb49ce178b1e0b6f35.wzccmgtwzk.acm-validations.aws.` |
 
 After release, use the confirmed HTTPS hostname. Submit an explicitly named synthetic inquiry using an `example.invalid` address, verify the reference in the staff inbox after reload, change the status, reload again, archive it, and verify the record in the archive view. Record the release commit, reference, and results without logging any staff credentials or contact details.
+
+## Integration with the current field and staff release
+
+The review branch combines the existing inquiry changes with the staff sign-in and field module from main. Both feature routers share the production pool, and the release packager builds both frontends and includes both modules. A fresh staff session opened the database inbox and recovered the visitor's reference. A lost response followed by a retry returned the same receipt. Reloading the confirmation preserved its opaque reference. The staff status survived reload and archive preserved the original message. SQL counted one person, inquiry, revision and receipt, two status events and one archive event. These checks used disposable local records.

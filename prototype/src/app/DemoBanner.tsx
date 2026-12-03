@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { liveInquiries } from '../data/inquiryApi';
 export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: () => void; editor?: boolean; staff?: boolean }) {
   const banner = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -13,7 +14,7 @@ export function DemoBanner({ onReset, editor=false, staff=false }: { onReset: ()
     return () => observer.disconnect();
   }, []);
   return <aside ref={banner} className="demo-banner" aria-label="Demo notice">
-    <p>{editor?'Prototype — edits stay in this session. Download a backup to keep your work.':staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
+    <p>{editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — demo data only. Nothing you enter is sent or saved.'}</p>
     <button type="button" onClick={onReset}>Reset demo</button>
   </aside>;
 }

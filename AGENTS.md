@@ -104,3 +104,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-02 - Daniel clarified that the ERD concern is practical implementation scope, not only crossing lines. Assess original requirements and concrete form/action/report needs before preserving a large candidate. Do not assume unfinished pages require speculative tables or that cosmetic simplification answers a scope question. Proposed simplifications must preserve core safeguards and label changes to prior team additions.
 
 - 2026-12-02 - Daniel requests persona/use-case scrutiny before cutting ERD features. Preserve hard-to-reconstruct facts and distinguish them from optional integrations/automation; do not optimize to an arbitrary table count or collect private data just in case. Use the sourced Jeff/Samantha planning personas and label hypothetical operational scenarios. The assistant withdrew its premature 52-table target after this review.
+
+- 2026-12-02 - Daniel wants the staff login link to open the dashboard immediately for a valid session and to show the employee form for a signed-out visitor. Keep sign-out available in the staff workspace.

@@ -142,6 +142,8 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.deepEqual(Object.keys(receipt).sort(), ['id', 'receivedAt', 'status']);
   assert.deepEqual((await (await request('POST', '/inquiries', key, payload)).json()).data, receipt);
   assert.equal((await request('POST', '/inquiries', key, { ...payload, message: 'Changed' })).status, 409);
+  const intakeHits = await db.query("SELECT hits FROM src_course.intake_window WHERE bucket LIKE 'inquiry:%' AND period_start=date_trunc('hour',now())");
+  assert.deepEqual(intakeHits.rows, [{ hits: 1 }], 'receipt retries do not consume another intake slot');
   const path = '/inquiries/' + receipt.id;
   const detail = await request('GET', path, users.Editor);
   assert.equal(detail.status, 200, await detail.clone().text());
