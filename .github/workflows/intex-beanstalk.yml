@@ -63,6 +63,7 @@ jobs:
             -c 'SET ROLE intex_migration_owner' -f ops/database/create.sql \
             -f ops/database/runtime-grants.sql -f ops/database/001-install-staff-auth.sql \
             -f ops/database/002-install-staff-cognito.sql
+          bash ops/database/verification/staff-link.test.sh
           export PGUSER=intex_app PGPASSWORD=intex_ci_only
           python3 ops/database/verify_catalog.py
           psql -X -v ON_ERROR_STOP=1 -f ops/database/verify.sql

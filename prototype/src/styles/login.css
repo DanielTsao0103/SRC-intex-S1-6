@@ -52,3 +52,21 @@
 .login-show { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #1b5e9e; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .login-show:hover { background: #e6f1ff; }
 .login-show:focus-visible { outline: 3px solid #59aeea; outline-offset: 1px; }
+
+/* The same employee card holds the password, first-time setup and returning code. */
+.login-in-app { overflow-wrap: anywhere; }
+.login-in-app .login-card { padding: clamp(18px, 5vw, 32px); }
+.login-in-app .login-back button { border: 0; padding: 0; background: none; color: #0f2547; font: inherit; font-weight: 600; cursor: pointer; }
+.login-in-app :is(button, summary):focus-visible { outline: 3px solid #174d79; outline-offset: 3px; }
+.login-in-app :is(form, .login-field, input) { min-width: 0; }
+.login-in-app .login-field input { font-size: 16px; width: 100%; box-sizing: border-box; }
+.login-in-app .login-field .login-digits { font: 600 26px/1.3 Figtree, sans-serif; font-variant-numeric: tabular-nums; text-align: center; letter-spacing: .22em; padding-inline: 8px; }
+.login-in-app .login-note { margin-top: 0; font-weight: 400; font-size: 14px; }
+.login-in-app #login-error:empty { display: none; }
+.login-in-app .login-card > .login-guide { margin: 18px 0 0; }
+.login-in-app .login-help, .login-in-app .login-pair, .login-in-app .login-guide { font-size: 15px; line-height: 1.5; color: #405570; }
+.login-in-app .login-guide p { margin: 6px 0; }
+.login-in-app .login-pair { margin-bottom: 20px; }
+.login-pair img { display: block; width: min(100%, 216px); height: auto; margin: 0 auto; }
+.login-pair summary { padding-block: 12px; cursor: pointer; color: #174d79; font-weight: 700; }
+.login-pair code { display: block; user-select: all; background: #f2f7fc; padding: 12px; margin-bottom: 12px; border-radius: 12px; }

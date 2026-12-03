@@ -22,7 +22,8 @@ The [architecture review](architecture-review.md) refines deployment/auth defaul
 | Route | Operation and authorization | Important rules |
 |---|---|---|
 | `GET /api/v1/session` | Anonymous-safe session summary; authenticated result contains role/capabilities and CSRF token | Server owns identity and staff capabilities; public-profile roles/affiliations are separate; never accept the demo selector as authority |
-| `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected; all unimplemented |
+| `POST /api/v1/session/challenge` | Same-origin JSON in `cognito-app` mode only | Password, invitation password change, setup, code entry or cancel. The server chooses the next step. Only verified MFA and an active identity mapping can issue the staff cookie. No provider tokens in the response. [Handoff](../handoffs/2026-12-03-in-app-staff-mfa.md) |
+| `/auth/login`, `/auth/callback`, `POST /api/v1/session/logout` | Identity-provider handshake and session revocation | Server validates state/nonce/PKCE/issuer/audience; exact callback URLs; logout CSRF protected. The redirect routes apply only to Managed Login |
 | `GET/PATCH /api/v1/me` | Authenticated public or staff account edits own allowlisted profile fields | Cannot edit staff roles, issuer/subject, account verification or another account |
 | `GET /api/v1/me/inquiries` | Authenticated submitter reads own records | Public projection only; never return internal notes/triage; guest inquiry linking requires a verified flow |
 | `/api/v1/me/affiliations` | Proposed affiliation request/read workflow | Organization affiliation is verified separately; requested titles do not grant authority; staff approval/invitation contract pending normalization |

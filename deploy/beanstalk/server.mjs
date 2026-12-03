@@ -5,6 +5,7 @@ import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
+import { createStaffChallenge } from './cognito-in-app.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
@@ -115,13 +116,14 @@ if (database) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   const auth = createAuthRouter({ query: database.query, cognito,
+    challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
       registerInquiries(router, guards, database);
     },
   });
-  if (cognito) {
+  if (cognito && !cognito.inApp) {
     mountCognitoStaffRoutes(app, { config: cognito, query: database.query,
       issueSession: auth.issueCognitoSession, enableEnrollment: true });
   }

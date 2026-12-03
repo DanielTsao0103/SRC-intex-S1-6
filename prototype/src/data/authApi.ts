@@ -3,7 +3,7 @@
 export type StaffRole = 'Admin' | 'Editor' | 'Viewer';
 export const staffRoles: StaffRole[] = ['Admin', 'Editor', 'Viewer'];
 export interface StaffUser { id: string; username: string; displayName: string; role: StaffRole }
-type StaffSignInMethod = 'password' | 'cognito';
+type StaffSignInMethod = 'password' | 'cognito' | 'cognito-app';
 interface SessionResponse {
   authenticated: boolean;
   user?: StaffUser;
@@ -101,7 +101,7 @@ function apply(data: SessionResponse | null) {
   signInMethod = null;
   if (typeof data?.authenticated === 'boolean') {
     const method = data.signInMethod ?? 'password';
-    if (method === 'cognito' || method === 'password') signInMethod = method;
+    if (method === 'cognito' || method === 'cognito-app' || method === 'password') signInMethod = method;
   }
   current = signInMethod && data?.authenticated && data.user ? data.user : null;
   csrfToken = signInMethod && data?.authenticated && data.csrfToken ? data.csrfToken : null;

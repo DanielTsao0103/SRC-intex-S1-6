@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 in-app staff MFA is in staging development.** The [production handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records a separate staging API client, a local login using the employee design, the tested owner linking scripts and a locally checked production template. AWS denied pool creation. Real in-app phone verification, production provisioning and approved employee links are pending. The hosted login remains unchanged.
+
 **December 3 staff sign-in code deployed.** [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) merged and [release 1b43df7](handoffs/2026-12-03-staff-mfa-release.md) reached Ready and Green. Staging passed authenticator enrollment, replacement and a fresh returning login. The live site still uses passwords. The team must resolve staff coverage and complete the separate production setup before enabling MFA. This supersedes earlier pending merge and deployment notes below.
 
 **December 3 recovery test passed.** The [recovered Viewer](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-returning-sign-in-after-recovery) signed out and signed back in with the replacement authenticator. Chrome retained Viewer access after reload. [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) includes a [first-time installation guide](backend/staff-cognito-mfa.md#first-time-installation). This supersedes the pending staging sign-in checks below. Production still uses password login.

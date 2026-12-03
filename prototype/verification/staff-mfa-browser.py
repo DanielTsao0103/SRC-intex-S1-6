@@ -33,7 +33,7 @@ def verify() -> None:
                         route.fulfill(status=503, json={"code": "unavailable"})
                         return
                     body = {"authenticated": authenticated}
-                    if mode == "cognito":
+                    if mode in ("cognito", "cognito-app"):
                         body["signInMethod"] = mode
                     if authenticated:
                         body.update(user=staff, csrfToken="synthetic-csrf")
@@ -126,6 +126,77 @@ def verify() -> None:
                     page.get_by_role("button", name="Sign out", exact=True).click(timeout=4500)
                 expect(page).to_have_url(f"{origin}/#/login")
                 expect(setup).to_be_visible()
+                # The API mode must stay in the same app, including enrollment and retry.
+                mode = "cognito-app"
+                in_app_steps: list[str] = []
+
+                def challenge(route: Route) -> None:
+                    nonlocal authenticated
+                    body = route.request.post_data_json
+                    step = body["step"]
+                    in_app_steps.append(step)
+                    if step == "password":
+                        next_step = "new-password" if len(in_app_steps) == 1 else "code"
+                        route.fulfill(json={"step": next_step, "flow": "first", "expiresIn": 600})
+                    elif step == "new-password":
+                        route.fulfill(json={"step": "setup", "flow": "pair", "expiresIn": 600,
+                                            "key": "SYNTHETICKEYFORLAYOUTONLY",
+                                            "qr": "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="})
+                    elif step == "setup" and body["flow"] == "pair":
+                        route.fulfill(json={"step": "setup", "flow": "retry", "expiresIn": 599, "retry": True})
+                    elif step == "cancel":
+                        route.fulfill(json={"step": "password"})
+                    else:
+                        assert body["code"] == "012345"
+                        authenticated = True
+                        route.fulfill(json={"step": "complete"})
+
+                page.route("**/api/v1/session/challenge", challenge)
+                page.reload()
+                expect(page.get_by_role("heading", name="Employee log in")).to_be_visible()
+                expect(guide).to_be_visible()
+                def enter_password() -> None:
+                    page.get_by_label("Username", exact=True).fill("SyntheticAdmin")
+                    page.get_by_label("Password", exact=True).fill("Synthetic fixture only")
+                    page.get_by_role("button", name="Continue", exact=True).click()
+
+                enter_password()
+                page.get_by_label("New password", exact=True).fill("New fixture only 2!")
+                page.get_by_role("button", name="Save and continue").click()
+                expect(page.get_by_alt_text("Authenticator enrollment QR code")).to_be_visible()
+                page.get_by_text("Using just this phone?", exact=True).click()
+                expect(page.locator(".login-pair code")).to_have_text("SYNTHETICKEYFORLAYOUTONLY")
+                guide.focus()
+                page.keyboard.press("Enter")
+                for width in (320, 390, 768, 1280):
+                    page.set_viewport_size({"width": width, "height": 844})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+                    expect(page).to_have_url(f"{origin}/#/login")
+                digits = page.get_by_label("Six-digit code", exact=True)
+                verify_button = page.get_by_role("button", name="Verify and log in")
+                expect(digits).to_have_attribute("autocomplete", "one-time-code")
+                digits.fill("123")
+                expect(verify_button).to_be_disabled()
+                digits.fill("000000")
+                verify_button.click()
+                expect(page.get_by_role("alert")).to_contain_text("new code")
+                expect(page.locator(".login-pair code")).to_have_text("SYNTHETICKEYFORLAYOUTONLY")
+                digits.fill("012 345")
+                verify_button.click()
+                expect(page.get_by_role("heading", name="Staff overview")).to_be_visible()
+                authenticated = False
+                page.goto(f"{origin}/#/login")
+                page.reload()
+                enter_password()
+                expect(page.get_by_role("heading", name="Enter your code")).to_be_visible()
+                expect(page.locator(".login-pair")).to_have_count(0)
+                page.get_by_role("button", name="Back to log in").click()
+                expect(page.get_by_label("Password", exact=True)).to_have_value("")
+                enter_password()
+                digits.fill("012345")
+                verify_button.click()
+                expect(page.get_by_role("heading", name="Staff overview")).to_be_visible()
+                assert in_app_steps == ["password", "new-password", "setup", "setup", "password", "cancel", "password", "code"]
                 browser.close()
         finally:
             server.shutdown()

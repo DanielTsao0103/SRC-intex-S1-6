@@ -1,5 +1,7 @@
 # Staff two-factor authentication
 
+**December 3 update.** Use the [in-app production handoff](../handoffs/2026-12-03-in-app-staff-mfa.md) for the planned employee experience and owner linking steps. The Managed Login domain, redirect and PKCE steps below apply to the earlier hosted flow only. The new API mode is under test. The production site still uses passwords.
+
 **Confirmed decision, December 2.** Daniel selected authenticator-app MFA for staging. Seth provisioned the pool and [temporary access](../handoffs/2026-12-02-staff-mfa-staging-access.md). Passkeys are deferred.
 
 ## Real Cognito with the local staff app

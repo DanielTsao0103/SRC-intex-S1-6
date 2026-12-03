@@ -61,7 +61,7 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
 export function createAuthRouter({ query, registerFeatures, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
-  cognito = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
+  cognito = null, challenge = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
   // Unless forced, the Secure flag follows the request: HTTPS (directly or via the load balancer's
   // X-Forwarded-Proto) gets a __Host- Secure cookie, plain HTTP gets a plain one so login still works.
@@ -115,7 +115,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
     return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
-  const signedOut = () => ({ authenticated: false, ...(cognito && { signInMethod: 'cognito' }) });
+  const signedOut = () => ({ authenticated: false, ...(cognito && { signInMethod: cognito.inApp ? 'cognito-app' : 'cognito' }) });
   const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf });
   const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
 
@@ -134,6 +134,17 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   router.get('/session', wrap(async (req, res) => {
     const session = await currentSession(req);
     res.json(session ? summary(session) : signedOut());
+  }));
+
+  if (cognito?.inApp) router.post('/session/challenge', wrap(async (req, res) => {
+    if (!originOk(req)) return fail(res, 403, 'forbidden');
+    if (!req.is('application/json')) return fail(res, 400, 'bad_request');
+    const keys = [[`i:${req.ip}`, MAX_PER_IP]];
+    if (typeof req.body?.username === 'string') keys.push([`n:${req.body.username.toLowerCase()}`, MAX_PER_NAME]);
+    if (throttled(keys)) return fail(res, 429, 'rate_limited');
+    await challenge(req, res, router.issueCognitoSession);
+    if (res.statusCode >= 400 && res.statusCode < 500) noteFailure(keys);
+    else if (res.statusCode === 200 && keys.length > 1) clearFailures(keys[1][0]);
   }));
 
   router.post('/session/login', wrap(async (req, res) => {
@@ -161,7 +172,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   router.post('/session/logout', guardMw({ write: true }), wrap(async (req, res) => {
     await query('DELETE FROM staff_session WHERE token_hash = $1', [req.session.tokenHash]);
     setCookie(res, '', 0);
-    if (!cognito) return res.json(signedOut());
+    if (!cognito || cognito.inApp) return res.json(signedOut());
     const revokeProviderSession = new URL('/logout', cognito.provider);
     revokeProviderSession.search = new URLSearchParams({
       client_id: cognito.clientId, logout_uri: `${cognito.origin}/`,

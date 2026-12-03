@@ -19,7 +19,8 @@ function AccountField({ id, label, hint, error, children }: {
 
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
-  const localPasswords = useSyncExternalStore(subscribeAuth, staffSignInMethod) === 'password';
+  const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
+  const localPasswords = method === 'password';
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [search, setSearch] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
@@ -131,13 +132,15 @@ export function AccountManager() {
       <button className="pill pill-dark" type="submit" disabled={busy}>Create account</button>
     </form> : <div id="staff-enrollment-help" tabIndex={-1}>
       <p>Ask your identity administrator to invite the employee and link their staff account.
-        The employee chooses <strong>Set up authenticator</strong> on the sign-in page and uses their invitation.</p>
+        {method === 'cognito-app' ? ' The employee signs in with the temporary password in their invitation and follows the setup steps here.' :
+          <> The employee chooses <strong>Set up authenticator</strong> on the sign-in page and uses their invitation.</>}</p>
       <details className="login-help">
         <summary>Help an employee replace a lost phone</summary>
         <ol>
           <li>Have another administrator verify the employee’s identity. Choose <strong>Disable</strong> below to end their staff sessions.</li>
           <li>Ask the identity administrator to sign the employee out of Cognito and remove the lost authenticator.</li>
-          <li>After the reset is confirmed, restore access and choose <strong>Enable</strong>. Have the employee select <strong>Set up authenticator</strong> and verify a new code on their own device.</li>
+          <li>After the reset is confirmed, restore access and choose <strong>Enable</strong>. {method === 'cognito-app' ? 'Have the employee sign in with their current password and pair their replacement phone.' :
+            <>Have the employee select <strong>Set up authenticator</strong> and verify a new code on their own device.</>}</li>
         </ol>
         <p>Keep passwords, QR codes and verification codes private. Disabling an account here does not remove its authenticator.</p>
       </details>
