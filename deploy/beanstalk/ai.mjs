@@ -1,6 +1,8 @@
 import { createHash,randomUUID } from 'node:crypto';
 import { actorId } from './database.mjs';
 import { createAiProvider,AI_PROMPT_VERSION,inquirySignals,validateAiOutput,aiQueues } from './ai-provider.mjs';
+import { lockAiBudget,readAiBudget } from './ai-budget.mjs';
+import { createAiIntake } from './ai-intake.mjs';
 
 const problem=(status,code)=>{throw Object.assign(Error(code),{status,aiCode:code});};
 const keyOk=value=>typeof value==='string' && /^[a-zA-Z0-9_-]{16,100}$/.test(value);
@@ -8,8 +10,12 @@ const monthOk=value=>typeof value==='string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(
 const safeJson=value=>{try{return JSON.parse(value);}catch{return null;}};
 const serialize=row=>({id:row.run_ref,purpose:row.purpose,status:row.status,version:row.row_version,
   createdAt:row.created_at,reviewedAt:row.reviewed_at,model:row.model,provider:row.provider,
-  ...safeJson(row.output_text),reviewHistory:row.review_history ?? [],
+  ...publicOutput(row.output_text),reviewHistory:row.review_history ?? [],
   suggestedOwnerQueue:row.purpose==='triage' ? (safeJson(row.output_text)?.output?.potentialSpam ? 'general' : aiQueues[safeJson(row.output_text)?.output?.inquiryType] ?? 'general') : null});
+function publicOutput(text){
+  const value=safeJson(text)??{};
+  return {state:value.state,output:value.output??null,sources:value.sources??[],costUsd:value.costUsd??null,error:value.error??null,automatic:Boolean(value.automation)};
+}
 const inquirySql=`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,
   coalesce((SELECT array_agg(pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS pillars,
   coalesce((SELECT array_agg(support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS support
@@ -31,10 +37,10 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
         if(inquiryRef){inquiry=(await query(inquirySql,[inquiryRef])).rows[0];if(!inquiry || inquiry.archived_at)problem(404,'not_found');}
         else {sources=(await query(figuresSql,[month+'-01'])).rows;if(!sources.length)problem(422,'no_approved_figures');if(sources.length>100)problem(422,'too_many_figures');}
         const ref='AI-'+createHash('sha256').update(JSON.stringify([purpose,inquiryRef,month,requestId])).digest('hex');
-        await query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['ai-monthly-budget']);
+        await lockAiBudget(query);
         const existing=(await query('SELECT * FROM src_course.ai_run WHERE run_ref=$1',[ref])).rows[0];
         if(existing)return {existing};
-        const {rows:[count]}=await query("SELECT count(*)::int AS total FROM src_course.ai_run WHERE created_at>=date_trunc('month',now()) AND provider<>'manual'");
+        const count=await readAiBudget(query);
         if(!manual && count.total>=monthlyLimit)problem(429,'ai_monthly_request_limit');
         const actor=user?await actorId(query,user):null;
         const signals=inquiry?inquirySignals(inquiry):null;
@@ -97,21 +103,44 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
       return serialize(updated);
     });
   }
-  return {generate,review,configured:provider.configured};
+  async function currentTriage(inquiryRef){
+    const {rows:[row]}=await db.query(`SELECT r.inquiry_revision_id::text AS source_revision,a.*
+      FROM src_course.inquiry q JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision
+        WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true
+      LEFT JOIN LATERAL(SELECT * FROM src_course.ai_run a WHERE a.inquiry_revision_id=r.inquiry_revision_id AND a.purpose='triage' AND a.status<>'rejected'
+        ORDER BY (a.status='approved') DESC,CASE WHEN pg_input_is_valid(a.output_text,'jsonb')
+          THEN a.output_text::jsonb->>'state'='ready' ELSE false END DESC,a.created_at DESC,a.ai_run_id DESC LIMIT 1)a ON true
+      WHERE q.inquiry_ref=$1 AND q.archived_at IS NULL`,[inquiryRef]);
+    if(!row)problem(404,'not_found');
+    if(!row.run_ref)return {inquiryId:inquiryRef,sourceRevisionId:row.source_revision,state:'not_requested',requiresReview:true,result:null};
+    const run=serialize(row);
+    if(run.state==='ready'){
+      try{validateAiOutput('triage',run.output);}catch{return {inquiryId:inquiryRef,sourceRevisionId:row.source_revision,state:'failed',requiresReview:true,result:null};}
+    }
+    return {inquiryId:inquiryRef,sourceRevisionId:row.source_revision,state:run.state??'failed',
+      requiresReview:run.status!=='approved',result:run};
+  }
+  return {generate,review,currentTriage,configured:provider.configured};
 }
 
 export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
-  const service=createAiService(db,options);
+  const provider=options.provider??createAiProvider();
+  const service=createAiService(db,{...options,provider});
+  const automatic=createAiIntake(db,{provider,enabled:options.autoEnabled??process.env.AI_AUTO_TRIAGE==='true',
+    startAt:options.autoStartAt??process.env.AI_AUTO_TRIAGE_FROM,monthlyLimit:options.monthlyLimit??300});
   const domainQuery=(sql,params)=>db.transaction(async query=>{await query('SET LOCAL search_path=pg_catalog,src_course');return query(sql,params);});
   const read=requireStaff({roles:['Admin','Editor']});
   const write=requireStaff({roles:['Admin','Editor'],write:true});
   const admin=requireStaff({roles:['Admin'],write:true});
   const handle=fn=>wrap(async(req,res)=>{try{await fn(req,res);}catch(error){if(error.aiCode)return fail(res,error.status,error.aiCode);throw error;}});
+  router.get('/inquiries/:id/ai/triage',read,handle(async(req,res)=>{
+    res.set('Cache-Control','no-store').json({data:await service.currentTriage(req.params.id)});
+  }));
   router.get('/inquiries/:id/ai',read,handle(async(req,res)=>{
     const {rows}=await db.query(`SELECT a.* FROM src_course.ai_run a JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
       JOIN src_course.inquiry q USING(inquiry_id) WHERE q.inquiry_ref=$1 ORDER BY a.created_at DESC LIMIT 20`,[req.params.id]);
     for(const row of rows){row.review_history=(await db.query('SELECT reason,created_at AS at FROM src_course.ai_override WHERE ai_run_id=$1 ORDER BY override_no',[row.ai_run_id])).rows;}
-    res.set('Cache-Control','no-store').json({data:{items:rows.map(serialize),configured:service.configured}});
+    res.set('Cache-Control','no-store').json({data:{items:rows.map(serialize),configured:service.configured,automaticEnabled:automatic.enabled}});
   }));
   router.post('/inquiries/:id/ai',write,handle(async(req,res)=>{
     if(!['triage','reply_draft'].includes(req.body?.purpose))return fail(res,422,'validation');
@@ -146,5 +175,5 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
     if(!source)return fail(res,404,'not_found');
     res.set('Cache-Control','no-store').json({data:source});
   }));
-  return service;
+  return {...service,automatic};
 }
