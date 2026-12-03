@@ -1,0 +1,48 @@
+# Guest donations through Zeffy
+
+**December 3, 2026 · Daniel Tsao · [Donations card](https://trello.com/c/kBMZim3z) · [Team FigJam](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06)**
+
+## What visitors see
+
+The **Donate** link in the menu, footer, homepage hero and Work With Us opens the giving view without a staff login, public account, inquiry or registration. The website keeps Ivy’s navigation and the SR&C logo still opens sign-in. **Ask about giving** opens a donor inquiry. Institutional funders, universities and businesses retain their separate inquiry choices.
+
+**Original client.** The [brief](../sources/2026-12-01/brief.txt#L17-L26) calls for evidence, governance and a way to make contact. [Get involved](../sources/2026-12-01/brief.txt#L47-L52) calls for prefilled inquiries and assigns MFA to staff. **Team direction.** Drew [allowed guest gifts](../database/normalization-review-2026-12-01.md#L26) and requested [client-controlled activation](2026-12-01-drew-zeffy-client-handoff.md). Daniel asked for an intuitive Zeffy entry point and independent overnight checks. Donations are an additional option. No new account or link to a donor record is created.
+
+## Run the read-only demo
+
+From the repository root with the locked frontend dependencies installed, run this one command in a POSIX shell.
+
+```sh
+VITE_ZEFFY_MODE=preview VITE_ZEFFY_DONATION_URL=https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care npm --prefix prototype run dev -- --host 127.0.0.1 --port 4195 --strictPort
+```
+
+Open [the homepage](http://127.0.0.1:4195/#/) and select **Donate**. The [direct preview](http://127.0.0.1:4195/#/work-with-us?donate=1) displays the real external form in a read-only frame. The form is excluded from keyboard interaction and browser payment permission is disabled. Use **Ask about giving** to try the independent practice inquiry. Keep test inputs fictional.
+
+## Configuration and boundaries
+
+| [Build configuration](../../prototype/.env.example) | Behavior |
+| --- | --- |
+| Missing or different URL, unknown mode or unset mode | Inquiry paths only, including when someone pastes the giving URL |
+| Exact campaign URL and `preview` | Read-only form, explicit availability notice and inquiry action |
+| Exact campaign URL and `live` | Interactive only with both hosted APIs enabled. The standalone practice build keeps inquiries only. |
+
+**Implementation choice.** The [December 1 proposal](../payments/zeffy-integration-plan-2026-12-01.md) suggested a section below the hero. A focused view of the published donor route avoids a second scroll through the photo and inquiry paths. It respects page withdrawal, browser Back and the existing heading focus behavior. The [checkout component](../../prototype/src/components/ZeffyDonation.tsx) uses the campaign’s [provider-hosted frame](https://www.zeffy.com/embed/donation-form/solomon-rise-and-care). This keeps provider scripts outside SR&C’s app and staff workspace. It uses responsive frame height instead of a parent-page resize script. The [official embedding guide](https://support.zeffy.com/how-to-embed-your-zeffy-campaign-on-your-website-km0gv) describes the integration options.
+
+The [campaign destination](../../prototype/src/config/donations.ts) is fixed at build time. The editor, URL query and inquiry inputs cannot choose another recipient. The editor never mounts payment fields. The form sends no referring URL and is requested only on the giving view. Its payment controls and [optional contribution](https://support.zeffy.com/voluntary-contribution-how-to-talk-to-your-donors-about-it-04gaw) belong to Zeffy. A frame load, click, email address or return URL cannot confirm a gift. There is no card input, donor matching, webhook, receipt generation or payment ledger write in this change.
+
+**Recovery.** Live mode always offers the exact campaign in a new tab. Both modes keep an inquiry link, manual reload and slow/offline guidance. Reconnecting never automatically reloads or submits a partially entered gift. Browser frame errors can look like successful loads. If the frame is missing, rely on the alternate path. Confirm a prior submission before trying again.
+
+## Verification
+
+- **Provider observation.** On December 3 the [SR&C campaign](https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care) and standalone embed reported incomplete nonprofit setup. The in-app browser displayed the real form from the local preview. One rendering showed different suggested and custom amounts. Check the amount selected, final total and one-time versus monthly choice with the provider before launch. No payment, refund, receipt or account setting was changed.
+- **Local regression.** On top of `5464032`, TypeScript, `npm --prefix prototype run verify` (25 suites), seven Node release/monitor tests and local assembly of the hosted preview passed. No AWS release was performed.
+- **Browser regression.** Run `python3 prototype/verification/zeffy-browser.py` with Python Playwright and Chromium. Add `--axe /path/to/axe.min.js` to scan first-party checkout markup. Four disabled configurations and two configured builds at 320×680, 390×844, 844×390 and 1280×850 passed. The [test](../../prototype/verification/zeffy-browser.py) intercepts all requests, including blocked and recovered checkout, and covers keyboard activation, focus, Back, offline and online events, published visibility and the four inquiry types. The provider is simulated for these checks.
+- **Accessibility.** The final local Lighthouse accessibility runs scored 100 on Home, Work With Us and the preview after a contrast fix. The preview run hit the load timeout, so coverage is incomplete. axe reported no violations for the tested first-party checkout markup. Screen reader, actual devices and the interactive provider steps still need human review.
+- **Slow connection.** A 390px development QA run against a compressed, local preview build at 400 kbps and 400 ms latency measured title render at 4.89 s on Home, 4.88 s on Work With Us and 4.88 s on Donate. First-party transfers were about 532, 543 and 271 kB respectively. The first two pages made no third-party checkout requests. The separate headless runner did not render Zeffy even at normal speed, so external transfer size and completion time remain unverified. This is not a pass for full hosted page speed, payment or connectivity in the field.
+
+## Launch and rollback
+
+1. Drew and an authorized SR&C representative confirm control of the organization and campaign. SR&C finishes identity and banking setup privately inside Zeffy and approves currency, amounts, frequency, privacy, contribution wording and receipt settings. No tax eligibility claim is implied.
+2. Review the actual hosted form on desktop and a phone. Complete a provider-authorized test, including confirmation, amount and reporting checks, under separate approval. Use the [client handoff](2026-12-01-drew-zeffy-client-handoff.md) for ownership and reconciliation.
+3. After approval, the release owner supplies the two public Zeffy variables to the frontend build with the hosted website and inquiry APIs enabled. The current release workflow supplies no Zeffy activation. Rebuild and review the package, check the published URLs and verify the actual campaign. A runtime-only variable change will not update an existing Vite bundle.
+4. Clear the mode and rebuild to restore inquiry-only behavior. If fundraising must stop, the organization also pauses the campaign inside Zeffy. Removing website links cannot disable an external URL.

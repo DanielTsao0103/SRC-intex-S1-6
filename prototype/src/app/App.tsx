@@ -1,5 +1,7 @@
 import { hostedEditor, usePublication } from '../editor/hosted';
 import { RenderEditorPage } from '../editor/registry';
+import { ZeffyDonation } from '../components/ZeffyDonation';
+import { giving } from '../config/donations';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
 import { Layout } from './Layout';
@@ -15,6 +17,7 @@ import { focusAdminHeading } from './focusAdminHeading';
 export function App() {
   const route = useRoute();
   const publication = usePublication(route.path);
+  const donationOpen = !!giving && route.path === '/work-with-us' && route.query.get('donate') === '1';
   const demo = useDemoState();
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
@@ -56,6 +59,10 @@ export function App() {
     const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
       item.publishedRevision > 0 && (item.published.meta?.slug === path || item.aliases?.includes(path)));
     if (page?.published.meta?.archived) return <PublicPageNotice title="Page unavailable" />;
+    // Only the published donor page can open checkout. Editor previews stay inert.
+    if (page?.id === 'donor' && giving && donationOpen) {
+      return <ZeffyDonation config={giving} />;
+    }
     if (page) return <RenderEditorPage id={page.id} document={page.published} />;
 
     if (path === '/inquiry') return <Inquiry key={`${route.key}-${resetVersion}`}
@@ -75,7 +82,7 @@ export function App() {
     return <PublicPageNotice title="Page not found" />;
   }
 
-  return <Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
+  return <Layout path={route.path} donationOpen={donationOpen} hiddenPages={publication.hidden} publishedSite={publication.site}
     destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}

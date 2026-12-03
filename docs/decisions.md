@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Guest giving alongside inquiries
+
+**Daniel request and team direction.** Give donors a direct path to Zeffy while preserving the original prefilled inquiry options and management-controlled staff access. **Implementation choice.** The [guest donation candidate](handoffs/2026-12-03-zeffy-guest-donations.md) uses a dedicated view of the published Work With Us page. An explicit preview or live mode and the pinned campaign replace the December 1 URL-only approach. SR&C controls provider activation. No production approval or donor-account requirement was added.
+
 ## December 3, 2026 - Check the package before AWS
 
 The [release checks](backend/rolling-releases.md#december-3-release-checks) exercise the artifact and a separate synthetic database before deployment. Keep a complete field entry together through mixed-version rotations. Older jobs must yield to changed application source. Under Daniel’s overnight direction, leave notifications unchanged, avoid asking an unavailable administrator and rehearse [recovery locally](../ops/database/recovery/README.md) until private readback and cleanup can be verified. No production database clone was made.

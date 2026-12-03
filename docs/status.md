@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 guest donation candidate.** The [local Zeffy preview](handoffs/2026-12-03-zeffy-guest-donations.md) opens from Donate and keeps prefilled inquiries available to guests. The provider reports incomplete nonprofit setup. No payment was submitted and production remains unchanged. See the handoff for test evidence and limits.
+
 **December 3 staff recovery released.** [PR #54](handoffs/2026-12-03-overnight-staff-readiness.md#hosted-verification-on-9dd733c) reached Green twice on 9dd733c. The live directory kept a cancelled draft and cleared an explicitly discarded one. A separate monitor saw connection failures, despite all 897 two-second rollout probes passing. The [packaged runtime and field rotation changes](backend/rolling-releases.md#december-3-release-checks) passed local checks. [Synthetic recovery](../ops/database/recovery/README.md) passed on PostgreSQL 16 and 18. Hosted restore, alert delivery, physical Android and manual accessibility acceptance remain open.
 
 **December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.

@@ -1,0 +1,42 @@
+.public-site .giving {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(460px, 580px);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  margin: 32px auto 80px;
+  padding-inline: 24px;
+  max-width: 1120px;
+}
+.public-site .giving-intro { padding-top: 24px; }
+.public-site .giving h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.03; margin: 0 0 22px; }
+.public-site .giving-intro > p:not(.section-kicker) { font-size: 19px; line-height: 1.5; max-width: 36ch; }
+.public-site .giving-intro > p.giving-note { font-size: 16px; color: #516078; margin: 24px 0 16px; }
+.public-site .giving-intro .pill-dark { color: white; }
+.giving-checkout { background: white; border: 1px solid #dae5f1; border-radius: 30px; min-width: 0; padding: 6px 0 22px; }
+.giving-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 0 22px; flex-wrap: wrap; }
+.giving-tools :is(button, a) { padding: 12px 0; min-height: 44px; background: none; border: none; font: inherit; color: #184d7c; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.giving-tools button:disabled { color: #516078; text-decoration: none; cursor: default; }
+.public-site .giving-checkout :is([role=status], .giving-help) { padding: 0 22px; margin: 0 0 8px; color: #516078; font-size: 14px; line-height: 1.45; }
+.giving-checkout [role=status]:empty { display: none; }
+.giving-checkout iframe { display: block; width: 100%; height: clamp(600px, 80svh, 760px); border: 0; }
+.giving-checkout iframe[inert] { height: 590px; pointer-events: none; }
+.public-site .giving .text-link, .public-site .giving-faq-link, .public-site .work-paths .text-link { color: #184d7c; }
+.public-site .giving-faq-link { text-decoration: underline; text-underline-offset: 3px; }
+.public-site .journey-hero button.giving-paths { color: white; background: transparent; }
+.public-site .journey-hero .content-note a { color: inherit; text-decoration: underline; }
+.public-site .support-copy .support-donate { margin: 0 10px 8px 0; }
+@media (max-width: 860px) {
+  .public-site .giving { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 20px; padding-inline: 16px; margin-top: 28px; }
+  .public-site .giving-intro { padding-top: 0; }
+  .public-site .giving-intro > p:not(.section-kicker) { font-size: 16px; margin-block: 12px; }
+  .public-site .giving h1 { margin-bottom: 12px; }
+  .giving-tools { font-size: 14px; padding-inline: 15px; }
+  .giving-checkout { border-radius: 20px; }
+}
+
+@media (max-width: 460px) {
+  .public-site .giving { padding-inline: 0; }
+  .public-site .giving-intro { padding-inline: 20px; }
+  .giving-checkout { border-inline: none; }
+  .giving-checkout iframe[inert] { height: 660px; }
+}
