@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 staff recovery candidate.** [Staff interruption checks](handoffs/2026-12-03-overnight-staff-readiness.md) passed locally on disposable data. The AWS console showed an available automated snapshot. An AWS restore and an alert recipient for application errors remain unverified.
+
 **December 3 staff release.** [Release 8dff9ea](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) passed the hosted receipt and archive checks. At 320 pixels, the inbox table fit the available 253 pixels and both update controls were visible. Across #51 and #53, 2,157 HTTP requests and 353 browser checks passed. On the emulated slow network the field heading appeared at 2,492 ms, while the largest paint on Work With Us still took 11,560 ms. Physical-device and screen-reader acceptance remain open.
 
 **December 3 workflow release.** [Release 7c2d464](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) passed 1,086 HTTP samples, 113 mobile donor journeys and 62 landscape keyboard checks. The same synthetic receipt appeared in the New queue, then in Closed after staff saved and reloaded. Field media and business metrics remain device-only. Automatic email and approved financial and impact totals remain open.

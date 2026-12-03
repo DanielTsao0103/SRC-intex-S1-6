@@ -11,7 +11,9 @@ The team works in [SRC-intex-S1-6](https://github.com/DanielTsao0103/SRC-intex-S
 
 ## Live website
 
-[Open the current SR&C demo](https://danieltsao0103.github.io/SRC-intex-S1-6/). Published from reviewed main source `f369908`; [deployment verification and rollback](docs/handoffs/2026-12-01-daniel-pages-current-site.md). Future source pushes still require a separate Pages build publication.
+[Open the connected SR&C website](https://solomonriseandcare.1-06.is404.net/) or [sign in to the staff workspace](https://solomonriseandcare.1-06.is404.net/#/login). Use this AWS site for database-backed work.
+
+The [older GitHub Pages demo](https://danieltsao0103.github.io/SRC-intex-S1-6/) is a separate prototype. Its changes do not reach the AWS database. See the [original Pages handoff](docs/handoffs/2026-12-01-daniel-pages-current-site.md).
 
 ## AWS and database-backed features
 
