@@ -46,7 +46,7 @@ const toggle = [...d.querySelectorAll('input')].find(el => [...el.labels].some(l
 assert.ok(toggle); toggle.click(); await settle();
 await route('/mentorship');
 assert.ok(d.querySelector('main').textContent.includes('Mentoring is part of SR&C’s education work'));
-assert.ok(d.querySelector('main').textContent.includes('ADDITIONAL INFO NEEDED'));
+assert.ok(!d.querySelector('main').textContent.includes('ADDITIONAL INFO NEEDED'));
 assert.equal(d.querySelectorAll('main form').length, 0);
 await route('/');
 assert.equal(d.querySelectorAll('.service-gallery figure').length, 0, 'service photo gallery is hidden on the home page by default');
