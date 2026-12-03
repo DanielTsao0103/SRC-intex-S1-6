@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Separate 502 responses from monitor connection errors
+
+Open a new HTTPS connection for each sampled public request. Classify only actual 502 responses with a bounded hint and keep missing responses separate. No retries or raw response metadata. [Incident evidence and follow-up](handoffs/2026-12-03-intermittent-gateways.md) describes the required metric correlation.
+
 ## December 3, 2026 - Keep public pages readable and prepare the editor for photo positioning
 
 Send the original HTML with the browser’s preferred supported encoding. Break equal preferences in favor of prebuilt Brotli. Keep the public page API live for consent checks. Deploy both readers and writers of a photo position before letting staff set one. [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) covers rollout order and recovery.
