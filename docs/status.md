@@ -1,5 +1,9 @@
 # Project status
 
+## Wednesday FigJam evidence · December 2, 2026
+
+The [Wednesday section](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06?node-id=8405-364) contains the team's backlog, burndown, sprint goal, peer feedback, and five page evaluations. The hosted landing page and four signed-in local admin pages each scored 100/100 on desktop Lighthouse accessibility. The team still needs a deployed save confirmation and matching redacted database row for the working-page demo.
+
 ## 2026-12-02T20:55:00Z - Ivy - Real client content on the public site; gh-pages updated
 
 Original client content from the founders bio, company profile and BYU briefing now replaces placeholder copy across the public pages. Every missing requirement is marked ADDITIONAL INFO NEEDED (search the repo or the site). A reserved impact map spot with a text fallback is on the Impact page. gh-pages was rebuilt with the staff login gate off, as for earlier static demos. 18 verification suites pass. Details and open conflicts (110 vs about 115 employees, Lindley family vs Orchard Charities as funder, legal status wording): [work log](ai-work-log.md#2026-12-02t205500z-ivy-real-content-pass).

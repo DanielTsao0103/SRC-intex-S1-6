@@ -1600,3 +1600,10 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-02T23:55:00Z-ivy-people-framing
 - Verified the real SR&C figures and contact details (977, 105 with 450+ people, 110, address, phone, email, CT 134 of 2026, Lindley and Orchard Charities, founding 2025, country statistics) are unchanged and not mixed with sample data. The sample impact map KPI tiles now read "sample ..." so they cannot be mistaken for the real headline results on the same page.
 - Reframed the Our work panel photos so the people are visible (per-photo focal point). CSS and component change only. Verification: all 18 suites pass.
+
+## 2026-12-03T00:29:00Z - Daniel - Wednesday FigJam usability evidence
+
+- Daniel asked Codex to document Wednesday's walkthrough using the deployed landing page and an existing local test administrator account. Team members tested one another's navigation and used automated checks.
+- The [Wednesday FigJam](https://www.figma.com/board/9TN4cvL1VD2zbcMZGEgjY7/2026F-INTEX-Figma-template-1-06?node-id=8405-364) has the original backlog and burndown screenshots, sprint goal, peer walkthrough notes, and five proposed follow-ups. The table shows the hosted home page and the local staff workspace, inbox, employee directory, and reports at 1280 × 820 and 390 × 844. Lighthouse 13.6.0 desktop accessibility snapshots scored 100/100 on all five routes.
+- Checks included the home page's Learn more link, dashboard recovery after a simulated 503, inbox filter recovery and receipt validation, staff search recovery, and report-year validation. The deployed footer links go to general social platforms.
+- The section PNG was exported and visually checked. The team still needs a screenshot of a completed write on the deployed site and the matching redacted database row before submitting. The local walkthrough used existing fictional records. Coursework submission remains unverified. Documentation only on main.
