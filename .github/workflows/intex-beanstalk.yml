@@ -27,7 +27,7 @@ jobs:
     name: Verify PostgreSQL migrations and restricted CRUD
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    services:
+    services: &postgres-service
       postgres:
         image: postgres:18
         env:
@@ -38,7 +38,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U postgres -d intex"
           --health-interval 5s --health-timeout 3s --health-retries 12
-    env:
+    env: &postgres-env
       PGHOST: 127.0.0.1
       PGDATABASE: intex
     steps:
@@ -51,7 +51,8 @@ jobs:
           package-manager-cache: false
       - name: Test deployment verification without AWS access
         run: node --test deploy/beanstalk/verify-deployment.test.mjs
-      - name: Install the schema and check the runtime grants
+      - &install-schema
+        name: Install the schema and check the runtime grants
         shell: bash
         env:
           PGPORT: ${{ job.services.postgres.ports['5432'] }}
@@ -132,6 +133,9 @@ jobs:
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 8
+    # These aliases repeat the setup in a new service container, isolated from the CRUD suite.
+    services: *postgres-service
+    env: *postgres-env
     steps:
       - uses: actions/checkout@v6
         with:
@@ -143,12 +147,21 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: intex-web-bundle
+      - *install-schema
       - name: Boot the same ZIP used for deployment outside the checkout
         run: |
           app=$(mktemp -d "$RUNNER_TEMP/intex-app.XXXXXXXX")
+          echo "PACKAGE_DIR=$app" >> "$GITHUB_ENV"
           unzip -q intex-web.zip -d "$app"
-          npm ci --omit=dev --prefix "$app"
+          (cd "$app" && npm ci --omit=dev)
           node deploy/beanstalk/check-package.mjs "$app"
+      - name: Verify packaged publication reads and a committed inquiry
+        env:
+          INTEX_TEST_PGPORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          # Resolve every import from the extracted app. The ZIP itself stays unchanged.
+          cp deploy/beanstalk/check-package-database.mjs "$PACKAGE_DIR/"
+          node "$PACKAGE_DIR/check-package-database.mjs"
 
   deploy:
     name: Deploy to the existing intex-web environment
