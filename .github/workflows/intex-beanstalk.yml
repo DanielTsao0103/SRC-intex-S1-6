@@ -15,6 +15,7 @@ on:
       - '*.md'
       - 'deploy/beanstalk/monitor-release.mjs'
       - 'deploy/beanstalk/monitor-release.test.mjs'
+      - 'deploy/beanstalk/check-browser-release.py'
   pull_request:
     branches: [main]
 
@@ -83,6 +84,9 @@ jobs:
         with:
           node-version: '26'
           package-manager-cache: false
+
+      - name: Check website release assembly and monitoring
+        run: node --test deploy/beanstalk/release-page.test.mjs deploy/beanstalk/monitor-release.test.mjs
 
       - name: Package the same source bundle used for manual uploads
         shell: pwsh

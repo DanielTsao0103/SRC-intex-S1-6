@@ -1,5 +1,9 @@
 # Decision register
 
+## Keep website startup within one release
+
+**Proposed package change.** Serve the compiled public and staff JavaScript and CSS with their own HTML. This removes the dependency on which server receives the second request during a rolling update. Retain the separate field worker and Vite outputs. [Tradeoffs and checks](backend/rolling-releases.md#check-the-browser-through-the-whole-release).
+
 ## Inquiry page attribution
 
 **Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival. [Mixed-version compatibility](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersedes the proposed versioned hash. Both releases must recognize the same request without overwriting its original source.

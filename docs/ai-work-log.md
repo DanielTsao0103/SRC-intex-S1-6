@@ -1808,3 +1808,7 @@ Dan requested continued backend QA. Codex added a linked staff count to the over
 ## 2026-12-03T06:37:08Z-daniel-inquiry-replay
 
 Dan requested continued regression fixes. On `daniel/functional-regressions`, Codex replaced the proposed versioned receipt hash with the deployed format. The [compatibility decision](decisions.md#inquiry-page-attribution) and [test results](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersede the earlier rollback caveat. Five local requests across both versions returned two distinct inquiry IDs with original source values unchanged. [Status](status.md#inquiry-source-fix-under-review) remains pending review and hosted verification.
+
+## 2026-12-03T06:44:57Z — Daniel — rolling browser startup
+
+Daniel requested end-to-end QA across every available workflow. Codex reproduced mixed-version script 404s during the [first rolling deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47051701444). On `daniel/consistent-release-shell` from `6036a68`, the package now keeps the public and staff entry together. With versioned JS and CSS deliberately unavailable in isolated browser fixtures, all three original pages failed and the assembled Work With Us, employee login and synthetic outreach pages rendered. Both donor links retained the source and type. Four packaging and monitor tests passed. [Release procedure and remaining live check](backend/rolling-releases.md#check-the-browser-through-the-whole-release). No schema, infrastructure or field worker changes.

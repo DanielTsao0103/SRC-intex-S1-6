@@ -1,5 +1,9 @@
 # Project status
 
+## Public and staff startup during release
+
+**Verified defect on 6036a68 rollout.** A real browser saw HTTP 404 on versioned JavaScript in 13 of 30 fresh profiles across the sampled window. Both the old and new filenames failed during the overlap. The [package change and browser check](backend/rolling-releases.md#check-the-browser-through-the-whole-release) passed isolated verification and await a monitored rollout.
+
 ## Staff Cognito staging and rolling deployments
 
 **Verified configuration, December 3 UTC.** SR&C has an invite-only Cognito Essentials pool in `us-west-1` with required authenticator-app MFA. `Intex-AppDeployer` has ten setup and recovery permissions scoped to that pool until 2026-12-06 06:12:15 UTC. The requester will configure Managed Login and exercise sign-in and lost-phone recovery with a demo account.
