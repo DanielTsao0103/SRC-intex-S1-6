@@ -1160,3 +1160,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 uploaded logo sizing
 
 The [published-logo check](ai-work-log.md#2026-12-03t221425z-daniel-editor-logo-fit) passes locally with zero horizontal overflow. During the branding rollout some browsers also received a 404 on the new default logo. The prior package lacked that file. When adding a new public asset, ship the asset before switching references so both versions can serve it during rotation.
+
+## December 3 single-picture publication
+
+The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication) covers a live private save, visitor photo and animation checks, and re-archival of the synthetic page. Single-image publication passed local database and client tests. Hosted logo verification and a fresh main Admin MFA sign-in were still pending when submitted for review.

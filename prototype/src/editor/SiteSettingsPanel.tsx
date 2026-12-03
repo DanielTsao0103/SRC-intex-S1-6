@@ -4,7 +4,7 @@ import { useEditorDelivery } from './useEditorDelivery';
 import { useId, useState } from 'react';
 import { getDemoState, useDemoState } from '../demo/state';
 import { changeSite, publishSite, saveSite, travelSite, revertSiteDraft, siteDestinationErrors } from './actions';
-import { validateSite, type SiteSettings } from './model';
+import { validateSite, withSitePicture, type SiteSettings } from './model';
 import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 
 type MenuLink = SiteSettings['navigation'][number];
@@ -20,17 +20,16 @@ const sitePictures = [
   { slot: 'work-job-creation', label: 'Job creation menu photo', kind: 'photo' },
 ] as const;
 
-function SitePictureFields({ settings, disabled, patch, requested }: {
+function SitePictureFields({ settings, disabled, patch, requested, published, unsaved, publishPicture }: {
   settings: SiteSettings; disabled: boolean; patch: (value: Partial<SiteSettings>) => void; requested: string | null;
+  published: SiteSettings; unsaved: boolean; publishPicture?: (slot: string, label: string) => void;
 }) {
   const [slot, setSlot] = useState(requested ?? 'header-logo');
   const selected = sitePictures.find(picture => picture.slot === slot) ?? sitePictures[0];
+  const changed = settings.pictures?.[selected.slot] !== published.pictures?.[selected.slot];
 
   function choose(id?: string) {
-    const pictures = { ...settings.pictures };
-    if (id) pictures[selected.slot] = id;
-    else delete pictures[selected.slot];
-    patch({ pictures: Object.keys(pictures).length ? pictures : undefined });
+    patch({ pictures: withSitePicture(settings, selected.slot, id).pictures });
   }
 
   return <details open={!!requested}>
@@ -42,6 +41,13 @@ function SitePictureFields({ settings, disabled, patch, requested }: {
     </label>
     <ImagePicker key={selected.slot} kind={selected.kind} label={selected.label} disabled={disabled}
       value={settings.pictures?.[selected.slot]} onChange={choose} defaultOpen={requested === selected.slot} />
+    {changed && publishPicture && <div className="picture-publish">
+      <button type="button" className="button-secondary" disabled={disabled}
+        onClick={() => publishPicture(selected.slot, selected.label)}>
+        {unsaved ? 'Save & publish only ' : 'Publish only '}{selected.label.toLowerCase()}
+      </button>
+      <p className="editor-hint">{unsaved ? 'Other settings will be saved privately.' : 'Other saved settings stay private.'}</p>
+    </div>}
   </details>;
 }
 
@@ -90,15 +96,16 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
   const listId = useId();
   const settings = state.site.draft;
   const requested = standalone ? new URLSearchParams(window.location.hash.split('?')[1]).get('media') : null;
-  const delivery = useEditorDelivery('_website', state.site.published);
+  const delivery = useEditorDelivery('_website', state.site.usesDefaults ? null : state.site.published);
   const { busy, unconfirmed } = delivery;
   const { uploading } = useMediaLibrary();
   const disabled = readOnly || state.role === 'Viewer' || busy || uploading;
-  async function persist(publish: boolean, saveFirst = false) {
+  async function persist(publish: boolean, saveFirst = false, picture?: { slot: string; label: string }) {
     setNotice(publish ? 'Publishing website settings…' : 'Saving website settings…');
     try {
-      await delivery.write(publish, () => sendSettings(state.site, publish, saveFirst));
-      setNotice(publish ? 'Website settings published. Live settings verified.' : 'Website settings saved privately. Publish when ready.');
+      await delivery.write(publish, () => sendSettings(state.site, publish, saveFirst, picture?.slot));
+      setNotice(picture ? picture.label + ' published. Live settings verified.' :
+        publish ? 'Website settings published. Live settings verified.' : 'Website settings saved privately. Publish when ready.');
     } catch (error) {
       const savedFirst = saveFirst && getDemoState().site.version === (state.site.version ?? 0) + 1;
       setNotice((savedFirst ? 'Website settings saved. ' : '') + editorMessage(error));
@@ -132,7 +139,10 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
       <option value="#/about">About SR&amp;C</option><option value="#/contact">Contact</option><option value="#/impact">Accountability</option>
       <option value="#/inquiry?type=donor">Donor inquiry (form)</option><option value="#/inquiry?type=volunteer%2Fmentor">Volunteer inquiry (form)</option>
     </datalist>
-    <SitePictureFields key={requested} settings={settings} disabled={disabled} patch={patch} requested={requested} />
+    <SitePictureFields key={requested} settings={settings} published={state.site.published}
+      disabled={disabled} patch={patch} requested={requested} unsaved={unsaved}
+      publishPicture={hostedEditor && !unconfirmed && !errors.length
+        ? (slot, label) => void persist(true, unsaved, { slot, label }) : undefined} />
     <details open={standalone && !requested}><summary>Name and message</summary>
       <label className="editor-field">Website name<input disabled={disabled} maxLength={180} value={settings.brand} onChange={event => patch({ brand: event.target.value })} /></label>
       <label className="editor-field">Short tagline<input disabled={disabled} maxLength={180} value={settings.tagline} onChange={event => patch({ tagline: event.target.value })} /></label>
