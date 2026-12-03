@@ -1,26 +1,37 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
+import { brotliCompressSync, brotliDecompressSync, constants, gzipSync } from 'node:zlib';
+import Negotiator from 'negotiator';
+
+const available = ['br', 'gzip', 'identity'];
 
 /** Build the variants once at startup. Each representation gets its own ETag. */
-function registerBundle(app, routes, body, type, cache) {
+function registerBundle(app, routes, body, type, cache, packed) {
   const variants = {
-    br: brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
+    br: packed ?? brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }),
     gzip: gzipSync(body),
     identity: body,
   };
 
   app.get(routes, (req, res) => {
     res.vary('Accept-Encoding');
-    const encoding = req.acceptsEncodings('br', 'gzip', 'identity');
+    // Browsers often list gzip first. Prefer Brotli only when client weights tie.
+    const encoding = new Negotiator(req).encoding(available, { preferred: available });
     if (!encoding) return res.status(406).end();
     if (encoding !== 'identity') res.set('Content-Encoding', encoding);
     return res.set('Cache-Control', cache).type(type).send(variants[encoding]);
   });
 }
 
-export function registerWebsiteEntry(app, html) {
-  registerBundle(app, ['/', '/index.html'], html, 'html', 'no-cache');
+export function registerWebsiteEntry(app, html, packedFile = new URL('./website.br', import.meta.url)) {
+  let packed;
+  try {
+    const bytes = readFileSync(packedFile);
+    if (brotliDecompressSync(bytes, { maxOutputLength: html.length }).equals(html)) packed = bytes;
+  } catch {
+    // Local builds may omit this file. Damaged copies also use the fast startup fallback.
+  }
+  registerBundle(app, ['/', '/index.html'], html, 'html', 'no-cache', packed);
 }
 
 /** Serve the complete field app in one revalidated response. Retain the
