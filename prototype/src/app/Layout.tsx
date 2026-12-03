@@ -6,6 +6,9 @@ import { useDemoState } from '../demo/state';
 import { safeHref, type SiteSettings } from '../editor/model';
 import { hostedEditor } from '../editor/hosted';
 import { liveInquiries } from '../data/inquiryApi';
+import { useMediaLibrary } from '../editor/ImageLibrary';
+import { SitePictures, pictureCredit } from '../components/SitePictures';
+import '../styles/sitePictures.css';
 
 const workPillars = [
   { label: 'Education', href: '#/pillars/education', image: 'education-kids', position: 'center 30%', line: 'School fees, uniforms and books from nursery to Form 7.' },
@@ -15,6 +18,9 @@ const workPillars = [
 export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedSite, destinations }: { publishedSite?: SiteSettings | null; destinations?: string[]; hiddenPages?: string[]; path: string; onReset: () => void; children: ReactNode; preview?: boolean }) {
   const state = useDemoState();
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
+  const { resolve } = useMediaLibrary();
+  const headerLogo = resolve(settings.pictures?.['header-logo']);
+  const footerLogo = resolve(settings.pictures?.['footer-logo']);
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
   const liveInquiryPage = liveInquiries && (/^\/inquiry(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
   // External resources and inquiry forms are destinations, not editable page records.
@@ -71,7 +77,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   }, [workOpen]);
   const measureRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
-  const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || settings.brand.length > 18;
+  const forceCompact = mainLinks.length > 7 || mainLinks.reduce((count, link) => count + link.label.length, 0) > 75 || (!headerLogo && settings.brand.length > 18);
   // Measure real fonts and labels in the preview's own document, rather than guessing by character count.
   useLayoutEffect(() => {
     const header = headerRef.current;
@@ -135,11 +141,16 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      <a className="logo" href="#/login" title="Staff log in"><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span><span className="visually-hidden"> staff sign-in</span></a>
+      <a className="logo" href="#/login" title="Staff log in" data-site-picture="header-logo"
+        aria-label={headerLogo ? `${settings.brand} staff sign-in` : undefined}>
+        {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> :
+          <><span className="brand-symbol" aria-hidden="true" /><span className="brand-label">{settings.brand}</span></>}
+        <span className="visually-hidden"> staff sign-in</span>
+      </a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="public-navigation" onClick={() => setMenuOpen(open => !open)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
       <nav id="public-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="nav-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label} <span aria-hidden="true">{workOpen ? '\u2191' : '\u2193'}</span></button> : <a key={`${href}-${index}`} className={href === buttonHref ? 'login-pill' : undefined} href={href} onClick={() => { setMenuOpen(false); setWorkOpen(false); }} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>)}</nav>
       <div ref={measureRef} className="header-measure" aria-hidden="true" inert>
-        <span className="logo"><span className="brand-symbol" />{settings.brand}</span>
+        <span className="logo">{headerLogo ? <span className="site-header-mark" /> : <><span className="brand-symbol" />{settings.brand}</>}</span>
         <nav>{mainLinks.map((link, index) => <a key={index}>{link.label}</a>)}</nav>
       </div>
     </header>
@@ -158,13 +169,26 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       <button type="button" className="work-panel-close pill pill-white" onClick={() => setWorkOpen(false)}>
         Close <span aria-hidden="true">×</span>
       </button>
-      {workPillars.filter(pillar => visibleLink(pillar.href)).map(pillar => <a key={pillar.href} className="work-panel-item" href={pillar.href} onClick={() => setWorkOpen(false)} style={{ backgroundImage: `url(${import.meta.env.BASE_URL}images/${pillar.image}.webp)`, backgroundPosition: pillar.position }}>
-        <span className="work-panel-shade" aria-hidden="true" /><span className="work-panel-copy"><strong>{pillar.label}</strong><span>{pillar.line}</span><span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span></span>
-      </a>)}
+      {workPillars.filter(pillar => visibleLink(pillar.href)).map(pillar => {
+        const slot = `work-${pillar.href.slice('#/pillars/'.length)}`;
+        const picture = resolve(settings.pictures?.[slot]);
+        const src = picture?.src ?? `${import.meta.env.BASE_URL}images/${pillar.image}.webp`;
+        return <a key={pillar.href} className="work-panel-item" data-site-picture={slot} href={pillar.href} onClick={() => setWorkOpen(false)}
+          style={{ backgroundImage: `url(${JSON.stringify(src)})`, backgroundPosition: picture ? 'center' : pillar.position }}>
+          <span className="work-panel-shade" aria-hidden="true" />
+          <span className="work-panel-copy">
+            <strong>{pillar.label}</strong><span>{pillar.line}</span>
+            <span className="pill pill-white">Open {pillar.label} <span aria-hidden="true">{'\u2197'}</span></span>
+            {picture && <small>{pictureCredit(picture)}</small>}
+          </span>
+        </a>;
+      })}
     </dialog>}
-    <main id="main" tabIndex={-1}>{children}</main>
+    <main id="main" tabIndex={-1}><SitePictures.Provider value={settings.pictures}>{children}</SitePictures.Provider></main>
     <footer>
-      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/">{settings.brand}</a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
+      <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
+        {footerLogo ? <img className="site-footer-mark" src={footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}
+      </a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>

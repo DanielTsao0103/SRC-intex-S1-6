@@ -4,9 +4,45 @@ import { useId, useState } from 'react';
 import { useDemoState } from '../demo/state';
 import { changeSite, publishSite, saveSite, travelSite, revertSiteDraft, siteDestinationErrors } from './actions';
 import { validateSite, type SiteSettings } from './model';
+import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 
 type MenuLink = SiteSettings['navigation'][number];
 type PageOption = { href: string; label: string; status: string };
+
+const sitePictures = [
+  { slot: 'header-logo', label: 'Header logo', kind: 'logo' },
+  { slot: 'footer-logo', label: 'Footer logo', kind: 'logo' },
+  { slot: 'partner-church', label: 'Church partner logo', kind: 'logo' },
+  { slot: 'partner-orchard', label: 'Orchard Charities logo', kind: 'logo' },
+  { slot: 'work-education', label: 'Education menu photo', kind: 'photo' },
+  { slot: 'work-basic-needs', label: 'Basic human needs menu photo', kind: 'photo' },
+  { slot: 'work-job-creation', label: 'Job creation menu photo', kind: 'photo' },
+] as const;
+
+function SitePictureFields({ settings, disabled, patch, requested }: {
+  settings: SiteSettings; disabled: boolean; patch: (value: Partial<SiteSettings>) => void; requested: string | null;
+}) {
+  const [slot, setSlot] = useState(requested ?? 'header-logo');
+  const selected = sitePictures.find(picture => picture.slot === slot) ?? sitePictures[0];
+
+  function choose(id?: string) {
+    const pictures = { ...settings.pictures };
+    if (id) pictures[selected.slot] = id;
+    else delete pictures[selected.slot];
+    patch({ pictures: Object.keys(pictures).length ? pictures : undefined });
+  }
+
+  return <details open={!!requested}>
+    <summary>Logos and menu photos</summary>
+    <label className="editor-field">Logo or menu photo
+      <select aria-label="Logo or menu photo" disabled={disabled} value={selected.slot} onChange={event => setSlot(event.target.value)}>
+        {sitePictures.map(picture => <option key={picture.slot} value={picture.slot}>{picture.label}</option>)}
+      </select>
+    </label>
+    <ImagePicker key={selected.slot} kind={selected.kind} label={selected.label} disabled={disabled}
+      value={settings.pictures?.[selected.slot]} onChange={choose} defaultOpen={requested === selected.slot} />
+  </details>;
+}
 
 /** Keep each menu a small, keyboard-operable list; moving links needs no dragging. */
 function MenuFields({ name, links, disabled, listId, pages, update }: { name: string; links: MenuLink[]; disabled: boolean; listId: string; pages: PageOption[]; update: (links: MenuLink[]) => void }) {
@@ -43,7 +79,7 @@ export function HostedSettings() {
   const { workspace, error, retry } = useWorkspace();
   if (error) return <p role="alert">{error} <button type="button" onClick={retry}>Retry loading settings</button></p>;
   if (!workspace) return <p role="status">Opening saved website settings…</p>;
-  return <SiteSettingsPanel readOnly={false} standalone />;
+  return <ImageLibraryProvider workspace={workspace}><SiteSettingsPanel readOnly={false} standalone /></ImageLibraryProvider>;
 }
 
 /** Shared site settings use the same explicit draft/save/publish workflow as pages. */
@@ -52,13 +88,15 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
   const [notice, setNotice] = useState('');
   const listId = useId();
   const settings = state.site.draft;
+  const requested = standalone ? new URLSearchParams(window.location.hash.split('?')[1]).get('media') : null;
   const [busy, setBusy] = useState(false);
-  const disabled = readOnly || state.role === 'Viewer' || busy;
-  async function persist(publish: boolean) {
+  const { uploading } = useMediaLibrary();
+  const disabled = readOnly || state.role === 'Viewer' || busy || uploading;
+  async function persist(publish: boolean, saveFirst = false) {
     setBusy(true);
     setNotice(publish ? 'Publishing website settings…' : 'Saving website settings…');
     try {
-      await sendSettings(state.site, publish);
+      await sendSettings(state.site, publish, saveFirst);
       setNotice(publish ? 'Website settings published.' : 'Website settings saved privately. Publish when ready.');
     } catch (error) {
       setNotice(editorMessage(error));
@@ -78,14 +116,15 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
   const saveState = unsaved ? 'Unsaved changes' : unpublished ? 'Ready to publish' : 'Up to date';
   return <Container className="editor-history site-settings-panel" {...(standalone ? {} : { open: true })}>
     {standalone ? <p className="settings-save-state">{saveState}</p> : <summary>Website settings <span>{saveState}</span></summary>}
-    <p className="editor-hint">Change the shared header and footer across public pages. Page content is edited on the canvas.</p>
+    <p className="editor-hint">Logos, navigation and footer settings apply across the website. Edit page photos on the canvas.</p>
     {(readOnly || state.role === 'Viewer') && <p className="editor-hint">Viewer mode: you can inspect settings, but cannot change them.</p>}
     <datalist id={listId}>
       {pageOptions.map(page => <option key={page.href} value={page.href}>{page.label} · {page.status}</option>)}
       <option value="#/about">About SR&amp;C</option><option value="#/contact">Contact</option><option value="#/impact">Accountability</option>
       <option value="#/inquiry?type=donor">Donor inquiry (form)</option><option value="#/inquiry?type=volunteer%2Fmentor">Volunteer inquiry (form)</option>
     </datalist>
-    <details open={standalone}><summary>Name and message</summary>
+    <SitePictureFields key={requested} settings={settings} disabled={disabled} patch={patch} requested={requested} />
+    <details open={standalone && !requested}><summary>Name and message</summary>
       <label className="editor-field">Website name<input disabled={disabled} maxLength={180} value={settings.brand} onChange={event => patch({ brand: event.target.value })} /></label>
       <label className="editor-field">Short tagline<input disabled={disabled} maxLength={180} value={settings.tagline} onChange={event => patch({ tagline: event.target.value })} /></label>
       <label className="editor-field">Footer message<textarea disabled={disabled} maxLength={180} value={settings.footer} onChange={event => patch({ footer: event.target.value })} /></label>
@@ -96,9 +135,14 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
       <label className="editor-field">Button destination<input disabled={disabled} list={listId} maxLength={500} value={settings.actionHref} onChange={event => patch({ actionHref: event.target.value })} /></label>
     </details>
     <div className="arrange-buttons settings-save-actions">
-      <button type="button" disabled={disabled || errors.length > 0 || !unsaved} onClick={() => hostedEditor ? void persist(false) : setNotice(saveSite() ? 'Website settings saved. Publish to apply them to the local website.' : 'Settings could not be saved. Check the fields above.')}>Save website settings</button>
-      <button type="button" className="button-secondary" disabled={disabled || errors.length > 0 || destinationErrors.length > 0 || unsaved || !unpublished} onClick={() => hostedEditor ? void persist(true) : setNotice(publishSite() ? 'Website settings published to this local demo.' : 'Save your changes before publishing.')}>Publish website settings</button>
+      {unsaved && <button type="button" disabled={disabled || errors.length > 0 || destinationErrors.length > 0}
+        onClick={() => hostedEditor ? void persist(true, true) : setNotice(saveSite() && publishSite() ? 'Website settings published to this local demo.' : 'Settings could not be published. Check the fields above.')}>
+        Save &amp; publish
+      </button>}
+      <button type="button" className="button-secondary settings-private" disabled={disabled || errors.length > 0 || !unsaved} onClick={() => hostedEditor ? void persist(false) : setNotice(saveSite() ? 'Website settings saved. Publish to apply them to the local website.' : 'Settings could not be saved. Check the fields above.')}>Save website settings</button>
+      {!unsaved && <button type="button" className="button-secondary" disabled={disabled || errors.length > 0 || destinationErrors.length > 0 || !unpublished} onClick={() => hostedEditor ? void persist(true) : setNotice(publishSite() ? 'Website settings published to this local demo.' : 'Save your changes before publishing.')}>Publish website settings</button>}
     </div>
+    <p className="editor-hint" role="status">{notice || (unsaved ? 'Save your draft or publish all website settings.' : unpublished ? 'Saved settings are ready to publish.' : hostedEditor ? 'Save a private draft or publish changes to visitors.' : 'Changes stay in this session; Reset or reload clears them.')}</p>
     <details className="settings-recovery"><summary>Undo or revert website settings</summary><p className="editor-hint">These controls restore the header, navigation and footer draft together. Reverting can be undone. Public settings stay unchanged until you save and publish.</p><div className="arrange-buttons">
       <button type="button" className="button-secondary" disabled={disabled || !state.site.past.length} onClick={() => { travelSite('undo'); setNotice('Last website settings change undone.'); }}>Undo website settings</button>
       <button type="button" className="button-secondary" disabled={disabled || !state.site.future.length} onClick={() => { travelSite('redo'); setNotice('Website settings change redone.'); }}>Redo website settings</button>
@@ -111,6 +155,5 @@ export function SiteSettingsPanel({ readOnly, standalone = false }: { readOnly: 
     {!!destinationErrors.length && <div className="editor-validation"><strong>Before publishing navigation</strong><ul>{destinationErrors.map((error, index) => <li key={index}>{error}</li>)}</ul><p>You can save this draft now and publish the linked pages first.</p></div>}
     {!!errors.length && <div className="editor-validation" role="status"><strong>Before saving</strong><ul>{errors.map(error => <li key={error}>{error}</li>)}</ul></div>}
 
-    <p className="editor-hint" role="status">{notice || (unsaved ? 'Save changes before publishing.' : unpublished ? 'Saved settings are ready to publish.' : hostedEditor ? 'Save a private draft before publishing to visitors.' : 'Changes stay in this session; Reset or reload clears them.')}</p>
   </Container>;
 }

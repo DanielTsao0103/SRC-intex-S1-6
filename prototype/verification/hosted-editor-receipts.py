@@ -113,6 +113,29 @@ def check_receipts(page: Page, base: str) -> None:
     assert len(reads) == before_reads + 1, 'Known conflicts need no recovery fetch'
     assert len(writes) == 11
 
+    # Saving and publishing are distinct transactions. If publication fails, the
+    # saved draft must still be recoverable without adding a second revision.
+    page.once('dialog', lambda dialog: dialog.accept())
+    page.reload()
+    expect(tagline).to_have_value('Saved by another tab')
+    tagline.fill('Saved first, published separately')
+    page.route('**/api/v1/pages/_website/publish', lambda route: route.abort(), times=1)
+    page.get_by_role('button', name='Save & publish', exact=True).click()
+    expect(page.get_by_role('status').filter(has_text='Could not confirm')).to_be_visible()
+    page.reload()
+    expect(tagline).to_have_value('Saved first, published separately')
+    expect(page.get_by_role('button', name='Save website settings', exact=True)).to_be_disabled()
+
+    # Even a successful POST cannot confirm the public website if its readback fails.
+    page.route('**/api/v1/public/pages?*', lambda route: route.abort(), times=1)
+    page.get_by_role('button', name='Publish website settings', exact=True).click()
+    expect(page.get_by_role('status').filter(has_text='live version could not be verified')).to_be_visible()
+    visitor = page.context.new_page()
+    visitor.goto(base + '/#/')
+    expect(visitor.locator('footer')).to_contain_text('Saved first, published separately')
+    visitor.close()
+    print('PASS interrupted two-step publish preserves draft and failed visitor readback warns staff')
+
 
 if __name__ == '__main__':
     url = os.environ['STAFF_TEST_URL'].rstrip('/')

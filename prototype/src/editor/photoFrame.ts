@@ -1,4 +1,4 @@
-import { media, type SectionData } from './model';
+import { isUploadId, media, type SectionData } from './model';
 import { bounded, type ElementLayout } from './elementLayout';
 
 export interface FramedPhoto {
@@ -13,9 +13,9 @@ export interface FramedPhoto {
 
 /** Only measure decoded, registered assets. Never reuse a DOM URL for the picker. */
 export function measurePhoto(image: HTMLImageElement, style: CSSStyleDeclaration): FramedPhoto | undefined {
-  const asset = media.find((item) => item.id === image.dataset.photoKey);
+  const id = image.dataset.photoKey;
   if (
-    !asset ||
+    !id || (!isUploadId(id) && !media.some(item => item.id === id)) ||
     image.dataset.editId !== 'field-image' ||
     style.objectFit !== 'cover' ||
     !image.complete ||
@@ -32,7 +32,7 @@ export function measurePhoto(image: HTMLImageElement, style: CSSStyleDeclaration
   const ratio = image.clientWidth / image.clientHeight / (image.naturalWidth / image.naturalHeight);
   if (Math.abs(1 - ratio) < 0.001) return;
   return {
-    id: asset.id,
+    id,
     aspect: image.naturalWidth / image.naturalHeight,
     // WebKit serializes some percentages with extra floating point digits.
     x: bounded('focalX', Number(position[1])),

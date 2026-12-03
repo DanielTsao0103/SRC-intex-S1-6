@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Website images and visitor verification
+
+Keep uploaded artwork and photos in a private staff library until an active website or page revision references them. Preserve the separate draft action. Verify the exact publication through the visitor endpoint before confirming success. See [Image editing and publication checks](handoffs/2026-12-03-site-images.md) for limits, review and rollback.
+
 ## Employee MFA coverage update
 
 **December 3 team evidence from Seth, relayed by Daniel.** This updates the [earlier inventory](#december-3-2026---staff-mfa-readiness-review). Seth reports the production pool, confidential client, scoped permissions, snapshot and both owner migrations are in place. No need to repeat those steps. The detailed settings handoff remains with the operator. This summary contains no credentials or employee records. Linked versus active totals are Admin 0/3, Editor 0/1 and Viewer 0/0. No linked Admin is confirmed.

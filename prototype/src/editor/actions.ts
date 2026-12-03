@@ -101,7 +101,9 @@ export function revertPageDraft(id:string,source:'saved'|'published'):void {
 export function changeSite(patch:Partial<SiteSettings>):void {
  updateDemo(s=>{
   if(s.role==='Viewer')return s;
-  const draft=structuredClone({...s.site.draft,...patch});if(JSON.stringify(draft)===JSON.stringify(s.site.draft))return s;
+  const draft=structuredClone({...s.site.draft,...patch});
+  if (draft.pictures === undefined) delete draft.pictures;
+  if(JSON.stringify(draft)===JSON.stringify(s.site.draft))return s;
   return {...s,site:{...s.site,draft,past:[...s.site.past,s.site.draft].slice(-60),future:[]}};
  });
 }
@@ -112,7 +114,11 @@ export function travelSite(direction:'undo'|'redo'):void {
   return {...s,site:{...s.site,draft,past:direction==='undo'?s.site.past.slice(0,-1):[...s.site.past,s.site.draft].slice(-60),future:direction==='undo'?[...s.site.future,s.site.draft].slice(-60):s.site.future.slice(0,-1)}};
  });
 }
-export function revertSiteDraft(source:'saved'|'published'):void { if(['saved','published'].includes(source))changeSite(getDemoState().site[source]); }
+export function revertSiteDraft(source:'saved'|'published'):void {
+ if (!['saved','published'].includes(source)) return;
+ // changeSite merges patches. An older version without pictures must also clear newer overrides.
+ changeSite({ pictures: undefined, ...getDemoState().site[source] });
+}
 /** Known internal pages must be published and unarchived before a menu goes public. */
 export function siteDestinationErrors(settings:SiteSettings):string[] {
  const state=getDemoState();
