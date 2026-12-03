@@ -3,7 +3,7 @@ import { AiDonorUpdates } from './AiReview';
 import { liveInquiries } from '../../data/inquiryApi';
 import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
-import type { StaffUser } from '../../data/authApi';
+import { staffRoleLabel, staffRoles, type StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { MediaConsent } from './MediaConsent';
 import { mailMode } from '../../data/partnership';
@@ -36,10 +36,11 @@ export function Employees() {
   return <><Title>Employees &amp; roles</Title><AccountManager />
     <details className="staff-role-reference"><summary>View proposed staff permissions</summary>
     <Table caption="Synthetic staff" headings={['Staff label', 'Role / capability']}>
-      {['Admin', 'Editor', 'Viewer'].map(r => <tr key={r}><th scope="row">Demo {r}</th><td>{r}</td></tr>)}<tr><th scope="row">Demo Field Officer</th><td>Proposed narrowed Editor capability; not a fourth role. Final privileges need clarification.</td></tr>
+      {staffRoles.map(role => <tr key={role}><th scope="row">Demo {staffRoleLabel[role]}</th><td>{staffRoleLabel[role]}</td></tr>)}<tr><th scope="row">Demo Field Officer</th><td>Proposed narrowed Editor capability; not a fourth role. Final privileges need clarification.</td></tr>
     </Table>
-    <Table caption="PRD §6 proposed mapping" headings={['Action', 'Admin', 'Editor', 'Viewer']}>
-      {[['View allowed staff dashboard', 'Yes', 'Yes', 'Read only, restricted fields'], ['Create assigned field entries', 'Yes', 'Yes', 'No'], ['Edit assigned CRM records and drafts', 'Yes', 'Yes', 'No'], ['Approve entries and publish', 'Yes', 'Yes', 'No'], ['Export CRM', 'Yes', 'No', 'No'], ['Manage users and roles', 'Yes', 'No', 'No']].map(([action, ...permissions]) => <tr key={action}><th scope="row">{action}</th>{permissions.map((p, i) => <td key={i}>{p}</td>)}</tr>)}
+    <Table caption="PRD §6 proposed mapping" headings={['Action', ...staffRoles.map(role => staffRoleLabel[role])]}>
+      {[['View allowed staff dashboard', 'Yes', 'Yes', 'Read only, restricted fields'], ['Create assigned field entries', 'Yes', 'Yes', 'No'], ['Edit unassigned or self-assigned inquiries', 'Yes', 'Yes', 'No'], ['Approve entries and publish', 'Yes', 'Yes', 'No'], ['Edit inquiries assigned to others', 'Yes', 'No', 'No'], ['Claim unassigned inquiries', 'Yes', 'Yes', 'No'], ['View inquiry names and receipt/reply status', 'Yes', 'Yes', 'Yes'], ['View private inquiry details', 'Yes', 'Yes', 'No'], ['Export CRM', 'Yes', 'No', 'No'], ['Manage users and roles', 'Yes', 'No', 'No']].map(([action, ...permissions]) => <tr key={action}><th scope="row">{action}</th>{permissions.map((p, i) => <td key={i}>{p === 'Yes' || p === 'No' ?
+        <span role="img" aria-label={p === 'Yes' ? 'Allowed' : 'Denied'} className={p === 'Yes' ? 'permission-mark permission-allowed' : 'permission-mark permission-denied'}>{p === 'Yes' ? '✓' : '✕'}</span> : p}</td>)}</tr>)}
     </Table><p>Proposed mapping, not server permissions. Field-recording privileges need clarification; recorders must not automatically gain publishing or donor access. Reviewer remains unresolved (D005).</p>
     </details>
   </>;
@@ -53,7 +54,7 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     <a className="cta-link" href="#/admin/settings">Back to settings</a>
     <Title>Website settings</Title>
     <div className="workspace-site-settings">{hostedEditor
-      ? (user?.role === 'Viewer' ? <p>Only Admins and Editors can open private settings.</p> : <HostedSettings />)
+      ? (user?.role === 'Viewer' ? <p>Private settings are available to Admin and Staff-Editor.</p> : <HostedSettings />)
       : <SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone />}</div>
   </>;
 

@@ -949,3 +949,9 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 sender domain authorization
 
 **Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [AWS release and remaining activation checks](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).
+
+## December 3 employee roles and invitation layout
+
+**Confirmed direction from Seth.** Display Admin, Staff-Editor and Staff-Viewer. Preserve existing access outside inquiries. Staff-Editors can edit inquiries that are unassigned or assigned to themselves and can claim an unassigned inquiry. Admins manage assignment to other staff. Staff-Viewers see the submitter’s name, receipt date, confirmation status, and staff reply status and date. Keep the inquiry view read-only for Staff-Viewers.
+
+**Implementation choice for review.** Continue using the existing stored role IDs so existing accounts and sessions carry forward. Keep the existing website styles, group invitation fields in two columns on wider screens, and place the submit action below the fields. The proposed permissions table uses green checkmarks and red Xs with accessible labels. See the [work log](ai-work-log.md#2026-12-03t234855z-seth-employee-role-permissions).

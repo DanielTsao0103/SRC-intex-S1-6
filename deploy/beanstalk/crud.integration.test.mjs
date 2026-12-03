@@ -333,8 +333,10 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await detail.json()).data.original.message, payload.message);
   const etag = detail.headers.get('etag');
   const viewer = (await (await request('GET', path, users.Viewer)).json()).data;
-  assert.equal(viewer.name, 'Restricted');
-  assert.equal(viewer.original, undefined);
+  assert.deepEqual(viewer, { id: receipt.id, name: payload.name, received: receipt.receivedAt,
+    confirmationStatus: null, responseRecordedAt: null });
+  const viewerList = await request('GET', '/inquiries?q=' + encodeURIComponent(payload.name), users.Viewer);
+  assert.ok((await viewerList.json()).data.items.some(item => JSON.stringify(item) === JSON.stringify(viewer)));
   const list = await request('GET', '/inquiries?q=Synthetic&status=New&pillar=Education&type=university', users.Editor);
   assert.equal(list.status, 200, await list.clone().text());
   assert.ok((await list.json()).data.items.some(item => item.id === receipt.id));
@@ -400,8 +402,10 @@ test('Work With Us persists consented intake, audited status and archive through
     const change = await request('PATCH', refs[0], { ...users.Editor, 'if-match': current.headers.get('etag') }, { status });
     assert.equal(change.status, 200);
     assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 2, [status]: 1 });
-    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Editor);
     assert.deepEqual((await filtered.json()).data.items.map(row => '/inquiries/' + row.id), [refs[0]]);
+    const limited = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    assert.equal((await limited.json()).data.items.length, 3, 'private status filters do not narrow the Viewer inbox');
   }
   for (const ref of refs) {
     const detail = await request('GET', ref, users.Admin);
@@ -497,16 +501,21 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   };
   const contacted = await write('Editor', 'PATCH', '', { status: 'Contacted' });
   assert.equal(contacted.overdue, true, 'a status change does not record a response');
-  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 422);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 403);
   await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
-  const assigned = await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
+  const assigned = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id });
   assert.equal(assigned.owner, staff.Editor.username);
   assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
   const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
   assert.ok((await list.json()).data.items.some(item => item.id === ref));
-  assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
-  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
+  await write('Editor', 'PATCH', '', { ownerStaffId: null }, 403);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id }, 403);
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Admin.id });
   const note = { text: '  Follow up next week.  ' };
+  await write('Editor', 'POST', '/notes', note, 403);
+  await write('Editor', 'PATCH', '', { status: 'Closed' }, 403);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id }, 403);
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
   await write('Viewer', 'POST', '/notes', note, 403);
   await write('Editor', 'POST', '/notes', { text: '   ' }, 422);
   await write('Editor', 'POST', '/notes', { ...note, actor: 'Other' }, 422);
@@ -539,7 +548,8 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   await write('Admin', 'PATCH', link, { archived: false });
   assert.deepEqual((await read('Editor')).contacts, [person]);
   const viewer = await read('Viewer');
-  for (const field of ['contacts','notes','owners','history','ownerStaffId','original','responseRecordedAt']) assert.equal(viewer[field], undefined);
+  assert.deepEqual(Object.keys(viewer).sort(), ['confirmationStatus', 'id', 'name', 'received', 'responseRecordedAt']);
+  assert.equal(viewer.responseRecordedAt, null);
   const overdue = async () => (await (await request('GET', '/inquiries?overdue=true&q=' + ref, users.Editor)).json()).data.items;
   assert.equal((await overdue()).length, 1);
   await write('Viewer', 'PATCH', '', { staffResponse: true }, 403);
@@ -548,12 +558,14 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   const response = await write('Editor', 'PATCH', '', { staffResponse: true });
   assert.equal(response.status, 'Contacted');
   assert.equal(response.overdue, false);
+  assert.equal((await read('Viewer')).responseRecordedAt, response.responseRecordedAt);
   assert.ok(Number.isFinite(Date.parse(response.responseRecordedAt)));
   assert.equal((await read('Admin')).responseRecordedAt, response.responseRecordedAt);
   assert.equal((await overdue()).length, 0);
   const respondedVersion = version;
   await write('Admin', 'PATCH', '', { staffResponse: true });
   assert.equal(version, respondedVersion, 'recording the first response twice does not add another event');
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Admin.id });
   await write('Admin', 'DELETE', '', undefined, 204);
   await write('Editor', 'POST', '/notes', { text: 'After archive' }, 409);
   const archived = await read('Admin');
@@ -562,9 +574,9 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   assert.deepEqual(archived.notes.map(n => [n.number, n.text]), [[1, 'Follow up next week.'], [2, 'Scheduled']]);
   assert.deepEqual(archived.contacts, [person]);
   assert.deepEqual(archived.history.map(event => event.action), ['Status: New', 'Status: Contacted', 'Assigned to ' + staff.Editor.username,
-    'Returned to intake queue', 'Assigned to ' + staff.Admin.username, 'Note added', 'Note added',
-    'Additional contact added', 'Additional contact archived', 'Additional contact restored', 'Staff response recorded', 'Archived']);
-  assert.equal(archived.history.at(-2).actor, staff.Editor.username);
+    'Assigned to ' + staff.Admin.username, 'Assigned to ' + staff.Editor.username, 'Note added', 'Note added',
+    'Additional contact added', 'Additional contact archived', 'Additional contact restored', 'Staff response recorded', 'Assigned to ' + staff.Admin.username, 'Archived']);
+  assert.equal(archived.history.find(event => event.action === 'Staff response recorded').actor, staff.Editor.username);
   const { rows } = await db.query(`SELECT
     a.auth_subject AS owner, a.disabled_at IS NOT NULL AS reference_only,
     (SELECT count(*)::int FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id AND staff_response) AS responses,

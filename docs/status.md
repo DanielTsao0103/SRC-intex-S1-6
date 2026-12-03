@@ -1214,3 +1214,7 @@ The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture
 **Verified on AWS.** [CMS01 shipped with #88](handoffs/2026-12-03-live-picture-publication.md). Staff published just the saved header logo. Fresh visitors saw it at 390 and 1280 px, then saw the original after restoration. The private draft matched all 44 original fields. The synthetic photo and animation page remained archived.
 
 The employee sign-in form was reachable and synthetic checks passed on the release package. The account holder still needs to verify a fresh main Admin MFA sign-in. The [live check](ai-work-log.md#2026-12-03t232213z-daniel-live-picture-publication) used an existing Editor session.
+
+## Employee roles and invitation layout under local review
+
+The local branch adds employee password visibility controls, updates the role labels and invitation layout, and applies the confirmed inquiry permissions to the queue, detail, AI and reviewed-mail workflows. The disposable PostgreSQL inquiry CRUD suite passed all 12 checks. See the [work log](ai-work-log.md#2026-12-03t234855z-seth-employee-role-permissions) for the branch and verification limits.

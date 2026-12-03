@@ -66,3 +66,14 @@ export async function actorId(query, user) {
   [subject, user.displayName || user.username, `staff-auth-${user.id}@system.invalid`]);
   return row.account_id;
 }
+
+/** Lock the inquiry so assignment and inquiry-related writes cannot race. */
+export async function mayEditInquiry(query, inquiryId, user) {
+  if (user.role === 'Admin') return true;
+  if (user.role !== 'Editor') return false;
+  const { rows: [inquiry] } = await query(`
+    SELECT i.owner_account_id IS NULL OR a.auth_subject = $2 AS editable
+    FROM src_course.inquiry i LEFT JOIN src_course.account a ON a.account_id=i.owner_account_id
+    WHERE i.inquiry_id=$1 AND i.archived_at IS NULL FOR UPDATE OF i`, [inquiryId, 'staff_auth:' + user.id]);
+  return inquiry?.editable === true;
+}

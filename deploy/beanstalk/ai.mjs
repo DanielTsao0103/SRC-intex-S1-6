@@ -1,5 +1,5 @@
 import { createHash,randomUUID } from 'node:crypto';
-import { actorId } from './database.mjs';
+import { actorId, mayEditInquiry } from './database.mjs';
 import { createAiProvider,AI_PROMPT_VERSION,inquirySignals,validateAiOutput,aiQueues } from './ai-provider.mjs';
 import { lockAiBudget,readAiBudget } from './ai-budget.mjs';
 import { createAiIntake } from './ai-intake.mjs';
@@ -34,7 +34,8 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
     try {
       const prepared=await tx(async query=>{
         let inquiry=null,sources=[];
-        if(inquiryRef){inquiry=(await query(inquirySql,[inquiryRef])).rows[0];if(!inquiry || inquiry.archived_at)problem(404,'not_found');}
+        if(inquiryRef){inquiry=(await query(inquirySql,[inquiryRef])).rows[0];if(!inquiry || inquiry.archived_at)problem(404,'not_found');
+          if(user && !await mayEditInquiry(query,inquiry.inquiry_id,user))problem(403,'forbidden');}
         else {sources=(await query(figuresSql,[month+'-01'])).rows;if(!sources.length)problem(422,'no_approved_figures');if(sources.length>100)problem(422,'too_many_figures');}
         const ref='AI-'+createHash('sha256').update(JSON.stringify([purpose,inquiryRef,month,requestId])).digest('hex');
         await lockAiBudget(query);
@@ -76,9 +77,10 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
       const envelope=safeJson(row.output_text);
       if(envelope?.state!=='ready')problem(409,'ai_not_ready');
       if(row.inquiry_revision_id){
-        const {rows:[source]}=await query(`SELECT q.archived_at,r.inquiry_revision_id::text AS latest FROM src_course.inquiry_revision original
+        const {rows:[source]}=await query(`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id::text AS latest FROM src_course.inquiry_revision original
           JOIN src_course.inquiry q USING(inquiry_id) JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE original.inquiry_revision_id=$1`,[row.inquiry_revision_id]);
         if(!source||source.archived_at||source.latest!==String(row.inquiry_revision_id))problem(409,'source_changed');
+        if(!await mayEditInquiry(query,source.inquiry_id,user))problem(403,'forbidden');
       }
       if(row.purpose==='donor_update'){
         const {rows:[source]}=await query(`SELECT EXISTS(SELECT 1 FROM src_course.ai_public_source WHERE ai_run_id=$1) AND NOT EXISTS(

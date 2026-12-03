@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { actorId } from './database.mjs';
+import { actorId, mayEditInquiry } from './database.mjs';
 import { digest } from './mail-preferences.mjs';
 
 const reject = (status = 409) => { throw Object.assign(Error('Mail unavailable'), { mailStatus: status }); };
@@ -39,6 +39,7 @@ async function prepare(query, body, user, origin) {
   if (donor && user.role !== 'Admin') reject(403);
   if (donor ? typeof subscriber !== 'string' || !/^\d{1,18}$/.test(subscriber)
     : subscriber !== undefined || !row.inquiry_id || row.archived_at || row.stale || !row.contact_consent_at) reject();
+  if (!donor && !await mayEditInquiry(query, row.inquiry_id, user)) reject(403);
   const content = approvedOutput(row.purpose, row.output_text);
   if (!content) reject();
   const { rows: [permission] } = await query(`SELECT p.recipient_email, p.communication_preference_event_id AS permission_id
