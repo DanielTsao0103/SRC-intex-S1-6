@@ -5,8 +5,11 @@ import express from 'express';
 import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
+import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
+import { registerInquiries } from './inquiries.mjs';
+import { registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
 // One load balancer sits in front: trust its X-Forwarded-* headers (client IP for login throttling, HTTPS detection).
@@ -112,7 +115,12 @@ if (database) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   const auth = createAuthRouter({ query: database.query, cognito,
-    registerFeatures: (router, guards) => registerField(router, guards, database) });
+    registerFeatures(router, guards) {
+      registerEditor(router, guards, database);
+      registerField(router, guards, database);
+      registerInquiries(router, guards, database);
+    },
+  });
   if (cognito) {
     mountCognitoStaffRoutes(app, { config: cognito, query: database.query,
       issueSession: auth.issueCognitoSession, enableEnrollment: true });
@@ -124,6 +132,7 @@ if (database) {
   app.use('/api/v1', unavailable);
 }
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
+registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 
 const server = app.listen(Number(process.env.PORT ?? 5000), '0.0.0.0', () => {

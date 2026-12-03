@@ -38,6 +38,7 @@ export function FieldApp({ path }: { path: string }) {
       <details><summary>Sign-out and offline policy</summary><p>In production, sign-out never silently deletes or exposes unsynced drafts. Cache only minimum operational data; renewed server authorization is required before sync after session expiry. Queued records never bypass revoked access.</p><p>This demo has no sign-out or storage security. Reset and reload deliberately erase all session data. A real offline app needs an initial connected installation and sign-in; this prototype cannot open offline after closing.</p></details>
       </div>
     </header>
+    <p><a href="./field/">Open the offline field app</a> to keep practice drafts on this device. Staff delivery requires an enabled connection.</p>
     <nav className="field-nav" aria-label="Field navigation"><a href="#/field" aria-current={path === '/field' ? 'page' : undefined}>Records</a><a href="#/field/queue" aria-current={isQueue ? 'page' : undefined}>Review &amp; send ({queue.length})</a></nav>
     <p className="field-notice" ref={status} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true">{notice}</p>
     {isNew ? <NewEntry /> : isQueue ? <><p>Review queued or failed records, then send through the simulation. Expand a record to check its inputs.</p>

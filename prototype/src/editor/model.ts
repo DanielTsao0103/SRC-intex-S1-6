@@ -1,5 +1,5 @@
-import { validElementLayouts, type ElementLayouts } from './elementLayout';
-import { defaultHeadline } from '../fixtures/admin';
+import { validElementLayouts, type ElementLayouts } from './elementLayout.ts';
+export const defaultHeadline = 'Rising Together, Caring Forever';
 
 export type PageId = string;
 export type Breakpoint = 'desktop' | 'tablet' | 'mobile';
@@ -8,6 +8,7 @@ export interface ElementValue { text?: string; href?: string; layout?: ElementLa
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
+  version?: number; revision?: number; destinations?: string[];
   draft: SiteSettings; saved: SiteSettings; published: SiteSettings;
   past: SiteSettings[]; future: SiteSettings[];
   deletedPages: { page: EditorPage; deletedAt: string }[];
@@ -22,7 +23,7 @@ export interface SectionData {
 }
 export interface PageDocument { schema: 1; meta?: PageMeta; template?: string; sections: SectionData[] }
 export interface PageRevision { id: number; document: PageDocument; at: string; actor: string }
-export interface EditorPage { aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
+export interface EditorPage { version?: number; linked?: boolean; copySource?: { id: string; version: number }; aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
 export const pages: { id: PageId; label: string; href: string }[] = [{id:'home',label:'Home',href:'#/'},{id:'donor',label:'Work With Us',href:'#/work-with-us'},{id:'volunteer',label:'Volunteer',href:'#/volunteer'}];
 export const destinations = [['#/work-with-us','Donor page'],['#/volunteer','Volunteer page'],['#/inquiry?type=donor','Donor inquiry'],['#/inquiry?type=volunteer%2Fmentor','Volunteer inquiry'],['#/about','About SR&C'],['#/impact','Accountability']] as const;
 export const media = [
@@ -94,6 +95,14 @@ export function validatePage(value: unknown): string[] {
     if(s.responsive!==undefined){if(!record(s.responsive)||Object.keys(s.responsive).some(k=>!['desktop','tablet','mobile'].includes(k)))errors.push('Invalid responsive settings.');else for(const style of Object.values(s.responsive)){if(!record(style)){errors.push('Invalid device style.');continue;}for(const [key,v] of Object.entries(style)){if(key==='align'){if(typeof v!=='string'||!['left','center','right'].includes(v))errors.push('Invalid alignment.');}else {const bounds:Record<string,number[]>={headingSize:[18,144],bodySize:[12,36],paddingTop:[0,240],paddingBottom:[0,240],maxWidth:[280,1800]};if(!Object.hasOwn(bounds,key)||typeof v!=='number'||!Number.isFinite(v)||v<bounds[key][0]||v>bounds[key][1])errors.push('Invalid device style size.');}}}}
   }
   return [...new Set(errors)];
+}
+// The work panel opens from main navigation only. Other links need a real route.
+export function unavailableLinks(settings: SiteSettings, destinations: string[]): string[] {
+  const available = new Set([...destinations, '/inquiry']);
+  const links = [{ label: 'Header button', href: settings.actionHref },
+    ...settings.navigation.filter(link => link.href !== '#/our-work'), ...settings.footerLinks];
+  return links.filter(link => link.href.startsWith('#/') && !available.has(link.href.slice(1).split('?')[0]))
+    .map(link => link.label);
 }
 export function validateSite(value:unknown): string[] {
   if(!record(value)||!onlyKeys(value,['brand','tagline','footer','actionLabel','actionHref','navigation','footerLinks']))return ['Invalid website settings.'];

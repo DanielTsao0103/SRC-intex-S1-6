@@ -1,5 +1,11 @@
 # SR&C staff MFA staging access
 
+## December 3 replacement enrollment verified
+
+**Verified result.** After removal of the staging Viewer’s previous factor at 07:51:41 UTC, CloudTrail recorded a new association at 07:53:12 and successful verification for the same subject at 07:53:42. The local client completed its token exchange one second later. Daniel reported successful login. Chrome showed the Recovery Tester dashboard with Viewer access after reload. These are separate from the original administrator’s enrollment and repeat sign-in.
+
+**Remaining check.** A clean browser reached the regular password prompt for the recovered Viewer. Complete a separate returning sign-in with the replacement entry to confirm its continued use. No further factor reset is needed. The simulated provider passed this step independently. Production activation requires a dedicated production configuration, linked accounts and the owner migration. This staging client uses a disposable database and a loopback callback.
+
 ## December 3 recovery Viewer reset verified
 
 **Verified result.** Daniel signed back into the local Admin directory. In the separate Chrome browser, the Viewer dashboard showed Recovery Tester. Disabling that row signed the Viewer out. A reload returned the staff login. The Admin retained the directory.

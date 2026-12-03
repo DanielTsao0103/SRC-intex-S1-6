@@ -1,6 +1,8 @@
-import { SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
+import { hostedEditor } from '../../editor/hosted';
+import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import type { StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
+import { MediaConsent } from './MediaConsent';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { historyLine, updateDemo, useDemoState } from '../../demo/state';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -8,6 +10,10 @@ import { History, Panel, Table, Title } from './shared';
 
 export { VisualEditor as Content } from '../../editor/VisualEditor';
 export function Consent() {
+  return hostedEditor ? <MediaConsent /> : <DemoConsent />;
+}
+
+function DemoConsent() {
   const state = useDemoState(); const [notice, setNotice] = useState(''); const [confirmId, setConfirmId] = useState<string | null>(null);
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -42,14 +48,16 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
   if (website) return <>
     <a className="cta-link" href="#/admin/settings">Back to settings</a>
     <Title>Website settings</Title>
-    <div className="workspace-site-settings"><SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone /></div>
+    <div className="workspace-site-settings">{hostedEditor
+      ? (user?.role === 'Viewer' ? <p>Only Admins and Editors can open private settings.</p> : <HostedSettings />)
+      : <SiteSettingsPanel readOnly={state.role === 'Viewer'} standalone />}</div>
   </>;
 
   return <><Title>Settings</Title>
     <nav className="settings-list" aria-label="Settings destinations">
       <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>
       {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees and manage their access</span></a>}
-      {user && <a href="#/login"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
+      {user && <a href="#/admin/settings?task=account"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
     </nav>
     <details className="workspace-experiment"><summary>Mentorship hub preview</summary>
       <p>Try the proposed hub for this session. Enrollment is closed.</p>

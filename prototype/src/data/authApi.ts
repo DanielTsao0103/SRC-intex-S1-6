@@ -42,6 +42,7 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach(listener => listener());
 export const subscribeAuth = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const currentUser = () => current;
+export const currentCsrfToken = () => csrfToken;
 
 export const staffSignInMethod = () => signInMethod;
 
@@ -94,6 +95,8 @@ async function call<T>(method: 'GET' | 'POST' | 'PATCH', path: string, body?: un
   if (!response.ok) throw new AuthError(typeof data.code === 'string' ? data.code : 'unavailable', response.status, (data.fields as Record<string, string>) ?? {});
   return data as T;
 }
+export { call as requestJson };
+
 function apply(data: SessionResponse | null) {
   signInMethod = null;
   if (typeof data?.authenticated === 'boolean') {

@@ -2,6 +2,32 @@ import { useState, useSyncExternalStore, type FormEvent } from 'react';
 import { AuthError, authMessage, login, refreshSession, staffSignInError, staffSignInMethod, startStaffSignIn, subscribeAuth } from '../../data/authApi';
 import '../../styles/login.css';
 
+function AuthenticatorGuide() {
+  return <details className="login-guide">
+    <summary>I need an authenticator app</summary>
+    <ol>
+      <li>
+        <strong>Install the free app on your phone.</strong>
+        <p>Search your phone’s app store for <strong>Google Authenticator</strong> by Google LLC, or use a link below. You can use it without a Google account.</p>
+        <div className="login-stores">
+          <a href="https://apps.apple.com/us/app/google-authenticator/id388497605" target="_blank" rel="noopener noreferrer">iPhone · App Store<span className="visually-hidden"> (opens in a new tab)</span></a>
+          <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank" rel="noopener noreferrer">Android · Google Play<span className="visually-hidden"> (opens in a new tab)</span></a>
+        </div>
+      </li>
+      <li>
+        <strong>Connect your staff account.</strong>
+        <p>On a computer, choose <strong>Set up authenticator</strong> below and follow the sign-in prompts. When the QR code appears, open Google Authenticator on your phone, tap <strong>+</strong>, then <strong>Scan a QR code</strong>. Allow camera access and point it at the screen.</p>
+        <p><strong>Using just your phone?</strong> If the sign-in page shows a setup key, choose <strong>Enter a setup key</strong> in the app, name it SR&amp;C, and enter the key as time-based. Otherwise, open staff sign-in on a computer or ask your administrator for help.</p>
+      </li>
+      <li>
+        <strong>Confirm the six-digit code.</strong>
+        <p>Return to the sign-in page and enter the code beside your staff account. If it changes, use the new code. Next time, choose <strong>Continue to staff sign-in</strong> and open the app for a fresh code.</p>
+      </li>
+    </ol>
+    <p>Keep your QR code, setup key and six-digit codes private. If you can’t install an app, contact your staff administrator before starting.</p>
+  </details>;
+}
+
 export function Login() {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
   const providerError = staffSignInError();
@@ -32,8 +58,10 @@ export function Login() {
         <p>Enter your password, then get a fresh six-digit code from your authenticator app.</p>
         <button className="login-submit" type="button" onClick={() => startStaffSignIn()}>Continue to staff sign-in</button>
         <section className="login-enroll" aria-labelledby="login-enroll-title">
-          <h2 id="login-enroll-title">First time signing in?</h2>
-          <p>Use the temporary password in your invitation. You’ll choose a new password and scan a QR code with your phone.</p>
+          <h2 id="login-enroll-title">First time or replacing a phone?</h2>
+          <p>An authenticator app makes six-digit codes on your phone, even without cell service. If you already have one, you can use it here.</p>
+          <AuthenticatorGuide />
+          <p><strong>New staff</strong> use the temporary password in the invitation. <strong>After an approved reset</strong>, use your current password.</p>
           <button className="login-setup" type="button" onClick={() => startStaffSignIn('enroll')}>Set up authenticator</button>
         </section>
         <details className="login-help">

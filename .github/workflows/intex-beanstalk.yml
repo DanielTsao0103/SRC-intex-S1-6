@@ -9,6 +9,13 @@ on:
         default: false
   push:
     branches: [main]
+    # These files are outside the application ZIP. Mixed code pushes still deploy.
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'deploy/beanstalk/monitor-release.mjs'
+      - 'deploy/beanstalk/monitor-release.test.mjs'
+      - 'deploy/beanstalk/check-browser-release.py'
   pull_request:
     branches: [main]
 
@@ -42,10 +49,12 @@ jobs:
         with:
           node-version: '26'
           package-manager-cache: false
+      - name: Test deployment verification without AWS access
+        run: node --test deploy/beanstalk/verify-deployment.test.mjs
       - name: Install the schema and check the runtime grants
         shell: bash
         env:
-          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
         run: |
           python3 ops/database/build_create.py --check
           export PGUSER=postgres PGPASSWORD=intex_fixture_only
@@ -60,10 +69,10 @@ jobs:
       - name: Run feature-router CRUD and authorization checks
         working-directory: deploy/beanstalk
         env:
-          INTEX_TEST_PGPORT: ${{ job.services.postgres.ports[5432] }}
+          INTEX_TEST_PGPORT: ${{ job.services.postgres.ports['5432'] }}
         run: |
           npm ci
-          node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs
+          node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs editor.integration.test.mjs website-entry.test.mjs
           node --test cognito-staff.test.mjs
 
   package:
@@ -79,6 +88,9 @@ jobs:
         with:
           node-version: '26'
           package-manager-cache: false
+
+      - name: Check website release assembly and monitoring
+        run: node --test deploy/beanstalk/release-page.test.mjs deploy/beanstalk/monitor-release.test.mjs
 
       - name: Package the same source bundle used for manual uploads
         shell: pwsh
@@ -116,6 +128,16 @@ jobs:
       READY_URL: ${{ vars.INTEX_READY_URL }}
       VERSION_LABEL: gh-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: deploy/beanstalk/verify-deployment.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
       - uses: actions/download-artifact@v7
         with:
           name: intex-web-bundle
@@ -147,9 +169,10 @@ jobs:
                  .Status == "Ready" and (.VersionLabel | type == "string")' <<< "$env_json" >/dev/null
           previous_version=$(jq -r '.VersionLabel' <<< "$env_json")
           printf 'Previous Beanstalk version: %s\n' "$previous_version" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "DEPLOY_STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
 
       - name: Upload the ZIP and deploy
-        uses: aws-actions/aws-elasticbeanstalk-deploy@v1
+        uses: aws-actions/aws-elasticbeanstalk-deploy@26fdabf779d6a7607a4996513ed8d342a0734baa # v1
         with:
           aws-region: us-west-1
           application-name: intex
@@ -160,27 +183,13 @@ jobs:
           create-environment-if-not-exists: 'false'
           create-s3-bucket-if-not-exists: 'false'
           version-label: ${{ env.VERSION_LABEL }}
+          # Keep deployment events and rollback detection. Handle temporary Red during rotation below.
+          wait-for-deployment: 'true'
+          wait-for-environment-recovery: 'false'
 
-      - name: Verify the deployed version, database readiness, and staff setup
+      - name: Verify stable release health, database readiness, and staff setup
+        timeout-minutes: 6
         shell: bash
         run: |
-          version=$(aws elasticbeanstalk describe-environments \
-            --application-name intex --environment-names intex-web \
-            --no-include-deleted --query 'Environments[0].VersionLabel' --output text)
-          [[ "$version" == "$VERSION_LABEL" ]] || {
-            printf 'Expected version %s, saw %s\n' "$VERSION_LABEL" "$version" >&2
-            exit 1
-          }
-          for attempt in {1..12}; do
-            if curl --fail --silent --show-error --max-time 15 "$READY_URL" |
-              jq -e '.status == "ready"' >/dev/null &&
-              curl --fail --silent --show-error --max-time 15 "${READY_URL%/health/ready}/api/v1/setup-status" |
-              jq -e '.status == "ready" and .code == null' >/dev/null; then
-              printf 'Deployed %s. Database connectivity and staff setup are ready.\n' "$version" |
-                tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 10
-          done
-          echo 'The expected version was reported, but database readiness or staff setup did not pass.' >&2
-          exit 1
+          node deploy/beanstalk/verify-deployment.mjs
+          printf 'Verified %s. Beanstalk, database and staff setup passed twice.\n' "$VERSION_LABEL" >> "$GITHUB_STEP_SUMMARY"

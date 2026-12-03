@@ -6,7 +6,7 @@
 
 **Rechecked December 3.** The invite-only `src-staff-staging` Essentials pool in `us-west-1` requires passwords and authenticator codes. Its Cognito prefix domain is active with Managed Login v2 and default branding. The replacement `src-staff-local-signin-pkce` public client uses an authorization code with PKCE and only the `openid` scope. The test app binds to `127.0.0.1:4191`. The [loopback testing exception](https://docs.aws.amazon.com/cognito/latest/developerguide/authorization-endpoint.html) keeps the callback local. The local server uses the real Cognito verifier and a disposable database. The production HTTPS and confidential-client requirements are unchanged.
 
-**Verified December 3.** The first [phone enrollment and authenticated dashboard reload](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-first-staff-sign-in-verified) passed. A [second sign-in in Chrome](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-repeat-staff-sign-in-verified) also passed with a fresh code. Supervised replacement of a real staging factor remains open.
+**Verified December 3.** The first [phone enrollment and authenticated dashboard reload](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-first-staff-sign-in-verified) passed. A [second sign-in in Chrome](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-repeat-staff-sign-in-verified) also passed with a fresh code. The separate recovery Viewer [enrolled a replacement](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-replacement-enrollment-verified) and opened the dashboard. A subsequent ordinary sign-in with that replacement is pending.
 
 1. Close any stale Cognito form. On the same Mac, open [staff sign-in](http://127.0.0.1:4191/#/login) and choose **Set up authenticator**. Enter the invited username, choose **Next**, then enter the temporary password from the individual AWS invitation. Set a unique test password and follow the authenticator setup on the AWS page. Scan once and enter a fresh code directly there.
 2. For future visits choose **Continue to staff sign-in**. Use [regular sign-in](http://127.0.0.1:4191/auth/login) with the new password and a fresh code if setup asks you to sign in again. The regular route requests an already enrolled authenticator. Verify the staff dashboard, sign out, then check a second login. Keep passwords, QR codes and OTPs private. Report only the result or error label. [AWS authentication levels](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-step-up-authentication.html) are rolling out gradually. Do not relax the checks if the required claims are unavailable.
@@ -15,9 +15,17 @@
 
 **Proposed ongoing onboarding.** An authorized administrator confirms the employee's role and sends a personal [Cognito invitation](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminCreateUser.html) to their organization-managed inbox. This pool's temporary password lasts seven days and must be changed at first login. Link the immutable subject to a single approved account using the database owner path. Each employee enrolls their own authenticator, completes a second login and tests offline code generation before travel. Maintain separate staging and production identities. Use supervised recovery after an independent identity check. Never distribute shared setup keys.
 
+## First-time installation
+
+**Implementation choice.** In Cognito mode, staff can expand **I need an authenticator app** before starting setup. An existing compatible time-based code app works. The guide offers Google Authenticator from the [iPhone App Store](https://apps.apple.com/us/app/google-authenticator/id388497605) and [Android Google Play](https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2). Install while connected. A Google account is optional and codes work offline after setup. The device signing in to the site needs internet. [Google Authenticator help](https://support.google.com/accounts/answer/1066447?hl=en)
+
+Start on a computer and scan the private QR code in the app. On a single phone, use manual entry only when the provider offers a setup key. Otherwise use a second screen or contact the staff administrator. Staff should never send a QR image, setup key or sign-in code to support. For a new invitation use the temporary password. After an approved authenticator reset use the existing password.
+
+The [browser check](../../prototype/verification/staff-mfa-browser.py) covers official destinations, keyboard navigation, phone-width layout and the distinction between password and Cognito mode. Installation on a new physical phone and independent screen-reader validation remain manual checks.
+
 ## Recovery rehearsal
 
-**Verified December 3.** [Staging session revocation and authenticator removal](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) passed. Resume at replacement setup in step 4. The previous Viewer session stayed signed out after access was restored.
+**Verified December 3.** [Staging session revocation and authenticator removal](../handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) passed. Replacement enrollment also passed. Resume at the regular sign-in check in step 4. The previous Viewer session stayed signed out after access was restored.
 
 **Local implementation.** Use a separate disposable staging employee for this test. The administrator keeps their working factor. The existing loopback server must be restarted to add the optional mapping, which clears local sessions. Arrange a time with the tester first.
 
@@ -83,7 +91,7 @@ The course brief calls for secure staff login with MFA, lists Admin, Editor and 
 
 Seth's PR introduced the Cognito callback and shared cookie sessions. This integration reconciles that work with the current Beanstalk app, staff database schema, employee directory, field routes and login page. The corresponding backlog entries are PBI-035 and PBI-036, both assigned to Seth. [Original MFA PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/18) · [Team backlog](../backlog/assignment-state.json)
 
-Before Seth provisioned staging on December 2, 2026, the project's AWS connection returned zero Cognito user pools in the deployment region, `us-west-1`. The deployed site's signed-out session endpoint returned only `{"authenticated":false}`, the password-mode response. The local app has since passed first and repeat sign-in with a real staging identity. Supervised recovery remains open. [Production session endpoint](https://solomonriseandcare.1-06.is404.net/api/v1/session)
+Before Seth provisioned staging on December 2, 2026, the project's AWS connection returned zero Cognito user pools in the deployment region, `us-west-1`. The deployed site's signed-out session endpoint returned only `{"authenticated":false}`, the password-mode response. The local app has since passed first and repeat sign-in with a real staging identity. The recovery Viewer also completed replacement setup. A separate sign-in with the replacement remains open. [Production session endpoint](https://solomonriseandcare.1-06.is404.net/api/v1/session)
 
 ## Method and cost
 

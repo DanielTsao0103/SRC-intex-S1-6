@@ -59,3 +59,13 @@ Drew explicitly authorized publication to main, superseding the earlier local-on
 Source is pushed and merged, and this code release is deployed. **Field acceptance remains incomplete:** configuration is default-off and no staff/account mapping or feature enablement was changed. No authenticated live field submission, review, production write, phone installation, real photo upload or Android/slow-3G test was performed. HTTPS acceptance remains a separately recorded infrastructure task; HTTP asset delivery is not installable-PWA acceptance.
 
 Rollback reference observed in the deployment log: `gh-754c1dc0d113623165d1d4e0b0d0a8719e982714-47021018665-1`. The authorized AWS operator can redeploy that prior version if needed; no rollback was executed. No schema migration or data rollback accompanies this release. Preserve existing device records and consent/audit history. These source/deployment facts supersede the initial local-only status below, while retaining its dated implementation evidence.
+
+## Staff shortcut follow-up
+
+A staff member can open the offline field app from the workspace header or follow the link on an older practice bookmark. The field app stores a practice draft on the device. Its Review & send screen checks whether this server accepts text visits from the signed-in employee. A Chromium check followed the staff link and reopened the field shell offline under both the root and repository-prefixed paths. Live delivery still requires operator setup and an independent staff review.
+
+### Consecutive drafts
+
+The deployed capture form retained the previous record ID after a successful save. Choosing + New could then overwrite the last saved visit. The review branch ends the edit after the local write succeeds and resets the capture fields, location, photos and consent. Choosing Edit saved record still updates the selected row, and unsaved work reopens through Resume unsaved entry. The regression test saves a photo-bearing result and a second visit through + New, opens the record list again, and verifies both distinct rows and the original photo.
+
+An independent Chromium run against the hosted recorder bundle kept only the last story after four offline saves. The same sequence against the patched build kept all four records after offline reload, including visit, headcount, business metrics and story with a compressed test photo. Until release, use Start another record if + New brings back the previously saved draft.

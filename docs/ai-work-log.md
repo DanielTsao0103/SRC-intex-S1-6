@@ -1609,6 +1609,20 @@ Daniel / Codex / main. Daniel supplied the database owner's completed staff-auth
 ## 2026-12-02T23:55:00Z-ivy-people-framing
 - Verified the real SR&C figures and contact details (977, 105 with 450+ people, 110, address, phone, email, CT 134 of 2026, Lindley and Orchard Charities, founding 2025, country statistics) are unchanged and not mixed with sample data. The sample impact map KPI tiles now read "sample ..." so they cannot be mistaken for the real headline results on the same page.
 - Reframed the Our work panel photos so the people are visible (per-photo focal point). CSS and component change only. Verification: all 18 suites pass.
+## 2026-12-02T23:19:31Z — Seth — work-with-us-crud-checkpoint
+
+- **Request.** Wire the existing Work With Us form and staff inquiry pages to the applied PostgreSQL schema. Verify create, view, update and archive through the deployed app. Seth requested a pause at a local checkpoint.
+- **Local draft.** Branch `codex/work-with-us-live`, based on `8018a3c`. The draft inquiry router uses the existing pool, role/CSRF guard, inquiry and immutable revision tables, request receipts, status history and soft archive. The existing frontend transport has draft API methods, but the public form and staff inbox still use their prior paths. The draft has neither been committed nor published or deployed.
+- **Verification.** JavaScript syntax checks and tracked whitespace check passed. No Work With Us CRUD cases ran against PostgreSQL or the deployed app. The live custom hostname timed out over HTTPS, and AWS showed its certificate pending validation. The HTTP health check returned ready.
+- **Resume.** Finish wiring the existing form and staff pages without changing their demo workflows, verify validations, permissions, roles and persistence on isolated PostgreSQL 18, and review support/consent and staff audit behavior. Establish working HTTPS before accepting contact data or testing staff credentials through the deployed app.
+
+## 2026-12-02T23:38:30Z — Seth — work-with-us-crud-resume
+
+- **Request.** Resume the first real CRUD vertical slice on `codex/work-with-us-live` and preserve the existing teammate-built paths.
+- **Changes.** Connected the existing form, receipt and staff inquiry pages to the existing transport, session guard and restricted runtime pool. The new feature router uses the existing normalized schema, source allowlist, validated contact consent, rate limits, request receipts, routed intake, immutable revisions and staff audit events. No production DDL or grants changed.
+- **Verified locally.** PostgreSQL 18 API lifecycle, duplicate-retry and stale-edit behavior, role and CSRF/Origin denials, retained archive history and live-mode DOM flow against the same API. The independent Antigravity request timed out and did not change files.
+- **Release gate.** The existing AWS certificate is pending DNS validation, the connector cannot access the authoritative Cloudflare zone, and the Beanstalk load balancer listens on HTTP 80 only. The [handoff](handoffs/2026-12-02-work-with-us-crud.md) records the exact record and smoke test. No deployed CRUD claim is made.
+
 
 ## 2026-12-03T00:29:00Z - Daniel - Wednesday FigJam usability evidence
 
@@ -1658,6 +1672,10 @@ Final verification: all 24 frontend verification suites passed via the corrected
 - Files/evidence: [publication receipt and rollback reference](handoffs/2026-12-02-drew-field-database-connection.md), current status, README/API-contract and decision publication status. This follow-up changes documentation only and is published with skip-ci, without a second application deployment.
 - Publication: feature code pushed/merged/deployed; default-off configuration and mappings unchanged. No live authenticated field flow or production write was exercised; media/other entry types/public results/account isolation/HTTPS and Android acceptance remain unfinished. Infrastructure owner verifies enablement prerequisites; field developer owns remaining integration.
 
+## 2026-12-03T04:26:32Z - Daniel - field workspace shortcut
+
+Daniel requested a reviewable fix after hosted verification showed that the staff Field app shortcut opened a discard-on-reload practice screen. Codex changed the staff shortcut to the separately built field app and added an exit from older practice bookmarks. The audit also reproduced a new entry overwriting the previous saved record. The capture form now separates consecutive drafts. Its regression test verifies distinct IDs, retained photo evidence and unfinished work on return. Chromium opened the app through the staff shortcut and then reopened it offline under both the root and repository-prefixed URL. Field delivery requires the existing enabled connection and authorized account mapping. [Field handoff](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up)
+
 ## 2026-12-03T02:50:00Z-ivy-logo-login
 - Public header: the logo now opens the staff login page (#/login). The separate "Log in" pill is gone, and Work With Us takes the blue pill style at the end of the nav. The login page (both the form and the signed-in view) has a "Back to home" link to the main site. Verification: all 18 suites pass.
 
@@ -1701,15 +1719,63 @@ Daniel reported that the signed-in confirmation screen still appeared. Codex rep
 
 Dan asked Codex to test public submissions and staff actions on the deployed site and determine which changes survive in PostgreSQL. The [live backend audit](handoffs/2026-12-02-live-backend-audit.md) records the production release, browser actions, independent reloads, fresh staff sessions, cleanup and source evidence. The administrator verified staff account changes across browsers. Public inquiries, staff follow-up, published pages, shared settings and simulated consent changes were lost on reload. The field recorder retained a local draft and the hosted field service reported that the connection was disabled. Private RDS access prevented an independent SQL read of the test rows. The report lists acceptance checks for each gap. The implementation owners can validate those checks against their released fixes. This documentation-only commit on main adds the audit and updates [project status](status.md#december-2-live-backend-audit).
 
+## 2026-12-03T04:26:32Z - Daniel - reconcile hosted inquiry intake
+
+Daniel requested a reviewable fix for six inquiry types disappearing after refresh on the hosted site. Codex integrated [the existing inquiry implementation](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/23) with the newer staff session, field routes and field build. The same accepted request keeps its receipt across a retried response and confirmation-page reload. On disposable PostgreSQL the combined integration suites passed and an independent staff browser session found, updated and archived the visitor's submission. The field rollout configuration and a release against the live site remain separate. [Intake evidence and acceptance steps](handoffs/2026-12-02-work-with-us-crud.md)
+
+## 2026-12-03T04:28:18Z-daniel-inquiry-and-field-patch-checks
+
+Dan selected reviewable branches for inquiry persistence and the staff field shortcut. Codex recorded the two-browser test of a lost-response retry, staff status change and archive against disposable PostgreSQL, as well as root-path, prefixed-path and offline recorder checks in Chromium. Both PRs are open for review. A follow-up access check still left the production test rows unverified through an independent SQL query. The implementation owners can repeat the hosted checks after release. This documentation-only follow-up on main updates the [audit handoff](handoffs/2026-12-02-live-backend-audit.md#patch-handoff) and [project status](status.md#december-2-inquiry-and-field-patch-verification). [Inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31) · [Field shortcut](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30)
+
+## 2026-12-03T04:31:47Z-daniel-offline-field-retest
+
+Dan requested independent persistence checks and a reviewable field fix. Codex matched the live recorder JavaScript to the isolated test bundle by SHA-256, then repeated four offline captures with synthetic inputs. **+ New** reopened an existing draft, and only the final story survived. The local patch retained all four drafts and the compressed photo. The inquiry branch passed checks for all six types. This follow-up on main adds the high-priority finding and test matrix to the [audit](handoffs/2026-12-02-live-backend-audit.md#offline-field-retest) and appends [project status](status.md#december-2-offline-field-draft-loss). The field and inquiry owners can repeat the acceptance checks on the deployed revisions after review. [Field PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) · [Inquiry PR](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31)
+
+## 2026-12-03T04:44:15Z-daniel-inquiry-crm
+
+Dan requested follow-up repairs for the hosted backend audit. Codex on `daniel/inquiry-crm`, based on the merge of PR 31, added ownership, dated notes and additional contacts to the inquiry handler, staff API client and detail screen. Existing tables and staff references avoid a schema or permission change. The HTTP and browser checks used synthetic data on disposable PostgreSQL. Fresh staff sessions recovered the changes, a lost note response produced one insert on retry, and an outdated save retained the draft for review. The CRM04 follow-up verified that explicit recording of a prior reply cleared the overdue flag across sessions and preserved the workflow status. SQL confirmed one response event. The [handoff](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up), [API contract](backend/api-contract.md), [decision](decisions.md#inquiry-staff-follow-up--2026-12-03) and [status](status.md#inquiry-staff-follow-up-under-review) describe the changes and evidence. The team owns review and hosted acceptance. No deployment or production writes.
+
+## 2026-12-03T04:45:28Z-daniel-hosted-inquiry-field-release
+
+Dan requested review, merge, deployment and live validation of the [field patch](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) and [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31). Codex checked the reviewed revisions, merged them in order, matched the combined source tree, and verified both GitHub Actions releases. The live checks on `9f3fbf5` recovered all six inquiry types through staff review and archive and all four draft types after offline reload. This documentation-only main update records the [release, rollback version, remaining workflow gaps and test results](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up) and [current status](status.md#december-2-live-inquiry-and-offline-recorder-release). Field owners still need to validate hosted delivery and independent review after approved configuration. Publishing, consent, mentorship, reporting and email remain open for their respective owners.
+
 ## 2026-12-03T04:45:28Z-daniel-local-staff-phone-demo
 
 Daniel requested an isolated Cognito staging pool or a local demo before merging. Codex used `daniel/staff-mfa-integration` on top of [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29). Both AWS profiles use the project deployer role. The region listed zero pools and AWS denied CreateUserPool. The [local demo](backend/staff-cognito-mfa.md#local-phone-demo-december-2) now exercises the existing staff login and database migrations with an in-memory provider and real authenticator codes. It matches the configured request origin, with HTTPS required by the production configuration parser. Local changes include the demo directory, both origin checks, [status](status.md), [decision](decisions.md) and handoff.
 
 Verified 14 backend tests and a separate Chromium run covering QR decoding, enrollment, sign-out, repeat login, replacement, old recovery key rejection and replacement login. The local server started on port 4189 with a fresh account for Daniel. The demo and this writeback are local pending his trial. A project AWS administrator must provision the staging pool before Dan and Seth can verify Managed Login and operator recovery. Production activation remains a later decision.
 
+## 2026-12-03T04:46:00Z-daniel-hosted-page-publishing
+
+Dan asked Codex to patch the hosted editor after the persistence audit. On `daniel/hosted-editor-publication`, Codex connected `deploy/beanstalk` and the React editor and public routes to existing course content records, sharing staff audit attribution with inquiries. The [handoff](handoffs/2026-12-03-hosted-page-publishing.md) covers the [decision](decisions.md), [API](backend/api-contract.md) and [status](status.md). **Verified locally.** Five PostgreSQL integration tests, hosted production build, separate Chrome staff and visitor workflows, and 24 prototype suites passed. Daniel and the release owner have review and production verification pending. The subsequent settings patch extends this branch to global navigation and footer publishing. Field-source editing remains separate.
+
+## 2026-12-03T04:49:04Z-daniel-staff-queues
+
+Dan requested ongoing fixes after the [hosted retest](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up). On `daniel/live-staff-queues`, Codex implemented the ADM01 overview metric using the inquiry list’s latest status and CRM04 deadline. The [API contract](backend/api-contract.md) describes the aggregate read. The staff home, settings, account and footer changes remove the sample field number on hosted builds, show the current account and use the existing sign-out flow. The database schema and grants are unchanged.
+
+**Verified locally.** The 24 frontend suites, four HTTP/PostgreSQL checks and phone-width staff walkthrough passed. A separate HTTPS Chrome test followed a donor count to the right inquiry, changed status and confirmed the overdue flag remained. A failed summary hid counts and a retry restored them. My account survived reload and signed out. The client also rejected malformed totals. See [status](status.md#staff-overview-and-account-under-review) and [decision](decisions.md#staff-queue-counts-and-account-navigation). After review, the release owner should repeat these checks on AWS. Field review and funding KPIs still require their own data sources.
+
+## 2026-12-03T04:56:30Z-daniel-private-field-practice
+
+Dan requested working recorder and reviewer access with reusable GitHub instructions. On `daniel/field-training-access`, Codex added an explicit Admin pairing, server-side practice checks, a dedicated Education target, delivery from the offline queue and independent private review. The [access guide](handoffs/field-training-access.md) explains sign-in, reset, disabling access and operating limits. Changes cover the Beanstalk field module, package, environment setting, field storage and connection, staff review UI and tests.
+
+**Verified locally.** All 24 frontend suites and five PostgreSQL integration tests passed. Separate phone-width Chrome profiles completed enrollment, queue, delivery, reload, approval and independent readback. Direct SQL showed one revision, distinct staff and zero public releases. See [status](status.md#private-field-practice) and [decision](decisions.md#field-training-access). The release operator must verify the hosted deployment and disable both testers after use. General field operations and media transfer remain separate.
+
+## 2026-12-03T04:56:46Z-daniel-media-consent
+
+Dan requested backend patches following the [hosted audit](handoffs/2026-12-02-live-backend-audit.md). Codex on `daniel/media-consent-withdrawal` extended the [editor branch](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/33) with a consent router, Admin confirmation screen, bundle entry and integration fixture. The schema permits withdrawal on personal grants and reserves the licensed library for operators. Synthetic PostgreSQL and independent HTTPS browser sessions verified cancellation, persistent withdrawal, one audit, field isolation and blocked restoration. No production grants, photos or access changed. [Evidence and release limits](handoffs/2026-12-03-media-consent.md), [API contract](backend/api-contract.md), [status](status.md#website-image-consent-under-review) and [decision](decisions.md#2026-12-03--website-media-grants). The team owns review and the media custodian owns storage and cache verification.
+
 ## 2026-12-03T05:08:11Z-daniel-travel-mfa
 
 Daniel asked Codex on `daniel/staff-mfa-integration` to compare SMS, authenticator apps and local passkeys for travelers. Reviewed the assignment, [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29), current TOTP callback and vendor documentation. The [travel recommendation](backend/staff-cognito-mfa.md#staff-travel-and-weak-coverage), [status](status.md) and [decision](decisions.md) record a passkey-first proposal and the unresolved US-only scope. The team needs to verify passkey assurance, recovery and actual network use before rollout. Local discussion record only.
+
+## 2026-12-03T05:08:48Z-daniel-hosted-training-verified
+
+Dan requested hosted recorder and reviewer setup and reusable instructions. Codex verified [PR #36](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/36) on the course site after [deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47039241534). The test covered pairing, recovery, a queued visit, a server receipt, private review by a different employee and matching readback after reload. Both accounts were disabled with the pairing retained. The previous six archived inquiries and the donor status persisted. This main-branch documentation update adds the [hosted results](handoffs/2026-12-02-live-backend-audit.md#hosted-field-training-verified) and [current status](status.md#hosted-field-training-verified). Administrators can follow the [access guide](handoffs/field-training-access.md) for the next supervised session. Operational field access and media transfer still need separate owner verification.
+
+## 2026-12-03T05:10:25Z-daniel-field-receipt-status
+
+Dan requested continuing backend verification. After the live training check exposed conflicting labels, Codex connected the [field record cards](handoffs/field-training-access.md#send-and-review) and queue count to saved delivery receipts on `daniel/field-delivery-receipt-status`. **Verified locally.** The field build, typecheck, connection, storage and built-UI tests passed. The new test covers delivery, offline reopen and a newer queued version using simulated HTTP and IndexedDB. Release review and live confirmation remain with Daniel's release owner.
 
 ## 2026-12-03T05:16:39Z-daniel-passkey-feasibility
 
@@ -1719,23 +1785,93 @@ Daniel asked Codex on `daniel/staff-mfa-integration` about effort and provider r
 
 Daniel asked Codex which approach is easier for SR&C. On `daniel/staff-mfa-integration`, compared [local evidence](backend/staff-cognito-mfa.md), AWS MFA settings and [offline authenticator support](https://support.google.com/accounts/answer/1066447). The [proposal](decisions.md#december-2-2026---simplest-staff-mfa-rollout) and [status](status.md) favor the existing authenticator flow first and managed passkeys later. An AWS administrator must still enable staging before the team can verify recovery. Local documentation only.
 
+## 2026-12-03T05:21:29Z-daniel-field-recovery-qa
+
+Daniel requested five review and retest rounds. Codex reproduced a missing delivery receipt after a visit was restored from Trash. On `daniel/field-recovery-qa`, the field client now checks the exact saved capture independently of queue state. An unchanged restored visit keeps the receipt without resending. [Recovery instructions](handoffs/field-training-access.md#recover-a-delivered-visit) cover the affected workflow. Verified with a failing then passing built-UI regression, TypeScript, storage and connection tests, Chrome offline restore and disposable PostgreSQL. A lost response followed by retry and restore produced one revision, one independent review and zero public releases. The release owner should repeat the recovery check on the hosted build.
+
+## 2026-12-03T05:22:00Z-daniel-linked-copy-check
+
+Dan requested further backend QA. Codex on `daniel/hold-linked-pages` reproduced a detached page copy on the combined editor and consent branch. The hosted editor now marks linked history read-only and checks the stored copy source at first save. [Verification and limits](handoffs/2026-12-03-media-consent.md#linked-page-copies) cover the six passing PostgreSQL tests and local Chrome before-and-after checks. The release owner has branch review and hosted verification pending.
+
+## 2026-12-03T05:24:15Z-daniel-repeat-inquiry-contact
+
+Dan requested independent functional QA and fixes. On `daniel/repeat-inquiry-contact`, Codex reproduced the CRM01 duplicate with concurrent HTTP submissions, updated `deploy/beanstalk/inquiries.mjs` and added a PostgreSQL regression in `crud.integration.test.mjs`. The combined CRM and staff overview build passed seven backend checks and a Chrome walkthrough covering all six types, lost responses, owner, notes, contacts, overdue follow-up, archive, queue totals and My account. The [handoff](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries) records the choice to leave ambiguous records separate. Dan and the release owner still need review and hosted verification. [Status](status.md#repeat-inquiry-contact-fix-under-review) and [decision](decisions.md#repeat-public-submitter-matching).
+
 ## 2026-12-03T05:24:28Z-daniel-staging-mfa-access
 
 Daniel confirmed authenticator-app MFA and asked Codex what staging permissions to request. On `daniel/staff-mfa-integration`, AWS Core rechecked the role, zero Cognito pools and the single live Beanstalk environment in `us-west-1`. The [access handoff](handoffs/2026-12-02-staff-mfa-staging-access.md) separates administrator setup, temporary test permissions and server access. Updated the [decision](decisions.md), [status](status.md) and [MFA guide](backend/staff-cognito-mfa.md). Verified the eight test actions against the AWS service reference, parsed the JSON and checked pool scopes and links. No permissions granted or AWS resources changed. The AWS and database owners still need to provide isolated staging before Daniel can rehearse enrollment and recovery. Local documentation only.
+
+## 2026-12-03T05:33:23Z-daniel-five-round-hosted-qa
+
+Dan asked Codex to review, merge and deploy five changes and run five QA rounds with fixes. On `main`, six successful releases through [1036c8f](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47042873047) included the three fixes for restored receipts, linked copies and repeat contacts. The [QA handoff](handoffs/2026-12-03-five-round-hosted-qa.md) records the PRs, release versions, rollback, independent hosted readbacks, local SQL checks, responsive checks and cleanup. **Verified result.** All 12 synthetic inquiries were archived, all four testers were disabled and the original tagline was restored. The hosted grant list was empty. Two deployments briefly returned HTTP 502 and recovered.
+
+This documentation-only update links the [original audit](handoffs/2026-12-02-live-backend-audit.md), [status](status.md#five-hosted-qa-rounds) and [decision](decisions.md#december-3-hosted-release-scope) to that evidence. The release owner should recheck availability during the next rollout. Media and field owners retain the outstanding [acceptance checks](handoffs/2026-12-03-five-round-hosted-qa.md#coverage-and-remaining-work).
 
 ## 2026-12-03T05:36:08Z-daniel-cognito-permission-recheck
 
 Daniel asked Codex to recheck AWS before contacting Seth. On `daniel/staff-mfa-integration`, AWS Core verified the project role, nine managed and two inline policies and simulated the thirteen Cognito actions. Two reads are already allowed. Eleven actions lack grants. The Beanstalk creation action simulated as allowed. See [the corrected request, evidence and limits](handoffs/2026-12-02-staff-mfa-staging-access.md#permission-check) and [status](status.md). Seth can create the pool or delegate staging setup. No AWS changes or messages sent. Local documentation only.
 
+## 2026-12-03T05:41:31Z-daniel-rolling-release
+
+Dan asked Codex to address two brief HTTP 502 responses observed in [hosted QA](handoffs/2026-12-03-five-round-hosted-qa.md#coverage-and-remaining-work). On `daniel/rolling-release-runbook`, the [operator guide](backend/rolling-releases.md) and [monitor](../deploy/beanstalk/monitor-release.mjs) cover temporary capacity, effective settings, continuous sampling and separate configuration and application rollback. The [deployment overview](deployment.md) and [package instructions](../deploy/beanstalk/README.md) now point to one procedure. The [decision](decisions.md#december-3-deployment-continuity) and [status](status.md#rolling-release-preparation) explain the tradeoff and limits. AWS option validation returned no messages. The combined change and policy-only attempt both rolled back when the operator could not update the underlying stack. The operator set the target group path directly. Beanstalk still declares the site root. The [workflow](../.github/workflows/intex-beanstalk.yml) now excludes only documentation under `docs/`, root Markdown and the two monitor files from automatic main pushes. Its PR checks and manual runs are unchanged. Both offline monitor tests passed on Node.js 26. Fifteen filter cases passed and the parsed workflow was otherwise identical. Actionlint produced the same three prior findings as the base. The release owner must verify the effective health path and monitor the next approved application release.
+
+## 2026-12-03T05:43:40Z-daniel-consent-practice
+
+Dan asked Codex to test website consent withdrawal with a fictional grant after the hosted [five-round audit](handoffs/2026-12-03-five-round-hosted-qa.md) found no suitable record. Branch `daniel/consent-practice` adds an Admin exercise to the Beanstalk API, release package, Image consent screen and PostgreSQL tests. [Decision](decisions.md#one-synthetic-consent-exercise) and [status](status.md#consent-exercise-under-review) distinguish the course simulation from full CONS01 acceptance.
+
+**Verified locally.** All 10 database checks passed and independent Chrome readback confirmed permanent withdrawal. The [handoff](handoffs/2026-12-03-consent-practice.md) records cleanup and scope. The release owner still needs to review, deploy and verify the hosted path. File access and field evidence remain separate work.
+
+## 2026-12-03T05:50:09Z-daniel-monitored-consent-release
+
+Dan asked Codex to address the missing consent exercise and deployment interruptions. On `main`, [PR #43](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/43) shipped the synthetic exercise and [PR #42](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/42) added the monitor, runbook and push filter without another deployment. **Verified result.** The [live exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) retained the withdrawal across sessions. The [release receipt](handoffs/2026-12-03-monitored-consent-release.md) records the Actions run, rollback label, load balancer metrics and six failed requests. The [status](status.md#monitored-consent-release) and [decision](decisions.md#december-3-monitored-release-outcome) separate the completed course check from unresolved deployment continuity. The environment owner has the [operator steps](backend/rolling-releases.md#unblock-the-rolling-policy). This follow-up changes documentation only.
+
 ## 2026-12-03T06:07:54Z-daniel-seth-staging-request
 
 At Daniel's request, Codex emailed Seth the [eleven missing Cognito actions](handoffs/2026-12-02-staff-mfa-staging-access.md#request-for-seth) and verified the message in Gmail Sent. Seth can create the pool or temporarily delegate creation, then restrict the other ten actions to staging. [Status](status.md) updated locally on `daniel/staff-mfa-integration`. No AWS changes made. Daniel can recheck access once Seth responds.
+
+## 2026-12-03T06:14:19Z-daniel-pending-queue
+
+Dan requested broader regression testing. Codex reproduced an approved visit appearing in the pending queue in separate Chrome sessions. On `daniel/functional-regressions` the connected field review now requests only pending latest revisions when reached from the shortcut. [Local test evidence](handoffs/2026-12-03-field-queue-filter.md), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the scope. All 11 database feature checks passed. The release owner still needs to review and verify hosted behavior.
+
+## 2026-12-03T06:14:27Z-seth-staging-cognito-and-rolling
+
+The SR&C team asked Codex for temporary staff Cognito test access and the four Beanstalk settings after six HTTP 502 responses. This operational record was prepared on `codex/staff-staging-and-rolling` from GitHub main `82e510c`.
+
+**Verified result.** Created `src-staff-staging` (`us-west-1_m4bP8nAqx`) as an invite-only Essentials pool with required TOTP. The `IntexTemporaryStaffStagingCognito` inline policy gives `Intex-AppDeployer` the ten requested actions on the exact pool ARN in `us-west-1` until `2026-12-06T06:12:15Z`. AWS Access Analyzer returned zero findings. The live role simulator allowed all ten on the staging pool before expiry and denied them for another pool, another region and at expiry. Pool creation was also denied. The requester will configure Managed Login and run the demo-account tests.
+
+**Verified result.** The Beanstalk configuration update completed at `2026-12-03T06:12:30Z`. AWS readback showed Rolling with additional batch, Fixed 1 and default process `/health/ready`. The load balancer independently reported the same path and one healthy target. Public readiness returned HTTP 200. The existing app version stayed in service with desired/minimum/maximum capacity of 1/1/2. The release owner will measure availability on the next approved release.
+
+This documentation update records the [status](status.md#staff-cognito-staging-and-rolling-deployments), [decision](decisions.md#staff-cognito-staging-and-rolling-deployment-configuration) and [release procedure](backend/rolling-releases.md).
+
+## 2026-12-03T06:17:06Z-daniel-inquiry-sources
+
+Dan requested broader regression testing. Codex confirmed that the hosted form supplied the right page but PostgreSQL marked both About and a new page as direct entries. Branch `daniel/functional-regressions` now uses the editor’s published destinations for new inquiries and preserves older receipt matching. [Chrome and database checks](handoffs/2026-12-03-inquiry-sources.md), [decision](decisions.md#inquiry-page-attribution) and [status](status.md#inquiry-source-fix-under-review) record the result. All 12 local feature checks passed. The release owner still needs to review and verify the hosted workflow.
+
+## 2026-12-03T06:35:33Z-daniel-field-count
+
+Dan requested continued backend QA. Codex added a linked staff count to the overview on `daniel/functional-regressions` using the same scope as the pending queue. [Evidence](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the 101-visit check, Chrome retry and explicit unlinked states. Local verification passed. The release owner should verify with the designated training pair after review.
+
+## 2026-12-03T06:37:08Z-daniel-inquiry-replay
+
+Dan requested continued regression fixes. On `daniel/functional-regressions`, Codex replaced the proposed versioned receipt hash with the deployed format. The [compatibility decision](decisions.md#inquiry-page-attribution) and [test results](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersede the earlier rollback caveat. Five local requests across both versions returned two distinct inquiry IDs with original source values unchanged. [Status](status.md#inquiry-source-fix-under-review) remains pending review and hosted verification.
+
+## 2026-12-03T06:44:57Z — Daniel — rolling browser startup
+
+Daniel requested end-to-end QA across every available workflow. Codex reproduced mixed-version script 404s during the [first rolling deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47051701444). On `daniel/consistent-release-shell` from `6036a68`, the package now keeps the public and staff entry together. With versioned JS and CSS deliberately unavailable in isolated browser fixtures, all three original pages failed and the assembled Work With Us, employee login and synthetic outreach pages rendered. Both donor links retained the source and type. Four packaging and monitor tests passed. [Release procedure and remaining live check](backend/rolling-releases.md#check-the-browser-through-the-whole-release). No schema, infrastructure or field worker changes.
 
 ## 2026-12-03T06:51:10Z-daniel-managed-login-staging
 
 Daniel shared Seth's provisioning update and authorized a personal test invitation. Codex on `daniel/staff-mfa-integration` verified the [pool, permissions, expiration and rollout settings](handoffs/2026-12-02-staff-mfa-staging-access.md#staging-access-verified). Configured the public loopback client and Managed Login branding in staging, created one invited user and verified invitation delivery by message ID. The Cognito user awaits the first password change and authenticator setup. No production deployment, shared migration or permission change by Codex.
 
 The [staging server](../deploy/beanstalk/demo/staging.mjs) and existing demo share an isolated [database helper](../deploy/beanstalk/demo/demo-database.mjs). The [staging browser check](../deploy/beanstalk/demo/verify-staging.py) passed through the real AWS sign-in form. The separate synthetic enrollment, repeat login and recovery suite passed. [Setup](backend/staff-cognito-mfa.md#real-cognito-with-the-local-staff-app), [status](status.md) and [decision](decisions.md) are local. Daniel must complete enrollment on his phone. Confirm dashboard access, repeat login and supervised recovery before considering release.
+
+## 2026-12-03T06:57:16Z-daniel-release-response
+
+Dan asked Codex to continue functional QA and address release interruptions. The [release record](handoffs/2026-12-03-rolling-release-qa.md) tracks the field queue and inquiry fixes, the browser startup problem, the deployment action failure and the live readbacks. On `daniel/release-response-qa`, Codex combined the static website response handler and bounded verification changes with the [runbook](backend/rolling-releases.md), [status](status.md#rolling-release-and-browser-checks) and [decision](decisions.md#december-3-browser-startup-and-release-verification). Ten local tests passed for release assembly, monitoring, response handling and verification. Actionlint and ShellCheck passed. The browser monitor printed a clean summary when interrupted after one successful live round. Local compression measurements are distinct from live transfer evidence. The release owner must verify the next application version, health, encodings and browser startup during rollout.
+
+## 2026-12-03T07:11:12Z-daniel-rolling-release-results
+
+Dan requested live QA, fixes and deployment. Codex verified the approved [PR #46](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/46) tree and production ZIP, then followed the [release job](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47054470047/job/144074621385) through two consecutive healthy results. This documentation-only `main` update records the [timings, response sizes, browser checks, readbacks, local field limits and rollback label](handoffs/2026-12-03-rolling-release-qa.md#verified-release-on-fa7488f), [status](status.md#rolling-release-and-browser-checks), [decision](decisions.md#december-3-confirmed-release-checks) and [operator guidance](backend/rolling-releases.md#unblock-the-rolling-policy). All eight synthetic inquiries were archived. The release owner should repeat both monitors on future rollouts. Field owners still need separate acceptance for media delivery and operational data.
 
 ## 2026-12-03T07:11:36Z-daniel-cognito-inventory-recheck
 
@@ -1745,11 +1881,19 @@ Daniel forwarded Seth's earlier setup note. On `daniel/staff-mfa-integration`, C
 
 Daniel reported that the temporary password did not work. Codex on `daniel/staff-mfa-integration` checked the enabled account, invitation age, CloudTrail and client configuration. AWS returned a generic error. The [replacement client](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-local-sign-in-correction) permits initial authentication. Updated the [staging app](../deploy/beanstalk/demo/staging.mjs), [smoke test](../deploy/beanstalk/demo/verify-staging.py), [guide](backend/staff-cognito-mfa.md), [status](status.md) and [decision](decisions.md). Reproduced the unsatisfied assurance level before password entry. Added opt-in first-time setup to the [shared route](../deploy/beanstalk/cognito-staff.mjs) with [regression coverage](../deploy/beanstalk/cognito-staff.test.mjs). Verified AWS readback, Node syntax, Chromium progression to the password field and both PostgreSQL tests after restarting the local server. No reset, new invite or production changes. Daniel's first sign-in, phone enrollment, repeat login and recovery remain open.
 
+## 2026-12-03T07:25:07Z-daniel-inquiry-interface-qa
+
+Dan requested functional QA and a review of the reported GitHub failures. On `daniel/ui-release-integration-1203`, Codex combined [public inquiry feedback](handoffs/2026-12-03-inquiry-interface-qa.md#public-form) with the [staff inbox fix](handoffs/2026-12-03-inquiry-interface-qa.md#staff-inbox) and their browser and DOM checks. The [workflow review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) covered 48 main runs and compared the failed jobs with observed application versions. Both failed in the health wait after delivery. [Status](status.md#inquiry-interface-review) and [decision](decisions.md#december-3-inquiry-navigation-and-queue-context) record the scope. The release owner should repeat the public and staff checks on the approved hosted build. No security assessment was performed.
+
 ## 2026-12-03T07:29:46Z-daniel-staff-enrollment-verified
 
 Daniel completed the phone flow and asked Codex to continue on `daniel/staff-mfa-integration`. **Verified result.** [Staging evidence](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-first-staff-sign-in-verified) confirms the first token verification and authenticated dashboard reload. **Implementation choice.** Separate [first-time setup](../prototype/src/routes/public/Login.tsx) from returning sign-in so new invitees can enroll before step-up. Enabled setup in the [server](../deploy/beanstalk/server.mjs) and local simulation, added [recovery guidance](../prototype/src/routes/admin/AccountManager.tsx) and consolidated sign-out navigation in the admin route and auth API. See [guide](backend/staff-cognito-mfa.md), [decision](decisions.md) and [status](status.md).
 
 Both frontend builds, nine session tests and two PostgreSQL Cognito tests passed. [Browser checks](../prototype/verification/staff-mfa-browser.py) covered 320–1280 px widths, keyboard help, bookmarks and provider sign-out. The [simulation](../deploy/beanstalk/demo/verify.py) passed replacement and retired-key checks. [Staging](../deploy/beanstalk/demo/verify-staging.py) reached the returning password field. Daniel still needs to sign in with a fresh phone code. The identity owner should rehearse real recovery on a separate disposable account. Local work only, pending review. No push, merge, AWS mutation, shared migration or deployment in this step.
+
+## 2026-12-03T07:34:06Z-daniel-our-work-navigation
+
+Dan requested continued public-site QA. On `daniel/our-work-navigation-1203`, Codex recorded lost focus, the missing touch dismissal and captions crossing bright photos in [Our work](handoffs/2026-12-03-our-work-navigation-qa.md). The revised local build kept focus in the panel, restored focus and scrolling on close and passed all nine title and heading checks at three viewport sizes. [Status](status.md#our-work-navigation-review) and [decision](decisions.md#december-3-our-work-navigation) distinguish dismissal from navigation. The release owner should repeat the checks on the hosted site and review caption legibility across crops.
 
 ## 2026-12-03T07:35:19Z-daniel-staff-repeat-signin
 
@@ -1757,14 +1901,36 @@ Daniel reported that the return login worked. Codex on `daniel/staff-mfa-integra
 
 **Verified result.** Both frontend builds, [browser checks](../prototype/verification/staff-mfa-browser.py), simulated replacement, distinct local mappings and three [PostgreSQL Cognito checks](../deploy/beanstalk/cognito-staff.test.mjs) passed. Disabling the Viewer revoked two app sessions while the Admin retained access. The identity owner and Daniel still need a separate invitation and real replacement test. No AWS writes by Codex, server restart, shared migration, push, merge or deployment. Local implementation pending review.
 
+## 2026-12-03T07:40:33Z-daniel-hosted-inquiry-ui
+
+Dan requested deployment and live functional checks. Codex verified the [PR #47](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/47) release on `main` and compared all 67 packaged files with the reviewed build. The [hosted handoff](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467) records AWS timings, monitoring, the older version observed during rotation, privacy and keyboard checks, the saved inquiry, archive cleanup and rollback. [Status](status.md#inquiry-interface-review) and [decision](decisions.md#december-3-checking-version-changes-during-rotation) explain the difference between availability and receiving the new release. The release owner should repeat the package comparison after future rotations. This update changes documentation only.
+
 ## 2026-12-03T07:41:05Z-daniel-recovery-viewer-invited
 
 Daniel authorized the separate recovery invitation. Codex on `daniel/staff-mfa-integration` verified the role and pool, invited one disposable test identity by Cognito email, confirmed delivery by Gmail message ID and restarted the loopback demo with separate Admin and Viewer mappings at `a0c76a0`. The [staging check](../deploy/beanstalk/demo/verify-staging.py) reached both password prompts without submitting credentials. See [handoff](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered), [status](status.md) and [decision](decisions.md). Daniel must enroll the Viewer on his phone before role verification and supervised replacement. No administrator factor change, shared database write, push, merge or production deployment. Local record only.
+
+## 2026-12-03T07:45:56Z-daniel-fresh-connection-monitoring
+
+Dan requested continued release QA. On `daniel/monitor-fresh-connections-1203`, Codex documented a discrepancy between new browser sessions and reused HTTP connections in the [incident record](handoffs/2026-12-03-fresh-connection-monitoring.md), [operator guide](backend/rolling-releases.md#check-new-connections), [status](status.md#fresh-connections-during-rollout) and [decision](decisions.md#december-3-fresh-connections-during-releases). Four Node tests and a later smoke test of 48 HTTP requests and six browser rounds passed. The release owner should retain separate failure counts and timing for future releases. The cause of this interruption remains open. The monitor files are outside the application ZIP.
 
 ## 2026-12-03T07:47:48Z-daniel-recovery-viewer-enrolled
 
 Daniel reported successful sign-in. Codex on `daniel/staff-mfa-integration` matched both staging identities, confirmed the Viewer’s software-token verification in CloudTrail and verified the Recovery Tester dashboard after a Chrome reload. The separate admin tab required sign-in after the local restart. [Evidence](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-enrolled) and [status](status.md) updated. Daniel signs back in as the operator next so the Viewer session can be revoked and replacement tested. Local record only. No factor reset, AWS write by Codex, push, merge or deployment.
 
+## 2026-12-03T07:50:30Z-daniel-hosted-panel-and-monitor
+
+Dan requested live UI checks and continued QA. Codex verified [#48 on the hosted site](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-a43180f) and the [#49 monitor-only result](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification). The source tree and all 67 packaged files matched the corresponding reviews. Browser failures on the test Mac were recorded separately from successful HTTP samples and a later AWS target warning. The cause remains open. On `daniel/landscape-keyboard-1203`, the [status](status.md#our-work-navigation-review) flags a keyboard clipping issue for focused regression testing. The release owner should retain the browser and HTTP counts separately on the next release.
+
+## 2026-12-03T07:51:06Z-daniel-landscape-keyboard
+
+During Dan’s follow-up QA, Codex reproduced a clipped second and third action at 844 × 390. On `daniel/landscape-keyboard-1203`, the [scoped CSS](../prototype/src/styles/cirro.css) and [Chrome regression](../prototype/verification/work-panel-browser.py) address both keyboard directions. The [local results](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression) include 48 complete visibility checks and 12 destination checks. The [decision](decisions.md#december-3-keyboard-focus-in-an-overlaid-panel) keeps the fixed header offset elsewhere. The release owner should repeat the focused action checks after an approved deployment.
+
 ## 2026-12-03T07:52:27Z-daniel-staging-viewer-reset
 
 Daniel completed the operator sign-in for the lost-phone test. Codex on `daniel/staff-mfa-integration` disabled Recovery Tester through the local directory and verified Chrome lost access. After checking both subjects, Codex revoked the staging Viewer’s Cognito sessions, disabled that account, removed its software token, re-enabled it and restored its local Viewer access. Readback confirmed the account and a reload confirmed the previous session stayed signed out. The Admin remained active. [Handoff](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified), [procedure](backend/staff-cognito-mfa.md#recovery-rehearsal) and [status](status.md) updated. Daniel still needs to enroll the replacement and complete a fresh sign-in. Staging and local changes only. No shared migration, push, merge or deployment.
+
+## 2026-12-03T08:00:40Z-daniel-mfa-install-guide
+
+Daniel reported replacement login, requested beginner installation help and authorized merging once tested. Codex on `daniel/staff-mfa-integration` verified [replacement enrollment](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-replacement-enrollment-verified) in Chrome and CloudTrail. Added an [install guide](backend/staff-cognito-mfa.md#first-time-installation) in the [staff login](../prototype/src/routes/public/Login.tsx), styles and [browser checks](../prototype/verification/staff-mfa-browser.py). Updated the staging check to target the actual button. Reconciled main `76659a7` with the existing [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29), retaining current CI, packaging, backend features, directory navigation and team notes. [Status](status.md) and [decision](decisions.md) separate code integration from production activation.
+
+**Verified result.** Local catalog and grants, 37 backend and release checks, all 24 frontend suites, three-role password journeys, synthetic replacement and the regular staging password prompt passed. Both frontend builds passed. The production-mode HTML rendered both sign-in modes at 320 px with simulated session responses. Tests covered the guide from 320 through 1280 px. A separate real returning login with the new Viewer factor, physical app installation, review and hosted release verification are distinct steps. No production settings or shared database changes made during this check.

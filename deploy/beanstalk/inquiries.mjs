@@ -1,0 +1,395 @@
+import { isPublishedDestination } from './editor.mjs';
+import { actorId } from './database.mjs';
+import { createHash, randomUUID } from 'node:crypto';
+
+const types = new Map(['donor', 'funder', 'university', 'business', 'volunteer/mentor', 'other'].map(type =>
+  [type, type === 'volunteer/mentor' ? 'volunteer_mentor' : type]));
+const pillars = new Map([['Education', 'EDU'], ['Basic human needs', 'BASIC'], ['Job creation', 'JOB']]);
+const support = new Map([['funding', 'FUND'], ['student projects', 'STUDENT'], ['mentoring', 'MENTOR'], ['expertise', 'EXPERT'], ['in-kind', 'INKIND']]);
+const statuses = new Map([['New', 'new'], ['Contacted', 'contacted'], ['In conversation', 'in_conversation'], ['Partner/Donor', 'partner_donor'], ['Closed', 'closed']]);
+const places = new Map([['United States', ['US', '']], ['United States — Utah', ['US', 'Utah']],
+  ['Solomon Islands', ['SB', '']], ['Other', ['ZZ', '']]]);
+// Keep the deployed source buckets for receipt matching across versions and rollbacks.
+const legacySources = new Set(['#/work-with-us', '#/volunteer', '#/contact', '#/', '#/university-project-board', '#/businesses', '#/mentorship']);
+const fieldLimits = { name: 200, email: 254, phone: 80, organization: 200, country: 80, range: 40, university: 200, message: 3000, source: 200 };
+const inputFields = new Set([...Object.keys(fieldLimits), 'type', 'individual', 'pillars', 'support', 'newsletter', 'consent']);
+const digest = (value) => createHash('sha256').update(value).digest('hex');
+const fromCode = (map, code) => [...map].find(([, entry]) => entry === code)?.[0];
+const etag = (row) => `"${row.inquiry_ref}-v${row.row_version}"`;
+
+function validate(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).some(key => !inputFields.has(key))) return null;
+  if (!types.has(body.type) || typeof body.individual !== 'boolean' || body.newsletter !== false || body.consent !== true) return null;
+  const payload = Object.fromEntries(Object.entries(fieldLimits).map(([key, limit]) => {
+    const value = body[key];
+    return [key, typeof value === 'string' && value.length <= limit && !value.includes('\0') ? value.trim() : null];
+  }));
+  if (Object.values(payload).includes(null) || !payload.name || !payload.message || !places.has(payload.country) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email) || (!body.individual && !payload.organization)) return null;
+  const gift = ['donor', 'funder'].includes(body.type);
+  if ((gift && payload.range !== 'discuss') ||
+      (body.type === 'university' && !payload.university)) return null;
+  const choices = (values, allowed) => Array.isArray(values) && values.length > 0 &&
+    values.length <= allowed.size && new Set(values).size === values.length && values.every(v => allowed.has(v));
+  if (!choices(body.pillars, pillars) || !choices(body.support, support)) return null;
+  return { ...payload, type: body.type, email: payload.email.toLowerCase(), individual: body.individual,
+    organization: body.individual ? '' : payload.organization, university: body.type === 'university' ? payload.university : '',
+    range: gift ? payload.range : '',
+    pillars: [...body.pillars].sort(), support: [...body.support].sort(), newsletter: body.newsletter };
+}
+
+// Each command accepts only its own fields. Authorship and dates always come from the session and database.
+function commandFor(kind, body) {
+  if (kind === 'archive') return { kind };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  const keys = Object.keys(body);
+  const validText = (value, max) => typeof value === 'string' && value.length <= max && !value.includes('\0');
+  if (kind === 'update' && keys.length === 1) {
+    if (body.staffResponse === true) return { kind: 'response' };
+    if (statuses.has(body.status)) return { kind: 'status', status: statuses.get(body.status) };
+    const id = body.ownerStaffId;
+    if (id === null || (typeof id === 'string' && /^[1-9][0-9]{0,18}$/.test(id))) return { kind: 'assign', id };
+  }
+  if (kind === 'note' && keys.length === 1 && validText(body.text, 1500) && body.text.trim()) {
+    return { kind, text: body.text.trim() };
+  }
+  if (kind === 'contact' && keys.every(key => ['name','email','phone'].includes(key))) {
+    const { name, email = '', phone = '' } = body;
+    if (!validText(name, 200) || !name.trim() || !validText(email, 254) || !validText(phone, 80) ||
+        (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))) return null;
+    return { kind, name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim() };
+  }
+  if (kind === 'contactState' && keys.length === 1 && typeof body.archived === 'boolean') {
+    return { kind, archived: body.archived };
+  }
+  return null;
+}
+
+async function applyCommand(query, current, user, command) {
+  const audit = async (actor, action, summary) => {
+    await query(`INSERT INTO src_course.audit_event (event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
+      VALUES ($1,$2,$3,'inquiry',$4,now(),$5)`, [randomUUID(), actor, action, current.inquiry_ref, summary]);
+  };
+  const id = current.inquiry_id;
+  let owner = current.owner_account_id;
+  let assignee;
+  if (command.kind === 'assign') {
+    if (command.id !== null) {
+      const { rows } = await query(`
+        SELECT id, username, trim(display_name) AS "displayName" FROM staff_auth.staff_account
+        WHERE id::text=$1 AND active AND role IN ('Admin','Editor') FOR SHARE`, [command.id]);
+      if (!rows.length) return { error: 422 };
+      assignee = rows[0];
+    }
+    if (command.id === current.owner_staff_id && (command.id !== null || owner === null)) return {};
+  }
+  if (command.kind === 'response' && current.recorded_at) return {};
+  if (command.kind === 'status' && command.status === current.status) return {};
+  if (command.kind === 'contactState') {
+    const link = await query(`UPDATE src_course.inquiry_contact c SET archived_at=CASE WHEN $3 THEN now() END
+      FROM src_course.person p WHERE c.person_id=p.person_id AND c.inquiry_id=$1 AND p.person_ref=$2
+      AND (c.archived_at IS NOT NULL) <> $3 RETURNING c.person_id`, [id, command.contactId, command.archived]);
+    if (!link.rowCount) return { error: 404 };
+  }
+
+  // Lock staff references in the same order for simultaneous cross-assignments on different inquiries.
+  const identities = new Map();
+  const people = assignee && assignee.id !== user.id ? [user, assignee].sort((a,b) => a.id.localeCompare(b.id)) : [user];
+  for (const person of people) identities.set(person.id, await actorId(query, person));
+  const actor = identities.get(user.id);
+  switch (command.kind) {
+    case 'response':
+    case 'status':
+      // A manual response keeps the current status. Moving an inquiry to Contacted alone never clears the deadline.
+      await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
+        SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),$4 FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
+      [id, command.status ?? current.status, actor, command.kind === 'response']);
+      break;
+    case 'assign':
+      owner = assignee ? identities.get(assignee.id) : null;
+      await audit(actor, 'assign', assignee ? `Assigned to ${assignee.displayName || assignee.username}` : 'Returned to intake queue');
+      break;
+    case 'note':
+      await query(`INSERT INTO src_course.inquiry_note (inquiry_id,note_no,author_account_id,body,created_at)
+        SELECT $1,coalesce(max(note_no),0)+1,$2,$3,now() FROM src_course.inquiry_note WHERE inquiry_id=$1`,
+      [id, actor, command.text]);
+      await audit(actor, 'add_note', 'Note added');
+      break;
+    case 'contact':
+      await query(`WITH person AS (
+        INSERT INTO src_course.person (person_ref,full_name,email,phone,created_at)
+        VALUES ($1,$2,nullif($3,''),nullif($4,''),now()) RETURNING person_id
+      ) INSERT INTO src_course.inquiry_contact (inquiry_id,person_id,contact_role)
+        SELECT $5,person_id,'additional' FROM person`,
+      ['CONTACT-' + randomUUID(), command.name, command.email, command.phone, id]);
+      await audit(actor, 'add_contact', 'Additional contact added');
+      break;
+    case 'contactState':
+      if (command.archived) await audit(actor, 'archive_contact', 'Additional contact archived');
+      else await audit(actor, 'restore_contact', 'Additional contact restored');
+      break;
+    case 'archive':
+      await audit(actor, 'archive', 'Archived through the staff inbox');
+      break;
+  }
+  await query(`UPDATE src_course.inquiry SET row_version=row_version+1, owner_account_id=$2,
+    archived_at=CASE WHEN $3 THEN now() ELSE archived_at END WHERE inquiry_id=$1`, [id, owner, command.kind === 'archive']);
+  return {};
+}
+
+const readRows = `
+  SELECT q.inquiry_id, q.inquiry_ref, q.row_version, q.created_at, q.archived_at, r.inquiry_type_code,
+         r.submitted_name, r.submitted_email, r.submitted_phone, r.submitted_organization, r.country_code,
+         r.region, r.giving_range, r.university_name, r.message, r.source_page, r.contact_consent_at, r.newsletter_opt_in_at,
+         coalesce(nullif(trim(staff_owner.display_name),''),staff_owner.username,owner.full_name) AS owner_name,
+         q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
+         coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
+                   FROM src_course.inquiry_calendar WHERE singleton), false)
+         AND response.recorded_at IS NULL AS overdue,
+         coalesce((SELECT to_status FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') AS status,
+         coalesce((SELECT array_agg(pillar_code ORDER BY pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS pillars,
+         coalesce((SELECT array_agg(support_code ORDER BY support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id), '{}') AS support
+  FROM src_course.inquiry q
+  JOIN LATERAL (SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
+  LEFT JOIN LATERAL (
+    SELECT changed_at AS recorded_at FROM src_course.inquiry_status_event
+    WHERE inquiry_id=q.inquiry_id AND staff_response ORDER BY event_no LIMIT 1
+  ) response ON true
+  LEFT JOIN src_course.account owner_account ON owner_account.account_id=q.owner_account_id
+  LEFT JOIN src_course.person owner ON owner.person_id=owner_account.person_id
+  LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
+
+function item(row, user, detail) {
+  const viewer = user.role === 'Viewer';
+  const type = fromCode(types, row.inquiry_type_code);
+  const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
+    pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
+    owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
+    archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
+  if (!detail || viewer) return result;
+  return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
+    phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
+    country: [...places].find(([, [country, region]]) => country === row.country_code && region === row.region)?.[0] ?? row.country_code,
+    pillars: result.pillars, support: row.support.map(code => fromCode(support, code)), range: row.giving_range ?? '',
+    university: row.university_name ?? '', message: row.message, newsletter: Boolean(row.newsletter_opt_in_at),
+    consent: Boolean(row.contact_consent_at), source: row.source_page } };
+}
+
+async function detailItem(query, row, user) {
+  const result = item(row, user, true);
+  if (!result.original) return result;
+  const { rows } = await query(`
+    SELECT person.full_name AS actor, history.at, history.status, history.action
+    FROM (
+      SELECT actor_account_id, changed_at AS at, to_status AS status,
+             CASE WHEN staff_response THEN 'Staff response recorded' END AS action
+      FROM src_course.inquiry_status_event WHERE inquiry_id=$1
+      UNION ALL
+      SELECT actor_account_id, occurred_at, NULL, CASE WHEN action='archive' THEN 'Archived' ELSE summary END
+      FROM src_course.audit_event WHERE object_type='inquiry' AND object_ref=$2
+        AND action IN ('archive','assign','add_contact','archive_contact','restore_contact','add_note')
+    ) history
+    LEFT JOIN src_course.account account ON account.account_id=history.actor_account_id
+    LEFT JOIN src_course.person person ON person.person_id=account.person_id
+    ORDER BY history.at`, [row.inquiry_id, row.inquiry_ref]);
+  const { rows: notes } = await query(`
+    SELECT n.note_no AS number, n.body AS text, n.created_at AS at, p.full_name AS actor
+    FROM src_course.inquiry_note n JOIN src_course.account a ON a.account_id=n.author_account_id
+    JOIN src_course.person p ON p.person_id=a.person_id WHERE n.inquiry_id=$1 ORDER BY n.note_no`, [row.inquiry_id]);
+  const { rows: contacts } = await query(`
+    SELECT p.person_ref AS id, p.full_name AS name, coalesce(p.email,'') AS email, coalesce(p.phone,'') AS phone,
+      c.archived_at IS NOT NULL AS archived
+    FROM src_course.inquiry_contact c JOIN src_course.person p USING (person_id)
+    WHERE c.inquiry_id=$1 AND (c.archived_at IS NULL OR $2) ORDER BY p.person_id`, [row.inquiry_id, user.role === 'Admin']);
+  const owners = row.archived_at ? [] : (await query(`
+    SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
+    FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
+  return { ...result, notes, contacts, owners, ownerStaffId: row.owner_staff_id,
+    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
+    history: rows.map(entry => ({ actor: entry.actor ?? 'Staff', at: entry.at,
+      action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
+}
+
+async function publicSubmitter(query, id, payload, country, region) {
+  // Serialize the lookup and insert for this normalized address across distinct intake requests.
+  await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['public-inquiry-contact:' + payload.email]);
+  // The public form originally used its inquiry reference as the new person's reference.
+  // Only reuse that exact provenance, never an account or an unrelated contact with the same email.
+  const matches = await query(`
+    SELECT p.person_id
+    FROM src_course.person p
+    JOIN src_course.inquiry q ON q.submitter_person_id=p.person_id AND q.inquiry_ref=p.person_ref
+    JOIN src_course.inquiry_revision r ON r.inquiry_id=q.inquiry_id AND r.version_no=1
+    WHERE p.email=$1 AND r.submitted_email=$1 AND p.person_ref LIKE 'INQ-%'
+      AND NOT EXISTS (SELECT 1 FROM src_course.account a WHERE a.person_id=p.person_id)
+    LIMIT 2`, [payload.email]);
+  if (matches.rowCount === 1) return matches.rows[0].person_id;
+
+  // Ambiguous historical contacts stay separate. Each inquiry keeps its own submitted answers.
+  const { rows: [person] } = await query(`
+    INSERT INTO src_course.person (person_ref,full_name,email,phone,country_code,region,created_at)
+    VALUES ($1,$2,$3,nullif($4,''),$5,$6,now()) RETURNING person_id`,
+  [id, payload.name, payload.email, payload.phone, country, region]);
+  return person.person_id;
+}
+
+export function registerInquiries(router, { requireStaff, originOk, fail, wrap }, db, { allowLocalHttp = false } = {}) {
+  const tls = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
+    ? next() : fail(res, 426, 'https_required');
+  const staff = requireStaff();
+
+  // Count the entire active inbox using the same latest revision and reply deadline as its filters.
+  router.get('/inquiry-summary', tls, staff, wrap(async (_req, res) => {
+    const { rows: [data] } = await db.query(`
+      SELECT count(*) FILTER (WHERE status='new' AND inquiry_type_code='volunteer_mentor')::int AS volunteers,
+             count(*) FILTER (WHERE status='new' AND inquiry_type_code IN ('donor','funder'))::int AS giving,
+             count(*) FILTER (WHERE overdue)::int AS overdue
+      FROM (${readRows} WHERE q.archived_at IS NULL) active`);
+    res.set('Cache-Control', 'no-store').json({ data });
+  }));
+
+  // Existing domain triggers resolve sibling relations by name. Keep that lookup path inside the feature transaction.
+  const inquiryTransaction = (work) => db.transaction(async query => {
+    await query('SET LOCAL search_path = pg_catalog, src_course');
+    return work(query);
+  });
+  router.post('/inquiries', tls, wrap(async (req, res) => {
+    if (!originOk(req) || (!allowLocalHttp && !req.get('origin')?.startsWith('https://'))) return fail(res, 403, 'forbidden');
+    const key = req.get('idempotency-key') ?? '';
+    const payload = validate(req.body);
+    if (!payload || !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
+    // Match the deployed hash format. The validated source is stored only on first intake.
+    const fingerprint = digest(JSON.stringify({
+      ...payload, source: legacySources.has(payload.source) ? payload.source : 'Direct entry',
+    }));
+    const result = await inquiryTransaction(async query => {
+      const requestKey = digest(key);
+      await query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', ['inquiry:' + requestKey]);
+      const previous = await query("SELECT fingerprint,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$1", [requestKey]);
+      if (previous.rowCount) {
+        return previous.rows[0].fingerprint === fingerprint ? { receipt: previous.rows[0].result } : { conflict: true };
+      }
+      // A retry of an already accepted submission returns its receipt even when new intake is limited.
+      const bucket = 'inquiry:' + digest(req.ip);
+      const rate = await query(`
+        INSERT INTO src_course.intake_window (bucket,period_start,hits)
+        VALUES ($1,date_trunc('hour',now()),1)
+        ON CONFLICT (bucket,period_start) DO UPDATE SET hits=src_course.intake_window.hits+1
+        WHERE src_course.intake_window.hits < 20 RETURNING hits`, [bucket]);
+      if (!rate.rowCount) return { limited: true };
+      // Mentorship is a separate public route outside the page editor.
+      const source = payload.source === '#/mentorship' || (payload.source.startsWith('#/') &&
+        await isPublishedDestination(query, payload.source.slice(1))) ? payload.source : 'Direct entry';
+      const id = 'INQ-' + randomUUID();
+      const [country, region] = places.get(payload.country);
+      const personId = await publicSubmitter(query, id, payload, country, region);
+      const { rows: [created] } = await query(`
+        INSERT INTO src_course.inquiry (inquiry_ref,submitter_person_id,owner_account_id,created_at)
+        VALUES ($1,$2,(
+          SELECT account.account_id FROM src_course.inquiry_routing routing
+          JOIN src_course.account account ON account.account_id=routing.owner_account_id
+          WHERE routing.inquiry_type_code=$3 AND account.disabled_at IS NULL
+        ),now()) RETURNING inquiry_id,created_at`,
+      [id, personId, types.get(payload.type)]);
+      const { rows: [revision] } = await query(`
+        INSERT INTO src_course.inquiry_revision
+          (inquiry_id,version_no,inquiry_type_code,submitted_name,submitted_email,submitted_phone,submitted_organization,
+           country_code,region,giving_range,university_name,university_program,message,source_page,contact_consent_at,newsletter_opt_in_at,created_at)
+        VALUES ($1,1,$2,$3,$4,nullif($5,''),nullif($6,''),$7,$8,nullif($9,''),nullif($10,''),
+          CASE WHEN $10 <> '' THEN 'See submitted university and program' END,$11,$12,now(),CASE WHEN $13 THEN now() END,now())
+        RETURNING inquiry_revision_id`,
+      [created.inquiry_id, types.get(payload.type), payload.name, payload.email, payload.phone, payload.organization,
+        country, region, payload.range, payload.university, payload.message, source, payload.newsletter]);
+      await query('INSERT INTO src_course.inquiry_pillar SELECT $1,unnest($2::text[])', [revision.inquiry_revision_id, payload.pillars.map(p => pillars.get(p))]);
+      await query('INSERT INTO src_course.inquiry_support SELECT $1,unnest($2::text[])', [revision.inquiry_revision_id, payload.support.map(s => support.get(s))]);
+      await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
+        SELECT $1,1,'new',account_id,now(),false FROM src_course.account WHERE auth_subject='system:form-recorder'
+        RETURNING event_no`, [created.inquiry_id]).then(result => { if (result.rowCount !== 1) throw new Error('Missing form recorder'); });
+      const receipt = { id, receivedAt: created.created_at, status: 'New' };
+      await query("INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result) VALUES ('work-with-us',$1,$2,$3)", [requestKey, fingerprint, receipt]);
+      return { receipt };
+    });
+    if (result.limited) return fail(res.set('Retry-After', '3600'), 429, 'rate_limited');
+    if (result.conflict) return fail(res, 409, 'conflict');
+    res.status(201).location(`/api/v1/inquiries/${result.receipt.id}`).json({ data: result.receipt });
+  }));
+
+  router.get('/inquiries', tls, staff, wrap(async (req, res) => {
+    const cursor = req.query.cursor ?? null;
+    const archived = req.query.archived === 'true';
+    const { q = '', type = '', status = '', pillar = '', owner = '' } = req.query;
+    if (cursor !== null && (typeof cursor !== 'string' || !/^[1-9][0-9]{0,17}$/.test(cursor))) return fail(res, 422, 'validation');
+    if (typeof q !== 'string' || q.length > 100 || typeof owner !== 'string' || owner.length > 100 || (type && type !== 'donor-funder' && !types.has(type)) ||
+        (status && !statuses.has(status)) || (pillar && !pillars.has(pillar))) return fail(res, 422, 'validation');
+    const typeCodes = type === 'donor-funder' ? ['donor', 'funder'] : type ? [types.get(type)] : null;
+    const { rows } = await db.query(`SELECT * FROM (${readRows}
+      WHERE (q.archived_at IS NOT NULL)=$1 AND ($2::bigint IS NULL OR q.inquiry_id < $2)
+    ) records
+      WHERE ($3::text[] IS NULL OR inquiry_type_code = ANY($3))
+        AND ($4::text IS NULL OR status=$4)
+        AND ($5::text IS NULL OR $5=ANY(pillars))
+        AND ($6='' OR strpos(lower(inquiry_ref),lower($6))>0 OR ($7 AND strpos(lower(submitted_name),lower($6))>0))
+        AND (NOT $8::boolean OR overdue)
+        AND ($9='' OR strpos(lower(coalesce(owner_name,'Unassigned intake queue')),lower($9))>0)
+      ORDER BY inquiry_id DESC LIMIT 51`, [archived, cursor, typeCodes, statuses.get(status) ?? null,
+      pillars.get(pillar) ?? null, q, req.session.user.role !== 'Viewer', req.query.overdue === 'true', owner]);
+    res.json({ data: { items: rows.slice(0, 50).map(row => item(row, req.session.user, false)),
+      nextCursor: rows.length > 50 ? rows[49].inquiry_id : null } });
+  }));
+  router.get('/inquiries/:id', tls, staff, wrap(async (req, res) => {
+    const result = await inquiryTransaction(async query => {
+      // Keep the detail, contacts and notes on the same snapshot as the version returned to the browser.
+      await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
+      const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
+      if (row) return { row, data: await detailItem(query, row, req.session.user) };
+    });
+    if (!result) return fail(res, 404, 'not_found');
+    res.set('ETag', etag(result.row)).json({ data: result.data });
+  }));
+
+  const mutate = kind => wrap(async (req, res) => {
+    const version = req.get('if-match');
+    if (!version) return fail(res, 428, 'precondition_required');
+    const command = commandFor(kind, req.body);
+    if (!command) return fail(res, 422, 'validation');
+    if (kind === 'contactState') command.contactId = req.params.contactId;
+    const append = kind === 'note' || kind === 'contact';
+    const key = req.get('idempotency-key') ?? '';
+    if (append && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
+    const user = req.session.user;
+    const result = await inquiryTransaction(async query => {
+      const { rows: [current] } = await query(readRows + ' WHERE q.inquiry_ref=$1 FOR UPDATE OF q', [req.params.id]);
+      if (!current) return { error: 404 };
+      if (current.archived_at) return { error: 409 };
+      // A lost reply can be retried with the original version. Store no note or contact text in receipts.
+      const requestKey = append && digest(JSON.stringify([user.id, current.inquiry_ref, kind, key]));
+      const fingerprint = append && digest(JSON.stringify(command));
+      if (append) {
+        const previous = await query(`SELECT fingerprint FROM src_course.request_receipt
+          WHERE scope='inquiry-follow-up' AND request_key=$1`, [requestKey]);
+        if (previous.rowCount) {
+          if (previous.rows[0].fingerprint !== fingerprint) return { error: 409 };
+          return { row: current, data: await detailItem(query, current, user) };
+        }
+      }
+      if (etag(current) !== version) return { error: 412 };
+      const outcome = await applyCommand(query, current, user, command);
+      if (outcome.error) return outcome;
+      if (append) await query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
+        VALUES ('inquiry-follow-up',$1,$2,'{}')`, [requestKey, fingerprint]);
+      const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
+      return { row, data: kind === 'archive' ? null : await detailItem(query, row, user) };
+    });
+    if (result.error) return fail(res, result.error, ({ 404: 'not_found', 409: 'conflict', 412: 'stale_version', 422: 'validation' })[result.error]);
+    res.set('ETag', etag(result.row));
+    if (kind === 'archive') return res.sendStatus(204);
+    res.json({ data: result.data });
+  });
+  const edit = requireStaff({ roles: ['Admin', 'Editor'], write: true });
+  const admin = requireStaff({ roles: ['Admin'], write: true });
+  router.patch('/inquiries/:id', tls, edit, mutate('update'));
+  router.post('/inquiries/:id/notes', tls, edit, mutate('note'));
+  router.post('/inquiries/:id/contacts', tls, edit, mutate('contact'));
+  router.patch('/inquiries/:id/contacts/:contactId', tls, admin, mutate('contactState'));
+  router.delete('/inquiries/:id', tls, admin, mutate('archive'));
+}

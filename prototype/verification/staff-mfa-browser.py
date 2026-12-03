@@ -59,6 +59,8 @@ def verify() -> None:
                 page.get_by_role("button", name="Try again").click()
                 expect(page.get_by_label("Password", exact=True)).to_be_visible()
                 expect(page.get_by_role("button", name="Set up authenticator")).to_have_count(0)
+                guide = page.get_by_text("I need an authenticator app", exact=True)
+                expect(guide).to_have_count(0)
                 mode = "cognito"
                 bookmark = "#/admin/employees"
                 page.goto(f"{origin}/{bookmark}")
@@ -66,6 +68,25 @@ def verify() -> None:
                 expect(page.get_by_label("Password", exact=True)).to_have_count(0)
                 setup = page.get_by_role("button", name="Set up authenticator")
                 expect(setup).to_be_visible()
+                stores = [
+                    ("iPhone · App Store", "https://apps.apple.com/us/app/google-authenticator/id388497605"),
+                    ("Android · Google Play", "https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2"),
+                ]
+                expect(page.get_by_text("Scan a QR code", exact=True)).to_be_hidden()
+                guide.focus()
+                page.keyboard.press("Enter")
+                expect(page.get_by_text("Scan a QR code", exact=True)).to_be_visible()
+                expect(page.get_by_text("Enter a setup key", exact=True)).to_be_visible()
+                expect(page.get_by_text("Keep your QR code, setup key", exact=False)).to_be_visible()
+                for label, href in stores:
+                    link = page.get_by_role("link", name=label)
+                    expect(link).to_have_attribute("href", href)
+                    expect(link).to_have_attribute("target", "_blank")
+                    expect(link).to_have_attribute("rel", "noopener noreferrer")
+                    page.keyboard.press("Tab")
+                    expect(link).to_be_focused()
+                page.keyboard.press("Tab")
+                expect(setup).to_be_focused()
                 help_link = page.get_by_text("Need help signing in?", exact=True)
                 help_link.focus()
                 page.keyboard.press("Enter")
@@ -75,6 +96,9 @@ def verify() -> None:
                     page.set_viewport_size({"width": width, "height": 844})
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
                     assert setup.bounding_box()["height"] >= 44
+                    for label, _ in stores:
+                        box = page.get_by_role("link", name=label).bounding_box()
+                        assert box["height"] >= 44 and 0 <= box["x"] <= width - box["width"], width
                 page.set_viewport_size({"width": 390, "height": 844})
                 setup.click()
                 expect(page).to_have_url(f"{origin}/auth/enroll")

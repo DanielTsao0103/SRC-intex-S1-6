@@ -33,7 +33,7 @@ def verify() -> None:
         assert session.ok and session.json() == {"authenticated": False, "signInMethod": "cognito"}
         page.goto(f"{BASE}/#/login")
         with page.expect_request(f"{PROVIDER}/oauth2/authorize?*") as authorization:
-            page.get_by_text("Continue to staff sign-in", exact=True).click()
+            page.get_by_role("button", name="Continue to staff sign-in", exact=True).click()
         params = parse_qs(urlsplit(authorization.value.url).query)
         assert params["response_type"] == ["code"] and params["scope"] == ["openid"]
         assert params["client_id"] == ["3iqq4u9co6hqsnlqoom271gq5q"]

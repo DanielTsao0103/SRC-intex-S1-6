@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Guide new staff before they start authentication
+
+**Confirmed decision.** Daniel requested help for staff without an authenticator and authorized merging once ready and tested. **Implementation choice.** Offer one free example with official store links in an expandable guide before the Cognito redirect. Keep compatible apps usable and distinguish new invitations from approved phone replacements. Merging the code leaves the active password configuration in place until production identities and enrollment are ready. See [setup and release checks](backend/staff-cognito-mfa.md#first-time-installation).
+
 ## December 3, 2026 - Authorize one recovery test invitation
 
 **Confirmed decision.** Daniel approved the [second staging invitation](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-invitation-delivered) for the separate Viewer. Keep the administrator’s authenticator intact and limit the replacement rehearsal to the Viewer.
@@ -43,6 +47,36 @@ Daniel requested a separate staging or local environment for staff phone enrollm
 ## Staff Cognito MFA integration, December 2, 2026
 
 **Confirmed direction from Seth:** staff and Admin accounts use Cognito for MFA and cookies for app sessions. **Implementation choice:** use Managed Login for the password and authenticator code, link the Cognito issuer and subject to existing staff accounts, and keep database roles as the source of staff permissions. An explicit Cognito mode supports a staged cutover. In that mode the API rejects the old password flow and its sessions. [Implementation and rollout](backend/staff-cognito-mfa.md)
+
+## December 3 browser startup and release verification
+
+**Implementation decision for review.** Keep the website entry script and style in one response. Negotiate compression for this static HTML only. Retain the original uncompressed response for clients that request it. Verify the exact deployed version and AWS health independently of browser readiness, with a bounded recovery window. A healthy API cannot prove that an uncached page starts, and a failed workflow can occur after a version starts serving. [Evidence and rollback](handoffs/2026-12-03-rolling-release-qa.md)
+
+## Keep website startup within one release
+
+**Proposed package change.** Serve the compiled public and staff JavaScript and CSS with their own HTML. This removes the dependency on which server receives the second request during a rolling update. Retain the separate field worker and Vite outputs. [Tradeoffs and checks](backend/rolling-releases.md#check-the-browser-through-the-whole-release).
+
+## Inquiry page attribution
+
+**Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival. [Mixed-version compatibility](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersedes the proposed versioned hash. Both releases must recognize the same request without overwriting its original source.
+
+## Pending field visits
+
+**Proposed implementation.** Apply the [pending queue filter](handoffs/2026-12-03-field-queue-filter.md) to the latest revision of each visit before the 100-row limit. Preserve the ordinary all-status view for reading saved decisions. The [overview count](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) shares the pending filter and counts every match before that limit.
+
+## Staff Cognito staging and rolling deployment configuration
+
+**Confirmed request.** Provision invite-only SR&C staff MFA staging and scope the ten setup and recovery actions to that pool. Configure `intex-web` for Rolling with additional batch, Fixed batch size 1, and default process readiness at `/health/ready`.
+
+**Operator decisions.** Create the Essentials pool directly and require software-token MFA. Give `Intex-AppDeployer` a 72-hour window, restricted to the staging pool and `us-west-1`. Apply the Beanstalk change separately from an application deploy. [Verified settings and follow-up](status.md#staff-cognito-staging-and-rolling-deployments)
+
+## One synthetic consent exercise
+
+**Proposed implementation for CONS01.** Keep [the exercise](handoffs/2026-12-03-consent-practice.md) explicit and Admin-only in course mode. Use the two existing fictional domain identities, one unlisted text page and the ordinary withdrawal path. Preserve the withdrawal permanently so retrying a demonstration cannot restore withdrawn content.
+
+## Repeat public submitter matching
+
+**Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
 
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
@@ -558,7 +592,15 @@ Next: restore a working scoped migration login through the existing administrato
 ## Team CRUD release path — 2026-12-02T23:10:00Z
 
 **Confirmed Seth direction.** Teammates add feature-specific CRUD in the shared GitHub repository. Beanstalk performs parameterized SQL over its existing private RDS connection as `intex_app`. Schema and grant revisions are applied separately by the database owner. **Implementation submitted for review.** Publish the owner’s operational migration sources and catalog with a server transaction interface, shared staff role/CSRF checks, and disposable PostgreSQL 18 PR checks. The owner retains existing data, runtime grants and AWS settings. [Contributor guide](backend/aws-intex-db-integration.md).
+## Work With Us intake cutover — 2026-12-02
 
+**Confirmed direction.** Use the existing form, staff inbox, roles and normalized inquiry tables for the first real CRUD slice. The initial live update is workflow status, and archive preserves the submission and records the actor. Keep the other demo features separate and require HTTPS for all live inquiry data. [Release handoff](handoffs/2026-12-02-work-with-us-crud.md).
+
+
+
+## Inquiry staff follow-up — 2026-12-03
+
+**Implementation choice for review.** Extend the initial Work With Us status workflow with active Admin and Editor ownership, append-only dated notes and inquiry-specific contact links. Reuse the disabled domain identity for staff attribution, preserving existing staff permissions and the visitor’s original answers. Keep contact retirement reversible for administrators. Record a manual reply explicitly, independently of notes and workflow status. [Implementation and verification](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up)
 
 ## 2026-12-03T02:22:17Z — Drew — field connection implementation boundary
 
@@ -570,6 +612,12 @@ Next: restore a working scoped migration login through the existing administrato
 **Confirmed decision:** Drew authorizes publishing the task branch through PR checks to main. This supersedes the earlier local-only/publication pause for the field connection. Main's existing automatic deployment is expected; retain default-off feature configuration and do not infer permission to enable mappings, change database permissions, or publish field data.
 
 
+## Field training access
+
+**Confirmed request, December 2.** Dan authorized setting up recorder and reviewer access and documenting how to recover it. The course app uses an explicit Admin selection and a separate synthetic project. Staff use the existing login and password reset workflow. The public guide contains no reusable credentials. Real staff-to-project mappings still require operator review.
+
+**Receipt display, 2026-12-03.** The field card and send control use the same stored receipt and saved capture comparison. A changed capture requires a separate delivery. Staff decisions remain in Field review.
+
 ## 2026-12-03T02:49:34Z — Field publication verified
 
 **Verified result:** Drew's authorized publication completed through [PR #26](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/26), main `73561fb` and successful AWS code rollout. This supersedes the field task's prior local-only publication state. It does not approve or claim verified account mapping, field enablement, public data release or full field acceptance. [Release evidence](handoffs/2026-12-02-drew-field-database-connection.md).
@@ -578,6 +626,10 @@ Next: restore a working scoped migration login through the existing administrato
 
 **Confirmed decision.** Daniel authorized publishing the course DNS validation record and enabling HTTPS for the live staff site. The deployment readiness check now uses the public HTTPS hostname. The DNS validation record stays in place for certificate renewal. [HTTPS and live sign-in evidence](handoffs/2026-12-02-aws-vertical-slice-validation.md#live-https-and-admin-sign-in).
 
+## Staff queue counts and account navigation
+
+**Implementation choice for review, December 2.** Use the same active inquiry rows, status and reply-deadline rules for queue links and counts. Show no estimated field count until that source is connected. Keep the existing direct sign-in destination and give My account its own settings view. CRM04 still needs team confirmation of the business calendar.
+
 ## 2026-12-03T03:39:21Z - Staff login destination
 
 **Confirmed decision.** Daniel requested direct entry to the staff dashboard when the server recognizes the employee session. New logins through the public staff link use the same destination. Opening a protected bookmark while signed out presents the employee form there so the bookmark still works after sign-in.
@@ -585,3 +637,57 @@ Next: restore a working scoped migration login through the existing administrato
 ## December 2, 2026 - Staff MFA release method
 
 Daniel requested investigation and implementation. The course requires MFA for Admin, Editor and Viewer. Codex recommends Cognito Essentials with a staff password and authenticator code, building on Seth's PR 18. The shared allowance can cover staff user-pool fees and codes work offline. User-verified passkeys remain a future option. Production activation awaits staging enrollment and recovery evidence. [Decision details and cost assumptions](backend/staff-cognito-mfa.md)
+
+## 2026-12-03T04:46:00Z — Website editor publication boundary
+
+**Implementation choice for review.** The [hosted editor](handoffs/2026-12-03-hosted-page-publishing.md) uses immutable page revisions, an explicit publication event and the existing safe public view. Unverified photos require an editor's choice of approved replacements. Source-linked pages require the source-aware workflow. This keeps public readback independent of the staff canvas and preserves private revisions across reloads.
+
+## 2026-12-03 — Website media grants
+
+**Implementation choice for review.** Use the existing personal media consent grant for final, audited withdrawal by an Admin. The [scope and tests](handoffs/2026-12-03-media-consent.md) exclude field-linked grants, the operator-managed library and any inference about licensed or previously supplied photos. The public eligibility check must still apply when an old revision is restored.
+
+**Follow-up for review.** Apply the hosted editor’s existing linked-history restriction to duplication. Saving a copy from a stored source requires a current, unlinked source revision. See [the combined check](handoffs/2026-12-03-media-consent.md#linked-page-copies).
+
+### 2026-12-03T05:21:29Z · Field receipts after recovery
+
+**Implementation decision for Daniel’s QA request.** Local queue membership changes on restore. Match a saved receipt against the record, operation and exact capture to distinguish a delivered copy from a new draft. Keep changed data eligible for a separate revision. [Recovery procedure](handoffs/field-training-access.md#recover-a-delivered-visit).
+
+## December 3 hosted release scope
+
+**Confirmed decision.** Dan authorized the five reviewed changes and the fixes found during QA. The [release record](handoffs/2026-12-03-five-round-hosted-qa.md#release-history-and-rollback) supersedes the review-only status of the editor, consent, staff, inquiry and field changes. The editor release included consent and the linked-copy fix together so duplicating a page cannot detach protected media history. Restoring an unchanged field capture preserves its receipt. A new inquiry keeps a separate conversation even when one eligible public contact matches.
+
+**Verification boundary.** The [five rounds](handoffs/2026-12-03-five-round-hosted-qa.md#run-the-five-checks-again) used independent hosted readbacks and isolated SQL fixtures. The empty live grant list leaves real withdrawal untested. A browser receipt alone cannot establish the number of people stored in the hosted database. No requirement or infrastructure change was made.
+
+## December 3 deployment continuity
+
+**Implementation choice for review.** Use [one temporary additional instance](backend/rolling-releases.md) for each deployment batch on the existing load-balanced course environment. This keeps a healthy target available while the new application starts, with temporary compute cost and no permanent increase to the scaling limits. Have the default process check database readiness before routing traffic. Record failures during deployment even if the final health checks pass. This supersedes the earlier instruction to leave the health path at the site root.
+
+**Release trigger.** Skip the automatic main push workflow for [documentation and standalone monitor changes](backend/rolling-releases.md#when-a-push-runs-the-release-workflow) that cannot affect the packaged application. Keep the normal checks on PRs, explicit manual runs and releases containing application changes. This reduces unnecessary restarts while the rollout policy remains pending.
+
+## December 3 monitored release outcome
+
+**Verified result.** The [hosted trial](handoffs/2026-12-03-consent-practice.md#hosted-result) completed the one-time course exercise. Keep its synthetic withdrawal history. The text-only check leaves storage, cache and real-media acceptance open. The [monitored rollout](handoffs/2026-12-03-monitored-consent-release.md) confirmed the need for overlapping capacity. The main push filter is merged. The additional batch remains proposed pending the [operator handoff](backend/rolling-releases.md#unblock-the-rolling-policy). The direct target group path needs a separate check after replacement.
+
+## December 3 confirmed release checks
+
+**Verified result.** The [monitored rollout](handoffs/2026-12-03-rolling-release-qa.md#release-availability) confirmed the bounded recovery check on the expected version. Five Red observations with successful HTTP probes preceded two Green rounds. Keep the HTTP, browser and AWS results separate in future handoffs. An HTTP response alone missed the earlier mixed-version script failure. The [website response](handoffs/2026-12-03-rolling-release-qa.md#browser-and-staff-checks) now supports compression without changing the public document or field assets.
+
+## December 3 inquiry navigation and queue context
+
+**Implementation choice for review.** Open both privacy links on the inquiry page in a separate tab with a visible explanation. This keeps unfinished text in the original form without storing contact information elsewhere. Clearing staff filters removes the search criteria and keeps the current active or archived queue. Preserve filters when returning from an inquiry detail. [Findings, checks and limitations](handoffs/2026-12-03-inquiry-interface-qa.md)
+
+## December 3 Our work navigation
+
+**Implementation choice for review.** Keep keyboard focus inside **Our work** while the panel covers the page. Provide a visible Close control and Escape. Closing returns focus to the opener or visible menu button and restores document scrolling. Choosing a destination moves focus to its main heading. These are separate paths because returning focus to the previous menu after navigation would hide the location change from a keyboard user. [Reproduction and acceptance checks](handoffs/2026-12-03-our-work-navigation-qa.md)
+
+## December 3 checking version changes during rotation
+
+**Verified result.** During the [inquiry release](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467), a check that required the new privacy behavior still received an older page while the previous instance drained. During rotation, check that each served version works. After the update completes, compare the decoded document with the approved package and require the new behavior. Report both results so a passing availability sample cannot conceal a stale version.
+
+## December 3 fresh connections during releases
+
+**Implementation choice for review.** Record failed connection attempts separately from HTTP responses. Keep browser and HTTP observations separate, with UTC timestamps, because a previously opened connection can stay usable while a new one fails. A later healthy sample cannot erase an earlier failure. [Incident timeline and limits](handoffs/2026-12-03-fresh-connection-monitoring.md)
+
+## December 3 keyboard focus in an overlaid panel
+
+**Implementation choice for review.** Keep the page header offset for ordinary content. Reset the top scroll margin only on the links inside the Our work dialog, which already covers the header. Check the visible action label as well as the focused element. A link could receive focus with its label still clipped by 16 pixels in landscape. [Measurements and regression](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression)

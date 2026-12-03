@@ -5,7 +5,11 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $prototype = Join-Path $repoRoot 'prototype'
 if (-not $UseExistingFrontendBuild) {
     Push-Location $prototype
+    $previousPublishingMode = $env:VITE_WEBSITE_API
+    $previousInquiryMode = $env:VITE_WORK_WITH_US_API
     try {
+        $env:VITE_WEBSITE_API = 'true'
+        $env:VITE_WORK_WITH_US_API = 'true'
         npm.cmd ci
         if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency install failed.' }
         npm.cmd run typecheck
@@ -15,6 +19,8 @@ if (-not $UseExistingFrontendBuild) {
         npm.cmd exec -- vite build --config vite.field.config.ts --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Field build failed.' }
     } finally {
+        $env:VITE_WEBSITE_API = $previousPublishingMode
+        $env:VITE_WORK_WITH_US_API = $previousInquiryMode
         Pop-Location
     }
 }
@@ -26,18 +32,30 @@ if (-not (Test-Path -LiteralPath (Join-Path $dist 'index.html'))) {
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'out')
+# Keep Vite's original assets for browsers that loaded the prior page during
+# this transition. The field PWA owns its separate service worker and cache.
+$releasePage = Join-Path $output.FullName 'index.html'
+node (Join-Path $PSScriptRoot 'release-page.mjs') $dist $releasePage
+if ($LASTEXITCODE -ne 0) { throw 'Website entry assembly failed.' }
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'cognito-staff.mjs', 'database.mjs', 'field.mjs',
-        '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'cognito-staff.mjs', 'database.mjs', 'field.mjs', 'inquiries.mjs', 'editor.mjs', 'consents.mjs', 'consent-practice.mjs',
+        'website-entry.mjs', '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
     }
+    foreach ($name in @('model.ts', 'elementLayout.ts', 'registryData.ts')) {
+        $source = Join-Path $prototype "src/editor/$name"
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "editor/$name")
+    }
     foreach ($file in Get-ChildItem -LiteralPath $dist -File -Recurse) {
         $relative = $file.FullName.Substring($dist.Length + 1).Replace('\', '/')
-        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file.FullName, "dist/$relative")
+        $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
+    $training = Join-Path $PSScriptRoot 'field-training.mjs'
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $training, 'field-training.mjs')
 } finally {
     $bundle.Dispose()
 }

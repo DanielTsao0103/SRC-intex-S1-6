@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 replacement enrollment passed.** The [staging Viewer regained access](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-replacement-enrollment-verified). A separate repeat login with the replacement is pending. [PR 29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) adds an [authenticator installation guide](backend/staff-cognito-mfa.md#first-time-installation), reconciles the latest staff, editor and inquiry work, and keeps the existing production login mode. Local checks passed. GitHub checks, merge and deployment need separate verification.
+
 **December 3 staging reset succeeded.** The [Viewer reset](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-reset-verified) ended the old app session even after access was restored. Cognito removed only the Viewer’s authenticator. The Admin stayed signed in. Replacement enrollment and a new regular Viewer sign-in are pending. Production was unchanged.
 
 **December 3 recovery Viewer enrolled.** [AWS verification and the Viewer dashboard reload](handoffs/2026-12-02-staff-mfa-staging-access.md#december-3-recovery-viewer-enrolled) passed. The separate administrator must sign back in after the demo restart. Session revocation, replacement enrollment and a fresh Viewer sign-in are pending.
@@ -33,6 +35,54 @@ The [local test instructions](backend/staff-cognito-mfa.md#local-phone-demo-dece
 ## Staff MFA integration ready for staging review, December 2, 2026
 
 The branch connects Seth's Cognito callback to the current employee login and staff schema. Fourteen backend tests, both frontend builds and the mobile Chromium login check passed locally. At initial review the region had zero pools and the deployed login advertised the legacy password flow. The staging update above supersedes that inventory. [Requirement, costs and rollout](backend/staff-cognito-mfa.md)
+
+## Fresh connections during rollout
+
+**Verified observation.** The [final counts](handoffs/2026-12-03-fresh-connection-monitoring.md#final-counts-and-monitor-verification) show 939 successful HTTP samples alongside 23 failed browser rounds on the test Mac. The cause remains unconfirmed. PR #49 changed the monitoring tools without deploying another application. The final tool check passed all 90 HTTP requests and 11 Chrome rounds.
+
+## Our work navigation review
+
+**Verified on the hosted site.** [Release a43180f](handoffs/2026-12-03-our-work-navigation-qa.md#hosted-verification-on-a43180f) passed six panel return paths and nine destination checks. Further keyboard inspection found clipping in landscape. The [local follow-up](handoffs/2026-12-03-our-work-navigation-qa.md#landscape-keyboard-regression) passed all 48 action visibility checks. Hosted confirmation of the follow-up is pending. Physical-device and screen-reader acceptance remain open.
+
+## Inquiry interface review
+
+**Verified on the hosted site.** [Release ae09467](handoffs/2026-12-03-inquiry-interface-qa.md#hosted-verification-on-ae09467) passed 1,188 HTTP samples and 208 completed browser rounds. One separate check still saw the previous privacy behavior during instance rotation. After deployment, all six response checks matched the package and one fictional donor receipt matched the staff record. Staff verified the archive after reload. Unsent form text remains in the open tab only. The [48-run review](handoffs/2026-12-03-inquiry-interface-qa.md#deployment-history-at-the-start-of-review) covers the earlier release history.
+
+## Rolling release and browser checks
+
+**Verified release, December 3 UTC.** [Build fa7488f](handoffs/2026-12-03-rolling-release-qa.md#verified-release-on-fa7488f) passed 987 HTTP checks and 214 completed fresh-browser rounds. The workflow waited through five Red observations and required two consecutive Ready / Green checks on the deployed version. All eight test inquiries were archived with zero active. The [offline field checks](handoffs/2026-12-03-rolling-release-qa.md#offline-field-checks) cover device storage and queue behavior.
+
+## Public and staff startup during release
+
+**Verified defect on 6036a68 rollout.** A real browser saw HTTP 404 on versioned JavaScript in 13 of 30 fresh profiles across the sampled window. Both the old and new filenames failed during the overlap. The [package change and browser check](backend/rolling-releases.md#check-the-browser-through-the-whole-release) passed the [next monitored deployment](handoffs/2026-12-03-rolling-release-qa.md#availability-samples).
+
+## Staff Cognito staging and rolling deployments
+
+**Verified configuration, December 3 UTC.** SR&C has an invite-only Cognito Essentials pool in `us-west-1` with required authenticator-app MFA. `Intex-AppDeployer` has ten setup and recovery permissions scoped to that pool until 2026-12-06 06:12:15 UTC. The requester will configure Managed Login and exercise sign-in and lost-phone recovery with a demo account.
+
+**Verified configuration, December 3 UTC.** `intex-web` saves Rolling with additional batch, Fixed batch size 1, and `/health/ready` for its default process. The load balancer reports one healthy target. The app version stayed the same and Auto Scaling reports desired 1, min 1, max 2. Release continuity remains to be measured on the next approved application deployment. [Deployment runbook](backend/rolling-releases.md)
+
+## Monitored consent release
+
+**Verified result, December 3 UTC.** The [one-time consent exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) passed on `59481e8`. Confirmation persisted and the fictional page disappeared for returning and new visitors. File access and cache removal remain outside the exercise. The merged monitor and main push filter in `105588f` left the application version unchanged.
+
+**Observed deployment interruption.** The [release monitor](handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) recorded six HTTP 502 responses in 39 requests with the previous settings. The next monitored release will exercise the [saved rolling settings](backend/rolling-releases.md).
+
+## Rolling release preparation
+
+**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The environment used one minimum instance and updated all targets at once. Two settings changes rolled back during the stack update. The operator saved `/health/ready` directly on the target group while Beanstalk still declared `/`. The December 3 configuration update reconciled both paths and saved the rolling settings.
+
+## Five hosted QA rounds
+
+**Verified result, December 3 UTC.** [Release 1036c8f and five repeatable checks](handoffs/2026-12-03-five-round-hosted-qa.md) supersede the earlier review and pending-hosted notes below for inquiry follow-up, repeat submissions, staff totals, page drafts and field recovery. All six release runs passed. AWS reported Ready / Green and RDS available. Both synthetic inquiry batches were archived and all four testers disabled. The hosted consent list was empty. Withdrawal and linked-copy checks used local fixtures only. Two brief HTTP 502 interruptions recovered after reload. [Release and rollback](handoffs/2026-12-03-five-round-hosted-qa.md#release-history-and-rollback)
+
+## Repeat inquiry contact fix under review
+
+Two concurrent requests reproduced duplicate contacts. With the fix, six local browser submissions shared one contact while retaining six conversations. Hosted verification is pending. [CRM01 evidence](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+
+## Field app entry under review
+
+The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
 
 ## Wednesday FigJam evidence · December 2, 2026
 
@@ -880,6 +930,10 @@ For future migrations Daniel uses the dedicated `intex/migrations/daniel-live` s
 The owner reported installing the 35 operational migrations through `101_android_pairing.sql` in private RDS, preserving staff accounts and sessions. Live database readiness and staff setup both returned ready. The latest observed successful GitHub deployment was `9434dff`; `INTEX_AUTO_DEPLOY` is enabled.
 
 The team CRUD integration branch imports the applied migration sources and grant map, adds a shared query/transaction and staff authorization path, removes runtime staff DDL and default seeding, and adds PostgreSQL 18 PR checks. The disposable database matched all 35 digests, 118 tables, 728 columns, 223 foreign keys and 27 views. HTTP CRUD, rejection cases, rollback, frontend build and ZIP contents passed locally. The branch awaits review and production verification. See the [contributor guide](backend/aws-intex-db-integration.md) and [work log](ai-work-log.md#2026-12-02t231000z--seth--team-database-crud).
+## 2026-12-02 — Work With Us vertical slice
+
+The Work With Us branch connects the existing inquiry form and staff inbox to the running schema contract. The local PostgreSQL 18 API and live-mode DOM checks covered create, view, status update and archive with synthetic data and the restricted runtime login. Production still requires the custom hostname’s HTTPS certificate and listener. See the [release handoff](handoffs/2026-12-02-work-with-us-crud.md).
+
 
 ## 2026-12-03T01:12:10Z - Live database build verified
 
@@ -915,12 +969,76 @@ Verified during the December 2 check that the production staff setup endpoint re
 
 **Verified locally.** The staff entry change passed all 24 prototype verification suites and the Chromium staff task test against disposable PostgreSQL. The browser covered cookie restoration in another tab, sign-in, sign-out, revoked sessions and protected bookmarks. See the [work log](ai-work-log.md#2026-12-03t033921z-daniel-staff-login-redirect) for release verification.
 
+## Private field practice
+
+**Verified locally.** Two dedicated staff Editors can exercise text-only delivery and review in a private project after Admin setup. The normal field mappings remain separate. See [access and recovery](handoffs/field-training-access.md). The course release still needs hosted verification.
+
+## Hosted field training verified
+
+**Verified December 2, Mountain time.** The recorder and reviewer independently reopened the same private Education visit, approval and reason on `c83a4e5`. Both practice accounts are disabled and their pairing is retained. The six archived test inquiries survived the deployment. General field operations and media delivery remain open. [Access guide](handoffs/field-training-access.md) · [Live evidence and remaining review work](handoffs/2026-12-02-live-backend-audit.md#hosted-field-training-verified)
+
+**Receipt follow-up, verified locally.** In the [field app](handoffs/field-training-access.md#send-and-review), a matching saved receipt marks the visit delivered across offline reloads. Only outstanding versions count toward Review & send. Deployment remains pending.
+
 ## Direct staff login is live
 
 **Verified result, 2026-12-03T03:46:01Z.** The published [staff login](https://solomonriseandcare.1-06.is404.net/#/login) opens the employee form for signed-out visitors. A fresh `SRCAdmin` login and a second visit with that session both went directly to Staff overview. [Release and browser verification](ai-work-log.md#2026-12-03t034601z-daniel-live-staff-entry).
 
 **Verified follow-up.** A staff tab left open across the release could still show the old confirmation screen. Reloading that tab preserved its session and opened Staff overview automatically. [Browser reproduction](ai-work-log.md#2026-12-03t040243z-daniel-stale-staff-tab).
 
+## Integrated inquiry branch verification
+
+The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) records the integrated inquiry, field and employee-login verification. Local PostgreSQL and a separate staff browser verified intake, status change, archive and retained history. Deployment and hosted receipt matching remain open.
+
+## Inquiry staff follow-up under review
+
+**Verified locally.** The database inbox now supports assigning or clearing an owner, dated staff notes and additional contacts in the [CRM review branch](handoffs/2026-12-02-work-with-us-crud.md#staff-follow-up). A separate Editor session read the Admin’s changes. Viewer detail stayed restricted. Repeated requests, concurrent edits, archival and readback passed with disposable PostgreSQL. The overdue flag cleared across staff sessions only when the tester explicitly recorded a manual reply. Review and hosted acceptance remain open.
+
 ## December 2 live backend audit
 
 **Verified result.** Staff accounts, roles and sessions persisted across independent browsers on hosted release `76482e6`. All six public inquiry types disappeared on reload, as did staff follow-up, published page and site-setting edits, and a simulated consent withdrawal. The field recorder retained its draft on one device. The server declined submission and review while the connection was disabled. Both synthetic staff accounts were disabled after testing. The acceptance checks and remaining limits are in the [live backend audit](handoffs/2026-12-02-live-backend-audit.md).
+
+## December 2 inquiry and field patch verification
+
+**Verified result.** The [inquiry integration](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/31) and [staff field shortcut](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30) passed local browser checks. The inquiry test verified the expected rows in disposable PostgreSQL. Both pull requests are open for review. The [audit handoff](handoffs/2026-12-02-live-backend-audit.md#patch-handoff) records the branch results and the pending hosted checks.
+
+## Staff overview and account under review
+
+**Verified locally on December 2.** The overview counts active volunteer, donor and overdue inquiries in PostgreSQL, including records beyond one inbox page. It shows when totals cannot load and lets staff retry. Settings opens the signed-in employee’s profile. These changes are in review and have no effect on the deployed site yet.
+
+## December 2 offline field draft loss
+
+**Verified result.** The recorder shipped on release `76482e6` retained one of four records after repeated **+ New** saves offline. Selecting **Start another record** when the previous draft appeared preserved all four. The local field patch preserved all four drafts and the compressed photo through ordinary **+ New** saves. The inquiry branch also passed checks for all six inquiry types. Hosted acceptance remains pending. [Reproduction and verification](handoffs/2026-12-02-live-backend-audit.md#offline-field-retest)
+
+## December 2 live inquiry and offline recorder release
+
+**Verified result.** Hosted build `9f3fbf5` retained all six inquiry types across reloads, staff status changes and archive. All four field draft types, zero values and a synthetic photo survived offline reload. The staff shortcut opens the recorder. Field delivery and review remain disabled, while website publishing, consent changes and mentorship still reset on reload. The dashboard and email workflows remain unfinished. [Release and browser evidence](handoffs/2026-12-02-live-backend-audit.md#hosted-release-follow-up)
+
+## 2026-12-03T04:46:00Z — Hosted website drafts and publishing
+
+**Verified locally.** The [website editor branch](handoffs/2026-12-03-hosted-page-publishing.md) lets Admins and Editors save private page revisions, reopen them and publish to independent visitors. The hosted build passed disposable PostgreSQL and separate Chrome visitor checks. Shared website settings, navigation and footer publication also passed local staff and visitor checks. Source-linked page editing and production verification remain open.
+
+## Website image consent under review
+
+**Verified locally.** Admins can review and withdraw existing non-field media grants on the [consent branch](handoffs/2026-12-03-media-consent.md). A second Admin saw the recorded action, and reloading and republishing the linked historical revision left it unavailable to visitors. Storage access, external cache handling and hosted acceptance remain open. Field and licensed-library controls remain separate.
+
+**Linked pages, verified locally.** The [combined editor and consent check](handoffs/2026-12-03-media-consent.md#linked-page-copies) caught an ordinary duplicate losing its media link. Linked pages are now read-only in the editor. Copies of unlinked pages still publish after a separate save and review.
+
+### Field recovery after Trash
+
+**Verified locally.** [An unchanged restored visit](handoffs/field-training-access.md#recover-a-delivered-visit) now retains its receipt through offline reload. No server request is needed to recover it. Hosted verification is pending.
+
+## Consent exercise under review
+
+**Verified locally.** The [one-time Admin exercise](handoffs/2026-12-03-consent-practice.md) retained its withdrawal on reload and removed the text page from independent visitor reads. Hosted verification and direct file revocation remain open.
+
+## Field review shortcut under review
+
+**Verified locally.** [Pending field visits](handoffs/2026-12-03-field-queue-filter.md) now excludes completed decisions from the connected queue. Chrome and PostgreSQL checks retained the full decision history in the ordinary view. Hosted verification remains open.
+
+**Field count, verified locally.** The [Staff overview](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) counts all pending visits visible to linked staff, even when the list reaches its 100-row limit. A missing link or failed load no longer resembles an empty queue. Hosted verification remains open.
+
+## Inquiry source fix under review
+
+**Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
+
+**Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.

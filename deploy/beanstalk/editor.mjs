@@ -1,0 +1,222 @@
+import { existsSync } from 'node:fs';
+import { actorId } from './database.mjs';
+import { practicePath, readPracticePage } from './consent-practice.mjs';
+import { registerMediaConsent } from './consents.mjs';
+
+// The release ZIP carries the same TypeScript document rules used by the canvas.
+const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
+const { blankSection, initialEditor, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { staticEditorPages } = await import(source + 'registryData.ts');
+const builtins = { ...initialEditor(), ...staticEditorPages() };
+const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
+const originalRoutes = new Map(Object.values(builtins).map(page => [page.published.meta.slug, page.id]));
+
+class EditorError extends Error {
+  constructor(status, code) { super(code); this.status = status; }
+}
+
+async function availableImages(query) {
+  const result = await query(`SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
+    AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`);
+  return result.rows.map(row => row.image_key);
+}
+
+function validate(id, document, images) {
+  if (id === '_website') {
+    if (validateSite(document).length) throw new EditorError(422, 'invalid_settings');
+    return;
+  }
+  if (!safeIdentifier(id) || (!Object.hasOwn(builtins, id) && !id.startsWith('page-')) ||
+      !document?.meta || !document.template || validatePage(document).length ||
+      Buffer.byteLength(JSON.stringify(document)) > 80000) throw new EditorError(422, 'invalid_page');
+  const { slug, archived } = document.meta;
+  if (reserved.has(slug) || (originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
+      (id === 'home' && (slug !== '/' || archived)) ||
+      (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
+  for (const section of document.sections) {
+    if (section.image && !images.includes(section.image)) throw new EditorError(422, 'unavailable_image');
+    if (section.kind !== 'builtin') continue;
+    const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);
+    if (!original || JSON.stringify(original.fields) !== JSON.stringify(section.fields) ||
+        (['accountability', 'evidence'].includes(section.slot) || document.template === 'impact') &&
+        (section.title !== undefined || section.body !== undefined ||
+         Object.values(section.elements ?? {}).some(item => item.text !== undefined || item.href !== undefined))) {
+      throw new EditorError(422, 'protected_content');
+    }
+  }
+}
+
+const aliases = `ARRAY(SELECT address FROM editor_address a WHERE a.content_page_id=c.content_page_id
+  AND a.was_published ORDER BY address)`;
+
+// Only approved public revisions are eligible. An archived or withdrawn replacement
+// also suppresses the original built-in route, without returning its document.
+async function publicPage(query, path, images) {
+  const { rows } = await query(`SELECT c.editor_key AS id, c.archived_at, r.body, ${aliases} AS aliases
+    FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
+    WHERE c.editor_key IS NOT NULL AND EXISTS (
+      SELECT FROM content_revision cr JOIN publication p USING(content_revision_id)
+      WHERE cr.content_page_id=c.content_page_id)`);
+  const hidden = [];
+  const destinations = new Set(Object.values(builtins).filter(item => !item.published.meta.archived)
+    .map(item => item.published.meta.slug));
+  let site = null;
+  let page = null;
+  for (const row of rows) {
+    const document = row.body && JSON.parse(row.body);
+    if (row.id === '_website') {
+      if (!row.archived_at && document && !validateSite(document).length) site = document;
+      continue;
+    }
+    if (row.archived_at || !document || document.meta.archived ||
+        document.sections.some(item => item.image && !images.includes(item.image))) {
+      if (Object.hasOwn(builtins, row.id)) {
+        hidden.push(row.id);
+        destinations.delete(builtins[row.id].published.meta.slug);
+      }
+      continue;
+    }
+    destinations.add(document.meta.slug);
+    for (const alias of row.aliases) destinations.add(alias);
+    if (document.meta.slug === path || row.aliases.includes(path)) page = { id: row.id, document };
+  }
+  if (!page && path === practicePath) page = await readPracticePage(query);
+  return { page, hidden, site, destinations: [...destinations] };
+}
+
+// Keep attribution aligned with public navigation, including published aliases.
+// Draft, archived, withdrawn and exercise-only routes are absent from this list.
+export async function isPublishedDestination(query, path) {
+  const { destinations } = await publicPage(query, null, await availableImages(query));
+  return destinations.includes(path);
+}
+
+// Any historical attachment requires source-aware editing, including a restore or copy.
+const linkedHistory = `EXISTS (
+  SELECT FROM content_revision cr WHERE cr.content_page_id=c.content_page_id AND (
+    EXISTS (SELECT FROM content_media WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_source WHERE content_revision_id=cr.content_revision_id) OR
+    EXISTS (SELECT FROM content_field_release WHERE content_revision_id=cr.content_revision_id))
+)`;
+
+async function drafts(query, id = null) {
+  const { rows } = await query(`SELECT c.editor_key AS id, c.editor_custom AS custom,
+    c.editor_version AS version, ${linkedHistory} AS linked, ${aliases} AS aliases, r.body AS published,
+    r.version_no AS "publishedRevision", history.revisions
+    FROM content_page c LEFT JOIN safe_public_content r USING(content_page_id)
+    CROSS JOIN LATERAL (
+      SELECT json_agg(item ORDER BY item.id) AS revisions FROM (
+        SELECT cr.version_no AS id, cr.created_at AS at, person.full_name AS actor, cr.body AS document
+        FROM content_revision cr JOIN account a ON a.account_id=cr.author_account_id
+        JOIN person ON person.person_id=a.person_id WHERE cr.content_page_id=c.content_page_id
+        ORDER BY cr.version_no DESC LIMIT 10
+      ) item
+    ) history
+    WHERE c.archived_at IS NULL AND c.editor_key IS NOT NULL
+      AND (CASE WHEN $1::text IS NULL THEN c.editor_key <> '_website' ELSE c.editor_key=$1 END) ORDER BY c.content_page_id`, [id]);
+  return rows.map(row => ({ ...row, published: row.published && JSON.parse(row.published),
+    revisions: row.revisions.map(item => ({ ...item, document: JSON.parse(item.document) })) }));
+}
+
+async function reserve(query, id, address, published) {
+  const result = await query(`INSERT INTO editor_address(address,content_page_id,was_published) VALUES($1,$2,$3)
+    ON CONFLICT(address) DO UPDATE SET was_published=editor_address.was_published OR excluded.was_published
+    WHERE editor_address.content_page_id=excluded.content_page_id`, [address, id, published]);
+  if (!result.rowCount) throw new EditorError(409, 'address_taken');
+}
+
+async function lockEditable(query, id, version) {
+  const { rows: [page] } = await query(`SELECT c.content_page_id, c.editor_version, ${linkedHistory} AS linked
+    FROM content_page c WHERE c.editor_key=$1 AND c.archived_at IS NULL FOR UPDATE`, [id]);
+  if (!page || page.editor_version !== version) throw new EditorError(409, 'stale_page');
+  if (page.linked) throw new EditorError(409, 'linked_page');
+  return page.content_page_id;
+}
+
+async function writePage(query, req, publish, images) {
+  const { id } = req.params;
+  const settings = id === '_website';
+  const { version, document, copySource } = req.body ?? {};
+  const allowedFields = publish ? ['version', 'revision'] : ['version', 'document'];
+  if (!publish && !settings && version === 0) allowedFields.push('copySource');
+  if (!Number.isSafeInteger(version) || (publish && version === 0) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
+    throw new EditorError(422, 'invalid_page');
+  if (!publish) validate(id, document, images);
+  // Serialize menu publication and page availability changes in the same transaction.
+  if (publish) await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
+  if (!version && !publish) {
+    // Count under the same creation lock as the local editor, including the built-in routes.
+    await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms'))");
+    if (copySource !== undefined) {
+      if (!safeIdentifier(copySource?.id) || copySource.id === '_website' || !Number.isSafeInteger(copySource.version) ||
+          copySource.version < 1 || Object.keys(copySource).length !== 2) throw new EditorError(422, 'invalid_page');
+      // A source may have acquired a media or field link since the canvas opened.
+      await lockEditable(query, copySource.id, copySource.version);
+    }
+    const { rows: [count] } = await query('SELECT count(*)::int AS total FROM content_page WHERE editor_custom AND archived_at IS NULL');
+    if (!settings && !Object.hasOwn(builtins, id) && count.total + originalRoutes.size >= 40) throw new EditorError(409, 'page_limit');
+    await query(`INSERT INTO content_page(slug,editor_key,editor_custom,page_kind,created_at)
+      VALUES($1,$2,$3,'page',now())`, ['@draft/' + id, id, !settings && !Object.hasOwn(builtins, id)]);
+  }
+  const pageId = await lockEditable(query, id, version || 1);
+  const { rows: [latest] } = await query(`SELECT content_revision_id,version_no,body FROM content_revision
+    WHERE content_page_id=$1 ORDER BY version_no DESC LIMIT 1`, [pageId]);
+  const actor = await actorId(query, req.session.user);
+  if (publish) {
+    if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');
+    const saved = JSON.parse(latest.body);
+    validate(id, saved, images);
+    if (settings) {
+      const { destinations } = await publicPage(query, null, images);
+      if (unavailableLinks(saved, destinations).length) throw new EditorError(422, 'unpublished_link');
+    } else {
+      if (Object.hasOwn(builtins, id)) await reserve(query, pageId, builtins[id].published.meta.slug, true);
+      await reserve(query, pageId, saved.meta.slug, true);
+      await query('UPDATE content_page SET slug=$2 WHERE content_page_id=$1', [pageId, saved.meta.slug]);
+    }
+    await query(`INSERT INTO publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+      SELECT $1,coalesce(max(event_no),0)+1,'publish',$2,clock_timestamp() FROM publication WHERE content_revision_id=$1`,
+      [latest.content_revision_id, actor]);
+    if (!(await query('SELECT FROM safe_public_content WHERE content_revision_id=$1', [latest.content_revision_id])).rowCount)
+      throw new EditorError(422, 'protected_content');
+  } else {
+    if (!settings) {
+      await query('DELETE FROM editor_address WHERE content_page_id=$1 AND NOT was_published AND address<>$2', [pageId, document.meta.slug]);
+      await reserve(query, pageId, document.meta.slug, false);
+    }
+    await query(`INSERT INTO content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+      VALUES($1,$2,$3,$4,$5,clock_timestamp())`, [pageId, (latest?.version_no ?? 0) + 1, settings ? 'Website settings' : document.meta.label, JSON.stringify(document), actor]);
+  }
+  if (version) await query('UPDATE content_page SET editor_version=editor_version+1 WHERE content_page_id=$1', [pageId]);
+  return (await drafts(query, id))[0];
+}
+
+export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false,
+  practiceEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' && process.env.FIELD_CONNECTION_ENABLED !== 'true' } = {}) {
+  const roles = ['Admin', 'Editor'];
+  const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
+    ? next() : fail(res, 426, 'https_required');
+  registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
+  const handle = action => wrap(async (req, res) => {
+    try {
+      const result = await db.transaction(async query => {
+        if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        await query('SET LOCAL search_path = pg_catalog, src_course');
+        return action(query, req, await availableImages(query));
+      });
+      res.json(result);
+    } catch (error) {
+      if (error instanceof EditorError) return fail(res, error.status, error.message);
+      if (error.code === '23505') return fail(res, 409, 'stale_page');
+      throw error;
+    }
+  });
+  router.get('/public/pages', handle((query, req, images) => publicPage(query, req.query.slug, images)));
+  router.get('/pages', secure, requireStaff({ roles }), handle(async (query, _req, images) => {
+    const { destinations } = await publicPage(query, null, images);
+    return { pages: await drafts(query), site: (await drafts(query, '_website'))[0] ?? null, destinations, images };
+  }));
+  const change = requireStaff({ roles, write: true });
+  router.post('/pages/:id/draft', secure, change, handle((query, req, images) => writePage(query, req, false, images)));
+  router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
+}
