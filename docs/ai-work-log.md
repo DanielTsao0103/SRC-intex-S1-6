@@ -1790,3 +1790,7 @@ Dan requested broader regression testing. Codex reproduced an approved visit app
 ## 2026-12-03T06:17:06Z-daniel-inquiry-sources
 
 Dan requested broader regression testing. Codex confirmed that the hosted form supplied the right page but PostgreSQL marked both About and a new page as direct entries. Branch `daniel/functional-regressions` now uses the editor’s published destinations for new inquiries and preserves older receipt matching. [Chrome and database checks](handoffs/2026-12-03-inquiry-sources.md), [decision](decisions.md#inquiry-page-attribution) and [status](status.md#inquiry-source-fix-under-review) record the result. All 12 local feature checks passed. The release owner still needs to review and verify the hosted workflow.
+
+## 2026-12-03T06:35:33Z-daniel-field-count
+
+Dan requested continued backend QA. Codex added a linked staff count to the overview on `daniel/functional-regressions` using the same scope as the pending queue. [Evidence](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the 101-visit check, Chrome retry and explicit unlinked states. Local verification passed. The release owner should verify with the designated training pair after review.

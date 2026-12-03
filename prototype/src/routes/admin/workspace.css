@@ -118,6 +118,8 @@
 .staff-site .admin-metrics h2 { font-size: 1rem; line-height: 1.4; }
 .staff-site .admin-metrics h2 a { color: var(--workspace-blue); text-decoration-thickness: 1px; text-underline-offset: .18em; }
 .staff-site .admin-metrics h2 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+/* Keep the refresh action above the card's full-size queue link. */
+.staff-site .admin-metrics .field-count-refresh { position: relative; z-index: 1; align-self: flex-start; margin-top: .5rem; }
 .staff-site .admin-metrics .admin-panel:focus-within { outline: 3px solid #15599b; outline-offset: 2px; }
 .staff-site .admin-metrics .admin-count { margin: .2rem 0 0; font-size: 2rem; line-height: 1.15; }
 .staff-site .workspace-settings-shortcut { display: inline-flex; align-items: center; padding: 0 .45rem; color: var(--workspace-blue); }
