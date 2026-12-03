@@ -837,3 +837,13 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 **Daniel/team decision.** Build the confirmation and optional follow-up for all website inquiries, with a two-second send target and an editable suggestion of who the sender represents. This advances the [earlier proposal](#december-3-partnership-follow-up-proposal).
 
 **Implementation choices for review.** Keep a single form and the original inquiry together. Start SES delivery after the database commit so the response never waits for AI. Use fixed, topic-specific wording and a seven-day invitation. Staff still review generated replies. [Local results and remaining launch decisions](handoffs/2026-12-03-inquiry-email-plan.md#local-implementation) include the unverified delivery target and sender setup. No production change was approved here.
+
+## December 3 editor save and publication checks
+
+**Confirmed direction from Daniel, CMS01.** Staff need assurance that edits survive reload and reach the actual website only when published. Preserve Ivy’s public design and the existing review rules.
+
+**Implementation decision.** Check the saved page or shared settings after PostgreSQL commits, then separately verify publication through the same public read used by visitors. Match the document and version rather than trusting the response status. Never replay an uncertain write. A missing public confirmation permits a read-only check. If both the publish response and the private recovery read fail, reload before publishing again because the browser may hold an older revision. [Staff instructions](../prototype/EDITOR-GUIDE.md#verify-a-save-or-publication).
+
+## December 3 published header links
+
+Use the same published destination check for the header button and its menu entry. Keep the saved link in website settings so it can reappear when the destination is published again. In the editor, let the header scroll out of the way of selection handles. Preview keeps the visitor layout. [Verification](ai-work-log.md#2026-12-03t214140z-daniel-editor-header).

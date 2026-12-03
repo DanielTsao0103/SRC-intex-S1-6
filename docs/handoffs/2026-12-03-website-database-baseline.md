@@ -74,3 +74,18 @@ An open 1280 px browser context picked up release and withdrawal on the 30-secon
 - Build the donation total from verified receipts, with refund, dispute, currency and reporting-period rules. Reconcile the public total to an approved receipt ledger.
 - Define which inquiries belong in the public aggregate and exclude spam and synthetic entries. Keep staff queue measurements and submitter details private. Define a release cadence suited to the privacy of small counts.
 - Keep the new public aggregates independent of the staff dashboard. Refresh them within a bounded interval and preserve empty and error states. Ticker delivery remains open.
+
+## AWS release and Education browser receipt
+
+PR #75 merged at `32406e99dd9e` and the [Beanstalk workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712) passed on December 3. The `intex-web` environment reported Ready/Green for `gh-32406e99dd9ec18eaf3cfb8f8ddf9ccdea070e01-47205437712-1`. Public database readiness returned `ready` and staff setup returned `ready` with `code: null`. Enhanced health briefly lagged during instance rotation and returned to Green at the configured one-instance capacity. The prior Beanstalk version was `gh-758e53fb9d416700b0d0d36238ff9073cd88a3d7-47202458515-1`.
+
+A fresh visitor tab showed the empty Education results and count messages. The deployed public API at `/api/v1/public/field/results?pillar=EDU` returned the following redacted aggregate.
+
+| Field | Deployed API value |
+| --- | --- |
+| `asOf` | `null` |
+| `hasServiceObservations` | `false` |
+| `serviceInstances` | `0` |
+| Released Education entries | `0` |
+
+The browser showed the missing-count state. The zero is the API’s empty-set sum. The deployed approval projection returned no individual observation for a row match. Independent SQL remains open: the workstation timed out on the private database socket, and the existing VPC CloudShell could not reach its credential-service and TLS certificate prerequisites. Production data and access settings were untouched. The earlier PostgreSQL 18.6 receipt above covers the populated synthetic case in isolation.

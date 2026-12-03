@@ -4,7 +4,7 @@
 
 **December 3 · Operational field sync enabled.** School Fee Support is available under Education. Ivy and Drew have matching field access and need to enroll their authenticators before the first hosted capture and review.
 
-**December 3 · Education API and PostgreSQL acceptance.** PR #75 removes the bundled enrollment figure and refreshes released Education service instances from PostgreSQL. A labeled synthetic observation passed normal API capture, independent approval and release, fresh Chrome readback, redacted SQL comparison, and withdrawal in isolated PostgreSQL 18.6. [Evidence and site-wide follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance). AWS deployment and the donation and inquiry tickers remain open.
+**December 3 · Education release live on AWS.** PR #75 deployed as `32406e9`. Beanstalk returned Ready/Green and the fresh browser matched the PostgreSQL-backed API’s empty result. [AWS receipt](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt). A populated production record and independent SQL match are still unverified.
 
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open.
 
@@ -1134,3 +1134,11 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 inquiry email readiness
 
 **Verified result.** The live staff Email page reported manual follow-up and unconfigured AI. Project SES in Northern California showed sandbox access and zero sender identities. The database queue design and local sending prototype provide a starting point. Daniel and SR&C still need to confirm a sender domain, reply inbox and form wording. See the [rollout proposal and checks](handoffs/2026-12-03-inquiry-email-plan.md).
+
+## December 3 editor save and publication checks
+
+**Verified locally.** A draft save checks the committed PostgreSQL revision. A separate public read verifies the published document. Interrupted responses, differing documents, private reload, public rendering and recovery are covered by the [editor tests](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks). These checks cover the editor portion of the [website database baseline](handoffs/2026-12-03-website-database-baseline.md). Built-in pages can still use templates before their first publication. See the [work log](ai-work-log.md#2026-12-03t212500z-daniel-editor-save-proof) and the associated PR for the separate AWS result.
+
+## December 3 published header links
+
+**Verified locally.** After a published destination is archived, the header action and menu both hide that link. A staff preview can still show a draft destination. The [work log](ai-work-log.md#2026-12-03t214140z-daniel-editor-header) distinguishes isolated database and browser checks from the live release.

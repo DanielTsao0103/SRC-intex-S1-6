@@ -11,7 +11,6 @@ const { blankSection, homePictures, imageReferences, initialEditor, isUploadId, 
   retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
-const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
 const originalRoutes = new Map(Object.values(builtins).map(page => [page.published.meta.slug, page.id]));
 
 class EditorError extends Error {
@@ -47,7 +46,7 @@ async function validate(query, id, document, images, { privateDraft = false } = 
       !document?.meta || !document.template || validatePage(document).length ||
       Buffer.byteLength(JSON.stringify(document)) > 80000) throw new EditorError(422, 'invalid_page');
   const { slug, archived } = document.meta;
-  if (reserved.has(slug) || (originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
+  if ((originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
       (id === 'home' && (slug !== '/' || archived)) ||
       (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
   // Only a private draft can retain a shipped template photo in its original
@@ -270,19 +269,32 @@ async function writePage(query, req, publish, images) {
   return (await drafts(query, id))[0];
 }
 
+/** Check the committed revision, even if another editor has since saved a newer one. */
+async function confirmDraft(query, req, saved) {
+  const revision = saved.revisions.at(-1);
+  const { rows: [stored] } = await query(`SELECT r.body FROM src_course.content_page c
+    JOIN src_course.content_revision r USING (content_page_id)
+    WHERE c.editor_key=$1 AND r.version_no=$2`, [req.params.id, revision.id]);
+  // A no-op save can have different JSON key ordering. An uncertain result uses
+  // the existing 503 recovery path so the browser can check without writing twice.
+  if (!stored || !isDeepStrictEqual(JSON.parse(stored.body), req.body.document))
+    throw new Error('Draft readback did not match the submitted document');
+}
+
 export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false,
   practiceEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' && process.env.FIELD_CONNECTION_ENABLED !== 'true' } = {}) {
   const roles = ['Admin', 'Editor'];
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
-  const handle = (action, { needsImages = true, binary = false, status = 200 } = {}) => wrap(async (req, res) => {
+  const handle = (action, { needsImages = true, binary = false, status = 200, afterCommit } = {}) => wrap(async (req, res) => {
     try {
       const result = await db.transaction(async query => {
         if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
         await query('SET LOCAL search_path = pg_catalog, src_course');
         return action(query, req, needsImages ? await availableImages(query) : undefined);
       });
+      if (afterCommit) await afterCommit(db.query, req, result);
       if (binary) {
         if (!result) return fail(res, 404, 'unavailable_image');
         return res.type(result.type).set('X-Content-Type-Options', 'nosniff').send(result.bytes);
@@ -314,6 +326,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   { needsImages: false, binary: true });
   router.get('/pages/images/:id', secure, requireStaff({ roles }), imageRoute());
   router.get('/public/images/:id', imageRoute(publicPages));
-  router.post('/pages/:id/draft', secure, change, handle((query, req, images) => writePage(query, req, false, images)));
+  router.post('/pages/:id/draft', secure, change, handle(
+    (query, req, images) => writePage(query, req, false, images), { afterCommit: confirmDraft }));
   router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
 }

@@ -2197,6 +2197,18 @@ Daniel asked Codex how to acknowledge inquiries, gather more partnership details
 
 Seth approved enabling operational field access for his existing Editor account to test School Fee Support under Education. Verified the existing staff-to-domain subject, enabled the matching Editor role through the owner path, and recorded an audit event. PR #77 merged the approved mapping. Beanstalk readback on 92fc5e4 confirmed Ready/Green and the intended mapping alongside the existing two staff mappings. Seth still needs to complete personal field MFA and submit the test visit for independent review.
 
+## 2026-12-03T21:25:00Z-daniel-editor-save-proof
+
+Daniel asked Codex to refine the editor and prove that a saved change reaches the database and the published website. Daniel owns CMS01 on [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload). Codex and independent reviewers used `daniel/editor-save-proof`.
+
+**Decision and implementation.** Follow [Workflow C](prd-readable.md) with [two separate checks](decisions.md#december-3-editor-save-and-publication-checks). The Beanstalk editor reads back the committed revision. The client checks returned content, keeps new history empty until save, explains uncertain publication and offers safe recovery. Preview and public rendering now use the same template when a page is renamed or copied. No database migration or permission change.
+
+**Verified locally.** The [test handoff](handoffs/2026-12-03-hosted-page-publishing.md#december-3-receipt-checks) covers database and browser failures, independent visitor checks and the limits of this proof. [Current status](status.md#december-3-editor-save-and-publication-checks). The release owner will attach deployment status, a reversible hosted QA publication and cleanup evidence to the PR. A release does not publish staff drafts. Physical-device and human acceptance remain with the team.
+
+## 2026-12-03T21:29:38Z-seth-education-aws-release
+
+Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work-log conflict, reran the four PR checks, merged `32406e9` and followed [the successful AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712). **Verified:** exact Beanstalk version Ready/Green, database and staff readiness, and a fresh browser matching the zero released Education entries returned by the live API. **Open:** independent restricted SQL and a populated production record match. Private CloudShell’s service calls and the workstation’s private PostgreSQL connection timed out. No production data or access settings were edited. See the [AWS release evidence](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt) and [status](status.md).
+
 ## 2026-12-03T21:31:15Z-daniel-inquiry-confirmations
 
 **Daniel/team request.** Daniel asked Codex to build and show immediate confirmations, a shared form and AI-assisted participant selection. He requested a two-second send target. On `daniel/inquiry-email-plan`, local implementation `e9d3483` and reconciliation `197e6c2` incorporate main through `32406e9`. This continues the [original planning record](#2026-12-03t205126z-daniel-inquiry-email-plan).
@@ -2206,3 +2218,11 @@ Seth approved enabling operational field access for his existing Editor account 
 **Verified locally.** The installer consistency check, fresh PostgreSQL catalog and runtime verification passed with 38 migrations and 122 application tables. All 33 integration and related tests, four AI tests, three Cognito tests, 26 website suites and the hosted-mode build passed. Six synthetic requests reached local confirmation capture in 7–16 ms. A separate HTTPS browser run took 40 ms from click to capture, followed the link, submitted a university response, checked repeat access and staff readback and checked widths from 320 to 1360 pixels. The offline preview opened all six email variants and allowed changing university to individual and submitting. The tests used simulated SES and AI, with no external mail.
 
 **Pending.** Daniel and SR&C need to confirm sender, reply and staff addresses and wording. Database and AWS owners need to review migration 104, sender verification, SES production access, feedback handling and deployment. Real timing, live AI, direct inbox intake, assistive technology, email-client rendering and physical-device acceptance remain unverified. Branch and Trello progress remain local. No shared migration, release or live send occurred.
+
+## 2026-12-03T21:41:40Z-daniel-editor-header
+
+Daniel asked Codex to verify the path from the editing workshop to the public website. On `daniel/editor-header-compatibility`, Codex checked the new header from `b4f3c1e` against the [CMS01 publishing work](#2026-12-03t212500z-daniel-editor-save-proof). Daniel owns [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload).
+
+**Reproduced and fixed.** The header button stayed visible after the linked page left the published destinations. The menu already hid it. Both now use [the same visibility rule](decisions.md#december-3-published-header-links). Editing scrolls the header out of the way while preview retains the live sticky header. The logo test selects the actual editor picture slot.
+
+**Evidence.** The archived-link assertion failed on the prior implementation and passed after the fix. All 27 project suites passed. A disposable PostgreSQL fixture covered private logo and page drafts, publication, independent desktop and phone views, and restoration. Local public recovery passed at 320, 390 and 1280 pixels. See [status](status.md#december-3-published-header-links). Daniel and Codex will record the AWS release and reversible live test on the PR. No schema, permission or homepage content changes.

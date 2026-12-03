@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
 
 ASSETS = Path(__file__).resolve().parents[1] / 'public'
-HEADER = '.site-header > .logo'
+HEADER = '[data-site-picture="header-logo"]'
 HERO = '[data-section-id="hero"] img[data-edit-id="field-image"]'
 PILLAR = 'img[data-edit-id="pillar-education"]'
 PHOTO_ALT = 'QA aerial view of Uepi in the Solomon Islands'
