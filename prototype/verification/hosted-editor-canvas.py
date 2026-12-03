@@ -272,6 +272,8 @@ def check(browser: Browser, origin: str) -> None:
     intro = frame.locator('[data-section-id=intro]')
     expect(intro).to_be_in_viewport()
     intro.locator('[data-edit-id=field-title]').click()
+    expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'canvas')
+    page.get_by_role('button', name='Edit', exact=True).click()
     expect(text).to_be_visible()
     expect(page.locator('.inspector-heading h2')).to_be_focused()
     assert not errors, errors

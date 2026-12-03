@@ -23,6 +23,7 @@ const slides = (effect: MotionEffect) => effect !== 'fade' && effect !== 'zoom';
 interface Props {
   motion?: ElementMotion;
   disabled: boolean;
+  direct: boolean;
   change: (value?: ElementMotion, phase?: keyof ElementMotion) => void;
   defaultPath?: MotionPath;
   targets: (phase: keyof ElementMotion) => MotionTarget[];
@@ -63,10 +64,22 @@ function NumberField({ name, value, commit }: { name: Timing; value: number; com
   );
 }
 
-export function MotionInspector({ motion, disabled, change, target, targets, showCanvas, showInspector, defaultPath }: Props) {
+export function MotionInspector({ motion, disabled, direct, change, target, targets, showCanvas, showInspector, defaultPath }: Props) {
   const path = motion?.path ?? defaultPath;
   const [pathTab, setPathTab] = useState(!!path);
   const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDetailsElement>(null);
+  function revealPath() {
+    stop.current();
+    setPathTab(true);
+    setOpen(true);
+    if (panel.current) panel.current.open = true;
+    // Scroll only the inspector. The selected item must stay under the pointer.
+    requestAnimationFrame(() => {
+      const sheet = panel.current?.closest('.editor-inspector');
+      if (sheet && panel.current) sheet.scrollTop += panel.current.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+    });
+  }
   const [phase, setPhase] = useState<Phase>(motion?.exit && !motion.enter ? 'exit' : 'enter');
   const step = motion?.[phase];
   const [note, setNote] = useState('');
@@ -154,8 +167,8 @@ export function MotionInspector({ motion, disabled, change, target, targets, sho
   const summary = path ? (path.trigger === 'scroll' ? 'Scroll path' : 'Motion path')
     : motion?.enter && motion.exit ? 'In + out' : motion?.enter ? 'In' : motion?.exit ? 'Out' : 'Default';
   return (
-    <details className="inspector-fold motion-inspector" onToggle={(e) => { setOpen(e.currentTarget.open); if (!e.currentTarget.open) stop.current(); }}>
-      <summary>Animation <span>{summary}</span></summary>
+    <details ref={panel} className="inspector-fold motion-inspector" onToggle={(e) => { setOpen(e.currentTarget.open); if (!e.currentTarget.open) stop.current(); }}>
+      <summary>Animation <span>{open && pathTab && !path ? 'Path' : summary}</span></summary>
       <fieldset disabled={disabled}>
         <legend className="visually-hidden">Element animation</legend>
         <div className="motion-phases" role="group" aria-label="Animation phase">
@@ -163,10 +176,10 @@ export function MotionInspector({ motion, disabled, change, target, targets, sho
           <button type="button" aria-pressed={pathTab} onClick={() => setPathTab(true)}>Path</button>
           <button type="button" aria-pressed={!pathTab && phase === 'exit'} onClick={() => { setPathTab(false); setPhase('exit'); }}>Exit</button>
         </div>
-        {pathTab ? open && (
-          <PathControls path={motion?.path} defaultPath={defaultPath} change={updatePath}
-            target={target} targets={targets} showCanvas={showCanvas} showInspector={showInspector} />
-        ) : (
+        <PathControls path={motion?.path} defaultPath={defaultPath} change={updatePath}
+          visible={open && pathTab} direct={direct && !disabled} reveal={revealPath}
+          target={target} targets={targets} showCanvas={showCanvas} showInspector={showInspector} />
+        {!pathTab && (
         <>
         <label className="editor-field">
           Effect

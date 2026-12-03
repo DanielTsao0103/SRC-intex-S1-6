@@ -100,6 +100,7 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
  useLayoutEffect(()=>{if(target&&!active.current)measure(target);},[editing?.document,target]);
  function begin(event:ReactPointerEvent,sectionId:string,element:HTMLElement,mode:'move'|'resize',edge='se') {
   if(!editing?.inspect||!editing.transform||event.button!==0)return;
+  if (element.ownerDocument.body.dataset.changingPath) return;
   event.preventDefault();event.stopPropagation();cancel.current?.();suppressClick.current=false;
   // preventDefault keeps native links inert but also suppresses focus on click.
   if (event.pointerType !== 'touch') canvasHost(element)?.focus({ preventScroll: true });
@@ -203,7 +204,8 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
   if (!host) return;
   // Only the focused preview region owns these shortcuts. Never intercept typing or tabbing.
   const onKey = (event: KeyboardEvent) => {
-   if (event.target !== host || target.ownerDocument.querySelector('dialog[open]')) return;
+   if (event.target !== host || target.ownerDocument.body.dataset.changingPath ||
+       target.ownerDocument.querySelector('dialog[open]')) return;
    // The host window owns undo/redo. Restore any transient drag before it reads the draft.
    if (isHistoryShortcut(event)) cancel.current?.();
    else selectionKey(event);

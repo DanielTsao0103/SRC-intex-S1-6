@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3, 2026 - Set motion directly on the selected item
+
+**Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
+
 ## December 3, 2026 - Website images and visitor verification
 
 Keep uploaded artwork and photos in a private staff library until an active website or page revision references them. Preserve the separate draft action. Verify the exact publication through the visitor endpoint before confirming success. See [Image editing and publication checks](handoffs/2026-12-03-site-images.md) for limits, review and rollback.

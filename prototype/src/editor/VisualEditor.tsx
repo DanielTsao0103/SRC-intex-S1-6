@@ -309,15 +309,15 @@ function EditorCanvas() {
     setPhotoId(item.id);
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor-media summary')?.focus());
   }
-  function chooseItems(section: string, items: ElementSelection[]) {
+  function chooseItems(section: string, items: ElementSelection[], stayOnCanvas = false) {
     const [first, ...rest] = independent(items);
     setSelectedId(section);
     setElement(first ?? null);
     setAdditional(rest.map(item => item.id));
     setPhotoId(first?.kind === 'image' ? section : null);
-    if (first && narrowCanvas()) setPanel('inspector');
+    if (first && !stayOnCanvas && narrowCanvas()) setPanel('inspector');
   }
-  function selectMany(section: string, items: ElementSelection[], additive: boolean) {
+  function selectMany(section: string, items: ElementSelection[], additive: boolean, stayOnCanvas = false) {
     const row = page.draft.sections.find(s => s.id === section);
     if (!row) return;
     const next = new Map<string, ElementSelection>();
@@ -337,7 +337,7 @@ function EditorCanvas() {
         if (canCombine(peer)) next.set(id, peer);
       }
     }
-    chooseItems(section, [...next.values()]);
+    chooseItems(section, [...next.values()], stayOnCanvas);
   }
   function selectItem(section: string, item: ElementSelection) {
     selectMany(section, [item], false);
@@ -1058,7 +1058,7 @@ function EditorCanvas() {
                 selectionIds,
                 selectMany,
                 toggleElement,
-                selectElement: selectItem,
+                selectElement: (id, item) => selectMany(id, [item], false, !item.screenReaderOnly),
                 editText,
               }}
             >
@@ -1077,7 +1077,10 @@ function EditorCanvas() {
               }}
             />
           )}
-          <p className="canvas-caption">
+          <p className="canvas-caption motion-caption">
+            Drag to set a point. Arrows fine-tune it. Shift moves 10 units. Escape cancels a drag.
+          </p>
+          <p className="canvas-caption layout-caption">
             {!inspect
               ? 'Preview only: navigation stays in the editor.'
               : marquee
@@ -1146,6 +1149,7 @@ function EditorCanvas() {
             <MotionInspector
               key={[pageId, selected.id, element.id].join('/')}
               motion={override?.motion}
+              direct={inspect && !marquee && !inline && !selected.hidden}
               defaultPath={getDefaultPath(pageId, selected.slot, element.id)}
               disabled={!editable}
               showInspector={() => { if (narrowCanvas()) setPanel('inspector'); }}
@@ -1162,7 +1166,7 @@ function EditorCanvas() {
                   if (!node) return [];
                   const motion = selected.elements?.[id]?.motion;
                   const path = motion?.path ?? getDefaultPath(pageId, selected.slot, id);
-                  return [{ node, motion: { ...motion, path } }];
+                  return [{ node, motion: { ...motion, path }, selected: selectionIds.includes(id) }];
                 });
               }}
               showCanvas={() => { if (narrowCanvas()) setPanel('canvas'); }}

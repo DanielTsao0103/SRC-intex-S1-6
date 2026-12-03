@@ -36,8 +36,12 @@ def check(browser: Browser, origin: str) -> None:
     enter = button(page, 'Entrance')
     exit_tab = button(page, 'Exit')
 
-    def select_title() -> None:
+    def select_title(mobile: bool = False) -> None:
         title.click()
+        if mobile:
+            expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'canvas')
+            button(page, 'Edit').click()
+            expect(page.locator('.inspector-heading h2')).to_be_focused()
         if not panel.evaluate('(el) => el.open'):
             panel.locator('summary').click()
 
@@ -151,7 +155,7 @@ def check(browser: Browser, origin: str) -> None:
     print('PASS published entrance, scroll departure, reversal and reduced motion')
     page.set_viewport_size({'width': 390, 'height': 844})
     button(page, 'canvas').click()
-    select_title()
+    select_title(mobile=True)
     enter.click()
     expect(effect).to_have_value('up')
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
