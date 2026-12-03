@@ -109,6 +109,10 @@ Daniel requested a separate staging or local environment for staff phone enrollm
 ## Repeat public submitter matching
 
 **Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+## Complete field workflow and prepared consent release — 2026-12-03T04:18:14Z
+
+**Confirmed Drew direction:** finish all seven checklist areas; no Android phone is available; prepare independently verified consent/guardian-cleared photo publication. **Assistant implementation decision:** retain existing staff identities/pool/roles and immutable capture receipts; use additive owner migrations102/103 for guarded media release and session second-factor state. Keep independent consent verification, review and Admin release separate; approval alone does not replace an existing public version. **Verified local results and limits:** native desktop ten-entry recovery/lost-ACK proof, restricted PostgreSQL journey and six Lighthouse100 screens; production activation/device/manual/restore gates remain open. This supersedes earlier statements that four-type/photo/review/public integration is unimplemented locally, not the earlier dated deployment receipts. [Handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance](backend/field-acceptance.md).
+
 
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
@@ -735,3 +739,7 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 interrupted delivery
 
 Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.
+
+## December 3 — Drew resumed field completion and requested three independent QA rounds
+
+**Confirmed decision — Drew:** resume the paused low-bandwidth field app, follow existing requirements strictly, finish admin/database integration, test adversarially/fix failures and run three independent QA rounds. Supersedes the earlier pause, not owner/device/acceptance gates. **Verified local result:** all three AI rounds completed with reproducible vault/queue/recovery/filter/MFA/backup/logout fixes, separately exercised by parent database/native-browser tests. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md), [audit](verification/2026-12-03-field/independent-review.json), [acceptance](backend/field-acceptance.md). Existing trusted Cognito MFA may satisfy field MFA; password mode retains the seal-key-backed fallback. No production activation, owner migration or physical acceptance is inferred from these results.

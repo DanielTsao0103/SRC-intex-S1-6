@@ -3268,6 +3268,114 @@
       "default_value": null
     },
     {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "account_id",
+      "position": 1,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "sealed_secret",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "enrolled_at",
+      "position": 3,
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "last_counter",
+      "position": 4,
+      "data_type": "bigint",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "pending_session",
+      "position": 5,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_enrollment",
+      "column_name": "pending_until",
+      "position": 6,
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_proof",
+      "column_name": "session_hash",
+      "position": 1,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_proof",
+      "column_name": "account_id",
+      "position": 2,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_proof",
+      "column_name": "verified_at",
+      "position": 3,
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_proof",
+      "column_name": "expires_at",
+      "position": 4,
+      "data_type": "timestamp with time zone",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_recovery",
+      "column_name": "account_id",
+      "position": 1,
+      "data_type": "bigint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "field_mfa_recovery",
+      "column_name": "code_hash",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
       "table_name": "field_photo_chunk",
       "column_name": "media_asset_id",
       "position": 1,
@@ -6668,44 +6776,6 @@
       "definition": "CHECK (((staff_enrollment = 'ready'::text) OR (disabled_at IS NOT NULL)))"
     },
     {
-      "constraint_name": "account_access_role_fk1",
-      "kind": "f",
-      "table_name": "account_access_role",
-      "columns": [
-        "account_id"
-      ],
-      "target_table": "account",
-      "target_columns": [
-        "account_id"
-      ],
-      "definition": "FOREIGN KEY (account_id) REFERENCES account(account_id) ON DELETE RESTRICT"
-    },
-    {
-      "constraint_name": "account_access_role_fk2",
-      "kind": "f",
-      "table_name": "account_access_role",
-      "columns": [
-        "role_code"
-      ],
-      "target_table": "access_role",
-      "target_columns": [
-        "role_code"
-      ],
-      "definition": "FOREIGN KEY (role_code) REFERENCES access_role(role_code) ON DELETE RESTRICT"
-    },
-    {
-      "constraint_name": "account_access_role_pkey",
-      "kind": "p",
-      "table_name": "account_access_role",
-      "columns": [
-        "account_id",
-        "role_code"
-      ],
-      "target_table": null,
-      "target_columns": null,
-      "definition": "PRIMARY KEY (account_id, role_code)"
-    },
-    {
       "constraint_name": "accountability_decision_action_check",
       "kind": "c",
       "table_name": "accountability_decision",
@@ -7046,6 +7116,44 @@
       "target_table": null,
       "target_columns": null,
       "definition": "CHECK ((version_no > 0))"
+    },
+    {
+      "constraint_name": "account_access_role_fk1",
+      "kind": "f",
+      "table_name": "account_access_role",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": "account",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (account_id) REFERENCES account(account_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "account_access_role_fk2",
+      "kind": "f",
+      "table_name": "account_access_role",
+      "columns": [
+        "role_code"
+      ],
+      "target_table": "access_role",
+      "target_columns": [
+        "role_code"
+      ],
+      "definition": "FOREIGN KEY (role_code) REFERENCES access_role(role_code) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "account_access_role_pkey",
+      "kind": "p",
+      "table_name": "account_access_role",
+      "columns": [
+        "account_id",
+        "role_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (account_id, role_code)"
     },
     {
       "constraint_name": "affiliation_check",
@@ -10244,6 +10352,128 @@
       "target_table": null,
       "target_columns": null,
       "definition": "PRIMARY KEY (field_revision_id, media_asset_id)"
+    },
+    {
+      "constraint_name": "field_mfa_enrollment_account_id_fkey",
+      "kind": "f",
+      "table_name": "field_mfa_enrollment",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": "account",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (account_id) REFERENCES account(account_id)"
+    },
+    {
+      "constraint_name": "field_mfa_enrollment_check",
+      "kind": "c",
+      "table_name": "field_mfa_enrollment",
+      "columns": [
+        "enrolled_at",
+        "pending_session",
+        "pending_until",
+        "last_counter"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((((enrolled_at IS NULL) AND (pending_session IS NOT NULL) AND (pending_until IS NOT NULL) AND (last_counter IS NULL)) OR ((enrolled_at IS NOT NULL) AND (pending_session IS NULL) AND (pending_until IS NULL) AND (last_counter IS NOT NULL))))"
+    },
+    {
+      "constraint_name": "field_mfa_enrollment_pkey",
+      "kind": "p",
+      "table_name": "field_mfa_enrollment",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (account_id)"
+    },
+    {
+      "constraint_name": "field_mfa_proof_account_id_fkey",
+      "kind": "f",
+      "table_name": "field_mfa_proof",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": "field_mfa_enrollment",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (account_id) REFERENCES field_mfa_enrollment(account_id)"
+    },
+    {
+      "constraint_name": "field_mfa_proof_check",
+      "kind": "c",
+      "table_name": "field_mfa_proof",
+      "columns": [
+        "expires_at",
+        "verified_at"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((expires_at > verified_at))"
+    },
+    {
+      "constraint_name": "field_mfa_proof_pkey",
+      "kind": "p",
+      "table_name": "field_mfa_proof",
+      "columns": [
+        "session_hash",
+        "account_id"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (session_hash, account_id)"
+    },
+    {
+      "constraint_name": "field_mfa_proof_session_hash_check",
+      "kind": "c",
+      "table_name": "field_mfa_proof",
+      "columns": [
+        "session_hash"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((length(session_hash) = 64))"
+    },
+    {
+      "constraint_name": "field_mfa_recovery_account_id_fkey",
+      "kind": "f",
+      "table_name": "field_mfa_recovery",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": "field_mfa_enrollment",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (account_id) REFERENCES field_mfa_enrollment(account_id)"
+    },
+    {
+      "constraint_name": "field_mfa_recovery_code_hash_check",
+      "kind": "c",
+      "table_name": "field_mfa_recovery",
+      "columns": [
+        "code_hash"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((length(code_hash) = 64))"
+    },
+    {
+      "constraint_name": "field_mfa_recovery_pkey",
+      "kind": "p",
+      "table_name": "field_mfa_recovery",
+      "columns": [
+        "account_id",
+        "code_hash"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (account_id, code_hash)"
     },
     {
       "constraint_name": "field_photo_chunk_bytes_check",

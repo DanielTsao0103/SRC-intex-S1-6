@@ -65,7 +65,8 @@ for (const base of ['https://example.test/', 'https://example.test/SRC-intex-S1-
   await waiting;
   assert.equal(reads, 2, 'Allow a clean retry while instances rotate');
   assert.ok(cacheName.endsWith(digest(combined)), 'A changed document must use a separate cache');
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 6);
+  for(const icon of ['icon-192.png','icon-512.png'])assert.ok(requests.includes(scope+icon), 'Install icons must open offline');
   assert.ok(requests.includes(scope + 'manifest.webmanifest') && requests.includes(scope + 'icon.svg'));
   assert.ok(requests.every(url => !/\.(js|css)$/.test(url)));
   context.fetch = () => { throw new Error('Network unavailable'); };

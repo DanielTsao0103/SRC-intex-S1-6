@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite';
+import {build} from 'esbuild';
 import { releasePage } from '../deploy/beanstalk/release-page.mjs';
 
 /** Keep each field entry independent of the instance that answers the next request. */
@@ -23,10 +24,13 @@ export function fieldPwa(): Plugin {
       // Keep the original hashed JS and CSS for tabs that fetched old HTML during rotation.
       page.source = html;
       const fonts = Object.keys(bundle).filter(file => file.startsWith('field/assets/') && file.endsWith('.woff2'));
-      const precache = ['field/manifest.webmanifest', 'field/icon.svg', ...fonts].sort().map(file => '../' + file);
+      const precache = ['field/manifest.webmanifest', 'field/icon.svg', 'field/icon-192.png', 'field/icon-512.png', ...fonts].sort().map(file => '../' + file);
       const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html));
       const integrity = 'sha256-' + btoa(String.fromCharCode(...new Uint8Array(digest)));
+      const runner=await build({entryPoints:['src/field/complete/queue.ts'],bundle:true,platform:'browser',format:'iife',globalName:'FieldDelivery',write:false,minify:true,target:'es2022',logLevel:'silent'});
       this.emitFile({ type: 'asset', fileName: 'field/sw.js', source: `
+${runner.outputFiles[0].text}
+self.addEventListener('sync',event=>{if(event.tag==='src-field-delivery-v2')event.waitUntil(FieldDelivery.runQueue(true));});
 const INTEGRITY = ${JSON.stringify(integrity)};
 const CACHE = 'src-field-shell-v3-' + INTEGRITY;
 const ASSETS = ${JSON.stringify(precache)}.map(path => new URL(path, self.registration.scope).href);
