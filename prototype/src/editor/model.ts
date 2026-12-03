@@ -130,7 +130,7 @@ export function validatePage(value: unknown): string[] {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
         if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout']) ||
-            (v.layout !== undefined && !validElementLayouts(v.layout)) ||
+            (v.layout !== undefined && !validElementLayouts(v.layout, id)) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
           errors.push('Invalid element text or layout.');
           continue;

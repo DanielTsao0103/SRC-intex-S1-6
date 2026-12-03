@@ -145,6 +145,12 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   home.sections[0].elements = { 'learn-more-action': { text: '  ' } };
   assert.equal((await saveHome()).status, 422, 'An action must retain its visible label');
   delete home.sections[0].elements;
+  const framed = { desktop: { focalX: 28.5, focalY: 100 }, mobile: { focalX: 0, focalY: 73 } };
+  home.sections[0].elements = { 'field-image': { layout: { mobile: { focalX: 12, focalY: 101 } } } };
+  assert.equal((await saveHome()).status, 422, 'Photo percentages must fit the image');
+  home.sections[0].elements = { 'field-title': { layout: framed } };
+  assert.equal((await saveHome()).status, 422, 'Only a registered image accepts framing');
+  home.sections[0].elements = { 'field-image': { layout: framed } };
   const protectedSection = home.sections.find(item => item.slot === 'accountability');
   protectedSection.elements = { figures: { text: 'Unapproved figures' } };
   assert.equal((await saveHome()).status, 422);
@@ -153,7 +159,9 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await saveHome()).status, 200);
   assert.equal((await read('/')).page, null);
   assert.equal((await request('/pages/home/publish', admin, { version: 2, revision: 2 })).status, 200);
-  assert.equal((await read('/')).page.document.sections.length, home.sections.length);
+  const publishedHome = (await read('/')).page.document;
+  assert.equal(publishedHome.sections.length, home.sections.length);
+  assert.deepEqual(publishedHome.sections[0].elements['field-image'].layout, framed);
 
   await t.test('story photos use approved library images without changing the registered fields', async () => {
     const story = staticEditorPages().about.draft;
