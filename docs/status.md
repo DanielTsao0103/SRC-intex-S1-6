@@ -4,7 +4,7 @@
 
 **December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.
 
-**December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
+**December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).
 
 **December 3 · [Inquiry release #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).** Email remains required across all six paths. No-reply sending stays disabled pending database and SES setup. The packaged app accepted synthetic inquiries on a local copy of schema 104 and after upgrades to 105 and 106. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
 
