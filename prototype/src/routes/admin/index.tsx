@@ -5,6 +5,7 @@ import { roles, type DemoRole } from '../../fixtures/admin';
 import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
 import { navigate, type Route } from '../../app/router';
 import { Inquiries, InquiryDetail } from './Inquiries';
+import { PendingFieldCount } from './PendingFieldCount';
 import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
 import { Control, Title } from './shared';
@@ -18,7 +19,7 @@ const navigation = [
   { label: 'Administration', links: [['employees', 'Employees & roles'], ['dashboard', 'KPI dashboard'], ['settings', 'Settings']] },
 ];
 
-function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
+function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; canReadVisits: boolean }) {
   const state = useDemoState();
   const [totals, setTotals] = useState<InquirySummary | 'loading' | 'failed'>('loading');
   const [refresh, setRefresh] = useState(0);
@@ -62,7 +63,8 @@ function Welcome({ canManageStaff }: { canManageStaff: boolean }) {
       <section className="admin-panel" key={metric.label}>
         <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
         {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
-        {liveInquiries && metric.href.startsWith('field-review') && <p>Open field review to check the connection and load visits.</p>}
+        {liveInquiries && metric.href.startsWith('field-review') && (canReadVisits
+          ? <PendingFieldCount /> : <p>Field counts are unavailable for this role.</p>)}
       </section>
     )}</div>
     <KpiOverview />
@@ -123,7 +125,7 @@ export function Admin({ route }: { route: Route }) {
 
   let page;
   if (route.path === '/admin' && !user) page = <><Title>Staff area (demo)</Title><p>Explore sample inquiries, field reports and the website editor.</p><button onClick={() => navigate('/admin/home')}>Enter staff demo</button></>;
-  else if (route.path === '/admin' || route.path === '/admin/home') page = <Welcome canManageStaff={user?.role === 'Admin'} />;
+  else if (route.path === '/admin' || route.path === '/admin/home') page = <Welcome key={user?.id} canManageStaff={user?.role === 'Admin'} canReadVisits={user?.role === 'Admin' || user?.role === 'Editor'} />;
   else if (route.path === '/admin/inquiries') page = <Inquiries query={route.query} />;
   else if (/^\/admin\/inquiries\/[^/]+$/.test(route.path)) page = <InquiryDetail id={route.path.split('/')[3]} query={route.query} />;
   else if (route.path === '/admin/field-review') page = <FieldReview pendingOnly={route.query.get('status') === 'pending'} />;

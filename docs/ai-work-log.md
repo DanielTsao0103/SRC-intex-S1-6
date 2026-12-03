@@ -1783,6 +1783,10 @@ Dan asked Codex to test website consent withdrawal with a fictional grant after 
 
 Dan asked Codex to address the missing consent exercise and deployment interruptions. On `main`, [PR #43](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/43) shipped the synthetic exercise and [PR #42](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/42) added the monitor, runbook and push filter without another deployment. **Verified result.** The [live exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) retained the withdrawal across sessions. The [release receipt](handoffs/2026-12-03-monitored-consent-release.md) records the Actions run, rollback label, load balancer metrics and six failed requests. The [status](status.md#monitored-consent-release) and [decision](decisions.md#december-3-monitored-release-outcome) separate the completed course check from unresolved deployment continuity. The environment owner has the [operator steps](backend/rolling-releases.md#unblock-the-rolling-policy). This follow-up changes documentation only.
 
+## 2026-12-03T06:14:19Z-daniel-pending-queue
+
+Dan requested broader regression testing. Codex reproduced an approved visit appearing in the pending queue in separate Chrome sessions. On `daniel/functional-regressions` the connected field review now requests only pending latest revisions when reached from the shortcut. [Local test evidence](handoffs/2026-12-03-field-queue-filter.md), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the scope. All 11 database feature checks passed. The release owner still needs to review and verify hosted behavior.
+
 ## 2026-12-03T06:14:27Z-seth-staging-cognito-and-rolling
 
 The SR&C team asked Codex for temporary staff Cognito test access and the four Beanstalk settings after six HTTP 502 responses. This operational record was prepared on `codex/staff-staging-and-rolling` from GitHub main `82e510c`.
@@ -1792,3 +1796,15 @@ The SR&C team asked Codex for temporary staff Cognito test access and the four B
 **Verified result.** The Beanstalk configuration update completed at `2026-12-03T06:12:30Z`. AWS readback showed Rolling with additional batch, Fixed 1 and default process `/health/ready`. The load balancer independently reported the same path and one healthy target. Public readiness returned HTTP 200. The existing app version stayed in service with desired/minimum/maximum capacity of 1/1/2. The release owner will measure availability on the next approved release.
 
 This documentation update records the [status](status.md#staff-cognito-staging-and-rolling-deployments), [decision](decisions.md#staff-cognito-staging-and-rolling-deployment-configuration) and [release procedure](backend/rolling-releases.md).
+
+## 2026-12-03T06:17:06Z-daniel-inquiry-sources
+
+Dan requested broader regression testing. Codex confirmed that the hosted form supplied the right page but PostgreSQL marked both About and a new page as direct entries. Branch `daniel/functional-regressions` now uses the editor’s published destinations for new inquiries and preserves older receipt matching. [Chrome and database checks](handoffs/2026-12-03-inquiry-sources.md), [decision](decisions.md#inquiry-page-attribution) and [status](status.md#inquiry-source-fix-under-review) record the result. All 12 local feature checks passed. The release owner still needs to review and verify the hosted workflow.
+
+## 2026-12-03T06:35:33Z-daniel-field-count
+
+Dan requested continued backend QA. Codex added a linked staff count to the overview on `daniel/functional-regressions` using the same scope as the pending queue. [Evidence](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the 101-visit check, Chrome retry and explicit unlinked states. Local verification passed. The release owner should verify with the designated training pair after review.
+
+## 2026-12-03T06:37:08Z-daniel-inquiry-replay
+
+Dan requested continued regression fixes. On `daniel/functional-regressions`, Codex replaced the proposed versioned receipt hash with the deployed format. The [compatibility decision](decisions.md#inquiry-page-attribution) and [test results](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersede the earlier rollback caveat. Five local requests across both versions returned two distinct inquiry IDs with original source values unchanged. [Status](status.md#inquiry-source-fix-under-review) remains pending review and hosted verification.

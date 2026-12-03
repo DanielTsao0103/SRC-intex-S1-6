@@ -1,5 +1,13 @@
 # Decision register
 
+## Inquiry page attribution
+
+**Proposed implementation.** Validate [inquiry sources](handoffs/2026-12-03-inquiry-sources.md) against the live navigation addresses when a new request is accepted. Keep receipt retries independent of later publication and archival. [Mixed-version compatibility](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) supersedes the proposed versioned hash. Both releases must recognize the same request without overwriting its original source.
+
+## Pending field visits
+
+**Proposed implementation.** Apply the [pending queue filter](handoffs/2026-12-03-field-queue-filter.md) to the latest revision of each visit before the 100-row limit. Preserve the ordinary all-status view for reading saved decisions. The [overview count](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) shares the pending filter and counts every match before that limit.
+
 ## Staff Cognito staging and rolling deployment configuration
 
 **Confirmed request.** Provision invite-only SR&C staff MFA staging and scope the ten setup and recovery actions to that pool. Configure `intex-web` for Rolling with additional batch, Fixed batch size 1, and default process readiness at `/health/ready`.

@@ -970,3 +970,15 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 ## Consent exercise under review
 
 **Verified locally.** The [one-time Admin exercise](handoffs/2026-12-03-consent-practice.md) retained its withdrawal on reload and removed the text page from independent visitor reads. Hosted verification and direct file revocation remain open.
+
+## Field review shortcut under review
+
+**Verified locally.** [Pending field visits](handoffs/2026-12-03-field-queue-filter.md) now excludes completed decisions from the connected queue. Chrome and PostgreSQL checks retained the full decision history in the ordinary view. Hosted verification remains open.
+
+**Field count, verified locally.** The [Staff overview](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) counts all pending visits visible to linked staff, even when the list reaches its 100-row limit. A missing link or failed load no longer resembles an empty queue. Hosted verification remains open.
+
+## Inquiry source fix under review
+
+**Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
+
+**Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.

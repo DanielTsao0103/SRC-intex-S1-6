@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
 import { createAccount, createAuthRouter } from './auth.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { registerInquiries } from './inquiries.mjs';
+import { registerEditor } from './editor.mjs';
+import { blankSection } from '../../prototype/src/editor/model.ts';
 
 test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', async (t) => {
   const port = Number(process.env.INTEX_TEST_PGPORT);
@@ -164,7 +166,10 @@ test('Work With Us persists consented intake, audited status and archive through
   }));
   app.use('/api/v1', createAuthRouter({
     query: db.query, secureCookie: false,
-    registerFeatures: (router, auth) => registerInquiries(router, auth, db, { allowLocalHttp: true }),
+    registerFeatures: (router, auth) => {
+      registerInquiries(router, auth, db, { allowLocalHttp: true });
+      registerEditor(router, auth, db, { allowLocalHttp: true });
+    },
   }));
   const server = app.listen(0, '127.0.0.1');
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -273,6 +278,58 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
   await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
     await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
+  });
+
+  await t.test('inquiries retain public source pages and an original receipt across archival', async () => {
+    const sourcePage = '/pages/page-outreach';
+    const document = { schema: 1, template: 'generic', meta: { label: 'Outreach', slug: '/outreach', archived: false },
+      sections: [blankSection('text', 'hero')] };
+    const save = version => request('POST', sourcePage + '/draft', users.Editor, { version, document });
+    const publish = (version, revision) => request('POST', sourcePage + '/publish', users.Editor, { version, revision });
+    const submit = async (source, expected, id = randomBytes(20).toString('hex')) => {
+      const result = await request('POST', '/inquiries', { 'idempotency-key': id }, { ...payload, source });
+      assert.equal(result.status, 201, await result.clone().text());
+      const { data } = await result.json();
+      const detail = await request('GET', '/inquiries/' + data.id, users.Editor);
+      assert.equal((await detail.json()).data.original.source, expected);
+      return data.id;
+    };
+    await submit('#/about', '#/about');
+    assert.equal((await save(0)).status, 200);
+    const draftKey = randomBytes(20).toString('hex');
+    const draftInquiry = await submit('#/outreach', 'Direct entry', draftKey);
+    // Replay a pre-change receipt, which folded the same path into Direct entry.
+    const legacyKey = randomBytes(20).toString('hex');
+    const digest = input => createHash('sha256').update(input).digest('hex');
+    const { name, email, phone, organization, country, range, university, message, type, individual,
+      pillars, support, newsletter } = payload;
+    const legacyBody = { name, email, phone, organization, country, range, university, message,
+      source: 'Direct entry', type, individual, pillars, support, newsletter };
+    await db.query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
+      SELECT scope,$1,$2,result FROM src_course.request_receipt WHERE scope='work-with-us' AND request_key=$3`,
+    [digest(legacyKey), digest(JSON.stringify(legacyBody)), digest(draftKey)]);
+    assert.equal((await publish(1, 1)).status, 200);
+    assert.equal(await submit('#/outreach', 'Direct entry', legacyKey), draftInquiry);
+    const retryKey = randomBytes(20).toString('hex');
+    const original = await submit('#/outreach', '#/outreach', retryKey);
+    // A previous release must be able to replay a receipt created by this release.
+    const { rows: [stored] } = await db.query(`SELECT fingerprint FROM src_course.request_receipt
+      WHERE scope='work-with-us' AND request_key=$1`, [digest(retryKey)]);
+    assert.equal(stored.fingerprint, digest(JSON.stringify(legacyBody)));
+    // These two pages share the deployed Direct entry bucket. Keep the first source immutable.
+    assert.equal(await submit('#/about', '#/outreach', retryKey), original);
+    assert.equal((await request('POST', '/inquiries', { 'idempotency-key': retryKey },
+      { ...payload, source: '#/work-with-us' })).status, 409);
+    document.meta.slug = '/new-outreach';
+    assert.equal((await save(2)).status, 200);
+    assert.equal((await publish(3, 2)).status, 200);
+    await submit('#/outreach', '#/outreach');
+    await submit('#/new-outreach', '#/new-outreach');
+    document.meta.archived = true;
+    assert.equal((await save(4)).status, 200);
+    assert.equal((await publish(5, 3)).status, 200);
+    await submit('#/outreach', 'Direct entry');
+    assert.equal(await submit('#/outreach', '#/outreach', retryKey), original);
   });
 });
 

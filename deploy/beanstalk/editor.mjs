@@ -84,6 +84,13 @@ async function publicPage(query, path, images) {
   return { page, hidden, site, destinations: [...destinations] };
 }
 
+// Keep attribution aligned with public navigation, including published aliases.
+// Draft, archived, withdrawn and exercise-only routes are absent from this list.
+export async function isPublishedDestination(query, path) {
+  const { destinations } = await publicPage(query, null, await availableImages(query));
+  return destinations.includes(path);
+}
+
 // Any historical attachment requires source-aware editing, including a restore or copy.
 const linkedHistory = `EXISTS (
   SELECT FROM content_revision cr WHERE cr.content_page_id=c.content_page_id AND (

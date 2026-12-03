@@ -135,19 +135,40 @@ export function registerField(router, { requireStaff, fail }, database, { enable
     });
     res.json(result);
   }));
-  router.get('/field-entries',gate,handle(async(req,res)=> {
-    const { training } = await access(database.query,req.session.user);
-    const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
-      r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
-      coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
-      EXISTS(SELECT 1 FROM src_course.field_media m WHERE m.field_revision_id=r.field_revision_id) OR
-      EXISTS(SELECT 1 FROM src_course.field_consent c WHERE c.field_revision_id=r.field_revision_id) AS "hasProtectedAttachments"
+  // Count and list the same scoped latest revisions. The list alone has a 100-visit limit.
+  const visitRows = `
       FROM src_course.field_entry e JOIN LATERAL(SELECT * FROM src_course.field_revision v WHERE v.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true
       JOIN src_course.account a ON a.account_id=e.recorded_by JOIN src_course.person p ON p.person_id=a.person_id
       LEFT JOIN src_course.project pr USING(project_id) LEFT JOIN src_course.business b USING(business_id)
       LEFT JOIN src_course.field_visit_duration d USING(field_revision_id) LEFT JOIN src_course.field_review q USING(field_revision_id)
       WHERE e.entry_ref LIKE $1 AND e.entry_type='visit' AND ($2::bigint IS NULL OR e.project_id=$2)
-      ORDER BY r.created_at DESC LIMIT 100`, [prefix+'%', training?.target.id ?? null]);
+        AND (NOT $3::boolean OR q.field_revision_id IS NULL)`;
+  const visitParams = (training, pendingOnly) => [prefix + '%', training?.target.id ?? null, pendingOnly];
+  router.get('/field-entries/summary', gate, handle(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    let training;
+    try {
+      ({ training } = await access(database.query, req.session.user));
+    } catch (error) {
+      // Unlinked staff can still use their overview without reading any visit data.
+      if (error instanceof FieldError && error.code === 'field_identity_unlinked') return res.json({ state: 'unlinked' });
+      throw error;
+    }
+    const { rows: [row] } = await database.query(`SELECT count(*)::int AS pending ${visitRows}`, visitParams(training, true));
+    res.json({ state: 'ready', pending: row.pending, training: Boolean(training) });
+  }));
+  router.get('/field-entries',gate,handle(async(req,res)=> {
+    const { training } = await access(database.query,req.session.user);
+    const pendingOnly = req.query.status === 'pending';
+    if (req.query.status !== undefined && !pendingOnly) problem(422,'invalid_status');
+    // Choose each visit's latest revision first, then filter before the 100-visit limit.
+    const {rows:entries}=await database.query(`SELECT e.field_entry_id::text AS "entryId",r.field_revision_id::text AS "revisionId",e.client_uuid AS "clientId",r.version_no AS version,
+      r.occurred_on::text AS date,r.latitude::text,r.longitude::text,r.note,p.full_name AS recorder,e.recorded_by::text AS "recorderId",
+      coalesce(pr.name,b.name) AS target,e.pillar_code AS pillar,d.minutes,coalesce(q.decision,'pending') AS "reviewStatus",q.reason,
+      EXISTS(SELECT 1 FROM src_course.field_media m WHERE m.field_revision_id=r.field_revision_id) OR
+      EXISTS(SELECT 1 FROM src_course.field_consent c WHERE c.field_revision_id=r.field_revision_id) AS "hasProtectedAttachments"
+      ${visitRows}
+      ORDER BY r.created_at DESC, r.field_revision_id DESC LIMIT 100`, visitParams(training, pendingOnly));
     res.json({entries});
   }));
   router.post('/field-entries/:id/review',writeGate,handle(async(req,res)=> {

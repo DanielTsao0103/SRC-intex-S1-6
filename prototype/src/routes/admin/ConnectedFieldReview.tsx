@@ -3,7 +3,7 @@ import { currentUser, subscribeAuth } from '../../data/authApi';
 import { api, bootstrap, type ReviewEntry } from '../../field/connection';
 import { FieldTrainingSetup } from './FieldTrainingSetup';
 
-export function ConnectedFieldReview(){
+export function ConnectedFieldReview({ pendingOnly }: { pendingOnly: boolean }) {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [trainingRole, setTrainingRole] = useState<'recorder' | 'reviewer'>();
   const [staffId,setStaffId]=useState('');
@@ -15,11 +15,13 @@ export function ConnectedFieldReview(){
     try {
       const info = await bootstrap();
       setTrainingRole(info.trainingRole);
-      const data = await api<{ entries: ReviewEntry[] }>('/field-entries');
+      const path = pendingOnly ? '/field-entries?status=pending' : '/field-entries';
+      const data = await api<{ entries: ReviewEntry[] }>(path);
       setStaffId(info.staffId);
       setActor(info.actorId);
       setEntries(data.entries);
-      setMessage(`${data.entries.length} persisted visits loaded (latest 100).`);
+      const count = data.entries.length;
+      setMessage(`${count} ${pendingOnly ? 'pending ' : ''}${count === 1 ? 'visit' : 'visits'} loaded (latest 100).`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not load.');
     } finally {
@@ -31,6 +33,9 @@ export function ConnectedFieldReview(){
     {user?.role === 'Admin' && <FieldTrainingSetup key={user.id} adminId={user.id} />}
     <section aria-label="Database field review"><h2>Database field review</h2>
     <p>Linked staff can load saved text visits. A different staff member reviews each visit. Decisions stay private.</p>
+    <p>{pendingOnly
+      ? <>Pending visits only. <a href="#/admin/field-review">Switch to all visits</a></>
+      : <>All review statuses. <a href="#/admin/field-review?status=pending">Switch to pending visits</a></>}</p>
     {trainingRole && <p>Private training project. {trainingRole === 'recorder'
       ? 'You can send visits from the field app and read the reviewer’s decisions here.'
       : 'You can review visits from the training recorder here.'}</p>}
