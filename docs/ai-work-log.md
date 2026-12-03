@@ -2354,3 +2354,7 @@ Daniel asked Codex to put the four financial KPIs directly beneath inquiries and
 ## 2026-12-03T23:11:48Z-seth-home-program-aws
 
 Seth asked Codex to merge and deploy PR #86 and verify Home against approved production PostgreSQL. PR #86 merged as 1a4bd00. The initial package was superseded before touching AWS. The [successor rollout](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47223320026) includes that commit and served Home with Beanstalk Ready/Green. Fresh signed-out Home and API tabs matched three null public aggregate fields to three empty states. No production records were created or published. Direct read-only PostgreSQL comparison is open because the prior private SQL session expired. The account holder will reconnect in private CloudShell. See the [release evidence](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [current status](status.md).
+
+## 2026-12-03T23:17:39Z-seth-home-program-postgres-readback
+
+Seth reconnected the private PostgreSQL session for the Home verification. Codex confirmed the production database and TLS, used the existing owner role for a read-only transaction, and rolled it back. The independent redacted query found zero eligible records for each figure. Fresh public browser tabs matched the API's three null aggregates to the three Home empty states. The [release verification](handoffs/2026-12-03-website-database-baseline.md#home-program-figures-on-aws) and [status](status.md) now include the completed database comparison. No production data changed.
