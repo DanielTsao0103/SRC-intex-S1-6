@@ -20,7 +20,7 @@
 
 **December 3 · Education release live on AWS.** PR #75 deployed as `32406e9`. Beanstalk returned Ready/Green and the fresh browser matched the PostgreSQL-backed API’s empty result. [AWS receipt](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt). A populated production record and independent SQL match are still unverified.
 
-**December 3 · Public donation and inquiry tickers ready for review.** PR #80 adds verified donation totals by original currency, an inquiry lower bound for each reviewed monthly release, and Admin publication controls. Fresh Home and Impact browsers matched redacted PostgreSQL rows in the hosted-mode fixture. [Policy, readback and deployment order](handoffs/2026-12-03-measurement-tickers.md). Migration 104 and production disclosure remain pending.
+**December 3 · Public donation and inquiry tickers live on AWS.** PR #80 deployed as `3ca7005` after the owner applied migration 104. Fresh Home and Impact tabs matched the production API and redacted PostgreSQL readback. Both showed their empty states because no approved releases were available. [AWS release and verification](handoffs/2026-12-03-measurement-tickers.md#aws-production-release-and-redacted-readback).
 
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open.
 

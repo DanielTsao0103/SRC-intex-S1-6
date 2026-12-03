@@ -38,4 +38,17 @@ Verified with the hosted-mode website and real app API on disposable PostgreSQL 
 
 The SBD fixture includes a recorded refund. An unverified gift and verified receipts without a public inclusion decision remained outside the public sum. The fixture contributed 13 reviewed inquiries, and the visitor response contained only the month and lower bound. Ten references belonging to fewer than ten submitters, archived references, a too-small cohort, and a second publication for the same month were rejected. The browser observed an Admin removing the SBD gift, a minute refresh dropping it from the visitor totals, and a fresh visitor seeing it again after reinclusion.
 
-The hosted build, ten CRUD tests, restricted grant checks and the 38-migration catalog and ledger checks passed locally. The release evidence uses only synthetic fixture values. AWS owner application, actual disclosure approval and public deployment are pending.
+The hosted build, ten CRUD tests, restricted grant checks and the 38-migration catalog and ledger checks passed locally. The release evidence uses only synthetic fixture values. The AWS production verification follows.
+
+## AWS production release and redacted readback
+
+The TLS-verified production session used `intex_migration_owner` to apply `104_public_measurement_tickers.sql` in one transaction. The migration ledger advanced from 37 to 38 entries with SHA-256 `df500cebc11dd0f8a621d6243a25c114f4b11e0b9c5158f9484b2a74efbd77e0`. The transaction checked the restricted app grants. An encrypted recovery snapshot was available.
+
+[PR #80](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/80) merged as `3ca7005`. The [AWS release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47216680137) succeeded for `gh-3ca7005095a7793d95a2df91be85c62ad6e55eac-47216680137-1`. Beanstalk reported Ready/Green. Application database readiness and staff setup returned `ready`. The workflow recorded the previous version as `gh-c4ad12d76428c88d57c47c931eb1147dc5b7d073-47215290353-1`.
+
+| Public ticker | Redacted PostgreSQL and API field | Fresh Home and Impact browser text |
+| --- | --- | --- |
+| Verified donations | `donations: []` | No verified donation totals published yet. |
+| Reviewed inquiries | `inquiries: null` | No inquiry totals published yet. |
+
+An independent read-only query selected only the public aggregate fields from production PostgreSQL. The anonymous app API returned HTTP 200 with the same projection. The browser checks used existing approved publication data, with no gift inclusion, inquiry publication, or demo records added. A populated production match requires an approved disclosure. Separate hard-coded program figures on Home remain open under the site-wide database checklist.
