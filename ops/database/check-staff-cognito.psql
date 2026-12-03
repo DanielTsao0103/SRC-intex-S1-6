@@ -1,0 +1,17 @@
+-- Private owner-side readiness report. Never export names or subjects to a release log.
+\set ON_ERROR_STOP on
+BEGIN READ ONLY;
+SET LOCAL search_path = pg_catalog;
+SELECT current_database() = 'intex' AND :'pool_id' ~ '^us-west-1_[A-Za-z0-9]+$'
+ AND :'pool_id' <> 'us-west-1_m4bP8nAqx' AS target_ok \gset
+\if :target_ok
+\else
+  DO $$ BEGIN RAISE EXCEPTION 'Invalid production target'; END $$;
+\endif
+SELECT a.role, count(*) AS active, count(i.account_id) AS linked,
+       count(*) FILTER (WHERE i.account_id IS NULL) AS still_unlinked
+  FROM staff_auth.staff_account a
+  LEFT JOIN staff_auth.staff_cognito_identity i ON i.account_id = a.id
+   AND i.issuer = 'https://cognito-idp.us-west-1.amazonaws.com/' || :'pool_id'
+ WHERE a.active GROUP BY a.role ORDER BY a.role;
+COMMIT;

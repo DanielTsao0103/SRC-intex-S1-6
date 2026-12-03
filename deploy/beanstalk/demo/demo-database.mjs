@@ -5,7 +5,7 @@ import { checkStaffSetup } from '../database.mjs';
 
 const root = new URL('../../../', import.meta.url);
 
-export async function createDemoDatabase(issuer, subject, recoverySubject) {
+export async function createDemoDatabase(issuer, subject, recoverySubject, { onboarding = false } = {}) {
   if (!issuer || !subject) throw new Error('A demo issuer and subject are required.');
   if (recoverySubject !== undefined && (!recoverySubject || recoverySubject === subject)) {
     throw new Error('Recovery requires a different test identity.');
@@ -29,7 +29,10 @@ export async function createDemoDatabase(issuer, subject, recoverySubject) {
   }
   await link(subject, 'DemoAdmin', 'Demo Administrator', 'Admin');
   // Keep the operator signed in while a separate, low-privilege account is suspended.
-  if (recoverySubject) await link(recoverySubject, 'RecoveryViewer', 'Recovery Tester', 'Viewer');
+  if (recoverySubject) {
+    if (onboarding) await link(recoverySubject, 'NewViewer', 'New Staff Tester', 'Viewer');
+    else await link(recoverySubject, 'RecoveryViewer', 'Recovery Tester', 'Viewer');
+  }
   await db.exec('SET ROLE intex_app; SET search_path = pg_catalog, staff_auth');
   const query = (sql, values) => db.query(sql, values);
   if ((await checkStaffSetup(query, issuer)).state !== 'ready') throw new Error('Local staff setup failed.');

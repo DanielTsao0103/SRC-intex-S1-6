@@ -1988,17 +1988,45 @@ Daniel requested another pass on persistence, staff tasks, visitor UX, latency a
 
 **Verified locally.** Changes span Beanstalk publication, field and inquiry handlers, static delivery, staff navigation, editor, public routes and browser regressions. Disposable PostgreSQL and browser checks reached 101 field visits, preserved inbox paging and edited choices, and read a saved status in a fresh browser. The assembled build passed hosted dashboard, editor, role navigation and repeated publication recovery checks. Pre-release AWS checks matched the previous synthetic receipt once in the archive. Daniel and the release owner should use the linked verification steps for rollout and retain the documented scope limits. No hosted data, access secrets or private test records are included here.
 
+## 2026-12-03T08:34:45Z-daniel-in-app-cognito
+
+Daniel requested production preparation, employee links and MFA inside the current login design. Codex on `daniel/staff-cognito-in-app` added a dedicated staging API client, [in-app challenge handling](../deploy/beanstalk/cognito-in-app.mjs), employee login and directory guidance, package and test updates, a [production template](../ops/cognito/staff-production.json) and owner-only linking and coverage scripts. Updated [status](status.md), [decisions](decisions.md), [API](backend/api-contract.md) and [guide](backend/staff-cognito-mfa.md).
+
+**Verified result.** The [handoff](handoffs/2026-12-03-in-app-staff-mfa.md) records AWS access denials, cfn-lint, PostgreSQL, 41 backend and release checks, both builds, 24 frontend suites and simulated browser results. The staged direct client was created and read back. Daniel still needs to test the new in-app sign-in with his phone. Seth and the database owner need to provision production and verify approved links. No production invitations, mappings, settings or deployment changed.
+
+## 2026-12-03T08:36:39Z-daniel-in-app-integration
+
+For Daniel's production preparation, Codex reconciled [draft PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) on `daniel/staff-cognito-in-app` with the navigation and server updates in [PR #51](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/51). Preserved both work logs, decisions and status updates. The combined build, 43 backend and release checks, link checks, in-app browser simulation and Managed Login form passed. [Real in-app phone verification and production setup](handoffs/2026-12-03-in-app-staff-mfa.md) are still pending for Daniel and the infrastructure owners. No live changes from this branch.
+
 ## 2026-12-03T08:41:00Z-daniel-admin-mobile
 
 Daniel asked Codex to focus on the admin pages and preserve Ivy’s homepage. On `daniel/staff-first-screen`, the staff layout, overview and inquiry pages now put useful actions earlier and keep the narrow inbox readable. The [staff QA handoff](handoffs/2026-12-03-admin-mobile.md), status and decision register record the scope and evidence.
 
 **Verified locally.** Synthetic data passed the dashboard, editor and role checks, including 87 navigation checks. Four queues fit on the narrow phone screen, up from one. Test doubles covered clipboard success. Physical devices and live verification remain separate. Daniel’s release owner should confirm AWS and record the readback after deployment.
 
+## 2026-12-03T08:49:39Z-daniel-in-app-viewer
+
+Daniel confirmed sign-in and authorized a single additional first-time setup invitation. Codex on `daniel/staff-cognito-in-app` confirmed the [returning Viewer session](handoffs/2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) and successful Cognito retry. Improved [code entry](../prototype/src/routes/public/Login.tsx) and [keyboard coverage](../prototype/verification/staff-mfa-browser.py), reconciled PR #53, and isolated the new test in the staging demo and demo database. [Status](status.md) and [decision](decisions.md) distinguish the enrollment test from production.
+
+**Verified result.** Both builds, 24 frontend suites, in-app browser checks, the Managed Login form and the synthetic phone rehearsal passed. Confirmed one staging invitation and a separate local Viewer mapping. [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) stays in draft for Daniel's first-time test. Production remains blocked on the AWS owner and verified employee mapping.
+
 ## 2026-12-03T08:57:31Z-daniel-staff-and-visitor-release
 
 Daniel prioritized the admin workspace and preserving Ivy’s public design. Codex verified [PR #51](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/51) and [PR #53](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/53) on `main`. Both merged trees and all 68 files in each production ZIP matched the reviewed builds. The [workflow receipt](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) and [staff receipt](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) record the same inquiry before and after rollout, its archive cleanup, mobile layout, timing samples, health checks and rollback labels. A total of 2,157 HTTP requests and 353 browser checks passed across the monitored windows.
 
 This documentation-only update records [Daniel’s correction](../AGENTS.md#corrections--lessons-learned), the [staff priority](decisions.md#december-3-staff-workflow-priority) and [current status](status.md). The team should investigate the slow Work With Us paint and retain physical-device and screen-reader testing as separate acceptance steps. The deployment changed no account settings or database schema.
+
+## 2026-12-03T09:03:30Z-daniel-public-account-dialog
+
+Daniel clarified that general sign-in belongs on the current page and that public account holders may be donors and organization representatives. Codex on `daniel/staff-cognito-in-app` added a shared login dialog, registration, authenticator setup and editable private affiliations in the [local demo](handoffs/2026-12-03-public-account-dialog.md). Kept staff invitations separate and clarified the proposed email layout after verifying the default invitation punctuation. Updated [decisions](decisions.md), [status](status.md), [API notes](backend/api-contract.md) and [project instructions](../AGENTS.md#corrections--lessons-learned).
+
+**Verified result.** Both builds, 24 frontend suites, 40 backend and release checks, local template lint, public registration and returning code verification, staff login and recovery simulations, all three staff roles and four navigation widths passed. Preserved the hosted receipts from main at `6373047`. The new staging invitation reached password replacement. Daniel still needs to complete that first-time phone test. The app and infrastructure owners must arrange durable public identity, verified affiliation, staff provisioning and mapping before launch. [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) remains a draft. No production change.
+
+## 2026-12-03T09:12:19Z-daniel-logo-login
+
+Daniel corrected the popup interpretation. Codex on `daniel/staff-cognito-in-app` restored Ivy’s logo navigation, Back to home, original card and password controls. [The current handoff](handoffs/2026-12-03-logo-login.md) supersedes the earlier dialog. Sign-up, invited employee login, authenticator enrollment and verification reuse the dedicated page. Removed the extra header button and modal state from Layout and StaffGate. Updated the public and staff forms, CSS, tests, [instructions](../AGENTS.md), [API notes](backend/api-contract.md), [decision](decisions.md) and [status](status.md).
+
+**Verified locally.** The form and control measurements matched Ivy’s `520f160` build at 390 and 1280 px. Both builds, 24 frontend suites, nine auth checks, the public and staff MFA browser flows, simulated recovery, all three staff roles and four-width navigation checks passed. [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) remains a draft. Daniel’s first-time staff phone test and owner-managed public and staff production provisioning remain open. No deployment or production changes.
 
 ## 2026-12-03T09:05:10Z-drew-field-three-round-qa
 
@@ -2015,6 +2043,12 @@ Final verification for this entry: reconciled main `6373047`; preserved all239 c
 Daniel requested independent production readiness checks and fixes while preserving Ivy’s public design. On `daniel/overnight-staff-quality`, Codex and independent reviewers used staff walkthroughs, Claude review suggestions and local failure simulations. The router, staff API, editor, inquiry, field review, directory, workspace styles and verification cases now protect drafts and support deliberate recovery. The README distinguishes the connected site from the older demo.
 
 [Evidence and test instructions](handoffs/2026-12-03-overnight-staff-readiness.md) include 25 local suites, disposable PostgreSQL readback, 58 automated accessibility scans, 72 enlarged-text checks and three homepage comparisons. See the [decision](decisions.md) and [current status](status.md). Daniel and the release operator still need deployment evidence, a verified restore and agreed production alert routing. This entry records the local candidate and AWS baseline only.
+
+## 2026-12-03T09:24:14Z-daniel-guest-giving-and-staff-enrollment
+
+Daniel confirmed the phone flow and asked whether donors need sign-in. Codex checked the [original brief](sources/2026-12-01/brief.txt#L47-L55) and [guest donation decision](database/normalization-review-2026-12-01.md#L26). [Recommendation](decisions.md#december-3-guest-giving-and-optional-donor-profiles) is to keep donations and inquiries open to guests. Donor self-service remains a separate team choice. No accounts, permissions or donation flows changed.
+
+**Verified result.** The [in-app handoff](handoffs/2026-12-03-in-app-staff-mfa.md#first-time-phone-result), [login page notes](handoffs/2026-12-03-logo-login.md) and [status](status.md) record the staging enrollment, repeat login and Viewer access. Reconciled [PR #54](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/54) into `daniel/staff-cognito-in-app`. Both builds, staff interruption checks and public and staff browser tests passed together. [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) remains in review. Production provisioning and verified employee links remain with the infrastructure and database owners.
 
 ## 2026-12-03T09:35:00Z-daniel-package-and-recovery-checks
 
@@ -2082,6 +2116,12 @@ Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and 
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/animation-inspector`. Daniel requested editable motion for elements entering and leaving the screen. [Animation controls and QA](handoffs/2026-12-03-animation-inspector.md) documents the inspector, release dependencies and checks with synthetic data. The guide explains how to play a change, try it by scrolling, save privately and remove one effect. We preserved the existing template, photo permissions and publishing workflow. See [status](status.md) and [decisions](decisions.md).
 
+## 2026-12-03T17:52:57Z-daniel-mandatory-staff-mfa
+
+**Confirmed by Daniel.** A newly added Admin signed in without enrollment. Codex used `daniel/staff-cognito-in-app` and reconciled main through `2d62c8c`. The local-password account workflow differed from the invited Cognito workflow. The [original brief](sources/2026-12-01/brief.txt#L90) and Daniel’s direction require MFA for every staff role. Updated the staff router, invitation service, setup status, account manager, session client, owner migration 003, package and CI checks, test fixtures, [API contract](backend/api-contract.md), [deployment notes](backend/staff-cognito-mfa.md), [handoff](handoffs/2026-12-03-in-app-staff-mfa.md#required-mfa-for-every-staff-sign-in), AGENTS, [decision](decisions.md) and [status](status.md).
+
+**Verified locally.** The Admin-to-Admin flow passed with simulated Cognito and disposable PostgreSQL. The staff browser test, 25 frontend suites, 35 backend tests and owner-link checks passed. No live account was used or changed. Neither connected AWS account matched the intended project. Seth and the database owner must verify prerequisites, commission existing accounts and rehearse the real invitation flow before [draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) can ship.
+
 ## 2026-12-03T16:55:22Z-drew-field-owner-account-mismatch
 
 **Requester/owner:** Drew; **tool:** Codex CUA and repository inspection; **branch:** `codex/field-complete-checklist`, PR28. Drew confirmed sign-in. **Verified result:** AWS Console Home is authenticated in an account ending2406, not the existing project's754947719325. Rechecked the pinned workflow role/account/bucket and database guide; `intex-db`/`intex` remains in us-west-1. Prepared the standard Switch Role form with only the known project account ID; no role name guessed or switch submitted. [Handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc), [status](status.md), [decision](decisions.md).
@@ -2099,6 +2139,12 @@ No source merge, live migration/snapshot, secret/permission/mapping/configuratio
 ## 2026-12-03T17:55:53Z-daniel-motion-paths
 
 Daniel asked for continued end-to-end QA and simpler staff workflows. Codex and independent reviewers used `daniel/motion-workshop`. Daniel requested point-to-point motion and scroll control, a Mission video reveal and multi-selection. [Motion paths, groups and overview media](handoffs/2026-12-03-motion-paths.md) describes the changes, media provenance, tests and rollback. The server uses the same validation as the editor. PostgreSQL passed 21 checks. Next, verify the reader release and the new controls separately. See [status](status.md) and [decisions](decisions.md).
+
+## 2026-12-03T18:05:09Z-daniel-employee-only-login
+
+**Confirmed by Daniel.** Release employee login only, without public email sign-in. Codex used `daniel/staff-cognito-in-app`, changed the login flow in `53857f9` and reconciled main through `5dc0b74`. The logo opens Ivy’s username form directly. Removed the public demo UI and service, updated the session client, staff gate, staging preview, invitation template, login styles, browser checks and AGENTS. Work email still delivers private invitations. See [entry flow](handoffs/2026-12-03-logo-login.md), [decision](decisions.md) and [status](status.md).
+
+**Verified result.** The rebuilt preview and signed-out live site both showed employee username and password. The live readiness and setup checks returned ready, but production does not advertise Cognito. The console showed only the staging pool in the project region. All 25 frontend suites, the Chromium staff flow, 35 backend tests, owner-link checks on disposable PostgreSQL and production template lint passed locally. The new invitation test simulated Cognito. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) stays unmerged. Deploying without the production pool would close staff access. Seth and the database owner need to complete the [production checklist](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check) and verify a linked Admin before rollout. No production settings, accounts or data changed.
 
 ## 2026-12-03T18:07:38Z-daniel-mission-studio
 
@@ -2183,6 +2229,11 @@ Daniel asked Codex to refine the editor using Claude Design and Framer. Codex an
 
 **Verified locally.** All 26 project suites passed. The hosted browser suites used disposable local PostgreSQL and synthetic staff credentials. The new `hosted-editor-workspace.py` covers layer navigation, inline text, zoom, focus, preview and mobile review at six widths. The extended `hosted-editor-direct-motion.py` covers resting bounds and transient measurements. Both ran in Chromium and WebKit. Separate browser tests covered save, reload, approved image publication, motion, grouping and interrupted replies. The PR release receipt records actual hosted status. Daniel owns physical-device and human usability acceptance.
 
+## 2026-12-03T20:36:43Z · Seth · Reconcile staff MFA PR with main
+
+- Resolved PR #52 conflicts with main, retaining both release package allowlists and project records. Field entry now recognizes in-app Cognito, and the new local field and AI fixtures use the test-only password adapter.
+- Keep the PR in draft. Production Cognito has no employee identities yet. The private production roster was sent to Daniel and the verified total was four active Admins and one active Editor, all unlinked. The isolated rehearsal’s disposable Admin was confirmed. Invitation, role, recovery and rollback acceptance still require the approved test operator and employee verification remains with Daniel.
+
 ## 2026-12-03T20:32:34Z-seth-education-api-database-readback
 
 Seth asked Codex to continue PR #75 through an API-submitted, labeled Education demo and a fresh-browser PostgreSQL match, and relayed a teammate’s site-wide live-metrics direction. **Verified:** isolated PostgreSQL 18.6, normal delivery, independent approval, explicit release, fresh Chrome and redacted `intex_app` readback of seven service instances, province filtering, and API withdrawal. The existing browser suite covers an observed zero. All eight field integration tests passed. **Implementation:** Education reads its count and visible released observations from one snapshot and refreshes every 30 seconds while visible. The hardcoded enrollment result was removed. See [the acceptance receipt](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance), [API contract](backend/api-contract.md) and [measurement direction](decisions.md#december-3-2026---database-backed-website-measurements). Awaiting PR review and hosted release. Donation, inquiry and other site-wide public figures remain open.
@@ -2226,3 +2277,8 @@ Daniel asked Codex to verify the path from the editing workshop to the public we
 **Reproduced and fixed.** The header button stayed visible after the linked page left the published destinations. The menu already hid it. Both now use [the same visibility rule](decisions.md#december-3-published-header-links). Editing scrolls the header out of the way while preview retains the live sticky header. The logo test selects the actual editor picture slot.
 
 **Evidence.** The archived-link assertion failed on the prior implementation and passed after the fix. All 27 project suites passed. A disposable PostgreSQL fixture covered private logo and page drafts, publication, independent desktop and phone views, and restoration. Local public recovery passed at 320, 390 and 1280 pixels. See [status](status.md#december-3-published-header-links). Daniel and Codex will record the AWS release and reversible live test on the PR. No schema, permission or homepage content changes.
+
+## 2026-12-03T21:50:20Z · Seth · Commission production employee MFA
+
+- Verified one linked active Admin and four active accounts still awaiting links. The operator authorized cutover with those four accounts awaiting onboarding. Isolated recovery and MFA-capable rollback passed.
+- Package the live origin, staff mode and Cognito identifiers with the new code so the existing fleet does not receive incompatible settings before rollout. The package uses a server-side Secrets Manager reference. Check the GitHub deployment and both app readiness endpoints after merge.

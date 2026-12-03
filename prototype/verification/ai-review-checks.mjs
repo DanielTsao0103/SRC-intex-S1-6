@@ -11,7 +11,7 @@ let rows=[],generated=0,approvedCopies=0,clipboard='';
 Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async text=>{clipboard=text;}}});
 w.fetch=async(url,options={})=>{
   const path=new URL(url,w.location.origin).pathname,body=options.body?JSON.parse(options.body):null;
-  if(path==='/api/v1/session')return Response.json({authenticated:true,signInMethod:'password',csrfToken:'fixture-csrf',user:{id:'1',role:'Editor',username:'fixture',displayName:'Synthetic editor'}});
+  if(path==='/api/v1/session')return Response.json({authenticated:true,signInMethod:'cognito-app',csrfToken:'fixture-csrf',user:{id:'1',role:'Editor',username:'fixture',displayName:'Synthetic editor'}});
   if(options.method==='GET'&&path.endsWith('/ai'))return Response.json({data:{items:rows,configured:true}});
   if(options.method==='POST'){
     assert.deepEqual(Object.keys(body).sort(),['manual','month','purpose','requestId']);assert.equal(new Headers(options.headers).get('X-CSRF-Token'),'fixture-csrf');generated++;
@@ -28,7 +28,14 @@ w.fetch=async(url,options={})=>{
 const settle=()=>new Promise(resolve=>setTimeout(resolve,40));
 const button=(text,root=d)=>[...root.querySelectorAll('button')].find(el=>el.textContent===text);
 const field=label=>[...d.querySelectorAll('select,textarea,input')].find(el=>[...el.labels??[]].some(l=>l.textContent===label));
-async function click(text,root=d){const el=button(text,root);assert.ok(el,text);assert.ok(!el.disabled,text);el.click();await settle();}
+async function click(text,root=d){
+  const deadline=Date.now()+2_000;
+  let el=button(text,root);
+  while((!el||el.disabled)&&Date.now()<deadline){await settle();el=button(text,root);}
+  assert.ok(el&&!el.disabled,text);
+  el.click();
+  await settle();
+}
 async function set(el,value){Object.getOwnPropertyDescriptor(el.tagName==='SELECT'?w.HTMLSelectElement.prototype:el.tagName==='TEXTAREA'?w.HTMLTextAreaElement.prototype:w.HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new w.Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));await settle();}
 try{
   w.eval(script.outputFiles[0].text);await settle();assert.equal(generated,0);
