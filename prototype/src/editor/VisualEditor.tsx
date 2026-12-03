@@ -35,6 +35,8 @@ import {
   displayedSection,
   initialEditor,
   retainsTemplatePhoto,
+  requiresElementLabel,
+  safeHref,
   sameDocument,
   validatePage,
   type ElementValue,
@@ -177,6 +179,12 @@ function EditorCanvas({ images }: { images?: string[] }) {
     hostedEditor &&
     section.kind === 'builtin' &&
     (['accountability', 'evidence'].includes(section.slot) || page.draft.template === 'impact');
+  const override = element && selected.elements?.[element.id];
+  const missingLabel =
+    !!element &&
+    (requiresElementLabel(element.id) || element.href !== undefined) &&
+    override?.text?.trim() === '';
+  const invalidLink = override?.href !== undefined && !safeHref(override.href);
   const dirty = current.changed;
   const errors = validatePage(page.draft);
   if (!availableSlug(page.draft.meta?.slug || '/', pageId)) errors.push('Choose a unique page address.');
@@ -217,10 +225,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
     const node = id ? d.querySelector<HTMLElement>(`[data-section-id="${id}"]`) : null;
     const pane = view.frameElement?.closest<HTMLElement>('.editor-preview-host');
     pane?.scrollTo?.({ top: 0, left: 0, behavior: 'instant' });
-    view.scrollTo({
-      top: node ? Math.max(0, node.getBoundingClientRect().top + view.scrollY - 8) : 0,
-      behavior: 'instant',
-    });
+    const top = node ? Math.max(0, node.getBoundingClientRect().top + view.scrollY - 8) : 0;
+    if (view.scrollY !== top || view.scrollX) view.scrollTo({ top, left: 0, behavior: 'instant' });
     // WebKit routes pointer and scroll input through this surface in the host.
     const surface = pane?.querySelector<HTMLElement>('.canvas-input');
     if (surface) surface.scrollTop = (view.scrollY * surface.clientWidth) / Math.max(1, view.innerWidth);
@@ -736,7 +742,7 @@ function EditorCanvas({ images }: { images?: string[] }) {
       <p className="editor-notice" role="status">
         {page.linked
           ? 'Read only. Linked media or field evidence requires source review.'
-          : notice || errors[0] || ''}
+          : errors[0] || notice || ''}
       </p>
       {revertTarget && (
         <div className="editor-revert-confirm" role="group" aria-label="Confirm draft restore">
@@ -1019,6 +1025,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   Element text
                   <textarea
                     aria-label="Element text"
+                    aria-invalid={missingLabel}
+                    aria-describedby={missingLabel ? 'editor-label-error' : undefined}
                     readOnly={!editable}
                     maxLength={textLimit(element)}
                     value={
@@ -1028,6 +1036,11 @@ function EditorCanvas({ images }: { images?: string[] }) {
                     }
                     onChange={(e) => changeText(element, e.target.value)}
                   />
+                  {missingLabel && (
+                    <small className="editor-field-error" id="editor-label-error">
+                      Add a visible label.
+                    </small>
+                  )}
                 </label>
               )}
               {!protectedText(selected) && element.href !== undefined && (
@@ -1035,6 +1048,8 @@ function EditorCanvas({ images }: { images?: string[] }) {
                   Link destination
                   <input
                     readOnly={!editable}
+                    aria-invalid={invalidLink}
+                    aria-describedby="editor-link-help"
                     value={selected.elements?.[element.id]?.href ?? element.href}
                     onChange={(e) =>
                       update({
@@ -1045,7 +1060,9 @@ function EditorCanvas({ images }: { images?: string[] }) {
                       })
                     }
                   />
-                  <small>Use #/page-address or a complete https:// link.</small>
+                  <small id="editor-link-help" className={invalidLink ? 'editor-field-error' : undefined}>
+                    Use #/page-address or a complete https:// link.
+                  </small>
                 </label>
               )}
               <ElementInspector

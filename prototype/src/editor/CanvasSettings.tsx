@@ -58,7 +58,7 @@ export function CanvasSettings({
 }: Props) {
   return (
     <details className="canvas-options">
-      <summary aria-label="Canvas settings">
+      <summary>
         <span>
           {width} × {height}
         </span>{' '}

@@ -94,6 +94,14 @@ export function safeHref(value:unknown):value is string {
   try { const url=new URL(value);return url.protocol==='https:'&&!!url.hostname&&!url.username&&!url.password; } catch { return false; }
 }
 export const safeSlug = (v:unknown): v is string => typeof v==='string' && /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v) && !/^\/(admin|field|inquiry|mentorship)$/.test(v);
+// Registered actions and disclosure labels must keep a visible name. Include
+// pre-existing action IDs so older documents need no data migration.
+export function requiresElementLabel(id: string): boolean {
+  return id === 'hero-wordmark' || id.endsWith('-action') || id.endsWith('-question') ||
+    /^work-path-.+-(read|extra)$/.test(id) || id === 'work-path-volunteer' ||
+    /^pillar-.+-(support|volunteer)$/.test(id);
+}
+
 export function validatePage(value: unknown): string[] {
   if(!record(value)||!onlyKeys(value,['schema','meta','template','sections'])||value.schema!==1||!Array.isArray(value.sections))return ['Choose a valid version 1 page document.'];
   const errors:string[]=[];
@@ -117,7 +125,22 @@ export function validatePage(value: unknown): string[] {
     if(s.fields.includes('image')&&!media.some(m=>m.id===s.image))errors.push(`${s.name}: choose a library image.`);
     if(s.href!==undefined&&!safeHref(s.href))errors.push(`${s.name}: invalid link.`);
     if(s.kind==='cta'&&(typeof s.button!=='string'||!s.button.trim()||!safeHref(s.href)))errors.push(`${s.name}: choose a button label and destination.`);
-    if(s.elements!==undefined){if(!record(s.elements)||Object.keys(s.elements).length>100)errors.push('Invalid element collection.');else for(const [id,v] of Object.entries(s.elements)){if(!safeIdentifier(id)||!record(v)||!onlyKeys(v,['text','href','layout'])||(v.layout!==undefined&&!validElementLayouts(v.layout))||(v.text!==undefined&&(typeof v.text!=='string'||v.text.length>1200))||(v.href!==undefined&&!safeHref(v.href)))errors.push('Invalid element text or link.');}}
+    if (s.elements !== undefined) {
+      if (!record(s.elements) || Object.keys(s.elements).length > 100) {
+        errors.push('Invalid element collection.');
+      } else for (const [id,v] of Object.entries(s.elements)) {
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout']) ||
+            (v.layout !== undefined && !validElementLayouts(v.layout)) ||
+            (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
+          errors.push('Invalid element text or layout.');
+          continue;
+        }
+        if (typeof v.text === 'string' && !v.text.trim() && (requiresElementLabel(id) || v.href !== undefined))
+          errors.push(`${s.name}: add a visible label.`);
+        if (v.href !== undefined && !safeHref(v.href))
+          errors.push(`${s.name}: use a page address starting with #/ or a full https:// link.`);
+      }
+    }
     if(s.responsive!==undefined){if(!record(s.responsive)||Object.keys(s.responsive).some(k=>!['desktop','tablet','mobile'].includes(k)))errors.push('Invalid responsive settings.');else for(const style of Object.values(s.responsive)){if(!record(style)){errors.push('Invalid device style.');continue;}for(const [key,v] of Object.entries(style)){if(key==='align'){if(typeof v!=='string'||!['left','center','right'].includes(v))errors.push('Invalid alignment.');}else {const bounds:Record<string,number[]>={headingSize:[18,144],bodySize:[12,36],paddingTop:[0,240],paddingBottom:[0,240],maxWidth:[280,1800]};if(!Object.hasOwn(bounds,key)||typeof v!=='number'||!Number.isFinite(v)||v<bounds[key][0]||v>bounds[key][1])errors.push('Invalid device style size.');}}}}
   }
   return [...new Set(errors)];

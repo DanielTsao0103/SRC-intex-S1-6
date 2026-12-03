@@ -207,3 +207,6 @@
 }
 .visual-editor .paint-sample[data-clear=true] input { opacity: 0; }
 .visual-editor .paint-sample:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.staff-site .visual-editor .editor-field .editor-field-error { color: #9a3718; font-weight: 600; }
+.staff-site .visual-editor .editor-field [aria-invalid=true] { border-color: #b34821; }

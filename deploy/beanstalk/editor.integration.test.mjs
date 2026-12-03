@@ -142,6 +142,9 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal((await saveHome()).status, 422, 'A different unapproved photo cannot be introduced');
   });
   for (const section of home.sections) if (section.image) section.image = 'shoreline';
+  home.sections[0].elements = { 'learn-more-action': { text: '  ' } };
+  assert.equal((await saveHome()).status, 422, 'An action must retain its visible label');
+  delete home.sections[0].elements;
   const protectedSection = home.sections.find(item => item.slot === 'accountability');
   protectedSection.elements = { figures: { text: 'Unapproved figures' } };
   assert.equal((await saveHome()).status, 422);

@@ -1,3 +1,4 @@
+import { observeElements } from './observeElements';
 import { FrameSurface } from './FrameSurface';
 import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
@@ -39,7 +40,7 @@ export function EditableElement({id, as='span', field, keepDisplay, children, ki
   return createElement(as, {
     ...props, ...(as === 'a' && !field && value?.href !== undefined ? {href: value.href} : {}),
     'data-edit-id': section ? id : undefined, 'data-edit-kind': kind, 'data-edit-field': field,
-    style: {...(as === 'span' && !keepDisplay ? {display:'inline-block'} : {}), ...props.style},
+    style: {...(as === 'span' && !keepDisplay ? {display:'inline-block'} : {}), ...(text?.includes('\n') && as!=='a' && as!=='button' ? {whiteSpace:'pre-line'} : {}), ...props.style},
     'data-element-selected': preview?.inspect && preview.element === id && preview.selected === section?.id ? true : undefined,
   }, content);
 }
@@ -72,7 +73,13 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  // A photo opens the credited library. It has no independent drag or resize handles.
  const transform=useCanvasTransform(editing?.element === 'field-image' ? null : editing,nodes.current);
  useEffect(()=>{if(!editing?.inspect)return;const node=nodes.current.get(editing.selected),view=node?.ownerDocument.defaultView;if(node&&view&&view!==window)view.scrollTo({top:Math.max(0,node.getBoundingClientRect().top+view.scrollY-8),behavior:'instant'});},[editing?.page,editing?.inspect]);
- useEffect(()=>{if(!editing?.catalog)return;const node=nodes.current.get(editing.selected);editing.catalog(Array.from(node?.querySelectorAll<HTMLElement>('[data-edit-id]')||[]).map(readElement));},[editing?.selected,editing?.page,editing?.breakpoint,doc]);
+ useEffect(() => {
+   const publish = editing?.catalog;
+   if (!publish) return;
+   const node = nodes.current.get(editing.selected);
+   if (!node) { publish([]); return; }
+   return observeElements(node, publish);
+ }, [editing?.selected, editing?.page, editing?.catalog, doc]);
  const originals=Children.toArray(children),builtins=Object.fromEntries((slots[page]||['hero']).map((slot,i)=>[slot,originals[i]]));
  return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
  onPointerDownCapture={editing?.inspect?event=>{

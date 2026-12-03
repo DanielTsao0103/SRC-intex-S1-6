@@ -15,7 +15,11 @@ def check_receipts(page: Page, base: str) -> None:
     page.get_by_label('Username', exact=True).fill(os.environ['STAFF_TEST_USERNAME'])
     page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
     page.get_by_role('button', name='Log in', exact=True).click()
-    page.get_by_role('link', name='Open website editor', exact=True).click()
+    with page.expect_response('**/api/v1/pages') as workspace:
+        page.get_by_role('link', name='Open website editor', exact=True).click()
+    # The page is new, but previous fixture runs may have existing site settings.
+    site = workspace.value.json()['site']
+    initial_version = site['version'] if site else 0
     label = 'Local receipt ' + token_hex(4)
     page.get_by_text('Manage pages', exact=True).click()
     page.get_by_label('New page name', exact=True).fill(label)
@@ -73,7 +77,7 @@ def check_receipts(page: Page, base: str) -> None:
     tagline.fill(label)
     lost('Save website settings', 'Website settings saved privately')
     lost('Publish website settings', 'Website settings published')
-    assert committed == [1, 2, 3, 4, 5, 6, 1, 2]
+    assert committed == [1, 2, 3, 4, 5, 6, initial_version + 1, initial_version + 2], committed
     page.reload()
     expect(tagline).to_have_value(label)
     expect(page.get_by_role('button', name='Publish website settings', exact=True)).to_be_disabled()

@@ -63,7 +63,7 @@ def check_navigation(page: Page, base: str, role: str) -> None:
         expect(page.locator('.editor-title-row h1')).to_be_focused()
         expect(page).to_have_title('Website editor | SR&C prototype')
         # The native number controls also need space next to four visible digits.
-        page.get_by_label('Canvas settings', exact=True).press('Enter')
+        page.locator('summary').filter(has_text='Canvas settings').press('Enter')
         dimensions = page.locator('.device-preset-row input[type="number"]')
         expect(dimensions).to_have_count(2)
         assert dimensions.evaluate_all('''fields => fields.every(field => {
