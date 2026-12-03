@@ -140,9 +140,11 @@ def verify() -> None:
                 setup.click()
                 expect(page).to_have_url(f"{origin}/auth/enroll")
                 page.goto(f"{origin}/#/login?staffAuth=mfa_required")
-                # Only practice builds render the reset notice.
+                # Only verification builds display the practice-data reset notice.
                 if page.get_by_role("button", name="Reset demo", exact=True).count():
                     expect(page.get_by_text("Your password and authenticator stay the same.", exact=False)).to_be_visible()
+                else:
+                    expect(page.locator(".demo-banner")).to_have_count(0)
                 expect(page.get_by_role("alert")).to_contain_text("authenticator app")
                 page.get_by_role("button", name="Continue to staff sign-in").click()
                 expect(page).to_have_url(f"{origin}/auth/login")
@@ -193,6 +195,8 @@ def verify() -> None:
                 page.route("**/api/v1/session/challenge", challenge)
                 page.goto(f"{origin}/#/")
                 page.reload()
+                # The centered brand now returns home. Use the dedicated employee link.
+                expect(page.locator("header a.logo")).to_have_attribute("href", "#/")
                 page.get_by_role("link", name="SR&C log in", exact=True).click(timeout=5000)
                 expect(page).to_have_url(f"{origin}/#/login")
                 expect(page.get_by_label("Username", exact=True)).to_be_visible()

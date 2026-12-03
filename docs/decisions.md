@@ -887,3 +887,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3, 2026 - Pairing QR first
 
 **Confirmed decision from Daniel.** Show the account QR immediately during enrollment on every device. This supersedes the key-first mobile layout. The setup key remains available. Keep [device-aware installation](#december-3-2026---device-aware-authenticator-installation) behind **Don’t have an authenticator app?** and show only one QR at a time.
+
+## December 3 single-picture publication
+
+**Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).

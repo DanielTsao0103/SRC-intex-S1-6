@@ -4,15 +4,17 @@
 
 ## Try it
 
+**December 3 header update.** The later [header change](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/b4f3c1e) moved staff entry to **SR&C log in**. The centered logo now goes home. This supersedes the entry gesture above. The employee-only form and authenticator steps are unchanged.
+
 Build with the staff gate enabled. For the existing preview address, start the staging demo with the two approved test subjects described in the [staff handoff](2026-12-03-in-app-staff-mfa.md#returning-sign-in-on-december-3) and run `node deploy/beanstalk/demo/staging.mjs --accounts --onboarding`. The accounts flag retains the old hostname and port only.
 
-1. Open the [preview](http://accounts.localhost:4194/#/) and select the SR&C logo. The [employee page](http://accounts.localhost:4194/#/login) should show Username, Password, Show and Log in. Work With Us stays in the navigation.
+1. Open the [preview](http://accounts.localhost:4194/#/) and select **SR&C log in**. The [employee page](http://accounts.localhost:4194/#/login) should show Username, Password, Show and Log in. Work With Us stays in the navigation.
 2. Enter an invited test employee’s username and password. New employees replace their temporary password, follow the installation guide, scan the QR or enter the manual setup key and verify a code on this page.
 3. Sign out and sign in again. Enter a fresh code to open the workspace. Use Back to home to leave the login page.
 
 ## Verification
 
-The [staff browser test](../../prototype/verification/staff-mfa-browser.py) exercises the logo, employee-only form, in-page enrollment, retry and returning challenge with synthetic data, including an older server advertising public accounts. [Real phone enrollment](2026-12-03-in-app-staff-mfa.md#first-time-phone-result) predates the employee-only revision. See the [production check](2026-12-03-in-app-staff-mfa.md#employee-only-release-check) for release blockers.
+The [staff browser test](../../prototype/verification/staff-mfa-browser.py) exercises the home link, employee sign-in link, employee-only form, in-page enrollment, retry and returning challenge with synthetic data, including an older server advertising public accounts. [Real phone enrollment](2026-12-03-in-app-staff-mfa.md#first-time-phone-result) predates the employee-only revision. See the [production check](2026-12-03-in-app-staff-mfa.md#employee-only-release-check) for release blockers.
 
 ## Earlier combined demo, superseded
 

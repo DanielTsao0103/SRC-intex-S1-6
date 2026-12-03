@@ -308,7 +308,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.deepEqual((await read('/about')).page.document, story);
   });
 
-  await t.test('uploaded photos and logos follow published slots, visibility and archive state', async () => {
+  await t.test('uploaded photos and logos follow published slots, visibility and archive state', async t => {
     const webp = readFileSync(new URL('../../prototype/public/images/shoreline.webp', import.meta.url));
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgENX7DwABvwFLzrhCKAAAAABJRU5ErkJggg==', 'base64');
     const input = { kind: 'photo', name: 'Shore', alt: 'Shoreline', place: 'Solomon Islands', credit: 'Library',
@@ -407,6 +407,130 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.equal((await visitorImage(logo.id)).status, 404);
     assert.equal((await visitorImage(photo.id)).status, 404);
     await checkImage(await staffImage(logo.id, admin), 'image/png', png);
+
+    await t.test('publish just one saved picture while unrelated website changes stay private', async t => {
+      const endpoint = '/pages/_website/publish-picture';
+      const saveSettings = async (row, document) => {
+        const response = await request('/pages/_website/draft', editor, { version: row.version, document });
+        assert.equal(response.status, 200);
+        return response.json();
+      };
+      const command = (row, slot) => ({ version: row.version, revision: row.revisions.at(-1).id, slot });
+      const releasePicture = async (row, slot, expected) => {
+        const response = await request(endpoint, editor, command(row, slot));
+        assert.equal(response.status, 200);
+        const saved = await response.json();
+        assert.equal(saved.version, row.version + 1);
+        assert.deepEqual(saved.published, expected);
+        assert.deepEqual(saved.revisions.at(-1).document, row.revisions.at(-1).document);
+        assert.deepEqual((await workspace()).site, saved);
+        assert.deepEqual((await read('/')).site, expected);
+        return saved;
+      };
+      const defaults = initialSite().published;
+      const privateDraft = {
+        ...defaults, tagline: 'Only staff should see this',
+        navigation: [...defaults.navigation, { label: 'Pending review', href: '#/unreleased-story' }],
+        pictures: { 'header-logo': logo.id, 'work-job-creation': photo.id },
+      };
+      let row = await saveSettings((await workspace()).site, privateDraft);
+      const clear = command(row, 'work-education');
+      assert.equal((await request(endpoint, {}, clear)).status, 401);
+      assert.equal((await request(endpoint, viewer, clear)).status, 403);
+      assert.equal((await request(endpoint, { cookie: editor.cookie }, clear)).status, 403);
+      for (const patch of [{ slot: 'brand' }, { slot: null }, { slot: undefined }, { revision: 0 },
+        { version: '1' }, { version: 0 }, { image: logo.id }, { document: defaults }]) {
+        assert.equal((await request(endpoint, editor, { ...clear, ...patch })).status, 422);
+      }
+      assert.equal((await request(endpoint, admin, { ...clear, revision: clear.revision - 1 })).status, 409);
+      assert.equal((await request(endpoint, editor, { ...clear, version: clear.version - 1 })).status, 409);
+      assert.equal((await publishSite(clear.version, clear.revision)).status, 422, 'Whole draft still contains an unavailable link');
+      assert.deepEqual((await workspace()).site, row);
+      // Removing the last public override must restore the absence of settings,
+      // even though two other pictures have already been saved privately.
+      row = await releasePicture(row, 'work-education', null);
+      assert.equal(row.publishedRevision, null);
+      assert.equal(row.revisions.at(-1).id, clear.revision);
+      assert.equal((await request(endpoint, editor, command(row, 'work-education'))).status, 422);
+
+      const logoCommand = command(row, 'header-logo');
+      const logoOnly = { ...defaults, pictures: { 'header-logo': logo.id } };
+      // Change availability only inside the transaction that must roll back on rejection.
+      const original = db.transaction;
+      const rejectUnavailable = async slot => {
+        const missing = t.mock.method(db, 'transaction', work => original(async query => {
+          const asset = await query('UPDATE src_course.content_page SET archived_at=clock_timestamp() WHERE slug=$1',
+            ['@editor-image/' + logo.id]);
+          assert.equal(asset.rowCount, 1);
+          return work(query);
+        }));
+        const response = await request(endpoint, editor, command(row, slot));
+        missing.mock.restore();
+        assert.equal(response.status, 422);
+        assert.equal((await response.json()).code, 'unavailable_image');
+        assert.deepEqual((await workspace()).site, row);
+        await checkImage(await staffImage(logo.id, editor), 'image/png', png);
+      };
+      await rejectUnavailable('header-logo');
+
+      // Interrupt before COMMIT, after both revisions and the publication event exist.
+      let interrupted;
+      const fault = t.mock.method(db, 'transaction', work => original(async query => {
+        interrupted = await work(query);
+        throw new Error('Simulated transaction failure');
+      }));
+      assert.equal((await request(endpoint, admin, logoCommand)).status, 503);
+      fault.mock.restore();
+      assert.deepEqual(interrupted.published, logoOnly);
+      assert.deepEqual((await workspace()).site, row);
+      assert.equal((await read('/')).site, null);
+      assert.equal((await visitorImage(logo.id)).status, 404);
+
+      const race = await Promise.all([admin, editor].map(user => request(endpoint, user, logoCommand)));
+      assert.deepEqual(race.map(response => response.status).sort(), [200, 409]);
+      row = await race.find(response => response.ok).json();
+      assert.equal(row.version, logoCommand.version + 1);
+      assert.equal(row.publishedRevision, logoCommand.revision + 1);
+      assert.equal(row.revisions.at(-1).id, logoCommand.revision + 2);
+      assert.deepEqual(row.revisions.at(-1).document, privateDraft);
+      assert.deepEqual((await workspace()).site, row);
+      assert.deepEqual((await read('/')).site, logoOnly);
+      assert.deepEqual((await read('/')).uploads, [logo]);
+      await checkImage(await visitorImage(logo.id), 'image/png', png);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+
+      // Adding a different picture must never revive a suppressed public document.
+      await rejectUnavailable('work-job-creation');
+      const menu = command(row, 'work-job-creation');
+      let attempts = 0;
+      const lost = t.mock.method(db, 'transaction', async work => {
+        if (++attempts === 2) throw new Error('Simulated loss of the post-commit read');
+        return original(work);
+      });
+      const uncertain = await request(endpoint, editor, menu);
+      lost.mock.restore();
+      assert.equal(uncertain.status, 503);
+      assert.equal(attempts, 2, 'One committed transaction, then one independent read, no replay');
+      row = (await workspace()).site;
+      assert.equal(row.version, menu.version + 1);
+      assert.deepEqual(row.revisions.at(-1).document, privateDraft);
+      assert.deepEqual(row.published, { ...defaults, pictures: { 'header-logo': logo.id, 'work-job-creation': photo.id } });
+      assert.deepEqual((await read('/')).site, row.published);
+      assert.equal((await request(endpoint, editor, menu)).status, 409);
+      await checkImage(await visitorImage(photo.id), 'image/webp', webp);
+      row = await saveSettings(row, logoOnly);
+      const existingRevision = row.revisions.at(-1).id;
+      row = await releasePicture(row, 'work-job-creation', logoOnly);
+      assert.equal(row.publishedRevision, existingRevision, 'Reuse the saved revision when it is exactly the candidate');
+      assert.equal(row.revisions.at(-1).id, existingRevision);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+      row = await saveSettings(row, { ...privateDraft, pictures: { 'work-job-creation': photo.id } });
+      row = await releasePicture(row, 'header-logo', null);
+      assert.equal(row.publishedRevision, null);
+      assert.equal((await visitorImage(logo.id)).status, 404);
+      assert.equal((await visitorImage(photo.id)).status, 404);
+      assert.deepEqual((await read('/')).uploads, []);
+    });
 
     const volunteer = initialEditor().volunteer.draft;
     for (const section of volunteer.sections) if (section.image) section.image = 'island-coast';
