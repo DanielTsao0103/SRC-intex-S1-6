@@ -74,13 +74,14 @@ function message(error: unknown): string {
 }
 
 function LiveInbox({ query }: { query: URLSearchParams }) {
+  const searchInput = useRef<HTMLInputElement>(null);
   const [archived, setArchived] = useState(query.get('archived') === 'true');
   const [search, setSearch] = useState(query.get('q') ?? '');
   const [type, setType] = useState(query.get('type') ?? '');
   const [status, setStatus] = useState(query.get('status') ?? '');
   const [pillar, setPillar] = useState(query.get('pillar') ?? '');
   const [owner, setOwner] = useState(query.get('owner') ?? '');
-  const [overdue, setOverdue] = useState(query.get('overdue') === 'true');
+  const [overdue, setOverdue] = useState(!archived && query.get('overdue') === 'true');
   const [rows, setRows] = useState<StaffInquiry[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [pending, setPending] = useState(true);
@@ -89,6 +90,14 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
   const generation = useRef(0);
   const filters = { q: search.trim(), type, status, pillar, owner: owner.trim(), overdue: overdue ? 'true' : '' };
   const filterQuery = new URLSearchParams(Object.entries({ ...filters, archived: archived ? 'true' : '' }).filter(([, value]) => value));
+  const advancedCount = [type, status, pillar, filters.owner].filter(Boolean).length;
+  const hasFilters = Boolean(filters.q || overdue || advancedCount);
+  function clearFilters() {
+    setSearch(''); setType(''); setStatus(''); setPillar(''); setOwner(''); setOverdue(false);
+    // The archive is a separate queue. A refresh must not bring back a dashboard filter.
+    window.history.replaceState(window.history.state, '', '#/admin/inquiries' + (archived ? '?archived=true' : ''));
+    searchInput.current?.focus();
+  }
   const readers = useSyncExternalStore(subscribeAuth, currentUser);
 
   useEffect(() => {
@@ -121,29 +130,34 @@ function LiveInbox({ query }: { query: URLSearchParams }) {
   if (!secureInquiries()) return <><Title>Inquiries (Forms)</Title><p>Open the secure site to access the live inquiry inbox.</p></>;
   return <><Title>Inquiries (Forms)</Title>
     <div className="inbox-filters">
-      <Control label="Search inquiries"><input type="search" maxLength={100} placeholder={readers?.role === 'Viewer' ? 'Inquiry ID' : 'Name or inquiry ID'} value={search} onChange={e => setSearch(e.target.value)} /></Control>
+      <Control label="Search inquiries"><input ref={searchInput} type="search" maxLength={100} placeholder={readers?.role === 'Viewer' ? 'Inquiry ID' : 'Name or inquiry ID'} value={search} onChange={e => setSearch(e.target.value)} /></Control>
       <label className="check-label"><input type="checkbox" checked={archived} onChange={e => {
         setArchived(e.target.checked);
         if (e.target.checked) setOverdue(false);
       }} />Archived inquiries</label>
       {!archived && <label className="check-label"><input type="checkbox" checked={overdue} onChange={e => setOverdue(e.target.checked)} />Overdue only</label>}
+      {hasFilters && <button type="button" className="button-secondary" onClick={clearFilters}>Clear filters</button>}
     </div>
-    <details className="inbox-advanced"><summary>More filters</summary><div className="admin-filters">
+    <details className="inbox-advanced" open={['type', 'status', 'pillar', 'owner'].some(key => Boolean(query.get(key)))}>
+      <summary>More filters{advancedCount > 0 ? ` (${advancedCount})` : ''}</summary>
+      <div className="admin-filters">
       <Control label="Filter by type"><select value={type} onChange={e => setType(e.target.value)}><option value="">All types</option><option value="donor-funder">Donor and funder</option>{inquiryTypes.map(t => <option key={t} value={t}>{typeLabels[t]}</option>)}</select></Control>
       <Control label="Filter by status"><select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
       <Control label="Filter by pillar"><select value={pillar} onChange={e => setPillar(e.target.value)}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
       <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setOwner(e.target.value)} /></Control>
     </div></details>
     {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
-    <p role="status">{pending ? 'Loading inquiries…' : !failure ? `${rows.length} inquiries loaded` : ''}</p>
-    <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
+    <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
+      rows.length ? `${rows.length} ${rows.length === 1 ? 'inquiry' : 'inquiries'} loaded` :
+      hasFilters ? 'No inquiries match these filters. Try another search or clear the filters.' :
+      archived ? 'There are no archived inquiries.' : 'There are no active inquiries.'}</p>
+    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
       {rows.map(row => <tr key={row.id}><th scope="row"><a href={`#/admin/inquiries/${row.id}${filterQuery.size ? '?' + filterQuery : ''}`} onClick={() => {
         window.history.replaceState(window.history.state, '', '#/admin/inquiries' + (filterQuery.size ? '?' + filterQuery : ''));
       }}>{row.id}</a></th>
         <td>{row.name}</td><td>{typeLabels[row.type]}</td><td>{row.status}</td><td>{row.owner}</td><td>{timestamp(row.received)}</td>
         <td>{row.overdue ? <StatusBadge>Overdue</StatusBadge> : 'None'}</td></tr>)}
-    </Table>
-    {!pending && !failure && rows.length === 0 && <p>No inquiries match these filters.</p>}
+    </Table>}
     {next && <button type="button" disabled={pending} onClick={more}>Load more inquiries</button>}
   </>;
 }
