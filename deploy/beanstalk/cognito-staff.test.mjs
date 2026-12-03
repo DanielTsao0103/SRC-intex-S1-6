@@ -304,6 +304,7 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     answers.push(['SOFTWARE_TOKEN_MFA', Object.assign(new Error(), { name: 'CodeMismatchException' }), 'session-A']);
     const retry = await answer(first, code);
     assert.equal(retry.data.retry, true);
+    assert.equal(retry.data.code, 'mfa_code_mismatch');
     assert.notEqual(retry.data.flow, first.data.flow);
     answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
     assert.equal((await answer(retry, code)).data.step, 'complete');

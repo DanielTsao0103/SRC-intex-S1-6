@@ -120,6 +120,7 @@ type Challenge = {
   qr?: string;
   key?: string;
   retry?: boolean;
+  code?: string;
 };
 
 function EmployeeSignIn() {
@@ -170,7 +171,13 @@ function EmployeeSignIn() {
         return;
       }
       setChallenge(result.retry ? { ...challenge, ...result } : result);
-      if (result.retry) setError(code ? 'That code didn’t work. Wait for a new code and try again.' : 'Choose a new password that meets the requirements above.');
+      if (result.retry) {
+        if (result.code === 'mfa_code_mismatch' && step === 'code') {
+          setError('That code didn’t match. Use a fresh code from your current authenticator. If you recently recovered access, use the replacement entry.');
+        } else {
+          setError(code ? 'That code didn’t work. Wait for a new code and try again.' : 'Choose a new password that meets the requirements above.');
+        }
+      }
     } catch (caught) {
       const messages: Record<string, string> = {
         restart: 'Sign-in was interrupted or expired. Enter your password again.',

@@ -118,7 +118,7 @@ export function createStaffChallenge({ config, query, now = Date.now,
       if (session && ((['code', 'setup'].includes(step) && error.name === 'CodeMismatchException')
           || (step === 'new-password' && error.name === 'InvalidPasswordException'))) {
         attempts++;
-        return waitFor(step, session, { retry: true });
+        return waitFor(step, session, { retry: true, ...(step !== 'new-password' && { code: 'mfa_code_mismatch' }) });
       }
       if (['UserNotFoundException', 'NotAuthorizedException', 'PasswordResetRequiredException',
         'UserNotConfirmedException'].includes(error.name)) return step ? restart() : fail(401, 'invalid_credentials');
