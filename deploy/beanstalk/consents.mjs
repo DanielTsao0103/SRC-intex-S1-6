@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { practicePath, practiceRef, preparePractice } from './consent-practice.mjs';
 import { actorId } from './database.mjs';
 
 // A field grant can apply to a story as well as its photos. Leave those withdrawals to the
@@ -11,6 +12,9 @@ const mediaOnly = `
 
 const projection = `
   SELECT c.consent_id::text AS id, c.consent_ref AS reference, subject.full_name AS subject,
+         (subject.person_ref=c.consent_ref AND EXISTS (
+            SELECT FROM src_course.audit_event practice WHERE practice.event_ref=c.consent_ref
+              AND practice.action='consent.practice' AND practice.object_ref=c.consent_ref)) AS simulated,
          giver.full_name AS giver, c.subject_was_minor AS minor, c.guardian_relationship AS relationship,
          c.scope, c.granted_at AS "grantedAt", c.withdrawn_at AS "withdrawnAt",
          (SELECT p.full_name FROM src_course.audit_event e JOIN src_course.account a ON a.account_id=e.actor_account_id
@@ -24,16 +28,46 @@ const projection = `
     JOIN src_course.person giver ON giver.person_id=c.given_by_person_id
     WHERE ${mediaOnly}`;
 
+function describe({ simulated, ...row }) {
+  if (simulated && row.reference === practiceRef && row.images.length === 1 && row.images[0].reference === practiceRef)
+    return { ...row, practicePath };
+  return row;
+}
+
 const validId = value => typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n;
 
-export function registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure) {
+export function registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection }) {
   const roles = ['Admin'];
   router.get('/consents', secure, requireStaff({ roles }), wrap(async (req, res) => {
     const before = req.query.before ?? null;
     if (before !== null && !validId(before)) return fail(res, 422, 'validation');
     const { rows } = await db.query(projection + `
       AND ($1::bigint IS NULL OR c.consent_id < $1) ORDER BY c.consent_id DESC LIMIT 26`, [before]);
-    res.json({ items: rows.slice(0, 25), next: rows.length > 25 ? rows[24].id : null });
+    res.json({ practiceEnabled, items: rows.slice(0, 25).map(describe), next: rows.length > 25 ? rows[24].id : null });
+  }));
+
+  router.post('/consents/practice', secure, requireStaff({ roles, write: true }), wrap(async (req, res) => {
+    if (!practiceEnabled) return fail(res, 503, 'practice_disabled');
+    if (req.body?.confirmPractice !== true || Object.keys(req.body).length !== 1)
+      return fail(res, 422, 'validation');
+    try {
+      const item = await db.transaction(async query => {
+        await query('SET LOCAL search_path=pg_catalog,src_course');
+        await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
+        const id = await preparePractice(query, req.session.user.id, blankSection);
+        if (!id) return null;
+        const { rows: [row] } = await query(projection + ' AND c.consent_id=$1', [id]);
+        const record = row && describe(row);
+        if (!record?.practicePath) throw Error('Practice record is unavailable');
+        return record;
+      });
+      if (!item) return fail(res, 409, 'practice_unavailable');
+      res.json({ item });
+    } catch (error) {
+      // A pre-existing page, draft address or reference can never be adopted or rewritten.
+      if (error.code === '23505') return fail(res, 409, 'practice_conflict');
+      throw error;
+    }
   }));
 
   router.post('/consents/:id/withdraw', secure, requireStaff({ roles, write: true }), wrap(async (req, res) => {
@@ -64,6 +98,6 @@ export function registerMediaConsent(router, { requireStaff, fail, wrap }, db, s
     });
     if (!item) return fail(res, 404, 'not_found');
     if (item.conflict) return fail(res, 409, 'grant_not_started');
-    res.json({ item });
+    res.json({ item: describe(item) });
   }));
 }

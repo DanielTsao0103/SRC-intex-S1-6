@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
 import { actorId } from './database.mjs';
+import { practicePath, readPracticePage } from './consent-practice.mjs';
 import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { initialEditor, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
+const { blankSection, initialEditor, safeIdentifier, validatePage, validateSite, unavailableLinks } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const reserved = new Set(['/our-work', '/get-involved', '/staff', '/account', '/me', '/login', '/register']);
@@ -79,6 +80,7 @@ async function publicPage(query, path, images) {
     for (const alias of row.aliases) destinations.add(alias);
     if (document.meta.slug === path || row.aliases.includes(path)) page = { id: row.id, document };
   }
+  if (!page && path === practicePath) page = await readPracticePage(query);
   return { page, hidden, site, destinations: [...destinations] };
 }
 
@@ -182,11 +184,12 @@ async function writePage(query, req, publish, images) {
   return (await drafts(query, id))[0];
 }
 
-export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false } = {}) {
+export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false,
+  practiceEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' && process.env.FIELD_CONNECTION_ENABLED !== 'true' } = {}) {
   const roles = ['Admin', 'Editor'];
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
-  registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure);
+  registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
   const handle = action => wrap(async (req, res) => {
     try {
       const result = await db.transaction(async query => {
