@@ -222,3 +222,6 @@ R220,work_review_fk1,work_review,work_revision_id,work_revision,work_revision_id
 R221,work_review_fk2,work_review,reviewed_by,account,account_id,1,0..many
 R222,work_revision_fk1,work_revision,work_log_id,work_log,work_log_id,1,0..many
 R223,work_revision_fk2,work_revision,recorded_by,account,account_id,1,0..many
+R224,field_mfa_enrollment_account_id_fkey,field_mfa_enrollment,account_id,account,account_id,1,0..1
+R225,field_mfa_proof_account_id_fkey,field_mfa_proof,account_id,field_mfa_enrollment,account_id,1,0..many
+R226,field_mfa_recovery_account_id_fkey,field_mfa_recovery,account_id,field_mfa_enrollment,account_id,1,0..many

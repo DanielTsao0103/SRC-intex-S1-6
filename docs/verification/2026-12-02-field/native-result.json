@@ -1,0 +1,17 @@
+{
+  "scope": "native desktop Chrome, synthetic data; physical Android remains pending",
+  "version": "158.0.8127.89",
+  "counts": {
+    "entries": 10,
+    "revisions": 10,
+    "photos": 10
+  },
+  "droppedMetadata": 1,
+  "droppedChunk": 1,
+  "offlinePhotoReopen": 10,
+  "encryptedAtRest": true,
+  "screenshots": [
+    "offline-queue-390.png",
+    "delivered-queue-390.png"
+  ]
+}

@@ -83,7 +83,12 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   router.post('/pages/images', express.json({ limit: '440kb' }));
   const parseStaffBody = express.json({ limit: '4kb' });
   const parseInquiryBody = express.json({ limit: '24kb' });
-  router.use((req, res, next) => (req.method === 'POST' && req.path === '/inquiries' ? parseInquiryBody : parseStaffBody)(req, res, next));
+  const parseFieldBody = express.json({ limit: '1mb' });
+  router.use((req, res, next) => {
+    const field = req.path === '/field/records' || req.path.startsWith('/field/records/');
+    const parser = field ? parseFieldBody : req.method === 'POST' && req.path === '/inquiries' ? parseInquiryBody : parseStaffBody;
+    return parser(req, res, next);
+  });
   router.use((error, _req, res, next) => error ? res.status(error.status === 413 ? 413 : 400).json({ status: 'error', code: 'bad_request' }) : next());
 
   const fail = (res, status, code, extra = {}) => res.status(status).json({ status: 'error', code, ...extra });
@@ -114,7 +119,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
       return null;
     }
     if (t - new Date(row.last_seen_at).getTime() > 60_000) await query('UPDATE staff_session SET last_seen_at = $2 WHERE token_hash = $1', [row.token_hash, new Date(t)]);
-    return { tokenHash: row.token_hash, csrf: row.csrf_token, user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
+    return { tokenHash: row.token_hash, csrf: row.csrf_token, mfaVerified:Boolean(cognito), user: { id: String(row.id), username: row.username, displayName: row.display_name, role: row.role } };
   }
   const signedOut = () => ({ authenticated: false, ...(cognito && { signInMethod: 'cognito' }) });
   const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf });

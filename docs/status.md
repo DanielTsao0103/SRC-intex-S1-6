@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · AWS field release candidate reconciled.** The existing Beanstalk environment is healthy and serves the practice field app. The complete field release remains pending schema-owner review, verified live migration/configuration and hosted acceptance. See the [release preflight](ai-work-log.md#2026-12-03t184504z-seth-field-aws-release-preflight).
+
 **December 3 · Website images and visitor verification.** [Image editing and publication checks](handoffs/2026-12-03-site-images.md) covers logo and photo replacement, private drafts, one-step publication and the public readback. The candidate passed local storage, browser and package checks. Check the release PR for AWS status before assuming it is live.
 
 **December 3 · [Employee MFA coverage update](decisions.md#employee-mfa-coverage-update).** Seth reports production Cognito, scoped permissions and migrations 002 and 003 are complete. Linked employees remain 0 of 4, including 0 of 3 Admins. The isolated HTTPS rehearsal is pending. Keep [PR #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) in draft. Local integration checks do not establish live readiness.
@@ -18,6 +20,8 @@
 
 **December 3 · Edit text, frame photos and recover a first draft.** [Editor guide and test coverage](handoffs/2026-12-03-editor-framing.md) covers the 234 selectable targets, photo controls, template recovery, keyboard actions and size stepper. Verify the separate compatibility deployment before merging. The [first draft handoff](handoffs/2026-12-03-first-draft-recovery.md) explains when to offer the template.
 
+**December 3 — Field teammate transfer prepared; AWS work paused.** Drew requested a source ZIP for an authorized teammate to launch. [Transfer instructions](handoffs/2026-12-03-drew-field-teammate-transfer.md) include all tracked frontend/admin/backend/database/deployment dependencies and the existing test evidence. Project account754947719325/us-west-1 is now reached as `Intex-AppDeployer/student-admin`, superseding the earlier account mismatch. CloudShell credential retrieval returned500; Drew approved restarting `intex-daniel-dev-shell`, but AWS denied `cloudshell:StopEnvironment`, so restart did not proceed. [Access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). PR28 now reports conflicts against newer main; reconcile and retest before release. No merge, live migration/configuration or deployment; physical/manual/human acceptance limits remain.
+
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
@@ -33,6 +37,8 @@
 **December 3 staff release.** [Release 8dff9ea](handoffs/2026-12-03-admin-mobile.md#hosted-verification-on-8dff9ea) passed the hosted receipt and archive checks. At 320 pixels, the inbox table fit the available 253 pixels and both update controls were visible. Across #51 and #53, 2,157 HTTP requests and 353 browser checks passed. On the emulated slow network the field heading appeared at 2,492 ms, while the largest paint on Work With Us still took 11,560 ms. Physical-device and screen-reader acceptance remain open.
 
 **December 3 workflow release.** [Release 7c2d464](handoffs/2026-12-03-workflow-and-speed.md#hosted-verification-on-7c2d464) passed 1,086 HTTP samples, 113 mobile donor journeys and 62 landscape keyboard checks. The same synthetic receipt appeared in the New queue, then in Closed after staff saved and reloaded. Field media and business metrics remain device-only. Automatic email and approved financial and impact totals remain open.
+
+**December 3 resumed field app:** frozen review candidate integrates known main `d49159d` in PR28. All50 backend tests (no skips),25 frontend suites,37 migration/catalog/runtime probes, native stale-shell retry/ten-photo/admin/recovery checks and six Lighthouse100 snapshots pass locally. Frozen implementation `fe06641` passed all four GitHub jobs in run47149386348; deployment skipped, PR28 read back mergeable. A documentation-only receipt follows the tested app. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md#frozen-review-candidate-on-main-d49159d) distinguishes local/pushed/reviewed/deployed/owner-enabled states. Full acceptance remains open for authorized owner activation, Android, independent human use, manual accessibility and production restore.
 
 **December 3 staff sign-in code deployed.** [PR #29](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/29) merged and [release 1b43df7](handoffs/2026-12-03-staff-mfa-release.md) reached Ready and Green. Staging passed authenticator enrollment, replacement and a fresh returning login. The live site still uses passwords. The team must resolve staff coverage and complete the separate production setup before enabling MFA. This supersedes earlier pending merge and deployment notes below.
 
@@ -121,6 +127,17 @@ Two concurrent requests reproduced duplicate contacts. With the fix, six local b
 ## Field app entry under review
 
 The [staff shortcut follow-up](handoffs/2026-12-02-drew-field-database-connection.md#staff-shortcut-follow-up) opens the offline app from the staff header. Both hosting layouts passed a local Chromium offline reopen. The capture fix preserves distinct consecutive records and resumes unfinished work.
+## Full field app implementation — December 2, 2026
+
+**Verified local result:** four-type encrypted offline capture, resumable private photos, independent consent/review, preserved conflicts, Admin release/public projections and session MFA now connect to the existing PostgreSQL model on `codex/field-complete-checklist`. Ten offline photos survived native desktop Chrome close/reopen and delivered exactly once after lost ACKs; six Lighthouse screens scored100; compressed field content was readable in2.6 seconds under the recorded throttle. Prepared migrations102/103 are owner-review drafts, not live schema changes. Android is unavailable; hosted activation, independent tester, manual accessibility, deployed cold audits and production restore remain open. [Current evidence/owner handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance register](backend/field-acceptance.md), [user guide](field-app-guide.md). No final DONE or deployed-service claim.
+
+
+Current field continuation complements the separate [practice-store/staff shortcut PR30](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/30). Production legacy bookmarks now open the encrypted recorder in PR28; the old shipped draft-loss audit is preserved. Local six-screen accessibility and field/public/admin/pillar load checks pass. Owner AWS access/activation, review and final device/independent/restore acceptance are still pending. [Final source/test receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+Field PR28 is reconciled with merged inquiry PR31 and shortcut/practice PR30 at main `9f3fbf5`. Combined local verification passes24 frontend suites,7 backend tests, shipping-mode native recovery/load checks and six accessibility100 snapshots. Source is not merged/deployed or owner-enabled; AWS-dependent activation stays on hold. [Current receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
+
+PR28 also preserves merged PR36 as a separate generated-text practice entry. It cannot enable real capture/public APIs. Current combined regression passes24 frontend and8 PostgreSQL tests; operational activation remains owner-gated and Android/manual/independent/restore acceptance is pending. [Current completion receipt](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
 
 ## Wednesday FigJam evidence · December 2, 2026
 
@@ -1080,6 +1097,8 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
 
 **Mixed-version check, verified locally.** [Both versions of the inquiry service](handoffs/2026-12-03-inquiry-sources.md#mixed-version-receipts) recognized each other’s receipts. Five requests produced exactly two inquiry records. All 13 PostgreSQL feature checks and 24 frontend suites passed.
+Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/28); review/CI and owner activation remain separate. Drew offered waiting for AWS access; live field setup is on hold. Local impact/admin/pillar cold audits now pass under the documented throttle. [Receipt and limits](handoffs/2026-12-02-drew-field-completion.md#publication-receipt).
+
 # December 3 AI integration candidate
 
 **Verified locally; activation pending.** Drew requested integration into Daniel's connected AWS app. The [AI handoff](handoffs/2026-12-03-ai-live-integration.md) describes real inquiry triage/reply review, Admin donor drafts, persisted corrections/approvals and manual fallback using the existing database. All 26 frontend suites, 21 existing PostgreSQL checks and four AI checks passed. A privacy-filtered live Haiku test returned valid JSON on 30/30 synthetic inquiries but matched all expected labels on 21/30. Competing-model evaluation, privacy/account approval and hosted acceptance remain open. Automatic triage defaults off; no AWS key or IAM change has been made. Source, merge and deployment status must be recorded separately from these local checks.

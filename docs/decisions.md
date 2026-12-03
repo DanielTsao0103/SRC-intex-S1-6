@@ -151,6 +151,10 @@ Daniel requested a separate staging or local environment for staff phone enrollm
 ## Repeat public submitter matching
 
 **Proposed implementation for CRM01.** Reuse a contact only when one prior public submitter matches the exact normalized email. Keep account identities, unrelated contacts and ambiguous historical records separate. [Matching rules and verification](handoffs/2026-12-02-work-with-us-crud.md#repeat-public-inquiries)
+## Complete field workflow and prepared consent release — 2026-12-03T04:18:14Z
+
+**Confirmed Drew direction:** finish all seven checklist areas; no Android phone is available; prepare independently verified consent/guardian-cleared photo publication. **Assistant implementation decision:** retain existing staff identities/pool/roles and immutable capture receipts; use additive owner migrations102/103 for guarded media release and session second-factor state. Keep independent consent verification, review and Admin release separate; approval alone does not replace an existing public version. **Verified local results and limits:** native desktop ten-entry recovery/lost-ACK proof, restricted PostgreSQL journey and six Lighthouse100 screens; production activation/device/manual/restore gates remain open. This supersedes earlier statements that four-type/photo/review/public integration is unimplemented locally, not the earlier dated deployment receipts. [Handoff](handoffs/2026-12-02-drew-field-completion.md), [acceptance](backend/field-acceptance.md).
+
 
 ## Continue AWS setup through browser and CLI - 2026-12-02T01:06:56Z
 
@@ -777,6 +781,23 @@ Daniel requested investigation and implementation. The course requires MFA for A
 ## December 3 interrupted delivery
 
 Daniel requested dependable vertical workflows and fewer staff clicks. A missing reply is an unknown outcome. Preserve each pending operation until its own status can be confirmed. A later change cannot silently replace that payload. A definitive invalid-visit response can be corrected at the original destination. [Test evidence](handoffs/2026-12-03-inquiry-and-field-recovery.md) covers both paths. Device-only records, field review and public approval are separate steps.
+
+## December 3 — Drew resumed field completion and requested three independent QA rounds
+
+**Confirmed decision — Drew:** resume the paused low-bandwidth field app, follow existing requirements strictly, finish admin/database integration, test adversarially/fix failures and run three independent QA rounds. Supersedes the earlier pause, not owner/device/acceptance gates. **Verified local result:** all three AI rounds completed with reproducible vault/queue/recovery/filter/MFA/backup/logout fixes, separately exercised by parent database/native-browser tests. [Current handoff](handoffs/2026-12-03-drew-field-three-round-qa.md), [audit](verification/2026-12-03-field/independent-review.json), [acceptance](backend/field-acceptance.md). Existing trusted Cognito MFA may satisfy field MFA; password mode retains the seal-key-backed fallback. No production activation, owner migration or physical acceptance is inferred from these results.
+
+## December 3 — Drew authorized field release integration
+
+**Confirmed decision — Drew:** merge the reviewed field app into the AWS database/admin release. Supersedes the unanswered proceed/owner-availability question; authenticated owner access is still required, and physical/manual/independent-human gates are not waived. Follow the existing separate owner migration/snapshot path and current PR/deployment rules. **Verified starting state:** PR28 mergeable/all four CI jobs pass; public existing DB readiness healthy; owner console sign-in required. [Release/access handoff](handoffs/2026-12-03-drew-field-live-integration.md). No live state change is inferred from authorization or a readiness probe.
+
+## December 3 — Retain the verified AWS field-release target
+
+**Verified result / existing target retained:** after Drew completed sign-in, the visible account ends in2406; it is not project account754947719325 pinned by the release workflow and owner guide. Keep `intex-db`/`intex` in us-west-1 as the target. Do not infer approval to migrate to the other account or create replacement resources. The standard role-switch form is prepared with the project account only; an approved owner role or direct project login is still needed. [Access handoff](handoffs/2026-12-03-drew-field-live-integration.md#sign-in-follow-up--december-3-165522-utc). No live/source release change.
+
+## December 3 — Field launch handed off while AWS work stays paused
+
+**Confirmed decision — Drew:** use Daniel’s CloudShell; explicitly approve the described environment restart, then pause AWS work and request a ZIP for a teammate to launch. **Verified result:** correct project account reached, but credential retrieval returned500 and restart was denied for `cloudshell:StopEnvironment`; no restart or migration completed. This supersedes the account-mismatch blocker, not the separate owner migration controls. Package the exact existing source, shared dependencies, evidence and operator instructions; reconcile newer main/PR28 conflicts before release. [Transfer guide](handoffs/2026-12-03-drew-field-teammate-transfer.md), [access receipt](handoffs/2026-12-03-drew-field-live-integration.md#daniels-cloudshell-follow-up). No AWS actions resumed by packaging.
+
 # December 3 AI privacy and activation
 
 **Confirmed direction from Drew:** integrate OpenRouter into the existing AWS staff application with backend credentials, human review, source-linked donor figures, logged overrides and manual fallback. **Implementation choice for review:** transmit fixed selections and boolean inquiry signals only; keep raw personal text and field stories inside the app. This limits reply specificity and classification accuracy. Default automatic intake triage off until competing models, expected labels, privacy terms and budget are reviewed. The [handoff](handoffs/2026-12-03-ai-live-integration.md) records the 21/30 synthetic result and the remaining production gate; it does not approve a model or claim the $5 target is guaranteed.

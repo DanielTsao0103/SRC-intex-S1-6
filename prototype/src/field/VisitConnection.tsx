@@ -65,7 +65,7 @@ export function VisitConnection({records, disabled, onQueued, jobs, setJobs}: {
     } finally { setBusy(false); }
   }
   return <section aria-label="Database visit connection"><h3>Database connection: test visits</h3>
-    <p>This first connection sends text-only visits to the real staff review API when enabled. Photos, stories, people counts and business metrics remain local. Use synthetic data while account isolation and the full workflow are being completed.</p>
+    <p>This separate text-only exercise uses fictional visits. Use the encrypted operational recorder for real field data, photos, stories, counts and business metrics.</p>
     <p><a href="../#/login">Staff sign in</a> · <a href="../#/admin/field-review">Open staff review</a></p>
     <button type="button" disabled={busy||disabled} onClick={()=>void check()}>Check database connection</button>
     <p role="status">{message}</p>

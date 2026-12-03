@@ -1,5 +1,7 @@
 import { ImageLibraryProvider } from '../editor/ImageLibrary';
 import { hostedEditor, usePublication } from '../editor/hosted';
+import {FieldRedirect} from '../field/FieldRedirect';
+
 import { RenderEditorPage } from '../editor/registry';
 import { Mentorship } from '../routes/public/Journeys';
 import { useEffect, useRef, useState } from 'react';
@@ -74,7 +76,7 @@ export function App() {
     }
     if (path === '/login') return <StaffGate />;
     if (path === '/mentorship') return demo.mentorship ? <Mentorship /> : <StaticPage path={path} />;
-    if (path === '/field' || path.startsWith('/field/')) return <FieldApp key={resetVersion} path={path} />;
+    if (path === '/field' || path.startsWith('/field/')) return import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? <FieldApp key={resetVersion} path={path} /> : <FieldRedirect path={path}/>;
     return <PublicPageNotice title="Page not found" />;
   }
 

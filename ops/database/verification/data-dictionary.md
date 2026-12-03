@@ -1,6 +1,6 @@
 # Application data dictionary
 
-This catalog was read from a clean database after migration 101. Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
+This catalog was read from a clean database after draft migration 103 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
 
 ## Views
 
@@ -2052,3 +2052,36 @@ This catalog was read from a clean database after migration 101. Fields appear i
 - `work_revision_version_no_check` uses `CHECK ((version_no > 0))`.
 - `work_revision_work_class_check` uses `CHECK ((work_class = ANY (ARRAY['paid'::text, 'volunteer'::text])))`.
 - `work_revision_work_log_id_version_no_key` uses `UNIQUE (work_log_id, version_no)`.
+
+## field_mfa_enrollment
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| account_id | bigint | False |  |
+| sealed_secret | text | False |  |
+| enrolled_at | timestamp with time zone | True |  |
+| last_counter | bigint | True |  |
+| pending_session | text | True |  |
+| pending_until | timestamp with time zone | True |  |
+
+Constraints: FOREIGN KEY (account_id) REFERENCES account(account_id); CHECK ((((enrolled_at IS NULL) AND (pending_session IS NOT NULL) AND (pending_until IS NOT NULL) AND (last_counter IS NULL)) OR ((enrolled_at IS NOT NULL) AND (pending_session IS NULL) AND (pending_until IS NULL) AND (last_counter IS NOT NULL)))); PRIMARY KEY (account_id).
+
+## field_mfa_proof
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| session_hash | text | False |  |
+| account_id | bigint | False |  |
+| verified_at | timestamp with time zone | False |  |
+| expires_at | timestamp with time zone | False |  |
+
+Constraints: FOREIGN KEY (account_id) REFERENCES field_mfa_enrollment(account_id); CHECK ((expires_at > verified_at)); PRIMARY KEY (session_hash, account_id); CHECK ((length(session_hash) = 64)).
+
+## field_mfa_recovery
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| account_id | bigint | False |  |
+| code_hash | text | False |  |
+
+Constraints: FOREIGN KEY (account_id) REFERENCES field_mfa_enrollment(account_id); CHECK ((length(code_hash) = 64)); PRIMARY KEY (account_id, code_hash).
