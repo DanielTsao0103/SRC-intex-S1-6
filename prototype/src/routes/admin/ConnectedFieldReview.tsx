@@ -1,52 +1,147 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { currentUser, subscribeAuth } from '../../data/authApi';
-import { api, bootstrap, type ReviewEntry } from '../../field/connection';
+import { api, ConnectionError, type Bootstrap, type ReviewEntry } from '../../field/connection';
 import { FieldTrainingSetup } from './FieldTrainingSetup';
+
+interface VisitPage extends Pick<Bootstrap, 'actorId' | 'staffId' | 'trainingRole'> {
+  entries: ReviewEntry[];
+  nextBefore: string | null;
+}
+type Decision = 'approved' | 'rejected';
 
 export function ConnectedFieldReview({ pendingOnly }: { pendingOnly: boolean }) {
   const user = useSyncExternalStore(subscribeAuth, currentUser);
-  const [trainingRole, setTrainingRole] = useState<'recorder' | 'reviewer'>();
-  const [staffId,setStaffId]=useState('');
-  const [entries,setEntries]=useState<ReviewEntry[]>([]);const [actor,setActor]=useState('');const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [reasons,setReasons]=useState<Record<string,string>>({});
-  async function refresh() {
+  if (!user) return null;
+  if (user.role === 'Viewer') return <p>Only linked editors and administrators can read database visits.</p>;
+  return <>
+    {user.role === 'Admin' && <FieldTrainingSetup key={user.id} adminId={user.id} />}
+    <VisitList key={user.id} staffId={user.id} pendingOnly={pendingOnly} />
+  </>;
+}
+
+function VisitList({ pendingOnly, staffId }: { pendingOnly: boolean; staffId: string }) {
+  const [page, setPage] = useState<VisitPage>();
+  const [request, setRequest] = useState<{ before?: string }>({});
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState('Loading visits…');
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const status = useRef<HTMLParagraphElement>(null);
+  const nextFocus = useRef<string | null>(null);
+  const entries = page?.entries ?? [];
+  const before = page?.nextBefore;
+
+  // A completed action can remove the focused button. Move to the newly loaded
+  // visit or the next review only after React has rendered the new list.
+  useLayoutEffect(() => {
+    if (busy || !nextFocus.current) return;
+    (document.getElementById(nextFocus.current) ?? status.current)?.focus();
+    nextFocus.current = null;
+  }, [busy]);
+
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams();
+    if (pendingOnly) params.set('status', 'pending');
+    if (request.before) params.set('before', request.before);
+    void api<VisitPage>('/field-entries' + (params.size ? '?' + params : '')).then(result => {
+      if (!active) return;
+      if (result.staffId !== staffId) throw new ConnectionError('field_account_changed', 409);
+      if (request.before) nextFocus.current = result.entries.length ? 'visit-' + result.entries[0].revisionId : 'review-status';
+      setPage(previous => request.before && previous
+        ? { ...result, entries: [...previous.entries, ...result.entries] }
+        : result);
+      setMessage('');
+    }).catch(error => {
+      if (!active) return;
+      if (!request.before || (error instanceof ConnectionError && error.status > 0 && error.status < 500)) {
+        setPage(undefined);
+      }
+      setMessage(error instanceof ConnectionError && error.code !== 'network'
+        ? error.message : request.before ? 'Could not load older visits. Try again below.' : 'Could not load visits. Try refreshing.');
+    }).finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
+  }, [pendingOnly, request, staffId]);
+
+  function load(before?: string) {
     setBusy(true);
-    setEntries([]);
-    setTrainingRole(undefined);
+    setMessage(before ? 'Loading older visits…' : 'Refreshing visits…');
+    setRequest({ before });
+  }
+
+  async function review(entry: ReviewEntry, decision: Decision) {
+    const { entryId, revisionId } = entry;
+    const reason = reasons[revisionId];
+    setBusy(true);
+    setMessage('Saving decision…');
     try {
-      const info = await bootstrap();
-      setTrainingRole(info.trainingRole);
-      const path = pendingOnly ? '/field-entries?status=pending' : '/field-entries';
-      const data = await api<{ entries: ReviewEntry[] }>(path);
-      setStaffId(info.staffId);
-      setActor(info.actorId);
-      setEntries(data.entries);
-      const count = data.entries.length;
-      setMessage(`${count} ${pendingOnly ? 'pending ' : ''}${count === 1 ? 'visit' : 'visits'} loaded (latest 100).`);
+      const saved = await api<{ revisionId: string; reviewStatus: Decision }>(
+        `/field-entries/${entryId}/review`, { revisionId, decision, reason }, staffId);
+      if (saved.revisionId !== revisionId || saved.reviewStatus !== decision) {
+        throw Error('Could not confirm the decision. Refresh visits before trying again.');
+      }
+      // Use the committed receipt so a decision on an older page keeps the reviewer in place.
+      setPage(previous => previous && {
+        ...previous,
+        entries: pendingOnly
+          ? previous.entries.filter(item => item.revisionId !== revisionId)
+          : previous.entries.map(item => item.revisionId === revisionId ? { ...item, reviewStatus: decision, reason } : item),
+      });
+      setReasons(previous => {
+        const next = { ...previous };
+        delete next[revisionId];
+        return next;
+      });
+      setMessage(`Revision ${revisionId} ${decision}. This decision is private.`);
+      const index = entries.indexOf(entry);
+      const target = pendingOnly ? entries[index + 1] ?? entries[index - 1] : entry;
+      nextFocus.current = target ? 'visit-' + target.revisionId : before ? 'older-visits' : 'review-status';
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not load.');
+      setMessage(error instanceof ConnectionError && error.status > 0 && error.status < 500
+        ? error.message : 'Could not confirm the decision. Refresh visits before trying again.');
+      nextFocus.current = 'review-status';
     } finally {
       setBusy(false);
     }
   }
-  async function review(entry:ReviewEntry,decision:string){setBusy(true);try{await api(`/field-entries/${entry.entryId}/review`,{revisionId:entry.revisionId,decision,reason:reasons[entry.revisionId]??''},staffId);await refresh();setMessage(`Revision ${entry.revisionId} ${decision}. This decision is saved privately; public release is a separate workflow.`);}catch(error){setMessage(error instanceof Error?error.message:'Could not review.');}finally{setBusy(false);}}
-  return <>
-    {user?.role === 'Admin' && <FieldTrainingSetup key={user.id} adminId={user.id} />}
-    <section aria-label="Database field review"><h2>Database field review</h2>
-    <p>Linked staff can load saved text visits. A different staff member reviews each visit. Decisions stay private.</p>
+
+  return <section aria-label="Database field review">
+    <h2>Database field review</h2>
+    <p>A different staff member reviews each visit. Decisions stay private.</p>
     <p>{pendingOnly
       ? <>Pending visits only. <a href="#/admin/field-review">Switch to all visits</a></>
       : <>All review statuses. <a href="#/admin/field-review?status=pending">Switch to pending visits</a></>}</p>
-    {trainingRole && <p>Private training project. {trainingRole === 'recorder'
+    {page?.trainingRole && <p>Private training project. {page.trainingRole === 'recorder'
       ? 'You can send visits from the field app and read the reviewer’s decisions here.'
       : 'You can review visits from the training recorder here.'}</p>}
-    <button disabled={busy} onClick={()=>void refresh()}>Load database visits</button><p role="status">{message}</p>
-    {entries.map(entry=><article key={entry.revisionId}><h3>{entry.target} · {entry.date}</h3><p>Entry {entry.entryId}, revision {entry.revisionId}, version {entry.version} · {entry.reviewStatus}</p>
-      <dl><dt>Recorder</dt><dd>{entry.recorder}</dd><dt>Pillar</dt><dd>{entry.pillar}</dd><dt>{trainingRole ? 'Simulated training coordinates' : 'Location (private)'}</dt><dd>{entry.latitude}, {entry.longitude}</dd><dt>Visit minutes</dt><dd>{entry.minutes??'Not supplied'}</dd><dt>Note</dt><dd>{entry.note||'None'}</dd><dt>Review reason</dt><dd>{entry.reason||'Awaiting review'}</dd></dl>
-      {trainingRole !== 'recorder' && entry.reviewStatus==='pending'&&<><label>Review reason<textarea maxLength={700} value={reasons[entry.revisionId]??''} onChange={event=>setReasons(old=>({...old,[entry.revisionId]:event.target.value}))}/></label>
-        {entry.recorderId===actor&&<p>Another staff member must review your entry.</p>}{entry.hasProtectedAttachments&&<p>This visit has protected attachments and needs the full consent/media review workflow.</p>}
-        <button disabled={busy||entry.recorderId===actor||entry.hasProtectedAttachments||!reasons[entry.revisionId]?.trim()} onClick={()=>void review(entry,'approved')}>Approve saved visit</button>
-        <button disabled={busy||entry.recorderId===actor||entry.hasProtectedAttachments||!reasons[entry.revisionId]?.trim()} onClick={()=>void review(entry,'rejected')}>Reject saved visit</button></>}
+    <button disabled={busy} onClick={() => load()}>Refresh visits</button>
+    <p id="review-status" ref={status} tabIndex={-1} role="status">{message} {page &&
+      `${entries.length} ${pendingOnly ? 'pending ' : ''}${entries.length === 1 ? 'visit' : 'visits'} loaded.`}
+      {page?.nextBefore && ' More visits available below.'}</p>
+    {entries.map(entry => <article key={entry.revisionId}>
+      <h3 tabIndex={-1} id={'visit-' + entry.revisionId}>{entry.target} · {entry.date}</h3>
+      <p>Entry {entry.entryId}, revision {entry.revisionId}, version {entry.version} · {entry.reviewStatus}</p>
+      <dl>
+        <dt>Recorder</dt><dd>{entry.recorder}</dd>
+        <dt>Pillar</dt><dd>{entry.pillar}</dd>
+        <dt>{page?.trainingRole ? 'Simulated training coordinates' : 'Location (private)'}</dt>
+        <dd>{entry.latitude}, {entry.longitude}</dd>
+        <dt>Visit minutes</dt><dd>{entry.minutes ?? 'Not supplied'}</dd>
+        <dt>Note</dt><dd>{entry.note || 'None'}</dd>
+        <dt>Review reason</dt><dd>{entry.reason || 'Awaiting review'}</dd>
+      </dl>
+      {page?.trainingRole !== 'recorder' && entry.reviewStatus === 'pending' && (
+        entry.recorderId === page?.actorId ? <p>Another staff member must review your entry.</p>
+          : entry.hasProtectedAttachments ? <p>This visit has protected attachments and needs the full consent/media review workflow.</p>
+          : <>
+            <label>Review reason<textarea maxLength={700} disabled={busy} value={reasons[entry.revisionId] ?? ''}
+              onChange={event => setReasons(old => ({ ...old, [entry.revisionId]: event.target.value }))} /></label>
+            <div className="admin-actions">
+              <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'approved')}>Approve saved visit</button>
+              <button disabled={busy || !reasons[entry.revisionId]?.trim()} onClick={() => void review(entry, 'rejected')}>Reject saved visit</button>
+            </div>
+          </>
+      )}
     </article>)}
-    </section>
-  </>;
+    {before && <button id="older-visits" disabled={busy} onClick={() => load(before)}>Load older visits</button>}
+  </section>;
 }

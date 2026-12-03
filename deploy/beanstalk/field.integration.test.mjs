@@ -189,7 +189,7 @@ test('Admin explicitly pairs two training employees for one private visit and in
     assert.deepEqual((await queue.json()).entries.map(entry => entry.revisionId), [second.revisionId]);
     assert.deepEqual((await list(reviewer)).map(entry => entry.reviewStatus), ['pending', 'approved']);
   });
-  await t.test('the overview counts all scoped pending visits beyond the queue limit', async () => {
+  await t.test('the overview matches every page even when the boundary visit is reviewed', async () => {
     const summary = async staff => (await request('/field-entries/summary', staff.headers)).json();
     assert.deepEqual(await summary(admin), { state: 'unlinked' });
     assert.equal((await request('/field-entries/summary', reviewer.headers, undefined, 'off')).status, 503);
@@ -200,9 +200,31 @@ test('Admin explicitly pairs two training employees for one private visit and in
       await response.json();
     }
     const queue = await request('/field-entries?status=pending', reviewer.headers);
-    assert.equal((await queue.json()).entries.length, 100);
+    const first = await queue.json();
+    assert.equal(first.entries.length, 100);
+    const boundary = first.entries.at(-1);
+    assert.equal(first.nextBefore, boundary.revisionId);
+    assert.equal(first.staffId, reviewer.id);
+    assert.equal(first.trainingRole, 'reviewer');
+    assert.equal(first.actorId, (await (await request('/field/bootstrap', reviewer.headers)).json()).actorId);
     assert.deepEqual(await summary(reviewer), { state: 'ready', pending: 101, training: true });
     assert.deepEqual(await summary(recorder), await summary(reviewer));
+
+    // Removing an item from the first page must not skip the last pending visit.
+    const saved = await request('/field-entries/' + boundary.entryId + '/review', reviewer.headers,
+      { ...decision, revisionId: boundary.revisionId });
+    assert.equal(saved.status, 200);
+    const page = async path => (await request(path, reviewer.headers)).json();
+    const last = await page('/field-entries?status=pending&before=' + first.nextBefore);
+    assert.equal(last.entries.length, 1);
+    assert.equal(last.nextBefore, null);
+    assert.equal(last.entries[0].reviewStatus, 'pending');
+    assert.equal(new Set([...first.entries, ...last.entries].map(entry => entry.entryId)).size, 101);
+    assert.equal((await summary(reviewer)).pending, 100);
+    assert.equal((await page('/field-entries?status=pending')).nextBefore, null);
+    const history = await page('/field-entries?before=' + first.nextBefore);
+    assert.deepEqual(history.entries.map(entry => entry.reviewStatus), ['pending', 'approved']);
+    assert.equal((await request('/field-entries?before=invalid', reviewer.headers)).status, 422);
   });
   await t.test('Admin rehearses a single website-only grant and permanent withdrawal', () =>
     verifyConsentPractice({ db, request, admin, recorder, reviewer, login }));
