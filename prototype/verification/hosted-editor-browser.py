@@ -15,13 +15,26 @@ def confirm_exit(page: Page, action: Callable[[], object], *, discard: bool = Fa
     assert confirmation.value.type == 'confirm'
 
 
+def check_read_retry(page: Page, link: str, button: str, field: str) -> None:
+    """An interrupted read must be recoverable by keyboard without reloading."""
+    page.route('**/api/v1/pages', lambda route: route.abort(), times=2)
+    page.get_by_role('link', name=link, exact=True).click()
+    retry = page.get_by_role('button', name=button, exact=True)
+    for _ in range(2):
+        expect(page.get_by_role('alert')).to_contain_text('Could not load')
+        expect(page.get_by_label(field, exact=True)).to_have_count(0)
+        retry.press('Enter')
+    expect(page.get_by_label(field, exact=True)).to_be_visible()
+    expect(page.locator('main h1')).to_be_focused()
+
+
 def check_editor(page: Page, base: str) -> None:
     """Verify a real reload, publication, mobile preview and cancellation of a draft exit."""
     page.goto(base + '/#/login')
     page.get_by_label('Username', exact=True).fill(os.environ['STAFF_TEST_USERNAME'])
     page.locator('input[autocomplete="current-password"]').fill(os.environ['STAFF_TEST_PASSWORD'])
     page.get_by_role('button', name='Log in', exact=True).click()
-    page.get_by_role('link', name='Open website editor', exact=True).click()
+    check_read_retry(page, 'Open website editor', 'Retry loading drafts', 'New page name')
 
     label = 'Local story ' + token_hex(5)
     page.get_by_label('New page name', exact=True).fill(label)
@@ -61,7 +74,7 @@ def check_editor(page: Page, base: str) -> None:
     page.go_forward()
     expect(headline).to_have_value(label)
 
-    page.get_by_role('link', name='Navigation and footer', exact=True).click()
+    check_read_retry(page, 'Navigation and footer', 'Retry loading settings', 'Short tagline')
     tagline = page.get_by_label('Short tagline', exact=True)
     expect(tagline).to_be_visible()
     settings_url = page.url
@@ -101,4 +114,4 @@ if __name__ == '__main__':
         context = browser.new_context(ignore_https_errors=True, viewport={'width': 1440, 'height': 960})
         check_editor(context.new_page(), url)
         browser.close()
-    print('PASS hosted editor draft reload, publication, mobile public view, Back, Forward and link exits')
+    print('PASS editor and settings read recovery, draft reload, publication, mobile public view, Back, Forward and link exits')

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { focusAdminHeading } from '../app/focusAdminHeading';
 import { AuthError, requestJson } from '../data/authApi';
 import { updateDemo } from '../demo/state';
 import { initialEditor, initialSite, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
@@ -30,9 +31,10 @@ const messages: Record<string, string> = {
   unauthenticated: 'Please sign in again.',
   https_required: 'Open the secure HTTPS website to edit pages.',
 };
-export function editorMessage(error: unknown): string {
+export function editorMessage(error: unknown, operation: 'read' | 'write' = 'write'): string {
   if (error instanceof AuthError && messages[error.code]) return messages[error.code];
-  return 'Could not confirm the server response. Reload to check the saved version before retrying.';
+  if (operation === 'read') return 'Could not load the saved website changes. Check your connection and try again.';
+  return 'Could not confirm the update. Copy any unsaved changes, then reload and check the saved version before retrying.';
 }
 
 function fromServer(row: SavedPage): EditorPage {
@@ -64,6 +66,13 @@ export async function sendSettings(site: SiteEditorState, publish: boolean): Pro
 export function useWorkspace() {
   const [workspace, setWorkspace] = useState<{ images: string[] } | null>(null);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  function retry() {
+    // The retry button disappears while loading. Give keyboard users a stable starting point.
+    focusAdminHeading();
+    setError('');
+    setAttempt(previous => previous + 1);
+  }
   useEffect(() => {
     if (!hostedEditor) return;
     let active = true;
@@ -77,13 +86,13 @@ export function useWorkspace() {
       for (const row of pages) editor[row.id] = fromServer(row);
       updateDemo(state => ({ ...state, editor, site: siteFromServer(site, destinations) }));
       setWorkspace({ images });
-    }).catch(reason => { if (active) setError(editorMessage(reason)); });
+    }).catch(reason => { if (active) setError(editorMessage(reason, 'read')); });
     return () => {
       active = false;
       updateDemo(state => ({ ...state, editor: builtins, site: initialSite() }));
     };
-  }, []);
-  return { workspace, error };
+  }, [attempt]);
+  return { workspace, error, retry };
 }
 
 export async function sendPage(page: EditorPage, publish: boolean): Promise<void> {
