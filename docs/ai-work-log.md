@@ -2357,6 +2357,14 @@ Seth asked Codex to apply migration 104 through the production owner path, deplo
 
 Seth asked Codex to replace Home's hard-coded program figures with approved PostgreSQL data from the app API and verify the browser against redacted records. On `codex/home-approved-program-figures`, added an aggregate-only public field API, wired Home to the existing release rules and made approval absence, recorded zero and an API failure distinct. Antigravity independently checked measure definitions and the release path. The existing schema supports education and basic-needs service instances and paid headcount per reporting business. Exact enrollment, completed water stations and organization-wide headcount need approved sources. The relevant code is in [Home](../prototype/src/routes/public/Home.tsx) and [the field API](../deploy/beanstalk/fieldWorkflow.mjs). Verified restricted database reads, field integration tests, and fresh-browser comparisons before release, after release and after withdrawal, with labeled fictional data in disposable PostgreSQL. See the [redacted evidence](handoffs/2026-12-03-website-database-baseline.md#home-program-figures) and [current status](status.md). AWS release and production acceptance remain open.
 
+## 2026-12-03T22:51:25Z-daniel-kpi-dashboard
+
+Daniel asked Codex to replace the list on the staff KPI page with a visual dashboard. On `daniel/kpi-dashboard-overview`, the staff route now shows linked inquiry totals, status shares and the mix of new inquiries. Admins can switch currencies and compare monthly gross receipts alongside all-time totals before and after adjustments. The dashboard refreshes visible data every 30 seconds. Unavailable values remain separate from measured zeroes.
+
+**Implementation and evidence.** See PRD §23, [decisions](decisions.md#december-3-2026---staff-kpi-dashboard), [status](status.md) and the [API contract](backend/api-contract.md). The changes cover KpiDashboard, InquiryCharts, InquiryCounts, MeasurementTickers, staff CSS, the Admin ticker query and related tests. They reuse the existing verified ledger view. No migration, public release or new forecast assumptions are involved.
+
+**Verified locally.** All 27 frontend suites and 10 CRUD integration tests passed with synthetic data and disposable PostgreSQL 16. Chrome with simulated staff API responses covered nine widths from 320 to 1440 pixels, Admin currency switching, Viewer and Editor visibility, keyboard filtering, missing status data, empty counts, failure and retry. Axe reported no violations in the new overview at 320 and 1440 pixels. Daniel and the team still need to review the change and compare hosted counts with saved records after release. Physical phones, screen readers and live figures remain unverified.
+
 ## 2026-12-03T22:58:00Z-daniel-editor-picture-publication
 
 **Daniel / Codex · [CMS01](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload) · `daniel/editor-live-media-check`.** Daniel requested a fresh main Admin MFA sign-in and proof that website media and motion survive Save and Publish.
@@ -2366,6 +2374,12 @@ Seth asked Codex to replace Home's hard-coded program figures with approved Post
 - **Verified locally.** All 11 editor PostgreSQL integration tests passed, including stale edits, rollback, unavailable images and restoring the template. The settings panel regression exercised a lost reply, an outdated public read and read-only recovery. See [decision](decisions.md#december-3-single-picture-publication) and [status](status.md#december-3-single-picture-publication).
 - **Pending at review.** Daniel and Codex to verify the deployed single-logo change and restore the original. The current Editor session does not prove a fresh main Admin MFA challenge. The account holder must complete that sign-in privately.
 - **Sign-in regression check.** Updated the [MFA test](../prototype/verification/staff-mfa-browser.py) and [entry instructions](handoffs/2026-12-03-logo-login.md#try-it) to reflect the dedicated login link and optional practice banner. The old check failed on both variants. Synthetic enrollment, retry, cancellation and returning sign-in passed on both after the update. No login behavior changed.
+
+## 2026-12-03T23:11:27Z-daniel-kpi-runway
+
+Daniel asked Codex to put the four financial KPIs directly beneath inquiries and authorized publishing and deploying the updated branch after checks. On `daniel/kpi-dashboard-overview`, the Admin ticker reads verified gift and expense history by currency. The dashboard shows current gross receipts, a next-month projection, monthly net burn and cash runway. It keeps assumptions in memory and separates restricted or uncertain gifts from reliable income. See [decisions](decisions.md#december-3-2026---staff-kpi-dashboard), [status](status.md), PRD §§21 and 23 and the [API contract](backend/api-contract.md).
+
+**Verified locally.** The ticker query and CRUD integration suite passed 10 tests on disposable PostgreSQL 16. The dashboard tests cover missing and invalid inputs, break-even, surplus, positive burn, reset and currency isolation. Chrome exercised synthetic Admin, Editor and Viewer responses at phone and desktop sizes. The new overview had no axe violations at 320 and 1440 pixels. The change covers the ticker query, KPI components, dashboard CSS, related tests and documentation. No schema migration or public ticker change. Daniel and Codex will check release health and the hosted dashboard after merge.
 
 ## 2026-12-03T23:11:48Z-seth-home-program-aws
 

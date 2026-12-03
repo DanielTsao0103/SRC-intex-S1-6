@@ -93,6 +93,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     page.goto(SITE + "#/")
     hero = page.locator("main .pill-donate")
     expect(hero).to_be_visible()
+    page.get_by_role("button", name="Decline optional").click()
     expect(page.locator("iframe")).to_have_count(0)
     assert not frames
     primary = page.locator("#public-navigation .login-pill")

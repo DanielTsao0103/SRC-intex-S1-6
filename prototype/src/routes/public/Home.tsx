@@ -15,9 +15,9 @@ import { Marked } from '../../components/Needed';
 
 const paths: { id: string; name: string; detail: string; title: string; description: string; items: string[]; type: InquiryType }[] = [
   { id: 'donor', name: 'Donors & funders', detail: 'Make possibility practical', title: 'Help families stay in school, safe and at work.', description: 'Support school fees, clean water, housing repair and local jobs. Funding so far has come mainly from the Lindley family and Orchard Charities, and SR&C is growing its donor base.', items: ['Choose the pillars you care about', 'Share the kind of support you have in mind', 'Start a conversation with the team'], type: 'donor' },
-  { id: 'university', name: 'Universities', detail: 'Bring ideas into the world', title: 'Student teams, real problems.', description: 'SR&C is planning a project board where university teams can apply to work on open problems, with funding released at milestones. ADDITIONAL INFO NEEDED: the list of open problems and how teams apply.', items: ['Tell us about your university and program', 'Explore a pillar that fits your expertise', 'Discuss a possible collaboration'], type: 'university' },
+  { id: 'university', name: 'Universities', detail: 'Bring ideas into the world', title: 'Student teams, real problems.', description: 'SR&C is planning a project board where university teams can apply to work on open problems, with funding released at milestones.', items: ['Tell us about your university and program', 'Explore a pillar that fits your expertise', 'Discuss a possible collaboration'], type: 'university' },
   { id: 'business', name: 'Businesses & NGOs', detail: 'Build something together', title: 'Different strengths. Shared purpose.', description: 'Offer expertise, in-kind support or a partnership. SR&C is planning its own businesses, including a café and shave ice shop and a farming and gardens project.', items: ['Introduce your organization', 'Share your interests and capabilities', 'Explore the right partnership'], type: 'business' },
-  { id: 'volunteer', name: 'Volunteers', detail: 'Give your time', title: 'Your time could open a door.', description: 'Tell us how you could volunteer. ADDITIONAL INFO NEEDED: open volunteer roles and availability.', items: ['Tell us what you would like to contribute', 'Share your skills and interests', 'Ask about future opportunities'], type: 'volunteer/mentor' },
+  { id: 'volunteer', name: 'Volunteers', detail: 'Give your time', title: 'Your time could open a door.', description: 'Tell us how you could volunteer.', items: ['Tell us what you would like to contribute', 'Share your skills and interests', 'Ask about future opportunities'], type: 'volunteer/mentor' },
 ];
 const descriptions = ['School fees and supplies help children and youth stay in school.', 'Clean water, sanitation, home repairs and food support help families meet basic needs.', 'Local crews do the work, and SR&C is planning businesses to create employment.'];
 const photos = ['education-kids', 'water-tank-workers', 'field-officers'] as const;
@@ -34,7 +34,7 @@ const questions = (live: boolean) => [
   ['donations', 'Can I donate through this website?', live
     ? 'Choose Donate on the Work With Us page to give through Zeffy. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
     : 'Online giving is not available yet. You can still ask our team about making a gift.'],
-  ['impact', 'Where can I see the impact?', 'The Impact & Accountability page shows SR&C’s headline results and how funds are received, used and reported. ADDITIONAL INFO NEEDED: annual reports, governance documents and the impact map locations.'],
+  ['impact', 'Where can I see the impact?', 'The Impact & Accountability page shows SR&C’s headline results and how funds are received, used and reported.'],
 ];
 
 /** Duplicated editor sections keep their controls and selected option independent. */
@@ -83,7 +83,7 @@ function PillarGrid() {
     )}</div>
     {cards.map(({ slot, name, picture }) => picture &&
       <p key={slot} className="content-note">{name} · {pictureCredit(picture)}</p>)}
-    {cards.some(card => !card.picture) && <p className="content-note">Photos: <mark className="needed">ADDITIONAL INFO NEEDED</mark> photographer, location and consent for the people shown.</p>}
+    
   </>;
 }
 

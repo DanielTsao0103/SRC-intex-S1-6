@@ -15,7 +15,6 @@ export function UniversityBoard() {
   const [filter, setFilter] = useState<(typeof pillars)[number]>('All');
   const shown = problems.filter(item => filter === 'All' || item.pillar === filter);
   return <section className="story-block uboard" aria-labelledby="uboard-heading">
-    <p className="sample-note"><mark className="sample-badge">SAMPLE CONTENT</mark> These problems are made up to show how the board will look. They are not real SR&amp;C requests. <mark className="needed">ADDITIONAL INFO NEEDED</mark> the real list of open problems.</p>
     <h2 id="uboard-heading">Open problems board</h2>
     <div className="uboard-filters" role="group" aria-label="Filter by pillar">{pillars.map(name => <button key={name} type="button" aria-pressed={filter === name} className={filter === name ? 'on' : ''} onClick={() => setFilter(name)}>{name}</button>)}</div>
     <div className="uboard-grid">{shown.map(item => <article key={item.title} className={`uboard-card status-${item.status.replace(' ', '-').toLowerCase()}`}>

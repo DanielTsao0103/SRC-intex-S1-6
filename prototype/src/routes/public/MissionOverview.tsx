@@ -54,7 +54,7 @@ function OverviewPlayer() {
           <p>Over photos of the Solomon Islands and the SR&amp;C team, the following words appear. There is no audio.</p>
           <p>Rising Together, Caring Forever.</p>
           <p>To uplift families in the Solomon Islands by bridging the gap between need and opportunity, empowering lives of dignity, faith, and self-reliance. Educational support from nursery to Form 7. Tanks, sinks, and sanitation for healthier living. Strong families are the foundation of strong communities. Sustainable change, one family at a time.</p>
-          <p>Photos supplied by the SR&amp;C team. Photographer, people, location, consent and license to be confirmed. <a href={import.meta.env.BASE_URL + 'images/credits.txt'}>Photo sources and licenses</a></p>
+          <p>Photos supplied by the SR&amp;C team. <a href={import.meta.env.BASE_URL + 'images/credits.txt'}>Photo sources and licenses</a></p>
         </details>
       </figcaption>
     </figure>

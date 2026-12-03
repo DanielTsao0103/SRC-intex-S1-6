@@ -132,10 +132,6 @@
 .settings-list span { grid-column: 1; color: #405970; font-size: .875rem; }
 .settings-list > a::after { content: ''; grid-column: 2; grid-row: 1 / 3; width: .5rem; height: .5rem; border: solid var(--workspace-blue); border-width: 2px 2px 0 0; transform: rotate(45deg); }
 .staff-site .staff-workspace-shell :is(.settings-list a, .admin-metrics .admin-panel):hover { background: #e9f2ff; }
-/* Status counts belong on the same row as their queue link. */
-.staff-site .inquiry-queues > a { grid-template-columns: minmax(0, 1fr) auto auto; padding-block: .7rem; }
-.inquiry-queues > a span { grid-column: 2; font-size: 1rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.inquiry-queues > a::after { grid-column: 3; grid-row: 1; }
 .workspace-site-settings { max-width: 48rem; }
 .staff-workspace-shell .workspace-site-settings .site-settings-panel { padding: 0; border: 0; }
 .staff-site .workspace-site-settings .editor-hint { color: #435b73; font-size: .875rem; }

@@ -2,19 +2,37 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { liveInquiries, liveInquiryApi, type InquirySummary } from '../../data/inquiryApi';
 
 /** Keep queue links usable during a refresh and never turn missing counts into zeroes. */
-export function InquiryCounts({ children }: { children: (counts?: InquirySummary) => ReactNode }) {
+export function InquiryCounts({ children, autoRefresh = false }: {
+  children: (counts?: InquirySummary) => ReactNode;
+  autoRefresh?: boolean;
+}) {
   const [totals, setTotals] = useState<InquirySummary | 'loading' | 'failed'>('loading');
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     if (!liveInquiries) return;
     const controller = new AbortController();
-    liveInquiryApi().summary(controller.signal).then(({ data }) => {
-      if (!controller.signal.aborted) setTotals(data);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTotals('failed');
-    });
-    return () => controller.abort();
-  }, [refresh]);
+    let pending = false;
+    async function load() {
+      if (pending || (autoRefresh && document.hidden)) return;
+      pending = true;
+      try {
+        const { data } = await liveInquiryApi().summary(controller.signal);
+        if (!controller.signal.aborted) setTotals(data);
+      } catch {
+        if (!controller.signal.aborted) setTotals('failed');
+      } finally {
+        pending = false;
+      }
+    }
+    void load();
+    const timer = autoRefresh ? window.setInterval(load, 30_000) : undefined;
+    if (autoRefresh) document.addEventListener('visibilitychange', load);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [refresh, autoRefresh]);
   return <>
     {liveInquiries ? <div className="inquiry-summary-controls">
       <p role="status">{totals === 'loading' ? 'Loading inquiry counts…' : totals === 'failed'

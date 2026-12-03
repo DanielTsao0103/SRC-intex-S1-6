@@ -127,6 +127,8 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 — Daniel clarified that the first QR on the enrollment screen must always be the private account code. Put app installation behind a separate option below it. Device detection determines how to download the app, never whether to show the pairing QR.
 
+- 2026-12-03 — Daniel wants inquiries and their status breakdown first on the KPI dashboard. Keep actual funding, projected funding, estimated burn and runway visible directly below the inquiries. Distinguish verified receipts from estimates and unrestricted cash.
+
 - 2026-12-03 — Daniel wants Work With Us to stay blue in the public navigation. Keep the original homepage Donate link pointing to Work With Us. Offer direct giving within that page only, with no extra Donate item in the menu or footer.
 
 - 2026-12-03 — Daniel wants individual donors to have both the inquiry form and optional Zeffy giving. Preserve the inquiry and keep checkout on Work With Us. Sending an inquiry never initiates a donation.
