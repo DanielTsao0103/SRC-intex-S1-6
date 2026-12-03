@@ -1,14 +1,20 @@
 # Project status
 
+## Staff Cognito staging and rolling deployments
+
+**Verified configuration, December 3 UTC.** SR&C has an invite-only Cognito Essentials pool in `us-west-1` with required authenticator-app MFA. `Intex-AppDeployer` has ten setup and recovery permissions scoped to that pool until 2026-12-06 06:12:15 UTC. The requester will configure Managed Login and exercise sign-in and lost-phone recovery with a demo account.
+
+**Verified configuration, December 3 UTC.** `intex-web` saves Rolling with additional batch, Fixed batch size 1, and `/health/ready` for its default process. The load balancer reports one healthy target. The app version stayed the same and Auto Scaling reports desired 1, min 1, max 2. Release continuity remains to be measured on the next approved application deployment. [Deployment runbook](backend/rolling-releases.md)
+
 ## Monitored consent release
 
 **Verified result, December 3 UTC.** The [one-time consent exercise](handoffs/2026-12-03-consent-practice.md#hosted-result) passed on `59481e8`. Confirmation persisted and the fictional page disappeared for returning and new visitors. File access and cache removal remain outside the exercise. The merged monitor and main push filter in `105588f` left the application version unchanged.
 
-**Open deployment issue.** The [release monitor](handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) recorded six HTTP 502 responses in 39 requests during deployment. The target group used database readiness, but Beanstalk retained its previous policy and declared health path. The [environment owner](backend/rolling-releases.md#unblock-the-rolling-policy) needs to resolve the stack update denial, verify the saved policy and repeat the monitored rollout.
+**Observed deployment interruption.** The [release monitor](handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) recorded six HTTP 502 responses in 39 requests with the previous settings. The next monitored release will exercise the [saved rolling settings](backend/rolling-releases.md).
 
 ## Rolling release preparation
 
-**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The load-balanced environment used one minimum instance and updated all targets at once. AWS validation returned no messages for the [planned release settings](backend/rolling-releases.md). The combined change and a second policy-only update both rolled back during the stack update. The subsequent push filter is covered in the monitored release above. The operator saved `/health/ready` directly on the target group. The Beanstalk declaration remains `/`, so replacement can undo the change. The policy still needs an authorized stack update and a monitored rollout. Configuration validation alone cannot establish availability.
+**Verified baseline.** Two requests briefly returned HTTP 502 during previous deployments. The environment used one minimum instance and updated all targets at once. Two settings changes rolled back during the stack update. The operator saved `/health/ready` directly on the target group while Beanstalk still declared `/`. The December 3 configuration update reconciled both paths and saved the rolling settings.
 
 ## Five hosted QA rounds
 

@@ -4,15 +4,13 @@ Use this guide for the existing **intex-web** environment in **us-west-1**. The 
 
 **Operator record, December 3 at 05:45 UTC.** The combined change and a separate policy-only attempt both rolled back when the underlying stack update was denied. Beanstalk retained `AllAtOnce`, `Percentage`, `100` and the declared path `/`. The operator saved `/health/ready` directly on the load balancer target group. Changing a health path cannot keep a second instance available during restart.
 
-**Configuration drift.** The active target group can differ from the Beanstalk declaration. A replacement target group or environment update can reinstate `/`. Check the effective path and healthy targets after every replacement or configuration change. An authorized operator should reconcile the Beanstalk declaration and verify the rollout policy separately. The table below is the intended configuration.
+**Operator record, December 3 at 06:12 UTC.** AWS confirmed the requested settings were saved and the environment returned to Ready / Green. The Beanstalk default process and active target group both use `/health/ready`. The target is healthy, public readiness returned HTTP 200, and desired/minimum/maximum capacity is 1/1/2. The running version stayed at `gh-59481e89fb78993e15194a562ac3e877ec2c1bc9-47045038688-1`.
 
 ## Unblock the rolling policy
 
-**Still open after the [monitored release](../handoffs/2026-12-03-monitored-consent-release.md#availability-evidence).** Beanstalk used `AllAtOnce` on one instance. The active target group passed checks at `/health/ready` before and after deployment. Six external requests returned HTTP 502 during the update.
+The earlier [monitored release](../handoffs/2026-12-03-monitored-consent-release.md#availability-evidence) used `AllAtOnce` on one instance and recorded six HTTP 502 responses. During the next approved release, verify an additional healthy target serves before the old target rotates. Run the monitor through recovery and compare external samples with load balancer metrics.
 
-1. The environment owner should have an authorized operator review the denied `cloudformation:UpdateStack` action on `awseb-e-n9hkzu7pfg-stack` in `us-west-1`. Use the Beanstalk environment controls for the change. Do not edit the managed stack directly. No IAM changes were made in this release. Seth was asked to apply the four settings or confirm a scoped alternative. His confirmation is pending.
-2. Once the prerequisite is resolved, apply the settings below to `intex-web` separately from the application release. Reconcile the declared health path with the effective target group path. Keep the existing scaling limits.
-3. Wait for Ready / Green and read back both the policy and target group. During the next approved release, verify an additional healthy target serves before the old target rotates. Run the monitor through recovery and compare external samples with load balancer metrics. Keep the interruption issue open until that check passes.
+If a future configuration update rolls back with a stack authorization error, have the environment owner review the denied `cloudformation:UpdateStack` action on `awseb-e-n9hkzu7pfg-stack`. Apply settings through Beanstalk and read back the declared process and effective target group after the environment returns to Ready / Green.
 
 ## Why the policy matters
 

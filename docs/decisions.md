@@ -8,6 +8,12 @@
 
 **Proposed implementation.** Apply the [pending queue filter](handoffs/2026-12-03-field-queue-filter.md) to the latest revision of each visit before the 100-row limit. Preserve the ordinary all-status view for reading saved decisions. The [overview count](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) shares the pending filter and counts every match before that limit.
 
+## Staff Cognito staging and rolling deployment configuration
+
+**Confirmed request.** Provision invite-only SR&C staff MFA staging and scope the ten setup and recovery actions to that pool. Configure `intex-web` for Rolling with additional batch, Fixed batch size 1, and default process readiness at `/health/ready`.
+
+**Operator decisions.** Create the Essentials pool directly and require software-token MFA. Give `Intex-AppDeployer` a 72-hour window, restricted to the staging pool and `us-west-1`. Apply the Beanstalk change separately from an application deploy. [Verified settings and follow-up](status.md#staff-cognito-staging-and-rolling-deployments)
+
 ## One synthetic consent exercise
 
 **Proposed implementation for CONS01.** Keep [the exercise](handoffs/2026-12-03-consent-practice.md) explicit and Admin-only in course mode. Use the two existing fictional domain identities, one unlisted text page and the ordinary withdrawal path. Preserve the withdrawal permanently so retrying a demonstration cannot restore withdrawn content.

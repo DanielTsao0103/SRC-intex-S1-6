@@ -1787,6 +1787,16 @@ Dan asked Codex to address the missing consent exercise and deployment interrupt
 
 Dan requested broader regression testing. Codex reproduced an approved visit appearing in the pending queue in separate Chrome sessions. On `daniel/functional-regressions` the connected field review now requests only pending latest revisions when reached from the shortcut. [Local test evidence](handoffs/2026-12-03-field-queue-filter.md), [decision](decisions.md#pending-field-visits) and [status](status.md#field-review-shortcut-under-review) record the scope. All 11 database feature checks passed. The release owner still needs to review and verify hosted behavior.
 
+## 2026-12-03T06:14:27Z-seth-staging-cognito-and-rolling
+
+The SR&C team asked Codex for temporary staff Cognito test access and the four Beanstalk settings after six HTTP 502 responses. This operational record was prepared on `codex/staff-staging-and-rolling` from GitHub main `82e510c`.
+
+**Verified result.** Created `src-staff-staging` (`us-west-1_m4bP8nAqx`) as an invite-only Essentials pool with required TOTP. The `IntexTemporaryStaffStagingCognito` inline policy gives `Intex-AppDeployer` the ten requested actions on the exact pool ARN in `us-west-1` until `2026-12-06T06:12:15Z`. AWS Access Analyzer returned zero findings. The live role simulator allowed all ten on the staging pool before expiry and denied them for another pool, another region and at expiry. Pool creation was also denied. The requester will configure Managed Login and run the demo-account tests.
+
+**Verified result.** The Beanstalk configuration update completed at `2026-12-03T06:12:30Z`. AWS readback showed Rolling with additional batch, Fixed 1 and default process `/health/ready`. The load balancer independently reported the same path and one healthy target. Public readiness returned HTTP 200. The existing app version stayed in service with desired/minimum/maximum capacity of 1/1/2. The release owner will measure availability on the next approved release.
+
+This documentation update records the [status](status.md#staff-cognito-staging-and-rolling-deployments), [decision](decisions.md#staff-cognito-staging-and-rolling-deployment-configuration) and [release procedure](backend/rolling-releases.md).
+
 ## 2026-12-03T06:17:06Z-daniel-inquiry-sources
 
 Dan requested broader regression testing. Codex confirmed that the hosted form supplied the right page but PostgreSQL marked both About and a new page as direct entries. Branch `daniel/functional-regressions` now uses the editor’s published destinations for new inquiries and preserves older receipt matching. [Chrome and database checks](handoffs/2026-12-03-inquiry-sources.md), [decision](decisions.md#inquiry-page-attribution) and [status](status.md#inquiry-source-fix-under-review) record the result. All 12 local feature checks passed. The release owner still needs to review and verify the hosted workflow.
