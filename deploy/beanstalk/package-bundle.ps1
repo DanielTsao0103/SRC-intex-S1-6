@@ -60,8 +60,10 @@ try {
         $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
-    $training = Join-Path $PSScriptRoot 'field-training.mjs'
-    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $training, 'field-training.mjs')
+    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs')) {
+        $file = Join-Path $PSScriptRoot $feature
+        [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $feature)
+    }
 } finally {
     $bundle.Dispose()
 }

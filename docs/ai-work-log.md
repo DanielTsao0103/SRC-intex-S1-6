@@ -2254,6 +2254,10 @@ Daniel asked Codex to refine the editor and prove that a saved change reaches th
 
 Seth asked Codex to deploy PR #75 and verify Education on AWS. Resolved the work-log conflict, reran the four PR checks, merged `32406e9` and followed [the successful AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47205437712). **Verified:** exact Beanstalk version Ready/Green, database and staff readiness, and a fresh browser matching the zero released Education entries returned by the live API. **Open:** independent restricted SQL and a populated production record match. Private CloudShell’s service calls and the workstation’s private PostgreSQL connection timed out. No production data or access settings were edited. See the [AWS release evidence](handoffs/2026-12-03-website-database-baseline.md#aws-release-and-education-browser-receipt) and [status](status.md).
 
+## 2026-12-03T21:30:08Z-seth-measurement-ticker-preview
+
+Seth asked to start donation and inquiry tickers using the app API and PostgreSQL. On `codex/measurement-ticker-preview`, Codex implemented an Admin dashboard preview backed by a single restricted PostgreSQL read. Antigravity independently identified the canonical gift view and the public eligibility gaps. **Verified locally:** hosted-mode build, all nine real PostgreSQL CRUD tests and a signed-in Chrome readback, including two currencies, a refund, an unapproved gift, inquiry replay and archival. **Proposed public follow-up:** confirm donation basis and reporting period, exclude test records, and agree on inquiry eligibility and a privacy-safe publication cadence. [Contract](backend/api-contract.md#proposed-routes) and [preview handoff](handoffs/2026-12-03-measurement-tickers.md). The ticker branch awaits review.
+
 ## 2026-12-03T21:41:40Z-daniel-editor-header
 
 Daniel asked Codex to verify the path from the editing workshop to the public website. On `daniel/editor-header-compatibility`, Codex checked the new header from `b4f3c1e` against the [CMS01 publishing work](#2026-12-03t212500z-daniel-editor-save-proof). Daniel owns [Trello #74](https://trello.com/c/Wc1jjmpm/74-keep-website-editor-drafts-after-reload).
@@ -2266,6 +2270,10 @@ Daniel asked Codex to verify the path from the editing workshop to the public we
 
 - Verified one linked active Admin and four active accounts still awaiting links. The operator authorized cutover with those four accounts awaiting onboarding. Isolated recovery and MFA-capable rollback passed.
 - Package the live origin, staff mode and Cognito identifiers with the new code so the existing fleet does not receive incompatible settings before rollout. The package uses a server-side Secrets Manager reference. Check the GitHub deployment and both app readiness endpoints after merge.
+
+## 2026-12-03T21:50:35Z-seth-public-ticker-postgres-readback
+
+Seth asked Codex to continue PR #80 with verified donation totals, a privacy-safe public inquiry count and a fresh-browser PostgreSQL match. On `codex/measurement-ticker-preview`, implemented an additive public release migration and Admin controls, an unfiltered public API, per-currency verified gift balances, and one immutable reviewed inquiry range per closed month. Antigravity confirmed the source tables lack canonical synthetic and spam flags and reviewed the explicit inclusion approach. **Verified locally:** fresh Chrome contexts matched the restricted PostgreSQL receipts on Home and Impact, including a donation withdrawal, refresh and reinclusion. The catalog, grants, build and ten CRUD checks passed. [Redacted evidence, public rules and rollout order](handoffs/2026-12-03-measurement-tickers.md). Owner application and approved production publication remain pending.
 
 ## 2026-12-03T21:55:05Z — seth — drew-field-presentation
 

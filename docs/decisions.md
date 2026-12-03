@@ -14,6 +14,8 @@
 
 **Proposed follow-up.** Use reviewed donation receipts with explicit currency, reporting period and refund rules. Give public inquiries a separate aggregate contract with an eligibility definition and privacy review. Exclude synthetic records from production metrics. Treat missing data separately from recorded zero. See the [Education evidence and follow-up](handoffs/2026-12-03-website-database-baseline.md#education-api-to-postgresql-acceptance).
 
+**PR #80 implementation choices.** Publish only explicitly included verified donation balances, separately by original currency. The inquiry publication uses a closed Solomon Islands calendar month, a seven-day delay, at least 10 distinct submitters, and a count rounded down to a multiple of five. Each month can be published once. The anonymous endpoint serves the latest published range without filters. [Public ticker policy](handoffs/2026-12-03-measurement-tickers.md#public-ticker-policy).
+
 ## December 3, 2026 - Set motion directly on the selected item
 
 **Confirmed Daniel direction.** Keep motion controls on the selected element and show the same coordinates in the side inspector. **Implementation choice.** Release sets one point, Escape cancels the drag and Done exits positioning. A phone tap keeps the canvas open with Edit and Animate nearby. This supersedes the previous automatic phone inspector behavior for visible elements. The existing private save and separate publication rules still apply. See [direct motion](handoffs/2026-12-03-direct-motion.md).
