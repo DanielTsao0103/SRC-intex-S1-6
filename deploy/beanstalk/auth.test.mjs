@@ -1,6 +1,6 @@
 // Run: node --test auth.test.mjs   (needs express installed; uses the PGlite PostgreSQL engine
 // when available: `npm i --no-save @electric-sql/pglite`, or PGLITE_MODULE=/path/to/pglite/dist/index.js)
-import test from 'node:test';
+import test, { before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
@@ -11,9 +11,24 @@ let PGlite;
 try { ({ PGlite } = await import(process.env.PGLITE_MODULE || '@electric-sql/pglite')); } catch { /* skipped below */ }
 const skip = PGlite ? false : 'PGlite not installed; cannot run against a PostgreSQL engine';
 
+// All cases use the same owner migration and runtime role as the hosted service.
+let emptyCluster;
+before(async () => {
+  if (!PGlite) return;
+  const template = new PGlite();
+  try {
+    await template.exec('CREATE DATABASE intex');
+    await template.exec('CREATE ROLE intex_app LOGIN');
+    emptyCluster = await template.dumpDataDir('none');
+  } finally {
+    await template.close();
+  }
+});
+
 async function boot(options = {}) {
-  const db = new PGlite();
-  await db.exec(readFileSync(new URL('./sql/001_staff_accounts.sql', import.meta.url), 'utf8'));
+  const db = new PGlite({ database: 'intex', loadDataDir: emptyCluster });
+  await db.exec(readFileSync(new URL('../../ops/database/001-install-staff-auth.sql', import.meta.url), 'utf8'));
+  await db.exec('SET ROLE intex_app; SET search_path = pg_catalog, staff_auth');
   const query = (text, params) => db.query(text, params);
   const seeded = await createAccount(query, { username: 'SRCAdmin', password: 'AdminTest', role: 'Admin', displayName: 'Administrator' });
   assert.equal(seeded.ok, true);

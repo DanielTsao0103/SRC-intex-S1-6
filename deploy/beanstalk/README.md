@@ -14,3 +14,5 @@ The process opens one verified TLS connection per probe, sets its default transa
 ## Staff login: one-time database setup
 
 The login pool uses `staff_auth` for staff data. `/api/v1/setup-status` checks for the commissioned tables and an active administrator. For a fresh database, the database operator applies [the staff migration](../../ops/database/001-install-staff-auth.sql) and provisions an initial administrator privately before opening the app. Preserve existing staff accounts when releasing to `intex-web`. Use HTTPS for credential entry.
+
+For a freshly migrated, empty staff directory, supply `ADMIN_USERNAME` and `ADMIN_PASSWORD` through the operator environment and run `node deploy/beanstalk/seed-admin.mjs`. Concurrent runs create one first administrator. Once an active Admin exists, use the signed-in account manager for additional staff. An existing directory with no active Admin requires operator recovery.
