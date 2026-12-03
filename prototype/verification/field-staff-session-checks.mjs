@@ -8,17 +8,14 @@ const dom=new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/#/admi
 const w=dom.window,d=w.document;
 w.AbortController=AbortController;w.Headers=Headers;
 Object.defineProperty(w,'isSecureContext',{value:true});
-let scenario='ready',securityCalls=0;
+let scenario='ready',fieldCalls=0;
 w.fetch=async(url,options={})=>{
   const path=new URL(url,w.location.origin).pathname;
   assert.ok(!options.method||options.method==='GET','Connecting must not enroll or verify another authenticator');
   if(path==='/api/v1/session')return Response.json({authenticated:scenario!=='signed-out',signInMethod:'cognito-app',user:{id:'17',username:'fixture',role:'Admin'}});
-  if(path==='/api/v1/field/security'){
-    securityCalls++;
-    if(scenario==='blocked')return Response.json({code:'field_identity_unlinked'},{status:409});
-    return Response.json({enrolled:true,verified:true,method:'staff-mfa'});
-  }
-  assert.equal(path,'/api/v1/field/records/options');
+  assert.equal(path,'/api/v1/field/records/options','Staff sessions use the protected field endpoint directly');
+  fieldCalls++;
+  if(scenario==='blocked')return Response.json({code:'field_identity_unlinked'},{status:409});
   return Response.json({staffId:'17',actorId:'41',role:'Admin',targets:[],schema:2});
 };
 w.eval(outputFiles[0].text);
@@ -33,8 +30,8 @@ assert.match(d.body.textContent,/administrator must verify/);
 assert.ok(!d.body.textContent.includes('Set up authenticator'),'A failed account check must never advance to enrollment');
 const retry=[...d.querySelectorAll('button')].find(button=>button.textContent==='Retry field connection');
 assert.ok(retry);scenario='ready';retry.click();await settle();assert.equal(w.connected?.staffId,'17');
-scenario='signed-out';w.connected=null;const before=securityCalls;w.mount('signed-out');await settle();
-assert.equal(securityCalls,before,'An expired session must not request private field data');
+scenario='signed-out';w.connected=null;const before=fieldCalls;w.mount('signed-out');await settle();
+assert.equal(fieldCalls,before,'An expired session must not request private field data');
 assert.equal(d.querySelector('a')?.getAttribute('href'),'/#/login');
 assert.ok(!d.body.textContent.includes('Set up authenticator'));
 dom.window.close();
