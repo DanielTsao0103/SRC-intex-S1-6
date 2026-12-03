@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Compare visit corrections and show actual operational counts.** [Staff operations and verification](handoffs/2026-12-03-staff-operations-readback.md) describes local review history, inquiry shortcuts, the aggregate Admin outbox and removal of unsupported hosted chart values. Outbound messages stay off. Verify each view in the actual environment after deployment.
+
 **December 3 · Keep public pages readable and prepare the editor for photo positioning.** [Delivery and compatibility checklist](handoffs/2026-12-03-page-delivery-and-photo-compatibility.md) describes the mobile table, contrast changes and precompressed website. Deploy the shared photo model to every instance and verify it before enabling the picker.
 
 **December 3 · Follow up on repeat inquiries and export filtered results.** [Staff workflow and verification](handoffs/2026-12-03-inquiry-history-and-export.md) covers the website editor rollout and local verification of related inquiries and the Admin CSV. The CRM additions require a fresh release and hosted check.
