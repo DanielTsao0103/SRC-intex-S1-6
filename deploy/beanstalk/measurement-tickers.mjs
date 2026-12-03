@@ -6,17 +6,57 @@ export function registerMeasurementTickers(router, { requireStaff, fail, wrap },
   router.get('/metrics/tickers', requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
     // Both aggregates come from the same statement snapshot. Keep numeric amounts exact.
     const { rows: [data] } = await database.query(`
-      WITH donation_totals AS (
+      WITH calendar AS (
+        SELECT (statement_timestamp() AT TIME ZONE 'Pacific/Guadalcanal')::date AS today
+      ), receipts AS (
+        SELECT currency_code, received_on, gross_amount, available_amount
+        FROM src_course.gift_available_balance
+        WHERE received_on <= (SELECT today FROM calendar)
+      ), donation_totals AS (
         SELECT currency_code AS currency, sum(gross_amount)::text AS "grossAmount",
           sum(available_amount)::text AS "adjustedAmount"
-        FROM src_course.gift_available_balance
+        FROM receipts
         GROUP BY currency_code
+      ), reporting_window AS (
+        SELECT date_trunc('month', today::timestamp) AS current_month FROM calendar
+      ), planning AS (
+        -- Keep receipts and expenses independent. Joining transactions would multiply both sums.
+        -- Require history reaching the first of the three closed months and activity in the window.
+        SELECT currency_code AS currency,
+          CASE WHEN min(received_on) < current_month - interval '2 months'
+            THEN round(sum(gross_amount) FILTER (WHERE received_on >= current_month - interval '3 months'
+              AND received_on < current_month) / 3, 2)::text END AS "projectedFunding",
+          CASE WHEN min(paid_on) < current_month - interval '2 months'
+            THEN round(sum(amount) FILTER (WHERE paid_on >= current_month - interval '3 months'
+              AND paid_on < current_month) / 3, 2)::text END AS "monthlyCosts"
+        FROM (
+          SELECT currency_code, received_on, gross_amount, NULL::date AS paid_on, NULL::numeric AS amount FROM receipts
+          UNION ALL
+          SELECT currency_code, NULL, NULL, paid_on, amount FROM src_course.current_verified_expenditure
+          WHERE paid_on <= (SELECT today FROM calendar)
+        ) activity CROSS JOIN reporting_window
+        GROUP BY currency_code, current_month
+      ), months AS (
+        SELECT generate_series(date_trunc('month', today::timestamp) - interval '5 months',
+          date_trunc('month', today::timestamp), interval '1 month') AS start, today
+        FROM calendar
+      ), monthly AS (
+        SELECT d.currency, to_char(m.start, 'YYYY-MM') AS month,
+          coalesce(sum(r.gross_amount), 0)::text AS "grossAmount"
+        FROM donation_totals d CROSS JOIN months m
+        LEFT JOIN receipts r ON r.currency_code = d.currency AND r.received_on >= m.start
+          AND r.received_on < m.start + interval '1 month' AND r.received_on <= m.today
+        GROUP BY d.currency, m.start
       )
       SELECT statement_timestamp() AS "asOf",
+        (SELECT coalesce(jsonb_agg(to_jsonb(p) ORDER BY p.currency), '[]'::jsonb)
+          FROM planning p) AS planning,
         (SELECT count(*)::text FROM src_course.inquiry i
           WHERE i.archived_at IS NULL AND EXISTS (
             SELECT 1 FROM src_course.inquiry_revision r WHERE r.inquiry_id=i.inquiry_id
           )) AS inquiries,
+        (SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY m.currency, m.month), '[]'::jsonb)
+          FROM monthly m) AS monthly,
         (SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.currency), '[]'::jsonb)
           FROM donation_totals d) AS donations`);
     res.set('Cache-Control', 'no-store').json({ data });

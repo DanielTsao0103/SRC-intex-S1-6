@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Staff KPI dashboard verified locally.** Staff can open filtered inquiries from summary cards and charts. Admins see actual funding, next month’s projection, monthly net burn and estimated runway below inquiries. They can adjust assumptions independently for each currency without changing the ledger. [Checks and release limits](ai-work-log.md#2026-12-03t225125z-daniel-kpi-dashboard). Review and hosted verification are pending.
+
 **December 3 · [Inquiry release #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).** Email remains required across all six paths. No-reply sending stays disabled pending database and SES setup. The packaged app accepted synthetic inquiries on a local copy of schema 104 and after upgrades to 105 and 106. [Release controls](handoffs/2026-12-03-inquiry-email-plan.md#no-reply-release).
 
 **December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
