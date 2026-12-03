@@ -61,8 +61,14 @@ export function registerField(router, { requireStaff, fail }, database, { enable
   // Keep explicit historical mappings, but new employees use their stable audit
   // identity instead of needing a second operator-managed field-account list.
   const fieldActor=async(query,staff,map,write=false,verifiedStaff=false)=>{
-    if (!verifiedStaff||Object.hasOwn(map,staff.id)) return actor(query,staff,map,write);
+    if (!verifiedStaff) return actor(query,staff,map,write);
     if (!id(staff.id)||!['Admin','Editor'].includes(staff.role)) problem(403,'forbidden');
+    if(Object.hasOwn(map,staff.id)){
+      const {rows:[mapped]}=await query('SELECT auth_subject FROM src_course.account WHERE account_id=$1',[map[staff.id]]);
+      // Preserve commissioned legacy identities. A missing target or the exact
+      // staff audit alias uses the shared staff lifecycle below.
+      if(mapped&&mapped.auth_subject!==`staff_auth:${staff.id}`)return actor(query,staff,map,write);
+    }
     const resolve=async q=>{
       const linked=await actorId(q,staff);
       const {rows:[row]}=await q(`SELECT a.account_id::text AS id,a.disabled_at,a.field_only,

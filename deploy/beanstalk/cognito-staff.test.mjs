@@ -6,7 +6,7 @@ import { CognitoJwtVerifier } from 'aws-jwt-verify';
 import express from 'express';
 import pg from 'pg';
 import { createStaffInvitation } from './staff-invitations.mjs';
-import { checkStaffSetup, createDatabase } from './database.mjs';
+import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
 import { registerField } from './field.mjs';
 import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
@@ -147,13 +147,16 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   assert.equal((await fetchApp('/api/v1/field/security',{headers:{cookie:`__Host-src_session=${oldToken}`,'x-mfa-verified':'true'}})).status,401,'Headers cannot upgrade an unverified legacy session');
 
   await t.test('staff MFA opens field review without a manual map or second enrollment',async()=>{
-    delete accountMap[account.id];
+    const placeholder=await createDatabase(runtime).transaction(q=>actorId(q,{id:String(account.id),username:'MFATestAdmin'}));
+    accountMap[account.id]=String(placeholder);
     const responses=await Promise.all([fetchApp('/api/v1/field/records/options',{headers:cookieHeader}),fetchApp('/api/v1/field/records/options',{headers:cookieHeader})]);
     for(const response of responses)assert.equal(response.status,200,await response.clone().text());
     const [one,two]=await Promise.all(responses.map(response=>response.json()));
     assert.equal(one.actorId,two.actorId,'Concurrent first access must reuse one stable staff identity');
     const {rows:[linked]}=await query('SELECT account_id::text AS id,disabled_at FROM src_course.account WHERE auth_subject=$1',['staff_auth:'+account.id]);
     assert.equal(one.actorId,linked.id);assert.equal(linked.disabled_at,null);
+    delete accountMap[account.id];
+    assert.equal((await (await fetchApp('/api/v1/field/records/options',{headers:cookieHeader})).json()).actorId,linked.id,'An absent legacy map uses the same initialized audit identity');
     assert.equal((await query('SELECT count(*)::int AS n FROM src_course.field_mfa_enrollment WHERE account_id=$1',[linked.id])).rows[0].n,0,'No field authenticator is enrolled');
     assert.equal((await query("SELECT count(*)::int AS n FROM src_course.audit_event WHERE actor_account_id=$1 AND action='field.staff.connected'",[linked.id])).rows[0].n,1);
     await owner.query("UPDATE staff_account SET role='Editor' WHERE id=$1",[account.id]);
