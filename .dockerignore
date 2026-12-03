@@ -1,0 +1,17 @@
+*
+!prototype/
+!prototype/**
+!deploy/
+!deploy/beanstalk/
+!deploy/beanstalk/**
+!deploy/staff-staging/
+!deploy/staff-staging/**
+!ops/
+!ops/database/
+!ops/database/*.sql
+!ops/database/prepare-owner.psql
+**/node_modules
+**/.npm-cache
+**/dist
+**/out
+**/.env*

@@ -24,7 +24,7 @@ export function createDatabase(pool) {
   };
 }
 
-export async function checkStaffSetup(query) {
+export async function checkStaffSetup(query, cognitoIssuer) {
   const { rows: [row] } = await query(`
     SELECT EXISTS (
       SELECT FROM staff_auth.staff_account WHERE active AND role = 'Admin'
@@ -35,7 +35,20 @@ export async function checkStaffSetup(query) {
   if (!row?.schema_usage || !row.session_access) {
     return { state: 'failed', code: 'staff_permissions_missing' };
   }
-  return row.active_admin ? { state: 'ready', code: null } : { state: 'failed', code: 'staff_admin_missing' };
+  if (!row.active_admin) return { state: 'failed', code: 'staff_admin_missing' };
+  if (cognitoIssuer) {
+    // Check the commissioned Admin link and flow-table access using the runtime role.
+    const { rows: [mfa] } = await query(`
+      SELECT EXISTS (SELECT FROM staff_auth.staff_cognito_identity i
+        JOIN staff_auth.staff_account a ON a.id = i.account_id
+        WHERE i.issuer = $1 AND a.active AND a.role = 'Admin') AS linked_admin,
+        has_table_privilege('staff_auth.staff_cognito_flow', 'SELECT')
+        AND has_table_privilege('staff_auth.staff_cognito_flow', 'INSERT')
+        AND has_table_privilege('staff_auth.staff_cognito_flow', 'DELETE') AS flow_access`, [cognitoIssuer]);
+    if (!mfa.flow_access) return { state: 'failed', code: 'staff_permissions_missing' };
+    if (!mfa.linked_admin) return { state: 'failed', code: 'staff_mfa_admin_missing' };
+  }
+  return { state: 'ready', code: null };
 }
 
 export async function actorId(query, user) {

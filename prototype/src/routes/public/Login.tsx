@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
-import { AuthError, authMessage, login } from '../../data/authApi';
+import { useState, useSyncExternalStore, type FormEvent } from 'react';
+import { AuthError, authMessage, login, refreshSession, staffSignInError, staffSignInMethod, startStaffSignIn, subscribeAuth } from '../../data/authApi';
 import '../../styles/login.css';
 
 export function Login() {
+  const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
+  const providerError = staffSignInError();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -23,20 +25,35 @@ export function Login() {
     <h1 tabIndex={-1}>Employee log in</h1>
     <p className="login-lead">For SR&amp;C staff. Accounts are created by an administrator, so there is no sign up.</p>
     <div className="login-card">
-      <form onSubmit={submit} noValidate>
-        <label className="login-field">Username
-          <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={username} onChange={event => setUsername(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined} />
-        </label>
-        <label className="login-field">Password
-          <span className="login-password">
-            <input name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined} />
-            <button type="button" className="login-show" aria-pressed={showPassword} onClick={() => setShowPassword(shown => !shown)}>{showPassword ? 'Hide' : 'Show'}<span className="visually-hidden"> password</span></button>
-          </span>
-        </label>
-        <div role="alert" aria-live="assertive">{error && <p id="login-error" className="login-error">{error}</p>}</div>
-        <button className="login-submit" type="submit" disabled={busy || !username.trim() || !password}>{busy ? 'Signing in…' : 'Log in'}</button>
-      </form>
-      <p className="login-note">Forgot your password? Ask an administrator to reset it.</p>
+      {method === 'cognito' ? <>
+        <p>Use your staff password and the six-digit code from your authenticator app.</p>
+        {providerError && <p role="alert" className="login-error">{providerError}</p>}
+        <button className="login-submit" type="button" onClick={startStaffSignIn}>Continue to staff sign-in</button>
+        <p className="login-note">Lost your authenticator? Contact your staff administrator.</p>
+      </> : method === null ? <>
+        <p role="alert">Staff sign-in is temporarily unavailable.</p>
+        <button className="login-submit" type="button" disabled={busy} onClick={async () => {
+          setBusy(true);
+          try { await refreshSession(); } catch { /* The retry state stays visible. */ }
+          finally { setBusy(false); }
+        }}>{busy ? 'Checking sign-in…' : 'Try again'}</button>
+      </> : <>
+        <form onSubmit={submit} noValidate>
+          <label className="login-field">Username
+            <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={username} onChange={event => setUsername(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined} />
+          </label>
+          <div className="login-field">
+            <label htmlFor="employee-password">Password</label>
+            <span className="login-password">
+              <input id="employee-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} aria-invalid={Boolean(error)} aria-describedby={error ? 'login-error' : undefined} />
+              <button type="button" className="login-show" aria-pressed={showPassword} onClick={() => setShowPassword(shown => !shown)}>{showPassword ? 'Hide' : 'Show'}<span className="visually-hidden"> password</span></button>
+            </span>
+          </div>
+          <div role="alert" aria-live="assertive">{error && <p id="login-error" className="login-error">{error}</p>}</div>
+          <button className="login-submit" type="submit" disabled={busy || !username.trim() || !password}>{busy ? 'Signing in…' : 'Log in'}</button>
+        </form>
+        <p className="login-note">Forgot your password? Ask an administrator to reset it.</p>
+      </>}
     </div>
   </div>;
 }

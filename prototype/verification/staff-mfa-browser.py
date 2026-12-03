@@ -1,0 +1,76 @@
+"""Exercise the built staff login with synthetic session responses and no cloud connection."""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import Route, expect, sync_playwright
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *args: object) -> None:
+        """Keep local asset requests out of the test output."""
+
+
+def verify() -> None:
+    """Check mode discovery, provider navigation, callback errors and protected bookmarks."""
+    dist = Path(__file__).resolve().parents[1] / "dist"
+    assert (dist / "index.html").exists(), "Run npm run build in prototype first."
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=str(dist))) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        origin = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                page = browser.new_page(viewport={"width": 390, "height": 844})
+                mode = "unavailable"
+                authenticated = False
+                staff = {"id": "1", "username": "SyntheticAdmin", "role": "Admin", "displayName": "Test Admin"}
+
+                def session(route: Route) -> None:
+                    if mode == "unavailable":
+                        route.fulfill(status=503, json={"code": "unavailable"})
+                        return
+                    body = {"authenticated": authenticated}
+                    if mode == "cognito":
+                        body["signInMethod"] = mode
+                    if authenticated:
+                        body.update(user=staff, csrfToken="synthetic-csrf")
+                    route.fulfill(json=body)
+
+                page.route("**/api/v1/session", session)
+                page.route("**/api/v1/staff-accounts", lambda route: route.fulfill(json={"accounts": [staff]}))
+                page.route("**/auth/login", lambda route: route.fulfill(body="Local stand-in for provider navigation"))
+                page.goto(f"{origin}/#/login")
+                expect(page.get_by_role("button", name="Try again")).to_be_visible()
+                expect(page.get_by_label("Password", exact=True)).to_have_count(0)
+                mode = "password"
+                page.get_by_role("button", name="Try again").click()
+                expect(page.get_by_label("Password", exact=True)).to_be_visible()
+                mode = "cognito"
+                bookmark = "#/admin/employees"
+                page.goto(f"{origin}/{bookmark}")
+                page.reload()
+                expect(page.get_by_label("Password", exact=True)).to_have_count(0)
+                page.get_by_role("button", name="Continue to staff sign-in").click()
+                expect(page).to_have_url(f"{origin}/auth/login")
+                page.goto(f"{origin}/#/login?staffAuth=mfa_required")
+                expect(page.get_by_role("alert")).to_contain_text("authenticator app")
+                page.get_by_role("button", name="Continue to staff sign-in").click()
+                authenticated = True
+                page.goto(f"{origin}/#/login")
+                expect(page).to_have_url(f"{origin}/{bookmark}")
+                expect(page.get_by_role("heading", name="Staff directory")).to_be_visible()
+                expect(page.get_by_role("button", name="Reset password")).to_have_count(0)
+                expect(page.get_by_role("button", name="Create account")).to_have_count(0)
+                page.goto(f"{origin}/#/login")
+                expect(page).to_have_url(f"{origin}/#/admin")
+                browser.close()
+        finally:
+            server.shutdown()
+
+
+if __name__ == "__main__":
+    verify()
+    print("Staff MFA browser checks passed.")
