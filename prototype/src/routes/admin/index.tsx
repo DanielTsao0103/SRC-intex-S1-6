@@ -1,4 +1,5 @@
-import { liveInquiries, liveInquiryApi, type InquirySummary } from '../../data/inquiryApi';
+import { liveInquiries, type InquirySummary } from '../../data/inquiryApi';
+import { InquiryCounts } from './InquiryCounts';
 import { KpiOverview } from './KpiDashboard';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
@@ -21,55 +22,40 @@ const navigation = [
 
 function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; canReadVisits: boolean }) {
   const state = useDemoState();
-  const [totals, setTotals] = useState<InquirySummary | 'loading' | 'failed'>('loading');
-  const [refresh, setRefresh] = useState(0);
-  useEffect(() => {
-    if (!liveInquiries) return;
-    const controller = new AbortController();
-    liveInquiryApi().summary(controller.signal).then(({ data }) => {
-      if (!controller.signal.aborted) setTotals(data);
-    }).catch(() => {
-      if (!controller.signal.aborted) setTotals('failed');
-    });
-    return () => controller.abort();
-  }, [refresh]);
-  const counts = typeof totals === 'object' ? totals : undefined;
-  const metrics = [
-    { label: 'New volunteer / mentor inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
-    { label: 'New donor / funder inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
-    { label: 'Overdue inquiries', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
-    { label: 'Field entries pending review', count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length, href: 'field-review?status=pending' },
-  ];
   return <>
     <Title>Staff overview</Title>
     <nav className="workspace-actions" aria-label="Staff shortcuts">
       <a className="pill pill-dark" href="#/admin/inquiries">Open inbox</a>
       {canManageStaff && <a className="button-secondary" href="#/admin/employees?task=add">Add staff member</a>}
-      {state.role === 'Viewer'
-        ? <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>
-        : <a className="button-secondary" href="#/admin/content">Open website editor</a>}
+      {state.role !== 'Viewer' && <a className="button-secondary" href="#/admin/content">Open website editor</a>}
+      {(liveInquiries || state.role === 'Viewer') && <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>}
       <a className="button-secondary" href="#/admin/settings">Settings</a>
     </nav>
     <h2>Work queues</h2>
-    {liveInquiries ? <>
-      <p role="status">{totals === 'loading' ? 'Loading inquiry counts…' : totals === 'failed'
-        ? 'Inquiry counts are unavailable. You can still open the inbox.' : 'Counts include active inquiries only.'}</p>
-      <button className="button-secondary" disabled={totals === 'loading'} onClick={() => {
-        setTotals('loading');
-        setRefresh(previous => previous + 1);
-      }}>{totals === 'failed' ? 'Retry inquiry counts' : 'Refresh inquiry counts'}</button>
-    </> : <p>These counts use this session’s sample inquiries and field entries.</p>}
-    <div className="admin-metrics">{metrics.map(metric =>
-      <section className="admin-panel" key={metric.label}>
-        <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
-        {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
-        {liveInquiries && metric.href.startsWith('field-review') && (canReadVisits
-          ? <PendingFieldCount /> : <p>Field counts are unavailable for this role.</p>)}
-      </section>
-    )}</div>
-    <KpiOverview />
+    <InquiryCounts>{counts => <WorkQueues counts={counts} canReadVisits={canReadVisits} />}</InquiryCounts>
+    {!liveInquiries && <KpiOverview />}
   </>;
 }
+
+function WorkQueues({ counts, canReadVisits }: { counts?: InquirySummary; canReadVisits: boolean }) {
+  const state = useDemoState();
+  const metrics = [
+    ...(liveInquiries ? [{ label: 'All new inquiries', count: counts?.byStatus?.New, href: 'inquiries?status=New' }] : []),
+    { label: 'New volunteer / mentor inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
+    { label: 'New donor / funder inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
+    { label: 'Overdue inquiries', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
+    { label: 'Field entries pending review', count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length, href: 'field-review?status=pending' },
+  ];
+  return <div className="admin-metrics">{metrics.map(metric =>
+    <section className="admin-panel" key={metric.label}>
+      <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
+      {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
+      {liveInquiries && metric.href.startsWith('field-review') && (canReadVisits
+        ? <PendingFieldCount /> : <p>Field counts are unavailable for this role.</p>)}
+    </section>
+  )}</div>;
+}
+
 export function Admin({ route }: { route: Route }) {
   // A destination renders with its menu already collapsed, before App focuses h1.
   const [navOpenKey, setNavOpenKey] = useState<string | null>(null);
