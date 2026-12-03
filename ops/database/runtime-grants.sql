@@ -170,4 +170,7 @@ GRANT update(lock_anchor) ON
   src_course.work_revision,
   src_course.project_pillar,
   src_course.business_pillar TO intex_app;
+GRANT SELECT,INSERT,UPDATE ON src_course.field_mfa_enrollment,src_course.field_mfa_proof TO intex_app;
+GRANT SELECT,INSERT,DELETE ON src_course.field_mfa_recovery TO intex_app;
+GRANT EXECUTE ON FUNCTION src_course.field_media_permitted(bigint,timestamptz) TO intex_app;
 COMMIT;

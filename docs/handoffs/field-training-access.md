@@ -17,7 +17,7 @@ If a pair is already displayed, reuse it. Otherwise the Admin creates two dedica
 
 ## Send and review
 
-1. The recorder opens the [field app](https://solomonriseandcare.1-06.is404.net/field/), then **Review & send** and **Check database connection**. Use **Queue training visit** once. This saves a fictional record on that browser. It uses no personal GPS or camera.
+1. The recorder opens the [field app](https://solomonriseandcare.1-06.is404.net/field/?training=1), then **Review & send** and **Check database connection**. Use **Queue training visit** once. This saves a fictional record on that browser. It uses no personal GPS or camera.
 2. Choose **Send training visit** while online. Wait for a server receipt. If the response is lost, use **Retry pending visit** on the same device. Check **Delivered for staff review** and the receipt revision on the saved card. Both Records and Review & send show this receipt after an offline reload. The queue count excludes delivered versions.
 3. The reviewer chooses **Field entries pending review** on the staff overview. Visits load automatically. Use **Load older visits** at the bottom if the visit is beyond the newest 100. Match the entry and revision, enter a review reason and approve or reject the saved visit. Ignore the separate simulated example.
 4. The recorder opens **Field review** with all statuses and verifies the same revision, decision and reason. A device-local queue alone does not establish delivery.
@@ -27,7 +27,7 @@ If a pair is already displayed, reuse it. Otherwise the Admin creates two dedica
 - **Wrong screen or account** — sign out and check the selected username. Reopen the field app while online after closing other field tabs so an older offline version can finish updating. Preserve browser data while any drafts remain unsent.
 - **No setup panel** — confirm the site Admin is signed in and the course release is active. The package enables `FIELD_TRAINING_ENABLED`. Explicit environment overrides take precedence. The separately configured operational service, `FIELD_CONNECTION_ENABLED`, takes priority over practice mode.
 - **Unable to connect** — the Admin checks that both selected accounts are active Editors. A Viewer, an unlinked employee or the setup Admin cannot send or decide a practice visit. Do not guess database identifiers.
-- **Real program data** — this exercise covers private text visits only. General operations need [separate approved identity links and project assignments](2026-12-02-drew-field-database-connection.md). Photos, stories, people counts and business metrics continue to use device storage.
+- **Real program data** — this exercise covers private text visits only. General operations need [separate approved identity links and project assignments](2026-12-02-drew-field-database-connection.md). Use the separate encrypted operational recorder for photos, stories, people counts and business metrics after its owner-approved activation. They are unavailable in this fictional text exercise.
 
 ## Maintainer notes
 
@@ -38,3 +38,4 @@ The standard bootstrap, queue, receipt, visit and review services keep practice 
 ## Recover a delivered visit
 
 Moving a record to Trash affects this browser only. Open **Records**, expand **Trash** and choose **Restore entry**. When the saved contents match a delivery receipt, the card shows the delivered revision even offline. You do not need to queue it again. Check the latest decision in **Field review** while online. A changed or previously unsent capture still needs review before sending. Keep the browser data until you have verified delivery.
+Full field continuation: the explicit `?training=1` entry retains this generated text-only exercise. It has no GPS/camera form and is separate from the passphrase-encrypted operational recorder. Operational legacy/full APIs require MFA; the existing synthetic-only training gates retain their restricted pair/project policy. A training feature flag never enables version2 capture/public APIs.
