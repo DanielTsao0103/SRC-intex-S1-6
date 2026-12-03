@@ -133,7 +133,7 @@ export function Home({ headline }: { headline: string }) {
       <PillarGrid />
     </section>
 
-    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><EditableElement id="islands-overview" as="p">SR&amp;C works with families and young people in the Solomon Islands who face barriers to education, basic services and employment.</EditableElement></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
+    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body">About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
 
     <SupportSection />
 
