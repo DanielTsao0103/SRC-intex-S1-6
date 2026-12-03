@@ -891,3 +891,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 single-picture publication
 
 **Implementation decision.** Let staff publish one saved logo or menu photo independently of other settings. The server reads the saved image and applies it to the public version in one transaction. When that version differs from the private draft, keep the draft as the newest revision. Removing the last override restores template defaults if all other public settings match. Confirm both the committed draft and the visitor result. [CMS01 evidence and limits](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture-publication).
+
+## December 3 homepage navigation acceptance
+
+**Confirmed by Seth.** Use the header wordmark as the Home link. Include NVDA on Windows and VoiceOver on iPhone in acceptance. Use a draft PR and an AWS staging check after local verification. [Homepage implementation and evidence](handoffs/2026-12-03-homepage-navigation-speed.md).

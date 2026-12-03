@@ -86,6 +86,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     const previous = body.style.overflow;
     body.style.overflow = 'hidden';
     panel.showModal();
+    panel.querySelector<HTMLButtonElement>('.work-panel-close')?.focus({ preventScroll: true });
     return () => {
       panel.close();
       body.style.overflow = previous;
@@ -146,8 +147,8 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         <a className="bar-login" href="#/login">SR&amp;C log in</a>
         {visibleLink(buttonHref) && <a className="bar-cta" href={buttonHref}>{customButton ? settings.actionLabel : 'Work With Us'}</a>}
       </div>}
-      <a className="logo bar-logo" href="#/" title={settings.brand} data-site-picture="header-logo">
-        {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> : <span className="brand-symbol" aria-hidden="true" />}
+      <a className="logo bar-logo" href="#/" aria-label={`${settings.brand} home`} data-site-picture="header-logo">
+        {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt="" /> : <span className="brand-symbol" aria-hidden="true" />}
         <span className="bar-brand-name">{settings.brand}</span>
       </a>
       {path !== '/login' && <div className="bar-right">
@@ -159,13 +160,14 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       onCancel={event => { event.preventDefault(); setWorkOpen(false); }}
       onKeyDown={event => {
         if (event.key !== 'Tab') return;
-        // Native modal dialogs isolate the page, but Tab at either end can still enter browser chrome.
-        const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
-        const first = controls[0], last = controls[controls.length - 1];
-        if (event.target === (event.shiftKey ? first : last)) {
-          event.preventDefault();
-          (event.shiftKey ? last : first).focus();
-        }
+        // Include the destination links even when Safari skips links in its default Tab order.
+        const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]'));
+        const index = controls.indexOf(event.currentTarget.ownerDocument.activeElement as HTMLElement);
+        const next = index === -1
+          ? (event.shiftKey ? controls.length - 1 : 0)
+          : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+        event.preventDefault();
+        controls[next]?.focus();
       }}>
       <button type="button" className="work-panel-close pill pill-white" onClick={() => setWorkOpen(false)}>
         Close <span aria-hidden="true">×</span>
@@ -192,7 +194,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
         {footerLogo ? <img className="site-footer-mark" src={footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}
-      </a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
+      </a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" aria-expanded={workOpen} aria-controls={workOpen ? "work-panel" : undefined} onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>

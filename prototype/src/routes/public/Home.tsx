@@ -119,10 +119,10 @@ export function Home({ headline }: { headline: string }) {
       <div className="hero-shade" />
       <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">Solomon Rise and Care</EditableElement>
       <div className="hero-intro">
-        <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
+        <div className="hero-title"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
         <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><EditableElement id="donate-action" as="a" className="pill pill-glass pill-donate" href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement></div></div>
       </div>
-      <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
+      <p className="hero-bottom"><MediaCredit fallback="group-house" /></p>
     </section>
 
     <MissionOverview />
