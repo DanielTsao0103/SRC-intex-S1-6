@@ -4,7 +4,7 @@ import { currentUser } from '../../data/authApi';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Control,Panel,timestamp } from './shared';
 
-export function AiInquiryPanel({id}:{id:string}){return <AiWorkspace path={`/api/v1/inquiries/${id}/ai`} />;}
+export function AiInquiryPanel({id}:{id:string}){return <AiWorkspace key={id} path={`/api/v1/inquiries/${id}/ai`} />;}
 export function AiDonorUpdates(){return currentUser()?.role==='Admin'?<AiWorkspace path="/api/v1/donor-drafts" donor />:<p>Donor-update drafts are available to an Admin.</p>;}
 function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
   const api=useMemo(aiApi,[]);

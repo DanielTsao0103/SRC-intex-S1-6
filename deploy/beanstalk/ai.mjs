@@ -93,6 +93,7 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
         WHERE ai_run_id=$1 RETURNING *`,[row.ai_run_id,JSON.stringify(envelope),status,actor]);
       await query(`INSERT INTO src_course.audit_event(event_ref,actor_account_id,action,object_type,object_ref,occurred_at,summary)
         VALUES($1,$2,$3,'ai_run',$4,now(),$5)`,[randomUUID(),actor,'ai.'+body.action,ref,'Staff '+body.action+' for '+row.purpose]);
+      updated.review_history=(await query('SELECT reason,created_at AS at FROM src_course.ai_override WHERE ai_run_id=$1 ORDER BY override_no',[row.ai_run_id])).rows;
       return serialize(updated);
     });
   }
