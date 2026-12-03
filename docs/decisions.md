@@ -821,3 +821,7 @@ Daniel requested dependable vertical workflows and fewer staff clicks. A missing
 ## December 3 canvas tools and responsive editing
 
 **Confirmed direction from Daniel.** Refine the staff editor using [Claude Design's direct editing and contextual toolbar](https://support.claude.com/en/articles/14604416-get-started-with-claude-design) and [Framer's canvas controls](https://www.framer.com/help/articles/how-to-use-the-canvas/) as interaction references. Preserve Ivy’s public design. **Implementation choice.** Zoom scales the preview without rewriting device dimensions. Focus mode hides surrounding panels without dropping the selection. Page settings, consent review, publication and version recovery retain their existing contracts. This builds on [direct motion](ai-work-log.md#2026-12-03t195634z-daniel-direct-motion).
+
+## December 3 partnership follow-up proposal
+
+**Daniel/team idea.** Invite people who submit inquiries to add partnership details. **Assistant proposal for CRM03 and CRM04.** Send a fixed acknowledgment through Amazon SES with a private, optional form selected by inquiry type. Store answers on the same inquiry and keep AI drafts under staff review. The provider choice and mailbox connection await confirmation. See the [draft email and form questions](handoffs/2026-12-03-inquiry-email-plan.md).

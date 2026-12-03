@@ -1126,3 +1126,7 @@ Field continuation source is pushed in [PR28](https://github.com/DanielTsao0103/
 ## December 3 website editor workspace
 
 **Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#find-your-way-around-the-canvas) covers the new layer list, direct text and motion toolbar, magnification, focus mode and compact mobile review. The canvas starts at 239 CSS pixels on the tested 390 × 844 screen, previously 396. The preview no longer jumps down for feedback. Selecting an item after animation uses the resting bounds. Browser and release evidence is tracked in the [work log](ai-work-log.md#2026-12-03t203200z-daniel-editor-workspace). Real-device and user acceptance remain open.
+
+## December 3 inquiry email readiness
+
+**Verified result.** The live staff Email page reported manual follow-up and unconfigured AI. Project SES in Northern California showed sandbox access and zero sender identities. The database queue design and local sending prototype provide a starting point. Daniel and SR&C still need to confirm a sender domain, reply inbox and form wording. See the [rollout proposal and checks](handoffs/2026-12-03-inquiry-email-plan.md).
