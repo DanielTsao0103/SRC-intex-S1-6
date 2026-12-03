@@ -847,6 +847,15 @@ The team CRUD integration branch imports the applied migration sources and grant
 
 The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
 
+
+## 2026-12-03T02:22:17Z — Drew — initial field database connection (local)
+
+Implemented a disabled-by-default, linked-staff connection for text-only GPS visits: durable local send snapshots/receipts, real PostgreSQL revision/idempotency/audit writes, and persisted independent admin review. Based on main 32f0a4b in a separate worktree; existing dirty capture/AI work preserved. PostgreSQL 18 restricted-role API tests and focused client recovery checks pass. No live configuration, schema, database or deployment changed. Photos/stories/counts/business metrics/public projections and full account-isolated/Android acceptance remain open. [Enablement, evidence and limitations](handoffs/2026-12-02-drew-field-database-connection.md). Local/unpushed/unmerged/undeployed.
 ## 2026-12-03T02:24:16Z - Daniel - AWS delivery and workflow validation
 
 **Verified result.** Beanstalk is serving commit `8018a3c`. All 38 public assets match the deployed artifact, private database readiness passes, and the public hostname goes directly to the load balancer. Its only listener is HTTP. Employee account and session changes passed in a disposable browser-to-PostgreSQL test of the packaged release. The hosted inquiries, editor, field workflows and dashboards still use demo data. The inquiry branch passed its submission, retry, update and archive test separately. [Workflow matrix, database fields, delivery evidence and HTTPS dependency](handoffs/2026-12-02-aws-vertical-slice-validation.md)
+
+
+## 2026-12-03T02:43:36Z — Field publication authorized
+
+Drew explicitly requested main publication of the initial field connection. Latest main website changes are preserved on the integration branch. Publication follows PR database/build checks; the feature remains disabled pending verified staff/domain-account mapping and owner configuration. Merge/deployment have not yet been claimed. [Scope and enablement](handoffs/2026-12-02-drew-field-database-connection.md).

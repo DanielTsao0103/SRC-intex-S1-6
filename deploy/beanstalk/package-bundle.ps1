@@ -12,6 +12,8 @@ if (-not $UseExistingFrontendBuild) {
         if ($LASTEXITCODE -ne 0) { throw 'Frontend type check failed.' }
         npm.cmd exec -- vite build --configLoader runner
         if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+        npm.cmd exec -- vite build --config vite.field.config.ts --configLoader runner
+        if ($LASTEXITCODE -ne 0) { throw 'Field build failed.' }
     } finally {
         Pop-Location
     }
@@ -27,7 +29,7 @@ $output = New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'ou
 $zip = Join-Path $output.FullName ('intex-rds-probe-{0}.zip' -f [DateTime]::UtcNow.ToString('yyyyMMddHHmmss'))
 $bundle = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs',
+    foreach ($entry in @('Procfile', 'package.json', 'package-lock.json', 'server.mjs', 'auth.mjs', 'database.mjs', 'field.mjs',
         '.ebextensions/10-db-target.config', 'certs/us-west-1-bundle.pem')) {
         $file = Join-Path $PSScriptRoot $entry
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $entry)
