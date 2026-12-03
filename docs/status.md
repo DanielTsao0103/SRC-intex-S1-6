@@ -842,3 +842,7 @@ For future migrations Daniel uses the dedicated `intex/migrations/daniel-live` s
 The owner reported installing the 35 operational migrations through `101_android_pairing.sql` in private RDS, preserving staff accounts and sessions. Live database readiness and staff setup both returned ready. The latest observed successful GitHub deployment was `9434dff`; `INTEX_AUTO_DEPLOY` is enabled.
 
 The team CRUD integration branch imports the applied migration sources and grant map, adds a shared query/transaction and staff authorization path, removes runtime staff DDL and default seeding, and adds PostgreSQL 18 PR checks. The disposable database matched all 35 digests, 118 tables, 728 columns, 223 foreign keys and 27 views. HTTP CRUD, rejection cases, rollback, frontend build and ZIP contents passed locally. The branch awaits review and production verification. See the [contributor guide](backend/aws-intex-db-integration.md) and [work log](ai-work-log.md#2026-12-02t231000z--seth--team-database-crud).
+
+## 2026-12-03T01:12:10Z - Live database build verified
+
+The live application schema matches all 35 migrations on main, and the migration owner passed a write, duplicate check and rollback. A second clean build passed with the restricted application login. The hosted database and staff setup endpoints both reported ready. [Verification details](handoffs/2026-12-02-live-db-migration.md)
