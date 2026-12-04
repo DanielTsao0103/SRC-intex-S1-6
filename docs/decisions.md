@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Website photo reuse
+
+**Confirmed decision.** Daniel confirmed SR&C consent for sitewide reuse of the existing supplied website photos. This supersedes draft-only treatment of those photos and the automatic landscape replacement option. New uploads retain their approval rules. A withdrawn file stays unavailable. Header controls belong to the edited page and a move between pages edits two drafts, each with its own publication. [Evidence](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
+
 ## December 4 UTC · Release Field Settings
 
 **Confirmed decision.** Daniel authorized releasing #107 through the existing main workflow. Account, backup and offline preferences now sit under Settings. The previous review hold is closed. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).

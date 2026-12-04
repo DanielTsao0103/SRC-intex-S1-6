@@ -16,7 +16,7 @@ export function measurePhoto(image: HTMLImageElement, style: CSSStyleDeclaration
   const id = image.dataset.photoKey;
   if (
     !id || (!isUploadId(id) && !media.some(item => item.id === id)) ||
-    image.dataset.editId !== 'field-image' ||
+    !image.dataset.editId ||
     style.objectFit !== 'cover' ||
     !image.complete ||
     !image.naturalWidth ||
@@ -30,7 +30,6 @@ export function measurePhoto(image: HTMLImageElement, style: CSSStyleDeclaration
   // A cover frame shows one complete axis. The other is clipped in proportion
   // to the difference between the frame and the original image aspect ratios.
   const ratio = image.clientWidth / image.clientHeight / (image.naturalWidth / image.naturalHeight);
-  if (Math.abs(1 - ratio) < 0.001) return;
   return {
     id,
     aspect: image.naturalWidth / image.naturalHeight,
@@ -46,14 +45,19 @@ export function clearFocus(style: ElementLayout): ElementLayout {
   const next = { ...style };
   delete next.focalX;
   delete next.focalY;
+  delete next.zoom;
   return next;
 }
 
 /** A new subject starts from its template framing. Undo restores all sizes and the previous asset together. */
-export function replacePhoto(section: SectionData, image?: string): Partial<SectionData> {
+export function replacePhoto(section: SectionData, image?: string, slot = 'field-image'): Partial<SectionData> {
+  const pictures = { ...section.pictures };
+  if (image) pictures[slot] = image;
+  else delete pictures[slot];
+  const patch = slot === 'field-image' ? { image } : { pictures: Object.keys(pictures).length ? pictures : undefined };
   const elements = { ...section.elements };
-  const photo = elements['field-image'];
-  if (!photo?.layout) return { image };
+  const photo = elements[slot];
+  if (!photo?.layout) return patch;
   const next = { ...photo };
   next.layout = Object.fromEntries(
     Object.entries(photo.layout)
@@ -61,7 +65,7 @@ export function replacePhoto(section: SectionData, image?: string): Partial<Sect
       .filter(([, style]) => Object.keys(style).length),
   );
   if (!Object.keys(next.layout).length) delete next.layout;
-  if (Object.keys(next).length) elements['field-image'] = next;
-  else delete elements['field-image'];
-  return { image, elements: Object.keys(elements).length ? elements : undefined };
+  if (Object.keys(next).length) elements[slot] = next;
+  else delete elements[slot];
+  return { ...patch, elements: Object.keys(elements).length ? elements : undefined };
 }

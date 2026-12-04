@@ -13,6 +13,7 @@ const showPracticeNotice = import.meta.env.VITE_SHOW_DEMO_BANNER === 'true';
 const DemoBanner = (props: Parameters<typeof PracticeBanner>[0]) => showPracticeNotice ? <PracticeBanner {...props} /> : null;
 import { useDemoState } from '../demo/state';
 import { pages, safeHref, type SiteSettings } from '../editor/model';
+import { HeaderActions } from '../editor/HeaderActions';
 import { PreviewContext } from '../editor/PageComposer';
 import { additionalPages } from '../editor/registryData';
 import { hostedEditor } from '../editor/hosted';
@@ -31,13 +32,14 @@ interface LayoutProps {
   onReset: () => void;
   children: ReactNode;
   preview?: boolean;
+  pageHeader?: import('../editor/model').PageHeader;
   publishedTemplate?: string;
   publishedSite?: SiteSettings | null;
   destinations?: string[];
   hiddenPages?: string[];
 }
 
-export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
+export function Layout({ path, onReset, children, preview=false, pageHeader, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
   const publicPage = !/^\/(admin|field|login)(\/|$)/.test(path);
   const { data: numbers, failed: numbersFailed } = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000, hostedEditor && publicPage, true);
   const facts = numbers && validNumbers(numbers.values) ? numbers.values : originalNumbers;
@@ -138,7 +140,14 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const layout = stylePath === '/' ? 'public-home'
     : ['/work-with-us', '/volunteer'].includes(stylePath) ? 'public-journey' : 'public-inner';
   const pageClass = stylePath === '/' ? 'home' : stylePath.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
-  return <SiteNumbersContext.Provider value={facts}><div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${layout} page-${pageClass}`}>
+  return <SiteNumbersContext.Provider value={facts}><div onClickCapture={preview?event=>{const target = event.target as HTMLElement;
+    if (target.closest('a')) event.preventDefault();
+    if (canvas?.inspect && target.closest('.menu-toggle, .site-footer a:not([data-site-picture]), .site-footer button')) {
+      event.preventDefault();
+      event.stopPropagation();
+      canvas.headerTools?.select('work');
+    }
+  }:undefined} className={`public-site ${layout} page-${pageClass}`}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
@@ -149,10 +158,9 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      {path !== '/login' && <div className="bar-left">
-        <a className="bar-login" href="#/login">SR&amp;C log in</a>
-        {visibleLink(buttonHref) && <a className="bar-cta" href={buttonHref}>{customButton ? settings.actionLabel : 'Work With Us'}</a>}
-      </div>}
+      {path !== '/login' && <HeaderActions header={canvas?.document.header ?? pageHeader}
+        tools={canvas?.inspect ? canvas.headerTools : undefined} settings={settings}
+        showWork={visibleLink((canvas?.document.header ?? pageHeader)?.work?.href ?? buttonHref)} />}
       <a className="logo bar-logo" href="#/" title={settings.brand} data-site-picture="header-logo">
         {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> : <span className="brand-symbol" aria-hidden="true" />}
         <span className="bar-brand-name">{settings.brand}</span>

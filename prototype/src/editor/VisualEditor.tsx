@@ -14,7 +14,7 @@ import {
 import { getDefaultPath } from './missionMotion';
 import { readElement } from './CanvasTransform';
 import { useSelectionTools } from './SelectionTools';
-import { applyMotion, applyPositions, canCombine, independent, members, moveLayers } from './layerSelection';
+import { applyMotion, applyPositions, canCombine, independent, members, moveLayers, withoutMembers } from './layerSelection';
 import { MotionInspector } from './MotionInspector';
 import { EditorModeContext } from './editorMode';
 import { ElementInspector } from './ElementInspector';
@@ -22,7 +22,9 @@ import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './e
 import { focusAdminHeading } from '../app/focusAdminHeading';
 import { Layout } from '../app/Layout';
 import { useEffect, useRef, useState } from 'react';
-import { useDemoState, getDemoState } from '../demo/state';
+import { HeaderInspector, MoveLink } from './HeaderInspector';
+import type { HeaderKey, PageHeader, EditorPage } from './model';
+import { useDemoState, getDemoState, updateDemo } from '../demo/state';
 import { RenderEditorPage } from './registry';
 import { PageTools, ResponsiveControls, BackupTools } from './BuilderTools';
 import { SiteSettingsPanel } from './SiteSettingsPanel';
@@ -43,9 +45,8 @@ import {
   kindNames,
   destinations,
   displayedSection,
-  initialEditor,
-  retainsTemplatePhoto,
   requiresElementLabel,
+  originalPictures,
   safeHref,
   sameDocument,
   validatePage,
@@ -70,7 +71,6 @@ import './editor.css';
 import './studio.css';
 import './workspace.css';
 
-const originals = initialEditor();
 const narrowCanvas = () =>
   typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches;
 const previewDocument = () =>
@@ -116,9 +116,8 @@ function Workspace() {
 }
 
 function EditorCanvas() {
-  const { images, uploading, resolve } = useMediaLibrary();
+  const { images, uploading } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
-  const publishReview = useRef<HTMLDialogElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
@@ -152,7 +151,9 @@ function EditorCanvas() {
   const [selection, setPrimary] = useState<ElementSelection | null>(null);
   const [additional, setAdditional] = useState<string[]>([]);
   const [marquee, setMarquee] = useState(false);
+  const [header, setHeader] = useState<HeaderKey>();
   function setElement(item: ElementSelection | null) {
+    setHeader(undefined);
     setPrimary(item);
     setAdditional([]);
     setMarquee(false);
@@ -276,29 +277,8 @@ function EditorCanvas() {
       : 'published version';
   const unavailable = (id?: string) => !!id && !!images && !images.includes(id);
   const unapproved = page.draft.sections.filter(section =>
-    unavailable(section.image) || Object.values(section.pictures ?? {}).some(unavailable));
-  const replacements = ['island-coast', 'shoreline', 'palm-island'].filter(id => images?.includes(id));
-  function replacePending() {
-    let index = 0;
-    changePage(pageId, doc => ({
-      ...doc,
-      sections: doc.sections.map(section => {
-        if (!unapproved.some(item => item.id === section.id)) return section;
-        const next = () => replacements[index++ % replacements.length];
-        const patch = unavailable(section.image) ? replacePhoto(section, next()) : {};
-        const pictures = section.pictures && Object.fromEntries(Object.entries(section.pictures)
-          .map(([key, id]) => [key, unavailable(id) ? next() : id]));
-        return { ...section, ...patch, pictures };
-      }),
-    }));
-    setNotice('Reviewed landscapes added to your draft. Preview them before publishing, or undo to restore the originals.');
-  }
-  const pending = unapproved.filter((section) => {
-    const original = originals[pageId]?.draft.sections.find((row) => row.id === section.id);
-    return retainsTemplatePhoto(section, original) && !Object.values(section.pictures ?? {}).some(unavailable);
-  });
-  if (unapproved.length !== pending.length)
-    errors.push('Replace unavailable photos before saving this draft.');
+    unavailable(section.image) || Object.values({ ...originalPictures(page.draft.template, section), ...section.pictures }).some(unavailable));
+  if (unapproved.length) errors.push('Choose a reviewed photo for each unavailable image.');
   const canSave = editable && !errors.length && !savedWithoutChanges;
   const saveFirst = hostedEditor && current.unsaved;
   const readyForReview =
@@ -308,9 +288,6 @@ function EditorCanvas() {
     !errors.length &&
     (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
   const canPublish = readyForReview && !unapproved.length;
-  // The shortcut only covers original template slots with a reviewed replacement.
-  // Withdrawn media and other invalid edits still require individual changes.
-  const reviewBeforePublish = readyForReview && pending.length > 0 && replacements.length > 0;
   function selectLayer(item: ElementSelection) {
     // A layer may be below the fold or beyond the edge of a magnified canvas.
     selectMany(selected.id, [item], false, !item.screenReaderOnly);
@@ -359,8 +336,56 @@ function EditorCanvas() {
     setSelectedId(section);
     setElement(first ?? null);
     setAdditional(rest.map(item => item.id));
-    setPhotoId(first?.kind === 'image' ? section : null);
+    setPhotoId(first?.id === 'field-image' ? section : null);
     if (first && !stayOnCanvas && narrowCanvas()) setPanel('inspector');
+  }
+  function selectHeader(key: HeaderKey) {
+    setElement(null);
+    setHeader(key);
+    setInline(null);
+    setFocused(false);
+    setPanel('inspector');
+  }
+  function changeHeader(next?: PageHeader) {
+    if (editable) changePage(pageId, doc => ({ ...doc, header: next }));
+  }
+  const targets = Object.values(state.editor).filter(row =>
+    row.id !== pageId && !row.linked && !row.draft.meta?.archived && row.draft.template !== 'impact');
+  function moveButton(to: string, sectionId: string, text: string, href: string) {
+    const target = targets.find(row => row.id === to);
+    if (!editable || !target || !safeHref(href) || !text.trim() || (!header && !element)) return;
+    const id = 'copy-' + crypto.randomUUID();
+    const destination = { ...target.draft, sections: target.draft.sections.map(row =>
+      row.id === sectionId ? { ...row, elements: { ...row.elements, [id]: { copy: 'link' as const, text, href } } } : row) };
+    if (validatePage(destination).length) return setNotice('Fix the destination page before moving this button.');
+    const source = { ...page.draft };
+    if (header) source.header = { ...source.header, [header]: { ...source.header?.[header], hidden: true } };
+    else if (element) source.sections = source.sections.map(row => {
+      if (row.id !== selected.id) return row;
+      const elements = { ...row.elements };
+      if (elements[element.id]?.copy) delete elements[element.id];
+      else elements[element.id] = { ...elements[element.id], href, hidden:true };
+      return { ...row, elements, groups: withoutMembers(row.groups, [element.id]) };
+    });
+    // Commit both local drafts together, retaining independent page histories.
+    const changed = (row: EditorPage, draft: EditorPage['draft']) =>
+      ({ ...row, draft, past: [...row.past, row.draft].slice(-60), future: [] });
+    updateDemo(old => ({ ...old, editor: { ...old.editor,
+      [pageId]: changed(page, source), [to]: changed(target, destination) } }));
+    setElement(null);
+    setNotice('Moved to ' + target.draft.meta?.label + '. Save and publish both pages separately.');
+  }
+  function activateElement(section: string, item: ElementSelection) {
+    const control = item.control || item.href !== undefined;
+    selectMany(section, [item], false, !control && !item.screenReaderOnly && item.kind !== 'image');
+    if (control && !item.screenReaderOnly) {
+      setFocused(false);
+      requestAnimationFrame(() => {
+        const text = document.querySelector<HTMLTextAreaElement>('.editor-inspector [aria-label="Element text"]');
+        text?.scrollIntoView?.({ block: 'nearest' });
+        if (item.id.endsWith('-question')) text?.focus({ preventScroll: true });
+      });
+    }
   }
   function selectMany(section: string, items: ElementSelection[], additive: boolean, stayOnCanvas = false) {
     const row = page.draft.sections.find(s => s.id === section);
@@ -467,7 +492,7 @@ function EditorCanvas() {
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        if (inline || publishReview.current?.open) return;
+        if (inline) return;
         // Number fields keep partial input until blur. Send the next render's
         // draft and validation result, never the value before the last keystroke.
         if (
@@ -516,10 +541,10 @@ function EditorCanvas() {
       setNotice(editorMessage(error));
     }
   }
-  const update = (patch: Partial<SectionData>): void =>
+  const update = (patch: Partial<SectionData>, sectionId = selected.id): void =>
     changePage(pageId, (doc) => ({
       ...doc,
-      sections: doc.sections.map((s) => (s.id === selected.id ? { ...s, ...patch } : s)),
+      sections: doc.sections.map((s) => (s.id === sectionId ? { ...s, ...patch } : s)),
     }));
   function transformElement(
     sectionId: string,
@@ -542,7 +567,9 @@ function EditorCanvas() {
       if (patch.y !== undefined) delta.y = patch.y - (start.y ?? 0);
       patches = moveLayers(row, selectionIds, bp, delta);
     }
-    update({ elements: applyPositions(row, bp, patches) });
+    // A first drag can begin in a different section before React has
+    // committed its selection. Write to the original pointer target.
+    update({ elements: applyPositions(row, bp, patches) }, sectionId);
     setNotice('Position and size updated in draft. Undo is available.');
   }
   const history = (direction: 'undo' | 'redo') => {
@@ -818,46 +845,20 @@ function EditorCanvas() {
             </button>
             <button
               className="editor-publish"
-              disabled={!canPublish && !reviewBeforePublish}
+              disabled={!canPublish}
               aria-describedby={unapproved.length ? 'editor-photos' : undefined}
               onClick={() => {
-                if (reviewBeforePublish) return publishReview.current?.showModal();
                 if (hostedEditor) return void persist(true);
                 publishPage(pageId);
                 setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
               }}
             >
-              {!hostedEditor ? 'Publish (demo)' : reviewBeforePublish ? 'Review & publish' :
+              {!hostedEditor ? 'Publish (demo)' :
                 saveFirst && canPublish ? 'Save & publish' : 'Publish'}
             </button>
           </div>
         </div>
       </header>
-      {reviewBeforePublish && (
-        <dialog ref={publishReview} className="publish-review" aria-labelledby="publish-review-title">
-          <h2 id="publish-review-title">Publish {page.draft.meta?.label} with approved photos?</h2>
-          <p>These photos are limited to drafts. Publishing will replace them as shown and reset their cropping.</p>
-          {pending.map((section, i) => {
-            const before = resolve(section.image);
-            const after = resolve(replacements[i % replacements.length]);
-            return <div className="publish-photo" key={section.id}>
-              <strong>{section.name}</strong>
-              <figure><img src={before?.src} alt={before?.alt} /><figcaption>{before?.name}</figcaption></figure>
-              <span aria-hidden="true">→</span>
-              <figure><img src={after?.src} alt={after?.alt} /><figcaption>{after?.name}</figcaption></figure>
-            </div>;
-          })}
-          <div className="publish-review-actions">
-            <button className="button-secondary" onClick={() => publishReview.current?.close()}>Cancel</button>
-            <button className="button-primary" onClick={() => {
-              publishReview.current?.close();
-              replacePending();
-              // Read the draft with the exact replacements the editor just approved.
-              void persist(true, getDemoState().editor[page.id]);
-            }}>Replace photos &amp; publish</button>
-          </div>
-        </dialog>
-      )}
       {!!unapproved.length && (
         <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
           <EditorIcon name="alert" size={15} />
@@ -870,10 +871,6 @@ function EditorCanvas() {
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}{' '}
             before publishing
           </span>
-          {!!replacements.length && <button type="button" disabled={!editable} onClick={replacePending}
-            title="Replace only the listed photos with reviewed landscapes in this draft">
-            Use approved replacements
-          </button>}
           {unapproved.map((s) => (
             <button type="button" key={s.id} disabled={!editable} onClick={() => reviewPhoto(s)}>
               {s.name}
@@ -951,6 +948,8 @@ function EditorCanvas() {
               ))}
             </select>
           </label>
+          <button type="button" className="button-secondary" disabled={!editable} aria-pressed={!!header}
+            onClick={() => { scrollSection(); selectHeader('login'); }}>Edit header</button>
           <PageTools
             hosted={hostedEditor}
             pageId={pageId}
@@ -1131,7 +1130,7 @@ function EditorCanvas() {
               <div>
                 <h3 className="compare-label">Before: live page</h3>
                 <PreviewFrame width={width} height={height}>
-                  <Layout path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
+                  <Layout pageHeader={page.published.header} path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
                     <RenderEditorPage id={pageId} document={page.published} />
                   </Layout>
                 </PreviewFrame>
@@ -1139,7 +1138,7 @@ function EditorCanvas() {
               <div>
                 <h3 className="compare-label">After: your changes</h3>
                 <PreviewFrame width={width} height={height}>
-                  <Layout path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+                  <Layout pageHeader={page.draft.header} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
                     <RenderEditorPage id={pageId} document={page.draft} />
                   </Layout>
                 </PreviewFrame>
@@ -1171,12 +1170,17 @@ function EditorCanvas() {
                 marquee,
                 selectionIds,
                 selectMany,
+                activateElement,
+                headerTools: { selected: header, select: selectHeader, arrange: order => {
+                  const value = page.draft.header;
+                  changeHeader({ ...value, layout: { ...value?.layout, [breakpointFor(width)]: order } });
+                } },
                 toggleElement,
                 selectElement: (id, item) => selectMany(id, [item], false, !item.screenReaderOnly),
                 editText,
               }}
             >
-              <Layout path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+              <Layout pageHeader={page.draft.header} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
                 <RenderEditorPage id={pageId} document={page.draft} />
               </Layout>
             </PreviewContext.Provider>
@@ -1209,6 +1213,14 @@ function EditorCanvas() {
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
+          <datalist id="editor-page-links">
+            <option value="#/login">Login</option>
+            {pages.filter(row => !state.editor[row.id].draft.meta?.archived).map(row =>
+              <option key={row.id} value={row.href}>{row.label}</option>)}
+          </datalist>
+          {header ? <HeaderInspector selected={header} header={page.draft.header} settings={state.site.draft}
+            breakpoint={breakpointFor(width)} select={selectHeader} change={changeHeader}
+            close={() => setElement(null)} move={moveButton} targets={targets} disabled={!editable} /> : <>
           <div className="inspector-heading">
             <div className="selection-identity">
               <h2 id="selected-section" tabIndex={-1}>
@@ -1265,6 +1277,11 @@ function EditorCanvas() {
               </select>
             </label>
           )}
+          {!element && Object.entries(selected.elements ?? {}).map(([id, item]) => item.hidden &&
+            <button key={id} className="button-secondary" disabled={!editable}
+              onClick={() => { const next = { ...item }; delete next.hidden; setOverride(id, next); }}>
+              Restore {item.text ?? id.replaceAll('-', ' ')}
+            </button>)}
           {selectionTools}
           {advanced && element && !element.screenReaderOnly && (
             <MotionInspector
@@ -1336,28 +1353,37 @@ function EditorCanvas() {
                   )}
                 </label>
               )}
-              {!protectedText(selected) && element.href !== undefined && (
+              {!protectedText(selected) && element.detail !== undefined && (
                 <label className="editor-field">
-                  Link destination
-                  <input
-                    readOnly={!editable}
-                    aria-invalid={invalidLink}
-                    aria-describedby="editor-link-help"
-                    value={selected.elements?.[element.id]?.href ?? element.href}
-                    onChange={(e) =>
-                      update({
-                        elements: {
-                          ...selected.elements,
-                          [element.id]: { ...selected.elements?.[element.id], href: e.target.value },
-                        },
-                      })
-                    }
-                  />
-                  <small id="editor-link-help" className={invalidLink ? 'editor-field-error' : undefined}>
-                    Use #/page-address or a complete https:// link.
-                  </small>
+                  {element.id.endsWith('-question') ? 'Answer text' : 'Description'}
+                  <textarea maxLength={1200} readOnly={!editable} value={element.detail} onChange={e => {
+                    const key = element.id.endsWith('-question') ? element.id.replace(/-question$/, '-answer') : element.id + '-detail';
+                    setOverride(key, { ...selected.elements?.[key], text: e.target.value });
+                  }} />
                 </label>
               )}
+              {!protectedText(selected) && element.href !== undefined && <>
+                <label className="editor-field">
+                  Link destination
+                  <input list="editor-page-links" readOnly={!editable} aria-invalid={invalidLink}
+                    aria-describedby="editor-link-help" placeholder="Use original action"
+                    value={element.field === 'button' ? selected.href ?? '' : override?.href ?? element.href}
+                    onChange={e => {
+                      const href = e.target.value;
+                      if (element.field === 'button') update({ href });
+                      else {
+                        const next: ElementValue = { ...override, href };
+                        if (!href && !next.copy) delete next.href;
+                        setOverride(element.id, next);
+                      }
+                    }}/>
+                  <small id="editor-link-help" className={invalidLink ? 'editor-field-error' : undefined}>
+                    Choose a page or enter an https:// link. Clear to restore the original action.
+                  </small>
+                </label>
+                {selectionIds.length === 1 && !!element.href && <MoveLink key={element.id} targets={targets}
+                  disabled={!editable} move={moveButton} text={element.text} href={element.href} />}
+              </>}
               <ElementInspector
                 key={[pageId, selected.id, element.id, breakpointFor(width)].join('/')}
                 element={element}
@@ -1487,8 +1513,8 @@ function EditorCanvas() {
               </p>
             </div>
           )}
-          {element?.photo && (selected.image === undefined || element.photo.id === selected.image) &&
-            (!images || images.includes(element.photo.id) || pending.some((s) => s.id === selected.id)) && (
+          {element?.photo && element.photo.id === (element.id === 'field-image'
+            ? selected.image ?? element.photoKey : selected.pictures?.[element.id] ?? element.photoKey) && (
               <PhotoFraming
                 key={[pageId, selected.id, element.photo.id, breakpointFor(width)].join('/')}
                 photo={element.photo}
@@ -1501,12 +1527,10 @@ function EditorCanvas() {
           {catalog.filter(item => item.kind === 'image' && item.id !== 'field-image' &&
             (!element || item.id === element.id)).map(item => (
             <ImagePicker key={[pageId, selected.id, item.id, !!element].join('/')}
-              kind="photo" label={item.text || item.id} disabled={!editable} defaultOpen={!!element}
+              kind="photo" label={item.text || item.id} disabled={!editable} original={item.photoKey}
               value={selected.pictures?.[item.id]} onChange={image => {
-                const pictures = { ...selected.pictures };
-                if (image) pictures[item.id] = image;
-                else delete pictures[item.id];
-                update({ pictures: Object.keys(pictures).length ? pictures : undefined });
+                if (image === selected.pictures?.[item.id]) return;
+                update(replacePhoto(selected, image, item.id));
                 setNotice('Picture updated in the draft. Publish to show it on the website.');
               }} />
           ))}
@@ -1526,7 +1550,6 @@ function EditorCanvas() {
                 <summary>Image library</summary>
                 <PhotoReview
                   section={selected}
-                  canKeep={pending.some((item) => item.id === selected.id)}
                   images={images}
                   disabled={!editable}
                   apply={(image) => {
@@ -1666,6 +1689,7 @@ function EditorCanvas() {
               ? 'Save draft keeps changes private. Publish updates the live page.'
               : 'Session-only prototype. Reload or Reset erases edits. Publishing changes this local preview, not GitHub or the live website.'}
           </p>
+          </>}
         </aside>
       </div>
       {!hostedEditor && (

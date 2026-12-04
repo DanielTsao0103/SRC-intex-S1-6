@@ -93,7 +93,7 @@ def desktop(browser: Browser, origin: str) -> None:
     with page.expect_response('**/api/v1/pages/home/draft') as reply:
         y.press('Control+s')
     assert reply.value.ok
-    expect(button('Review & publish')).to_be_enabled()
+    expect(button('Publish')).to_be_enabled()
     expect(page.locator('.editor-notice')).to_contain_text('Draft saved privately')
     page.reload()
     image.click(position={'x': 20, 'y': 170})
@@ -120,8 +120,7 @@ def touch(browser: Browser, origin: str) -> None:
                             is_mobile=True, has_touch=True)
     image = open_editor(page, origin)
     image.tap(position={'x': 20, 'y': 170})
-    expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'canvas')
-    page.get_by_role('button', name='Edit', exact=True).tap()
+    expect(page.locator('.visual-editor')).to_have_attribute('data-panel', 'inspector')
     expect(page.locator('.inspector-heading h2')).to_be_focused()
     picker = page.locator('.focal-picker')
     expect(picker).to_be_visible()
@@ -152,7 +151,8 @@ def publish_reviewed(browser: Browser, origin: str) -> None:
     page = browser.new_page(ignore_https_errors=True, viewport={'width': 1440, 'height': 900})
     image = open_editor(page, origin)
     for section, photo in [('Welcome hero', 'Uepi aerial'), ('The people we serve', 'Nggatokae shoreline')]:
-        page.locator('.editor-review').get_by_role('button', name=section, exact=True).click()
+        page.locator('.section-outline').get_by_text(section, exact=True).click()
+        page.get_by_label('Elements', exact=True).select_option('field-image')
         page.get_by_role('button', name='Use ' + photo, exact=True).click()
     page.locator('.section-outline').get_by_text('Welcome hero', exact=True).click()
     page.get_by_label('Elements', exact=True).select_option('field-image')

@@ -82,12 +82,10 @@ def check(browser: Browser, origin: str) -> None:
     decoded(hero, '/api/v1/pages/images/' + photo_id)
     expect(hero).to_have_attribute('alt', PHOTO_ALT)
 
-    # Replace the other template photo flagged by the publication review.
-    page.locator('.editor-review').get_by_role('button', name='The people we serve', exact=True).click()
-    button('Use Nggatokae shoreline').click()
     page.locator('.section-outline').get_by_text('Three pillars', exact=True).click()
     elements = page.get_by_label('Elements', exact=True)
     elements.select_option('pillar-education')
+    button('Change photo').click()
     button('Use Marovo Lagoon').click()
     decoded(pillar, 'images/palm-island.webp')
     button('Save draft').click()
@@ -96,6 +94,8 @@ def check(browser: Browser, origin: str) -> None:
     decoded(hero, '/api/v1/pages/images/' + photo_id)
     decoded(pillar, 'images/palm-island.webp')
     print('PASS uploaded hero and Education card preview, private save and reload')
+    page.goto(origin + '/#/login')
+    page.get_by_role('link', name='Open website editor', exact=True).click()
 
     page.get_by_role('link', name='Logos and menu photos', exact=True).click()
     expect(page.get_by_label('Logo or menu photo', exact=True)).to_have_value('header-logo')
@@ -104,6 +104,9 @@ def check(browser: Browser, origin: str) -> None:
     button('Save website settings').click()
     expect(page.get_by_role('status').filter(has_text='Website settings saved privately')).to_be_visible()
     page.reload()
+    page.goto(origin + '/#/login')
+    page.get_by_role('link', name='Open website editor', exact=True).click()
+    page.get_by_role('link', name='Logos and menu photos', exact=True).click()
     expect(button('Publish website settings')).to_be_enabled()
     other_tab = staff.new_page()
     other_tab.on('pageerror', lambda error: errors.append(str(error)))
@@ -151,6 +154,7 @@ def check(browser: Browser, origin: str) -> None:
 
     page.locator('.section-outline').get_by_text('Three pillars', exact=True).click()
     elements.select_option('pillar-education')
+    button('Change photo').click()
     button('Restore original').click()
     decoded(pillar, 'images/education-kids.webp')
     page.locator('.section-outline').get_by_text('Welcome hero', exact=True).click()

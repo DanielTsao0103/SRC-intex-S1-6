@@ -20,6 +20,7 @@ def check(browser: Browser, origin: str) -> None:
     def button(label: str) -> Locator:
         return page.get_by_role('button', name=label, exact=True)
 
+    button('Advanced').click()
     frame = page.locator('iframe[title="Website preview"]')
     header = page.frame_locator('iframe[title="Website preview"]').locator('.public-site > header')
     expect(header).to_have_css('position', 'relative')
@@ -80,6 +81,7 @@ def check(browser: Browser, origin: str) -> None:
     expect(header).to_have_css('position', 'relative')
     expect(button('Undo')).to_be_disabled()
     print('PASS zoom, scrolling, fit, focus and preview leave responsive width and history intact')
+    button('Simple').click()
 
     for width, height in [(1280, 720), (1024, 768), (901, 730), (768, 1024), (390, 844), (320, 667)]:
         page.set_viewport_size({'width': width, 'height': height})
@@ -96,10 +98,8 @@ def check(browser: Browser, origin: str) -> None:
                 'n => n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().right <= innerWidth + 1'
             ), (width, selector)
         if width <= 390:
-            assert frame.bounding_box()['y'] < 245
-            button('2 photos need review').click()
-            expect(button('Use approved replacements')).to_be_visible()
-            button('2 photos need review').click()
+            assert frame.bounding_box()['y'] < 245, (width, frame.bounding_box(), host.bounding_box())
+            expect(page.locator('.editor-review')).to_have_count(0)
             page.locator('.editor-panel-tabs').get_by_text('pages', exact=True).click()
             expect(page.get_by_role('link', name='Logos and menu photos')).to_be_visible()
             expect(page.get_by_role('link', name='Navigation and footer')).to_be_visible()

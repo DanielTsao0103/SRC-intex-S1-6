@@ -1,3 +1,4 @@
+import { EditableElement } from '../editor/PageComposer';
 import { useState } from 'react';
 
 const pillars = ['All', 'Education', 'Basic human needs', 'Job creation'] as const;
@@ -39,8 +40,8 @@ const shown = problems.filter(item => filter === 'All' || item.pillar === filter
 return <section className="story-block uboard" aria-labelledby="uboard-heading">
 <h2 id="uboard-heading">Proposal ideas</h2>
 <div className="uboard-filters" role="group" aria-label="Filter by pillar">
-{pillars.map(name => <button key={name} type="button" aria-pressed={filter === name}
-className={filter === name ? 'on' : ''} onClick={() => setFilter(name)}>{name}</button>)}
+{pillars.map((name, index) => <EditableElement as="button" id={`filter-${index}-action`} key={name} type="button" aria-pressed={filter === name}
+className={filter === name ? 'on' : ''} onClick={() => setFilter(name)}>{name}</EditableElement>)}
 </div>
 <div className="uboard-grid">{shown.map(item => <article key={item.question} className="uboard-card">
 <div className="uboard-top"><span className="uboard-pillar">{item.pillar}</span><span className="uboard-example">Idea</span></div>
