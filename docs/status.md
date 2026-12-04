@@ -1190,6 +1190,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **Field count, verified locally.** The [Staff overview](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) counts all pending visits visible to linked staff, even when the list reaches its 100-row limit. A missing link or failed load no longer resembles an empty queue. Hosted verification remains open.
 
+## December 3 — Staff inquiry workflow
+
+**Verified locally, submitted for review.** [Inquiry workflow refinement](handoffs/2026-12-03-inquiry-forms-workflow.md) brings the original submission to the top, shows whether and when staff replied, and scopes Editors to the intake queue and their own assignments. Passed 25 disposable PostgreSQL tests, TypeScript and focused frontend checks. GitHub checks and team review follow in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113). Release and hosted staff acceptance remain pending.
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
@@ -1325,8 +1329,4 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
-**December 3 photo register release.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) adds the photo register as 107. Production is verified through 107 and the private import matched all 14 bundled rows. The app is live, the public credits match the release file, and the hosted register returns HTTP 401 while signed out. A signed-in Admin screen check is pending staff login. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
-
-## December 3 — Staff inquiry workflow
-
-**Verified locally, submitted for review.** [Inquiry workflow refinement](handoffs/2026-12-03-inquiry-forms-workflow.md) brings the original submission to the top, shows whether and when staff replied, and scopes Editors to the intake queue and their own assignments. Passed 25 disposable PostgreSQL tests, TypeScript and focused frontend checks. GitHub checks and team review follow in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113). Release and hosted staff acceptance remain pending.
+**December 3 photo register release.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) adds the photo register as 107. Production is verified through 107. The live public credits match the release file. The hosted Admin register displayed all 14 bundled photos and one staff-attested photo, and search found the founders photo. Signed-out register requests returned HTTP 401. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
