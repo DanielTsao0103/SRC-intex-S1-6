@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Distinguish preview credentials
+
+**Assistant implementation.** Label the local password fixture as test-only and link directly to live Field. Keep staff sign-in on the hosted site. The local preview must not suggest using real credentials.
+
 ## December 4 UTC · First-time field user feedback
 
 **Confirmed request.** Daniel requested three usability rounds followed by independent review and implementation. **Assistant implementation.** Use contextual links and plain labels in the existing workflow. GPS alone no longer creates an empty entry. Retain the explicit two save actions, safeguards and the immutable queued version. Display that version separately from a newer local draft. [Observations and reviewer decisions](handoffs/2026-12-03-field-novice-qa.md).

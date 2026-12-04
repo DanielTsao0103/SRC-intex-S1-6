@@ -39,10 +39,18 @@ try {
   const cdp=await context.newCDPSession(page);
   await cdp.send('WebAuthn.enable');
   await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+  const localSession='**/api/v1/session';
+  await page.route(localSession,route=>route.fulfill({json:{authenticated:false}}));
+  await page.goto(origin+'/field/');
+  await page.getByRole('heading',{name:'Local preview · test accounts only'}).waitFor();
+  assert.equal(await page.getByRole('link',{name:'Open live Field'}).getAttribute('href'),'https://solomonriseandcare.1-06.is404.net/field/');
+  await page.unroute(localSession);
+  console.log('PASS preview identifies test accounts and links to the live field site');
   await page.goto(origin+'/index.html#/field');
   await page.waitForURL(url=>url.pathname==='/field/');
   await page.getByLabel('Username',{exact:true}).waitFor();
   assert.equal(page.url(),origin+'/field/#/field');
+  assert.equal(await page.getByText('Open live Field').count(),0);
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

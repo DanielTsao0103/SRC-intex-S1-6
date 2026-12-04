@@ -41,9 +41,19 @@ export function SecurityPanel({onReady}:{onReady:(value:Options)=>Promise<void>}
  if(method==='cognito-app' && !signedIn && isSecureContext && location.pathname.includes('/field/')){
    return <section aria-label="Staff connection"><EmployeeSignIn onFieldLogin={()=>connect()}/></section>;
  }
- return <section aria-label="Staff connection"><h2>Staff sign in and verification</h2><p>Use the same employee sign-in and authenticator as the admin page.</p>
+ const preview = method === 'password' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+ return <section aria-label="Staff connection">
+ {preview ? <>
+   <h2>Local preview · test accounts only</h2>
+   <p>Your admin username and password work on the live site. Don’t enter them here.</p>
+   <a className="staff-continue" href="https://solomonriseandcare.1-06.is404.net/field/">Open live Field</a>
+   <h3>Test account sign-in</h3>
+ </> : <>
+   <h2>Staff sign in and verification</h2>
+   {(method==='cognito'||method==='cognito-app') && <p>Use the same employee sign-in and authenticator as the admin page.</p>}
+ </>}
  {!isSecureContext&&<p role="alert">Open the HTTPS address before entering staff credentials. Public results remain available.</p>}
- {!staffId?<>{(method==='cognito'||method==='cognito-app')?<>{signedIn?<><p>Using your staff sign-in. No separate field authenticator is needed.</p>{error&&<button disabled={busy||!isSecureContext} onClick={()=>void connect()}>Retry field connection</button>}</>:<a className="staff-continue" href={location.pathname.includes('/field/') ? '/#/login?return=field' : '/#/login'}>Continue to staff sign-in</a>}</>:method==='unavailable'?<p role="alert">Staff sign-in is unavailable. Contact an administrator.</p>:method===null?<>{!error&&<p>Checking staff sign-in…</p>}{error&&<button disabled={busy||!isSecureContext} onClick={()=>setRetry(n=>n+1)}>Retry checking staff sign-in</button>}</>:<form onSubmit={event=>{event.preventDefault();void check(true);}}><label>Staff username<input autoComplete="username" value={username} onChange={event=>setUsername(event.target.value)}/></label><label>Staff password<input type="password" autoComplete="current-password" value={password} onChange={event=>setPassword(event.target.value)}/></label><button disabled={busy||!isSecureContext}>Sign in</button><button type="button" disabled={busy||!isSecureContext} onClick={()=>void check(false)}>Use existing staff sign in</button></form>}</>:<>
+ {!staffId?<>{(method==='cognito'||method==='cognito-app')?<>{signedIn?<><p>Using your staff sign-in. No separate field authenticator is needed.</p>{error&&<button disabled={busy||!isSecureContext} onClick={()=>void connect()}>Retry field connection</button>}</>:<a className="staff-continue" href={location.pathname.includes('/field/') ? '/#/login?return=field' : '/#/login'}>Continue to staff sign-in</a>}</>:method==='unavailable'?<p role="alert">Staff sign-in is unavailable. Contact an administrator.</p>:method===null?<>{!error&&<p>Checking staff sign-in…</p>}{error&&<button disabled={busy||!isSecureContext} onClick={()=>setRetry(n=>n+1)}>Retry checking staff sign-in</button>}</>:<form onSubmit={event=>{event.preventDefault();void check(true);}}><label>Staff username<input autoComplete={preview?'off':'username'} value={username} onChange={event=>setUsername(event.target.value)}/></label><label>Staff password<input type="password" autoComplete={preview?'off':'current-password'} value={password} onChange={event=>setPassword(event.target.value)}/></label><button disabled={busy||!isSecureContext}>Sign in</button><button type="button" disabled={busy||!isSecureContext} onClick={()=>void check(false)}>Use existing staff sign in</button></form>}</>:<>
  {recovery.length?<><h3>Save these one-use recovery codes</h3><p>Keep them somewhere private outside this phone. They are shown only now.</p><pre className="recovery-codes">{recovery.join('\n')}</pre><button disabled={busy} onClick={()=>{setRecovery([]);void finish().catch(failure=>setError(messageFor(failure)));}}>I saved my recovery codes</button></>:<>
  {!enrolled&&!secret&&<button disabled={busy} onClick={()=>void enroll()}>Set up authenticator</button>}
  {secret&&<><p>Add an account in your authenticator app with this secret, six digits, and a 30-second period.</p><code className="recovery-codes">{secret}</code></>}
