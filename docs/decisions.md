@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Field merge
+
+**Confirmed decision.** Daniel authorized merging the reviewed Field changes to main. This supersedes pending merge notes for #96. Keep normal AWS release checks in place. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
+
 ## December 4 UTC · Distinguish preview credentials
 
 **Assistant implementation.** Label the local password fixture as test-only and link directly to live Field. Keep staff sign-in on the hosted site. The local preview must not suggest using real credentials.

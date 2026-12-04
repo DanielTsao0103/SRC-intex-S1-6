@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
+
 **December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
 
 **December 4 UTC · [Three first-time user tests](handoffs/2026-12-03-field-novice-qa.md) in PR #96.** An AI tester and separate reviewer identified and addressed navigation, validation and delivery-state confusion. A Chrome test recovered all ten photos offline and the independent synthetic staff account found all ten entries after reconnect. Human and Android acceptance remain open.
