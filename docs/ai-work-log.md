@@ -3282,3 +3282,15 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Implemented and tested.** [Full scorecard, concrete changes and evidence](handoffs/2026-12-03-admin-professional-review.md), [status](status.md) and [decision](decisions.md). Draft-loss safeguards, preserved search/filter/status fields, directory-first Employees, inquiry Save proximity, role-aware donor tools and secondary/destructive button hierarchy. TypeScript/all31 frontend suites and scoped 1440/390/320px browser regression passed; actual disposable PostgreSQL inquiry/startup/editor tasks passed. Field review UI used synthetic API replies because the fixture's configured MFA was unavailable; no production security workaround. Scores are subjective AI reviews, not human acceptance. No reviewer email/real-publication/access changes.
 
 **Remaining at entry creation.** Combined AWS rollout/live checks and refinement review/release follow below. Trello remains unsynced under the earlier private-card approval rejection; exact pending note in the handoff. Daniel/team retains human/device acceptance.
+## 2026-12-04T06:34:20Z - daniel - erd-right-angle-connectors
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Request: clean up the ERD lines with straight segments and sharp 90-degree cuts.
+- Classification: confirmed presentation preference; verified diagram-only result.
+- Changed: [live RDS ERD](database/erd-2026-12-03/README.md) full PDF, SVG, fixed-position DOT, searchable viewer, overview and readable reference now use orthogonal connectors. Original table positions and all 132 tables, 805 fields and 235 FK relationships are retained.
+- Source: the existing verified RDS catalog captured at 2026-12-04T05:57:13.414287Z; no fresh database access or schema changes.
+- Method: obstacle-aware horizontal/vertical routing after Graphviz's fixed-layout orthogonal renderer failed; exact key endpoints, composite-key register and cardinality marks are preserved.
+- Checks: all 235 connector spines contain only axis-aligned segments; zero connector/table-interior intersections; 132 SVG table nodes; all table names in the full PDF; rendered PDF/overview and browser focus inspected.
+- Shared records: this log, status, decisions, AGENTS correction and Daniel-owned Trello card tKwvE2Ai (saved, reloaded and verified in Done).
+- Limits: line crossings are not junctions; database capture time and prior scope exclusions are unchanged. No deployment, permissions, migration or record values changed.
+- Next: use the revised PDF/viewer; no diagram work remains for this request.

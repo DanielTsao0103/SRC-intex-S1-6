@@ -44,3 +44,9 @@ Automatic approval review rejected copying a full CloudShell home archive into t
 ## Backlog
 
 [Daniel’s completed live-ERD follow-up](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) was saved, reloaded and verified in Done with Daniel as owner. Drew’s earlier accepted ERD card was inspected but not changed. Course upload and Product Owner acceptance are not claimed.
+
+## Right-angle connector cleanup
+
+Daniel requested straight line segments with sharp 90-degree bends. All 235 full-diagram connectors now follow orthogonal routes around the existing table boxes. The overview and readable reference use right-angle connectors too. The table positions, schema snapshot, 132 tables, 805 columns and 235 FK relationships are unchanged. Each complete-diagram line still meets the relevant key field; the viewer and CSV retain the exact composite-key mapping. Crow-foot symbols retain their normal cardinality marks.
+
+The routing check verifies every connector spine is horizontal or vertical and that no spine crosses a table interior. The [routing receipt](review/orthogonal-routing.json) retains the vertices for every relationship. Rendered PDF and browser views were inspected. This is a diagram presentation change; no RDS connection, SQL, application deployment or production permission change was needed.

@@ -1235,3 +1235,6 @@ Confirmed Daniel direction: produce an accurate diagram of the installed RDS sch
 ## December 3 — Professional admin usability refinement
 
 **Confirmed scope, Daniel.** Merge/deploy the staff forms and sample KPI charts, then use AI professional-role subagents to grade and refine the admin app. **Implementation choices.** Put one main Save at the end of editable fields; keep navigation, Copy/Preview and Sign-out secondary; use red for destructive photo confirmation. Preserve working drafts and active searches across normal tasks, lead Employees with its directory and hide unavailable role tools. Preserve authorization, audit, consent and explicit approval/send/publication rules. [Page scorecard and verification limits](handoffs/2026-12-03-admin-professional-review.md).
+## ERD connector style - 2026-12-04T06:34:20Z
+
+Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. The verified [live RDS ERD](database/erd-2026-12-03/README.md) preserves the installed schema and exact key mapping while using obstacle-aware orthogonal routes. This is a presentation decision with no schema or production changes.

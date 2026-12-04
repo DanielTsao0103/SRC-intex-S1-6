@@ -1440,3 +1440,6 @@ Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 colu
 ## Admin professional review — December 3 Mountain time
 
 PR118 and PR125 are merged. Three AI professional-role reviewers graded all admin pages and verified focused refinements locally: protected drafts, retained searches, directory-first staff management, closer inquiry Save and clearer action hierarchy. All31 frontend suites and desktop/phone checks passed. [Scorecard, evidence and live release record](handoffs/2026-12-03-admin-professional-review.md). AWS and final live status are recorded in that handoff; human/device acceptance remains separate.
+## ERD right-angle cleanup - 2026-12-04T06:34:20Z
+
+The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizontal/vertical connectors with sharp 90-degree bends. All 132 tables, 805 fields and 235 relationships from the existing live snapshot are retained. Geometry checks found zero diagonal connector-spine segments and zero table-interior crossings; rendered PDF and browser checks passed. Daniel's matching Trello card was updated and verified. Presentation only; no database or permission changes.
