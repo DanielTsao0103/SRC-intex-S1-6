@@ -2,7 +2,7 @@
 
 Daniel requested a more compact staff overview based on the attached screenshot. All five queues now share a divided desktop strip and compact rows on narrow screens. Visible labels are shorter; accessible link names, filter destinations, role visibility and independent count errors/refresh remain intact. Viewer uses four equal columns.
 
-Local branch: `daniel/compact-work-queues`. No push, merge or deployment.
+Branch: `daniel/compact-work-queues`. Daniel explicitly authorized pushing live on December 4. Release is in progress through the existing reviewed-main GitHub Actions workflow; deployment is not yet verified.
 
 ## Verification
 
