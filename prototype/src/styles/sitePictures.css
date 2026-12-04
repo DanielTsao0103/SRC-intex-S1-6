@@ -19,10 +19,10 @@
   filter: drop-shadow(0 1px 1px #11253c50);
 }
 
-/* Portrait partner symbols need room for their complete name and artwork. */
+/* Keep the complete partner wordmark readable without stretching or recoloring. */
 .public-site .collaborator-logo[data-site-picture] img {
   width: 100%;
-  height: 144px;
+  height: 96px;
   padding: 0 12px;
   filter: none;
 }

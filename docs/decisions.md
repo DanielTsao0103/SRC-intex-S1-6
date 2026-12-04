@@ -1262,3 +1262,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Accurate Home partner artwork — December 4
 
 **Confirmed Daniel request.** Use accurate organization logos on Home. **Implementation choice for review.** Bundle the complete Church symbol as the default and preserve staff-published replacements. Daniel subsequently confirmed Orchard Charities has no official logo. Keep its plain written name as the final presentation; no artwork is required. Do not invent a logo or substitute another Orchard organization. The current two-partner list supersedes the older nine-organization research ribbon. No relationship copy or production publication changed. [Provenance and checks](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Supplied Church wordmark — December 4
+
+**Confirmed Daniel selection.** Replace the earlier Christus symbol with the exact wordmark image supplied in chat. Preserve the PNG bytes, dark lettering, transparency and aspect ratio; display on white for legibility. Orchard remains plain text. Staff image replacements and existing responsive motion behavior remain available. [Handoff and checks](handoffs/2026-12-04-home-partner-logos.md). Local only.

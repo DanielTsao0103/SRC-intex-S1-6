@@ -6,7 +6,7 @@ import '../styles/collaborators.css';
 
 /** Keep verified default artwork while allowing staff to publish a replacement. */
 const organizations: { id: string; name: string; image?: string }[] = [
-  { id: 'church', name: 'The Church of Jesus Christ of Latter-day Saints', image: 'church.png' },
+  { id: 'church', name: 'The Church of Jesus Christ of Latter-day Saints', image: 'church-wordmark.png' },
   { id: 'orchard', name: 'Orchard Charities' },
 ];
 /** Repeated so each half of the ribbon is wider than a desktop screen and the loop stays seamless. */
@@ -23,7 +23,7 @@ export function ProspectiveCollaborators() {
       const logo = resolve(pictures?.[slot]);
       const src = logo?.src ?? (org.image ? `${import.meta.env.BASE_URL}images/organizations/${org.image}` : undefined);
       return <div data-site-picture={slot} className={`collaborator-logo collaborator-${org.id}`} key={`${org.id}-${index}`} data-default-logo={!logo && !!org.image || undefined} data-ribbon-repeat={index >= organizations.length || undefined} aria-hidden={hidden || undefined}>
-        {src ? <img src={src} alt={hidden ? '' : logo?.alt || org.name} loading="lazy" decoding="async" width="180" height="144" /> : <span className="collaborator-church-name">{org.id === 'church' ? <>The Church of Jesus Christ<br /><span>of Latter-day Saints</span></> : org.name}</span>}
+        {src ? <img src={src} alt={hidden ? '' : logo?.alt || org.name} loading="lazy" decoding="async" width="180" height="96" /> : <span className="collaborator-church-name">{org.id === 'church' ? <>The Church of Jesus Christ<br /><span>of Latter-day Saints</span></> : org.name}</span>}
       </div>;
     })}
   </div>;

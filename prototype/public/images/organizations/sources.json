@@ -14,15 +14,15 @@
   "verified_again": "2026-12-01T08:49:06Z",
   "current_partners": {
     "church": {
-      "file": "church.png",
+      "file": "church-wordmark.png",
       "name": "The Church of Jesus Christ of Latter-day Saints",
-      "source_page": "https://newsroom.churchofjesuschrist.org/article/new-symbol-church-of-jesus-christ",
-      "download_url": "https://upload.wikimedia.org/wikipedia/en/e/e8/SymbolofLatter-daySaintchurch.png",
-      "file_record": "https://en.wikipedia.org/wiki/File:SymbolofLatter-daySaintchurch.png",
-      "description": "Complete 2020 full-color Christus symbol. The mirror attributes the symbol to the official Church Newsroom article. Retained byte-for-byte, including transparent exterior and original colors.",
-      "retrieved": "2026-12-04T07:24:49Z",
-      "sha256": "99b3a762a6916ed23914b9612bb03e0d085c5391bae5ded1b1531f2b82506b3e",
-      "rights": "Intellectual Reserve, Inc.; trademarked artwork. Download and identity verification do not establish publication permission."
+      "source": "Daniel supplied the exact image in this chat on December 4, 2026.",
+      "original_filename": "codex-clipboard-bfbd9093-eba1-400a-922d-1dc874da34f6.png",
+      "description": "1280 \u00d7 508 RGBA PNG wordmark; copied byte-for-byte. Original dark lettering and transparency retained, displayed on a white background without image filters.",
+      "selected": "2026-12-04T08:31:54Z",
+      "sha256": "774b923347983b7ad7666247a465aaa0e0d519d69f3a538286b92ad69b37b695",
+      "supersedes": "The previously bundled 2020 Christus symbol in commit a7b04ab.",
+      "rights": "User-supplied organization wordmark; publication rights were not independently verified."
     },
     "orchard": {
       "name": "Orchard Charities",
