@@ -1468,3 +1468,8 @@ PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb51
 
 
 Impact map samples are pushed for review in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not deployed. The matching Daniel-owned Trello card has a saved progress note; its move to In progress was blocked by automatic approval review and awaits explicit approval.
+
+
+## Impact map samples verified live - 2026-12-04T08:04:57Z
+
+**Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.

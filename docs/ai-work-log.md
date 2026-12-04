@@ -3383,3 +3383,13 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 ### 2026-12-04T07:51:22Z-daniel-impact-map-review-handoff
 
 Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not merged or deployed. All 31 local frontend suites passed. Daniel’s Trello ownership and saved progress comment were verified after reload; automatic approval review blocked the move to In progress, citing missing explicit workflow-state authorization. The card remains in Sprint Backlog pending Daniel’s approval. Refreshed main `f737e6e` and retained both concurrent work-log entries; no application conflict. [Handoff](handoffs/2026-12-04-impact-map-samples.md).
+
+
+## 2026-12-04T08:04:57Z-daniel-impact-map-live
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; documentation-only `daniel/impact-map-release-record` refreshed from merged main.
+- Verified release: PR #139 passed four checks and merged as `9327f60`. [Run 47292909918](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47292909918) passed five jobs and deployed `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1` to `intex-web`, us-west-1. Exact-version Green, database and staff readiness passed twice at 08:01:39/08:01:51 UTC.
+- Live checks: SQL-backed public API and Chrome agree on 15 sample reports, 10 locations, 1,085 services and 20 example employees. Western education returned 110 services. Keyboard Honiara selection showed 3/420/1/12 and reset restored 15/1085/10/20. Sample labels are visible, radii differ, ordinary totals remain without samples and readiness is ready. No direct production SQL, migration, grant, real field or finance write.
+- Confirmed approval / saved result: Daniel answered Yes to moving his card to In progress; applied and verified after the earlier rejection. Saved live-release comment verified after full reload. No blocked Trello update remains for this task.
+- Files: [handoff and rollback](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decisions](decisions.md). Earlier pending release and movement statements are superseded by this receipt.
+- Recovery: prior application `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1`. Check newer versions before restoring. Preserve CMS revisions and operational records. Local viewport tests do not establish physical-phone/client acceptance. No release work remains for the requested sample map.
