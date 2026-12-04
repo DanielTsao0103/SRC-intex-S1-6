@@ -3583,3 +3583,19 @@ Verified follow-up for [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-
 - Complete the public credits inventory for those 32 photos and attribute Ivy's reported blanket-website-permission statement rather than implying independently verified personal/guardian grants. Update the two stale exact counts to 43 pending SR&C source rows and 52 library items. Exact shipped-file/credit/hash comparisons and all authorization/withdrawal assertions remain in place.
 - Verified: all 32 bytes match the pre-existing exact-file hashes. The disposable local PostgreSQL 16 editor integration suite passes 12/12, including exact register/credits inventory, private role checks, pending rights, independent photo publication and withdrawal/restore behavior. Local fixture stopped afterward. Log: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/photo-register-verify-final.log`. CI PostgreSQL 18 and live release verification remain pending.
 - Files: `deploy/beanstalk/photo-reviews.mjs`, its existing integration test, `prototype/public/images/credits.txt`; [release handoff](handoffs/2026-12-04-mobile-static-hero-logo.md). This supersedes the earlier unresolved blocker entry; no owner migration is required for this API register repair.
+
+
+## 2026-12-04T17:16:52Z-daniel-website-tracker-samples
+
+- Requester/owner/tool: Daniel Tsao / Daniel / Codex; branch `daniel/tracker-sample-data`, current main `9fca095`.
+- Confirmed request: fill editor trackers with sample data so added blocks show numbers.
+- Verified finding: 21 choices; original CopiedElements omitted existing public field/history feeds and read only staff highlights and website facts.
+- Local changes: ten-counter sample CMS fixture, allowlisted public feed, real-data-first tracker wiring and labels. Published zero preserved; no operational domain rows, schema or privileges changed. [Handoff](handoffs/2026-12-04-website-tracker-samples.md), [status](status.md), [decision](decisions.md).
+- Verification: production build; all 32 frontend suites; 14 restricted PostgreSQL tests including concurrent/repeated startup and sticky withdrawal; Chromium actual components and real database API for all 21 selectors at 1440/390 pixels.
+- Blocker: automatic approval review rejected commit/push of source and internal docs as external publication without explicit user authorization. No commit/push/merge/deploy/live write or bypass. All results remain local; exact pending Trello note is in the handoff.
+- Next Daniel/Codex: explicit user approval for publication, then source PR/CI/release/live verification and ownership-verified Trello update. No hosted editor, physical-device or client acceptance claim.
+
+
+## 2026-12-04T17:20:18Z-daniel-tracker-release-authorization
+
+Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.

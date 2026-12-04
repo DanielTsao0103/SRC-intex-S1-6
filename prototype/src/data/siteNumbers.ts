@@ -107,3 +107,11 @@ export function validNumbers(values: SiteNumbers): boolean {
         (key === 'povertyLine' ? Number(value.toFixed(2)) === value : Number.isInteger(value));
     }) && values.volunteerMin <= values.volunteerMax && values.developmentRank <= values.rankedCountries;
 }
+
+/** Fictional tracker fixtures only. They never enter field reports or verified website totals. */
+export const trackerSampleAmounts: Record<HighlightKey, number> = {
+  educationServices: 415, basicNeedsServices: 595, paidEmployees: 20, totalServices: 1085,
+  school_fees: 120, wash_stations: 12, safe_water: 240, food_support: 35,
+  local_employees: 20, microloans: 18,
+};
+export type TrackerData = { samples: Partial<Record<HighlightKey, number>>; history: HistoricalFigure[] };

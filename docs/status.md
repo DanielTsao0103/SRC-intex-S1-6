@@ -1507,3 +1507,13 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Mobile static Home logo
 
 **December 4 UTC · PR #146 checked; final release checks pending.** Daniel clarified that mobile must retain both the large hero wordmark and the small header logo without the morph between them. Static mobile image and breakpoint-resize handling passed TypeScript/public/Field builds, all 31 frontend suites, six-width scroll checks and phone-desktop-phone resizing. PR frontend, ZIP and packaged runtime jobs passed. Desktop morph remains enabled. Daniel authorized repairing the separate photo release blocker. Exact-file read-only Git provenance and complete credits now pass all 12 local PostgreSQL editor/register checks; existing database overrides, pending rights and withdrawals remain intact. CI rerun and live deployment are pending. [Release handoff](handoffs/2026-12-04-mobile-static-hero-logo.md).
+
+
+## Website tracker sample data - 2026-12-04T17:16:52Z
+
+**Confirmed request / verified locally.** All 21 editor tracker choices now resolve published values or labeled database samples. Production build, 32 frontend suites, 14 restricted PostgreSQL tests and connected Chromium component checks passed. **Not live:** automatic approval review rejected external source/documentation publication; explicit user approval to push and release remains required. Work and Trello note remain unsynced. [Handoff](handoffs/2026-12-04-website-tracker-samples.md).
+
+
+## Explicit release authorization - 2026-12-04T17:20:18Z
+
+Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.

@@ -6,6 +6,7 @@ scripts.push('prototype/verification/staff-request-checks.mjs', 'prototype/verif
 scripts.push('prototype/verification/field-staff-session-checks.mjs');
 scripts.push('prototype/verification/hosted-editor-layout.mjs', 'prototype/verification/hosted-site-picture.mjs');
 scripts.push('prototype/verification/photo-register-checks.mjs', 'prototype/verification/field-province-checks.mjs');
+scripts.push('prototype/verification/tracker-data-checks.mjs');
 for (const script of scripts) {
   console.log(`\nRunning ${script}`);
   const result = spawnSync(process.execPath, [script], { stdio: 'inherit' });

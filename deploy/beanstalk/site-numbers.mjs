@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { actorId } from './database.mjs';
 
-const { originalNumbers, originalHistory, validNumbers, validHighlights } = await import(existsSync(new URL('./siteNumbers.ts', import.meta.url))
+const { originalNumbers, originalHistory, trackerSampleAmounts, validNumbers, validHighlights } = await import(existsSync(new URL('./siteNumbers.ts', import.meta.url))
   ? './siteNumbers.ts' : '../../prototype/src/data/siteNumbers.ts');
 
 // A separate policy document keeps numerical edits independent of unpublished page drafts.
@@ -19,9 +19,10 @@ async function publish(query, page, version, body, actor, source) {
   [page, version, source, JSON.stringify(body), actor]);
 }
 
-/** Import the site's already published copy once, atomically, even during a rolling deployment.
- * This is ordinary CMS content. It creates no field, example, staff login or permission records. */
+/** Import published website content and the separate labeled tracker fixture once.
+ * CMS imports create no operational field, finance, staff login or permission records. */
 export async function initializeNumbers(database) {
+  await initializeTrackerSamples(database);
   await database.transaction(async query => {
     const { rows: [page] } = await query(`INSERT INTO src_course.content_page(slug,page_kind,created_at)
       VALUES ($1,'policy',now()) ON CONFLICT (slug) DO NOTHING RETURNING content_page_id`, [slug]);
@@ -52,12 +53,40 @@ export async function publicHistory(query) {
   return rows;
 }
 
+const trackerSlug = '@policy/website-tracker-samples-v1';
+
+/** Store demonstration figures separately; repeated starts preserve later edits and withdrawal. */
+async function initializeTrackerSamples(database) {
+  await database.transaction(async query => {
+    const { rows: [page] } = await query(`INSERT INTO src_course.content_page(slug,page_kind,created_at)
+      VALUES ($1,'policy',now()) ON CONFLICT (slug) DO NOTHING RETURNING content_page_id`, [trackerSlug]);
+    if (!page) return;
+    const { rows: [author] } = await query(`WITH person AS (
+      INSERT INTO src_course.person(person_ref,full_name,created_at)
+      VALUES ('system:tracker-samples','Fictional website tracker samples',now()) RETURNING person_id
+    ) INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at,disabled_at)
+      SELECT person_id,'system:tracker-samples','tracker-samples@system.invalid',now(),now() FROM person
+      RETURNING account_id`);
+    await publish(query, page.content_page_id, 1, { sample: true, amounts: trackerSampleAmounts },
+      author.account_id, 'Sample data - fictional website tracker figures');
+  });
+}
+
 // Keep the approval reference, author and protected historical records private to this revision.
 function publicNumbers(version, { values, highlights }) {
   return { version, values, ...(highlights && { highlights }) };
 }
 
 export function registerNumbers(router, { requireStaff, fail, wrap }, database) {
+  router.get('/public/tracker-data', wrap(async (_req, res) => {
+    const { rows: [doc] } = await database.query(current, [trackerSlug]);
+    const amounts = doc?.body.sample === true ? doc.body.amounts : {};
+    // Allowlist only nonnegative fixture numbers; never expose the CMS body or private attribution.
+    const samples = Object.fromEntries(Object.keys(trackerSampleAmounts)
+      .filter(key => Number.isSafeInteger(amounts?.[key]) && amounts[key] >= 0)
+      .map(key => [key, amounts[key]]));
+    res.set('Cache-Control','no-store').json({ data: { samples, history: await publicHistory(database.query) } });
+  }));
   router.get('/public/site-numbers', wrap(async (_req, res) => {
     const { rows: [doc] } = await database.query(current, [slug]);
     if (!doc || !validNumbers(doc.body.values) || !validHighlights(doc.body.highlights ?? {}))

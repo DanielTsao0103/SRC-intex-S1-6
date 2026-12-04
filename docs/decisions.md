@@ -1334,3 +1334,13 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Photo-import release repair — December 4 UTC
 
 **Confirmed Daniel authorization.** Repair the shared photo-register blocker and publish the mobile logo correction. Complete source attribution for the 32 existing Git-imported files in the staff API using exact-file metadata, retaining pending rights and prioritizing database overrides/withdrawals. Complete credits and keep the exact inventory/hash tests. No production migration, approval grant or visibility-policy change is needed. [Verification](handoffs/2026-12-04-mobile-static-hero-logo.md#authorized-photo-register-repair).
+
+
+## Website tracker sample fixture - 2026-12-04T17:16:52Z
+
+**Confirmed Daniel direction:** fill empty editor trackers with sample data. **Implementation choice, locally verified:** separate published CMS fixture using existing restricted privileges, reading real reports/history/facts first and preserving zero. This narrow labeled CMS fixture is authorized by the sample-data request; unrelated operational seeding remains excluded. No schema/finance/field/permission change. Remote publication remains unapproved by automatic review. [Handoff](handoffs/2026-12-04-website-tracker-samples.md).
+
+
+## Explicit release authorization - 2026-12-04T17:20:18Z
+
+Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.
