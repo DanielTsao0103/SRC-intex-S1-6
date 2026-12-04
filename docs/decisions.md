@@ -1123,3 +1123,7 @@ Daniel requested a retry and a private handoff to Seth if the installer still re
 **Assistant implementation.** Reuse the verified project list at unlock and refresh it after reconnect or on request. Keep pillar choices tied to the selected record per the [entry contract](INTEX_Team_1-06_PRD.html#requirements). Never create synthetic live choices to fill a dropdown.
 
 **Confirmed decision, December 4 UTC.** Daniel authorized deployment of the Field project list refresh. This supersedes the local-only release state. The release preserves existing assignments. See [release status](status.md#december-4-utc--field-dropdown-release).
+
+## December 4 UTC — Startup profiles and public placement
+
+Daniel requested independent controls for a startup’s stage and operating status. Ivy supplied the public design and content in [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112). The [integrated handoff](handoffs/2026-12-03-sr-c-startups.md) records the implementation choices. Preserve the Businesses explanation and link to one managed listing. Use paired private and public revisions with the existing photo checks and no database migration. Keep unknown counts distinct from zero and retain history on deletion.

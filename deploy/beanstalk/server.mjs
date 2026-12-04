@@ -16,6 +16,7 @@ import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
 import { registerMeasurementTickers } from './measurement-tickers.mjs';
+import { registerStartups } from './startups.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
 const app = express();
@@ -131,6 +132,7 @@ if (database) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);
       registerMeasurementTickers(router, guards, database);
+      registerStartups(router, guards, database);
       const ai = registerAi(router, guards, database);
       automaticTriage = ai.automatic;
       mailWorker = registerInquiries(router, guards, database, { mail, onAccepted: automaticTriage.enqueue, onCreated: automaticTriage.wake });

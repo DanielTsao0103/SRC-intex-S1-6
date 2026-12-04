@@ -1313,6 +1313,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Verified result.** [PR #110](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/110) shipped in [AWS run 47257109084](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47257109084). Two fresh desktop Chrome sessions verified the updated offline app. [Refresh instructions](field-app-guide.md#project-list-refresh). The authenticated list on Daniel’s phone still needs confirmation.
 
+## December 4 UTC — SR&C Startups integration
+
+[PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Local API and Chrome checks passed. [Handoff and remaining checks](handoffs/2026-12-03-sr-c-startups.md). Hosted release and live first publication require separate verification.
+
 ## Website photo source tracking under review
 
 December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. The production database and private import are verified. The pending app release pairs the Admin register with a public credit for each team-supplied file.

@@ -643,3 +643,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 ## Source correction — December 1, 2026
 
 SUB-03 now reflects the live SQL/ERD file upload fields. All 402 IDs and implementation statuses are retained. KUDO-01 remains optional: the current form can show named kudos in a class feed before results publish. BOUND-01 remains an Assistant proposal, not an original course prohibition. See the [source audit](../research/course-source-audit-2026-12-01.md).
+
+## December 3, 2026 — SR&C Startups
+
+Daniel/team addition to PUB02 and CMS01. [Ivy’s page and Daniel’s admin workflow](../handoffs/2026-12-03-sr-c-startups.md) cover editable business profiles, running status, reversible public stages, dated jobs and people employed, progress, photo assignment, visibility, ordering and removal. Keep private references and unpublished entries off the public site. Do not count the proposed HER pilot as an active partnership.

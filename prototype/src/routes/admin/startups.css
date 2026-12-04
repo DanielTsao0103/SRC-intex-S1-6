@@ -1,0 +1,17 @@
+.staff-site:has(.startup-manager) > :is(.demo-banner, .staff-footer) { display: none; }
+.startup-manager { max-width: 62rem; overflow-wrap: anywhere; }
+.startup-manager fieldset { min-width: 0; padding: 0; border: 0; }
+.startup-manager .startup-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.startup-manager .startup-row { border-top: 1px solid var(--color-rule); padding-block: 1.1rem; }
+.startup-manager .startup-row :is(div, span) { flex: 1 1 14rem; min-width: 0; }
+.startup-manager .startup-line :is(h2,p) { margin: 0; }
+.startup-manager .startup-row h2 { font-size: 1.15rem; }
+.startup-manager .startup-row p { color: var(--color-muted); margin-top: .25rem; }
+.startup-manager .startup-row img { width: 5rem; height: 4rem; object-fit: cover; border-radius: .5rem; }
+.startup-manager .startup-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; margin: 1.2rem 0; }
+.startup-manager :is(label, input, select, textarea) { min-width: 0; max-width: 100%; }
+.startup-manager label { display: grid; gap: .45rem; }
+.startup-manager label.startup-check { display: flex; align-items: center; gap: .65rem; margin-block: 1.2rem; }
+.startup-manager h3 { margin: 1.65rem 0 .5rem; }
+.startup-manager .picture-upload > img { max-height: 10rem; object-fit: contain; }
+.staff-site .startup-manager .media-grid button { font-size: .85rem; }
