@@ -41,3 +41,8 @@ Automatic approval review rejected moving Daniel's card because it did not recog
 Daniel requested removing the comments under the search/filters and aligning their boxes. Both explanatory paragraphs are removed; the count remains an assistive status announcement without visible text. Search, dropdowns and toolbar buttons share a 48px height, label gap and baseline. Narrow screens use full-width search/status and paired role/login. The open local copy is refreshed after building. This presentation refinement preserves filtering and employee controls. Trello and production remain unchanged.
 
 Verified at 1440px: search, Status, Role, Last login and Refresh have identical top/bottom coordinates and 48px heights. At 390px all remain 48px tall, search/Status share full width, Role/Last login align on one row, and the document has no horizontal overflow. Both helper paragraphs are absent. The browser viewport override was restored and the updated local page left open.
+
+
+## Deployment request and AWS permission denial
+
+Daniel subsequently authorized deployment and explicitly approved the exact scoped role/boundary permissions. Validation passed, but the correct Intex-AppDeployer role cannot create a new version of INTEX-RuntimeBoundary. No permission or production change was saved. [Current release evidence and exact next steps](2026-12-04-employee-live-release.md) supersede the earlier unapproved-scope hold.

@@ -1,0 +1,17 @@
+{
+  "Effect": "Allow",
+  "Action": [
+    "cognito-idp:AdminGetUser",
+    "cognito-idp:AdminSetUserPassword",
+    "cognito-idp:AdminUserGlobalSignOut"
+  ],
+  "Resource": [
+    "arn:aws:cognito-idp:us-west-1:754947719325:userpool/us-west-1_L92INwxUv"
+  ],
+  "Sid": "ManageStaffAccountsInProductionPool",
+  "Condition": {
+    "ArnEquals": {
+      "aws:PrincipalArn": "arn:aws:iam::754947719325:role/intex-beanstalk-ec2-role"
+    }
+  }
+}

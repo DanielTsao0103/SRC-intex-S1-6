@@ -181,3 +181,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-04 - Daniel clarified the supplied Church wordmark must appear as white text on a transparent background directly in the animated navy ribbon, without a white card. Preserve its alpha channel and wordmark shape.
 
 - 2026-12-04 - Daniel wants the two partner marks closer in size, with the Church wordmark larger than the text-only Orchard Charities mark.
+
+- 2026-12-04 — Employee-controls permissions must be present in both the role policy and INTEX-RuntimeBoundary. Preserve existing statements and constrain the boundary addition to the exact runtime PrincipalArn. Intex-AppDeployer was denied CreatePolicyVersion; do not remove the boundary or grant broader administration as a workaround. A VPC CloudShell restart deletes its home directory; do not use it as a casual credential-refresh action.

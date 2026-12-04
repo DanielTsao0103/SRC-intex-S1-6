@@ -1315,3 +1315,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Home logo release — December 4
 
 **Confirmed Daniel authorization / verified result.** Push the completed partner-logo design live. PR #143 merged and the existing AWS workflow deployed exact source `2385ce5` after all checks passed, with no schema, configuration or production data changes. The white transparent Church wordmark and larger Orchard text passed live viewport and artifact checks. [Release receipt and rollback](handoffs/2026-12-04-home-partner-logos.md). Earlier local-only statements are superseded; Trello posting remains unapproved and unsynced.
+
+
+## December 4 UTC — Employee live release validated, IAM blocked
+
+Daniel authorized live release and the exact scoped Cognito runtime/boundary additions. All vertical-slice, real disposable PostgreSQL, browser and four CI/package checks passed on `4909953`. The correct Intex-AppDeployer role was verified, but AWS denied iam:CreatePolicyVersion on INTEX-RuntimeBoundary. No permission/migration/real-account/production change occurred. [Exact administrator/owner handoff](handoffs/2026-12-04-employee-live-release.md). The earlier permission-approval hold is superseded; actual AWS permission and verified owner installation now block rollout. Trello remains unchanged.
