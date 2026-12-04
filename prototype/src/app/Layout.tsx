@@ -1,7 +1,6 @@
 import { DonorPageVisible } from '../config/donations';
 import { SocialLinks } from '../components/SocialPresence';
 import { CookieNotice } from '../components/CookieNotice';
-import { PublicTickers } from '../components/PublicTickers';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner as PracticeBanner } from './DemoBanner';
@@ -191,7 +190,6 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       <SitePictures.Provider value={settings.pictures}>
         <DonorPageVisible.Provider value={(!hostedEditor || !!destinations) && visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
       </SitePictures.Provider>
-      {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
       {!preview && path === '/login' && <CookieNotice />}
     </main>
     <footer>
