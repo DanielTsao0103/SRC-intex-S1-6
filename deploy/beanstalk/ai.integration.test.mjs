@@ -25,6 +25,8 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
     return {ok:true,output:purpose==='triage'?triage:purpose==='reply_draft'?{subject:'Thank you',body:'Thank you for your interest in SR&C.'}:{body:'Here is an update from approved field records.'},model:'test/model',provider:'fixture',costUsd:0.001};
   }};
   const app=express();
+  // This test client has a separate synthetic address from the CRUD suite.
+  app.set('trust proxy', 'loopback');
   const captures=[];
   const mail={mode:'capture',origin:'https://example.invalid',secret:randomUUID(),staffEmail:'staff@example.invalid',
     send:async message=>{captures.push(message);return {state:'captured'};}};
@@ -34,7 +36,7 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
     automatic=registerAi(router,auth,db,{provider,autoEnabled:true}).automatic;}}));
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});
   const origin=`http://127.0.0.1:${server.address().port}`;
-  const request=(method,path,user={},body)=>fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json',...user},body:body===undefined?undefined:JSON.stringify(body)});
+  const request=(method,path,user={},body)=>fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json','x-forwarded-for':'198.51.100.52',...user},body:body===undefined?undefined:JSON.stringify(body)});
   // Advance two independent workers explicitly to exercise changes between queue and handoff.
   await worker.stop();
   const tx=work=>db.transaction(async query=>{await query('SET LOCAL search_path=pg_catalog,src_course');return work(query);});
@@ -288,6 +290,64 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
     await drain();assert.equal(inbox().length,2);
     assert.match(inbox()[1].text,/Reviewed information about giving and mentoring/);
     assert.equal((await drafts()).length,0);
+  });
+  await t.test('a past gift is admin-only, persisted once and triaged without donor answers or a receipt', async () => {
+    const email = randomUUID() + '@example.invalid';
+    const ledgerSize = async () => (await db.query('SELECT count(*) FROM src_course.donation')).rows[0].count;
+    const before = await ledgerSize();
+    const submitted = await request('POST', '/inquiries', { 'idempotency-key': randomUUID() }, { ...payload, email, range: 'receipt' });
+    assert.equal(submitted.status, 201);
+    const ref = (await submitted.json()).data.id;
+    await drain();
+    const inbox = () => captures.filter(m => m.to === email);
+    const message = inbox()[0];
+    for (const part of [message.text, message.html]) {
+      assert.match(part, /review/);
+      assert.match(part, /not a donation receipt/);
+    }
+    const token = message.text.match(/partnership\?key=([\w-]{43})/)[1];
+    const follow = answers => request('POST', '/inquiry-partnership', {}, { token, answers });
+    assert.equal((await (await follow()).json()).data.reportGift, true);
+    const process = async () => { assert.ok(await automatic.runOnce()); assert.ok(await automatic.runOnce()); };
+    await process();
+    assert.ok(projections.at(-1).signals.receiptReview && !projections.at(-1).signals.giftReported);
+    const gift = {
+      giftDonor: 'Organization', giftName: 'PRIVATE_ORGANIZATION', giftTaxCountry: 'US',
+      giftDelivery: 'Postal mail', giftStreet: 'PRIVATE_STREET', giftCity: 'PRIVATE_CITY', giftCountry: 'SB',
+      giftKind: 'Money and property', giftCurrency: 'USD', giftAmount: '315.20', giftDate: '2025-02-14',
+      giftRecipient: 'PRIVATE_RECIPIENT', giftChannel: 'Other platform', giftIntermediary: 'PRIVATE_PLATFORM',
+      giftReference: 'PRIVATE_REFERENCE', giftDescription: 'PRIVATE_PROPERTY', giftLocation: 'PRIVATE_SITE',
+      giftBenefit: 'Yes', giftBenefitDetails: 'PRIVATE_BENEFIT', giftRestriction: 'Yes', giftPurpose: 'PRIVATE_PURPOSE',
+      giftPriorReceipt: 'Yes', giftIssuer: 'PRIVATE_ISSUER', giftRequest: 'Copy or correction', giftReversal: 'Unsure',
+    };
+    const answers = { participant: 'person', reportGift: true, ...gift };
+    for (const invalid of [{ giftAmount: '0' }, { giftKind: ' Money ' }, { giftLocation: '' }, { giftBenefitDetails: '' },
+      { giftRestriction: ' Yes ' }, { giftDate: '2024-02-31' }, { giftIssuer: ' ' }, { giftCountry: 'XY' },
+      { reportGift: false }, { giftDelivery: 'Original inquiry email' }, { giftValuation: '100' }, { giftTaxId: 'forbidden' }]) {
+      assert.equal((await follow({ ...answers, ...invalid })).status, 422, JSON.stringify(invalid));
+    }
+    const saved = await Promise.all([follow(answers), follow(answers)]);
+    const results = await Promise.all(saved.map(async res => (await res.json()).data));
+    assert.deepEqual(results.map(r => r.alreadySaved).sort(), [false, true]);
+    assert.deepEqual((await (await follow()).json()).data, { complete: true, alreadySaved: true });
+    const detail = async user => (await (await request('GET', '/inquiries/' + ref, user)).json()).data;
+    const admin = await detail(users.Admin);
+    assert.deepEqual(admin.partnership.gift, gift);
+    assert.equal(admin.original.range, 'receipt');
+    const editor = await detail(users.Editor);
+    assert.ok(editor.partnership.reportedGift && !editor.partnership.gift);
+    assert.ok(!(await detail(users.Viewer)).partnership);
+    await process();
+    assert.equal(await automatic.runOnce(), false);
+    const replies = (await (await request('GET', '/mail/replies', users.Editor)).json()).data.items;
+    assert.ok(replies.some(row => row.inquiry === ref && row.draft.withDetails));
+    for (const input of projections.slice(-2)) assert.ok(input.signals.receiptReview && input.signals.giftReported);
+    for (const object of [editor, replies, projections.slice(-2), inbox(), results]) {
+      assert.doesNotMatch(JSON.stringify(object), /PRIVATE_(ORGANIZATION|STREET|CITY|RECIPIENT|PLATFORM|REFERENCE|PROPERTY|SITE|BENEFIT|PURPOSE|ISSUER)|315\.20|2025-02-14/);
+    }
+    await drain();
+    assert.equal(inbox().length, 1);
+    assert.equal(await ledgerSize(), before);
   });
   // Archive also prevents copying the old reply.
   assert.equal((await request('GET',`/ai-runs/${draft.id}/approved-copy`,users.Editor)).status,409);

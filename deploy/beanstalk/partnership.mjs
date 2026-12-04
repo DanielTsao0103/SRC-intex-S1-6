@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { invitationKey } from './inquiry-mail.mjs';
 
 // Use the same questions in the packaged server and the public form.
-export const { partnershipProfile, isInquiryEmail } = await import(existsSync(new URL('./partnershipFields.ts', import.meta.url))
+export const { partnershipProfile, isInquiryEmail, giftFields, giftError, giftGoal, giftTiming } = await import(existsSync(new URL('./partnershipFields.ts', import.meta.url))
   ? './partnershipFields.ts' : '../../prototype/src/data/partnershipFields.ts');
 const participants = new Set(['person', 'university', 'business', 'institution']);
 const limits = { organization: 200, role: 120, goal: 1000, timing: 160, details: 1000 };
@@ -14,13 +14,28 @@ function answers(body, row) {
   const reuse = body.useOriginal ?? false;
   if (typeof reuse !== 'boolean' || (reuse && (!row.submitted_organization || body.participant === 'person'))) return null;
   const result = { participant: body.participant, reuse, responses: [] };
-  const fields = partnershipProfile(topic(row), body.participant).questions;
-  const allowed = new Set(['participant', 'useOriginal', ...Object.keys(limits), ...fields.map(f => f.code)]);
+  const report = body.reportGift === true;
+  if (Object.hasOwn(body, 'reportGift') && !report) return null;
+  const questions = partnershipProfile(topic(row), body.participant).questions;
+  const gift = report ? giftFields(body) : [];
+  const fields = report ? questions.filter(field => field.code === 'nextStep') : questions;
+  const allowed = new Set(['participant', 'useOriginal', ...(report ? ['reportGift', ...gift.map(f => f.code)] : []), ...Object.keys(limits), ...fields.map(f => f.code)]);
   if (Object.keys(body).some(key => !allowed.has(key))) return null;
   for (const [field, limit] of Object.entries(limits)) {
     const value = body[field] ?? '';
     if (typeof value !== 'string' || value.length > limit || value.includes('\0')) return null;
     result[field] = value.trim() || null;
+  }
+  if (report) {
+    // The submitter explicitly selected a prior gift. Never infer it from the message.
+    if (result.goal || result.timing || result.details) return null;
+    result.goal = giftGoal;
+    result.timing = giftTiming;
+    for (const field of gift) {
+      if (giftError(field, body)) return null;
+      const answer = body[field.code]?.trim();
+      if (answer) result.responses.push({ code: field.code, label: field.label, answer });
+    }
   }
   if (!result.goal || !result.timing) return null;
   if (reuse || result.participant === 'person') {
@@ -52,14 +67,17 @@ function suggestedParticipant(row) {
   return 'institution';
 }
 
-export async function partnershipDetail(query, id) {
+export async function partnershipDetail(query, id, includeGift = false) {
   const { rows } = await query(`SELECT participant_type AS participant, organization_name AS organization,
     contact_role AS role, goal, timing, details, submitted_at AS "submittedAt",
     CASE WHEN p.use_original_organization THEN (SELECT submitted_organization FROM src_course.inquiry_revision
       WHERE inquiry_id=p.inquiry_id AND version_no=1) END AS "originalAffiliation",
     COALESCE((SELECT json_agg(json_build_object('label',a.question_label,'answer',a.answer) ORDER BY a.question_code)
-      FROM src_course.inquiry_partnership_answer a WHERE a.inquiry_id=p.inquiry_id),'[]') AS responses
-    FROM src_course.inquiry_partnership p WHERE p.inquiry_id=$1`, [id]);
+      FROM src_course.inquiry_partnership_answer a WHERE a.inquiry_id=p.inquiry_id AND a.question_code NOT LIKE 'gift%'),'[]') AS responses,
+    EXISTS(SELECT FROM src_course.inquiry_partnership_answer a WHERE a.inquiry_id=p.inquiry_id AND a.question_code='giftRequest') AS "reportedGift",
+    CASE WHEN $2 THEN (SELECT jsonb_object_agg(question_code,answer)
+      FROM src_course.inquiry_partnership_answer a WHERE a.inquiry_id=p.inquiry_id AND a.question_code LIKE 'gift%') END AS gift
+    FROM src_course.inquiry_partnership p WHERE p.inquiry_id=$1`, [id, includeGift]);
   return rows[0] ?? null;
 }
 
@@ -77,7 +95,7 @@ export function registerPartnership(router, { tls, originOk, fail, wrap, require
     const submit = Object.hasOwn(req.body, 'answers');
     const data = await transaction(async query => {
       const { rows: [row] } = await query(`
-        SELECT i.inquiry_id, i.inquiry_ref, r.inquiry_type_code, r.submitted_organization,
+        SELECT i.inquiry_id, i.inquiry_ref, r.inquiry_type_code, r.submitted_organization, r.giving_range,
           (SELECT a.output_text FROM src_course.ai_run a WHERE a.inquiry_revision_id=r.inquiry_revision_id
            AND a.purpose='triage' AND a.status IN ('draft','approved') AND a.provider<>'manual'
            ORDER BY a.created_at DESC LIMIT 1) AS triage
@@ -94,7 +112,8 @@ export function registerPartnership(router, { tls, originOk, fail, wrap, require
       // A second request after a lost success response can only read the completion state.
       if (await partnershipDetail(query, row.inquiry_id)) return { complete: true, alreadySaved: true };
       if (!submit) return { complete: false, participant: suggestedParticipant(row),
-        type: topic(row), canReuse: Boolean(row.submitted_organization) };
+        type: topic(row), canReuse: Boolean(row.submitted_organization),
+        ...(row.giving_range === 'receipt' ? { reportGift: true } : {}) };
       const value = answers(req.body.answers, row);
       if (!value) return { invalid: true };
       await query(`INSERT INTO src_course.inquiry_partnership
