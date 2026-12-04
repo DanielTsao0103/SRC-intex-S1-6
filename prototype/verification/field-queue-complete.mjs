@@ -7,12 +7,20 @@ const require=createRequire(join(process.env.FIELD_BROWSER_TOOLS??'/private/tmp/
 async function moduleFor(path){const result=await build({entryPoints:[path],bundle:true,write:false,format:'esm',platform:'browser'});return import('data:text/javascript;base64,'+Buffer.from(result.outputFiles[0].text).toString('base64'));}
 const vault=await moduleFor('prototype/src/field/complete/vault.ts'),queue=await moduleFor('prototype/src/field/complete/queue.ts');const opened=await vault.createVault('1','Synthetic scheduler','Synthetic scheduler passphrase');let requests=0;
 globalThis.fetch=async url=>{requests++;if(url.endsWith('/session'))return Response.json({authenticated:true,user:{id:'1'},csrfToken:'synthetic'});if(url.endsWith('/field/records/options'))return Response.json({staffId:'1'});throw new Error('Backoff job must not start metadata or upload');};
+await queue.activate(opened);
+assert.equal(await queue.runQueue(),false);
+assert.equal(requests,0,'Idle queue performs no network requests');
 const job={id:crypto.randomUUID(),queuedAt:new Date().toISOString(),staffId:'1',recordId:crypto.randomUUID(),signature:'synthetic',payload:{},files:[],state:'failed',attempts:1,nextAt:Date.now()+60000,progress:{}};await queue.enqueue(opened,job);await assert.rejects(queue.runQueue(true),error=>error.code==='retry_pending','Supported background retry must remain pending during backoff');assert.equal(requests,2);
+await queue.activate(opened,true,false);
 await queue.pause(opened);assert.equal((await vault.readStore('keys')).length,0);assert.equal((await vault.readStore('jobs')).length,0);assert.equal((await vault.loadItems(opened,'delivery:'))[0].value.id,job.id);const before=requests;await queue.runQueue(true);assert.equal(requests,before,'Locked queue makes no network request');
-await queue.restoreQueue(opened);assert.equal((await queue.jobsFor(opened))[0].id,job.id,'Unlock restores the identical operation');await queue.switchAccount('2');assert.equal((await vault.readStore('keys')).length,0);assert.equal((await vault.readStore('jobs')).length,0);assert.equal((await vault.loadItems(opened,'delivery:'))[0].value.id,job.id,'Switch retains passphrase-encrypted source');await queue.runQueue(true);assert.equal(requests,before,'Switching cannot send another account’s snapshot');
+await queue.restoreQueue(opened);
+assert.equal(await queue.backgroundPreference(opened.staffId),false,'Background opt-out survives lock and restore');
+assert.equal(await queue.runQueue(true),false);
+assert.equal(requests,before,'Background opt-out makes no requests');
+assert.equal((await queue.jobsFor(opened))[0].id,job.id,'Unlock restores the identical operation');await queue.switchAccount('2');assert.equal((await vault.readStore('keys')).length,0);assert.equal((await vault.readStore('jobs')).length,0);assert.equal((await vault.loadItems(opened,'delivery:'))[0].value.id,job.id,'Switch retains passphrase-encrypted source');await queue.runQueue(true);assert.equal(requests,before,'Switching cannot send another account’s snapshot');
 console.log('PASS queue: background backoff remains retryable, lock removes auxiliary keys/jobs, exact operation survives unlock, account switch retains encrypted source and stops delivery.');
 
-const other=await vault.createVault('2','Synthetic other','Synthetic other passphrase');await queue.activate(other);await queue.pause(opened);assert.equal((await vault.readStore('control'))[0].staffId,'2','An older tab locking account A must not stop account B');assert.equal((await vault.readStore('keys'))[0].id,'2');console.log('PASS queue: lock is scoped atomically to the workspace owner across tabs.');
+const other=await vault.createVault('2','Synthetic other','Synthetic other passphrase');await queue.activate(other);await queue.pause(opened);assert.equal((await vault.readStore('control')).find(row=>row.id==='active').staffId,'2','An older tab locking account A must not stop account B');assert.equal((await vault.readStore('keys'))[0].id,'2');console.log('PASS queue: lock is scoped atomically to the workspace owner across tabs.');
 
 // Two captures may queue together from separate tabs on their first connection.
 const concurrent=await vault.createVault('3','Synthetic concurrent','Synthetic concurrent passphrase');

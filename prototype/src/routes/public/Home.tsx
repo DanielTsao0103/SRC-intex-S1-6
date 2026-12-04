@@ -28,7 +28,9 @@ const programFigures = [
   { key: 'basicNeedsServices', label: 'Recorded basic-needs service instances', empty: 'No released basic-needs service counts yet.' },
   { key: 'paidEmployees', label: 'Paid employees at reporting businesses', empty: 'No released paid employee counts yet.' },
 ] as const;
-type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null>;
+type ProgramFigureKey = (typeof programFigures)[number]['key'];
+type ProgramFigures = Record<ProgramFigureKey, string | null> &
+  Partial<Record<'educationServicesAsOf' | 'basicNeedsServicesAsOf' | 'paidEmployeesAsOf', string | null>>;
 const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null };
 const questions = (live: boolean) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
@@ -109,11 +111,17 @@ function AccountabilitySection() {
       <button type="button" className="pill pill-white" onClick={retry}>Retry loading program results</button>
     </div> : !data ? <div className="accountability-grid"><p role="status">Loading program results…</p></div>
       : <dl className="accountability-grid">{programFigures.map(({ key, label, empty }) => {
-        const value = data[key];
+        const raw = data[key];
+        const value = typeof raw === 'string' && /^\d+$/.test(raw) ? raw : null;
+        const date = data[`${key}AsOf`];
         return <div key={key} className="accountability-figure">
           <dt>{label}</dt>
           <dd className={value === null ? undefined : 'accountability-value'}>
             {value === null ? empty : BigInt(value).toLocaleString('en')}
+            {value !== null && date && <small className="content-note">
+              {' '}{key === 'paidEmployees' ? 'Latest reporting month' : 'As of'}{' '}
+              <time dateTime={key === 'paidEmployees' ? date.slice(0, 7) : date}>{key === 'paidEmployees' ? date.slice(0, 7) : date}</time>
+            </small>}
           </dd>
         </div>;
       })}</dl>}

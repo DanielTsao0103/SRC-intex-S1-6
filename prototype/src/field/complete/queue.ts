@@ -20,7 +20,35 @@ export async function makeJob(record:FieldRecord,options:Options,previous?:Queue
  return {id:payload.operationId,queuedAt:new Date().toISOString(),staffId:options.staffId,recordId:record.id,signature,payload,files:d.photos.map(p=>({id:p.id,blob:p.blob})),state:'queued',attempts:0,nextAt:0,progress:{}};
 }
 async function backgroundKey(vault:Vault){const candidate=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const db=await database();try{return await new Promise<CryptoKey>((resolve,reject)=>{const tx=db.transaction('keys','readwrite'),items=tx.objectStore('keys'),get=items.get(vault.staffId);let key:CryptoKey;get.onsuccess=()=>{key=get.result?.key??candidate;if(!get.result)items.add({id:vault.staffId,key});};tx.oncomplete=()=>resolve(key);tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
-export async function activate(vault:Vault,enabled=true,background?:boolean){const key=await backgroundKey(vault);const previous=await control();await writeStore('control',{id:'active',staffId:vault.staffId,enabled,background:background??(previous?.staffId===vault.staffId?previous.background:true)});return key;}
+function preferenceId(staffId:string){return 'background:'+staffId;}
+export async function backgroundPreference(staffId:string):Promise<boolean>{
+ const rows=await readStore<Control>('control');
+ const saved=rows.find(row=>row.id===preferenceId(staffId));
+ const active=rows.find(row=>row.id==='active'&&row.staffId===staffId);
+ return saved?.background??active?.background??true;
+}
+export async function activate(vault:Vault,enabled=true,background?:boolean){
+ const key=await backgroundKey(vault);
+ const db=await database();
+ try{
+   await new Promise<void>((resolve,reject)=>{
+     const tx=db.transaction('control','readwrite'),store=tx.objectStore('control');
+     const active=store.get('active'),saved=store.get(preferenceId(vault.staffId));
+     saved.onsuccess=()=>{
+       const allow=background??saved.result?.background??
+         (active.result?.staffId===vault.staffId?active.result.background:true)??true;
+       if(background!==undefined||!saved.result){
+         store.put({id:preferenceId(vault.staffId),background:allow});
+       }
+       store.put({id:'active',staffId:vault.staffId,enabled,background:allow});
+     };
+     tx.oncomplete=()=>resolve();
+     tx.onabort=tx.onerror=()=>reject(tx.error);
+   });
+ }finally{db.close();}
+ if(background===true)await registerBackground();
+ return key;
+}
 export async function pause(vault:Vault){await disableBackground(vault.staffId);const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(['jobs','keys'],'readwrite');const jobs=tx.objectStore('jobs'),request=jobs.getAll();request.onsuccess=()=>{for(const row of request.result)if(row.staffId===vault.staffId)jobs.delete(row.id);};tx.objectStore('keys').delete(vault.staffId);tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}const channel=new BroadcastChannel('src-field-account');channel.postMessage({lock:true,staffId:vault.staffId});channel.close();}
 export async function switchAccount(staffId:string){await disableBackground();const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(['jobs','keys'],'readwrite');for(const store of ['jobs','keys']){const items=tx.objectStore(store),request=items.getAll();request.onsuccess=()=>{for(const row of request.result)if((store==='keys'?row.id:row.staffId)!==staffId)items.delete(row.id);};}tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
 export async function disableBackground(staffId?:string){const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('control','readwrite'),items=tx.objectStore('control'),request=items.get('active');request.onsuccess=()=>{if(!staffId||request.result?.staffId===staffId)items.put({id:'active',staffId:null,enabled:false,background:false});};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
@@ -35,19 +63,25 @@ async function saveClaim(box:JobBox,key:CryptoKey,job:QueueJob){const sealed=awa
 function signalProgress(staffId:string){try{const channel=new BroadcastChannel('src-field-progress');channel.postMessage({staffId});channel.close();}catch{/* A foreground refresh also reads the committed checkpoint. */}}
 async function checkpoint(box:JobBox,key:CryptoKey,job:QueueJob){const progressBox=await encrypt(key,{receipt:job.receipt,progress:job.progress},'field-progress:'+job.id);const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('jobs','readwrite'),items=tx.objectStore('jobs'),request=items.get(box.id);request.onsuccess=()=>{const current=request.result as JobBox;if(current?.lease===box.lease&&current.version===box.version)items.put({...current,progressBox,leaseUntil:Date.now()+120000});};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});signalProgress(job.staffId);}finally{db.close();}}
 export async function registerBackground(){try{if('serviceWorker'in navigator){const active=await control();if(!active?.enabled||active.background===false)return;const registration=await navigator.serviceWorker.getRegistration();if(!registration)return;const sync=(registration as ServiceWorkerRegistration&{sync?:{register:(tag:string)=>Promise<void>}}).sync;if(sync)await sync.register('src-field-delivery-v2');}}catch{/* Foreground/manual retry remains available. */}}
-export async function runQueue(background=false):Promise<void>{const active=await control();if(!active?.enabled||!active.staffId||(background&&active.background===false))return;const auth=await session();if(!auth.authenticated||auth.user?.id!==active.staffId||!auth.csrfToken)throw new QueueError('unauthenticated',401);await request<Options>('/field/records/options');const key=(await readStore<KeyRow>('keys')).find(row=>row.id===active.staffId)?.key;if(!key)return;const boxes=(await readStore<JobBox>('jobs')).filter(row=>row.staffId===active.staffId&&!['delivered','conflict','resolved','cancelled'].includes(row.state));const deadline=Date.now()+25000;let retryLater=false;
+export async function runQueue(background=false):Promise<boolean>{const active=await control();if(!active?.enabled||!active.staffId||(background&&active.background===false))return false;const boxes=(await readStore<JobBox>('jobs')).filter(row=>row.staffId===active.staffId&&
+  !['blocked','delivered','conflict','resolved','cancelled'].includes(row.state)&&
+  (row.leaseUntil??0)<=Date.now());if(!boxes.length)return false;
+ const key=(await readStore<KeyRow>('keys')).find(row=>row.id===active.staffId)?.key;if(!key)return false;
+ const auth=await session();if(!auth.authenticated||auth.user?.id!==active.staffId||!auth.csrfToken)throw new QueueError('unauthenticated',401);
+ await request<Options>('/field/records/options');const deadline=Date.now()+25000;let retryLater=false;
  for(const row of boxes){if(Date.now()>deadline){retryLater=true;break;}const box=await claim(row.id,active.staffId);if(!box)continue;const job=await decrypt<QueueJob>(key,box,'field-job:'+box.id);if(box.progressBox){const progress=await decrypt<{receipt?:CaptureReceipt;progress:Record<string,number>}>(key,box.progressBox,'field-progress:'+box.id);job.receipt=progress.receipt??job.receipt;job.progress=progress.progress;}if(job.nextAt>Date.now()||job.state==='blocked'){if(job.state!=='blocked')retryLater=true;await saveClaim(box,key,job);continue;}
-  const check=async()=>{const current=await control();if(!current?.enabled||current.staffId!==active.staffId)throw new QueueError('field_account_changed',409);};
+  const check=async()=>{const current=await control();if(!current?.enabled||current.staffId!==active.staffId)throw new QueueError('field_account_changed',409);if(background&&current.background===false)throw new QueueError('background_paused');};
   const post=<T>(path:string,body:unknown)=>request<T>(path,body,active.staffId!,auth.csrfToken);
   try{await check();job.state='syncing';if(!job.receipt){const receipt=await post<CaptureReceipt>('/field/records/sync',job.payload);if(receipt.clientId!==job.payload.clientId||receipt.operationId!==job.payload.operationId||!/^[1-9][0-9]*$/.test(receipt.revisionId)||!/^[1-9][0-9]*$/.test(receipt.entryId)||!Array.isArray(receipt.photos)||receipt.photos.length!==job.payload.photos.length||receipt.photos.some(p=>!job.payload.photos.some(source=>source.id===p.clientId)||!/^[1-9][0-9]*$/.test(p.mediaId)))throw new QueueError('unexpected_receipt',409);job.receipt={clientId:receipt.clientId,operationId:receipt.operationId,entryId:receipt.entryId,revisionId:receipt.revisionId,photos:receipt.photos,version:receipt.version,state:receipt.state,reviewStatus:receipt.reviewStatus,conflictId:receipt.conflictId};await checkpoint(box,key,job);}
    for(const photo of job.receipt.photos){await check();const file=job.files.find(item=>item.id===photo.clientId);if(!file)throw new QueueError('local_photo_missing',422);const path=`/field/records/${job.receipt.revisionId}/photos/${photo.mediaId}`;let progress=await request<{offset:number;complete:boolean;bytes:number;sha256:string}>(path);if(progress.bytes!==file.blob.size)throw new QueueError('unexpected_upload_size',409);while(!progress.complete&&progress.offset<file.blob.size){await check();if(Date.now()>deadline)throw new QueueError('continue_later',503);const end=Math.min(progress.offset+32768,file.blob.size),chunk=base64(new Uint8Array(await file.blob.slice(progress.offset,end).arrayBuffer()));const next=await post<{offset:number;complete:boolean}>(path,{offset:progress.offset,chunk});if(next.offset!==end)throw new QueueError('unexpected_upload_offset',409);progress={...progress,...next};job.progress[photo.clientId]=next.offset;await checkpoint(box,key,job);}
-    if(!progress.complete)await post(path+'/complete',{});job.progress[photo.clientId]=file.blob.size;
+    if(!progress.complete){await check();await post(path+'/complete',{});}job.progress[photo.clientId]=file.blob.size;
    }
    await check();const delivered=await post<NonNullable<QueueJob['delivery']>>(`/field/records/${job.receipt.revisionId}/delivered`,{});if(delivered.revisionId!==job.receipt.revisionId)throw new QueueError('unexpected_receipt',409);job.delivery=delivered;job.state=delivered.state==='conflict'?'conflict':'delivered';job.error=undefined;job.nextAt=0;
-  }catch(error){const code=error instanceof QueueError?error:new QueueError('network');job.attempts++;job.error=code.code;job.failureStatus=code.status;job.state=[400,401,403,404,409,410,413,422].includes(code.status)||code.code==='field_account_changed'?'blocked':'failed';job.nextAt=Date.now()+Math.max(code.retryAfter*1000,Math.min(300000,2000*2**Math.min(job.attempts,7)));retryLater=retryLater||job.state==='failed';}
+  }catch(error){const code=error instanceof QueueError?error:new QueueError('network');if(code.code==='background_paused'){job.state='queued';await saveClaim(box,key,job);return false;}job.attempts++;job.error=code.code;job.failureStatus=code.status;job.state=[400,401,403,404,409,410,413,422].includes(code.status)||code.code==='field_account_changed'?'blocked':'failed';job.nextAt=Date.now()+Math.max(code.retryAfter*1000,Math.min(300000,2000*2**Math.min(job.attempts,7)));retryLater=retryLater||job.state==='failed';}
   await saveClaim(box,key,job);try{const channel=new BroadcastChannel('src-field-progress');channel.postMessage({staffId:active.staffId});channel.close();}catch{/* The next foreground refresh reads persisted state. */}
  }
  if(retryLater)throw new QueueError('retry_pending',503);
+ return true;
 }
 
 async function updateJob(vault:Vault,job:QueueJob){const old=(await loadItems<QueueJob>(vault,'delivery:')).find(row=>row.value.id===job.id);if(!old)throw new Error('Retained snapshot is unavailable. Keep browser data.');await saveItem(vault,old.id,job,old.version);const key=(await readStore<KeyRow>('keys')).find(row=>row.id===vault.staffId)?.key,box=(await readStore<JobBox>('jobs')).find(row=>row.id===job.id&&row.staffId===vault.staffId);if(key&&box)await writeStore('jobs',{...box,...await encrypt(key,job,'field-job:'+job.id),state:job.state,version:box.version+1,lease:undefined,leaseUntil:0,progressBox:undefined},box.version);}

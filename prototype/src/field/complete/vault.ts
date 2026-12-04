@@ -107,5 +107,66 @@ export async function screenUnlock(profile:Profile):Promise<Vault> {
 export async function unlock(profile:Profile,passphrase:string):Promise<Vault>{try{const raw=await decrypt<string>(await passKey(passphrase,profile.salt),{iv:profile.iv,cipher:profile.wrapped},'field-wrap:'+profile.id);return {staffId:profile.id,label:profile.label,key:await crypto.subtle.importKey('raw',bytes(raw),{name:'AES-GCM'},false,['encrypt','decrypt'])};}catch{throw new Error('That offline passphrase did not unlock this workspace. Saved data is unchanged.');}}
 export async function loadItems<T>(vault:Vault,prefix:string):Promise<Stored<T>[]>{const boxes=(await readStore<Box>('items')).filter(box=>box.staffId===vault.staffId&&box.id.startsWith(vault.staffId+':'+prefix));return Promise.all(boxes.map(async box=>({id:box.id.slice(vault.staffId.length+1),version:box.version,value:await decrypt<T>(vault.key,box,'field-item:'+box.id)})));}
 export async function saveItem(vault:Vault,id:string,value:unknown,expected:number|null):Promise<number>{const key=vault.staffId+':'+id,version=(expected??0)+1,box=await encrypt(vault.key,value,'field-item:'+key);await writeStore('items',{id:key,staffId:vault.staffId,version,...box},expected);return version;}
-export async function exportVault(vault:Vault):Promise<Blob>{const profile=(await readStore<Profile>('profiles')).find(p=>p.id===vault.staffId);const items=(await readStore<Box>('items')).filter(item=>item.staffId===vault.staffId);return new Blob([JSON.stringify({format:'src-field-encrypted-v2',profile,items})],{type:'application/json'});}
-export async function importVault(file:File):Promise<void>{if(file.size>50000000)throw new Error('Choose an encrypted backup below 50 MB.');const value=JSON.parse(await file.text());if(value?.format!=='src-field-encrypted-v2'||!value.profile||typeof value.profile.id!=='string'||!/^\d+$/.test(value.profile.id)||!Array.isArray(value.items)||value.items.length>2000)throw new Error('This is not a supported encrypted workspace backup.');const profile=value.profile as Profile;if(![profile.salt,profile.iv,profile.wrapped,profile.label].every(v=>typeof v==='string'))throw new Error('Invalid workspace backup.');const items=value.items as Box[];if(items.some(v=>v.staffId!==profile.id||typeof v.id!=='string'||!v.id.startsWith(profile.id+':')||typeof v.iv!=='string'||typeof v.cipher!=='string'||!Number.isInteger(v.version)||v.version<1)||new Set(items.map(v=>v.id)).size!==items.length)throw new Error('Invalid encrypted records.');const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(['profiles','items'],'readwrite');let error:Error|undefined;const fail=()=>{error=new Error('This backup conflicts with existing device data. Use another browser profile or keep both backups; nothing was replaced.');tx.abort();};const old=tx.objectStore('profiles').get(profile.id);old.onsuccess=()=>{if(old.result&&JSON.stringify(old.result)!==JSON.stringify(profile)){fail();return;}tx.objectStore('profiles').put(profile);for(const item of items){const request=tx.objectStore('items').get(item.id);request.onsuccess=()=>{if(request.result&&JSON.stringify(request.result)!==JSON.stringify(item)){fail();return;}tx.objectStore('items').put(item);};}};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(error??tx.error);});}finally{db.close();}}
+const MAX_BACKUP_BYTES=50_000_000;
+const MAX_BACKUP_ITEMS=2000;
+
+export async function exportVault(vault:Vault):Promise<Blob>{
+ const profile=(await readStore<Profile>('profiles')).find(p=>p.id===vault.staffId);
+ const items=(await readStore<Box>('items')).filter(item=>item.staffId===vault.staffId);
+ if(!profile)throw new Error('The workspace profile is unavailable.');
+ const backup=new Blob([JSON.stringify({format:'src-field-encrypted-v2',profile,items})],{type:'application/json'});
+ if(items.length>MAX_BACKUP_ITEMS||backup.size>MAX_BACKUP_BYTES){
+   throw new Error('This workspace exceeds the 50 MB or 2,000-record restore limit. Keep this device’s saved data and contact staff before clearing it.');
+ }
+ return backup;
+}
+
+export async function importVault(file:File,passphrase:string):Promise<void>{
+ if(file.size>MAX_BACKUP_BYTES)throw new Error('Choose an encrypted backup of 50 MB or less.');
+ let value;
+ try{value=JSON.parse(await file.text());}
+ catch{throw new Error('Choose a valid encrypted workspace backup file.');}
+ const profile=value?.profile as Profile|undefined;
+ if(value?.format!=='src-field-encrypted-v2'||!profile||typeof profile.id!=='string'||
+   !/^\d+$/.test(profile.id)||![profile.salt,profile.iv,profile.wrapped,profile.label].every(v=>typeof v==='string')||
+   !Array.isArray(value.items)||value.items.length>MAX_BACKUP_ITEMS){
+   throw new Error('This is not a supported encrypted workspace backup.');
+ }
+ const items=value.items as Box[];
+ if(items.some(item=>!item||item.staffId!==profile.id||typeof item.id!=='string'||
+   !item.id.startsWith(profile.id+':')||typeof item.iv!=='string'||typeof item.cipher!=='string'||
+   !Number.isSafeInteger(item.version)||item.version<1)||new Set(items.map(item=>item.id)).size!==items.length){
+   throw new Error('Invalid encrypted records.');
+ }
+ const verified=await unlock(profile,passphrase);
+ try{
+   for(const item of items)await decrypt(verified.key,item,'field-item:'+item.id);
+ }catch{throw new Error('This backup contains a damaged encrypted record. Existing data is unchanged.');}
+
+ const db=await database();
+ try{
+   await new Promise<void>((resolve,reject)=>{
+     const tx=db.transaction(['profiles','items'],'readwrite');
+     let error:Error|undefined;
+     const fail=()=>{
+       error=new Error('This backup conflicts with existing device data. Use another browser profile or keep both backups. Existing data is unchanged.');
+       tx.abort();
+     };
+     const profiles=tx.objectStore('profiles'),records=tx.objectStore('items');
+     const old=profiles.get(profile.id);
+     old.onsuccess=()=>{
+       if(old.result&&JSON.stringify(old.result)!==JSON.stringify(profile)){fail();return;}
+       profiles.put(profile);
+       for(const item of items){
+         const request=records.get(item.id);
+         request.onsuccess=()=>{
+           if(request.result&&JSON.stringify(request.result)!==JSON.stringify(item)){fail();return;}
+           records.put(item);
+         };
+       }
+     };
+     tx.oncomplete=()=>resolve();
+     tx.onabort=tx.onerror=()=>reject(error??tx.error);
+   });
+ }finally{db.close();}
+}
