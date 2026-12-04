@@ -2726,6 +2726,12 @@ A fresh staff tab in an existing signed-in browser switched to Pending only, ope
 
 **Release pending.** At this check intex-web readiness returned ready and /field/ still included Offline passphrase and lacked Save and queue. Last recorded version remains [17a7fe4](#2026-12-04t021325z-daniel-field-review-live). No rollback performed. University page owner to reconcile copy and tests, then release owner to verify AWS version, shared sign-in and queue controls. No live credentials tested in this check.
 
+## 2026-12-04T02:17:14Z-daniel-university-inquiry-check
+
+Daniel Tsao requested live inquiry confirmations. Codex on `daniel/university-inquiry-check` reconciled `prototype/verification/journey-checks.mjs` with the team’s updated university source in `044bffc`. The stale wording assertion blocked the [current release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47249905147). [Decision](decisions.md#december-3-university-inquiry-check), [status](status.md) and [verification](handoffs/2026-12-03-inquiry-email-plan.md#hosted-timing-comparison).
+
+**Verified result.** All 29 local frontend checks passed including the five distinct proposal ideas, disclaimer, filters and prefilled university inquiry. Also verified the recovered staff template on the live site and saved Trello status. No app or AWS configuration change. Codex will verify the deployed version and handoff timing. Staff own QA and Send.
+
 ## 2026-12-04T02:18:54Z-daniel-direct-field-review
 
 Daniel asked Codex to remove the extra Open entry step for new admins. On `codex/field-review-auto-open`, updated [ReviewWorkspace](../prototype/src/field/complete/ReviewWorkspace.tsx) and its queue styles to open the selected revision directly, keep controls together, step through results, clear obsolete details during loading and retry failed reads. Draft text stays in memory by revision until leaving the workspace. This supersedes the prior interaction under [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). See [decision](decisions.md#december-3-direct-field-review-selection), [status](status.md#december-3-direct-field-review-selection) and [Field card](https://trello.com/c/2QvOHKvw).
