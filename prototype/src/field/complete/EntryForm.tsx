@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {CaptureFields} from '../CaptureFields';
 import {captureLocation,compressPhoto,MAX_PHOTOS} from '../capture';
 import {draftIssues,newPerson,type Draft,type Options} from './model';
-export function EntryForm({draft,options,onChange,onSave,saving,saveLabel}:{draft:Draft;options:Options;onChange:(next:Draft)=>void;onSave:()=>void;saving:boolean;saveLabel:string}){
+export function EntryForm({draft,options,onChange,onSave,onReview,saving,saveLabel}:{draft:Draft;options:Options;onChange:(next:Draft)=>void;onSave:()=>void;onReview:()=>Promise<void>;saving:boolean;saveLabel:string}){
  const [finding,setFinding]=useState(false),[processing,setProcessing]=useState(false),[photoError,setPhotoError]=useState('');
  const latest=useRef(draft);latest.current=draft;
  useEffect(()=>{if(draft.location.status==='unresolved'&&draft.location.reason==='Not captured yet.')void locate();},[]);
@@ -12,9 +12,9 @@ export function EntryForm({draft,options,onChange,onSave,saving,saveLabel}:{draf
  const number=(key:'minutes'|'count'|'employees'|'paidMinutes'|'volunteerMinutes'|'revenue'|'donations'|'grants',label:string,required=true,decimal=false)=><label>{label}<input name={key} type="number" inputMode={decimal?'decimal':'numeric'} min="0" step={decimal?'0.01':'1'} required={required} value={draft[key]} onChange={event=>set(key,event.target.value)}/></label>;
  const person=(index:number,key:string,value:unknown)=>set('people',draft.people.map((p,i)=>i===index?{...p,[key]:value}:p));
  const issues=draftIssues(draft,options);
- return <form onSubmit={event=>{event.preventDefault();onSave();}}><fieldset disabled={saving||processing}><legend>Observation</legend>
- <label>Project or business and pillar<select required value={draft.target} onChange={event=>set('target',event.target.value)}><option value="">Choose an actual project or business</option>{options.targets.map(target=><option key={`${target.kind}:${target.id}:${target.pillar}`} value={`${target.kind}:${target.id}:${target.pillar}`}>{target.name} · {target.kind} · {target.pillar}</option>)}</select></label>
- <p>Reference data last checked: {new Date(options.refreshedAt).toLocaleString()}. The server rechecks it before delivery.</p>
+ return <form onSubmit={event=>{event.preventDefault();onSave();}}><fieldset disabled={saving||processing}><legend>Visit or result</legend><p>You can save an unfinished entry offline. Complete the required fields before sending.</p>
+ <label>Project or business and pillar<select required value={draft.target} onChange={event=>set('target',event.target.value)}><option value="">Choose a project or business</option>{options.targets.map(target=><option key={`${target.kind}:${target.id}:${target.pillar}`} value={`${target.kind}:${target.id}:${target.pillar}`}>{target.name} · {target.kind} · {target.pillar}</option>)}</select></label>
+ <details><summary>Project list updates</summary><p>Last checked {new Date(options.refreshedAt).toLocaleString()}. The server rechecks it before delivery.</p></details>
  <label>Entry type<select value={draft.entryType} onChange={event=>set('entryType',event.target.value as Draft['entryType'])}><option value="visit">Visit</option><option value="people_served">People served</option><option value="business_metrics">Business metrics</option><option value="story">Story</option></select></label>
  <label>Observation date<input required type="date" value={draft.date} onChange={event=>set('date',event.target.value)}/></label>
  {draft.entryType==='visit'&&number('minutes','Visit duration in minutes (optional)',false)}
@@ -36,6 +36,8 @@ export function EntryForm({draft,options,onChange,onSave,saving,saveLabel}:{draf
  <label>{draft.entryType==='story'?'Story':'Note (optional)'}<textarea maxLength={4000} rows={4} required={draft.entryType==='story'} value={draft.note} onChange={event=>set('note',event.target.value)}/></label>
  <p>Recorded by {options.displayName}. Submission and staff approval are separate steps.</p>
  {issues.length>0&&<details><summary>Before this can be queued ({issues.length})</summary><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul><p>Unfinished work can still be saved as a draft.</p></details>}
- <button type="button" disabled={saving||processing} onClick={onSave}>Save draft on this device</button><p role="status">{saveLabel}</p>
+ <p role="status">{saveLabel}</p>
+ <button className="primary" type="button" disabled={saving||processing} onClick={onSave}>Save draft on this device</button>
+ <button type="button" disabled={saving||processing} onClick={()=>void onReview()}>Save and review</button>
  </fieldset></form>;
 }

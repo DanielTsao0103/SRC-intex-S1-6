@@ -105,3 +105,59 @@ main button { min-height: 44px; }
 .connection-dot.is-offline { background: #6b7886; }
 .field-queue-count { border: 1px solid currentColor; border-radius: 100px; font-size: .8125rem; margin-inline-start: .5rem; padding-inline: .4rem; }
 @media (hover: hover) and (pointer: fine) { .field-navigation a[aria-current="page"]:hover { background: #103262; } }
+
+/* Connected field workspace */
+.field-title, .record-heading, .field-connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+}
+.field-title h1, .record-heading h2, .record-heading .new-entry-link { margin: 0; }
+.record-heading .new-entry-link { justify-content: center; gap: .5rem; }
+.record-heading .new-entry-link::before { content: "+"; font-size: 1.35rem; line-height: 1; }
+.field-connection {
+  justify-content: flex-start;
+  padding-block: .75rem;
+  color: #405b73;
+  font-size: .9375rem;
+  border-bottom: 1px solid #cfdfed;
+}
+.field-connection .connection-dot { background: #157253; }
+.field-connection .is-offline { background: #965519; }
+.field-title .lock { margin: 0; padding: .5rem; font-size: .875rem; border-color: transparent; background: transparent; }
+.field-connection + .field-navigation { margin-block: 1rem 1.5rem; }
+.field-access { max-width: 38rem; margin: 1.25rem auto; padding: clamp(1rem, 4vw, 2rem); border-radius: 1.25rem; background: white; border: 1px solid #cfdfed; }
+.field-access form { border: none; padding: 0; }
+.field-access form h2 { margin-top: 1rem; }
+.field-access details { margin-top: 1rem; }
+.records button.primary:enabled, .staff-continue {
+  color: white;
+  background: #174b96;
+  border-color: #174b96;
+}
+.records button.primary:enabled:hover, .staff-continue:hover { background: #103262; }
+.staff-continue { display: inline-block; margin-block: .75rem; padding: .75rem 1.25rem; border-radius: .65rem; text-decoration: none; font-weight: 600; }
+.records .field-account, .delivery-options { border-top: 1px solid #cfdfed; margin-top: 2rem; padding-block: 1.25rem; }
+.field-account h2, .delivery-options h2 { font-size: 1.125rem; }
+.field-account p, .delivery-options p, .field-account button { font-size: .9375rem; }
+.saved-records .entry-issues summary { color: #873913; }
+.saved-records .note-preview { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.saved-records > li > button { display: inline-flex; align-items: center; justify-content: center; }
+.saved-records > li > ul { padding-left: 1.25rem; }
+.saved-records > li > ul li { padding: .25rem; border: 0; }
+.records > [role='alert']:not(:empty) { color: #873913; border-color: currentColor; }
+@media (max-width: 600px) {
+  header:has(+ .records .field-title) { padding-block: .5rem; gap: 0; }
+  header:has(+ .records .field-title) .workspace-links { gap: .75rem; }
+  header:has(+ .records .field-title) .workspace-links a { padding-inline: 0; }
+  .records:has(.field-title) { padding-top: 1rem; }
+  .field-title .lock { padding-inline: 0; }
+  .field-connection { gap: .125rem .75rem; font-size: .875rem; }
+  .field-connection + .field-navigation a { padding-inline: .8rem; flex: 1 0 auto; }
+  .record-heading .new-entry-link, .saved-records > li > button, .records .primary + button { width: 100%; margin-inline: 0; }
+  .saved-records > li > button { margin-top: .5rem; }
+  .records fieldset button.primary { width: 100%; }
+  .field-account .field-actions { gap: .25rem; }
+}

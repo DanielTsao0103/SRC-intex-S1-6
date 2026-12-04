@@ -17,10 +17,11 @@ interface Props {
   options: Options | null;
   job?: QueueJob;
   reviewStatus?: string;
+  issues?: string[];
   children: ReactNode;
 }
 
-export function SavedRecordCard({record, options, job, reviewStatus, children}: Props) {
+export function SavedRecordCard({record, options, job, reviewStatus, issues = [], children}: Props) {
   const {draft} = record;
   const target = options?.targets.find(item => [item.kind, item.id, item.pillar].join(':') === draft.target);
   const delivery = record.archived
@@ -30,15 +31,18 @@ export function SavedRecordCard({record, options, job, reviewStatus, children}: 
 
   return <li>
     <h2>{target?.name ?? 'Unfinished entry'}</h2>
-    <p className="record-id">{record.id}</p>
+
     <p>{draft.entryType.replaceAll('_', ' ')} · <time dateTime={draft.date}>{draft.date || 'No date'}</time></p>
+    {draft.note && <p className="note-preview">{draft.note}</p>}
     <div className="record-chips">
+      {job && record.status === 'draft' && !record.archived && <span className="record-chip">Local draft · check changes before sending</span>}
       <span className="record-chip">{delivery}</span>
       {reviewStatus && <span className="record-chip">Staff review · {reviewStatus.replaceAll('_', ' ')}</span>}
     </div>
     <details>
       <summary>Review entry details</summary>
       <dl className="record-details">
+        <dt>Record ID</dt><dd>{record.id}</dd>
         <dt>Pillar</dt><dd>{target?.pillar ?? 'Not supplied'}</dd>
         <dt>Location</dt><dd>{draft.location.status === 'captured' ? 'Captured' : 'Unresolved'}</dd>
         <dt>Photos stored on this device</dt><dd>{draft.photos.length} · {Math.ceil(photoBytes / 1000)} KB</dd>
@@ -46,6 +50,10 @@ export function SavedRecordCard({record, options, job, reviewStatus, children}: 
         {job?.delivery && <><dt>Last delivery receipt</dt><dd>{job.delivery.revisionId}</dd></>}
       </dl>
     </details>
+    {issues.length > 0 && <details className="entry-issues">
+      <summary>Needs attention ({issues.length})</summary>
+      <ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul>
+    </details>}
     {children}
   </li>;
 }

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 · Field UI scope
+
+**Confirmed direction from the field app owner.** Use their original Records, New entry and Review & send screens as navigation references. Keep the connected workflow, the existing data requirements and the review gate. **Implementation choice for review.** Use two primary destinations, show New entry on Records, and keep a separate explicit queue action after saving. [Rationale and verification](ai-work-log.md#2026-12-04t010523z-field-owner-navigation).
+
 ## December 3, 2026 - Interactive Zeffy form during setup
 
 **Daniel requested testing and deployment.** Use the interactive campaign on Work With Us with a setup notice and a direct fallback. This supersedes the website preview-only release plan. Zeffy controls collection and SR&C remains responsible for completing its own account setup. [Release details](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
