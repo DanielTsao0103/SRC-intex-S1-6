@@ -1163,3 +1163,7 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## December 4 UTC — Field review button colors
 
 **Daniel/team decision.** Daniel requested blue for the main path and gray for secondary actions. Use the staff primary blue for verification, approval, public release and retry. Keep navigation, inspection, rejection and withdrawal neutral. The active tab has a pale blue fill and underline. The decision rules and explicit public release remain unchanged.
+
+## December 4 UTC — Direct Field name entry
+
+**Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.

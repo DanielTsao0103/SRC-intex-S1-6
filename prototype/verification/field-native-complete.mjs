@@ -39,7 +39,10 @@ try{
  const types=['visit','people_served','business_metrics','story'];
  for(let i=0;i<10;i++){
   await page.getByRole('link',{name:'Records',exact:true}).click();await page.getByRole('button',{name:'New entry',exact:true}).click();await page.getByText(/Location captured · device accuracy/).waitFor();const type=types[i%4];
-  await page.getByRole('combobox',{name:'Project or business',exact:true}).selectOption(type==='business_metrics'?`business:${fixture.business.id}`:`project:${fixture.project.id}`);await page.getByRole('combobox',{name:'Pillar',exact:true}).selectOption(type==='business_metrics'?'JOB':'EDU');await page.getByLabel('Entry type',{exact:false}).selectOption(type);await page.getByLabel('Date',{exact:true}).fill('2026-11-30');
+  const business=type==='business_metrics';
+  if(business)await page.getByLabel('Record for',{exact:true}).selectOption('business');
+  await page.getByLabel(business?'Business name':'Project name',{exact:true}).fill(business?'Community bakery (sample)':'School supplies (sample)');
+  await page.getByRole('combobox',{name:'Pillar',exact:true}).selectOption(type==='business_metrics'?'JOB':'EDU');await page.getByLabel('Entry type',{exact:false}).selectOption(type);await page.getByLabel('Date',{exact:true}).fill('2026-11-30');
   if(type==='visit')await page.getByLabel('Visit duration in minutes (optional)',{exact:true}).fill('45');
   if(type==='people_served')await page.getByLabel('People served',{exact:true}).fill(String(i+1));
   if(type==='business_metrics'){for(const [label,value]of [['Paid employees at month end',String(i+1)],['Paid work hours','8'],['Volunteer hours','1'],['Monthly sales revenue','100.00'],['Donations received in the month','0'],['Grants received in the month','0']])await page.getByLabel(label,{exact:true}).fill(value);await page.getByLabel('Reporting month',{exact:true}).fill('2026-11');await page.getByLabel('Revenue basis',{exact:false}).selectOption('cash_collections');}
