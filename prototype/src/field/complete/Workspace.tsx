@@ -168,6 +168,17 @@ export function FieldWorkspace(){
    };
  }, [vault, hidden]);
 
+ // A background delivery can add a named target after the reconnect refresh.
+ const catalogReceipts = useRef(new Set<string>());
+ useEffect(() => {
+   if (!vault || !online || hidden) return;
+   const added = jobs.filter(job => job.staffId === vault.staffId && job.receipt &&
+     job.payload.targetId === 'new' && !catalogReceipts.current.has(job.id));
+   if (!added.length) return;
+   for (const job of added) catalogReceipts.current.add(job.id);
+   void refreshCatalog(vault);
+ }, [vault, online, hidden, jobs]);
+
  async function openWithDevice(profile:Profile) {
    setBusy(true);
    try {

@@ -11,10 +11,14 @@ const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(va
 const instant = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
 const money = value => typeof value === 'string' && /^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/.test(value);
 export function validateCapture(input) {
-  insist(object(input, ['clientId','operationId','baseRevisionId','entryType','targetKind','targetId','pillar','date','location','note','metrics','people','noPeople','photos']));
+  insist(object(input, ['clientId','operationId','baseRevisionId','entryType','targetKind','targetId','targetName','pillar','date','location','note','metrics','people','noPeople','photos']));
   insist(isUuid(input.clientId) && isUuid(input.operationId) && (input.baseRevisionId === null || isId(input.baseRevisionId)));
   insist(['visit','people_served','business_metrics','story'].includes(input.entryType));
-  insist(['project','business'].includes(input.targetKind) && isId(input.targetId) && ['EDU','BASIC','JOB'].includes(input.pillar));
+  insist(['project','business'].includes(input.targetKind) && ['EDU','BASIC','JOB'].includes(input.pillar));
+  const named = input.targetId === 'new';
+  if (named) {
+    insist(text(input.targetName,120,true) && !/[\u0000-\u001f\u007f]/u.test(input.targetName), 'invalid_target_name');
+  } else insist(isId(input.targetId) && input.targetName === undefined);
   const today = new Date(Date.now()+11*3600000).toISOString().slice(0,10);
   insist(date(input.date) && input.date <= today && text(input.note,4000));
   const loc=input.location;
@@ -44,7 +48,7 @@ export function validateCapture(input) {
     return Object.fromEntries(['id','bytes','width','height','sha256','alt'].map(key=>[key,photo[key]]));
   });
   insist(new Set(photos.map(p=>p.id)).size===photos.length,'duplicate_photo');
-  return {clientId:input.clientId,operationId:input.operationId,baseRevisionId:input.baseRevisionId,entryType:input.entryType,targetKind:input.targetKind,targetId:input.targetId,pillar:input.pillar,date:input.date,location:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy,capturedAt:loc.capturedAt},note:input.note,metrics:{...metrics},people,noPeople:input.noPeople,photos};
+  return {clientId:input.clientId,operationId:input.operationId,baseRevisionId:input.baseRevisionId,entryType:input.entryType,targetKind:input.targetKind,targetId:input.targetId,...(named ? {targetName:input.targetName.trim().replace(/\s+/gu,' ')} : {}),pillar:input.pillar,date:input.date,location:{latitude:loc.latitude,longitude:loc.longitude,accuracy:loc.accuracy,capturedAt:loc.capturedAt},note:input.note,metrics:{...metrics},people,noPeople:input.noPeople,photos};
 }
 // A bounded marker parser checks dimensions and rejects metadata-bearing JPEGs.
 // Entropy decoding is still performed by the browser; no uploaded file is executed.

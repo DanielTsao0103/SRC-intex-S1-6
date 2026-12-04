@@ -216,6 +216,23 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.equal(all.serviceInstances, 116);
   assert.equal((await programFigures()).totalServices, '116');
 
+  // Names submitted from independent offline phones resolve inside the capture transaction.
+  const named = (name,pillar='BASIC') => ({...body(0,'visit'), targetId:'new', targetName:name, pillar});
+  const post = async (input,status=200) => (await call('POST','/field/records/sync',owner,input,status)).json();
+  for (const name of ['', '   ', 'x'.repeat(121), 5, 'Bad\nname']) await post(named(name),422);
+  await post({...named('Wrong combination'),targetId:project.id},422);
+  const label='Synthetic water '+suffix;
+  const one=named(label),two=named('  Synthetic   WATER '+suffix+' ');
+  const [firstNamed,secondNamed]=await Promise.all([post(one),post(two)]);
+  assert.equal(firstNamed.snapshot.targetId,secondNamed.snapshot.targetId);
+  assert.deepEqual(await post(one),firstNamed);
+  assert.equal(firstNamed.reviewStatus,'pending');
+  await post(named(label,'JOB'),422);
+  const typedBusiness=await post({...body(0,'business_metrics'),targetId:'new',targetName:'Synthetic shop '+suffix});
+  const refreshed=(await (await call('GET','/field/records/options',owner)).json()).targets;
+  assert.equal(refreshed.filter(row=>row.kind==='project' && row.name.toLowerCase()===label.toLowerCase()).length,1);
+  assert.ok(refreshed.some(row=>row.kind==='business' && row.id===typedBusiness.snapshot.targetId && row.pillar==='JOB'));
+  assert.equal((await programFigures()).totalServices,'116');
   await db.query("UPDATE src_course.field_mfa_proof SET expires_at=verified_at+interval '1 millisecond' WHERE account_id=$1",[accountMap[users.Owner.id]]);await call('GET','/field/records/options',owner,undefined,403);await call('GET','/field/bootstrap',owner,undefined,403);
 
 });

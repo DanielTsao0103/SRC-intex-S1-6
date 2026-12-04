@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import {pillarNames, type Draft, type FieldRecord, type Options, type QueueJob} from './model';
+import {draftTarget, pillarNames, type Draft, type FieldRecord, type Options, type QueueJob} from './model';
 
 const deliveryLabels: Record<QueueJob['state'], string> = {
   queued: 'Queued on this device',
@@ -68,7 +68,7 @@ interface Props {
 
 export function SavedRecordCard({record, options, job, reviewStatus, issues = [], feedback, children}: Props) {
   const {draft} = record;
-  const target = options?.targets.find(item => [item.kind, item.id, item.pillar].join(':') === draft.target);
+  const target = draftTarget(draft, options);
   const delivery = record.archived
     ? 'In Trash · files retained'
     : job ? deliveryLabels[job.state] : record.status === 'queued' ? 'Open Review & send to check delivery' : issues.length ? 'Unfinished draft · not sent' : 'Saved on this device';

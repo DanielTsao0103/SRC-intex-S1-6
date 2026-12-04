@@ -55,6 +55,14 @@ try {
   await page.getByText('Queued offline.',{exact:true}).waitFor();
   await records();
   await newVisit('Synthetic private draft');
+  await button('Enter a new name').click();
+  const projectName=page.getByLabel('Project name',{exact:true});
+  await projectName.fill('   ');
+  await page.locator('#entry-pillar').selectOption('BASIC');
+  assert.equal(await button('Save and queue').isDisabled(),true);
+  assert.deepEqual(await page.locator('#entry-pillar option').allTextContents(),
+    ['Choose a pillar','Education','Basic human needs','Job creation']);
+  await projectName.fill('Synthetic water project');
   await page.getByLabel('Add photos',{exact:true}).setInputFiles({name:'sample.jpg',mimeType:'image/jpeg',buffer:photo});
   await page.getByLabel('Photo 1 description',{exact:true}).fill('Synthetic image');
   version=2;
@@ -70,6 +78,8 @@ try {
   const draft=page.locator('li').filter({hasText:'Changed after update'});
   await draft.getByRole('button',{name:'Open saved entry'}).click();
   assert.equal(await note.inputValue(),'Changed after update');
+  assert.equal(await projectName.inputValue(),'Synthetic water project');
+  assert.equal(await page.locator('#entry-pillar').inputValue(),'BASIC');
   assert.equal(await page.getByLabel('Photo 1 description',{exact:true}).inputValue(),'Synthetic image');
   await page.locator('img.photo-preview').first().evaluate(image=>image.decode());
   await records();
