@@ -2,6 +2,8 @@
 
 **Field Android follow-up · December 4 UTC · pending review.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. Android confirmation and deployment remain open. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
+**December 3 Mountain time · Live inquiry triage works, with acceptance gaps.** The AWS staff API confirmed automatic processing on an existing synthetic inquiry before and after its follow-up form. A fresh OpenRouter/Google Claude Haiku 5.5 run saved all editable triage fields, a reported USD 0.0002352 cost and an internal approval. Its correction and reason survived reload. Queue routing still needs a person to pick the actual owner. The recorded 21/30 full matches are from prompt v1 and exclude likely value from scoring. Current prompt v3 accuracy, a named owner suggestion or an accepted queue alternative, and monthly operating cost remain open. [Audit](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
+
 **Field Android · Test 9.** Daniel confirmed arrival in Admin. Deferred idea for after testing: collapse confirmed deliveries under Sent in Records, keeping unfinished work visible. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
 
 **Field Android · Test 8 passed for automatic sending.** Daniel reported that all entries queued offline sent on reconnect. Staff-side reconciliation remains open. [Test log](ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).
