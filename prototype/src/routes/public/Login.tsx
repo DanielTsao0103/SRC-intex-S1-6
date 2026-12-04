@@ -208,7 +208,6 @@ export function EmployeeSignIn({onFieldLogin}: {onFieldLogin?: () => Promise<voi
       heading.current?.focus();
       if (step === 'setup') revealSetup(document.querySelector('.login-account img'));
     }
-    if (!onFieldLogin) document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
   }, [challenge, step]);
   useEffect(() => {
     if (!challenge) return;

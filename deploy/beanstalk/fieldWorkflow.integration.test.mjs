@@ -9,6 +9,7 @@ import {createAccount} from './auth.mjs';
 import {createAuthRouter} from './fixture-login.mjs';
 import {createDatabase} from './database.mjs';
 import {registerField} from './field.mjs';
+import {initializeImpactSamples} from './impact-samples.mjs';
 import {digest,inspectJpeg,validateCapture} from './fieldPayload.mjs';
 import {totp} from './fieldSecurity.mjs';
 const jpeg=Buffer.from(readFileSync(new URL('./fixtures/field-photo.base64',import.meta.url),'utf8').trim(),'base64');
@@ -105,6 +106,29 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const pending=await (await call('GET','/public/field/results')).json();assert.equal(pending.serviceInstances,0);assert.equal(pending.hasServiceObservations,false);
   const programFigures = async () => (await (await call('GET', '/public/field/program-figures?preview=1')).json()).data;
   assert.deepEqual(pending.provinces, []);
+  // Both rolling instances may start together. Seed once under the restricted runtime role.
+  await Promise.all([initializeImpactSamples(db), initializeImpactSamples(db)]);
+  const mapSamples = async (filter = '') => (await (await call('GET', '/public/field/results?preview=1&sample=impact-map' + filter)).json());
+  const map = await mapSamples();
+  assert.equal(map.sample, true);
+  assert.equal(map.reportCount, 15);
+  assert.equal(map.provinces.length, 10);
+  assert.equal(map.serviceInstances, 1085);
+  assert.equal(map.paidEmployees, 20);
+  assert.equal(map.provinces.find(row => row.province === 'SB-CT').services, '420');
+  assert.equal(map.provinces.find(row => row.province === 'SB-TE').services, '10');
+  assert.ok(map.entries.every(row => row.title.startsWith('Sample ') && row.mediaId === null));
+  assert.equal((await mapSamples('&province=SB-WE&pillar=EDU')).serviceInstances, 110);
+  assert.equal((await mapSamples('&entryType=business_metrics')).reportCount, 2);
+  assert.equal((await mapSamples('&entryType=visit')).reportCount, 0);
+  assert.equal((await (await call('GET', '/public/field/results?preview=1')).json()).reportCount, 0);
+  await call('GET', '/public/field/results?sample=impact-map', {}, undefined, 422);
+  await call('GET', '/public/field/results?preview=1&sample=unknown', {}, undefined, 422);
+  // An independent connection proves the map's counts were committed to PostgreSQL.
+  const stored = await pool.query(`SELECT r.body::jsonb AS data FROM src_course.content_page p
+    JOIN src_course.safe_public_content r USING(content_page_id) WHERE p.slug='@policy/impact-map-sample-v1'`);
+  assert.equal(stored.rows.length, 1);
+  assert.equal(stored.rows[0].data.reports.reduce((sum, row) => sum + (row.services ?? 0), 0), map.serviceInstances);
   const history = (await (await call('GET', '/public/field/history')).json()).data;
   assert.equal(history.find(row => row.metric === 'safe_water').lowerBound, true);
   assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, asOf: null, sample: false,
@@ -141,6 +165,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     educationServicesAsOf: '2026-11-30', basicNeedsServicesAsOf: null, paidEmployeesAsOf: '2026-11-01' });
   assert.deepEqual(results.provinces, [{ province: 'SB-GU', reports: 10, services: '18', programs: ['EDU', 'JOB'] }]);
   assert.equal(results.reportCount, 10);
+  assert.equal((await mapSamples()).sample, false, 'A real publication retires samples across every province');
+  assert.equal((await mapSamples('&province=SB-TE')).reportCount, 0, 'An empty province never revives samples');
   const services = await (await call('GET', '/public/field/results?pillar=EDU,JOB&entryType=people_served')).json();
   assert.equal(services.reportCount, 3);
   assert.equal(services.serviceInstances, 18);
@@ -251,5 +277,13 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.ok(refreshed.some(row=>row.kind==='business' && row.id===typedBusiness.snapshot.targetId && row.pillar==='JOB'));
   assert.equal((await programFigures()).totalServices,'116');
   await db.query("UPDATE src_course.field_mfa_proof SET expires_at=verified_at+interval '1 millisecond' WHERE account_id=$1",[accountMap[users.Owner.id]]);await call('GET','/field/records/options',owner,undefined,403);await call('GET','/field/bootstrap',owner,undefined,403);
+
+  const released = await db.query(`SELECT DISTINCT c.field_revision_id::text AS id
+    FROM src_course.current_field_releases c JOIN src_course.field_entry e USING(field_entry_id)
+    WHERE e.recorded_by=$1`, [accountMap[users.Owner.id]]);
+  for (const row of released.rows) await call('POST', '/field/records/'+row.id+'/withdraw', reviewer, {reason:'Synthetic end-of-test withdrawal'});
+  const withdrawnMap = await mapSamples();
+  assert.equal(withdrawnMap.reportCount, 0);
+  assert.equal(withdrawnMap.sample, false, 'Withdrawing every public report must not revive demonstration data');
 
 });

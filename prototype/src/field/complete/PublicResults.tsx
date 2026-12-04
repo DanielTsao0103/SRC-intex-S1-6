@@ -23,7 +23,7 @@ export const provinces: Record<string, { name: string; x: number; y: number; lab
  'SB-RB': { name: 'Rennell and Bellona', x: 300, y: 390, labelX: 332, labelY: 410 },
  'SB-TE': { name: 'Temotu', x: 648, y: 348, labelX: 673, labelY: 334 }
 };
-export function usePublicResults(pillar: string, province: string, entryType = '', enabled = true) {
+export function usePublicResults(pillar: string, province: string, entryType = '', enabled = true, mapSamples = false) {
  const [data,setData]=useState<PublicData|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
  useEffect(() => {
   setData(null);
@@ -32,6 +32,7 @@ export function usePublicResults(pillar: string, province: string, entryType = '
   let active = true;
   let loading = false;
   const query = new URLSearchParams({ preview: '1' });
+  if (mapSamples) query.set('sample', 'impact-map');
   if (pillar) query.set('pillar', pillar);
   if (province) query.set('province', province);
   if (entryType) query.set('entryType', entryType);
@@ -65,7 +66,7 @@ export function usePublicResults(pillar: string, province: string, entryType = '
    window.clearInterval(timer);
    document.removeEventListener('visibilitychange', refreshVisible);
   };
- }, [attempt, pillar, province, entryType, enabled]);
+ }, [attempt, pillar, province, entryType, enabled, mapSamples]);
  return { data, error, retry: () => setAttempt(value => value + 1) };
 }
 

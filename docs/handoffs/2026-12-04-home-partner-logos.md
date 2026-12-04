@@ -14,7 +14,7 @@ White transparent presentation verification: production frontend/Field build pas
 
 Size balance follow-up: Daniel requested closer sizes, with the Church wordmark larger. Orchard text now uses 26px on desktop and 24px on phones (previously 15px), within a 200px slot. Church uses a 260px desktop / 246px phone slot and retains its full white transparent wordmark. Production build and Chromium 1440/390/320px plus desktop reduced-motion checks passed for image/color/transparency, the larger Church image box, text sizes, duplicate rules and no page overflow/errors. Desktop and phone screenshots inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-organization-logo-balance/`.
 
-Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Local only pending code review and a separately authorized release. No push/merge/deployment claim.
+Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Daniel authorized pushing this change live. Branch pushed to GitHub, then refreshed with current main; review checks and deployment verification are in progress. No completed merge/deployment claim yet.
 
 ## Trello — unsynced
 

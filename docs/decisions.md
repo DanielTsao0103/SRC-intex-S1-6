@@ -1,6 +1,6 @@
 # Decision register
 
-**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill). [Released after checks](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
 
 **Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 
@@ -1258,6 +1258,18 @@ Daniel authorized deployment to the existing AWS environment. The recovery prese
 
 Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](database/erd-2026-12-03/README.md) keeps every physical table, column and FK from the verified snapshot, organizes tables into eight subject areas, and traces exact relationships on demand. Sharp horizontal/vertical spines avoid table interiors; white breaks distinguish crossings from junctions. This supersedes the earlier full-canvas positions/routing while retaining its source capture and scope. Supporting overview/reference exports retain their previous layout. No schema or production change is authorized by this presentation decision.
 
+
+## Website tab title — December 4 UTC
+
+**Confirmed Daniel direction.** Use the exact browser title “Solomon Rise and Care” on initial load and throughout website navigation. This supersedes the earlier page-heading/SR&C browser-title convention. [Implementation and verification](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
+## Impact map demonstration - 2026-12-04T07:26:36Z
+
+**Confirmed Daniel direction.** Add dummy map data stored in PostgreSQL to demonstrate concentrations of activity. This supersedes the earlier report-release exclusion of a sample import for this specific map fixture. **Implementation choice:** use one independently published CMS policy through existing restricted runtime privileges; request it only on the Impact map and label every report as fictional. Keep operational field, business, finance and verified public figures separate. Retire the fixture after any historical public province release, including withdrawal. [Handoff](handoffs/2026-12-04-impact-map-samples.md). No owner DDL or permission change is required.
+
+
+## Impact map release and card approval - 2026-12-04T08:04:57Z
+
+**Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.
 
 ## Accurate Home partner artwork — December 4
 
