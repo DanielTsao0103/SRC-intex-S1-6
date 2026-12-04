@@ -919,6 +919,14 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .menu-toggle.is-open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
 .public-site .site-bar > nav { pointer-events: auto; display: none; position: absolute; top: 100%; right: clamp(12px, 3vw, 40px); width: min(320px, calc(100vw - 24px)); flex-direction: column; gap: 2px; padding: 12px; background: #fff; border: 1px solid #0a1c3314; border-radius: 22px; box-shadow: 0 18px 50px #0a1c3326; max-height: calc(100dvh - 120px); overflow: auto; }
 .public-site .site-bar > nav.nav-open { display: flex; }
+/* The animated logo is portaled above the closed bar. An open menu must also
+   clear that logo and the cookie notice, including on short phone screens. */
+.public-site .site-bar:has(> nav.nav-open) { z-index: 70; }
+.public-site .site-bar > nav.nav-open {
+  max-height: min(calc(100dvh - 120px), var(--menu-available-height, calc(100dvh - 120px)));
+  overscroll-behavior: contain;
+}
+.public-site .site-bar > nav > * { flex: 0 0 auto; }
 .public-site .site-bar > nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; font: 600 17px/1 Figtree, sans-serif; color: #0a1c33; text-decoration: none; }
 .public-site .site-bar > nav a:hover, .public-site .site-bar > nav a:focus-visible { background: #eaf2fc; color: #0a1c33; }
 .public-site .site-bar > nav a[aria-current=page] { background: #cfe1f8; }

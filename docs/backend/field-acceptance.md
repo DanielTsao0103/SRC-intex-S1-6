@@ -1,5 +1,13 @@
 # Field app acceptance register
 
+**Daniel’s Android report · 3E passed.** Daniel confirmed the incomplete draft saved and reopened as expected, including the photo, note and entered fields. This does not settle the earlier indentation and focus issues. [Test log](../ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
+**Daniel’s Android report · Test 3D.** Submission was blocked with the photo description blank. Specific error wording and whether this was the only blocker remain unconfirmed. Draft persistence is covered in 3E. [Test log](../ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
+
+**Daniel’s Android report · Test 3C · December 4 UTC.** Special characters and multilingual text worked. Indentation did not appear as expected. Each pause while typing left Notes unfocused and required another tap to resume. Retest these separately after the remaining tests, including caret position across a pause. [Test log](../ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+**Daniel’s Android report · December 4 UTC.** 3A blank submission passed. In 3B, negative, fractional, alphabetic and valid inputs behaved as expected. The app rejected `999999999999` with “must be a whole number” even though it is an integer. Record this as a message defect. The exact upper bound and the longer scripted value remain unverified. [Test log](../ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
 **Verified result · December 4 UTC · Settings.** Local desktop Chrome passed 320/390/1024 px reflow, keyboard dismissal, offline queue and synthetic backup recovery. All seven Lighthouse accessibility snapshots scored 100, including open Settings. Cold Field sign-in used 142,985 encoded bytes and became readable in 2.318 s at 500 kbit/s with 400 ms latency. Physical Android and manual screen-reader acceptance are open. [Evidence](../ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
 
 **Verified result · December 4 UTC · [Three-round usability follow-up](../handoffs/2026-12-03-field-novice-qa.md).** The revised mobile Field build transferred 142,451 bytes in cold desktop Chrome, with the username field visible at 2.376 seconds under 500 kbit/s and 400 ms request latency. Six field Lighthouse accessibility snapshots scored 100. Ten offline entries with photos survived a browser reload using a virtual platform authenticator. After two interrupted responses, the local database contained exactly ten entries, ten revisions and ten photos for the test recorder. A separate synthetic reviewer saw all ten IDs in the admin UI. Physical phone, full process restart, human usability, manual accessibility and deployment checks remain open.
