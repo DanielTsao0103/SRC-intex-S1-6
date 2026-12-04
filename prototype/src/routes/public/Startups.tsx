@@ -4,7 +4,6 @@ import { hostedEditor } from '../../editor/hosted';
 import { defaultStartups, photoUrl, type PublicStartup } from '../../data/startups';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import '../../styles/story-pages.css';
-import '../../styles/startups.css';
 
 const originals: PublicStartup[] = defaultStartups.map(item => ({ ...item, id: item.id!, photos: [] }));
 function date(value: string) {
@@ -32,15 +31,9 @@ function Details({ item }: { item: PublicStartup }) {
   </>;
 }
 
-// The original yellow number must stay with its saved pilot after a reorder.
-function pilotNumber(item: PublicStartup) {
-  if (item.stage !== 'in-progress') return undefined;
-  return /^Pilot (\d+)\b/i.exec(item.status)?.[1].padStart(2, '0');
-}
-
 function Cards({ items }: { items: PublicStartup[] }) {
   return <div className="story-card-grid story-card-grid-wide">
-    {items.map(item => <article className="story-card" data-pilot={pilotNumber(item)} key={item.id}>
+    {items.map(item => <article className="story-card" key={item.id}>
       <h3>{item.name}</h3><Details item={item} />
     </article>)}
   </div>;
@@ -58,6 +51,7 @@ export function Startups() {
   const possible = startups.filter(item => item.stage === 'possible');
   return <article className="story-page">
     <header className="story-lead">
+<p className="section-kicker">Our startups</p>
       <EditableElement id="startups-heading" as="h1" tabIndex={-1}>SR&amp;C Startups</EditableElement>
       <div className="story-deck"><EditableElement id="startups-intro" as="p">SR&amp;C is building businesses staffed by people from the community. See what’s in progress and which businesses are established.</EditableElement></div>
     </header>
