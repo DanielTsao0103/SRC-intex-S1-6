@@ -1,4 +1,4 @@
-import { SiteNumbersContext, localPhone } from '../data/SiteNumbersContext';
+import { HighlightsContext, SiteNumbersContext, localPhone } from '../data/SiteNumbersContext';
 import { originalNumbers, validNumbers, type NumberPublication } from '../data/siteNumbers';
 import { useTickerSnapshot } from '../data/measurementTickers';
 import { DonorPageVisible } from '../config/donations';
@@ -46,6 +46,11 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
   const state = useDemoState();
   const canvas = useContext(PreviewContext);
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
+  // The header is shared. The editor edits it on Home and every other page shows Home's header.
+  const header = canvas
+    ? canvas.page === 'home' ? canvas.document.header : state.editor.home?.draft.header
+    : pageHeader;
+  const headerEditable = canvas?.inspect && canvas.page === 'home';
   const { resolve } = useMediaLibrary();
   const headerLogo = resolve(settings.pictures?.['header-logo']);
   const footerLogo = resolve(settings.pictures?.['footer-logo']);
@@ -140,9 +145,9 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
   const layout = stylePath === '/' ? 'public-home'
     : ['/work-with-us', '/volunteer'].includes(stylePath) ? 'public-journey' : 'public-inner';
   const pageClass = stylePath === '/' ? 'home' : stylePath.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
-  return <SiteNumbersContext.Provider value={facts}><div onClickCapture={preview?event=>{const target = event.target as HTMLElement;
+  return <SiteNumbersContext.Provider value={facts}><HighlightsContext.Provider value={numbers?.highlights ?? {}}><div onClickCapture={preview?event=>{const target = event.target as HTMLElement;
     if (target.closest('a')) event.preventDefault();
-    if (canvas?.inspect && target.closest('.menu-toggle, .site-footer a:not([data-site-picture]), .site-footer button')) {
+    if (headerEditable && target.closest('.menu-toggle, .site-footer a:not([data-site-picture]), .site-footer button')) {
       event.preventDefault();
       event.stopPropagation();
       canvas.headerTools?.select('work');
@@ -158,9 +163,9 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
         event.currentTarget.querySelector<HTMLButtonElement>('.menu-toggle')?.focus();
       }
     }}>
-      {path !== '/login' && <HeaderActions header={canvas?.document.header ?? pageHeader}
-        tools={canvas?.inspect ? canvas.headerTools : undefined} settings={settings}
-        showWork={visibleLink((canvas?.document.header ?? pageHeader)?.work?.href ?? buttonHref)} />}
+      {path !== '/login' && <HeaderActions header={header}
+        tools={headerEditable ? canvas.headerTools : undefined} settings={settings}
+        showWork={visibleLink(header?.work?.href ?? buttonHref)} />}
       <a className="logo bar-logo" href="#/" title={settings.brand} data-site-picture="header-logo">
         {headerLogo ? <img className="site-header-mark" src={headerLogo.src} alt={headerLogo.alt} /> : <span className="brand-symbol" aria-hidden="true" />}
         <span className="bar-brand-name">{settings.brand}</span>
@@ -219,5 +224,5 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
       <p className="photo-credit">Photography courtesy of SR&amp;C. Solomon Islands archival photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
     {!preview && path !== '/login' && <CookieNotice />}
-  </div></SiteNumbersContext.Provider>;
+  </div></HighlightsContext.Provider></SiteNumbersContext.Provider>;
 }

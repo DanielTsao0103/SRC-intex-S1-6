@@ -1,6 +1,21 @@
 # Project status
 
 **December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
+**Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
+
+**Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
+
+**Field Android · 3E passed.** Daniel reported the incomplete draft saved and reopened as expected. Follow-up after testing: return to Records on successful Save to edit later. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
+**Field Android · Test 3D.** Daniel confirmed submission was blocked with a blank photo description. Next is 3E, saving and reopening an incomplete draft. [Test log](ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
+
+**Field Android · Test 3C · December 4 UTC.** Daniel reported that Notes accepted the test characters but indentation was off and typing pauses repeatedly caused focus loss. Next is 3D. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+**Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
+## Mobile menu fix deployed · December 3 Mountain time
+
+**Verified live.** [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122) merged at `a989ab2`; [run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) deployed the exact version to intex-web and passed two Ready/Green checks with database and staff ready. Live Chromium/WebKit passed 16 viewport combinations at four scroll positions and 40 public-page checks. The open menu stays above the animated logo and keeps scrollable full-size items on short screens. Daniel's [QA card #76](https://trello.com/c/7wWd6kNf) is synchronized. This supersedes the earlier local-only release hold and Trello block. Physical-phone and screen-reader checks remain open. [Release, monitoring and rollback record](handoffs/2026-12-03-mobile-homepage-qa.md).
 
 ## December 4 UTC · Website editor controls
 
@@ -1198,6 +1213,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **December 4 UTC · Verified on AWS.** [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) merged as `ed26d6b`. The later Startups styling build carried the inquiry changes to production. [All five release jobs passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47265869378). The signed-in Admin inbox showed Replied and its matching date in detail. Original submission opened expanded, and the test inquiry showed the note-claim guidance. [Version, live checks and rollback](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release).
 
+**December 4 UTC · Verified end to end on production.** A temporary Editor claimed a dummy inquiry by adding a note, moving New to Contacted. The first reply reached provider acceptance and updated the open detail and the inbox date automatically. Assigned-to-another access was denied. [Test evidence and cleanup status](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test).
+
+**December 4 UTC · Test cleanup verified.** The synthetic record is archived with its reply history intact, and the temporary Editor was disabled and signed out. [Cleanup receipt](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup).
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
@@ -1337,10 +1356,50 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 ## December 4 UTC — Startups page layout
 
-**Verified locally.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). Hosted verification pending.
+**Verified live.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). [Release and rollback](ai-work-log.md#2026-12-04t043845z-daniel-startups-layout-release). The [public page](https://solomonriseandcare.1-06.is404.net/#/startups) passed six viewport checks and scored 100 in the Lighthouse accessibility audit.
+
+**December 4 UTC correction.** Daniel requested a return to Ivy’s layout after reviewing PR 116. The [restoration](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration) fixes the mobile title overlap and tightens the space before the first listing. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) after [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) with [seven viewport checks and rollback details](ai-work-log.md#2026-12-04t050610z-daniel-startups-restoration-release).
 
 ## December 4 UTC — Field updates and catalog
 
 **Verified result.** The authenticated production list returned only School Fee Support under Education. [Activation history](ai-work-log.md#2026-12-03t202246z-seth-field-sync-activation) records its creation. The offline worker previously waited for every old client to close. The [new update flow](field-app-guide.md#automatic-field-updates) passed Chrome release switching with a draft, photo and queued operation. Live counts and physical Android update acceptance remain pending.
 
 **Typed names.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) also retains the dropdown and adds offline project or business names with all three pillars. [Guide](field-app-guide.md#field-users). Clean PostgreSQL and browser checks passed locally. No production sample insertion.
+
+## December 3 Field review inbox
+
+**Verified locally.** The [four-tab review workflow](decisions.md#december-3-field-review-inbox) passed approval, rejection, automatic advancement and after-reload checks against disposable PostgreSQL. [Evidence and limits](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox). Branch review and AWS deployment remain pending.
+
+## December 4 UTC — Automatic Field updates live
+
+**Verified result.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) shipped in [AWS run 47266767075](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266767075). Signed-in Admin counts confirmed one operational project (School Fee Support, Education), zero businesses, zero archived and zero missing pillar links, excluding training. [Typed names and update instructions](field-app-guide.md#automatic-field-updates) are live. Two fresh desktop Chrome sessions reopened offline. The installed Android upgrade still needs physical confirmation.
+
+**Field release controls.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) now separates the release button from inputs and suggests the public province when the recorded GPS is sufficiently clear. [Local checks](ai-work-log.md#2026-12-04t044150z-daniel-release-spacing) passed. Hosted review remains pending.
+
+**December 4 UTC · Verified result.** A signed-in desktop tab still showed the earlier Field form. One normal online reload on Records restored **Enter a new name** beneath the single saved project. [Update instructions](field-app-guide.md#automatic-field-updates). Android upgrade remains unverified.
+
+## December 4 UTC — Field review inbox live
+
+**Verified on AWS.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) supersedes the pending deployment notes for the four tabs, automatic advancement, GPS suggestion and release spacing. All four live queues loaded. [Health, rollback and verification limits](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live).
+
+## December 4 UTC — Field review button colors
+
+**Verified locally.** The [button styling](decisions.md#december-4-utc--field-review-button-colors) keeps primary and secondary actions distinct and pairs Previous and Next at narrow widths. [Browser results](ai-work-log.md#2026-12-04t050420z-daniel-review-buttons). Review and deployment pending.
+
+## December 4 UTC — Direct Field name entry
+
+**Verified locally.** New entries open on Project name. Record for switches to Business. All three pillars are available for typed names. Local Chrome checks covered duplicate references, offline reopening and automatic updates. [Guide](field-app-guide.md#field-users). Release and physical Android verification remain pending.
+
+**Field review button colors live.** The [AWS handoff](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) supersedes the pending deployment note for PR #120. The released build passed responsive checks using synthetic data.
+
+## Field direct name release
+
+**Verified result, December 4 UTC.** [PR #121](ai-work-log.md#2026-12-04t052700z-daniel-field-direct-live) shipped to [Field](https://solomonriseandcare.1-06.is404.net/field/). New entry begins with Project name. Record for switches to Business. Desktop Chrome passed two offline reloads after deployment. Physical Android remains unverified.
+
+## December 4 UTC — Website KPI controls
+
+**Verified locally.** Admins can search 37 figures, edit individual facts and choose automatic or dated manual reporting for 10 program measures. Checked the dashboard, an open visitor tab, cross-page updates, simultaneous edits, mobile layouts and accessibility. Daniel owns review and the release decision. [Procedure, testing and limits](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
+
+**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.

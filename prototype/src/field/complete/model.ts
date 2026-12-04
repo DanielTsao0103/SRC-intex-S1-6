@@ -13,7 +13,7 @@ export interface FieldRecord {id:string;clientId:string;draft:Draft;savedAt:stri
 export interface CapturePayload {clientId:string;operationId:string;baseRevisionId:string|null;entryType:EntryType;targetKind:'project'|'business';targetId:string;targetName?:string;pillar:string;date:string;location:{latitude:number;longitude:number;accuracy:number;capturedAt:string};note:string;metrics:Record<string,string|number|null>;people:PersonGrant[];noPeople:boolean;photos:{id:string;bytes:number;width:number;height:number;sha256:string;alt:string}[]}
 export interface CaptureReceipt {clientId:string;operationId:string;entryId:string;revisionId:string;state:string;reviewStatus:string;photos:{clientId:string;mediaId:string}[];conflictId?:string;version:number}
 export interface QueueJob {id:string;queuedAt:string;staffId:string;recordId:string;signature:string;payload:CapturePayload;files:{id:string;blob:Blob}[];state:'queued'|'syncing'|'failed'|'blocked'|'conflict'|'delivered'|'resolved'|'cancelled';attempts:number;nextAt:number;error?:string;failureStatus?:number;resolution?:{revisionId:string;choose:string;note:string};receipt?:CaptureReceipt;delivery?:{revisionId:string;state:string;deliveredAt:string};progress:Record<string,number>}
-export function newDraft():Draft {return {target:'',entryType:'visit',date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),note:'',location:{status:'unresolved',reason:'Not captured yet.'},photos:[],photoAlts:{},people:[],noPeople:false,minutes:'',count:'',employees:'',paidMinutes:'',volunteerMinutes:'',revenue:'',donations:'',grants:'',currency:'SBD',month:'',basis:'',source:''};}
+export function newDraft():Draft {return {target:'project:new:',entryType:'visit',date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),note:'',location:{status:'unresolved',reason:'Not captured yet.'},photos:[],photoAlts:{},people:[],noPeople:false,minutes:'',count:'',employees:'',paidMinutes:'',volunteerMinutes:'',revenue:'',donations:'',grants:'',currency:'SBD',month:'',basis:'',source:''};}
 export function newPerson():PersonGrant{return {id:crypto.randomUUID(),name:'',giver:'',date:newDraft().date,scope:'',minor:false,guardian:'',relationship:'',guardianConsent:false,consented:false,policyLabel:'',policyText:'',evidenceText:'',allowsStory:false,allowsMedia:false};}
 // Both the saved-record check and the form use the same rules. The form can
 // focus a specific control without having to parse translated error messages.
@@ -23,6 +23,12 @@ export function draftTarget(d: Draft, options: Options | null): Target | undefin
     return {kind, id, pillar, name: (d.targetName ?? '').trim().replace(/\s+/gu, ' ')};
   }
   return options?.targets.find(t => `${t.kind}:${t.id}:${t.pillar}` === d.target);
+}
+
+export function matchingTargets(targets: Target[], name: string) {
+  const normalize = (text: string) => text.normalize('NFC').trim().replace(/\s+/gu, ' ').toLowerCase();
+  const key = normalize(name);
+  return new Map(targets.filter(t => key && normalize(t.name) === key).map(t => [t.id, t]));
 }
 
 export function draftProblems(d: Draft, options: Options) {
@@ -36,8 +42,10 @@ export function draftProblems(d: Draft, options: Options) {
   const named = id === 'new' && (kind === 'project' || kind === 'business');
   if (named && (!d.targetName?.trim() || d.targetName.length > 120 || /[\u0000-\u001f\u007f]/u.test(d.targetName)))
     add('name', 'Enter a name of up to 120 characters.');
+  else if (named && matchingTargets(options.targets.filter(t => t.kind === kind), d.targetName ?? '').size > 1)
+    add('name', 'Several records have this name. Choose the matching reference number.');
   const hasProject = named || options.targets.some(t => t.kind === kind && t.id === id);
-  if (!hasProject) add('project', 'Choose a project or business.');
+  if (!hasProject) add('name', 'Enter a current project or business name.');
   else if (!target) add('pillar', 'Choose a pillar for this project or business.');
   if (!['visit', 'people_served', 'business_metrics', 'story'].includes(d.entryType)) add('type', 'Choose an entry type.');
   if (!validDate(d.date)) add('date', 'Enter a valid date.');

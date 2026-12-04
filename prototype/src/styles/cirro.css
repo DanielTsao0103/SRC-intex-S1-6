@@ -122,11 +122,13 @@
 .accountability-section > .reveal p:not(.section-kicker) { color: #d0def0; font-size: 18px; max-width: 540px; margin: 24px auto; }
 .accountability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 200px; }
 .accountability-figure { display: flex; flex-direction: column; gap: 12px; }
-.accountability-figure dt { color: #fff; }
+.accountability-figure dt { color: #fff; text-wrap: balance; line-height: 1.4; }
 .accountability-figure dd { margin: 0; color: #e3edf9; }
-.accountability-figure .accountability-value { order: -1; font-size: 26px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.accountability-figure .accountability-value { order: -1; font-weight: 600; color: #fff; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.accountability-figure .accountability-date { color: #c9d9ee; font-size: 14px; margin-top: auto; }
+.public-site .accountability-section > .content-note { margin-inline: auto; }
 .accountability-grid p { color: #b8c9df; font-size: 15px; }
-.accountability-section .content-note { color: #b8c9df; }
+.accountability-section .content-note { color: #b8c9df; margin-inline: auto; text-align: center; }
 .band-involve { padding-top: 160px; }
 .band-involve .section-heading .section-kicker { display: none; }
 .involve-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1152px; margin: auto; }
@@ -757,8 +759,8 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site:not(.public-home) .journey-hero .pill-dark span[aria-hidden] { color: #012d66 !important; }
 
 /* Accountability stats are the point of the section: make them the biggest thing on it. */
-.public-site .accountability-grid { margin-top: 120px; gap: 48px; }
-.public-site .accountability-value { font-size: clamp(60px, 7.5vw, 108px); line-height: .95; letter-spacing: -.05em; }
+.public-site .accountability-grid { margin-top: 88px; gap: 48px; }
+.public-site .accountability-value { font-size: clamp(56px, 6vw, 88px); line-height: 1.05; letter-spacing: -.05em; }
 .public-site .accountability-grid p { font-size: 28px; line-height: 1.35; color: #e3edf9; font-weight: 500; }
 @media (max-width: 760px) { .public-site .accountability-grid { margin-top: 72px; gap: 40px; } .public-site .accountability-value { font-size: 72px; } .public-site .accountability-grid p { font-size: 24px; } }
 
@@ -919,6 +921,14 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site .menu-toggle.is-open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
 .public-site .site-bar > nav { pointer-events: auto; display: none; position: absolute; top: 100%; right: clamp(12px, 3vw, 40px); width: min(320px, calc(100vw - 24px)); flex-direction: column; gap: 2px; padding: 12px; background: #fff; border: 1px solid #0a1c3314; border-radius: 22px; box-shadow: 0 18px 50px #0a1c3326; max-height: calc(100dvh - 120px); overflow: auto; }
 .public-site .site-bar > nav.nav-open { display: flex; }
+/* The animated logo is portaled above the closed bar. An open menu must also
+   clear that logo and the cookie notice, including on short phone screens. */
+.public-site .site-bar:has(> nav.nav-open) { z-index: 70; }
+.public-site .site-bar > nav.nav-open {
+  max-height: min(calc(100dvh - 120px), var(--menu-available-height, calc(100dvh - 120px)));
+  overscroll-behavior: contain;
+}
+.public-site .site-bar > nav > * { flex: 0 0 auto; }
 .public-site .site-bar > nav a { display: flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 14px; font: 600 17px/1 Figtree, sans-serif; color: #0a1c33; text-decoration: none; }
 .public-site .site-bar > nav a:hover, .public-site .site-bar > nav a:focus-visible { background: #eaf2fc; color: #0a1c33; }
 .public-site .site-bar > nav a[aria-current=page] { background: #cfe1f8; }
@@ -964,6 +974,9 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .hero-logo-slot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hero-logo-fly { position: fixed; top: 0; left: 0; z-index: 40; display: block; will-change: transform, width, height; }
 .hero-logo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hero-logo-path { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: visible; }
+.hero-logo-path line { stroke: #0050b9; stroke-width: 3; stroke-dasharray: 8 8; }
+.hero-logo-path circle { fill: none; stroke: #0050b9; stroke-width: 3; stroke-dasharray: 4 4; }
 .morph-logo-active .site-bar .bar-logo { opacity: 0; pointer-events: none; }
 @media (max-width: 520px) { .hero-logo-slot { margin-top: 24px; } }
 
@@ -974,3 +987,29 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .cirro-home .island-hero .hero-shade { background: rgba(255, 255, 255, .5); }
 .cirro-home .island-hero .pill-glass { background: #ffffffb3; color: #0a1c33; border-color: #ffffff; }
 .cirro-home .island-hero .hero-bottom { color: #0a1c33; opacity: .75; }
+
+/* Phones: give every inner page heading breathing room under the header buttons. */
+@media (max-width: 700px) {
+  .public-site:not(.public-home) .story-lead { padding-top: 96px; }
+  .public-site.page-startups .story-page .story-lead { padding-top: 20px; }
+}
+
+/* Phones only: logo, log in, work with us, then the menu, left to right. */
+@media (max-width: 600px) {
+  .public-site .site-bar:not(.is-bare) { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 8px; }
+  .public-site .site-bar:not(.is-bare) > .bar-logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .public-site .site-bar:not(.is-bare) > .bar-left { grid-column: 2; grid-row: 1; flex-direction: var(--bar-mobile, row) !important; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  .public-site .site-bar:not(.is-bare) > .menu-toggle { grid-column: 3; grid-row: 1; justify-self: end; }
+  .public-site .site-bar .bar-left a { white-space: nowrap; padding-inline: 12px; font-size: 13px; min-width: 0; }
+}
+
+/* Phones: shorter, smaller entrances so pages feel quick while scrolling. */
+@keyframes arrive-short { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .public-site .reveal[data-reveal="ready"] { transform: translateY(14px); transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
+  .public-site .pillar-reveal[data-reveal="ready"] { transform: translateY(14px); }
+  .pillar-reveal:nth-child(2), .pillar-reveal:nth-child(3), .journey-cards > .reveal:nth-child(2), .journey-cards > .reveal:nth-child(3) { transition-delay: 0ms; }
+  .hero-title, .hero-description, .hero-wordmark { animation: arrive-short 400ms var(--ease-out) both; }
+  .hero-description { animation-delay: 60ms; }
+  .hero-wordmark { animation-delay: 100ms; }
+}

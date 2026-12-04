@@ -52,6 +52,8 @@ This fast path does not approve new requirements or implementation, or cover app
 
 ## Corrections & Lessons Learned
 
+- 2026-12-03 - A body-portaled animated logo can paint above a dropdown even when that dropdown has a high local z-index. Test the open menu against the actual portal, cookie notice and short viewports; keep menu links from shrinking inside its scroll container.
+
 - 2026-11-30 — Daniel confirmed the public name is **SR&C** (Solomon Rise and Care Association). Use this name in UI, project prose and future context. Keep existing repository URLs and technical path names stable.
 - 2026-11-30 — All website photography must depict verified locations in the Solomon Islands; generic tropical scenery is not sufficient. Record photographer, location, source and license.
 - 2026-11-30 — This local redesign should closely reproduce Cirro’s existing layout, typography, palette and motion first. Later color changes are deferred. Inspect its actual DOM/CSS and published source instead of loosely interpreting screenshots. Do not push this work yet.
@@ -154,3 +156,6 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel confirmed sitewide reuse of the existing SR&C website photos. Preserve the selected file and crop at publication. Keep withdrawal checks and permissions for new uploads. For direct editing, select the entire FAQ row or action without triggering its visitor behavior, constrain header drags and make cross-page moves explicit.
 
 - 2026-12-03 — Daniel wants one blue Save changes button at the bottom of an inquiry form, saving every pending field together. Archive actions must be red and visually secondary. Apply this hierarchy to related staff forms.
+- 2026-12-03 — Daniel rejected the Startups redesign in PR #116 and asked to refine the previous page. Start from Ivy’s PR #114, preserve its layout and copy, and compare the original and revised page at phone and desktop widths before release.
+
+- 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.

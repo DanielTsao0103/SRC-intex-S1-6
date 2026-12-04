@@ -955,6 +955,21 @@ test('public tickers allow only selected verified gifts and an immutable delayed
   await initializeNumbers(db);
   assert.deepEqual(await readNumbers(), { version:baseline.version+1, values:update.values });
 
+  const report = { amount: 0, month: '2025-10', lowerBound: false };
+  const revised = { ...update, version: baseline.version + 1 };
+  for (const highlights of [null, [], { donations: report }, { paidEmployees: -1 },
+    { educationServices: { ...report, amount: -1 } }, { food_support: { ...report, month: '2025-13' } },
+    { microloans: { ...report, month: '2099-10' } }, { safe_water: { ...report, source: 'private' } }]) {
+    assert.equal((await publishNumbers(sessions.Admin, { ...revised, highlights })).status, 422);
+  }
+  const highlights = { educationServices: report, microloans: { ...report, amount: 21, lowerBound: true } };
+  assert.equal((await publishNumbers(sessions.Admin, { ...revised, highlights })).status, 200);
+  // A facts-only publication from an older client must preserve the dated reports.
+  assert.equal((await publishNumbers(sessions.Admin, { ...revised, version: revised.version + 1 })).status, 200);
+  assert.deepEqual(await readNumbers(), { version: revised.version + 2, values: update.values, highlights });
+  assert.equal((await publishNumbers(sessions.Admin, { ...revised, version: revised.version + 2, highlights: {} })).status, 200);
+  assert.deepEqual((await readNumbers()).highlights, {});
+
   const readPublic = async () => {
     const response = await request('GET', '/public/tickers');
     assert.equal(response.status, 200, await response.clone().text());

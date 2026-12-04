@@ -346,6 +346,10 @@ function EditorCanvas() {
     setFocused(false);
     setPanel('inspector');
   }
+  // One header serves every page, and it is stored with Home.
+  const sharedHeader = (draft: boolean) => pageId === 'home'
+    ? (draft ? page.draft : page.published).header
+    : (draft ? state.editor.home?.draft : state.editor.home?.published)?.header;
   function changeHeader(next?: PageHeader) {
     if (editable) changePage(pageId, doc => ({ ...doc, header: next }));
   }
@@ -948,8 +952,9 @@ function EditorCanvas() {
               ))}
             </select>
           </label>
-          <button type="button" className="button-secondary" disabled={!editable} aria-pressed={!!header}
-            onClick={() => { scrollSection(); selectHeader('login'); }}>Edit header</button>
+          <button type="button" className="button-secondary" disabled={!editable || pageId !== 'home'} aria-pressed={!!header}
+            title={pageId === 'home' ? 'Edit the header shown on every page' : 'The header is the same on every page. Open the Home page to edit it.'}
+            onClick={() => { scrollSection(); selectHeader('login'); }}>{pageId === 'home' ? 'Edit header' : 'Header: edit on Home'}</button>
           <PageTools
             hosted={hostedEditor}
             pageId={pageId}
@@ -1130,7 +1135,7 @@ function EditorCanvas() {
               <div>
                 <h3 className="compare-label">Before: live page</h3>
                 <PreviewFrame width={width} height={height}>
-                  <Layout pageHeader={page.published.header} path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
+                  <Layout pageHeader={sharedHeader(false)} path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
                     <RenderEditorPage id={pageId} document={page.published} />
                   </Layout>
                 </PreviewFrame>
@@ -1138,7 +1143,7 @@ function EditorCanvas() {
               <div>
                 <h3 className="compare-label">After: your changes</h3>
                 <PreviewFrame width={width} height={height}>
-                  <Layout pageHeader={page.draft.header} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+                  <Layout pageHeader={sharedHeader(true)} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
                     <RenderEditorPage id={pageId} document={page.draft} />
                   </Layout>
                 </PreviewFrame>
@@ -1180,7 +1185,7 @@ function EditorCanvas() {
                 editText,
               }}
             >
-              <Layout pageHeader={page.draft.header} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+              <Layout pageHeader={sharedHeader(true)} path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
                 <RenderEditorPage id={pageId} document={page.draft} />
               </Layout>
             </PreviewContext.Provider>

@@ -3,6 +3,7 @@ import { hostedEditor } from '../../editor/hosted';
 import { confirmDraftSignOut } from '../../editor/useDraftWarning';
 import { InquiryCounts } from './InquiryCounts';
 import { KpiOverview } from './KpiDashboard';
+import { SiteNumberPublication } from './SiteNumberPublication';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { roles, type DemoRole } from '../../fixtures/admin';
 import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
@@ -12,15 +13,16 @@ import { PendingFieldCount } from './PendingFieldCount';
 import { StartupsEditor } from './StartupsEditor';
 import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
+import { BrandPage } from './BrandPage';
 import { Control, Title } from './shared';
 import './admin.css';
 import './workspace.css';
 import { authMessage, currentUser, logout, subscribeAuth } from '../../data/authApi';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
 const navigation = [
-  { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['field-review', 'Field review']] },
-  { label: 'Publishing', links: [['content', 'Website editor'], ['startups', 'SR&C Startups'], ['consent', 'Image consent'], ['email', 'Email']] },
-  { label: 'Administration', links: [['employees', 'Employees & roles'], ['dashboard', 'KPI dashboard'], ['settings', 'Settings']] },
+  { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['email', 'Email'], ['field-review', 'Field review']] },
+  { label: 'Website', links: [['content', 'Website editor'], ['numbers', 'Website numbers'], ['startups', 'SR&C Startups'], ['consent', 'Image consent']] },
+  { label: 'Administration', links: [['dashboard', 'KPI dashboard'], ['employees', 'Employees & roles'], ['settings', 'Settings']] },
 ];
 
 function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; canReadVisits: boolean }) {
@@ -92,6 +94,7 @@ export function Admin({ route }: { route: Route }) {
   }, [signedInRole, state.role]);
 
   function showTool(slug: string): boolean {
+    if (slug === 'numbers') return liveInquiries && user?.role === 'Admin';
     if (slug === 'startups') return user?.role === 'Admin' || user?.role === 'Editor';
     if (!user) return true;
     if (slug === 'employees' || (hostedEditor && slug === 'consent')) return user.role === 'Admin';
@@ -153,6 +156,7 @@ export function Admin({ route }: { route: Route }) {
   else if (route.path === '/admin/email') page = <Email />;
   else if (route.path === '/admin/employees') page = <Employees />;
   else if (route.path === '/admin/dashboard') page = <Dashboard />;
+  else if (route.path === '/admin/numbers' && showTool('numbers')) page = <SiteNumberPublication />;
   else if (route.path === '/admin/settings' && task === 'account' && user) page = <>
     <a className="cta-link" href="#/admin/settings">Back to settings</a>
     <Title>My account</Title>
@@ -164,6 +168,7 @@ export function Admin({ route }: { route: Route }) {
     <button type="button" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
     {signOutError && <p role="alert">{signOutError}</p>}
   </>;
+  else if (route.path === '/admin/settings' && task === 'brand' && !(hostedEditor && user?.role === 'Viewer')) page = <BrandPage />;
   else if (route.path === '/admin/settings') page = <Settings website={task === 'website'} user={user} />;
   else page = <><Title>Page not found</Title><p>Unknown staff route.</p><a href="#/admin/home">Return to staff home</a></>;
   return <div className={`admin-shell staff-workspace-shell ${section === 'content' ? 'admin-editor-shell' : ''}`}>
@@ -177,7 +182,7 @@ export function Admin({ route }: { route: Route }) {
       </div>
       <div id="admin-nav-content" className="admin-nav-content" data-open={navOpen}>
         <nav aria-label="Admin navigation">{navigation.map(group =>
-          <div className="workspace-group" key={group.label}>
+          group.links.some(([slug]) => showTool(slug)) && <div className="workspace-group" key={group.label}>
             <p className="workspace-group-label">{group.label}</p>
             {group.links.filter(([slug]) => showTool(slug)).map(([slug, label]) => <a key={slug} href={`#/admin/${slug}`}
               aria-current={section === slug ? 'page' : undefined} onClick={() => {

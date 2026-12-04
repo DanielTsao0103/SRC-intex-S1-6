@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { currentUser } from '../../data/authApi';
 import { FinancialOverview, MeasurementTickers } from './MeasurementTickers';
+import { WebsiteKpis } from './SiteNumberPublication';
 import { useDemoState } from '../../demo/state';
 import { InquiryCharts } from './InquiryCharts';
 import { liveInquiries } from '../../data/inquiryApi';
@@ -89,19 +90,22 @@ export function KpiOverview() {
 
 export function KpiDashboard() {
   const demo = useDemoState();
+  const canPublish = liveInquiries && currentUser()?.role === 'Admin';
   return <div className="kpi-dashboard">
     <div className="kpi-snapshot">
-      <Title>KPI dashboard</Title>
+      <div className="workspace-heading"><Title>KPI dashboard</Title>
+        {canPublish && <a href="#/admin/numbers">Website numbers →</a>}
+      </div>
       <InquiryCounts autoRefresh>{counts => <InquiryCharts counts={counts} />}</InquiryCounts>
-      {liveInquiries && currentUser()?.role === 'Admin' && <MeasurementTickers />}
+      {canPublish && <><MeasurementTickers /><WebsiteKpis /></>}
       {!liveInquiries && demo.role === 'Admin' && <section className="kpi-panel kpi-donations">
         <FinancialOverview demo />
       </section>}
     </div>
-    <details className="workspace-experiment">
+    {!liveInquiries && <details className="workspace-experiment">
       <summary>Preview funding and impact charts</summary>
       <ImpactPreview />
-    </details>
+    </details>}
   </div>;
 }
 

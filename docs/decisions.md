@@ -1,5 +1,23 @@
 # Decision register
 
+**Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
+**Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+## Mobile menu release completed · December 4 UTC
+
+**Verified result.** Daniel authorized the release after the QA-only hold. PR #122 is merged and its AWS release passed. Live Chromium/WebKit checks confirmed the dropdown clears the body-portaled logo and retains scrollable full-size items. Trello synchronization is verified; the prior block is resolved. No requirement, database or infrastructure change. [Release evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Confirmed decision · December 4 UTC.** Daniel requested finishing the Field test sequence before changing the People served validation message. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
+## Mobile menu release authorization
+
+**Confirmed by Daniel.** Update the matching Trello card, then merge and deploy the mobile fix. This supersedes the earlier QA-only restriction for PR #122. Preserve the existing deployment gates and verify the hosted menu after release. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+## December 3 Mountain time · Mobile QA without deployment
+
+**Confirmed direction from Daniel.** QA and fix the mobile public site, especially the animated Home logo overlapping the dropdown; his correction excludes deployment. **Implementation choice:** raise the open menu's stacking context, retain closed-menu animation, and keep short-screen menu items scrollable without shrinking. Browser checks passed locally; review and release are separate. [Evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 4 UTC · Website photo reuse
 
 **Confirmed decision.** Daniel confirmed SR&C consent for sitewide reuse of the existing supplied website photos. This supersedes draft-only treatment of those photos and the automatic landscape replacement option. New uploads retain their approval rules. A withdrawn file stays unavailable. Header controls belong to the edited page and a move between pages edits two drafts, each with its own publication. [Evidence](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
@@ -1138,6 +1156,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Daniel/team refinement for PUB02.** Daniel requested a cleaner public page. Build on [Ivy’s design](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) with a general business class photo in the introduction. Only photos assigned in the startup manager illustrate a specific project. Read pilot numbers from the saved status so reordering never mislabels a project. Keep the potential partnership visibly unconfirmed. The [existing publication rules](#december-4-utc--startup-profiles-and-public-placement) still apply.
 
+## December 4 UTC — Restore the Startups layout
+
+**Confirmed correction from Daniel for PUB02.** This supersedes the [photo-led layout](#december-4-utc--startups-page-layout). Use [Ivy’s PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) as the visual baseline. Keep her copy, page order, numbered blue pilot cards, updates, arches and closing link. Refine spacing, readable text and phone fit. Staff can still assign project photos and move listings. See [verification](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration).
+
 ## December 4 UTC — Safe Field updates
 
 **Daniel request.** Update the web and installed Field apps automatically while preserving records. **Assistant implementation.** Separate activation of the verified offline files from reloading the screen. A busy editor, sign-in, recovery or review stays open. The next safe Records screen uses the new version. Preserve the encrypted database and queue identities. Keep archived, training and unmapped projects out of operational choices. Show aggregate diagnostics only to an authorized Admin on manual refresh.
@@ -1150,3 +1172,30 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## December 3 — Staff form save hierarchy
 
 **Confirmed decision, Daniel; CRM01/CRM02/CRM04.** Use one blue Save changes button at the bottom of the inquiry form. Save all pending fields together and use red outlined destructive actions across related staff screens. Keep archive confirmation, separate AI approval/sending, ownership rules and audit history. **Implementation choice.** Extend PATCH additively with a `changes` object, a whole-form idempotency receipt and atomic rollback. Explicit owner/status choices win over implicit note claiming. No schema migration. [Evidence and release limits](handoffs/2026-12-03-staff-form-save.md).
+## December 3 Field review inbox
+
+**Confirmed decision from Daniel, FLD06.** Replace the Pending only / All entries filter with Pending, Approved, Needs correction and Published. Keep [immediate selection](#december-3-direct-field-review-selection). After a confirmed decision show the entry number and destination, reload the filtered queue and open the next entry. **Implementation choice.** Keep the required reason, independent review, consent verification and separate Admin release. Published follows the live release even when another version is under review. See [verification](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox).
+
+## December 3 Field release controls
+
+**Confirmed clarification.** Daniel meant the release button overlapped the text box. Preserve its wording and place actions below the inputs. **Implementation choice.** Separately, suggest an editable public province from the saved GPS fix. Never publish automatically or send private GPS to a geocoder. [Map and limitations](field-app-guide.md#gps-suggestions-for-public-release).
+
+**December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review inbox](#december-3-field-review-inbox) and [release controls](#december-3-field-release-controls). [AWS verification](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live) records read-only production checks. Publishing an entry still requires explicit Admin action.
+
+## December 4 UTC — Field review button colors
+
+**Daniel/team decision.** Daniel requested blue for the main path and gray for secondary actions. Use the staff primary blue for verification, approval, public release and retry. Keep navigation, inspection, rejection and withdrawal neutral. The active tab has a pale blue fill and underline. The decision rules and explicit public release remain unchanged.
+
+## December 4 UTC — Direct Field name entry
+
+**Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
+
+**December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
+
+## December 4 UTC — Website KPI controls
+
+**Daniel request · CMS01, PUB03 and PUB04.** Staff need automatic public numbers, manual changes and simpler admin navigation. **Implementation choice for review.** Store dated staff figures in versioned website content and show the underlying KPI separately in Admin. Selecting Automatic follows the current released data again. Preserve report calculations, withdrawal rules and private planning inputs. [Procedure and evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Daniel correction.** All three Home columns need prominent numbers above their captions. **Implementation choice for review.** Replace empty field messages with [corresponding dated Impact figures](handoffs/2026-12-03-report-impact.md#homepage-figures) when available. Preserve the actual measure, source, date and minimum sign. Released zeroes take priority over dated figures. A failed request cannot establish an empty count.
+
+**Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.

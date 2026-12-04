@@ -6,23 +6,26 @@ const base = import.meta.env.BASE_URL;
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
-/** Keep the existing title layer and saved overrides when the template uses artwork. */
+/**
+ * The big hero logo. Moving, resizing or restyling it in the editor never switches the fade off: the animation always
+ * starts from wherever the logo now sits and ends in the header logo spot. Only a custom motion path, hidden logo or
+ * typed text replaces the fade, because those are deliberate choices.
+ */
 export function HeroLogo() {
   const title = useContext(SectionContext)?.elements?.['hero-wordmark'];
-  const inspect = useContext(PreviewContext)?.inspect;
+  const inspect = !!useContext(PreviewContext)?.inspect;
+  const selected = useContext(PreviewContext)?.element === 'hero-wordmark';
   if (title?.text !== undefined) {
     return <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">
       Solomon Rise and Care
     </EditableElement>;
   }
-  // A fixed overlay would detach from the layer while dragging or playing custom motion. A saved size or position
-  // alone keeps the scroll animation: the slot below takes those values and the moving copy starts from its box.
-  if (inspect || title?.motion || title?.hidden) {
+  if (title?.motion || title?.hidden) {
     return <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care">
       <img className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />
     </EditableElement>;
   }
-  return <AnimatedLogo />;
+  return <AnimatedLogo inspect={inspect} selected={selected} />;
 }
 
 /**
@@ -30,17 +33,38 @@ export function HeroLogo() {
  * hero, then it shrinks and glides up into the small header logo spot. The header's own small logo is hidden on the
  * home page (class `morph-logo-active`) so there is only ever one logo on screen.
  */
-function AnimatedLogo() {
-  const slot = useRef<HTMLElement>(null);
+function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boolean }) {
+  // The slot is the editable logo. Its saved position and size are the start of the animation.
+  const marker = useRef<HTMLSpanElement>(null);
+  const slot = useRef<HTMLElement | null>(null);
+  const [path, setPath] = useState<{ x1: number; y1: number; x2: number; y2: number; r: number } | null>(null);
   const fly = useRef<HTMLAnchorElement>(null);
   const word = useRef<HTMLImageElement>(null);
   const icon = useRef<HTMLImageElement>(null);
   // The moving logo is placed on the page body (of whichever document we are in) so the header fade cannot cover it.
   const [host, setHost] = useState<HTMLElement | null>(null);
-  useEffect(() => { setHost(slot.current!.ownerDocument.body); }, []);
+  useEffect(() => {
+    slot.current = marker.current!.previousElementSibling as HTMLElement;
+    setHost(marker.current!.ownerDocument.body);
+  }, []);
+
+  // In the editor, show where the logo will travel while it is selected.
+  useEffect(() => {
+    if (!host || !inspect || !selected) { setPath(null); return; }
+    const doc = host.ownerDocument;
+    const measure = () => {
+      const box = slot.current, target = doc.querySelector('.site-bar .bar-logo');
+      if (!box || !target) return;
+      const s = box.getBoundingClientRect(), t = target.getBoundingClientRect();
+      setPath({ x1: s.left + s.width / 2, y1: s.top + s.height / 2, x2: t.left + t.width / 2, y2: t.top + t.height / 2, r: Math.min(t.width, t.height) / 2 });
+    };
+    measure();
+    const timer = doc.defaultView!.setInterval(measure, 150);
+    return () => doc.defaultView!.clearInterval(timer);
+  }, [host, inspect, selected]);
 
   useEffect(() => {
-    if (!host) return;
+    if (!host || inspect) return;
     // Preview frames have their own header and scroll position.
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;
@@ -75,11 +99,18 @@ function AnimatedLogo() {
       window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule);
       window.clearTimeout(late); if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [host]);
+  }, [host, inspect]);
 
   return <>
-    <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care" aria-hidden="true" ref={slot} />
-    {host && createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
+    <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care" aria-hidden={inspect ? undefined : 'true'}>
+      {inspect && <img className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />}
+    </EditableElement>
+    <span ref={marker} hidden />
+    {host && inspect && path && createPortal(<svg className="hero-logo-path" aria-hidden="true" width="100%" height="100%">
+      <line x1={path.x1} y1={path.y1} x2={path.x2} y2={path.y2} />
+      <circle cx={path.x2} cy={path.y2} r={path.r + 4} />
+    </svg>, host)}
+    {host && !inspect && createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
       <img ref={word} className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" width="1600" height="688" />
       <img ref={icon} className="hero-logo-icon" src={`${base}brand/src-logo.png`} alt="" aria-hidden="true" style={{ opacity: 0 }} />
     </a>, host)}

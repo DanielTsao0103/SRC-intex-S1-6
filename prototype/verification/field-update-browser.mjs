@@ -43,7 +43,8 @@ try {
   const release=()=>page.locator('meta[name=fixture-release]').getAttribute('content');
   const newVisit=async text=>{
     await button('New entry').click();
-    await page.locator('#entry-project').selectOption('project:12');
+    await page.getByLabel('Project name',{exact:true}).fill('Test garden');
+    await page.locator('#entry-pillar').selectOption('EDU');
     await page.getByText(/Location captured · device accuracy/).waitFor();
     await note.fill(text);
   };
@@ -55,7 +56,7 @@ try {
   await page.getByText('Queued offline.',{exact:true}).waitFor();
   await records();
   await newVisit('Synthetic private draft');
-  await button('Enter a new name').click();
+  assert.equal(await button('Enter a new name').count(),0);
   const projectName=page.getByLabel('Project name',{exact:true});
   await projectName.fill('   ');
   await page.locator('#entry-pillar').selectOption('BASIC');

@@ -69,7 +69,7 @@ export function HeaderInspector({ selected, header, settings, breakpoint, select
           <option value="column-reverse">Stacked, login below</option>
         </select>
       </label>
-      <p className="editor-hint">Drag left or right to put buttons side by side. Drag up or down to stack them. Changes apply to this page.</p>
+      <p className="editor-hint">Drag left or right to put buttons side by side. Drag up or down to stack them. Changes apply to every page once Home is published.</p>
       {item?.hidden ? <button className="button-secondary" onClick={() => set({hidden:undefined})}>Restore button</button> : <>
         <label className="editor-field">Element text
           <input maxLength={40} value={text} aria-invalid={!text.trim()} onChange={e => set({text:e.target.value})} />

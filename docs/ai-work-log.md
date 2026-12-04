@@ -25,6 +25,28 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Supersedes / follows up: entry ID or Not applicable
 ```
 
+## 2026-12-04T05:45:00Z — ivy — mobile-header-spacing
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/mobile-header-space (pushed to main)
+- Request summary: On phones, add space above inner page headings, rebuild the header order, remove the white box behind the footer logo, and make animations feel less laggy.
+- Classification: verified result for the checks listed below
+- Changes or new knowledge: At 700px and below, inner page heroes get 96px top padding (about 45px clear of the header buttons) and SR&C Startups gets 20px. At 600px and below the header reads logo, log in, work with us, menu from left to right, with no change on tablet or desktop. The footer logo no longer sits in a white box. On phones, section reveals and the hero intro now take about 350 to 400ms with a 14px rise instead of 900ms and 40px, card rows no longer stagger, the stock Home mission slide-in is skipped (a path an editor sets still plays), and the partner logo strip shows in place instead of drifting.
+- Decision and concise rationale: CSS and one small motion check only, so editor documents and the database are untouched. Reduced-motion users already had these animations off.
+- Sources / evidence: prototype/src/styles/cirro.css, sitePictures.css, collaborators.css, editor/elementMotion.ts.
+- Files / current documents updated: cirro.css, sitePictures.css, collaborators.css, elementMotion.ts, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc and npm run verify pass. Headless browser checks at 390 and 360 pixel widths confirmed the header order, a consistent heading gap on every public inner page, no sideways scroll on Home, a still partner strip and an in-place mission video. The footer logo itself was not rendered locally because the demo build shows the text name, so the white box removal is checked by the CSS rule only. Animation smoothness was not measured on a real phone.
+
+## 2026-12-04T04:30:00Z — ivy — logo-fade-and-shared-header
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/logo-fade (pushed to main)
+- Request summary: Stop editor changes from breaking the home hero logo fade, and make header changes apply to every page.
+- Classification: verified result for the checks listed below
+- Changes or new knowledge: The hero logo previously fell back to a static logo whenever any edit was saved on it. It now always animates from wherever the logo sits (its saved position and size) into the header logo spot, and the editor draws a dashed path to the header while the logo is selected. A custom motion path, a hidden logo or typed text still replace the fade on purpose. The header (button order, labels, links) is now shared: it is stored with the Home page, Edit header is only available on Home, and every public page and editor preview shows Home's header. The public pages endpoint returns the published Home header as `homeHeader`. Per-page headers saved earlier on other pages are no longer shown.
+- Decision and concise rationale: Stored the shared header on Home so the existing page save and publish flow is unchanged. The scroll animation stays Home only.
+- Sources / evidence: prototype/src/components/HeroLogo.tsx, app/Layout.tsx, app/App.tsx, editor/VisualEditor.tsx, deploy/beanstalk/editor.mjs.
+- Files / current documents updated: HeroLogo.tsx, cirro.css, Layout.tsx, App.tsx, hosted.ts, VisualEditor.tsx, HeaderInspector.tsx, editor.mjs, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc and npm run verify pass. Headless browser checks confirmed the fade runs on public Home, still runs after moving the logo in the editor, the path shows in the editor, and a header arrangement published from Home appears on About and a pillar page. The hosted server change (SQL and response field) is covered only by CI, not run locally.
+
 ## 2026-12-03T23:00:00Z — ivy — editor-simple-tools
 - Requester / owner / AI tool: Ivy / Ivy / Claude
 - Branch / commit or PR: ivy/editor-simple-tools (local, not pushed)
@@ -2888,6 +2910,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
 
+## 2026-12-04T03:30:38Z-daniel-website-kpi-controls
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested automatic and manual website figures plus a walkthrough and simpler staff experience. The [implementation decision](decisions.md#december-4-utc--website-kpi-controls) and [requirements](prototype/requirements-inventory.md#f-admin-crm-cms-and-consent) keep the KPI and the dated public statement distinct. Changes span the Beanstalk numbers router and integration test, prototype data and layout, Home and Impact templates, admin routes and styles, and the browser publication check.
+
+**Verified locally.** [Procedure and test evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) · [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted acceptance. Automatic approval review blocked access to the private [candidate Trello card](https://trello.com/c/HgSxLqlB). Verify ownership before posting this pending update.
+
+> Dec 3. I tested the new Website numbers page locally. Staff can find a number, preview a change and switch back to automatic updates. The same total appeared on the dashboard and Home. I checked all ten admin screens on desktop and phone sizes. Next we need team review and a check on the hosted site.
+
 ## 2026-12-04T03:41:31Z-seth-photo-register-release-approval
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
@@ -2952,3 +2982,159 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified.** TypeScript, all 30 frontend suites on the final patch, 13 PostgreSQL tests on a fresh temporary database including atomic rollback/idempotency and explicit unassignment, and Chromium at 1280/320 pixels including HTTP 503 recovery and persisted fields. The final frontend rerun passed all 30 suites. Reusing the already populated disposable database first caused expected fixture-baseline failures; reinstalling only that disposable database restored a clean 13/13 pass. No real data or live writes.
 
 **Review handoff.** Commit `474151d` is pushed in [PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118). The GitHub connector returned 403 for PR creation; the configured GitHub CLI created it successfully. **Remaining.** Implementation pending review/deployment; no AWS or migration change. Automatic approval review rejected reading the private Trello card because trusted request scope did not explicitly include it; no board mutation. Exact pending update and ownership recheck are in the handoff. Daniel/team owns review and hosted acceptance.
+## 2026-12-04T04:33:00Z-daniel-field-inbox
+
+**Confirmed decision.** Daniel asked Codex on `codex/field-review-inbox` to make both decisions visibly effective, organize work into four tabs and advance without a manual refresh. The old controls silently disabled on an empty reason, placed feedback below the article and refreshed only the detail. [Decision](decisions.md#december-3-field-review-inbox) · [Status](status.md#december-3-field-review-inbox).
+
+**Original client and team scope.** The [brief](sources/2026-12-01/brief.txt#L69-L75) and FLD06 require reviewed evidence. The tabs are Daniel's requested workflow. A separate grading rubric was unavailable. ReviewWorkspace and its styles now identify blockers, validate a reason, show failures and confirm the saved destination. The [field API](backend/field-records-api.md) filters before pagination and uses the actual released revision for Published. The [staff guide](field-app-guide.md#staff-and-administrators) distinguishes approval from publication. No schema or privilege changes.
+
+**Verified locally.** All 30 frontend suites, TypeScript, both builds and fieldWorkflow.integration.test.mjs passed. field-review-feedback.py exercised synthetic decisions, a conflict, empty states and navigation at 320, 390 and 1280 CSS pixels. field-native-complete.mjs used desktop Chrome, a simulated provider label, separate fixture accounts and disposable PostgreSQL. Ten offline photo entries synced. Consent verification, approval and rejection advanced correctly and both reasons persisted across reload and database readback. Final spacing and copy changes passed the responsive test and rebuild. No live writes, physical-device or Lighthouse claims. Team review and Daniel's deployment decision remain open.
+
+## 2026-12-04T04:38:37Z-daniel-field-update-release
+
+**Daniel · Codex · codex/field-safe-updates → main.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) merged as 8761fa9 after [four passing checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47265981430). That package was superseded. [AWS run 47266767075](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266767075) shipped the same Field files as gh-47351a1ccfa5bf33ee50237b325978662c45dc50-47266767075-1 on intex-web in us-west-1. Health, database and staff checks passed. No Field migration or live test inserts. Rollback if necessary by redeploying gh-f5b3139b5fb2bf5e1afaf49ca86d1aaf82d9337a-47265869378-1 and verifying readiness. No rollback performed.
+
+**Verified result.** At 04:38 UTC a read-only Admin summary showed exactly one operational project and no businesses or hidden assignments. [Status](status.md#december-4-utc--automatic-field-updates-live) · [Guide](field-app-guide.md#automatic-field-updates) · [Decision](decisions.md#typed-field-names). Two signed-out Chrome checks confirmed HTTP 200, matching document and worker integrity, the new name and update code, and offline reopening without page errors. Synthetic local tests exercised authenticated creation and preservation across update. Daniel and Field owner to verify the installed Android upgrade. A legacy tab may need one saved-work reload while online.
+
+## 2026-12-04T04:38:45Z-daniel-startups-layout-release
+
+**Verified release.** Daniel asked Codex to refine the public Startups page. [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) passed all four [checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266511395) and merged at `47351a1ccfa5bf33ee50237b325978662c45dc50`. [Run 47266767075](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266767075) deployed `gh-47351a1ccfa5bf33ee50237b325978662c45dc50-47266767075-1` to intex-web in us-west-1. Two consecutive Green checks confirmed database and staff readiness. This update on `daniel/startups-layout-release` records the [status](status.md#december-4-utc--startups-page-layout) for the [layout decision](decisions.md#december-4-utc--startups-page-layout).
+
+**Visitor checks.** Fresh Chrome sessions at 320, 390, 768, 1024, 1366 and 1440 CSS pixels loaded the credited class photo, two planned pilots, three updates and the unconfirmed HER Project without horizontal overflow or page errors. Tab and Enter reached the HTTPS form with Business selected. No inquiry was submitted. The public API still returned version 1 and six entries. Lighthouse mobile accessibility scored 100 and total transfer was 800 KiB. [Local checks and limits](#2026-12-04t042025z-daniel-startups-layout) include synthetic staff edits. The local preview also covered an empty list, recovery from a failed read and eight photos on one profile. Physical phone, screen reader and slow 3G testing remain open.
+
+**Recovery.** No migration, startup content write or permission change. The previous Beanstalk version was `gh-f5b3139b5fb2bf5e1afaf49ca86d1aaf82d9337a-47265869378-1`. Check for later releases before restoring it. Preserve all content revisions.
+
+## 2026-12-04T04:41:50Z-daniel-release-spacing
+
+**Confirmed clarification.** Daniel asked Codex on `codex/field-review-inbox` to fix overlap below the release text box and asked why GPS did not identify the province. [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) retains the original button text. ReviewWorkspace and review-queue.css give actions their own wrapping row. Separately, province.ts and solomonProvinces.json suggest an editable province locally and leave uncertain matches blank. [Decision](decisions.md#december-3-field-release-controls) · [Sources](field-app-guide.md#gps-suggestions-for-public-release) · [Status](status.md).
+
+**Verified result.** All 31 frontend suites passed including field-province-checks.mjs. TypeScript and both connected builds passed. Desktop Chrome at 320, 390, 768 and 1280 CSS pixels measured 18.39 CSS pixels between the summary and button on Approved and Published with no photo. field-review-feedback.py checked spacing with photo controls, manual overrides across tab changes and a synthetic release payload without coordinates. No live writes, physical device test, migration or deployment. Team review pending.
+
+## 2026-12-04T04:50:46Z-daniel-startups-restoration
+
+**Confirmed correction.** Daniel rejected the visual changes in [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) and asked Codex to refine the previous version. On [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) from `daniel/restore-startups`, restored the public Startups component and story styles from [Ivy’s PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114). The original text, numbered cards, update grid, paired arches and closing inquiry link are back. The introduction no longer adds a photo or illustrations. The restored page keeps the empty and loading states. The yellow number comes from the saved status so a change of order cannot renumber a pilot. See [decision](decisions.md#december-4-utc--restore-the-startups-layout), [scope](prototype/requirements-inventory.md#december-3-2026--src-startups), [status](status.md#december-4-utc--startups-page-layout) and [business profiles card](https://trello.com/c/0MRaGMvw).
+
+**Verified locally.** All 30 frontend suites and the connected build passed before syncing the concurrent Field changes. The original mobile heading started at 59 CSS pixels under an 84-pixel header. The revised heading starts at 112. Chrome verified clearance, no horizontal overflow, both pilots, the unconfirmed HER Project and the business inquiry at 320, 390, 768, 900, 1050, 1366 and 1440 pixels. The updated browser test covered private save, dated counts, photo order, live stage movement and removal using disposable PostgreSQL. No staff workflow or database change. Daniel/Codex to verify the hosted release. Retain the prior healthy application version for rollback. No physical phone or screen reader check.
+
+## 2026-12-04T04:51:07Z-daniel-field-stale-tab
+
+**Verified result.** Daniel reported the missing project or business update. Codex checked the signed-in desktop tab against the deployed form on main at ac20630. The empty form lacked Enter a new name. Returning to Records, reloading once online and opening New entry exposed the button before Pillar. School Fee Support remained the only saved choice. No storage clearing, submission, code change or release. [Guide](field-app-guide.md#automatic-field-updates) · [Status](status.md). Daniel reported Android offline reopening and local GPS/photo draft success. Android upgrade confirmation remains with Daniel.
+
+## 2026-12-04T04:58:45Z-daniel-field-inbox-live
+
+**Confirmed decision.** Daniel requested deployment of the [inbox](#2026-12-04t043300z-daniel-field-inbox) and [release controls](#2026-12-04t044150z-daniel-release-spacing). Codex merged [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) to main at `ac20630` with an identical tree to tested head `f0c2355`. Handoff on `codex/field-inbox-release` updates [status](status.md) and [decisions](decisions.md).
+
+**Verified result.** [Run 47269316197](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269316197) passed frontend, PostgreSQL, package and startup checks and deployed `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` to Elastic Beanstalk intex-web. Health recovered from Red to two consecutive Green readings with database and staff ready. No migration. Prior version `gh-cd9016d74610f7477f0763d515b88056958532d1-47267859157-1` is the rollback reference. Check later releases before reverting.
+
+**Live check.** The signed-in Pending queue opened its first entry and switched directly to entry 6. Approved, Needs correction and Published returned their empty states. No production decisions or publications. The release form and write paths were tested with synthetic data. No deployment blocker remains.
+
+## 2026-12-04T05:04:20Z-daniel-review-buttons
+
+**Confirmed request.** Daniel asked Codex on `codex/field-review-button-hierarchy` to distinguish the main path in blue from secondary actions on Field review. ReviewWorkspace.tsx and review-queue.css now reserve solid blue for primary steps and use gray for secondary controls. The selected tab uses a lighter fill and underline. Previous and Next share a row on narrow phones. [Decision](decisions.md#december-4-utc--field-review-button-colors) · [Status](status.md#december-4-utc--field-review-button-colors).
+
+**Verified locally.** TypeScript, both connected builds and field-review-feedback.py passed. Synthetic desktop Chrome checks at 320, 390, 768 and 1280 CSS pixels verified button colors, minimum 44 px target heights and no horizontal overflow on Pending and Published. No production writes, database changes or physical-device testing. Team review and deployment remain pending.
+
+## 2026-12-04T05:06:10Z-daniel-startups-restoration-release
+
+**Verified release.** Daniel asked Codex to [restore Ivy’s layout](#2026-12-04t045046z-daniel-startups-restoration) and refine the spacing. [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) merged as `58158a1` after all four [checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269671509) passed. [Run 47270041172](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47270041172) deployed `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1` to Elastic Beanstalk intex-web in us-west-1. Two consecutive checks returned green with database and staff readiness. The branch `daniel/startups-restoration-release` records this result in the [status](status.md#december-4-utc--startups-page-layout) and closes the [layout decision](decisions.md#december-4-utc--restore-the-startups-layout).
+
+**Live checks.** Chrome at 320, 390, 768, 900, 1050, 1366 and 1440 CSS pixels showed a clear title below the navigation and no horizontal overflow. The published API returned six records at version 1. Both numbered pilots, three updates and the unconfirmed HER Project appeared. Keyboard activation of the closing link opened the business inquiry form. No inquiry was sent. Mobile Lighthouse scored 100 for accessibility with 676 KiB transferred. Physical phone, screen reader and slow 3G testing remain unverified.
+
+**Rollback.** No migration or production content change. If a rollback is needed, Daniel should check for later deployments before redeploying the previous version `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` and repeating the readiness and visitor checks.
+
+## 2026-12-04T05:10:27Z-daniel-field-direct-name
+
+**Confirmed decision.** Daniel asked Codex to remove the initial saved-list step. On codex/field-direct-name, EntryForm and model now open directly on Project name, retain existing references and show matching IDs after typing. This avoids an extra tap while preserving same-name disambiguation. [Decision](decisions.md#december-4-utc--direct-field-name-entry) · [Status](status.md#december-4-utc--direct-field-name-entry) · [Guide](field-app-guide.md#field-users) · [Acceptance](backend/field-acceptance.md).
+
+**Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
+
+## 2026-12-04T05:13:53Z-daniel-homepage-figures
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel’s screenshot showed three captions without numbers. He requested a number above each one. The [implementation choice](decisions.md#december-4-utc--website-kpi-controls) extends the local KPI controls in `0ef901a`. Home, Cirro styles, the shared site numbers module, CMS import, Admin dashboard and Website numbers preview now pair each available value with the correct measure. [PUB03 evidence](prototype/requirements-inventory.md) and AGENTS.md capture the correction.
+
+**Verified locally.** The [handoff and browser regression](handoffs/2026-12-03-report-impact.md#homepage-figures) cover four viewport widths, two PostgreSQL fixtures, manual publication and restoration, a simulated zero and the import check. [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted checks. No shared data or deployment changed.
+
+## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
+
+**Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
+
+**Verified result.** The body-portaled logo at layer 40 covered the dropdown inside header layer 20. The fix raises only the open header, uses its measured menu height and prevents shrinking menu items. The unchanged live site fails the behavioral regression on a covered Accountability link. The revised local site passed all 29 frontend suites and production builds, 16 Chromium/WebKit viewport combinations at four scroll positions, and 40 public-route/browser/width checks. No production writes. [QA, sources, commands and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Affected files and current documents.** `prototype/src/styles/cirro.css`, `prototype/verification/mobile-navigation.py`, this log, [status](status.md), [decisions](decisions.md), AGENTS lessons and the linked handoff. Evidence came from current source and read-only published AWS content. Physical phones, screen readers, full WCAG and slow-3G testing remain outside this pass. No original requirement changed.
+
+**Remaining work/owner.** Daniel/team review the PR before a separately authorized release. A merge would trigger AWS deployment, so no merge or deployment was performed. Automatic approval review blocked the private Trello board as unrelated to this QA request; ownership and save could not be verified. The exact pending update is saved in the handoff and remains unsynced.
+
+## 2026-12-04T05:20:12Z-daniel-review-buttons-live
+
+**Confirmed decision.** Daniel requested deployment of the [Field review button changes](#2026-12-04t050420z-daniel-review-buttons). Codex merged [PR #120](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/120) as `2c5d656`. This release handoff on `codex/field-buttons-release` updates [status](status.md) and [decisions](decisions.md).
+
+**Verified result.** The [successor run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47271930460) contained identical ReviewWorkspace and review-queue styles. Frontend, PostgreSQL, packaging and startup checks passed. Elastic Beanstalk intex-web deployed `gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1` with two consecutive Green checks and database and staff ready. The live readiness endpoint returned ready. Chrome ran field-review-feedback.py against a local copy of the deployed HTML with synthetic responses at 320, 390 and 1280 CSS pixels. Primary and secondary colors, navigation and release spacing passed. No production decisions or schema changes. No outstanding release action. Check intervening versions before rolling back to `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1`.
+
+## 2026-12-04T05:27:00Z-daniel-field-direct-live
+
+**Verified result.** Daniel requested deployment of the latest Field work. Codex merged [PR #121](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/121) from codex/field-direct-name to main after four checks passed. This delivers [direct name entry](decisions.md#december-4-utc--direct-field-name-entry) without an initial saved-list step. [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47272681594) deployed gh-08b5cf5df7a6f39b34f57e68435d68e4a926ec1d-47272681594-1 to intex-web in us-west-1. Upload, stable health, database and staff setup passed. No migration. Before rollback check for subsequent releases, then redeploy gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1 if appropriate and repeat readiness and offline checks.
+
+**Evidence.** The merged build passed 21 local checks across shell, login, update and queue tests. During rotation one page and worker came from different releases. After completion two clean desktop Chrome sessions passed [live checks](backend/field-acceptance.md#direct-name-release-verification) with matching hashes. [Status](status.md#field-direct-name-release) supersedes the pending release note. Daniel still needs to confirm a physical Android upgrade.
+
+## 2026-12-04T05:27:14Z-daniel-mobile-release-authorization
+
+**Confirmed decision.** Daniel explicitly authorized updating his Trello card, then merging and deploying PR #122. This supersedes the earlier QA-only release hold. On `daniel/mobile-homepage-qa`, Codex synchronized current main `43964ed`, preserving both work-log additions and all concurrent team changes.
+
+**Verified Trello update.** Daniel owns [website QA card #76](https://trello.com/c/7wWd6kNf). Saved the local verification results, PR link, release authorization and remaining physical-phone/screen-reader limits; Trello displayed Comment added successfully. Its existing Accepted by Product Owner list and membership were preserved. The previous access rejection is resolved by explicit authorization.
+
+**Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+
+## 2026-12-04T05:45:15Z-daniel-field-android-3ab
+
+**Daniel’s test report · Codex · main.** Daniel confirmed 3A passed and all 3B cases behaved as expected except the misleading whole-number message for `999999999999`. The value was rejected. No independent reproduction or maximum confirmed. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel will continue with 3C. Defer wording changes until testing finishes, then check the actual count limit before choosing the message. Documentation only, no app change. Verified the diff and links.
+
+## 2026-12-04T05:46:54Z-daniel-mobile-menu-live
+
+**Owner/request/tool/branch.** Daniel explicitly authorized updating his Trello card, then merging and deploying the mobile fix. Codex synchronized concurrent team source, resolved append-only log conflicts by retaining both records, verified the eight-line CSS delta and used `daniel/mobile-homepage-qa` for [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122). This documentation-only receipt is on `daniel/mobile-release-record` from current main `273d9f4`.
+
+**Verified release.** All four PR gates passed at `f902d78`; the synchronized local browser matrix passed all 16 cases. PR #122 merged as `a989ab2`. [Run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) passed frontend, PostgreSQL, ZIP and packaged-startup gates, then deployed `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. Exact-version Ready/Green, database and staff readiness passed twice at 05:43:49/05:44:00 UTC; AWS plugin readback confirmed the version and health. No migration or production content writes. [Current status](status.md#mobile-menu-fix-deployed--december-3-mountain-time) · [Decision](decisions.md#mobile-menu-release-completed--december-4-utc) · [Full handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Live verification.** Normal visitor requests passed 16 Chromium/WebKit viewport combinations and 40 public-page combinations. Monitoring captured 1,476 HTTP samples and 172 browser rounds without sampled failures from 05:27:44.877 to 05:44:15.136 UTC; the own-release interval contains 633 HTTP samples and 74 browser rounds. Earlier queued releases are included only in the wider count. No continuous-availability guarantee or physical-device, screen-reader, full WCAG or slow-3G certification. Evidence files remain in Daniel's `output/mobile-homepage-release-2026-12-03/`.
+
+**Trello and recovery.** Verified Daniel owns [QA card #76](https://trello.com/c/7wWd6kNf); pre-release and final live comments saved successfully. Existing acceptance status and membership preserved. Previous access block resolved. The preflight rollback version is `gh-43964edc305620036c9a51c3d7b1a4fdaa17cd49-47273340624-1`; check for later deployments before any recovery. No rollback performed. No remaining release action; physical-device and human accessibility acceptance stay with Daniel/team.
+
+## 2026-12-04T05:50:51Z-daniel-field-android-3c
+
+**Daniel’s Android report · Codex · main.** Test 3C accepted unusual characters. Indentation looked wrong and Notes repeatedly lost focus after typing paused. Daniel had to tap again to resume. Neither issue independently reproduced. Cause unknown. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel continues with 3D before any fixes. After testing, investigate focus loss and indentation separately. Documentation only. Checked diff and relative links.
+
+## 2026-12-04T05:51:56Z-daniel-field-android-3d
+
+**Daniel’s Android report · Codex · main.** 3D passed the submission-blocking check with a blank photo description. No independent reproduction or confirmation of the specific validation message. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel continues with 3E under the existing [testing-first decision](decisions.md). Documentation only. Checked diff and links.
+
+## 2026-12-04T05:52:55Z-seth-live-inquiry-e2e
+
+**Request and scope.** Seth authorized Codex to use one synthetic inquiry, a temporary Editor account and a test email on the live SR&C site. Seth performed the MFA setup. The scenario checks the workflow shipped in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113).
+
+**Verified result.** In separate signed-in Editor and Admin sessions, the Editor opened the unassigned test, claimed it through an internal note, moved it to Contacted and retained access. The note left Replied at No. The reviewed test reply was accepted by the provider and the detail updated without a reload. The inbox displayed Yes with the matching date. Admin reassignment removed both Editor inbox and direct-link access. The [verification handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test) and [status](status.md#december-3--staff-inquiry-workflow) record the evidence and limits. Inbox delivery was not checked. The synthetic record and Editor account remain available pending separate cleanup authorization.
+
+## 2026-12-04T05:53:50Z-daniel-field-android-3e
+
+**Daniel’s test report · Codex · main.** Android 3E draft preservation passed as reported. No independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md). Daniel requested listing automatic return to Records after successful explicit Save to edit later for after testing. No navigation change implemented. Checked documentation diff and links.
+
+## 2026-12-04T05:54:57Z-seth-live-inquiry-test-cleanup
+
+**Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
+
+## 2026-12-04T05:54:58Z-daniel-homepage-numbers-release
+
+**Confirmed decision · Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested merging the [homepage figures and Admin controls](handoffs/2026-12-03-report-impact.md#homepage-figures) into main, deploying to AWS and verifying the three numbers and editing flow. Merged current main locally, preserving Startups, Brand and logo, shared headers and the photo register. Updated the optional impact migration reference to 108. No migration or sample import is part of this release.
+
+**Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
+
+## 2026-12-04T05:59:24Z-daniel-field-android-4
+
+**Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:01:30Z-daniel-field-android-5
+
+**Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
