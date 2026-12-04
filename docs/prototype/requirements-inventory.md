@@ -301,6 +301,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - CMS01 | W·P0 | PRD §5 | Pages, stories and business profiles editable without code. Drafts stay private until editor/admin publishes. Prior revisions available. Derived results are corrected via reviewed source data, not headline text.
   - Daniel/team refinement, December 3. Edit whole FAQ and social controls, constrain header placement, move links explicitly between drafts and preserve the selected photo when cropping or publishing. [Decision and local checks](../ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
 - CONS01 | W·P0 | PRD §5 | Each media/story record links each depicted person's consent: giver, date, scope. Children need guardian consent. Withdrawal unpublishes and removes access, including cached and object-storage copies.
+  - Daniel/team clarification, Dec 3. [Website photo review](../handoffs/2026-12-04-photo-screening.md) records each adult’s consent and each child’s assent plus guardian permission. Fictional examples cannot authorize use. External cache and distributed copy removal remain operational checks.
 - ROLE-01 | W/AP | PRD §6 | Proposed matrix (Admin / Editor / Viewer):
   - View dashboard: Y / Y / read-only, restricted fields.
   - Create assigned field entries: Y / Y / N.

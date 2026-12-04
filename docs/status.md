@@ -1,5 +1,7 @@
 # Project status
 
+**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+
 **Field Android · 3E passed.** Daniel reported the incomplete draft saved and reopened as expected. Follow-up after testing: return to Records on successful Save to edit later. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Field Android · Test 3D.** Daniel confirmed submission was blocked with a blank photo description. Next is 3E, saving and reopening an incomplete draft. [Test log](ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).

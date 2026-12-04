@@ -2906,6 +2906,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 **Limits and recovery.** Editing, moving a link between two pages, publishing each draft and withdrawing a pillar file used disposable PostgreSQL and synthetic content. The deployed Home draft was left private. Physical phones and a new staff publication on production were outside this check. If rollback is needed, inspect revisions using new header or crop fields before restoring the previous healthy version `gh-217a7db4ff66484b18567e28d8ee0d65b6b7a66f-47257109084-1`. Earlier validators may reject newer document fields. Keep revisions and withdrawal records intact.
 
+## 2026-12-04T03:28:57Z-daniel-photo-screening
+
+**Daniel / Codex · daniel/admin-photo-screening · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel requested one upload, screening and consent workflow for groups with examples on every photo. [Decision](decisions.md) and [requirement](prototype/requirements-inventory.md) distinguish the reported blanket permission from individual releases. The team must confirm local safeguarding and legal requirements.
+
+**Implementation.** Local commit `3e95681` integrates the [source register](handoffs/2026-12-03-website-photo-register.md) with the gallery, PhotoRelease, shared photoConsent rules, private Beanstalk revisions, editor publication checks and Field evidence. Examples are view-only and isolated to prevent accidental approval. See the [API](backend/api-contract.md) and [walkthrough, tests and pending card text](handoffs/2026-12-04-photo-screening.md).
+
+**Verified result.** PostgreSQL 16, 38 backend checks, 30 frontend suites, 20 example previews, two-guardian save and reload, mobile layout, publication and source withdrawal passed locally. [Status](status.md) remains local and unsynced. Daniel and the team own review, deployment, hosted verification and external cache removal. Automatic approval review blocked the Trello save.
+
 ## 2026-12-04T03:30:29Z-seth-public-photo-credits-and-admin-register
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
@@ -3100,3 +3108,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T05:54:57Z-seth-live-inquiry-test-cleanup
 
 **Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
+
+## 2026-12-04T05:57:59Z-daniel-image-consent-release
+
+**Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
+
+**Verified result before release.** Reapplied the gallery, private revision storage and publication checks on top of the merged register and current Startups code. Retained public credit checks and added a pending-upload rejection to Startups. The existing 107 migration is unchanged. Local PostgreSQL passed all 42 feature checks. The pre-release environment was Ready and Green on `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. None of the 14 published page responses or the Startups feed referenced a staff photo upload. GitHub checks, AWS rollout and authenticated readback follow separately.

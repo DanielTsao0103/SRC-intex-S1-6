@@ -8,6 +8,7 @@ import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
 import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
+import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { initializeNumbers } from './site-numbers.mjs';
@@ -152,6 +153,7 @@ if (database) {
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
+protectBundledPhotos(app, database);
 app.use(compressedBuildFiles(fileURLToPath(new URL('./dist/', import.meta.url))));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 

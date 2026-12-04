@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import { actorId } from './database.mjs';
-import { readImage, storeImage, uploadMetadata } from './editor-images.mjs';
+import { readImage, storeImage, uploadMetadata, latestDecision, cleared } from './editor-images.mjs';
 import { practicePath, readPracticePage } from './consent-practice.mjs';
+import { eligibleLibrary, registerPhotoReviews } from './photo-reviews.mjs';
 import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
@@ -17,15 +18,7 @@ class EditorError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
 
-// Site consent covers these shipped files only. A withdrawal always wins,
-// including for approved assets supplied after the initial database seed.
-const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
-  AND image_key IN ('island-coast','palm-island','shoreline')
-  UNION SELECT asset.key FROM (VALUES ('group-house'),('education-kids'),('water-tank-workers'),
-    ('field-officers'),('volunteer-hero'),('classroom-visit'),('business-class'),('office-team'),
-    ('beach-gathering'),('school-group'),('founders'),('mission-poster')) AS asset(key)
-    WHERE NOT EXISTS (SELECT FROM editor_library_image i WHERE i.image_key=asset.key AND i.withdrawn_at IS NOT NULL)
-  ORDER BY image_key`;
+const approvedImages = eligibleLibrary;
 
 async function availableImages(query) {
   const result = await query(approvedImages);
@@ -114,6 +107,7 @@ const publicPages = `WITH pages AS MATERIALIZED (
     FROM picture_refs ref JOIN content_page asset ON asset.slug='@editor-image/' || ref.image
     JOIN content_revision file ON file.content_page_id=asset.content_page_id AND file.version_no=1
     WHERE ref.image ~ '^upload-[0-9a-f]{32}$' AND asset.editor_key IS NULL AND asset.archived_at IS NULL
+      AND ((CASE WHEN asset.slug LIKE '@editor-image/%' THEN file.title::jsonb->>'kind' END)='logo' OR ${cleared(latestDecision('ref.image'))})
   ), available AS (
     SELECT image, title::jsonb->>'kind' AS kind FROM used_uploads
     UNION ALL SELECT image_key, 'photo' FROM (${approvedImages}) library
@@ -319,7 +313,7 @@ async function writePage(query, req, publish, images) {
   if (publish) {
     if (!latest || latest.version_no !== req.body.revision) throw new EditorError(409, 'stale_page');
     const saved = JSON.parse(latest.body);
-    await validate(query, id, saved, images);
+    await validate(query, id, saved, await availableImages(query));
     if (settings) {
       const { destinations } = await publicPage(query, null);
       if (unavailableLinks(saved, destinations).length) throw new EditorError(422, 'unpublished_link');
@@ -374,6 +368,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   const roles = ['Admin', 'Editor'];
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
+  registerPhotoReviews(router, { requireStaff, fail, wrap }, db, secure, practiceEnabled);
   registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
   const handle = (action, { needsImages = true, binary = false, status = 200, afterCommit } = {}) => wrap(async (req, res) => {
     try {

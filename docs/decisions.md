@@ -1,5 +1,7 @@
 # Decision register
 
+**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+
 **Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
