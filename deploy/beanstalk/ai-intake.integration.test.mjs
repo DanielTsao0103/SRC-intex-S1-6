@@ -113,6 +113,35 @@ test('automatic triage is transactional, recoverable, fenced and budgeted withou
     assert.equal((await current(permanent)).state,'failed');assert.equal(await worker().runOnce(),false);
     behavior=()=>result(good);
   });
+  await t.test('startup restores a failed two-form workflow without repeating the provider call',async()=>{
+    const id=await submit();
+    behavior=()=>({ok:false,error:'provider_http_503'});
+    await worker({maxAttempts:1}).runOnce();
+    const before=calls.length;
+    assert.equal((await history(id)).items.length,1);
+    await worker({draftReplies:true}).runOnce();
+    const rows=(await history(id)).items;
+    assert.equal(rows.filter(row=>row.template).length,1);
+    assert.equal(calls.length,before);
+    behavior=()=>result(good);
+  });
+  await t.test('a failed reply leaves one editable, approval-blocked staff template across restarts',async()=>{
+    const id=await submit(),background=worker({draftReplies:true,maxAttempts:1});
+    behavior=()=>result(good);await background.runOnce();
+    behavior=()=>({ok:false,error:'provider_incomplete'});await background.runOnce();
+    const attempts=calls.length;
+    await worker({draftReplies:true}).runOnce();
+    const saved=(await history(id)).items;
+    assert.equal(saved.filter(row=>row.template).length,1);
+    const fallback=saved.find(row=>row.template);
+    assert.equal(fallback.status,'draft');assert.equal(fallback.state,'ready');
+    assert.equal(fallback.provider,'manual');assert.match(fallback.output.body,/\[Answer any other/);
+    assert.ok(!fallback.output.body.includes('PRIVATE_FIXTURE_LABEL'));
+    assert.ok(saved.some(row=>row.status==='failed' && row.purpose==='reply_draft'));
+    assert.equal((await request('PATCH',`/ai-runs/${fallback.id}`,staff.Editor,{action:'approve',version:fallback.version})).status,422);
+    assert.equal(calls.length,attempts);
+    behavior=()=>result(good);
+  });
   await t.test('archive prevents inference and rolled-back intake leaves no orphan job',async()=>{
     const id=await submit(),before=calls.length;
     await db.query('UPDATE src_course.inquiry SET archived_at=now() WHERE inquiry_ref=$1',[id]);

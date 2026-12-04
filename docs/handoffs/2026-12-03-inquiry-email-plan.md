@@ -14,6 +14,14 @@ December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
 **Release plan.** Use the checked-in Beanstalk pipeline and existing mail, triage and partnership configuration. No DDL or new AWS resources. Verify the new receipt with a consented test, check the updated draft after a follow-up, and leave Send to staff. If drafting fails, pause automatic triage and use manual review. If outbound delivery is unsafe, disable mail before rollback and reconcile queued items before resuming. Avoid dispatching any obsolete approvals with an older worker.
 
+## Live review and recovery
+
+**Verified December 3.** [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100) deployed as `gh-046badbb1a6887270352eab6f8d76c54fa051a43-47244498430-1` to `intex-web`. [Release checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed. The temporary instance version warning cleared to Ready/Green. Both readiness checks, six inquiry email paths, private form protection and the offline desktop and mobile previews passed. One authorized test reached Gmail with the new subject, SPF and DKIM passed, and SES accepted it in 290 ms. That measures handoff only.
+
+The original draft appeared in Email, with approval blocked for missing facts. New form answers shifted the triage from Other to Volunteer/Mentor and invalidated the first draft. The provider did not return a usable replacement after retries. No second email went out. No external staff reply was tested. Local mail capture verified approval, preview and duplicate Send behavior.
+
+**Implementation choice.** On exhausted generation, retain the failure and add a separate local template for the current inputs, using triage when available. A reviewer must replace all bracketed prompts and verify every answer. On startup recover unhandled failures from the two-form workflow only. No resending, approval or historical outreach. A closed queue refreshes while visible and an open editor keeps its edits. No additional AWS configuration or migration. For rollback to `046badb`, check failed runs in inquiry history manually. Staff retain responsibility for QA and Send.
+
 ## Production email activation
 
 **December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.

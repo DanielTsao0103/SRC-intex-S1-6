@@ -70,6 +70,7 @@ export function AiRunReview({row,onChange,onDirty}:{row:AiRun;onChange:(row:AiRu
     <h3>{row.purpose==='triage'?'Inquiry triage':row.purpose==='reply_draft'?'Reply draft':'Donor update'} · {row.status}</h3>
     <p>{timestamp(row.createdAt)} · {row.provider} / {row.model}{row.costUsd!=null?` · Reported cost $${row.costUsd.toFixed(6)}`:''}</p>
     {row.superseded&&<p>Earlier version. Review the latest information before sending.</p>}
+    {row.template&&<p>AI generation failed. This is a local template. Check every question against the forms before sending.</p>}
     {row.withDetails&&<p>Includes the additional partnership form.</p>}
     {row.state==='queued'&&<p>{row.error==='ai_monthly_request_limit'?'AI assistance is waiting for the next monthly request allowance. Manual processing remains available.':'AI assistance is queued. Temporary provider failures are retried a limited number of times.'}</p>}
     {row.state==='generating'&&<p>{row.automatic?'AI assistance is processing. Interrupted work is recovered by the server.':'Generation has not finished. Reload history; a server interruption may require a new attempt.'}</p>}
