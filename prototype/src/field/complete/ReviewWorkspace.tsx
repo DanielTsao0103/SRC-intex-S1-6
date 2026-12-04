@@ -1,7 +1,9 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import type {CapturePayload,CaptureReceipt,Options} from './model';
 import {QueueError,messageFor,mutation,request} from './queue';
 import {SecurityPanel} from './SecurityPanel';
+import {matchProvince,provinces} from './province';
+import areas from './solomonProvinces.json';
 import './review-queue.css';
 const tabs = {pending:'Pending', approved:'Approved', rejected:'Needs correction', published:'Published'} as const;
 type Inbox = keyof typeof tabs;
@@ -40,7 +42,11 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
  // Keep unfinished work in this workspace only, isolated by revision.
  const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
  const revision = detail?.capture.revisionId;
- const {reason = '', title = '', summary = '', province = '', media = '', photoDescription = ''} = revision ? drafts[revision] ?? {} : {};
+ const {reason = '', title = '', summary = '', province: manualProvince, media = '', photoDescription = ''} = revision ? drafts[revision] ?? {} : {};
+ const canRelease = options?.role==='Admin' && detail?.reviews.some(review=>review.decision==='approved');
+ const gpsCode = useMemo(() => canRelease && detail
+  ? matchProvince(detail.capture.snapshot.location,areas) : '', [canRelease,detail]);
+ const province = manualProvince ?? gpsCode;
  function edit(field: string, value: string) {
   if (!revision) return;
   setDrafts(old => ({...old, [revision]: {...old[revision], [field]: value}}));
@@ -293,7 +299,38 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
   </>}
  </>}
  {detail.reviews.map(review=><p key={review.at}>{review.decision} by {review.actor} · {new Date(review.at).toLocaleString()} · {review.reason}</p>)}
- {current&&options.role==='Admin'&&detail.reviews.some(review=>review.decision==='approved')&&<fieldset className="review-release" disabled={busy}><legend>Explicit public release</legend><p>Use only approved, consent-cleared wording. Choose a coarse province; the private GPS is never copied. Employee snapshots and currencies retain their defined meanings.</p><label>Public title<input maxLength={100} value={title} onChange={event=>edit('title', event.target.value)}/></label><label>Public summary<textarea maxLength={300} value={summary} onChange={event=>edit('summary', event.target.value)}/></label><label>Public province<select value={province} onChange={event=>edit('province', event.target.value)}><option value="">Choose province</option>{[['SB-GU','Guadalcanal'],['SB-CT','Honiara'],['SB-ML','Malaita'],['SB-WE','Western'],['SB-CE','Central'],['SB-IS','Isabel'],['SB-CH','Choiseul'],['SB-MK','Makira-Ulawa'],['SB-TE','Temotu'],['SB-RB','Rennell and Bellona']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Public photo (optional)<select value={media} onChange={event=>{edit('media', event.target.value);edit('photoDescription', '');}}><option value="">No photo</option>{detail.photos.filter(photo=>photo.complete).map(photo=><option key={photo.id} value={photo.id}>{photo.alt}</option>)}</select></label>{media&&<label>Public photo description<input maxLength={300} value={photoDescription} onChange={event=>edit('photoDescription', event.target.value)}/></label>}<div className="release-actions"><button disabled={!title.trim()||!province||(Boolean(media)&&!photoDescription.trim())} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/release`,{title,summary,province,mediaId:media||null,photoDescription:media?photoDescription:null,operationId:crypto.randomUUID()})}>Release this approved revision publicly</button>{tab==='published'&&<button disabled={!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/withdraw`,{reason,operationId:crypto.randomUUID()})}>Withdraw this public release</button>}</div></fieldset>}
+ {current && canRelease && <fieldset className="review-release" disabled={busy}>
+  <legend>Publish entry {detail.capture.entryId}</legend>
+  <p>Check the location and use only consent-cleared text and photos. Exact GPS coordinates stay private.</p>
+  <label>Public province
+   <select value={province} onChange={event=>edit('province', event.target.value)} aria-describedby="province-help" required>
+    <option value="">Choose province</option>
+    {Object.entries(provinces).map(([value,label])=><option key={value} value={value}>{label}</option>)}
+   </select>
+  </label>
+  <p id="province-help" role="status">{!gpsCode ? 'GPS could not identify one province reliably. Choose the project location above.'
+   : province===gpsCode ? 'Suggested from GPS. Change it if the work took place elsewhere.'
+   : 'GPS suggests '+provinces[gpsCode]+'. Check the project location before publishing.'}</p>
+  <label>Public title<input required maxLength={100} value={title} onChange={event=>edit('title', event.target.value)}/></label>
+  <label>Public summary (optional)<textarea maxLength={300} value={summary} onChange={event=>edit('summary', event.target.value)}/></label>
+  {detail.photos.some(photo=>photo.complete) && <label>Public photo (optional)
+   <select value={media} onChange={event=>{edit('media', event.target.value);edit('photoDescription', '');}}>
+    <option value="">No photo</option>
+    {detail.photos.filter(photo=>photo.complete).map(photo=><option key={photo.id} value={photo.id}>{photo.alt}</option>)}
+   </select>
+  </label>}
+  {media&&<label>Public photo description<input required maxLength={300} value={photoDescription} onChange={event=>edit('photoDescription', event.target.value)}/></label>}
+  {(!province || !title.trim() || (media && !photoDescription.trim())) && <p>To publish, {[
+    !province && 'choose a province', !title.trim() && 'enter a title', media && !photoDescription.trim() && 'describe the photo'
+  ].filter(Boolean).join(' and ')}.</p>}
+  <div className="release-actions">
+  <button disabled={!title.trim()||!province||(Boolean(media)&&!photoDescription.trim())}
+   onClick={()=>void action(`/field/records/${detail.capture.revisionId}/release`,{title,summary,province,mediaId:media||null,photoDescription:media?photoDescription:null,operationId:crypto.randomUUID()})}>
+   Release this approved revision publicly
+  </button>
+  {tab==='published'&&<button disabled={!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/withdraw`,{reason,operationId:crypto.randomUUID()})}>Withdraw this public release</button>}
+  </div>
+ </fieldset>}
  <details><summary>Preserved revision history</summary><ul>{detail.history.map(row=><li key={row.id}><button disabled={busy} onClick={()=>void open(row.id, true)}>Open version {row.version} · {new Date(row.at).toLocaleString()}</button></li>)}</ul></details>
  </article>}
  <p role="status" aria-live="polite">{notice}</p>

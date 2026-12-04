@@ -12,7 +12,7 @@ if urlsplit(BASE).hostname not in {'localhost', '127.0.0.1', '::1'}:
 
 def check_feedback(browser, width):
     page = browser.new_page(viewport={'width': width, 'height': 740})
-    staff = {'id': '100', 'role': 'Editor', 'username': 'fixture', 'displayName': 'Test staff'}
+    staff = {'id': '100', 'role': 'Admin', 'username': 'fixture', 'displayName': 'Test staff'}
     rows = [
         {'entryId': str(item), 'revisionId': str(item + 10), 'target': 'Test project',
          'entryType': 'visit', 'date': '2026-12-03', 'pillar': 'EDU', 'delivered': True,
@@ -23,7 +23,7 @@ def check_feedback(browser, width):
     record = {
         'capture': {'entryId': '6', 'revisionId': '16', 'version': 1, 'snapshot': {
             'entryType': 'visit', 'date': '2026-12-03', 'note': 'Synthetic field entry',
-            'location': {'latitude': 0, 'longitude': 0, 'accuracy': 10, 'capturedAt': '2026-12-03'},
+            'location': {'latitude': -9.443, 'longitude': 159.999, 'accuracy': 10, 'capturedAt': '2026-12-03'},
             'metrics': {'minutes': 2},
         }},
         'photos': [{'id': '42', 'alt': 'Synthetic wide field photo', 'bytes': 120, 'offset': 120, 'complete': True}], 'grants': [], 'reviews': [], 'history': [], 'conflicts': [],
@@ -46,6 +46,9 @@ def check_feedback(browser, width):
             path = urlsplit(route.request.url).path
             payload = route.request.post_data_json
             writes.append((path, payload))
+            if path.endswith('/release'):
+                route.fulfill(json={'releaseId':'synthetic'})
+                return
             if reject_save:
                 route.fulfill(status=409, json={'code': 'revision_conflict'})
                 return
@@ -229,6 +232,39 @@ def check_feedback(browser, width):
     tab('Approved').click()
     expect(workspace.get_by_text('Verified evidence', exact=False)).to_be_visible()
     expect(approve).to_have_count(0)
+    province = workspace.get_by_role('combobox', name='Public province')
+    publish = tab('Release this approved revision publicly')
+    expect(province).to_have_value('SB-CT')
+    expect(publish).to_be_disabled()
+    province.select_option('SB-GU')
+    workspace.get_by_label('Public title').fill('Synthetic publication')
+    expect(publish).to_be_enabled()
+    tab('Pending').click()
+    expect(workspace.get_by_text('All caught up.', exact=False)).to_be_visible()
+    tab('Approved').click()
+    expect(province).to_have_value('SB-GU')
+    expect(workspace.get_by_text('GPS suggests Honiara.', exact=False)).to_be_visible()
+    def check_spacing():
+        field = workspace.locator('.review-release')
+        assert field.evaluate('''form => {
+            const button = form.querySelector('.release-actions button').getBoundingClientRect();
+            const bounds = form.getBoundingClientRect();
+            return button.left >= bounds.left && button.right <= bounds.right &&
+              [...form.querySelectorAll('input,textarea,select')].every(
+                control => button.top - control.getBoundingClientRect().bottom >= 12);
+        }'''), 'Release action must stay below every field, inside the form.'
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    check_spacing()
+    photo = workspace.get_by_role('combobox', name='Public photo (optional)')
+    photo.select_option('42')
+    workspace.get_by_label('Public photo description').fill('Sample description')
+    check_spacing()
+    photo.select_option('')
+    publish.click()
+    expect(workspace.get_by_text('Entry 25 released.', exact=False)).to_be_visible()
+    path, payload = writes[-1]
+    assert path == '/api/v1/field/records/35/release' and payload['province'] == 'SB-GU'
+    assert set(payload) == {'title','summary','province','mediaId','photoDescription','operationId'}
     tab('Published').click()
     expect(workspace.get_by_text('No entries in Published.')).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
