@@ -1,5 +1,7 @@
 # Decision register
 
+**Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
+
 **Daniel/team idea · deferred, not approved for implementation.** Reduce clutter in Records after sending. **Assistant proposal.** Keep drafts, queued or sending entries, failures, conflicts and newer local edits visible. Only when staff delivery is confirmed for the current version, move it to a collapsed **Sent (count)** section with a receipt and details. Show a clear confirmation with a link to the sent entry. Resurface entries needing corrections when staff feedback arrives. Preserve history and offline access. Delivery is separate from approval. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
 
 **Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).

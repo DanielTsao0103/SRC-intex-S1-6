@@ -40,7 +40,7 @@ try{
  for(let i=0;i<10;i++){
   await page.getByRole('link',{name:'Records',exact:true}).click();await page.getByRole('button',{name:'New entry',exact:true}).click();await page.getByText(/Location captured · device accuracy/).waitFor();const type=types[i%4];
   const business=type==='business_metrics';
-  if(business)await page.getByLabel('Record for',{exact:true}).selectOption('business');
+  if(business)await page.getByRole('combobox',{name:'Record for',exact:true}).selectOption('business');
   await page.getByLabel(business?'Business name':'Project name',{exact:true}).fill(business?'Community bakery (sample)':'School supplies (sample)');
   await page.getByRole('combobox',{name:'Pillar',exact:true}).selectOption(type==='business_metrics'?'JOB':'EDU');await page.getByLabel('Entry type',{exact:false}).selectOption(type);await page.getByLabel('Date',{exact:true}).fill('2026-11-30');
   if(type==='visit')await page.getByLabel('Visit duration in minutes (optional)',{exact:true}).fill('45');
@@ -80,6 +80,10 @@ try{
  const {rows:[counts]}=await fixture.database.query(`SELECT count(DISTINCT e.field_entry_id)::int AS entries,count(DISTINCT r.field_revision_id)::int AS revisions,count(DISTINCT f.media_asset_id)::int AS photos FROM src_course.field_entry e JOIN src_course.field_revision r USING(field_entry_id) JOIN src_course.field_media f USING(field_revision_id) WHERE e.recorded_by=$1`,[fixture.users.Owner.actorId]);assert.deepEqual(counts,{entries:10,revisions:10,photos:10});assert.equal(fixture.faults.droppedMetadata,1);assert.equal(fixture.faults.droppedChunks,1);console.log('Native reconnect/lost acknowledgments:',counts);
  await page.screenshot({path:join(output,'delivered-queue-390.png'),fullPage:true});
  await page.getByRole('link', {name:'Records', exact:true}).click();
+ const sentRecords=page.locator('details.sent-records');
+ await sentRecords.getByText('Sent (10)',{exact:true}).waitFor();
+ assert.equal(await sentRecords.evaluate(el=>el.open),false);
+ await sentRecords.getByText('Sent (10)',{exact:true}).click();
  await waitUntil(async () => (await page.getByText('Last send confirmed', {exact:true}).count()) === 10);
  assert.equal(await page.getByRole('link', {name:'Review & send', exact:true}).getAttribute('aria-description'), null);
  await page.getByText('Review entry details', {exact:true}).first().click();

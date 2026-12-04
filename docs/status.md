@@ -1,5 +1,7 @@
 # Project status
 
+**Field Android follow-up · December 4 UTC · pending review.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. Android confirmation and deployment remain open. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
+
 **Field Android · Test 9.** Daniel confirmed arrival in Admin. Deferred idea for after testing: collapse confirmed deliveries under Sent in Records, keeping unfinished work visible. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
 
 **Field Android · Test 8 passed for automatic sending.** Daniel reported that all entries queued offline sent on reconnect. Staff-side reconciliation remains open. [Test log](ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).

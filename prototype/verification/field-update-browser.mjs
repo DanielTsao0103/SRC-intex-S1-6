@@ -73,7 +73,7 @@ try {
   await button('Save to edit later').click();
   await page.getByText(/Save confirmed at/).waitFor();
   assert.equal(await release(),'1');
-  await records();
+  await page.getByRole('heading',{name:'Drafts (1)'}).waitFor();
   await page.waitForFunction(()=>document.querySelector('meta[name=fixture-release]')?.content==='2');
   await page.getByRole('heading',{name:'Saved entries (2)'}).waitFor();
   const draft=page.locator('li').filter({hasText:'Changed after update'});

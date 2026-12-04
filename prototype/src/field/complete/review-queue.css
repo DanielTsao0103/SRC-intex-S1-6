@@ -181,3 +181,6 @@
 @media (max-width: 640px) {
   .review-release .release-actions button { inline-size: 100%; }
 }
+
+/* The same note can be read in Field and in the staff review workspace. */
+.field-note { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
