@@ -1343,6 +1343,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) and [Admin](https://solomonriseandcare.1-06.is404.net/#/admin/startups). Codex published the original six entries through Daniel’s Admin session. Reload and anonymous readback confirmed version 1. See the [release and rollback](ai-work-log.md#2026-12-04t034543z-daniel-ivy-startups-release) and [staff workflow](handoffs/2026-12-03-sr-c-startups.md).
 
+## Image consent review and uploads
+
+**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+
 ## Website photo source tracking under review
 
 December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. The production database and private import are verified. The pending app release pairs the Admin register with a public credit for each team-supplied file.

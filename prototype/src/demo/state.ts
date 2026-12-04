@@ -1,3 +1,4 @@
+import type { Photo } from '../editor/photoConsent';
 import { staticEditorPages } from '../editor/registryData';
 import { initialEditor, initialSite } from '../editor/model';
 import { createDemoId } from './id';
@@ -8,7 +9,7 @@ import { freshConsents, freshFieldEntries, freshInquiries, makeInquiry, type Dem
 export type { FieldEntry, FieldEntryData } from '../fixtures/admin';
 
 function initialState() {
-  return { site: initialSite(), editor: {...initialEditor(),...staticEditorPages()}, role: 'Admin' as DemoRole, inquiries: freshInquiries(), fieldEntries: [...freshFieldEntries(), ...freshQueuedFieldEntries()], fieldDraft: freshFieldDraft(),
+  return { photoExamples: [] as Photo[], site: initialSite(), editor: {...initialEditor(),...staticEditorPages()}, role: 'Admin' as DemoRole, inquiries: freshInquiries(), fieldEntries: [...freshFieldEntries(), ...freshQueuedFieldEntries()], fieldDraft: freshFieldDraft(),
     fieldSimulation: { online: true, failSend: false, notice: '' }, consents: freshConsents(), mentorship: false };
 }
 export type DemoState = ReturnType<typeof initialState>;
