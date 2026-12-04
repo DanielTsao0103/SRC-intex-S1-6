@@ -30,6 +30,7 @@ try{
  async function clickButton(name){await page.waitForFunction(name=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()===name&&!b.disabled),{},name);await page.evaluate(name=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===name).click(),name);}
  await clickButton('Use existing staff sign in');await page.waitForFunction(()=>document.body.textContent.includes('No saved entries in this unlocked workspace.'));await flow.snapshot({name:'Unlocked records'});
  await clickButton('New entry');await page.waitForSelector('select');await flow.snapshot({name:'Private entry form'});
+ await page.type('.field-entry textarea','Synthetic draft for accessibility checks');
  await page.waitForFunction(()=>document.body.textContent.includes('Saved on this device.'));await page.evaluate(()=>location.hash='/field/queue');await flow.snapshot({name:'Delivery queue'});
  await page.evaluate(()=>location.hash='/field/review');await page.waitForSelector('[aria-label="Connected staff field review"]');await new Promise(resolve=>setTimeout(resolve,500));await flow.snapshot({name:'Connected staff review'});
  const result=await flow.createFlowResult();await writeFile(join(output,'accessibility.json'),JSON.stringify(result,null,2));const scores=result.steps.map(step=>({name:step.name,score:step.lhr.categories.accessibility.score*100,failures:Object.entries(step.lhr.audits).filter(([,a])=>a.score!==null&&a.score<1&&a.details?.items?.length).map(([id,a])=>({id,items:a.details.items}))}));

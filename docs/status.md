@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · [Three first-time user tests](handoffs/2026-12-03-field-novice-qa.md) in PR #96.** An AI tester and separate reviewer identified and addressed navigation, validation and delivery-state confusion. A Chrome test recovered all ten photos offline and the independent synthetic staff account found all ten entries after reconnect. Human and Android acceptance remain open.
+
 **December 4 UTC · Field save actions in PR #96.** Save and queue sends a completed entry automatically when connected and signed in. Save to edit later keeps a local draft. Chrome verified both paths, including offline reload and reconnect. [Test record](ai-work-log.md#2026-12-04t015003z-daniel-field-save-actions).
 
 **December 4 UTC · Draft and review distinction in PR #96.** Unfinished drafts stay in Records. Required items are visible before review. A previous delivery remains visible if a correction is incomplete. Local browser, queue and server validation checks passed. [Evidence](ai-work-log.md#2026-12-04t014254z-daniel-field-review).

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · First-time field user feedback
+
+**Confirmed request.** Daniel requested three usability rounds followed by independent review and implementation. **Assistant implementation.** Use contextual links and plain labels in the existing workflow. GPS alone no longer creates an empty entry. Retain the explicit two save actions, safeguards and the immutable queued version. Display that version separately from a newer local draft. [Observations and reviewer decisions](handoffs/2026-12-03-field-novice-qa.md).
+
 ## December 4 UTC · Two field save actions
 
 **Confirmed decision (Daniel).** The blue primary action is Save and queue. The outlined action is Save to edit later. This supersedes the earlier Review before sending shortcut. Queueing requires a complete entry and schedules delivery without a second tap. Only a server receipt confirms delivery. Staff review remains required for publication. Local drafts and autosaves do not create delivery jobs.

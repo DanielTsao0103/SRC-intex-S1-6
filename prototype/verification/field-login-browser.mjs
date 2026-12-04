@@ -39,9 +39,10 @@ try {
   const cdp=await context.newCDPSession(page);
   await cdp.send('WebAuthn.enable');
   await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
-  await page.goto(origin+'/field/');
+  await page.goto(origin+'/index.html#/field');
+  await page.waitForURL(url=>url.pathname==='/field/');
   await page.getByLabel('Username',{exact:true}).waitFor();
-  assert.equal(page.url(),origin+'/field/');
+  assert.equal(page.url(),origin+'/field/#/field');
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -53,10 +54,14 @@ try {
     await page.getByLabel('Six-digit code',{exact:true}).fill('012345');
     await page.keyboard.press('Enter');
   }
+  await page.setViewportSize({width:320,height:568});
   await signIn();
-  await page.waitForURL(origin+'/field/');
+  await page.waitForURL(origin+'/field/#/field');
   const newEntry=page.getByRole('button',{name:'New entry',exact:true});
   await newEntry.waitFor();
+  await page.waitForFunction(()=>document.activeElement===document.querySelector('main h1') && window.scrollY===0);
+  assert.ok(await newEntry.evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight),'New entry is visible after sign-in on a small phone');
+  await page.setViewportSize({width:390,height:844});
   assert.equal(await page.locator('input[type=password]').count(),0);
   await page.reload();await newEntry.waitFor();
   authenticated=false;
@@ -77,10 +82,19 @@ try {
   const target=page.getByRole('combobox',{name:'Project or business',exact:true});
   await target.waitFor();
   await page.getByText(/Location captured · device accuracy/).waitFor();
+  // Leave the entry untouched through the autosave delay, then check Records.
+  await page.waitForTimeout(1500);
+  await page.getByRole('heading',{name:'New field entry',exact:true}).waitFor();
+  await page.getByRole('link',{name:'Records',exact:true}).click();
+  await page.getByRole('heading',{name:'Saved entries (0)',exact:true}).waitFor();
+  await newEntry.click();
+  await page.getByText(/Location captured · device accuracy/).waitFor();
+  console.log('PASS first screen visible and no blank draft after automatic GPS');
   const queueButton=page.getByRole('button',{name:'Save and queue',exact:true});
   assert.ok(await queueButton.isDisabled());
   await page.getByRole('button',{name:'Save to edit later'}).click();
   await page.getByText(/This draft stays on this device/).waitFor();
+  await page.locator('.field-feedback').getByRole('link',{name:'Back to Records'}).click();
   await page.getByRole('link',{name:'Review & send',exact:true}).click();
   await page.getByText('Finish in Records').click();
   await page.getByText('Unfinished draft · not sent').waitFor();
@@ -109,6 +123,7 @@ try {
   await queueButton.click();
   await page.getByText('Queued offline.',{exact:true}).waitFor();
   assert.equal(uploads,0);
+  assert.ok(await page.getByRole('button',{name:'Check delivery now'}).isDisabled());
   await page.reload();
   await page.getByRole('button',{name:/with screen lock/}).click();
   await page.getByRole('link',{name:'Records',exact:true}).click();
@@ -123,10 +138,34 @@ try {
   await newEntry.click();
   await target.selectOption('project:21');
   await page.getByText(/Location captured · device accuracy/).waitFor();
+  await page.getByRole('combobox',{name:'Entry type',exact:true}).selectOption('people_served');
+  const issues=page.locator('#entry-requirements');
+  await issues.getByRole('button',{name:/People served/i}).click();
+  assert.ok(await page.locator('input[name=count]').evaluate(node=>node===document.activeElement));
+  await page.keyboard.type('7');
+  await issues.getByRole('button',{name:/Source and measurement scope/i}).click();
+  assert.ok(await page.locator('#entry-source').evaluate(node=>node===document.activeElement));
+  await page.keyboard.type('Synthetic visit log');
   await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Online entry');
   await queueButton.click();
   await page.locator('li').filter({hasText:'Online entry'}).getByText('Sent to staff.',{exact:true}).waitFor({timeout:18000});
+  const card=page.locator('.saved-records > li').filter({hasText:'Online entry'});
+  await card.getByText('Review entry details',{exact:true}).click();
+  const details=card.locator('dl');
+  for (const text of ['People served','7','Basic human needs','Synthetic visit log']) {
+    await details.getByText(text,{exact:true}).waitFor();
+  }
+  console.log('PASS validation links focus count/source and saved details show the submitted values');
   assert.deepEqual(synced.map(entry=>entry.note),['Synthetic draft latest','Online entry']);
+  await card.getByRole('button',{name:'Edit saved entry'}).click();
+  await page.getByLabel('People served',{exact:true}).fill('8');
+  await page.getByRole('button',{name:'Save to edit later'}).click();
+  await page.locator('.field-feedback').getByRole('link',{name:'Back to Records'}).click();
+  await card.getByText(/Earlier version sent to staff/i).first().waitFor();
+  await card.getByText(/These edits are only on this device/i).first().waitFor();
+  assert.equal(synced.length,2);
+  assert.equal(synced[1].metrics.count,7);
+  console.log('PASS earlier submitted count stays separate from newer local edits');
   console.log('PASS blue primary and white secondary at 320px, online save and queue sends immediately');
 } catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,450));throw e;}
 finally {await browser.close();server.close();}

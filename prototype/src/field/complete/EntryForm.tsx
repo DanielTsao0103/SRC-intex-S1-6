@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CaptureFields } from '../CaptureFields';
 import { captureLocation, compressPhoto, MAX_PHOTOS } from '../capture';
-import { draftIssues, newPerson, type Draft, type Options, type Target } from './model';
-
-const pillarNames: Record<string, string> = {
-  EDU: 'Education',
-  BASIC: 'Basic human needs',
-  JOB: 'Job creation',
-};
+import { pillarNames, draftProblems, newPerson, type Draft, type Options, type Target } from './model';
 
 function projectKey(target: Target) {
   return target.kind + ':' + target.id;
@@ -45,7 +39,7 @@ function ProjectFields({
     <>
       <label>
         Project or business
-        <select required value={project} onChange={(event) => chooseProject(event.target.value)}>
+        <select id="entry-project" required value={project} onChange={(event) => chooseProject(event.target.value)}>
           <option value="">Choose a project or business</option>
           {project && !projects.has(project) && (
             <option disabled value={project}>
@@ -63,6 +57,7 @@ function ProjectFields({
         Pillar
         <select
           required
+          id="entry-pillar"
           disabled={!choices.length}
           value={pillar ?? ''}
           onChange={(event) => onChange(project + ':' + event.target.value)}
@@ -115,6 +110,7 @@ function WorkTime({
           min="0"
           step="1"
           inputMode="numeric"
+          id={label === 'Paid work' ? 'entry-paidMinutes' : 'entry-volunteerMinutes'}
           value={hours}
           onChange={(event) => {
             const input = event.target.value;
@@ -159,7 +155,7 @@ export function EntryForm({
 }: {
   draft: Draft;
   options: Options;
-  onChange: (next: Draft) => void;
+  onChange: (next: Draft, automaticLocation?: boolean) => void;
   onSave: () => void;
   onQueue: () => Promise<void>;
   saving: boolean;
@@ -177,11 +173,11 @@ export function EntryForm({
   latest.current = draft;
   useEffect(() => {
     if (draft.location.status === 'unresolved' && draft.location.reason === 'Not captured yet.')
-      void locate();
+      void locate(true);
     return () => locationRequest.current?.abort();
   }, []);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => onChange({ ...draft, [key]: value });
-  async function locate() {
+  async function locate(automatic = false) {
     locationRequest.current?.abort();
     const request = new AbortController();
     locationRequest.current = request;
@@ -196,7 +192,7 @@ export function EntryForm({
       setLocationWarning(location.reason + ' Kept the previous location. Check that it matches this visit.');
       return;
     }
-    onChange({ ...latest.current, location });
+    onChange({ ...latest.current, location }, automatic);
   }
   async function photos(files: File[]) {
     if (processing || !files.length) return;
@@ -225,6 +221,7 @@ export function EntryForm({
     <label>
       {label}
       <input
+        id={'entry-' + key}
         name={key}
         type="number"
         inputMode={decimal ? 'decimal' : 'numeric'}
@@ -241,7 +238,7 @@ export function EntryForm({
       'people',
       draft.people.map((p, i) => (i === index ? { ...p, [key]: value } : p)),
     );
-  const issues = draftIssues(draft, options);
+  const issues = draftProblems(draft, options);
   return (
     <form
       className="field-entry"
@@ -263,7 +260,7 @@ export function EntryForm({
           Entry type
           <select
             required
-            value={draft.entryType}
+            id="entry-type" value={draft.entryType}
             onChange={(event) => set('entryType', event.target.value as Draft['entryType'])}
           >
             <option value="visit">Visit</option>
@@ -277,7 +274,7 @@ export function EntryForm({
           <input
             required
             type="date"
-            value={draft.date}
+            id="entry-date" value={draft.date}
             onChange={(event) => set('date', event.target.value)}
           />
         </label>
@@ -300,7 +297,7 @@ export function EntryForm({
                 <input
                   required
                   type="month"
-                  value={draft.month}
+                  id="entry-month" value={draft.month}
                   onChange={(event) => set('month', event.target.value)}
                 />
               </label>
@@ -335,7 +332,7 @@ export function EntryForm({
               </p>
               <label>
                 Revenue basis
-                <select required value={draft.basis} onChange={(event) => set('basis', event.target.value)}>
+                <select required id="entry-basis" value={draft.basis} onChange={(event) => set('basis', event.target.value)}>
                   <option value="">Choose the source’s basis</option>
                   <option value="cash_collections">Cash collections</option>
                   <option value="recognized_sales">Recognized sales</option>
@@ -351,7 +348,7 @@ export function EntryForm({
             <textarea
               required
               maxLength={700}
-              value={draft.source}
+              id="entry-source" value={draft.source}
               onChange={(event) => set('source', event.target.value)}
               placeholder="Describe the activity or reporting record, time period and how overlap was excluded."
             />
@@ -394,13 +391,14 @@ export function EntryForm({
             <input
               required
               maxLength={300}
+              id={'entry-photo-' + index}
               value={draft.photoAlts[photo.id] ?? ''}
               onChange={(event) => set('photoAlts', { ...draft.photoAlts, [photo.id]: event.target.value })}
             />
           </label>
         ))}
         {(draft.photos.length > 0 || draft.entryType === 'story') && (
-          <fieldset>
+          <fieldset id="entry-people" tabIndex={-1}>
             <legend>People and consent</legend>
             <p>
               Add each person shown or described. Record their consent and select at least one permitted use.
@@ -430,7 +428,7 @@ export function EntryForm({
                       <textarea
                         required
                         maxLength={4000}
-                        value={p[key]}
+                        id={'entry-person-' + index + '-' + key} value={p[key]}
                         onChange={(event) => person(index, key, event.target.value)}
                       />
                     ) : (
@@ -438,7 +436,7 @@ export function EntryForm({
                         required
                         type={key === 'date' ? 'date' : 'text'}
                         maxLength={key === 'scope' ? 500 : key === 'policyLabel' ? 120 : 160}
-                        value={p[key]}
+                        id={'entry-person-' + index + '-' + key} value={p[key]}
                         onChange={(event) => person(index, key, event.target.value)}
                       />
                     )}
@@ -449,7 +447,7 @@ export function EntryForm({
                     <input
                       type="checkbox"
                       required={key === 'consented'}
-                      checked={p[key]}
+                      id={'entry-person-' + index + '-' + key} checked={p[key]}
                       onChange={(event) => person(index, key, event.target.checked)}
                     />
                     {
@@ -471,7 +469,7 @@ export function EntryForm({
                       <input
                         required
                         maxLength={160}
-                        value={p.guardian}
+                        id={'entry-person-' + index + '-guardian'} value={p.guardian}
                         onChange={(event) => person(index, 'guardian', event.target.value)}
                       />
                     </label>
@@ -480,7 +478,7 @@ export function EntryForm({
                       <input
                         required
                         maxLength={160}
-                        value={p.relationship}
+                        id={'entry-person-' + index + '-relationship'} value={p.relationship}
                         onChange={(event) => person(index, 'relationship', event.target.value)}
                       />
                     </label>
@@ -488,7 +486,7 @@ export function EntryForm({
                       <input
                         type="checkbox"
                         required
-                        checked={p.guardianConsent}
+                        id={'entry-person-' + index + '-guardianConsent'} checked={p.guardianConsent}
                         onChange={(event) => person(index, 'guardianConsent', event.target.checked)}
                       />
                       Guardian consent recorded
@@ -533,7 +531,7 @@ export function EntryForm({
             maxLength={4000}
             rows={4}
             required={draft.entryType === 'story'}
-            value={draft.note}
+            id="entry-note" value={draft.note}
             onChange={(event) => set('note', event.target.value)}
           />
         </label>
@@ -554,7 +552,7 @@ export function EntryForm({
           <p>
             {reviewStatus
               ? 'This is the last known decision for the submitted entry. Changes need a new review.'
-              : 'A separate staff member reviews each submission. Saving a draft keeps it on this device.'}
+              : 'Staff review starts after delivery.'}
           </p>
         </fieldset>
         <details>
@@ -567,14 +565,18 @@ export function EntryForm({
 
         {issues.length > 0 ? (
           <section className="entry-issues" id="entry-requirements">
-            <strong>Before you can queue this entry ({issues.length})</strong>
+            <strong>Tap to fix before sending ({issues.length})</strong>
             <ul>
-              {issues.map((issue) => (
-                <li key={issue}>{issue}</li>
+              {issues.map(({field, message}) => (
+                <li key={field + message}>
+                  <button type="button" onClick={() => {
+                    const control = document.getElementById('entry-' + field);
+                    control?.focus({preventScroll:true});
+                    control?.scrollIntoView({block:'center'});
+                  }}>{message}</button>
+                </li>
               ))}
             </ul>
-            {draft.location.status !== 'captured' && <button type="button"
-              onClick={() => document.getElementById('entry-location')?.focus()}>Go to location</button>}
           </section>
         ) : (
           <p>Queued entries send to staff automatically when you’re online and signed in.</p>
@@ -584,6 +586,7 @@ export function EntryForm({
             <p className="field-feedback success" key={confirmedAt}>
               <strong>{saveLabel}</strong>
               {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'} This draft stays on this device.
+              {confirmedAt && <a className="saved-draft-link" href="#/field">Back to Records</a>}
             </p>
           ) : (
             <p>{saveLabel}</p>

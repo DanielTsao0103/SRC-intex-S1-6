@@ -1,4 +1,9 @@
 import type {CapturedLocation,LocalPhoto} from '../capture';
+export const pillarNames: Record<string, string> = {
+  EDU: 'Education',
+  BASIC: 'Basic human needs',
+  JOB: 'Job creation',
+};
 export interface Target {kind:'project'|'business';id:string;name:string;pillar:string}
 export interface Options {staffId:string;actorId:string;role:'Admin'|'Editor';displayName:string;targets:Target[];refreshedAt:string;schema:2}
 export interface PersonGrant {id:string;name:string;giver:string;date:string;scope:string;minor:boolean;guardian:string;relationship:string;guardianConsent:boolean;consented:boolean;policyLabel:string;policyText:string;evidenceText:string;allowsStory:boolean;allowsMedia:boolean}
@@ -10,24 +15,87 @@ export interface CaptureReceipt {clientId:string;operationId:string;entryId:stri
 export interface QueueJob {id:string;queuedAt:string;staffId:string;recordId:string;signature:string;payload:CapturePayload;files:{id:string;blob:Blob}[];state:'queued'|'syncing'|'failed'|'blocked'|'conflict'|'delivered'|'resolved'|'cancelled';attempts:number;nextAt:number;error?:string;failureStatus?:number;resolution?:{revisionId:string;choose:string;note:string};receipt?:CaptureReceipt;delivery?:{revisionId:string;state:string;deliveredAt:string};progress:Record<string,number>}
 export function newDraft():Draft {return {target:'',entryType:'visit',date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),note:'',location:{status:'unresolved',reason:'Not captured yet.'},photos:[],photoAlts:{},people:[],noPeople:false,minutes:'',count:'',employees:'',paidMinutes:'',volunteerMinutes:'',revenue:'',donations:'',grants:'',currency:'SBD',month:'',basis:'',source:''};}
 export function newPerson():PersonGrant{return {id:crypto.randomUUID(),name:'',giver:'',date:newDraft().date,scope:'',minor:false,guardian:'',relationship:'',guardianConsent:false,consented:false,policyLabel:'',policyText:'',evidenceText:'',allowsStory:false,allowsMedia:false};}
-export function draftIssues(d:Draft,options:Options):string[]{
- const issues:string[]=[];
- const target=options.targets.find(t=>`${t.kind}:${t.id}:${t.pillar}`===d.target);
- if (!d.target) issues.push('Choose a project or business.');
- else if (!target) issues.push('Choose a current project or business and its associated pillar.');
- if (!['visit','people_served','business_metrics','story'].includes(d.entryType)) issues.push('Choose an entry type.');
- const loc=d.location;
- if (loc.status!=='captured' || !Number.isFinite(loc.latitude) || Math.abs(loc.latitude)>90 ||
-     !Number.isFinite(loc.longitude) || Math.abs(loc.longitude)>180 || !Number.isFinite(loc.accuracy) ||
-     loc.accuracy<0 || !Number.isFinite(Date.parse(loc.capturedAt)) || new Date(loc.capturedAt).toISOString()!==loc.capturedAt)
-   issues.push('Capture the GPS location at the visit site.');
- if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||Number.isNaN(Date.parse(d.date))||new Date(d.date).toISOString().slice(0,10)!==d.date)issues.push('Enter a valid observation date.');
- if(d.date>new Date(Date.now()+11*3600000).toISOString().slice(0,10))issues.push('The observation date cannot be in the future in Solomon Islands time.');if(d.people.length>20)issues.push('Keep at most 20 people per entry.');
- const integer=(v:string,label:string,required=true)=>{if(!v.trim()&&!required)return;if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Number(v)>2147483647)issues.push(`Enter ${label} as a nonnegative whole number.`);};
- if(d.entryType==='visit'){integer(d.minutes,'visit minutes',false);if(Number(d.minutes)>1440)issues.push('Visit duration cannot exceed 1,440 minutes.');}
- if(d.entryType==='people_served'){integer(d.count,'service instances');if(!d.source.trim())issues.push('Describe the distinct activity and source for the service count.');}
- if(d.entryType==='business_metrics'){if(target?.kind!=='business')issues.push('Business metrics require a business.');integer(d.employees,'paid employees at month end');integer(d.paidMinutes,'paid minutes');integer(d.volunteerMinutes,'volunteer minutes');for(const [v,label]of [[d.revenue,'sales'],[d.donations,'donations'],[d.grants,'grants']])if(!/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/.test(v))issues.push(`Enter ${label} as a nonnegative amount with at most two decimal places.`);if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.month)||!d.source.trim()||!d.basis)issues.push('Supply reporting month, revenue basis and source.');}
- if(d.entryType==='story'&&!d.note.trim())issues.push('Enter the story.');if(d.entryType==='story'&&!d.people.length)issues.push('Stories need a recorded person and consent.');
- if(d.photos.length||d.entryType==='story'){if(d.noPeople!==(d.people.length===0))issues.push('List all depicted people, or explicitly confirm no people are depicted.');for(const p of d.people){if(!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||Number.isNaN(Date.parse(p.date))||new Date(p.date).toISOString().slice(0,10)!==p.date||p.date>new Date(Date.now()+11*3600000).toISOString().slice(0,10))issues.push('Each consent date must be valid and not in the future in Solomon Islands time.');if(!p.name.trim()||!p.giver.trim()||!p.scope.trim()||!p.consented||!p.date)issues.push('Complete every person’s name, giver, date and consent scope.');if(p.minor&&(!p.guardian.trim()||!p.relationship.trim()||!p.guardianConsent))issues.push('Each child needs a named guardian, relationship and guardian confirmation.');if(!p.policyLabel.trim()||!p.policyText.trim()||!p.evidenceText.trim()||(!p.allowsStory&&!p.allowsMedia))issues.push('Record the actual policy wording, evidence and permitted uses for every grant.');}for(const p of d.photos)if(!d.photoAlts[p.id]?.trim())issues.push('Describe each photo for staff and accessible publication.');}
- return [...new Set(issues)];}
+// Both the saved-record check and the form use the same rules. The form can
+// focus a specific control without having to parse translated error messages.
+export function draftProblems(d: Draft, options: Options) {
+  const problems: {field: string; message: string}[] = [];
+  const add = (field: string, message: string) => problems.push({field, message});
+  const today = new Date(Date.now() + 11 * 3600000).toISOString().slice(0, 10);
+  const validDate = (date: string) => /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+  const target = options.targets.find(t => `${t.kind}:${t.id}:${t.pillar}` === d.target);
+  const [kind, id] = d.target.split(':');
+  const hasProject = options.targets.some(t => t.kind === kind && t.id === id);
+  if (!hasProject) add('project', 'Choose a project or business.');
+  else if (!target) add('pillar', 'Choose a pillar for this project or business.');
+  if (!['visit', 'people_served', 'business_metrics', 'story'].includes(d.entryType)) add('type', 'Choose an entry type.');
+  if (!validDate(d.date)) add('date', 'Enter a valid date.');
+  else if (d.date > today) add('date', 'Date cannot be in the future in Solomon Islands time.');
+
+  function whole(field: string, value: string, label: string) {
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) > 2147483647)
+      add(field, label + ' needs a whole number of zero or more.');
+  }
+  if (d.entryType === 'visit' && d.minutes.trim()) {
+    whole('minutes', d.minutes, 'Visit duration');
+    if (Number(d.minutes) > 1440) add('minutes', 'Visit duration cannot exceed 1,440 minutes.');
+  }
+  if (d.entryType === 'people_served') whole('count', d.count, 'People served');
+  if (d.entryType === 'business_metrics') {
+    if (hasProject && kind !== 'business') add('project', 'Choose a business for monthly metrics.');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(d.month)) add('month', 'Choose a reporting month.');
+    whole('employees', d.employees, 'Paid employees at month end');
+    for (const [field, label] of [['paidMinutes', 'Paid work hours'], ['volunteerMinutes', 'Volunteer hours']] as const) {
+      if (!/^\d+$/.test(d[field]) || Number(d[field]) > 2147483647)
+        add(field, 'Enter ' + label + ' and choose any extra minutes.');
+    }
+    for (const [field, label] of [
+      ['revenue', 'Monthly sales revenue'],
+      ['donations', 'Donations received in the month'],
+      ['grants', 'Grants received in the month'],
+    ] as const) {
+      if (!/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$/.test(d[field]))
+        add(field, label + ' needs an amount of zero or more with up to two decimal places.');
+    }
+    if (!d.basis) add('basis', 'Choose a revenue basis.');
+  }
+  if ((d.entryType === 'people_served' || d.entryType === 'business_metrics') && !d.source.trim())
+    add('source', 'Complete Source and measurement scope.');
+
+  const loc = d.location;
+  if (loc.status !== 'captured' || !Number.isFinite(loc.latitude) || Math.abs(loc.latitude) > 90 ||
+      !Number.isFinite(loc.longitude) || Math.abs(loc.longitude) > 180 || !Number.isFinite(loc.accuracy) ||
+      loc.accuracy < 0 || !Number.isFinite(Date.parse(loc.capturedAt)) || new Date(loc.capturedAt).toISOString() !== loc.capturedAt)
+    add('location', 'Capture the GPS location at the visit site.');
+
+  if (d.people.length > 20) add('people', 'Keep at most 20 people per entry.');
+  if (d.photos.length || d.entryType === 'story') {
+    d.photos.forEach((photo, i) => {
+      if (!d.photoAlts[photo.id]?.trim()) add('photo-' + i, 'Add a description for photo ' + (i + 1) + '.');
+    });
+    if (d.entryType === 'story' && !d.people.length) add('people', 'Add the person in the story and record consent.');
+    else if (d.noPeople !== (d.people.length === 0)) add('people', 'List the people shown or confirm no people appear in the photos.');
+    d.people.forEach((person, i) => {
+      const prefix = 'Person ' + (i + 1) + ' · ';
+      const field = 'person-' + i + '-';
+      const missing = (['name','giver','scope','policyLabel','policyText','evidenceText'] as const)
+        .find(key => !person[key].trim());
+      if (missing) add(field + missing, prefix + 'complete the name and consent details.');
+      if (!validDate(person.date) || person.date > today) add(field + 'date', prefix + 'choose a valid consent date up to today.');
+      if (!person.consented) add(field + 'consented', prefix + 'confirm consent was recorded.');
+      if (!person.allowsStory && !person.allowsMedia) add(field + 'allowsStory', prefix + 'select at least one permitted use.');
+      if (person.minor) {
+        const absent = !person.guardian.trim() ? 'guardian' : !person.relationship.trim() ? 'relationship' :
+          !person.guardianConsent ? 'guardianConsent' : null;
+        if (absent) add(field + absent, prefix + 'record the guardian’s name, relationship and consent.');
+      }
+    });
+  }
+  if (d.entryType === 'story' && !d.note.trim()) add('note', 'Enter the story.');
+  return problems;
+}
+
+export function draftIssues(d: Draft, options: Options): string[] {
+  return draftProblems(d, options).map(problem => problem.message);
+}
 export function metrics(d:Draft):CapturePayload['metrics']{return d.entryType==='visit'?{minutes:d.minutes.trim()?Number(d.minutes):null}:d.entryType==='people_served'?{count:Number(d.count),source:d.source}:d.entryType==='business_metrics'?{employees:Number(d.employees),paidMinutes:Number(d.paidMinutes),volunteerMinutes:Number(d.volunteerMinutes),revenue:d.revenue,donations:d.donations,grants:d.grants,currency:d.currency,month:d.month,basis:d.basis,source:d.source}:{};}

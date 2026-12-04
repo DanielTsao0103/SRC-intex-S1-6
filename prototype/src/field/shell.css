@@ -209,3 +209,15 @@ main button { min-height: 44px; }
 .entry-save-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
 .records .entry-save-actions button { margin: 0; }
 @media (max-width: 34rem) { .entry-save-actions button { width: 100%; } }
+
+.field-entry .saved-draft-link { display: flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; }
+
+.records .entry-issues li button {
+  display: block; width: 100%; min-height: 44px; margin: 0; padding: .35rem 0;
+  text-align: left; background: transparent; border: 0; color: inherit;
+  text-decoration: underline; text-underline-offset: .18em;
+}
+.field-entry #entry-people:focus { outline: 3px solid #215db5; outline-offset: 3px; }
+.saved-records .earlier-delivery { border-inline-start: 3px solid #7c91ab; margin: 1rem 0; padding: .25rem .85rem; color: #405b73; }
+.saved-records .earlier-delivery strong { font-size: 1rem; margin: 0; font-weight: 600; }
+.saved-records .earlier-delivery p { margin-block: .25rem; }

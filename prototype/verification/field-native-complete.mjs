@@ -18,7 +18,7 @@ async function signIn(page,name,create=true){const user=fixture.users[name];awai
 async function unlockPage(page,name='Owner'){await page.getByRole('button',{name:/with screen lock/}).click();await page.getByText('Workspace: Synthetic '+name+'. Private GPS, photos and consent evidence stay permission-protected.',{exact:true}).waitFor();}
 async function waitUntil(test,timeout=45000){const end=Date.now()+timeout;while(Date.now()<end){if(await test())return;await new Promise(resolve=>setTimeout(resolve,250));}throw new Error('Timed out waiting for native fixture evidence');}
 try{
- await launch();let page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.goto(fixture.origin.replace('127.0.0.1','localhost')+'/index.html#/field');await page.waitForURL(url=>url.pathname==='/field/');await signIn(page,'Owner');await page.getByText('App cached. Enable screen lock to reopen offline.',{exact:false}).waitFor();assert.equal(fixture.faults.staleShellResponses,1,'Actual browser integrity check retries a stale rolling-release document');
+ await launch();let page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));await page.goto(fixture.origin.replace('127.0.0.1','localhost')+'/field/');await page.waitForURL(url=>url.pathname==='/field/');await signIn(page,'Owner');await page.getByText('App cached. Enable screen lock to reopen offline.',{exact:false}).waitFor();assert.equal(fixture.faults.staleShellResponses,1,'Actual browser integrity check retries a stale rolling-release document');
  const cdp=await context.newCDPSession(page);
  await cdp.send('WebAuthn.enable');
  await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
@@ -64,7 +64,23 @@ try{
  await page.screenshot({path:join(output,'delivered-records-390.png')});
  const raw=await page.evaluate(async()=>{const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('src-field-vault-v2',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const rows=await new Promise((resolve,reject)=>{const tx=db.transaction('items'),r=tx.objectStore('items').getAll();tx.oncomplete=()=>resolve(r.result);tx.onabort=()=>reject(tx.error);});db.close();return JSON.stringify(rows);});assert.ok(!raw.includes('Synthetic participant'));assert.ok(!raw.includes('Native offline capture'));assert.ok(!raw.includes('159.95'));
  // Verify the exact captures through the real main admin page in an independent staff session.
- await page.getByRole('button',{name:'Sign out online',exact:true}).click();await signIn(page,'Reviewer',false);await page.goto(fixture.origin.replace('127.0.0.1','localhost')+'/index.html#/admin/field-review');await page.getByRole('heading',{name:'Field review',exact:true}).waitFor();await page.getByRole('button',{name:'Use existing staff sign in',exact:true}).click();const review=page.getByRole('region',{name:'Connected staff field review',exact:true});
+ // The release admin UI only accepts the hosted provider. The synthetic reviewer
+ // signs in with real fixture MFA in a separate browser and the fixture still enforces
+ // server permissions. Adapt only the provider label for the admin screen.
+ const reviewer=await chromium.launch({executablePath:process.env.FIELD_CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+ try {
+ page=await reviewer.newPage({viewport:{width:390,height:844}});
+ page.on('pageerror',error=>errors.push(error.message));
+ await page.goto(fixture.origin+'/field/');
+ await signIn(page,'Reviewer');
+ await page.route('**/api/v1/session',async route=>{
+   const response=await route.fetch(),value=await response.json();
+   assert.equal(value.user?.id,fixture.users.Reviewer.staffId);
+   await route.fulfill({response,json:{...value,signInMethod:'cognito-app'}});
+ });
+ await page.goto(fixture.origin+'/index.html#/admin/field-review');
+ await page.getByRole('heading',{name:'Field review',exact:true}).waitFor();
+ const review=page.getByRole('region',{name:'Connected staff field review',exact:true});
  const picker=review.getByRole('combobox',{name:'Field entry'});
  const expectedIds=(await fixture.database.query('SELECT field_entry_id::text AS id FROM src_course.field_entry WHERE recorded_by=$1',[fixture.users.Owner.actorId])).rows.map(row=>row.id);
  await waitUntil(async()=>await picker.locator('option').count()>=expectedIds.length);
@@ -74,6 +90,7 @@ try{
  await picker.selectOption(revisionsByEntry.get(expectedIds[0]));
  await review.getByRole('button',{name:'Open entry',exact:true}).click();
  await review.getByRole('button',{name:/^Inspect photo /}).first().click();await review.locator('img.photo-preview').waitFor();await waitUntil(()=>review.locator('img.photo-preview').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)));await page.screenshot({path:join(output,'main-admin-evidence-390.png'),fullPage:true});
- assert.deepEqual(errors,[]);await writeFile(join(output,'native-result.json'),JSON.stringify({scope:'native desktop Chrome, synthetic data; physical Android remains pending',version,counts,droppedMetadata:fixture.faults.droppedMetadata,droppedChunk:fixture.faults.droppedChunks,offlinePhotoReopen:10,encryptedAtRest:true,staleShellResponses:fixture.faults.staleShellResponses,mainAdminExactEntries:10,independentStaffPhotoInspection:true,screenshots:['offline-queue-390.png','delivered-queue-390.png','offline-records-390.png','delivered-records-390.png']},null,2));
+ assert.deepEqual(errors,[]);await writeFile(join(output,'native-result.json'),JSON.stringify({scope:'desktop Chrome, synthetic data and admin provider label, virtual authenticator offline reload; physical Android remains pending',version,counts,droppedMetadata:fixture.faults.droppedMetadata,droppedChunk:fixture.faults.droppedChunks,offlinePhotoReopen:10,encryptedAtRest:true,staleShellResponses:fixture.faults.staleShellResponses,mainAdminExactEntries:10,independentStaffPhotoInspection:true,screenshots:['offline-queue-390.png','delivered-queue-390.png','offline-records-390.png','delivered-records-390.png']},null,2));
+ } finally {await reviewer.close();}
  console.log('PASS native browser capture/IDB/offline/reopen/resume proof.');
 }catch(error){if(context){const p=context.pages().at(-1);if(p){await p.screenshot({path:join(output,'failure.png'),fullPage:true});await writeFile(join(output,'failure.html'),await p.content());}}throw error;}finally{if(context)await context.close();await fixture.close();}

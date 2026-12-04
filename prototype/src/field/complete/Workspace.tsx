@@ -33,14 +33,18 @@ function DeliveryFeedback({job, online, repeated}: {job: QueueJob; online: boole
 }
 
 export function FieldWorkspace(){
+ const [deliveryWarning, setDeliveryWarning] = useState('');
+ const [recentRecord, setRecentRecord] = useState<string | null>(null);
  const [repeatedJob, setRepeatedJob] = useState<string | null>(null);
  const [confirmedAt, setConfirmedAt] = useState<number | null>(null);
  const [backupRecovery, setBackupRecovery] = useState('');
  const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[passphrase,setPassphrase]=useState(''),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
  useEffect(() => {
+   if (!vault) setDeliveryWarning('');
    if (view !== 'new' || !vault || hidden) setConfirmedAt(null);
    if (view !== 'queue' || !vault || hidden) {
      setRepeatedJob(null);
+     setRecentRecord(null);
    }
  }, [view, vault, hidden]);
  const heading=useRef<HTMLHeadingElement>(null),status=useRef<HTMLParagraphElement>(null),saveRef=useRef(false),editRef=useRef(editing),draftRef=useRef(draft),dirtyRef=useRef(dirty),vaultRef=useRef(vault),stamp=useRef(0),queueRef=useRef(false),initial=useRef(true);
@@ -51,6 +55,13 @@ export function FieldWorkspace(){
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
  useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>setView(viewForHash());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
  useEffect(()=>{document.title=`${view==='new'?'New entry':view==='queue'?'Delivery queue':view==='review'?'Staff review':view==='results'?'Reviewed results':'Records'} | SR&C Field`;if(initial.current){initial.current=false;return;}heading.current?.focus();},[view]);
+ // A long sign-in form can leave the newly unlocked workspace scrolled past New entry.
+ useEffect(() => {
+   if (vault && loaded && !hidden) {
+     heading.current?.focus({preventScroll:true});
+     window.scrollTo(0, 0);
+   }
+ }, [vault, loaded, hidden]);
  useEffect(()=>{if(error)status.current?.focus();},[error]);
  useEffect(()=>{let active=true;const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);if(!isSecureContext)setOfflineReady('HTTPS is required for private capture, installation and offline setup.');else if(!import.meta.env.PROD)setOfflineReady('Use the built preview to prepare offline opening.');else if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{if(active)setOfflineReady('Ready to open offline.');}).catch(()=>{if(active)setOfflineReady('Offline setup failed. Reconnect and reload to retry.');});else setOfflineReady('This browser cannot prepare offline opening.');return()=>{active=false;window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  async function refresh(current:Vault){try{const rows=await loadItems<FieldRecord>(current,'record:');if(vaultRef.current?.staffId!==current.staffId)return;setRecords(rows.sort((a,b)=>b.value.savedAt.localeCompare(a.value.savedAt)));const currentJobs=await jobsFor(current);if(vaultRef.current?.staffId!==current.staffId)return;setJobs(currentJobs.sort((a,b)=>b.queuedAt.localeCompare(a.queuedAt)));setLoaded(true);}catch(failure){setLoaded(false);fail(new Error('Could not read saved records. Writes are paused; retry without clearing browser data.'));}}
@@ -120,7 +131,16 @@ export function FieldWorkspace(){
    } catch (failure) { fail(failure); }
    finally { setBusy(false); }
  }
- function change(next:Draft){setConfirmedAt(null);stamp.current++;setDraft(next);setDirty(true);setSaveLabel('Unsaved changes.');setError('');}
+ function change(next: Draft, automaticLocation = false) {
+   setDraft(next);
+   // Keep initial GPS in memory until the user edits or explicitly saves this entry.
+   if (automaticLocation && !dirtyRef.current && !saveRef.current && editRef.current?.version === 0) return;
+   setConfirmedAt(null);
+   stamp.current++;
+   setDirty(true);
+   setSaveLabel('Unsaved changes.');
+   setError('');
+ }
  async function saveDraft():Promise<boolean>{const current=vaultRef.current,source=editRef.current;if(!current||!source||saveRef.current||!loaded)return false;if(!dirtyRef.current&&source.version>0){setSaveLabel('Saved on this device.');return true;}saveRef.current=true;setSaving(true);setError('');const capturedStamp=stamp.current;const item:FieldRecord={...source.value,draft:draftRef.current,savedAt:new Date().toISOString(),status:'draft'};
  try{let saved:Stored<FieldRecord>;try{const version=await saveItem(current,'record:'+item.id,item,source.version||null);saved={id:'record:'+item.id,version,value:item};}catch(failure){if(!(failure instanceof Error)||!failure.message.includes('Another tab'))throw failure;const alternative={...item,id:crypto.randomUUID(),conflictOf:item.id};const version=await saveItem(current,'record:'+alternative.id,alternative,null);saved={id:'record:'+alternative.id,version,value:alternative};setNotice('A newer local version exists. Both copies are saved separately; compare them before queuing.');}
  if(vaultRef.current?.staffId!==current.staffId)return false;setEditing(saved);editRef.current=saved;if(stamp.current===capturedStamp){setSaveLabel('Saved on this device.');setDirty(false);dirtyRef.current=false;recovery.current.delete(current.staffId);}else setEpoch(value=>value+1);await refresh(current);void navigator.storage?.persist?.().catch(()=>false);return stamp.current===capturedStamp;
@@ -144,7 +164,7 @@ export function FieldWorkspace(){
    finally { setBusy(false); }
  }
  async function refreshDecisions(){const current=vaultRef.current;if(!current)return;try{const auth=await session();if(!auth.authenticated||auth.user?.id!==current.staffId)throw new Error('Sign in as this workspace owner to refresh staff decisions.');let before:string|null=null;const states:Record<string,{reviewStatus:string;revisionId:string;reason:string|null}>={};for(let page=0;page<100;page++){const result:{entries:{clientId:string;reviewStatus:string;revisionId:string;reason:string|null}[];next:string|null}=await request('/field/records?scope=mine'+(before?'&before='+before:''));for(const entry of result.entries)states[entry.clientId]=entry;before=result.next;if(!before)break;}if(vaultRef.current?.staffId===current.staffId){setServerStates(states);setServerLabel('Staff decisions checked online at '+new Date().toLocaleTimeString()+'. Refresh to see later changes.');}}catch(failure){if(vaultRef.current?.staffId===current.staffId)setServerLabel(messageFor(failure));}}
- async function drive(manual=false){if(queueRef.current||!vaultRef.current||!navigator.onLine)return;queueRef.current=true;setQueueBusy(true);try{await runQueue();await refreshDecisions();if(manual)setNotice('Delivery check finished. Check each entry for its receipt and review status.');}catch(failure){setNotice(messageFor(failure));}finally{const current=vaultRef.current;if(current)await refresh(current);queueRef.current=false;setQueueBusy(false);}}
+ async function drive(manual=false){if(queueRef.current||!vaultRef.current||!navigator.onLine)return;queueRef.current=true;setQueueBusy(true);try{await runQueue();setDeliveryWarning('');await refreshDecisions();if(manual)setNotice('Delivery check finished. Check each entry for its receipt and review status.');}catch(failure){setDeliveryWarning(messageFor(failure));}finally{const current=vaultRef.current;if(current)await refresh(current);queueRef.current=false;setQueueBusy(false);}}
  useEffect(()=>{if(!vault)return;const start=()=>void drive();window.addEventListener('online',start);const timer=setInterval(start,10000);const progress=new BroadcastChannel('src-field-progress');progress.onmessage=()=>{const current=vaultRef.current;if(current)void refresh(current);};void drive();return()=>{window.removeEventListener('online',start);clearInterval(timer);progress.close();};},[vault?.staffId]);
  function startNew(){if(dirty){fail(new Error('Save the current draft before starting another entry.'));return;}const id=crypto.randomUUID();const value:FieldRecord={id,clientId:id,draft:newDraft(),savedAt:new Date().toISOString(),status:'draft',baseRevisionId:null};setEditing({id:'record:'+id,version:0,value});setDraft(value.draft);setDirty(false);setSaveLabel('Not saved yet.');navigate('new');}
  async function confirmSave(send: boolean) {
@@ -186,6 +206,7 @@ export function FieldWorkspace(){
      await refresh(vault);
      if (vaultRef.current !== vault) return;
      setRepeatedJob(job.state === 'delivered' ? job.id : null);
+     setRecentRecord(row.value.id);
      if (fromForm) {
        setSaveLabel('Saved. Check Review & send for delivery status.');
        navigate('queue');
@@ -210,6 +231,8 @@ export function FieldWorkspace(){
  const reviewRows = view === 'queue' && options ? active.filter(row =>
    latestJobs.has(row.value.id) || !draftIssues(row.value.draft, options).length
  ) : [];
+ // An older draft can be queued without changing its save timestamp.
+ if (recentRecord) reviewRows.sort((a,b) => Number(b.value.id === recentRecord) - Number(a.value.id === recentRecord));
  const pendingCount = active.filter(row => {
    const job = latestJobs.get(row.value.id);
    return job && !['delivered', 'resolved', 'cancelled'].includes(job.state);
@@ -277,7 +300,7 @@ export function FieldWorkspace(){
      <h2>Saved entries ({active.length})</h2>
      <button className="new-entry-link primary" type="button" aria-label="New entry" disabled={busy || dirty} onClick={startNew}>New entry</button>
    </div>
-   <p>Save drafts on this device. Use Review &amp; send when you’re ready to share them with staff.</p>
+   <p>Use New entry to record a visit or result. Open a saved draft to finish it.</p>
    {active.length ? <ul className="saved-records">{active.map(row =>
      <SavedRecordCard key={row.id} record={row.value} options={options}
        issues={options ? draftIssues(row.value.draft, options) : []} job={latestJobs.get(row.value.id)} reviewStatus={serverStates[row.value.clientId]?.reviewStatus}>
@@ -308,18 +331,21 @@ export function FieldWorkspace(){
  {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} confirmedAt={confirmedAt} onSave={()=>void confirmSave(false)} onQueue={()=>confirmSave(true)} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
  {view==='queue'&&options&&<>
  <h2>Delivery status</h2>
- <p>Queued entries send automatically when you’re online and signed in. You can also send a completed draft here.</p>
+ {online && deliveryWarning && <p className="field-feedback attention" role="status">{deliveryWarning}</p>}
+ {!pendingCount && active.length > 0 && <p>Send ready drafts here or check a previous delivery.</p>}
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}
   {active.length > reviewRows.length && <p className="field-feedback attention">
    {active.length - reviewRows.length === 1 ? 'One unfinished draft is' : (active.length - reviewRows.length) + ' unfinished drafts are'} saved on this device only. <a href="#/field">Finish in Records</a>
  </p>}
- <ul className="saved-records">{reviewRows.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}>
- {(other || row.value.conflictOf) && <p>Compare both copies in <a href="#/field">Records</a> before sending.</p>}
- {job&&<><p>Staff review: {serverStates[row.value.clientId]?.reviewStatus??'Not checked'}{serverStates[row.value.clientId]?.reason?' · '+serverStates[row.value.clientId].reason:''}</p><ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(()=>drive(true)).catch(fail)}>Retry retained snapshot</button>}</>}
- <div role="status" aria-atomic="true">
+ <ul className="saved-records">{reviewRows.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}
+   reviewStatus={job?.delivery && serverStates[row.value.clientId]?.revisionId === job.delivery.revisionId
+     ? serverStates[row.value.clientId]?.reviewStatus : undefined}
+   feedback={<div role="status" aria-atomic="true">
    {job && row.value.status === 'queued' && <DeliveryFeedback job={job} online={online}
      repeated={repeatedJob === job.id}/>}
- </div>
+ </div>}>
+ {(other || row.value.conflictOf) && <p>Compare both copies in <a href="#/field">Records</a> before sending.</p>}
+ {job&&<>{job.delivery && serverStates[row.value.clientId]?.revisionId === job.delivery.revisionId && serverStates[row.value.clientId]?.reason && <p>Staff feedback on receipt #{job.delivery.revisionId} · {serverStates[row.value.clientId].reason}</p>}<ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(()=>drive(true)).catch(fail)}>Retry retained snapshot</button>}</>}
  {row.value.draft.location.status !== 'captured' && <p className="field-feedback attention">
    Location needed. Edit this entry at the visit site and retry location before sending.
  </p>}
@@ -338,14 +364,24 @@ export function FieldWorkspace(){
    setSaveLabel('Saved draft loaded.');
    navigate('new');
  }}>Edit saved entry</button></SavedRecordCard>;})}</ul>
- <section className="delivery-options"><h2>Delivery &amp; staff decisions</h2><button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button><p role="status">{serverLabel}</p><p>A delivery receipt confirms the upload. Staff approve or reject the entry separately.</p><label className="check"><input type="checkbox" checked={background} onChange={event=>{setBackground(event.target.checked);void activate(vault,true,event.target.checked);}}/>Allow supported background retries while this account remains signed in</label><p>Browsers may suspend work, especially after force-stop. Opening this workspace resumes from the server-confirmed bytes. Locking or signing out stops this device’s future attempts and retains encrypted drafts.</p><button disabled={queueBusy||busy||dirty} onClick={()=>void drive(true)}>Check delivery now</button>
-</section></>}
+ <section className="delivery-options">
+   <h2>Delivery &amp; staff decisions</h2>
+   {!online && <p>Reconnect to check delivery and staff decisions. Queued entries will send automatically when you’re signed in.</p>}
+   <button disabled={!online||queueBusy||busy||dirty} onClick={()=>void drive(true)}>Check delivery now</button>
+   <button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button>
+   <p role="status">{serverLabel}</p>
+   <details>
+     <summary>Background delivery settings</summary>
+     <label className="check"><input type="checkbox" checked={background} onChange={event=>{setBackground(event.target.checked);void activate(vault,true,event.target.checked);}}/>Retry in the background while signed in, if supported</label>
+     <p>Some browsers pause uploads when closed. Reopen this app to resume. Locking or signing out pauses delivery and keeps your drafts.</p>
+   </details>
+ </section></>}
  {view==='review'&&options&&<ReviewWorkspace connection={options}/>}
  </>}
  <section className="field-account"><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
  {profiles.some(profile=>profile.id===vault.staffId)
    ? <p>Screen lock is ready for offline use.</p>
-   : <><p>On a personal device, enable screen lock to reopen records after closing the app offline. Anyone who can unlock this device could open these records.</p>
+   : <><p>To reopen offline, set this up on a personal phone. Anyone who can unlock it can open these records.</p>
       <button disabled={busy||saving} onClick={()=>void prepareOffline()}>Enable offline screen lock</button></>}
  <div className="field-actions">
    <button disabled={busy||saving} onClick={()=>void lockWorkspace(true)}>Sign out {online?'online':'/ lock offline'}</button>
