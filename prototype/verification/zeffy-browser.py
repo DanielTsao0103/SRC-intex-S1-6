@@ -43,6 +43,13 @@ def audit(page: Page, axe: Path) -> None:
     assert not violations, violations
 
 
+def check_heading_clearance(page: Page) -> None:
+    """The floating header should clear the page title at every tested width."""
+    expect(page.locator("main h1")).to_be_visible()
+    assert page.evaluate("""() => document.querySelector('main h1').getBoundingClientRect().top >=
+        document.querySelector('header.site-bar').getBoundingClientRect().bottom""")
+
+
 def check(browser: Browser, folder: Path, state: str, width: int, height: int, axe: Path) -> None:
     """Check a guest journey, recovery, navigation, visibility and inquiry prefills."""
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce",
@@ -123,6 +130,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     journey = page.locator(".journey-hero")
     choose = journey.get_by_role("button", name="Choose your path")
     expect(choose).to_be_visible()
+    check_heading_clearance(page)
     expect(journey.locator(".action-row :is(a, button)")).to_have_count(1)
     expect(journey.locator(".content-note")).to_have_count(0)
     expect(page.get_by_text("Payments are unavailable until", exact=False)).to_have_count(0)
@@ -222,6 +230,7 @@ def check(browser: Browser, folder: Path, state: str, width: int, height: int, a
     expect(option).to_have_attribute("href", GIVE)
     expect(option).to_have_attribute("target", "_blank")
     notice = page.locator("main h1 + .donor-giving-option")
+    check_heading_clearance(page)
     expect(notice).to_contain_text("You can send an inquiry without making a donation.")
     expect(notice).to_contain_text("Gifts over US$10,000 require an inquiry.")
     expect(notice).to_contain_text("major donor or partner")

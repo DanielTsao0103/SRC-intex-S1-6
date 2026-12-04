@@ -6,6 +6,12 @@
 
 Daniel requires an inquiry for gifts over $10,000 so SR&C can discuss a major gift or partnership. We use US dollars to match the campaign. This is a website instruction. Zeffy controls the amount field, and neither a visit nor an inquiry assigns donor or partner status. [Details](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).
 
+## December 3, 2026 - University ideas and volunteer interest
+
+**Confirmed by Daniel.** Keep the homepage Donate link to Work With Us and the separate Zeffy and donor inquiry choices there. Present five fictional challenges as questions for students to solve. Invite a university inquiry about a possible approach. Keep volunteering and mentoring interest-only, with independent programs clearly identified.
+
+**Original client scope.** The [brief](sources/2026-12-01/brief.txt#L47-L49) also calls for applications, rubric scoring, approvals, milestone funding and progress reports. This release demonstrates the inquiry alternative in [UNI01](prd-readable.md#uni01-university-board). The presentation must identify the remaining workflow as unimplemented. SR&C still needs to supply [approved opportunities and terms](missing-content.md).
+
 ## December 3, 2026 - Interactive Zeffy form during setup
 
 **Daniel requested testing and deployment.** Use the interactive campaign on Work With Us with a setup notice and a direct fallback. This supersedes the website preview-only release plan. Zeffy controls collection and SR&C remains responsible for completing its own account setup. [Release details](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).

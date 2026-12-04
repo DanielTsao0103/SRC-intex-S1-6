@@ -95,14 +95,15 @@ export function StaticPage({ path }: { path: string }) {
   const pillar = pillars.find(p => path === `/pillars/${p.slug}`);
   if (pillar) return <PillarPage slug={pillar.slug} name={pillar.name}/>;
   // Solomon Islands page is hidden for now (archived); route falls through to not found.
-  if (path === '/university-project-board') return <article className="story-page"><Lead id="university-heading" kicker="For universities" title="Real problems for student teams."><EditableElement id="university-intro" as="p">SR&amp;C is setting up a project board where university teams can apply to work on open problems in the Solomon Islands. Reviewers score each application, approved teams receive funding at milestones, and each milestone ends with a progress report.</EditableElement></Lead>
-    <div className="story-values">{[['01','Apply','Student teams choose an open problem from the board and send an application with a short description of their team and approach.',''],['02','Get reviewed','Reviewers score each application against a rubric.',''],['03','Build and report','Approved teams receive funding at milestones and write a progress report at each one.','']].map(([n,title,copy])=><section className="story-value" key={title}><span>{n} / Step</span><EditableElement id={`university-step-${n}`} as="h2">{title}</EditableElement><EditableElement id={`university-step-${n}-copy`} as="p">{copy}</EditableElement></section>)}</div>
-    <UniversityBoard/>
-    
-    <Facts tint="blue" title="What teams can expect" editId="university-expectations" items={[
-      ['Funding at milestones', 'Approved teams are paid as they reach milestones, not all at once.', 'funding'],
-      ['A reviewer score', 'Every application is scored, so teams know how they were judged.', 'score'],
-      ['A progress report each time', 'Each milestone ends with a report, so donors and SR&C can see what was done.', 'report'],
+  if (path === '/university-project-board') return <article className="story-page">
+    <Lead id="university-heading" kicker="For universities" title="How would your team solve this?">
+      <EditableElement id="university-intro" as="p">Explore five fictional problems inspired by the kinds of questions SR&amp;C works on. We’re collecting ideas from university teams. These examples are for discussion only.</EditableElement>
+    </Lead>
+    <UniversityBoard />
+    <Facts tint="blue" title="What would you try first?" editId="university-expectations" items={[
+      ['Start with a question', 'Who would you talk to before you designed a solution? What would you ask them?', 'listen'],
+      ['Test your idea', 'What could you try with the time, materials and skills available locally?', 'test'],
+      ['Share your thinking', 'Tell us about your university, your team and the problem you’d like to explore. You can also suggest a different problem.', 'share'],
     ]}/>
     <div className="story-action-row"><EditableElement id="university-inquiry-action" as="a" className="pill pill-dark" href="#/inquiry?type=university">Start a university inquiry <span aria-hidden="true">↗</span></EditableElement><EditableElement id="university-donor-action" as="a" className="text-link" href="#/work-with-us">Back to Work With Us <span aria-hidden="true">→</span></EditableElement></div></article>;
   if (path === '/businesses') return <article className="story-page"><Lead id="businesses-heading" kicker="Our businesses" title="A job first, then a business."><EditableElement id="businesses-intro" as="p">SR&amp;C is starting small businesses that it owns and staffs with community members. Employees learn to hold a job here before they run a business of their own.</EditableElement></Lead><section className="story-feature"><EditableElement id="businesses-why" as="h2">Why we are doing this</EditableElement><p>SR&amp;C made more than 600 microloans to members who had taken the Church’s Starting and Growing a Business class. Most of those businesses did not succeed. Most borrowers had never held a job, and business money often went to family needs. Our new model puts a job first.</p></section>
