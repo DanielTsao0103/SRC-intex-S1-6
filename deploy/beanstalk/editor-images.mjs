@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { crc32 } from 'node:zlib';
 import { actorId } from './database.mjs';
 
@@ -6,7 +6,7 @@ const prefix = '@editor-image/';
 const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex');
 const maxBytes = 300 * 1024;
 const limits = { name: 100, alt: 240, credit: 200, place: 120 };
-const fields = new Set([...Object.keys(limits), 'kind', 'approved', 'noPeople', 'data']);
+const fields = new Set([...Object.keys(limits), 'kind', 'approved', 'noPeople', 'data', 'permissionRef']);
 
 // Accept bounded, single-frame canvas output. Check RIFF chunk sizes and both
 // declared and encoded dimensions. Animated, EXIF and XMP chunks are unsupported.
@@ -90,6 +90,11 @@ export async function storeImage(query, input, user) {
   const bytes = Buffer.from(encoded, 'base64');
   if (bytes.length > maxBytes || bytes.toString('base64') !== encoded ||
       !(format[1] === 'png' ? validPng(bytes) : validWebP(bytes))) return null;
+  // This private reference belongs only to this exact upload. Keep it out of public metadata.
+  const { permissionRef = '' } = input;
+  if (typeof permissionRef !== 'string' || permissionRef.length > 120 ||
+      /[\u0000-\u001f\u007f]/.test(permissionRef) || (input.kind !== 'photo' && permissionRef)) return null;
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
   const actor = await actorId(query, user);
   // The private namespace has no editor key, address or publication event. Keep
   // public metadata in the small title field so listings never load image bodies.
@@ -97,7 +102,8 @@ export async function storeImage(query, input, user) {
     INSERT INTO content_page(slug, page_kind, created_at) VALUES ($1, 'page', now()) RETURNING content_page_id
   ) INSERT INTO content_revision(content_page_id, version_no, title, body, author_account_id, created_at)
     SELECT content_page_id, 1, $2, $3, $4, now() FROM image`,
-  [prefix + metadata.id, JSON.stringify(metadata), JSON.stringify({ approved: true, noPeople: true, encoded }), actor]);
+  [prefix + metadata.id, JSON.stringify(metadata), JSON.stringify({ approved: true, noPeople: true, encoded, sha256,
+    permissionRef: permissionRef.trim() || null }), actor]);
   return metadata;
 }
 

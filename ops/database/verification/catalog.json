@@ -6688,6 +6688,141 @@
       "default_value": null
     },
     {
+      "table_name": "website_photo_practice",
+      "column_name": "image_key",
+      "position": 1,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_practice",
+      "column_name": "practice_ref",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_practice",
+      "column_name": "simulated_status",
+      "position": 3,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "image_key",
+      "position": 1,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "sha256",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "git_commit",
+      "position": 3,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "imported_by",
+      "position": 4,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "source_name",
+      "position": 5,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "rights_basis",
+      "position": 6,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "reported_by",
+      "position": 7,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "reported_on",
+      "position": 8,
+      "data_type": "date",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "photographer",
+      "position": 9,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "license_name",
+      "position": 10,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "source_url",
+      "position": 11,
+      "data_type": "text",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "website_photo_source",
+      "column_name": "withdrawn_at",
+      "position": 12,
+      "data_type": "timestamp with time zone",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
       "table_name": "work_allocation",
       "column_name": "work_allocation_id",
       "position": 1,
@@ -7073,6 +7208,44 @@
       "definition": "CHECK (((staff_enrollment = 'ready'::text) OR (disabled_at IS NOT NULL)))"
     },
     {
+      "constraint_name": "account_access_role_fk1",
+      "kind": "f",
+      "table_name": "account_access_role",
+      "columns": [
+        "account_id"
+      ],
+      "target_table": "account",
+      "target_columns": [
+        "account_id"
+      ],
+      "definition": "FOREIGN KEY (account_id) REFERENCES account(account_id) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "account_access_role_fk2",
+      "kind": "f",
+      "table_name": "account_access_role",
+      "columns": [
+        "role_code"
+      ],
+      "target_table": "access_role",
+      "target_columns": [
+        "role_code"
+      ],
+      "definition": "FOREIGN KEY (role_code) REFERENCES access_role(role_code) ON DELETE RESTRICT"
+    },
+    {
+      "constraint_name": "account_access_role_pkey",
+      "kind": "p",
+      "table_name": "account_access_role",
+      "columns": [
+        "account_id",
+        "role_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (account_id, role_code)"
+    },
+    {
       "constraint_name": "accountability_decision_action_check",
       "kind": "c",
       "table_name": "accountability_decision",
@@ -7413,44 +7586,6 @@
       "target_table": null,
       "target_columns": null,
       "definition": "CHECK ((version_no > 0))"
-    },
-    {
-      "constraint_name": "account_access_role_fk1",
-      "kind": "f",
-      "table_name": "account_access_role",
-      "columns": [
-        "account_id"
-      ],
-      "target_table": "account",
-      "target_columns": [
-        "account_id"
-      ],
-      "definition": "FOREIGN KEY (account_id) REFERENCES account(account_id) ON DELETE RESTRICT"
-    },
-    {
-      "constraint_name": "account_access_role_fk2",
-      "kind": "f",
-      "table_name": "account_access_role",
-      "columns": [
-        "role_code"
-      ],
-      "target_table": "access_role",
-      "target_columns": [
-        "role_code"
-      ],
-      "definition": "FOREIGN KEY (role_code) REFERENCES access_role(role_code) ON DELETE RESTRICT"
-    },
-    {
-      "constraint_name": "account_access_role_pkey",
-      "kind": "p",
-      "table_name": "account_access_role",
-      "columns": [
-        "account_id",
-        "role_code"
-      ],
-      "target_table": null,
-      "target_columns": null,
-      "definition": "PRIMARY KEY (account_id, role_code)"
     },
     {
       "constraint_name": "affiliation_check",
@@ -14416,6 +14551,123 @@
       "definition": "PRIMARY KEY (support_code)"
     },
     {
+      "constraint_name": "website_photo_practice_image_key_fkey",
+      "kind": "f",
+      "table_name": "website_photo_practice",
+      "columns": [
+        "image_key"
+      ],
+      "target_table": "website_photo_source",
+      "target_columns": [
+        "image_key"
+      ],
+      "definition": "FOREIGN KEY (image_key) REFERENCES website_photo_source(image_key)"
+    },
+    {
+      "constraint_name": "website_photo_practice_pkey",
+      "kind": "p",
+      "table_name": "website_photo_practice",
+      "columns": [
+        "image_key"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (image_key)"
+    },
+    {
+      "constraint_name": "website_photo_practice_practice_ref_check",
+      "kind": "c",
+      "table_name": "website_photo_practice",
+      "columns": [
+        "practice_ref"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((practice_ref ~~ 'DEMO-%'::text))"
+    },
+    {
+      "constraint_name": "website_photo_practice_practice_ref_key",
+      "kind": "u",
+      "table_name": "website_photo_practice",
+      "columns": [
+        "practice_ref"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "UNIQUE (practice_ref)"
+    },
+    {
+      "constraint_name": "website_photo_practice_simulated_status_check",
+      "kind": "c",
+      "table_name": "website_photo_practice",
+      "columns": [
+        "simulated_status"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((simulated_status = 'simulated_approval'::text))"
+    },
+    {
+      "constraint_name": "website_photo_source_check",
+      "kind": "c",
+      "table_name": "website_photo_source",
+      "columns": [
+        "rights_basis",
+        "reported_by",
+        "reported_on",
+        "photographer",
+        "license_name",
+        "source_url"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (\nCASE\n    WHEN (rights_basis = 'founder_approved'::text) THEN ((reported_by IS NOT NULL) AND (reported_on IS NOT NULL))\n    WHEN (rights_basis = 'licensed'::text) THEN ((photographer IS NOT NULL) AND (license_name IS NOT NULL) AND (source_url IS NOT NULL))\n    ELSE ((reported_by IS NULL) AND (reported_on IS NULL))\nEND)"
+    },
+    {
+      "constraint_name": "website_photo_source_git_commit_check",
+      "kind": "c",
+      "table_name": "website_photo_source",
+      "columns": [
+        "git_commit"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((git_commit ~ '^[0-9a-f]{40}$'::text))"
+    },
+    {
+      "constraint_name": "website_photo_source_pkey",
+      "kind": "p",
+      "table_name": "website_photo_source",
+      "columns": [
+        "image_key"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (image_key)"
+    },
+    {
+      "constraint_name": "website_photo_source_rights_basis_check",
+      "kind": "c",
+      "table_name": "website_photo_source",
+      "columns": [
+        "rights_basis"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((rights_basis = ANY (ARRAY['pending'::text, 'founder_approved'::text, 'licensed'::text])))"
+    },
+    {
+      "constraint_name": "website_photo_source_sha256_check",
+      "kind": "c",
+      "table_name": "website_photo_source",
+      "columns": [
+        "sha256"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+    },
+    {
       "constraint_name": "work_allocation_allocation_no_check",
       "kind": "c",
       "table_name": "work_allocation",
@@ -14805,6 +15057,7 @@
     "reviewed_gift_revisions",
     "reviewed_mail_content",
     "safe_public_content",
-    "saved_report_conversion"
+    "saved_report_conversion",
+    "website_photo_register"
   ]
 }

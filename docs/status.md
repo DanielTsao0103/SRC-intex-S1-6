@@ -1316,3 +1316,13 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — SR&C Startups integration
 
 [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Local API and Chrome checks passed. [Handoff and remaining checks](handoffs/2026-12-03-sr-c-startups.md). Hosted release and live first publication require separate verification.
+
+## Website photo source tracking under review
+
+December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. The production database and private import are verified. The pending app release pairs the Admin register with a public credit for each team-supplied file.
+
+**December 3 follow-up.** The named AWS Core project connection now reaches the INTEX environment and private RDS metadata. Primary stayed on the student account. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) initially used photo migration 105 after the merged ticker migration 104. The [owner import](handoffs/2026-12-03-website-photo-register.md#owner-rollout) still needs a separate database owner session.
+
+**December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
+
+**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production is verified through 107 and the private import matched all 14 bundled rows. The app release and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).
