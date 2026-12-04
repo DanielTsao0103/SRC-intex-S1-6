@@ -1259,6 +1259,8 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The [toolbar fix](ai-work-log.md#2026-12-04t021254z-daniel-editor-toolbar-release) passed 14 widths locally in two browser engines and the full Review & publish button fit the live 808 px window. Staff still need to review two Home photos before publishing the private draft.
 
+**Live persistence verified.** [Two successive heading changes](ai-work-log.md#2026-12-04t022330z-daniel-editor-live-persistence) reached an open signed-out tab without a reload and survived fresh browser visits, reloads and navigation away and back. The test page is archived again. Home stayed private at v1. At 390 px the generic page heading and missing-page notice partly overlap the header.
+
 ## December 3 connected Field review feedback
 
 **Reproduced on the prior AWS release.** Entry details rendered below the queue while focus stayed on the review button. Refresh could return the same queue without a visible completion message.
