@@ -59,8 +59,11 @@ function decodeItem(value: unknown): StaffInquiry {
       decodeCount(related.total) < related.items.length || !related.items.every(isInquiryReference))) {
     throw new Error('Invalid related inquiries.');
   }
+  if (value.responseRecordedAt !== undefined && value.responseRecordedAt !== null &&
+    (typeof value.responseRecordedAt !== 'string' || !Number.isFinite(Date.parse(value.responseRecordedAt)))) {
+    throw new Error('Invalid first staff response.');
+  }
   if (value.original !== undefined && (
-    !(value.responseRecordedAt === null || (typeof value.responseRecordedAt === 'string' && Number.isFinite(Date.parse(value.responseRecordedAt)))) ||
     !Array.isArray(value.owners) || !value.owners.every(o => isRecord(o) && typeof o.id === 'string' && typeof o.name === 'string') ||
     !(value.ownerStaffId === null || typeof value.ownerStaffId === 'string') || typeof value.hasOwner !== 'boolean' ||
     !Array.isArray(value.contacts) || !value.contacts.every(c => isRecord(c) && typeof c.id === 'string' &&

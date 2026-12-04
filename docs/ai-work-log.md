@@ -2892,14 +2892,6 @@ Seth confirmed the site needs both public attribution and the staff photo regist
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
 
-## 2026-12-04T03:57:31Z-seth-photo-register-production-release
-
-Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
-
-## 2026-12-04T04:03:26Z-seth-photo-register-hosted-acceptance
-
-After Seth signed in, Codex verified the production Admin UI on `codex/photo-register-release-receipt`. The register listed 15 photos with 11 founder-approved, three licensed and one staff-attested. Zero were marked Needs review or Withdrawn. Search returned the expected founder approval for `founders.webp`. This check used existing production records and made no writes. Hosted acceptance is complete. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
-
 ## 2026-12-04T03:45:43Z-daniel-ivy-startups-release
 
 **Confirmed scope.** Daniel asked Codex to take Ivy’s [Startups handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) through launch. The [integration](#2026-12-04t032743z-daniel-ivy-startups) passed 41 local backend tests, 29 frontend verification groups and all four [PR checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47259970490). GitHub merged it as `651772c0d5cc98e1e7e1209c73793a9f87c3f180`. This follow-up on `daniel/ivy-startups-release-record` updates the [status](status.md#december-4-utc--src-startups-integration) and [handoff](handoffs/2026-12-03-sr-c-startups.md).
@@ -2909,3 +2901,19 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified publication.** After confirming version zero and the original list, Codex used Daniel’s signed-in Admin session to publish Ivy’s entries once. Reload preserved all six. The anonymous API returned version 1 with two in-progress pilots, three work updates and one possible pilot, without staff source or visibility fields. A fresh [public page](https://solomonriseandcare.1-06.is404.net/#/startups) showed the saved entries and kept HER unconfirmed. Neither pilot was marked running. Stage changes, photo edits and deletion used synthetic local data only. No physical phone test.
 
 **Recovery and follow-up.** Restore the prior healthy Beanstalk version `gh-97eae5d38d3e699b5ba8b0f843c5813afeb7834e-47257661958-1` if needed. Preserve the CMS revisions. No migration or permission change. Ivy or Corey can review the work updates and provide a cleared team photo. The new Trello card remains unsynced.
+
+## 2026-12-04T03:57:31Z-seth-photo-register-production-release
+
+Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
+## 2026-12-04T03:59:26Z-seth-inquiry-forms-workflow
+
+**Request and confirmed decision.** Seth asked Codex to refine and publish the inquiry workflow on `codex/inquiry-forms` for review into main. The follow-up confirms Editor access to unassigned work and the Editor’s own assignments. The [decision](decisions.md#december-3--staff-inquiry-workflow) and [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md) link the original CRM scope and the inbox and reply cards.
+
+**Implementation and verification.** Updated the staff inquiry views, inquiry API and database-backed access checks, reviewed mail, AI review paths, tests, the [API contract](backend/api-contract.md), [current status](status.md#december-3--staff-inquiry-workflow) and [requirements evidence](prototype/requirements-inventory.md). The first actual staff reply clears overdue and advances New to Contacted. Note-driven claims preserve an independent reply record and prevent multiple Editors from taking the same inquiry. Locally passed 25 PostgreSQL tests, TypeScript, the website build, staff component and request checks, and simulated hosted reply refresh. Windows filesystem restrictions blocked the full frontend suite.
+
+**Release boundary and follow-up.** Seth authorized pushing the branch, opening a PR and verifying its GitHub checks. Teammate review and hosted acceptance remain open. [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) carries this writeback with the implementation.
+
+## 2026-12-04T04:03:26Z-seth-photo-register-hosted-acceptance
+
+After Seth signed in, Codex verified the production Admin UI on `codex/photo-register-release-receipt`. The register listed 15 photos with 11 founder-approved, three licensed and one staff-attested. Zero were marked Needs review or Withdrawn. Search returned the expected founder approval for `founders.webp`. This check used existing production records and made no writes. Hosted acceptance is complete. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).

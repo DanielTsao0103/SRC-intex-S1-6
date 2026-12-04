@@ -1,6 +1,6 @@
 import { currentInputs } from './ai-intake.mjs';
 import { randomBytes } from 'node:crypto';
-import { actorId } from './database.mjs';
+import { actorId, inquiryEditorScope, inquiryEditorSubject } from './database.mjs';
 import { digest } from './mail-preferences.mjs';
 
 const reject = (status = 409) => { throw Object.assign(Error('Mail unavailable'), { mailStatus: status }); };
@@ -34,9 +34,10 @@ async function prepare(query, body, user, origin) {
     FROM src_course.ai_run a LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
     LEFT JOIN src_course.inquiry q USING(inquiry_id)
     WHERE a.run_ref=$1 AND a.row_version=$2 AND a.status='approved' AND a.reviewed_by IS NOT NULL
+    AND ${inquiryEditorScope('q', '$3')}
     AND (a.purpose='donor_update' OR (a.purpose='reply_draft' AND ${currentInputs}
       AND EXISTS(SELECT FROM src_course.inquiry_revision first WHERE first.inquiry_id=q.inquiry_id
-        AND first.version_no=1 AND lower(btrim(first.submitted_email))=lower(btrim(r.submitted_email))))) FOR SHARE OF a`, [run, version]);
+        AND first.version_no=1 AND lower(btrim(first.submitted_email))=lower(btrim(r.submitted_email))))) FOR SHARE OF a`, [run, version, inquiryEditorSubject(user)]);
   if (!row) reject();
   const donor = row.purpose === 'donor_update';
   if (donor && user.role !== 'Admin') reject(403);
@@ -79,7 +80,8 @@ async function enqueue(query, message, user, config) {
         AND o.status IN ('queued','dispatching','unknown','accepted','delivered','sent','captured')
         AND (o.ai_run_id=a.ai_run_id OR a.run_ref LIKE 'AI-AUTO-%')) AS duplicate
       FROM src_course.ai_run a JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
-      JOIN src_course.inquiry q USING(inquiry_id) WHERE a.ai_run_id=$1 AND q.archived_at IS NULL`,[row.ai_run_id]);
+      JOIN src_course.inquiry q USING(inquiry_id) WHERE a.ai_run_id=$1 AND q.archived_at IS NULL AND ${inquiryEditorScope('q', '$2')}`,
+    [row.ai_run_id,inquiryEditorSubject(user)]);
     if(!fresh?.valid) reject();
     if(fresh.duplicate) return {duplicate:true};
   }
@@ -116,13 +118,14 @@ export function registerReviewedMail(router, { requireStaff, wrap, fail, tls }, 
     const inquiry = req.query.inquiry ?? null;
     if (inquiry === null && req.session.user.role !== 'Admin') reject(403);
     if (inquiry !== null && (typeof inquiry !== 'string' || !inquiry.startsWith('INQ-'))) reject(422);
+    const editor = inquiryEditorSubject(req.session.user);
     const { rows: drafts } = await query(`SELECT a.run_ref AS run,a.row_version AS version,a.output_text,a.purpose,a.reviewed_at AS at
       FROM src_course.ai_run a LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
       LEFT JOIN src_course.inquiry q USING(inquiry_id) WHERE a.status='approved' AND a.reviewed_by IS NOT NULL AND
-      (($1::text IS NULL AND a.purpose='donor_update') OR (a.purpose='reply_draft' AND q.inquiry_ref=$1 AND q.archived_at IS NULL AND ${currentInputs}
+      (($1::text IS NULL AND a.purpose='donor_update') OR (a.purpose='reply_draft' AND q.inquiry_ref=$1 AND q.archived_at IS NULL AND ${currentInputs} AND ${inquiryEditorScope('q', '$2')}
         AND NOT EXISTS(SELECT FROM src_course.email_outbox sent WHERE sent.ai_run_id=a.ai_run_id AND sent.status<>'suppressed')
         AND NOT EXISTS(SELECT 1 FROM src_course.inquiry_revision n WHERE n.inquiry_id=q.inquiry_id AND n.version_no>r.version_no)))
-      ORDER BY a.reviewed_at DESC LIMIT 30`, [inquiry]);
+      ORDER BY a.reviewed_at DESC LIMIT 30`, [inquiry, editor]);
     const subscribers = inquiry ? [] : (await query(`SELECT communication_preference_event_id AS id,recipient_email AS email
       FROM src_course.current_communication_permission p WHERE action='grant' AND purpose='newsletter'
       AND NOT EXISTS(SELECT 1 FROM src_course.mail_suppression s WHERE s.recipient_email=p.recipient_email)
@@ -133,7 +136,8 @@ export function registerReviewedMail(router, { requireStaff, wrap, fail, tls }, 
         'providerId',a.provider_message_id) ORDER BY e.event_id DESC) FROM src_course.mail_dispatch_event e
         LEFT JOIN src_course.mail_attempt a ON a.attempt_ref=e.attempt_ref WHERE e.email_outbox_id=o.email_outbox_id),'[]') AS events
       FROM src_course.email_outbox o LEFT JOIN src_course.inquiry i USING(inquiry_id)
-      WHERE ($1::text IS NULL OR i.inquiry_ref=$1) ORDER BY o.email_outbox_id DESC LIMIT 50`, [inquiry]);
+      WHERE ($1::text IS NULL OR i.inquiry_ref=$1) AND ${inquiryEditorScope('i', '$2')}
+      ORDER BY o.email_outbox_id DESC LIMIT 50`, [inquiry, editor]);
     return { mode: mail?.mode ?? 'off', history, subscribers,
       drafts: drafts.flatMap(({ run, version, output_text, purpose, at }) => {
         const output = approvedOutput(purpose, output_text);

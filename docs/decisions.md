@@ -1127,3 +1127,7 @@ Daniel requested a retry and a private handoff to Seth if the installer still re
 ## December 4 UTC — Startup profiles and public placement
 
 Daniel requested independent controls for a startup’s stage and operating status. Ivy supplied the public design and content in [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112). The [integrated handoff](handoffs/2026-12-03-sr-c-startups.md) records the implementation choices. Preserve the Businesses explanation and link to one managed listing. Use paired private and public revisions with the existing photo checks and no database migration. Keep unknown counts distinct from zero and retain history on deletion.
+
+## December 3 — Staff inquiry workflow
+
+**Confirmed decision from Seth.** Expand Original submission first. Show Replied and the first recorded date in the inbox and refresh the open detail automatically. The first recorded staff reply advances New to Contacted. A note claims an unassigned open inquiry for its author and advances New to Contacted. Editors can view and edit unassigned inquiries and inquiries assigned to themselves. This supersedes the earlier unassigned-only interpretation. [Implementation and verification](handoffs/2026-12-03-inquiry-forms-workflow.md).
