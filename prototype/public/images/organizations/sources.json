@@ -1,6 +1,6 @@
 {
   "retrieved": "2026-12-01",
-  "purpose": "Local prospective-collaborator concept. No affiliation or endorsement confirmed; logos remain their owners’ trademarks. Publication permissions not established.",
+  "purpose": "Partner artwork provenance. Earlier prospective-list assets are retained as historical assets; the current Home page lists only the Church and Orchard Charities.",
   "assets": {
     "hxp.png": "https://hxp.org/images/brand/hxp-logo-red.png",
     "byu.svg": "https://brightspotcdn.byu.edu/e4/0a/b679ee0a41d9b1675fc78cd03239/byu-logo-white-small.svg",
@@ -12,5 +12,23 @@
     "talent.svg": "https://www.talentstorehouse.com/assets/Logo-Ci0f0f2v.js (official SVG paths, no executable code)"
   },
   "verified_again": "2026-12-01T08:49:06Z",
-  "verification": "All eight recorded official asset endpoints returned HTTP 200. Seven image files match byte-for-byte; TalentStorehouse SVG path data matches its official bundled logo. BYU remains the unmodified standard BYU wordmark. Church entry is a plain written name, not a reproduced official symbol."
+  "current_partners": {
+    "church": {
+      "file": "church.png",
+      "name": "The Church of Jesus Christ of Latter-day Saints",
+      "source_page": "https://newsroom.churchofjesuschrist.org/article/new-symbol-church-of-jesus-christ",
+      "download_url": "https://upload.wikimedia.org/wikipedia/en/e/e8/SymbolofLatter-daySaintchurch.png",
+      "file_record": "https://en.wikipedia.org/wiki/File:SymbolofLatter-daySaintchurch.png",
+      "description": "Complete 2020 full-color Christus symbol. The mirror attributes the symbol to the official Church Newsroom article. Retained byte-for-byte, including transparent exterior and original colors.",
+      "retrieved": "2026-12-04T07:24:49Z",
+      "sha256": "99b3a762a6916ed23914b9612bb03e0d085c5391bae5ded1b1531f2b82506b3e",
+      "rights": "Intellectual Reserve, Inc.; trademarked artwork. Download and identity verification do not establish publication permission."
+    },
+    "orchard": {
+      "name": "Orchard Charities",
+      "file": null,
+      "status": "No official logo verified. Preserve the plain name and existing staff upload slot until SR&C supplies the artwork."
+    }
+  },
+  "historical_verification": "All eight recorded official asset endpoints returned HTTP 200. Seven image files match byte-for-byte; TalentStorehouse SVG path data matches its official bundled logo. BYU remains the unmodified standard BYU wordmark. Church entry is a plain written name, not a reproduced official symbol."
 }

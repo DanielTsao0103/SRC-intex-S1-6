@@ -1460,3 +1460,8 @@ Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-
 ## Admin refinement release — 2026-12-04T07:05:14Z
 
 PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. All five release jobs and two stable health/database/staff checks passed. Live combined inquiry status/owner persistence and restoration passed. NordVPN blocks the KPI sample API in the connected Chrome profile; Daniel has browser control to review its warning, and live chart/refinement spot checks remain pending. [Receipt, all 17 page grades and limits](handoffs/2026-12-03-admin-professional-review.md). No security bypass, outgoing email or migration. Trello remains unsynced.
+
+
+## Home partner artwork — December 4
+
+**Local implementation.** The Church now has a sourced default symbol, with existing staff logo overrides preserved. Original colors and portrait proportions are retained; phone/reduced-motion/editor layouts show each organization once. Orchard artwork remains unavailable and its plain name is retained. Build, 31 frontend suites and final desktop/phone checks passed. Not pushed, merged or deployed; Trello is unsynced after automatic approval review rejected the status note. [Details and exact pending update](handoffs/2026-12-04-home-partner-logos.md).

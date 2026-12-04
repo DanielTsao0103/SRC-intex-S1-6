@@ -7,8 +7,8 @@
 .collaborator-window{max-width:1440px;margin:38px auto 26px;overflow:hidden;mask-image:linear-gradient(to right,transparent 0%,#000 12.5%,#000 87.5%,transparent 100%)}
 .collaborator-track{display:flex;width:max-content;animation:collaborator-drift 64s linear infinite}
 .collaborator-group{display:flex;align-items:center;gap:var(--logo-gap);padding-right:var(--logo-gap);flex-shrink:0}
-.collaborator-logo{width:168px;height:68px;flex:0 0 168px;display:flex;align-items:center;justify-content:center;opacity:.82}
-.collaborator-logo img{display:block;width:100%;height:48px;object-fit:contain;filter:brightness(0) invert(1)}
+.collaborator-logo{width:168px;height:160px;flex:0 0 168px;display:flex;align-items:center;justify-content:center;opacity:1}
+.collaborator-logo img{display:block;width:100%;height:144px;object-fit:contain}
 .collaborator-hxp img{width:110px;height:44px}.collaborator-byu img{width:112px;height:42px}.collaborator-byuh img,.collaborator-byui img{width:112px;height:58px}.collaborator-talent img{width:168px;height:32px}.collaborator-unicef img{height:50px}
 .collaborator-church{width:238px;flex-basis:238px}.collaborator-church-name{text-align:center;font-size:15px;line-height:1.4;font-weight:600;white-space:nowrap}.collaborator-church-name>span{font-size:12px;font-weight:400}
 .public-site .collaborator-footer{max-width:900px;margin:0 auto;padding:0 24px;text-align:center;font-size:11px;line-height:1.6;font-weight:400;color:#b1c4d6}
@@ -20,3 +20,13 @@
 
 /* Phones show the partner logos in place instead of a constant drift. */
 @media(max-width:700px){.collaborator-section:not([data-editing]) .collaborator-track{animation:none;width:100%}.collaborator-section:not([data-editing]) .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-section:not([data-editing]) .collaborator-group[aria-hidden]{display:none}.collaborator-section:not([data-editing]) .collaborator-window{mask-image:none}}
+
+/* The complete Church symbol needs vertical room; preserve original artwork colors. */
+.collaborator-church img{width:auto;max-width:100%;height:144px}
+/* Ribbon copies are unnecessary when motion is disabled or editing. */
+.collaborator-section[data-editing] [data-ribbon-repeat]{display:none}
+@media(max-width:700px),(prefers-reduced-motion:reduce){.collaborator-logo[data-ribbon-repeat]{display:none}}
+
+/* The supplied Church symbol already contains its own background. */
+.public-site .collaborator-church[data-default-logo]{background:none;border-radius:0}
+@media(max-width:700px){.collaborator-church{width:130px;flex-basis:130px}.collaborator-orchard{width:150px;flex-basis:150px}}

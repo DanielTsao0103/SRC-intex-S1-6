@@ -1,0 +1,21 @@
+# Home partner logos — December 4, 2026
+
+Confirmed Daniel request: use accurate organization logos on the Home landing page. The refreshed main source lists the Church and Orchard Charities; the older nine-organization prospective ribbon is superseded.
+
+The Church entry now defaults to the complete full-color Christus symbol, with unmodified file provenance in [sources.json](../../prototype/public/images/organizations/sources.json). Staff-published images still take priority through the existing `partner-church` and `partner-orchard` slots. The shared image style gives portrait artwork enough height and preserves original colors. Desktop keeps the continuous ribbon; phone, reduced-motion and editor views show each organization once.
+
+Orchard remains a plain written name. No verified official artwork was located; similarly named charities are not substitutes. Daniel/SR&C must provide the correct logo or official asset URL. Church symbol identity is verified against Church publications; publication permission has not been established by this task.
+
+Verification: production frontend/Field build passed; all 31 existing verification suites passed before the final CSS refinement. Final headless Chromium checks passed at 1440, 390 and 320 CSS pixels, plus desktop reduced motion and editor CSS mode: image decoded, aspect preserved, no recoloring, no sideways page scroll, correct duplicate hiding, no page errors. Screenshots and JSON: `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-organization-logos/`. No production content, database, staff upload, deployment or physical-phone check.
+
+Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Local only pending code review and a separately authorized release. No push/merge/deployment claim.
+
+## Trello — unsynced
+
+Daniel ownership verified on [Apply site styles and write photo rules](https://trello.com/c/KLFPO4Nd). Automatic approval review rejected posting the progress note because it would share project status and branch details externally. No workaround was attempted. The existing Accepted by Product Owner state was preserved.
+
+Exact pending update:
+
+> Home partner-logo follow-up, December 4: Dan requested accurate organization logos. The current page lists the Church and Orchard Charities. The Church symbol is prepared locally with source attribution; staff logo replacement remains available. Original logo colors will be preserved. Orchard stays as plain text because no verified official artwork was found. Build and desktop/phone checks are next; no deployment has occurred. Branch: codex/home-organization-logos.
+
+If Dan approves posting, update this draft to reflect the completed local checks before saving and verify the saved comment.

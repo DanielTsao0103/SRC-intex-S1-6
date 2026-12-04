@@ -19,6 +19,14 @@
   filter: drop-shadow(0 1px 1px #11253c50);
 }
 
+/* Portrait partner symbols need room for their complete name and artwork. */
+.public-site .collaborator-logo[data-site-picture] img {
+  width: 100%;
+  height: 144px;
+  padding: 0 12px;
+  filter: none;
+}
+
 .public-site .collaborator-logo:has(img) {
   background: #fff;
   border-radius: 10px;
