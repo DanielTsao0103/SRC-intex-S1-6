@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {resumeOffline,revokeRefresh,watchAbsence} from './fieldAbsence';
 import {logout} from '../../data/authApi';
 import {providerLogoutDestination} from './logout';
 import {useFieldUpdate} from './useFieldUpdate';
@@ -71,7 +72,18 @@ export function FieldWorkspace(){
  const navigate=(next:View)=>{location.hash=next==='records'?'/field':'/field/'+next;};
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
  useEffect(()=>{setSettingsOpen(false);setBackupRecovery('');},[view,hidden,vault?.staffId]);
- useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>{
+ const resume=useRef<ReturnType<typeof resumeOffline>|null>(null);
+ useEffect(()=>{
+   let active=true;
+   resume.current??=resumeOffline();
+   void Promise.all([offlineProfiles(),resume.current]).then(async ([available,current])=>{
+     if(!active)return;
+     setProfiles(available);
+     if(current&&!vaultRef.current&&!document.hidden)await openWorkspace(current);
+   }).catch(fail);
+   return ()=>{active=false;};
+ },[]);
+ useEffect(()=>{const change=()=>{
    if(processingPhoto.current&&viewForHash()!=='new'){
      history.replaceState(null,'','#/field/new');
      fail(new Error(photoNavigationMessage));
@@ -101,6 +113,7 @@ export function FieldWorkspace(){
    setNotice('');
    try {
      if (!isSecureContext) throw new Error('Open the secure field app to access your records.');
+     if(vaultRef.current?.staffId!==value.staffId)revokeRefresh();
      await switchAccount(value.staffId);
      const channel = new BroadcastChannel('src-field-account');
      channel.postMessage({switchTo:value.staffId});
@@ -235,6 +248,7 @@ export function FieldWorkspace(){
    setBackupRecovery('');
    const current=vaultRef.current;
    if(!current||processingPhoto.current)return;
+   revokeRefresh();
    setBusy(true);
    try{
      if(dirtyRef.current&&!await saveDraft()){
@@ -270,10 +284,20 @@ export function FieldWorkspace(){
    }catch(failure){setHidden(true);fail(failure);}
    finally{setBusy(false);}
  }
- useEffect(()=>{const channel=new BroadcastChannel('src-field-account');channel.onmessage=event=>{const current=vaultRef.current;if(current&&((event.data.lock&&event.data.staffId===current.staffId)||(event.data.switchTo&&event.data.switchTo!==current.staffId))){setHidden(true);}};const visibility=()=>{if(document.hidden && vaultRef.current) {
-   setBackupRecovery('');
-   setHidden(true);
- }};document.addEventListener('visibilitychange',visibility);return()=>{channel.close();document.removeEventListener('visibilitychange',visibility);};},[]);
+ const personal=profiles.some(profile=>profile.id===vault?.staffId);
+ useEffect(()=>{
+   if (!vault || hidden) return;
+   const channel=new BroadcastChannel('src-field-account');
+   const lock=()=>{setBackupRecovery('');setHidden(true);};
+   const stop=watchAbsence(vault,personal,()=>setBackupRecovery(''),lock);
+   channel.onmessage=({data})=>{
+     if ((data.lock && data.staffId===vault.staffId)||(data.switchTo && data.switchTo!==vault.staffId)){
+       stop();
+       lock();
+     }
+   };
+   return ()=>{stop();channel.close();};
+ },[vault,personal,hidden]);
  async function unhide() {
    if (!vault) return;
    setBusy(true);
@@ -419,7 +443,7 @@ export function FieldWorkspace(){
  <p>Drafts stay on this device. Delivery pauses until you reopen your workspace.</p>
  <h3>Offline access</h3>
  {profiles.some(profile=>profile.id===vault.staffId)
-   ? <p>Screen lock is ready for offline use.</p>
+   ? <><p>Screen lock is ready for offline use.</p><p>Field locks after 5 minutes away. Lock or sign out before handing your phone to someone else.</p></>
    : <><p>To reopen offline, set this up on a personal phone. Anyone who can unlock it can open these records.</p>
       <button disabled={busy||saving||photoProcessing} onClick={()=>void prepareOffline()}>Enable offline screen lock</button></>}
  <h3>Backup</h3>

@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Verified result · five-minute lock.** Desktop Chrome with a virtual device authenticator passed short offline reloads, simulated 299,999 ms return, 300,000 ms lock, suspended reload after expiry, fresh offline tab, shared-device hiding and manual lock across refresh. Verify on physical Android before acceptance. [Evidence](../ai-work-log.md#2026-12-04t055826z-daniel-field-five-minute-lock).
+
 **Daniel’s Android report · 3E passed.** Daniel confirmed the incomplete draft saved and reopened as expected, including the photo, note and entered fields. This does not settle the earlier indentation and focus issues. [Test log](../ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Daniel’s Android report · Test 3D.** Submission was blocked with the photo description blank. Specific error wording and whether this was the only blocker remain unconfirmed. Draft persistence is covered in 3E. [Test log](../ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
