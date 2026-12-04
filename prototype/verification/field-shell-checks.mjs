@@ -17,6 +17,7 @@ for (const base of ['https://example.test/', 'https://example.test/SRC-intex-S1-
   let cacheName;
   let requests = [];
   let claimed = false;
+  let activated = false;
   let reads = 0;
   let previousResponses = 3;
   const cache = {
@@ -38,7 +39,11 @@ for (const base of ['https://example.test/', 'https://example.test/SRC-intex-S1-
   };
   const context = {
     URL,
-    self: { registration: { scope }, clients: { async claim() { claimed = true; } }, addEventListener(name, fn) { handlers.set(name, fn); } },
+    self: { async skipWaiting() {
+      assert.equal(stored.get(scope + 'index.html'), combined);
+      assert.equal(stored.size, 7);
+      activated = true;
+    }, registration: { scope }, clients: { async claim() { claimed = true; } }, addEventListener(name, fn) { handlers.set(name, fn); } },
     caches: { async open(name) { cacheName = name; return cache; }, async keys() { return [cacheName, 'src-field-shell-old', 'unrelated-cache']; }, async delete(name) { deleted.push(name); } },
     setTimeout(resolve) { resolve(); },
     async fetch(url, options) {
@@ -56,6 +61,7 @@ for (const base of ['https://example.test/', 'https://example.test/SRC-intex-S1-
   handlers.get('install')({ waitUntil(promise) { waiting = promise; } });
   await assert.rejects(waiting, /Integrity mismatch/);
   assert.equal(reads, 3);
+  assert.equal(activated, false);
   assert.equal(stored.size, 0, 'A mixed release must not install stale HTML');
   assert.equal(cacheName, undefined);
   assert.deepEqual(deleted, []);
@@ -63,6 +69,7 @@ for (const base of ['https://example.test/', 'https://example.test/SRC-intex-S1-
   previousResponses = 1;
   handlers.get('install')({ waitUntil(promise) { waiting = promise; } });
   await waiting;
+  assert.equal(activated, true);
   assert.equal(reads, 2, 'Allow a clean retry while instances rotate');
   assert.ok(cacheName.endsWith(digest(combined)), 'A changed document must use a separate cache');
   assert.equal(requests.length, 6);

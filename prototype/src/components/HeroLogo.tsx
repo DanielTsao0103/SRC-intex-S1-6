@@ -15,8 +15,9 @@ export function HeroLogo() {
       Solomon Rise and Care
     </EditableElement>;
   }
-  // A fixed overlay would detach from the layer while dragging or playing custom motion.
-  if (inspect || title) {
+  // A fixed overlay would detach from the layer while dragging or playing custom motion. A saved size or position
+  // alone keeps the scroll animation: the slot below takes those values and the moving copy starts from its box.
+  if (inspect || title?.motion || title?.hidden) {
     return <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care">
       <img className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />
     </EditableElement>;
@@ -30,7 +31,7 @@ export function HeroLogo() {
  * home page (class `morph-logo-active`) so there is only ever one logo on screen.
  */
 function AnimatedLogo() {
-  const slot = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLElement>(null);
   const fly = useRef<HTMLAnchorElement>(null);
   const word = useRef<HTMLImageElement>(null);
   const icon = useRef<HTMLImageElement>(null);
@@ -77,7 +78,7 @@ function AnimatedLogo() {
   }, [host]);
 
   return <>
-    <div className="hero-logo-slot" ref={slot} aria-hidden="true" />
+    <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care" aria-hidden="true" ref={slot} />
     {host && createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
       <img ref={word} className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" width="1600" height="688" />
       <img ref={icon} className="hero-logo-icon" src={`${base}brand/src-logo.png`} alt="" aria-hidden="true" style={{ opacity: 0 }} />

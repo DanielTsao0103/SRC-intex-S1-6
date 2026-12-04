@@ -114,6 +114,39 @@ async function photoBytes(query,media) {
   return Buffer.concat(rows.map(row=>row.bytes));
 }
 
+// Called inside the capture transaction, after checking replay receipts. A typed
+// name never changes an existing assignment or resurrects an archived record.
+async function resolveNamedTarget(query, body, projectRef) {
+  const project = body.targetKind === 'project';
+  const name = body.targetName;
+  const {rows:[{key}]} = await query('SELECT lower(normalize($1::text, NFC)) AS key', [name]);
+  await lock(query, 'field-name:' + body.targetKind + ':' + key);
+  const {rows} = await query(project
+    ? `SELECT project_id::text AS id, archived_at, project_ref AS ref FROM src_course.project
+       WHERE lower(normalize(btrim(regexp_replace(name,'[[:space:]]+',' ','g')), NFC))=$1 LIMIT 2 FOR SHARE`
+    : `SELECT business_id::text AS id, archived_at FROM src_course.business
+       WHERE lower(normalize(btrim(regexp_replace(name,'[[:space:]]+',' ','g')), NFC))=$1 LIMIT 2 FOR SHARE`, [key]);
+  if (rows.length) {
+    insist(rows.length === 1 && !rows[0].archived_at && (!project || rows[0].ref !== projectRef), 'target_name_conflict', 422);
+    const assigned = await query(project
+      ? 'SELECT 1 FROM src_course.project_pillar WHERE project_id=$1 AND pillar_code=$2'
+      : 'SELECT 1 FROM src_course.business_pillar WHERE business_id=$1 AND pillar_code=$2', [rows[0].id, body.pillar]);
+    insist(assigned.rowCount === 1, 'target_name_conflict', 422);
+    return rows[0].id;
+  }
+  insist(!body.baseRevisionId, 'entry_identity_changed', 409);
+  const {rows:[created]} = await query(project
+    ? `INSERT INTO src_course.project(project_ref,name,description,status)
+       VALUES($1,$2,'Entered by Field staff','active') RETURNING project_id::text AS id`
+    : `INSERT INTO src_course.business(business_ref,name,activity,ownership_state)
+       VALUES($1,$2,'Activity not recorded','unknown') RETURNING business_id::text AS id`,
+    ['field-name:' + randomUUID(), name]);
+  await query(project
+    ? 'INSERT INTO src_course.project_pillar(project_id,pillar_code) VALUES($1,$2)'
+    : 'INSERT INTO src_course.business_pillar(business_id,pillar_code) VALUES($1,$2)', [created.id, body.pillar]);
+  return created.id;
+}
+
 export function registerFieldWorkflow(router,auth,database,context) {
   const {handle,gate,writeGate,accountMap,actor,audit,targetExists,projectRef}=context;
   const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write,req.session.mfaVerified===true);
@@ -123,7 +156,26 @@ export function registerFieldWorkflow(router,auth,database,context) {
     const actorId=await who(database.query,req);
     const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL AND p.project_ref<>$1
       UNION ALL SELECT 'business',p.business_id::text,p.name,m.pillar_code FROM src_course.business p JOIN src_course.business_pillar m USING(business_id) WHERE p.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`,[projectRef]);
-    res.json({actorId,staffId:req.session.user.id,role:req.session.user.role,displayName:req.session.user.displayName||req.session.user.username,targets,refreshedAt:new Date().toISOString(),schema:2});
+    // Explain a short dropdown without disclosing archived names or training data.
+    let catalog;
+    if (req.query.catalog === 'summary' && req.session.user.role === 'Admin') {
+      const {rows} = await database.query(`WITH items AS (
+        SELECT 'project' AS kind, p.archived_at IS NOT NULL AS archived,
+          EXISTS (SELECT 1 FROM src_course.project_pillar m WHERE m.project_id=p.project_id) AS assigned
+          FROM src_course.project p WHERE p.project_ref<>$1
+        UNION ALL
+        SELECT 'business', b.archived_at IS NOT NULL,
+          EXISTS (SELECT 1 FROM src_course.business_pillar m WHERE m.business_id=b.business_id)
+          FROM src_course.business b
+      ) SELECT kind, count(*)::int AS total, count(*) FILTER (WHERE archived)::int AS archived,
+          count(*) FILTER (WHERE NOT archived AND NOT assigned)::int AS unassigned,
+          count(*) FILTER (WHERE NOT archived AND assigned)::int AS eligible
+        FROM items GROUP BY kind`, [projectRef]);
+      const empty = {total:0, archived:0, unassigned:0, eligible:0};
+      catalog = {project:empty, business:empty};
+      for (const {kind, ...counts} of rows) catalog[kind] = counts;
+    }
+    res.json({catalog,actorId,staffId:req.session.user.id,role:req.session.user.role,displayName:req.session.user.displayName||req.session.user.username,targets,refreshedAt:new Date().toISOString(),schema:2});
   }));
   router.post('/field/records/retire',writeGate,feature(async(req,res)=>{
     insist(req.body&&Object.keys(req.body).every(k=>['clientId','operationId'].includes(k))&&isUuid(req.body.clientId)&&isUuid(req.body.operationId),'invalid_operation');
@@ -140,6 +192,10 @@ export function registerFieldWorkflow(router,auth,database,context) {
       insist(!await receipt(query,'field-cancelled:'+actorId,body.operationId),'operation_cancelled',410);
       const prior=await receipt(query,scope,body.operationId);
       if(prior) {insist(prior.fingerprint===fingerprint,'operation_reused',409);return prior.result;}
+      if (body.targetId === 'new') {
+        body.targetId = await resolveNamedTarget(query, body, projectRef);
+        delete body.targetName;
+      }
       await targetExists(query,body);
       let {rows:[entry]}=await query(`SELECT field_entry_id::text AS id,recorded_by::text AS owner,entry_ref,entry_type,project_id::text,business_id::text,pillar_code FROM src_course.field_entry WHERE client_uuid=$1 FOR UPDATE`,[body.clientId]);
       if(entry) {

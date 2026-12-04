@@ -10,10 +10,14 @@ function projectKey(target: Target) {
 function ProjectFields({
   options,
   value,
+  name,
+  onName,
   onChange,
 }: {
   options: Options;
   value: string;
+  name: string;
+  onName: (value: string) => void;
   onChange: (value: string) => void;
 }) {
   const projects = new Map(options.targets.map((target) => [projectKey(target), target]));
@@ -26,7 +30,8 @@ function ProjectFields({
   }
   const [kind, id, pillar] = value.split(':');
   const project = value ? kind + ':' + id : '';
-  const choices = options.targets.filter((target) => projectKey(target) === project);
+  const named = id === 'new';
+  const choices = named ? Object.keys(pillarNames).map(pillar => ({pillar})) : options.targets.filter((target) => projectKey(target) === project);
   const unavailable = value && !choices.some((target) => target.pillar === pillar) && pillar;
 
   function chooseProject(key: string) {
@@ -37,6 +42,19 @@ function ProjectFields({
 
   return (
     <>
+      {named ? <>
+        <label>Record for
+          <select id="entry-project" value={kind} onChange={event => onChange(event.target.value + ':new:' + (pillar ?? ''))}>
+            <option value="project">Project</option>
+            <option value="business">Business</option>
+          </select>
+        </label>
+        <label>{kind === 'business' ? 'Business name' : 'Project name'}
+          <input id="entry-name" required maxLength={120} value={name} onChange={event => onName(event.target.value)} />
+        </label>
+        <p>Use the official name. Sending will reuse a unique matching {kind} or add {kind === 'project' ? 'an active project' : 'a business'} to the staff list. Leave out personal details.</p>
+        <button type="button" onClick={() => onChange('')}>Choose from saved list</button>
+      </> : <>
       <label>
         Project or business
         <select id="entry-project" required value={project} onChange={(event) => chooseProject(event.target.value)}>
@@ -53,6 +71,8 @@ function ProjectFields({
           ))}
         </select>
       </label>
+      <button type="button" onClick={() => onChange('project:new:')}>Enter a new name</button>
+      </>}
       <label>
         Pillar
         <select
@@ -75,12 +95,13 @@ function ProjectFields({
           ))}
         </select>
       </label>
-      {projects.size === 1 && <p>Only one project or business is on this device’s list. To check for more, go online and choose Settings → Refresh projects and businesses.</p>}
+      {named && pillar === 'BASIC' && <p>Basic human needs include clean water and shelter.</p>}
+      {named && pillar === 'JOB' && <p>Choose Business above to report monthly business metrics.</p>}
       {choices.length === 1 && !unavailable && <p>Only one pillar is assigned to this {kind}.</p>}
       {unavailable && (
         <p role="alert">This assignment has changed. Choose a current project and pillar before sending.</p>
       )}
-      {!projects.size && (
+      {!named && !projects.size && (
         <p>
           No projects or businesses are available. Go online and choose Settings → Refresh projects and businesses.
         </p>
@@ -277,7 +298,7 @@ export function EntryForm({
           onClick={() => document.getElementById('entry-location')?.focus()}>
           {finding ? 'Finding location…' : draft.location.status === 'captured' ? 'View captured location' : 'Location needed'} ↓
         </button>
-        <ProjectFields options={options} value={draft.target} onChange={(value) => set('target', value)} />
+        <ProjectFields options={options} value={draft.target} name={draft.targetName ?? ''} onName={value => set('targetName', value)} onChange={(value) => set('target', value)} />
         <label>
           Entry type
           <select
