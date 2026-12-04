@@ -20,7 +20,8 @@ await route('/work-with-us');
 assert.equal(w.location.hash, '#/work-with-us');
 assert.doesNotMatch(d.querySelector('.work-paths').textContent, /apply|milestone|open problem/i);
 await click('.work-paths a[href="#/university-project-board"]');
-assert.match(d.querySelector('.story-deck').textContent, /fictional/);
+assert.match(d.querySelector('.story-deck').textContent, /examples are for discussion only/i);
+assert.equal(d.querySelector('#uboard-heading').textContent, 'Proposal ideas');
 assert.doesNotMatch(d.querySelector('main').textContent, /apply|milestone|reviewer|applications/i);
 for (const [index, count] of [[1, 2], [2, 2], [3, 1], [0, 5]]) {
   const selector = `.uboard-filters button:nth-child(${index + 1})`;
@@ -29,11 +30,12 @@ for (const [index, count] of [[1, 2], [2, 2], [3, 1], [0, 5]]) {
   const cards = [...d.querySelectorAll('.uboard-card')];
   assert.equal(cards.length, count);
   for (const card of cards) {
-    assert.equal(card.querySelector('.uboard-example').textContent, 'Example');
-    assert.match(card.querySelector('h3').textContent, /[?]$/);
+    assert.equal(card.querySelector('.uboard-example').textContent, 'Idea');
+    assert.match(card.querySelector('h3').textContent, /^Propose (?:a|an) \S/);
     assert.equal(card.querySelector('button, a, .uboard-status'), null);
   }
 }
+assert.equal(new Set([...d.querySelectorAll('.uboard-card h3')].map(h => h.textContent)).size, 5);
 await click('main a[href="#/inquiry?type=university"]');
 assert.equal(d.getElementById('type').value, 'university');
 assert.equal(d.getElementById('message').getAttribute('aria-describedby'), 'university-message-hint');
