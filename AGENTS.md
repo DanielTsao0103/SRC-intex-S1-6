@@ -152,3 +152,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel authorized the report dashboard and live website numbers release against the current RDS schema. Keep figures shared across pages and verify that an already open visitor tab changes after publication. This deployment excludes an owner migration and sample import.
 
 - 2026-12-03 - Daniel confirmed sitewide reuse of the existing SR&C website photos. Preserve the selected file and crop at publication. Keep withdrawal checks and permissions for new uploads. For direct editing, select the entire FAQ row or action without triggering its visitor behavior, constrain header drags and make cross-page moves explicit.
+
+- 2026-12-03 — Daniel rejected the Startups redesign in PR #116 and asked to refine the previous page. Start from Ivy’s PR #114, preserve its layout and copy, and compare the original and revised page at phone and desktop widths before release.

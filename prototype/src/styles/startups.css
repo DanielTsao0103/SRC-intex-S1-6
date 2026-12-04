@@ -1,134 +1,180 @@
-/* Keep the lead clear of the shared, overlapping navigation at every width. */
-.public-site.page-startups main { padding-top: clamp(112px, 9vw, 136px); }
-.startups-page {
-  --section-gap: clamp(44px, 5vw, 76px);
-  --panel-space: clamp(22px, 2.5vw, 38px);
-  overflow-wrap: anywhere;
+/* Keep the original title, numbered pilots, update cards and paired arches. */
+.public-site.page-startups main {
+  padding-top: clamp(112px, 9.5vw, 144px);
 }
-.startups-page :is(figure, p, h1, h2, h3) { margin: 0; }
-.startups-page figure { min-width: 0; }
-.startups-page figcaption { color: var(--color-muted); margin-top: 8px; font-size: 12px; line-height: 1.45; }
-.startups-intro {
-  display: grid;
-  grid-template-columns: 1fr 1.04fr;
-  align-items: center;
-  gap: 5%;
+.public-site.page-startups .story-page .story-lead {
+  position: relative;
+  max-width: none;
+  padding: 0;
+  margin: 0;
 }
-.startups-intro h1 { font-size: clamp(42px, 5.65vw, 80px); line-height: 1.02; letter-spacing: -.055em; }
-.startups-intro p { margin-block: 22px 30px; max-width: 39ch; color: var(--color-muted); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.5; text-wrap: pretty; }
-.startups-intro .pill { text-align: center; transition: background-color .2s; }
-.startups-intro .pill:hover { background: var(--color-primary); }
-.startups-intro .pill:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
-.startups-intro .landscape { width: 100%; height: auto; aspect-ratio: 1.72; object-fit: cover; object-position: center 45%; border-radius: 100px 24px 24px; }
-.startups-intro figcaption { text-align: right; }
-.startups-intro figure:not(:has(img)) { display: none; }
-.startups-intro:not(:has(img)) { grid-template-columns: 1fr; }
-.startups-page > [role="status"] { margin-block: var(--section-gap); }
-.startup-directory { margin-top: var(--section-gap); }
-.startups-page .startup-directory h2 { font-size: clamp(30px, 3.1vw, 44px); letter-spacing: -.04em; line-height: 1.1; }
-.venture-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 26px; }
-.venture { padding: var(--panel-space); border-radius: 26px; background: #e7f1ff; }
-/* The pilot number comes from the saved status. Reordering cannot renumber a pilot. */
-.venture-pilot { background: linear-gradient(150deg, #0b3a82, #1558b8); color: white; }
-.venture-pilot:nth-child(even) { background: linear-gradient(150deg, #112e53, #235194); }
-.venture-pilot :is(.venture-details, figcaption) { color: #edf5ff; }
-.venture-pilot .venture-details strong { color: white; }
-.venture-pilot .venture-status { color: #ffe186; }
+.page-startups .story-lead h1 { margin-bottom: 18px; }
+.page-startups .story-deck p { margin: 0; text-wrap: pretty; }
+.public-site.page-startups .story-block.startup-directory {
+  margin-block: clamp(38px, 4.5vw, 64px);
+}
+.public-site.page-startups .story-block.startup-directory > h2 {
+  margin-bottom: clamp(20px, 2vw, 28px);
+  font-size: clamp(28px, 3.3vw, 44px);
+}
 
-.venture:only-child { grid-column: 1 / -1; }
-.venture-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.venture-heading > * { min-width: 0; }
-.startups-page .venture h3 { font-size: clamp(25px, 2.3vw, 34px); line-height: 1.14; letter-spacing: -.035em; }
-.pilot-art { width: clamp(70px, 7vw, 106px); color: #fff; flex: none; }
-.venture-status { display: flex; flex-wrap: wrap; gap: 4px 14px; color: #074c98; font-size: 14px; line-height: 1.5; font-weight: 600; }
-.venture-status span { min-width: 0; }
-.venture-status + :is(h2,h3) { margin-top: 10px; }
-.venture-details { color: #374e68; line-height: 1.6; font-size: 17px; }
-.venture-details strong { color: var(--color-ink); }
-.venture-details p + p { margin-top: 8px; }
-.venture .venture-details { margin-top: 18px; }
-.venture-photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 16px; margin-bottom: 20px; }
-.venture-photos figure:first-child { grid-column: 1 / -1; }
-@media (min-width: 721px) {
-  /* A single established business has room for its cover beside the details. */
-  .venture:only-child:has(.venture-photos) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    column-gap: var(--panel-space);
-    grid-template-rows: auto 1fr;
+/* Reserve real space for the shapes, including when the editor changes the copy. */
+@media (min-width: 1050px) {
+  .public-site.page-startups .story-page .story-lead {
+    padding-right: 26%;
+    min-height: 166px;
   }
-  .venture:only-child .venture-photos { grid-row: span 2; margin: 0; align-content: start; }
-}
-.venture-photos img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; }
-.venture-updates, .venture-possible { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 7%; }
-.venture-updates { border-top: 1px solid #cbd9e9; padding-top: 44px; }
-.venture-updates article + article { margin-top: 24px; border-top: 1px solid var(--color-rule); padding-top: 24px; }
-.startups-page .venture-updates h3 { font-size: clamp(21px, 1.8vw, 26px); }
-.venture-updates .venture-heading { margin-bottom: 10px; flex-wrap: wrap; gap: 6px 16px; }
-.venture-updates .venture-status {
-  align-items: center;
-  padding: 4px 12px;
-  gap: 8px;
-  color: #004094;
-  background: #e8f2ff;
-  border-radius: 24px;
-  font-size: 13px;
-}
-.venture-updates .venture-status::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #1558b8;
-}
-/* Leave a dedicated column for the arches so long names and photos stay clear. */
-.venture-possible {
-  background: #e4efff;
-  padding: clamp(26px, 3.6vw, 54px);
-  border-radius: 26px;
-  align-items: center;
-}
-@media (min-width: 960px) {
-  .venture-possible {
-    grid-template-columns: 1fr 1.55fr .68fr;
-    gap: 5%;
-    padding-bottom: 0;
-  }
-  .venture-possible > div { padding-bottom: clamp(26px, 3.6vw, 54px); }
-  .venture-possible::after {
+  .page-startups .story-lead::before, .page-startups .story-lead::after,
+  .story-feature.startup-directory::before, .story-feature.startup-directory::after {
     content: '';
-    width: 67%;
-    height: 150px;
-    align-self: end;
-    justify-self: end;
-    border-radius: 100px 100px 0 0;
+    position: absolute;
+    bottom: 0;
+    pointer-events: none;
+    border-radius: 999px 999px 0 0;
+  }
+  .page-startups .story-lead::before {
+    right: 0;
+    width: 12%;
+    height: 166px;
     background: linear-gradient(#1a6bd6, #0b3a82);
-    box-shadow: -62px 46px 0 -12px #f2b705;
-    clip-path: inset(0 0 0 -80px);
+  }
+  .page-startups .story-lead::after {
+    right: 11%;
+    width: 9%;
+    height: 110px;
+    background: #f2b705;
+  }
+  .story-feature.startup-directory { padding-right: 42%; min-height: 270px; }
+  .story-feature.startup-directory::before {
+    right: 23%;
+    width: 13%;
+    height: 43%;
+    background: #f2b705;
+  }
+  .story-feature.startup-directory::after {
+    right: 6%;
+    width: 20%;
+    height: 78%;
+    background: linear-gradient(#1a6bd6, #0b3a82);
   }
 }
 
-@media (max-width: 850px) {
-  .startups-intro { gap: 26px; }
-  .startups-intro .landscape { aspect-ratio: 1.25; border-top-left-radius: 68px; }
-  .startups-intro .pill { padding: 12px 16px; gap: 8px; }
-  .venture-heading { gap: 10px; }
-  .pilot-art { width: 58px; }
-  .venture-details { font-size: 16px; }
+.startup-directory .story-card-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #e2edfc;
+  color: #004094;
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 600;
 }
-@media (max-width: 720px) {
-  .startups-intro, .venture-grid, .venture-updates, .venture-possible { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .startups-intro h1 { font-size: clamp(38px, 11.8vw, 58px); }
-  .startups-intro p { margin-block: 14px 20px; }
-  .startups-intro .landscape { aspect-ratio: 1.78; border-radius: 60px 18px 18px; }
-  .venture-grid { gap: 16px; margin-top: 18px; }
-  .venture-updates { padding-top: 32px; }
-  .venture-updates .venture-heading { flex-direction: column; align-items: flex-start; }
-  .venture-possible { gap: 16px; }
-  .venture, .venture-possible { border-radius: 20px; }
-  .venture .venture-details { margin-top: 14px; }
+.startup-directory .story-card-status::before {
+  content: '';
+  flex: 0 0 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1a6bd6;
 }
-@media (max-width: 370px) {
-  .pilot-art { width: 46px; }
-  .startups-page .venture h3 { font-size: 22px; }
+.startup-directory[aria-label="In progress"] .story-card-grid { gap: 22px; }
+.startup-directory[aria-label="In progress"] .story-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(22px, 2.4vw, 32px);
+  border: 0;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #0b3a82, #1558b8);
+  gap: 16px;
+}
+.startup-directory[aria-label="In progress"] .story-card:nth-child(even) {
+  background: linear-gradient(160deg, #142741, #2a5aa0);
+}
+.startup-directory .story-card[data-pilot]::before {
+  content: attr(data-pilot);
+  font-size: clamp(42px, 4vw, 56px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.05em;
+  color: #ffcd37;
+}
+.startup-directory[aria-label="In progress"] .story-card::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -65px;
+  top: -70px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #ffffff12;
+  pointer-events: none;
+}
+.startup-directory[aria-label="In progress"] .story-card h3 {
+  font-size: clamp(24px, 2.2vw, 29px);
+  line-height: 1.15;
+  color: #fff;
+}
+.startup-directory[aria-label="In progress"] .story-card p:not(.story-card-status) {
+  color: #edf4ff;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.startup-directory[aria-label="In progress"] .story-card .story-card-status {
+  background: #ffffff1f;
+  color: #fff;
+}
+.startup-directory[aria-label="In progress"] .story-card-status::before { background: #ffcd37; }
+
+.public-site.page-startups .story-tint-blue.startup-directory { padding-block: clamp(36px, 4vw, 56px); }
+.story-tint-blue.startup-directory .story-card-grid { padding-top: 12px; gap: 28px 22px; }
+.story-tint-blue.startup-directory .story-card {
+  position: relative;
+  padding: 32px 24px 24px;
+  gap: 14px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 8px 24px #1a4a8d0d;
+}
+.story-tint-blue.startup-directory .story-card::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 24px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1a6bd6;
+  box-shadow: 0 0 0 6px #d3e3f7;
+}
+.story-feature.startup-directory {
+  position: relative;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-block: clamp(26px, 3.4vw, 48px);
+  padding-left: clamp(24px, 3.4vw, 48px);
+  margin-block: 36px 28px;
+}
+.story-feature.startup-directory p:has(> strong:only-child) {
+  width: fit-content;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #142741;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+.story-feature.startup-directory .story-card-status { background: #f4f8ff; }
+.page-startups .story-action-row .pill { text-align: center; }
+@media (max-width: 650px) {
+  .page-startups .story-lead h1 { margin-bottom: 14px; }
+  .startup-directory[aria-label="In progress"] .story-card-grid { gap: 16px; }
+  .startup-directory[aria-label="In progress"] .story-card { gap: 12px; border-radius: 22px; }
+  .page-startups .story-action-row .pill { padding-inline: 16px; gap: 10px; }
 }
