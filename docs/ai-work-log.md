@@ -3548,3 +3548,38 @@ No failing check waived, permission invented, teammate source reverted, freshnes
 - Added the remaining 32 photos from "Solomon Rises materials to share with students" to the editor image library (credit "Photo courtesy of SR&C", resized WebP in prototype/public/images). Their hashes were added to the blanket-permission list in deploy/beanstalk/photo-reviews.mjs, the same way as the earlier SR&C photos, per Ivy's statement that all of these are approved. Nine photos already in the library were skipped.
 - Verified in the demo editor: 47 photos in the Add picker, none broken. Not verified against the real database or hosted editor.
 - Fix for the failed deploy of ivy-editor-all-sr-c-photos: the repo's photo register and integration test only knew the original photos. Added migration 109_additional_sr_c_photos.sql (32 rows, basis pending, same as the earlier ZIP photos), regenerated create.sql, listed the new files in credits.txt under the SR&C heading, and updated the test counts (11 to 43 pending, 20 to 52 in the queue). The production database operator applies migration 109 separately. Hosted editor availability uses the code's file-hash list, not these rows.
+
+
+
+## 2026-12-04T16:56:00Z-daniel-mobile-static-hero-logo
+
+- Requester / owner / AI tool / branch: Daniel Tsao / Daniel / Codex / `daniel/mobile-static-hero-logo`, from refreshed main `de5bc18`.
+- Confirmed correction: MOBILE ONLY. Restore the large Home hero logo that was removed when disabling its animation; keep the little header logo present independently, with no blending/shrinking between them. Preserve the desktop animation.
+- Verified cause: the prior mobile CSS hid `.hero-logo-slot`; the animation component also omitted its in-flow image outside editor inspection and skipped the mobile effect.
+- Implementation: render a static image in the existing editable hero slot, show it only at the existing <=760px mobile breakpoint, suppress the floating animation copy/path there, and preserve the normal header mark. Recheck the breakpoint on resize so desktop-to-phone and phone-to-desktop transitions remain correct. No CMS content, photo crop, assets or desktop layout change.
+- Verification: production TypeScript/public/Field build passed. Chromium at 320/390/600/760px confirmed loaded static wordmark, visible small header, hidden floating copy, no morph class or transform change while scrolling, and no page overflow. The 761/1440px desktop checks preserved the morph and its changing scroll transform. Phone-desktop-phone resize passed. 390/320 screenshots visually inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`. Viewport emulation, not physical-device/client acceptance.
+- Status: local implementation checked; PR/main/AWS publication and fresh live verification pending at this entry. [Handoff](handoffs/2026-12-04-mobile-static-hero-logo.md), [status](status.md#mobile-static-home-logo), [decision](decisions.md#mobile-static-home-logo).
+- Trello: matching photo/style card note remains unsynced under the prior approval block. Exact pending update is in the handoff; no retry.
+
+
+## 2026-12-04T17:01:00Z-daniel-mobile-logo-verification
+
+Verified follow-up for [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146): the first frontend CI job found the jsdom environment has no `matchMedia`. Preserved the prior optional API guard in the logo effect. All 31 existing frontend verification suites now pass locally; normal staff-login-enabled public/Field builds were restored. No test expectations were weakened. Earlier six-width real-Chromium checks remain valid for browsers that implement this API. CI rerun and live deployment are pending; [handoff](handoffs/2026-12-04-mobile-static-hero-logo.md) updated.
+
+
+## 2026-12-04T17:04:28Z-daniel-mobile-logo-release-blocker
+
+- Daniel / Codex / `daniel/mobile-static-hero-logo`: [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146), head `20fe547`, preserves concurrent teammate changes through main `a5a183e`. Merge append conflicts retained both records; no application conflict.
+- Verified: [run 47382424774](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382424774) passed frontend workflows (all 31 suites), ZIP assembly and packaged runtime. The mobile logo fix remains verified locally at six widths with scroll and breakpoint resizing.
+- Release blocker: concurrent main commit `a5a183e` added 32 SR&C photo assets/library entries without matching website-photo-register records or updated catalog-count checks. Its own main run `47382275245` failed; PR #146 reproduces database-job failures at `editor.integration.test.mjs:335` (exact shipped-file coverage) and `:410` (52 items vs old 20). The parent editor integration test also fails. No logo file participates in those failures.
+- Scope: did not alter photo rights, register metadata, schema, test assertions or production data to force a release. Asked Daniel whether to repair the separate blocker or retain the prepared mobile PR. Deployment is not complete; current live application has not received this logo fix.
+- Shared records: [status](status.md#mobile-static-home-logo) and [handoff](handoffs/2026-12-04-mobile-static-hero-logo.md). Trello remains unsynced under the prior block. Next: resolve the photo release issue, rerun the required database check, merge and verify mobile and desktop on the live site.
+
+
+## 2026-12-04T17:10:00Z-daniel-mobile-logo-photo-blocker-repair
+
+- Confirmed Daniel authorization: "Repair the blocker and publish." Owner Daniel / Codex / `daniel/mobile-static-hero-logo`, PR #146.
+- Repair: supplement the private staff register with exact-file Git provenance for the 32 photos already imported by main commit `a5a183e175d6b301abd6c30512a6bc2d206a2bb6`. Apply it only while existing pinned hashes match; existing database metadata and withdrawals retain priority. Metadata records Ivy's import/source, the actual commit and hash, rights basis pending, and null personal/founder report fields. No visibility rule, approval, schema, permission, or production data change.
+- Complete the public credits inventory for those 32 photos and attribute Ivy's reported blanket-website-permission statement rather than implying independently verified personal/guardian grants. Update the two stale exact counts to 43 pending SR&C source rows and 52 library items. Exact shipped-file/credit/hash comparisons and all authorization/withdrawal assertions remain in place.
+- Verified: all 32 bytes match the pre-existing exact-file hashes. The disposable local PostgreSQL 16 editor integration suite passes 12/12, including exact register/credits inventory, private role checks, pending rights, independent photo publication and withdrawal/restore behavior. Local fixture stopped afterward. Log: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/photo-register-verify-final.log`. CI PostgreSQL 18 and live release verification remain pending.
+- Files: `deploy/beanstalk/photo-reviews.mjs`, its existing integration test, `prototype/public/images/credits.txt`; [release handoff](handoffs/2026-12-04-mobile-static-hero-logo.md). This supersedes the earlier unresolved blocker entry; no owner migration is required for this API register repair.

@@ -1324,3 +1324,13 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## December4 — Do not equate the green photo-fix workflow with deployment
 
 **Verified result:** PR145 merged333ed20 and its four merged-source test jobs passed, but the deployment job's freshness guard skipped AWS steps after newer photo-library source superseded it. That source a5a183e fails two required editor photo-permission/inventory tests, and public readback confirms the live field HTML still lacks the fix. Retain all guards, original queued evidence and teammate work; library owner/release operator resolves the separate issue and reruns the normal pipeline. No approval/provenance or stale-release bypass. [Exact receipts/blocker](handoffs/2026-12-04-drew-iphone-photo-metadata.md#final-source-and-live-release-receipt--december4170553-utc). No actual deployment/rollback of the fix is claimed.
+
+
+## Mobile static Home logo
+
+**Confirmed Daniel correction · December 4 UTC.** On mobile only (existing <=760px breakpoint), show the large hero wordmark in place and keep the small header logo visible, with no transition between them. Preserve the desktop morph. Disabling mobile animation must not remove either mark. [Implementation and verification](handoffs/2026-12-04-mobile-static-hero-logo.md).
+
+
+## Photo-import release repair — December 4 UTC
+
+**Confirmed Daniel authorization.** Repair the shared photo-register blocker and publish the mobile logo correction. Complete source attribution for the 32 existing Git-imported files in the staff API using exact-file metadata, retaining pending rights and prioritizing database overrides/withdrawals. Complete credits and keep the exact inventory/hash tests. No production migration, approval grant or visibility-policy change is needed. [Verification](handoffs/2026-12-04-mobile-static-hero-logo.md#authorized-photo-register-repair).

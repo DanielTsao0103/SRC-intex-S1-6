@@ -7,9 +7,8 @@ const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /**
- * The big hero logo. Moving, resizing or restyling it in the editor never switches the fade off: the animation always
- * starts from wherever the logo now sits and ends in the header logo spot. Only a custom motion path, hidden logo or
- * typed text replaces the fade, because those are deliberate choices.
+ * Keep both logos still on phones. On larger screens, the hero logo follows its edited
+ * position into the header unless the editor supplies custom motion, hidden content or text.
  */
 export function HeroLogo() {
   const title = useContext(SectionContext)?.elements?.['hero-wordmark'];
@@ -29,9 +28,9 @@ export function HeroLogo() {
 }
 
 /**
- * The big logo in the home hero. A fixed copy of it follows the scroll: while the hero is on screen it sits in the
- * hero, then it shrinks and glides up into the small header logo spot. The header's own small logo is hidden on the
- * home page (class `morph-logo-active`) so there is only ever one logo on screen.
+ * On desktop, a fixed copy follows the scroll from the hero into the header, whose
+ * own logo is hidden by `morph-logo-active`. Mobile shows the static image in the slot
+ * and the normal header logo independently, including after a viewport resize.
  */
 function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boolean }) {
   // The slot is the editable logo. Its saved position and size are the start of the animation.
@@ -64,16 +63,22 @@ function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boole
   }, [host, inspect, selected]);
 
   useEffect(() => {
-    // Phones keep the small header logo and skip the shrinking animation.
-    if (!host || inspect || host.ownerDocument.defaultView?.matchMedia?.('(max-width: 760px)').matches) return;
+    if (!host || inspect) return;
     // Preview frames have their own header and scroll position.
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;
     const root = document.documentElement;
-    root.classList.add('morph-logo-active');
+    const phone = window.matchMedia?.('(max-width: 760px)');
     let frame = 0;
     const update = () => {
       frame = 0;
+      // Recheck on resize as well as startup: phones show the normal header and static hero.
+      if (phone?.matches) {
+        root.classList.remove('morph-logo-active');
+        if (fly.current) fly.current.style.visibility = 'hidden';
+        return;
+      }
+      root.classList.add('morph-logo-active');
       const box = slot.current, el = fly.current, target = document.querySelector('.site-bar .bar-logo');
       if (!box || !el || !target) return;
       const s = box.getBoundingClientRect(), t = target.getBoundingClientRect();
@@ -104,7 +109,7 @@ function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boole
 
   return <>
     <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care" aria-hidden={inspect ? undefined : 'true'}>
-      {inspect && <img className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />}
+      <img className={`hero-logo-word${inspect ? '' : ' hero-logo-static'}`} src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />
     </EditableElement>
     <span ref={marker} hidden />
     {host && inspect && path && createPortal(<svg className="hero-logo-path" aria-hidden="true" width="100%" height="100%">
