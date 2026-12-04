@@ -2902,10 +2902,14 @@ Seth authorized finishing the public credits and Admin register release in [PR 8
 
 **Recovery and follow-up.** Restore the prior healthy Beanstalk version `gh-97eae5d38d3e699b5ba8b0f843c5813afeb7834e-47257661958-1` if needed. Preserve the CMS revisions. No migration or permission change. Ivy or Corey can review the work updates and provide a cleared team photo. The new Trello card remains unsynced.
 
+## 2026-12-04T03:57:31Z-seth-photo-register-production-release
+
+Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
 ## 2026-12-04T03:59:26Z-seth-inquiry-forms-workflow
 
 **Request and confirmed decision.** Seth asked Codex to refine and publish the inquiry workflow on `codex/inquiry-forms` for review into main. The follow-up confirms Editor access to unassigned work and the Editor’s own assignments. The [decision](decisions.md#december-3--staff-inquiry-workflow) and [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md) link the original CRM scope and the inbox and reply cards.
 
 **Implementation and verification.** Updated the staff inquiry views, inquiry API and database-backed access checks, reviewed mail, AI review paths, tests, the [API contract](backend/api-contract.md), [current status](status.md#december-3--staff-inquiry-workflow) and [requirements evidence](prototype/requirements-inventory.md). The first actual staff reply clears overdue and advances New to Contacted. Note-driven claims preserve an independent reply record and prevent multiple Editors from taking the same inquiry. Locally passed 25 PostgreSQL tests, TypeScript, the website build, staff component and request checks, and simulated hosted reply refresh. Windows filesystem restrictions blocked the full frontend suite.
 
-**Release boundary and follow-up.** Seth authorized pushing the branch, opening a PR and verifying its GitHub checks. Teammate review and hosted acceptance remain open. The PR carries this writeback with the implementation.
+**Release boundary and follow-up.** Seth authorized pushing the branch, opening a PR and verifying its GitHub checks. Teammate review and hosted acceptance remain open. [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) carries this writeback with the implementation.
