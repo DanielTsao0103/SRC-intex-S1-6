@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Donor inquiry update](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).** The release candidate leaves only Choose your path in the hero, offers direct giving above the donor form and directs gifts over US$10,000 to a donor inquiry. SR&C still needs to finish Zeffy setup.
+
 **December 3 · Field location recovery in PR #96.** The connected entry screen now retries a slow location fix, keeps a valid reading on failed refresh and ignores late results from a previous form. Real device accuracy and hosted acceptance remain open. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
 
 **December 3 · Field save and delivery feedback in PR #96.** Explicit saves now show a confirmation time. Each queued entry shows offline, waiting, interrupted or receipt-confirmed status beside its actions. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).

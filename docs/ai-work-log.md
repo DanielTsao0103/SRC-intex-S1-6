@@ -2587,3 +2587,9 @@ The field owner asked Codex to confirm saves and submissions in the connected ap
 
 **Verified locally.** Build, whitespace and capture checks passed. Chrome with simulated GPS and disposable PostgreSQL exercised permission denial, blocked submission, timeout then fallback, failed refresh retaining accuracy, late callback isolation, offline queueing, reconnection and the delivery receipt. Review fit 320, 390 and 1280 pixels. A fresh interactive Chrome preview reported permission state prompt. The hosted page returned HTTPS 200. The original device cause, physical GPS accuracy, hosted authenticated flow and full ten-photo repeat remain unverified. The field owner can check on an actual phone after review. No deployment.
 
+
+## 2026-12-04T01:22:50Z-daniel-donor-inquiry-clarity
+
+**Confirmed by Daniel Tsao.** On `daniel/zeffy-inquiry-clarity`, Codex removed the extra Work With Us hero action and setup text, moved the optional Zeffy link above the donor form, and added the inquiry requirement for gifts over US$10,000. See [decision](decisions.md#december-3-2026---donor-inquiries-and-major-gifts), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries). Updated public routes, donation components and styles, policy text, journey tests and project instructions.
+
+**Verified locally.** All 29 frontend suites and 22 isolated Chromium cases passed, including first-party axe scans, preselected donor inquiries, mobile layouts, keyboard navigation, new-tab draft preservation and checkout recovery. Tests used simulated provider and submission responses. No payment was made. SR&C owns account setup and follow-up. The external Zeffy frame controls payment amounts.

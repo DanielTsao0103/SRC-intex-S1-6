@@ -13,6 +13,8 @@
 .public-site .giving h1 { font-size: clamp(40px, 5.2vw, 72px); line-height: 1.03; margin: 0 0 22px; }
 .public-site .giving-intro > p:not(.section-kicker) { font-size: 19px; line-height: 1.5; max-width: 36ch; }
 .public-site .giving-intro > p.giving-note { font-size: 16px; color: #516078; margin: 24px 0 16px; }
+.public-site .giving-intro > p.major-gift-note { color: #0a1a33; background: #eef6fc; border-radius: 16px; padding: 16px 20px; }
+.work-gift-guidance { display: block; line-height: 1.6; margin-bottom: 12px; }
 .public-site .giving-intro .pill-dark { color: white; }
 .giving-checkout { background: white; border: 1px solid #dae5f1; border-radius: 30px; min-width: 0; padding: 6px 0 22px; }
 .giving-tools { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 0 22px; flex-wrap: wrap; }
@@ -22,10 +24,8 @@
 .giving-checkout [role=status]:empty { display: none; }
 .giving-checkout iframe { display: block; width: 100%; height: clamp(600px, 80svh, 760px); border: 0; }
 .giving-checkout iframe[inert] { height: 590px; pointer-events: none; }
-.public-site .giving .text-link, .public-site .giving-faq-link, .public-site .work-paths .text-link { color: #184d7c; }
-.public-site .giving-faq-link { text-decoration: underline; text-underline-offset: 3px; }
-.public-site .journey-hero button.giving-paths { color: white; background: transparent; }
-.public-site .journey-hero .content-note a { color: inherit; text-decoration: underline; }
+.public-site .giving .text-link, .public-site .work-paths .text-link { color: #184d7c; }
+.public-site .major-gift-link { color: #184d7c; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 860px) {
   .public-site .giving { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 20px; padding-inline: 16px; margin-top: 28px; }
   .public-site .giving-intro { padding-top: 0; }
@@ -51,7 +51,9 @@
   color: #0a1a33;
   line-height: 1.5;
 }
+.page-inquiry .donor-giving-option { max-width: 750px; }
 .public-site .donor-giving-option p { margin: 0 0 4px; font-size: 1rem; }
+.public-site .donor-giving-option p + p { margin-top: 12px; }
 .page-inquiry-done main .cta-link,
 .public-site .donor-giving-option a {
   display: inline-block;

@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Donor inquiries and major gifts
+
+**Confirmed by Daniel.** Keep only Choose your path in the Work With Us hero. Keep the direct link above volunteering and explain the choice before the individual donor form. The setup warning belongs on the donation view. This supersedes the extra hero action in the [earlier layout](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
+
+Daniel requires an inquiry for gifts over $10,000 so SR&C can discuss a major gift or partnership. We use US dollars to match the campaign. This is a website instruction. Zeffy controls the amount field, and neither a visit nor an inquiry assigns donor or partner status. [Details](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).
+
 ## December 3 · Location capture and sending
 
 **Field owner request.** Troubleshoot unreliable location and simplify navigation. **Implementation choice.** Request a fresh high-accuracy reading first. On timeout or unavailability, try standard accuracy once and show reported precision. Keep a prior reading if refresh fails and ask the recorder to verify the visit location. Preserve draft saving and required GPS before sending. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).

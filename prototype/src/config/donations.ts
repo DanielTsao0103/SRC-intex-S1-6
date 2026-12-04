@@ -3,6 +3,8 @@ import { createContext } from 'react';
 /** Public destinations from SR&C's Zeffy Share dialog. */
 const campaign = 'https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care';
 export const embedUrl = 'https://www.zeffy.com/embed/donation-form/solomon-rise-and-care';
+// SR&C's routing policy. The website cannot set a limit in Zeffy's hosted form.
+export const directGiftLimit = 'US$10,000';
 export const givingPath = '#/work-with-us?donate=1';
 export const DonorPageVisible = createContext(true);
 

@@ -7,7 +7,7 @@ import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
-import { DonorPageVisible, giving, givingPath } from '../../config/donations';
+import { directGiftLimit, DonorPageVisible, giving, givingPath } from '../../config/donations';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
@@ -18,7 +18,14 @@ function DonorGivingOption({ completed = false }: { completed?: boolean }) {
   const visible = useContext(DonorPageVisible);
   if (!visible || !giving) return null;
   return <aside className="donor-giving-option" aria-label="Optional donation">
-    <p>{completed ? 'No donation was made with this inquiry.' : 'You can send a message without making a donation.'}</p>
+    {completed ? <>
+      <p>No donation was made with this inquiry.</p>
+      <p>For gifts over {directGiftLimit}, please work directly with SR&amp;C instead of using Zeffy.</p>
+    </> : <>
+      <p>You can send an inquiry without making a donation.</p>
+      <p><strong>Gifts over {directGiftLimit} require an inquiry.</strong> Use the form below instead of Zeffy to discuss becoming a major donor or partner.</p>
+      <p>Prefer to donate directly?</p>
+    </>}
     <a href={givingPath} target={completed ? undefined : '_blank'} rel={completed ? undefined : 'noopener noreferrer'}>
       {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview a Zeffy donation'}{!completed && ' (opens in a new tab)'}
     </a>
@@ -137,12 +144,12 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
   return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
+    {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
     {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
       <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">
         <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
-        {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
         <div className="inquiry-contact">
           {textInput('name', 'Name')}
           {textInput('email', 'Email')}
