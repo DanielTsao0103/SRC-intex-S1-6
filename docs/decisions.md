@@ -1312,3 +1312,7 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Impact accountability publication · 2026-12-04T15:53:49Z
 
 **Implementation for review.** Read approved period and pillar figures from a dedicated public content revision. Derive total spending from the published pillar amounts. Use the existing independent approval workflow for annual and governance files so publication and withdrawal apply to both the list and downloads. Production data remains pending. [Work log](ai-work-log.md#2026-12-04t155349z-seth-impact-accountability-cards).
+
+## Labeled accountability sample · 2026-12-04T16:03:44Z
+
+**Confirmed Seth request.** Include one clear “Sample data” note for the public section. Downloaded files include their context for readers who receive them separately. Keep course figures outside the financial ledger and require existing publication review. [Work log](ai-work-log.md#2026-12-04t160344z-seth-labeled-accountability).

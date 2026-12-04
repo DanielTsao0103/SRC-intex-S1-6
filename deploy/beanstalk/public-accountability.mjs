@@ -1,4 +1,5 @@
 const documentCategories = ['annual_report', 'governance'];
+const sampleDocumentPrefix = 'accountability-sample-';
 
 function financeSummary(finance) {
   if (!finance || typeof finance.period !== 'string' || typeof finance.currency !== 'string' ||
@@ -13,7 +14,8 @@ export function registerPublicAccountability(router, { fail, wrap }, database) {
   router.get('/public/accountability', wrap(async (_req, res) => {
     const [{ rows: [publication] }, { rows: documents }] = await Promise.all([
       database.query(`
-        SELECT doc.body::jsonb -> 'finance' AS finance
+        SELECT doc.body::jsonb -> 'finance' AS finance,
+          doc.body::jsonb -> 'sample' = 'true'::jsonb AS sample
         FROM src_course.content_page AS page
         JOIN src_course.safe_public_content AS doc USING (content_page_id)
         WHERE page.slug = $1 AND page.page_kind = 'policy'
@@ -26,10 +28,13 @@ export function registerPublicAccountability(router, { fail, wrap }, database) {
         ORDER BY reviewed_at DESC, document_ref
       `, [documentCategories]),
     ]);
-    const entries = category => documents.filter(doc => doc.category === category)
+    const sample = publication?.sample === true;
+    const currentDocuments = documents.filter(doc => doc.id.startsWith(sampleDocumentPrefix) === sample);
+    const entries = category => currentDocuments.filter(doc => doc.category === category)
       .map(({ id, title }) => ({ id, title }));
     const finance = financeSummary(publication?.finance);
-    const data = finance || documents.length ? {
+    const data = finance || currentDocuments.length ? {
+      sample,
       finance,
       annualReports: entries('annual_report'),
       governanceDocuments: entries('governance'),

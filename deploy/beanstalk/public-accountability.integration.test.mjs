@@ -55,7 +55,7 @@ test('accountability serves only published public fields and honors withdrawal',
 
   assert.equal(await read(), null);
   await recordEvent(1, 'publish');
-  assert.deepEqual(await read(), { finance, annualReports: [], governanceDocuments: [] });
+  assert.deepEqual(await read(), { sample: false, finance, annualReports: [], governanceDocuments: [] });
   await recordEvent(2, 'withdraw');
   assert.equal(await read(), null);
 
@@ -102,6 +102,7 @@ test('accountability serves only published public fields and honors withdrawal',
   await annualDecision(1, 'publish');
   await governanceDecision(1, 'publish');
   assert.deepEqual(await read(), {
+    sample: false,
     finance: null,
     annualReports: [{ id: 'test-report', title: 'Test report' }],
     governanceDocuments: [{ id: 'test-governance', title: 'Test governance entry' }],

@@ -10,6 +10,7 @@ type Finance = {
   byPillar: { name: string; amount: number }[];
 };
 type Accountability = {
+  sample: boolean;
   finance: Finance | null;
   annualReports: PublicationEntry[] | null;
   governanceDocuments: PublicationEntry[] | null;
@@ -41,6 +42,7 @@ export function AccountabilityCards() {
 
   return <section className="story-block">
     <h2>Funds, reports and governance</h2>
+    {data?.sample && <p className="story-caption">Sample data</p>}
     {failed && <button type="button" onClick={retry}>Retry loading funds, reports and governance</button>}
     <div className="story-card-grid">
       <Card title="Funds received and spent">

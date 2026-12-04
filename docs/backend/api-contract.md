@@ -133,8 +133,9 @@ The inquiry PATCH endpoint additionally accepts `{changes: {status?, ownerStaffI
 
 ## Public accountability
 
-`GET /api/v1/public/accountability` returns `{ data: { finance, annualReports, governanceDocuments } }`, or `{ data: null }` when no records are published.
+`GET /api/v1/public/accountability` returns `{ data: { sample, finance, annualReports, governanceDocuments } }`, or `{ data: null }` when no records are published.
 
+- `sample` is true for the approved course sample publication. The page shows a single section note. Only matching sample document references appear together with the sample figures.
 - `finance` contains `period`, an ISO currency code, `received` and `byPillar` entries with `name` and `amount` in the same currency units. The page sums the spending entries. Use the existing content publication workflow for approved figures under policy slug `@policy/public-accountability`, with an unset editor key and an object containing `finance` as the JSON revision body.
 - `annualReports` and `governanceDocuments` contain entries with `id` and `title` from `public_accountability_documents`. Use the existing independent accountability approval workflow for these files.
 - `GET /api/v1/public/accountability/document?id=<id>` downloads the currently approved PDF or text file. Withdrawn, archived and unpublished versions are unavailable.
