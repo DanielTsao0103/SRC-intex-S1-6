@@ -171,3 +171,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-04 - Daniel selected the supplied Church wordmark instead of the Christus symbol for the Home partners ribbon. Use `church-wordmark.png`, preserving the supplied artwork and its proportions.
 
 - 2026-12-04 - Daniel clarified the supplied Church wordmark must appear as white text on a transparent background directly in the animated navy ribbon, without a white card. Preserve its alpha channel and wordmark shape.
+
+- 2026-12-04 - Daniel wants the two partner marks closer in size, with the Church wordmark larger than the text-only Orchard Charities mark.

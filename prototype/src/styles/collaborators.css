@@ -10,12 +10,12 @@
 .collaborator-logo{width:168px;height:112px;flex:0 0 168px;display:flex;align-items:center;justify-content:center;opacity:1}
 .collaborator-logo img{display:block;width:100%;height:96px;object-fit:contain}
 .collaborator-hxp img{width:110px;height:44px}.collaborator-byu img{width:112px;height:42px}.collaborator-byuh img,.collaborator-byui img{width:112px;height:58px}.collaborator-talent img{width:168px;height:32px}.collaborator-unicef img{height:50px}
-.collaborator-church{width:238px;flex-basis:238px}.collaborator-church-name{text-align:center;font-size:15px;line-height:1.4;font-weight:600;white-space:nowrap}.collaborator-church-name>span{font-size:12px;font-weight:400}
+.collaborator-church{width:260px;flex-basis:260px}.collaborator-church-name{text-align:center;font-size:15px;line-height:1.4;font-weight:600;white-space:nowrap}.collaborator-church-name>span{font-size:12px;font-weight:400}
 .public-site .collaborator-footer{max-width:900px;margin:0 auto;padding:0 24px;text-align:center;font-size:11px;line-height:1.6;font-weight:400;color:#b1c4d6}
 @keyframes collaborator-drift{to{transform:translateX(-50%)}}
 /* Stable graphics while selecting content; respect the visitor's motion preference. */
 .collaborator-section[data-editing] .collaborator-track{animation:none;width:100%}.collaborator-section[data-editing] .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-section[data-editing] .collaborator-group[aria-hidden]{display:none}.collaborator-section[data-editing] .collaborator-window{mask-image:none}
-@media(max-width:600px){.collaborator-section{--logo-gap:44px;padding:44px 0 24px}.collaborator-heading{padding:0 22px}.collaborator-heading h2{font-size:29px}.collaborator-heading>p:last-child{font-size:14px}.collaborator-window{margin:28px auto 22px;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}.collaborator-logo{width:150px;flex-basis:150px}.collaborator-church{width:226px;flex-basis:226px}.public-site .collaborator-footer{padding:0 28px;font-size:11px}}
+@media(max-width:600px){.collaborator-section{--logo-gap:44px;padding:44px 0 24px}.collaborator-heading{padding:0 22px}.collaborator-heading h2{font-size:29px}.collaborator-heading>p:last-child{font-size:14px}.collaborator-window{margin:28px auto 22px;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)}.collaborator-logo{width:150px;flex-basis:150px}.collaborator-church{width:246px;flex-basis:246px}.public-site .collaborator-footer{padding:0 28px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.collaborator-track{animation:none;width:100%}.collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-group[aria-hidden]{display:none}.collaborator-window{mask-image:none}}
 
 /* Phones show the partner logos in place instead of a constant drift. */
@@ -30,4 +30,9 @@
 /* White lettering retains the supplied PNG alpha channel directly on the ribbon. */
 .public-site .collaborator-church[data-default-logo]{background:transparent;border-radius:0}
 .public-site .collaborator-church[data-site-picture][data-default-logo] img{filter:brightness(0) invert(1)}
-@media(max-width:700px){.collaborator-church{width:226px;flex-basis:226px}.collaborator-orchard{width:150px;flex-basis:150px}}
+@media(max-width:700px){.collaborator-church{width:246px;flex-basis:246px}.collaborator-orchard{width:200px;flex-basis:200px}}
+
+/* Bring the text-only partner closer to the Church wordmark while keeping it secondary. */
+.collaborator-orchard{width:200px;flex-basis:200px}
+.collaborator-orchard .collaborator-church-name{font-size:26px;line-height:1.15;letter-spacing:-.03em}
+@media(max-width:700px){.collaborator-orchard .collaborator-church-name{font-size:24px}}

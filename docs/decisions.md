@@ -1272,3 +1272,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## White Church wordmark with transparency — December 4
 
 **Confirmed Daniel correction.** The selected Church wordmark must be white text with a transparent background in the animated ribbon. Supersedes the earlier dark-on-white presentation. Preserve the supplied PNG bytes/alpha and render white through scoped CSS; remove its background box. Preserve existing desktop animation and phone/reduced-motion behavior. [Handoff and verification](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Partner size balance — December 4
+
+**Confirmed Daniel direction.** Make the Church and Orchard marks closer in size, with the Church larger. Enlarge Orchard’s existing plain text to 26px desktop / 24px phone, using a 200px slot, and enlarge the Church slot to 260px desktop / 246px phone. Keep the white transparent Church wordmark and current ribbon motion rules. [Checks](handoffs/2026-12-04-home-partner-logos.md).

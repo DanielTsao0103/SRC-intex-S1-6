@@ -12,6 +12,8 @@ Replacement wordmark verification: production frontend/Field build passed. Headl
 
 White transparent presentation verification: production frontend/Field build passed. Chromium at 1440, 390 and 320px and desktop reduced motion confirmed the white-lettering filter, fully transparent logo container, image containment, expected motion/duplicate handling, and no errors or sideways overflow. Desktop screenshot inspected. The original image has alpha values from 0 to 255 and remains unmodified. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-organization-wordmark-white/`. Scoped CSS was checked against the shared upload style to prevent its filter reset from winning.
 
+Size balance follow-up: Daniel requested closer sizes, with the Church wordmark larger. Orchard text now uses 26px on desktop and 24px on phones (previously 15px), within a 200px slot. Church uses a 260px desktop / 246px phone slot and retains its full white transparent wordmark. Production build and Chromium 1440/390/320px plus desktop reduced-motion checks passed for image/color/transparency, the larger Church image box, text sizes, duplicate rules and no page overflow/errors. Desktop and phone screenshots inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-organization-logo-balance/`.
+
 Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Local only pending code review and a separately authorized release. No push/merge/deployment claim.
 
 ## Trello — unsynced
@@ -20,6 +22,6 @@ Daniel ownership verified on [Apply site styles and write photo rules](https://t
 
 Exact pending update:
 
-> Home partner-logo follow-up, December 4: Dan requested accurate organization logos. The current page lists the Church and Orchard Charities. The Church wordmark supplied by Dan is prepared locally with source attribution; staff logo replacement remains available. The supplied Church wordmark is displayed in white with a transparent background. Dan confirmed Orchard Charities has no official logo, so its plain name is intentional. The replacement build and desktop/phone checks passed; no deployment has occurred. Branch: codex/home-organization-logos.
+> Home partner-logo follow-up, December 4: Dan requested accurate organization logos. The current page lists the Church and Orchard Charities. The Church wordmark supplied by Dan is prepared locally with source attribution; staff logo replacement remains available. The supplied Church wordmark is displayed in white with a transparent background. Dan confirmed Orchard Charities has no official logo, so its plain name is intentional. Orchard’s text is enlarged to bring the two marks closer in size while keeping the Church larger. The final build and desktop/phone checks passed; no deployment has occurred. Branch: codex/home-organization-logos.
 
 Posting remains pending Dan’s approval; no Trello retry was made for this clarification.
