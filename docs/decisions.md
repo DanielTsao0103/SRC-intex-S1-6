@@ -1,5 +1,9 @@
 # Decision register
 
+## Mobile menu release authorization
+
+**Confirmed by Daniel.** Update the matching Trello card, then merge and deploy the mobile fix. This supersedes the earlier QA-only restriction for PR #122. Preserve the existing deployment gates and verify the hosted menu after release. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 3 Mountain time · Mobile QA without deployment
 
 **Confirmed direction from Daniel.** QA and fix the mobile public site, especially the animated Home logo overlapping the dropdown; his correction excludes deployment. **Implementation choice:** raise the open menu's stacking context, retain closed-menu animation, and keep short-screen menu items scrollable without shrinking. Browser checks passed locally; review and release are separate. [Evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
@@ -1163,3 +1167,13 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Confirmed clarification.** Daniel meant the release button overlapped the text box. Preserve its wording and place actions below the inputs. **Implementation choice.** Separately, suggest an editable public province from the saved GPS fix. Never publish automatically or send private GPS to a geocoder. [Map and limitations](field-app-guide.md#gps-suggestions-for-public-release).
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review inbox](#december-3-field-review-inbox) and [release controls](#december-3-field-release-controls). [AWS verification](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live) records read-only production checks. Publishing an entry still requires explicit Admin action.
+
+## December 4 UTC — Field review button colors
+
+**Daniel/team decision.** Daniel requested blue for the main path and gray for secondary actions. Use the staff primary blue for verification, approval, public release and retry. Keep navigation, inspection, rejection and withdrawal neutral. The active tab has a pale blue fill and underline. The decision rules and explicit public release remain unchanged.
+
+## December 4 UTC — Direct Field name entry
+
+**Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
+
+**December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.

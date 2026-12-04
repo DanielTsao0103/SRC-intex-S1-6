@@ -12,6 +12,7 @@ import { PendingFieldCount } from './PendingFieldCount';
 import { StartupsEditor } from './StartupsEditor';
 import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
+import { BrandPage } from './BrandPage';
 import { Control, Title } from './shared';
 import './admin.css';
 import './workspace.css';
@@ -164,6 +165,7 @@ export function Admin({ route }: { route: Route }) {
     <button type="button" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
     {signOutError && <p role="alert">{signOutError}</p>}
   </>;
+  else if (route.path === '/admin/settings' && task === 'brand' && !(hostedEditor && user?.role === 'Viewer')) page = <BrandPage />;
   else if (route.path === '/admin/settings') page = <Settings website={task === 'website'} user={user} />;
   else page = <><Title>Page not found</Title><p>Unknown staff route.</p><a href="#/admin/home">Return to staff home</a></>;
   return <div className={`admin-shell staff-workspace-shell ${section === 'content' ? 'admin-editor-shell' : ''}`}>

@@ -1,5 +1,9 @@
 # Project status
 
+## Mobile menu release authorized
+
+Daniel authorized merge/deployment of PR #122 after the local QA pass. His website QA Trello card #76 is now updated and its existing status preserved. PR checks on current main and live release verification are next. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 3 Mountain time · Mobile homepage navigation
 
 **Verified locally; release pending.** The animated Home logo covered the dropdown. The review branch raises the open menu above it and preserves scrollable full-size items on short screens. Both Chromium and WebKit passed eight viewports and four scroll positions; ten public routes passed at 320/390 px in both engines. All 29 frontend suites passed. Daniel excluded deployment. Trello access was rejected by automatic approval review and its pending update is unsynced. [QA and exact writeback](handoffs/2026-12-03-mobile-homepage-qa.md).
@@ -1364,3 +1368,13 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 4 UTC — Field review inbox live
 
 **Verified on AWS.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) supersedes the pending deployment notes for the four tabs, automatic advancement, GPS suggestion and release spacing. All four live queues loaded. [Health, rollback and verification limits](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live).
+
+## December 4 UTC — Field review button colors
+
+**Verified locally.** The [button styling](decisions.md#december-4-utc--field-review-button-colors) keeps primary and secondary actions distinct and pairs Previous and Next at narrow widths. [Browser results](ai-work-log.md#2026-12-04t050420z-daniel-review-buttons). Review and deployment pending.
+
+## December 4 UTC — Direct Field name entry
+
+**Verified locally.** New entries open on Project name. Record for switches to Business. All three pillars are available for typed names. Local Chrome checks covered duplicate references, offline reopening and automatic updates. [Guide](field-app-guide.md#field-users). Release and physical Android verification remain pending.
+
+**Field review button colors live.** The [AWS handoff](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) supersedes the pending deployment note for PR #120. The released build passed responsive checks using synthetic data.

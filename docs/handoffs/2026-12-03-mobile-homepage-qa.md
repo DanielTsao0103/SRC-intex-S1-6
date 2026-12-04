@@ -1,5 +1,9 @@
 # Mobile homepage and navigation QA
 
+## Release authorized after QA
+
+Daniel explicitly authorized Trello, merge and deployment in the follow-up request. This supersedes the pending-review/release hold below. Daniel-owned [QA card #76](https://trello.com/c/7wWd6kNf) was updated and Trello confirmed the save. PR #122 is ready for review; the branch includes current main `43964ed`. Deployment remains pending the PR gates and serialized release workflow.
+
 Daniel requested mobile QA and fixes on December 3 Mountain time, then corrected the request to exclude deployment. Owner: Daniel; tool: Codex; branch: `daniel/mobile-homepage-qa`; base: `afc4b9d`.
 
 ## Verified defect and fix

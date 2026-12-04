@@ -204,6 +204,13 @@ def check_feedback(browser, width):
     refresh.click()
     approve = tab('Approve entry')
     reject = tab('Reject entry for correction')
+    # Primary and secondary controls stay distinct in the hosted staff theme.
+    page.mouse.move(0, 0)
+    expect(approve).to_have_css('background-color', 'rgb(36, 95, 218)')
+    for control in [reject, refresh, following]:
+        expect(control).to_have_css('background-color', 'rgb(243, 245, 247)')
+        assert control.bounding_box()['height'] >= 44
+    assert abs(previous.bounding_box()['y'] - following.bounding_box()['y']) < 1
     approve.click()
     expect(reason).to_be_focused()
     assert not writes
@@ -239,6 +246,7 @@ def check_feedback(browser, width):
     province.select_option('SB-GU')
     workspace.get_by_label('Public title').fill('Synthetic publication')
     expect(publish).to_be_enabled()
+    expect(publish).to_have_css('background-color', 'rgb(36, 95, 218)')
     tab('Pending').click()
     expect(workspace.get_by_text('All caught up.', exact=False)).to_be_visible()
     tab('Approved').click()

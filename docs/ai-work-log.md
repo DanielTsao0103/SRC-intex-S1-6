@@ -2999,6 +2999,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Live check.** The signed-in Pending queue opened its first entry and switched directly to entry 6. Approved, Needs correction and Published returned their empty states. No production decisions or publications. The release form and write paths were tested with synthetic data. No deployment blocker remains.
 
+## 2026-12-04T05:04:20Z-daniel-review-buttons
+
+**Confirmed request.** Daniel asked Codex on `codex/field-review-button-hierarchy` to distinguish the main path in blue from secondary actions on Field review. ReviewWorkspace.tsx and review-queue.css now reserve solid blue for primary steps and use gray for secondary controls. The selected tab uses a lighter fill and underline. Previous and Next share a row on narrow phones. [Decision](decisions.md#december-4-utc--field-review-button-colors) · [Status](status.md#december-4-utc--field-review-button-colors).
+
+**Verified locally.** TypeScript, both connected builds and field-review-feedback.py passed. Synthetic desktop Chrome checks at 320, 390, 768 and 1280 CSS pixels verified button colors, minimum 44 px target heights and no horizontal overflow on Pending and Published. No production writes, database changes or physical-device testing. Team review and deployment remain pending.
+
 ## 2026-12-04T05:06:10Z-daniel-startups-restoration-release
 
 **Verified release.** Daniel asked Codex to [restore Ivy’s layout](#2026-12-04t045046z-daniel-startups-restoration) and refine the spacing. [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) merged as `58158a1` after all four [checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269671509) passed. [Run 47270041172](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47270041172) deployed `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1` to Elastic Beanstalk intex-web in us-west-1. Two consecutive checks returned green with database and staff readiness. The branch `daniel/startups-restoration-release` records this result in the [status](status.md#december-4-utc--startups-page-layout) and closes the [layout decision](decisions.md#december-4-utc--restore-the-startups-layout).
@@ -3007,6 +3013,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Rollback.** No migration or production content change. If a rollback is needed, Daniel should check for later deployments before redeploying the previous version `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` and repeating the readiness and visitor checks.
 
+## 2026-12-04T05:10:27Z-daniel-field-direct-name
+
+**Confirmed decision.** Daniel asked Codex to remove the initial saved-list step. On codex/field-direct-name, EntryForm and model now open directly on Project name, retain existing references and show matching IDs after typing. This avoids an extra tap while preserving same-name disambiguation. [Decision](decisions.md#december-4-utc--direct-field-name-entry) · [Status](status.md#december-4-utc--direct-field-name-entry) · [Guide](field-app-guide.md#field-users) · [Acceptance](backend/field-acceptance.md).
+
+**Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
 
 ## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
 
@@ -3017,3 +3028,18 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Affected files and current documents.** `prototype/src/styles/cirro.css`, `prototype/verification/mobile-navigation.py`, this log, [status](status.md), [decisions](decisions.md), AGENTS lessons and the linked handoff. Evidence came from current source and read-only published AWS content. Physical phones, screen readers, full WCAG and slow-3G testing remain outside this pass. No original requirement changed.
 
 **Remaining work/owner.** Daniel/team review the PR before a separately authorized release. A merge would trigger AWS deployment, so no merge or deployment was performed. Automatic approval review blocked the private Trello board as unrelated to this QA request; ownership and save could not be verified. The exact pending update is saved in the handoff and remains unsynced.
+
+## 2026-12-04T05:20:12Z-daniel-review-buttons-live
+
+**Confirmed decision.** Daniel requested deployment of the [Field review button changes](#2026-12-04t050420z-daniel-review-buttons). Codex merged [PR #120](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/120) as `2c5d656`. This release handoff on `codex/field-buttons-release` updates [status](status.md) and [decisions](decisions.md).
+
+**Verified result.** The [successor run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47271930460) contained identical ReviewWorkspace and review-queue styles. Frontend, PostgreSQL, packaging and startup checks passed. Elastic Beanstalk intex-web deployed `gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1` with two consecutive Green checks and database and staff ready. The live readiness endpoint returned ready. Chrome ran field-review-feedback.py against a local copy of the deployed HTML with synthetic responses at 320, 390 and 1280 CSS pixels. Primary and secondary colors, navigation and release spacing passed. No production decisions or schema changes. No outstanding release action. Check intervening versions before rolling back to `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1`.
+
+
+## 2026-12-04T05:27:14Z-daniel-mobile-release-authorization
+
+**Confirmed decision.** Daniel explicitly authorized updating his Trello card, then merging and deploying PR #122. This supersedes the earlier QA-only release hold. On `daniel/mobile-homepage-qa`, Codex synchronized current main `43964ed`, preserving both work-log additions and all concurrent team changes.
+
+**Verified Trello update.** Daniel owns [website QA card #76](https://trello.com/c/7wWd6kNf). Saved the local verification results, PR link, release authorization and remaining physical-phone/screen-reader limits; Trello displayed Comment added successfully. Its existing Accepted by Product Owner list and membership were preserved. The previous access rejection is resolved by explicit authorization.
+
+**Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).

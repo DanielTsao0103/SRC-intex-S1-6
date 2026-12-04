@@ -62,6 +62,8 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     <nav className="settings-list" aria-label="Settings destinations">
       {(!hostedEditor || user?.role !== 'Viewer') &&
         <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>}
+      {(!hostedEditor || user?.role !== 'Viewer') &&
+        <a href="#/admin/settings?task=brand"><strong>Brand and logo</strong><span>Logo files, colors, fonts and usage notes</span></a>}
       {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees and manage their access</span></a>}
       {user && <a href="#/admin/settings?task=account"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
     </nav>
