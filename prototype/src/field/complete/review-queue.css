@@ -130,3 +130,40 @@
   padding-inline: .25rem;
   white-space: normal;
 }
+
+.field-review-workspace .review-release {
+  display: grid;
+  gap: .9rem;
+  min-inline-size: 0;
+  max-inline-size: 45rem;
+  padding: 1rem;
+  margin: 1.25rem 0;
+  border: 1px solid #bbcde3;
+  border-radius: .75rem;
+}
+.review-release legend { padding-inline: .35rem; font-weight: 700; }
+.review-release label { display: grid; gap: .3rem; }
+.review-release p { margin: 0; }
+.review-release #province-help { margin-top: -.5rem; font-size: .95rem; color: #344d6b; }
+.review-release :is(select, input, textarea) { inline-size: 100%; min-inline-size: 0; min-height: 44px; }
+.review-release .release-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  min-inline-size: 0;
+  padding-block-start: .25rem;
+}
+.field-review-workspace .review-release .release-actions button {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  padding: .7rem 1rem;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .review-release .release-actions button { inline-size: 100%; }
+}
