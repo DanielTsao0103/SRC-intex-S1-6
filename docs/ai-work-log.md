@@ -3086,3 +3086,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T05:51:56Z-daniel-field-android-3d
 
 **Daniel’s Android report · Codex · main.** 3D passed the submission-blocking check with a blank photo description. No independent reproduction or confirmation of the specific validation message. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel continues with 3E under the existing [testing-first decision](decisions.md). Documentation only. Checked diff and links.
+
+## 2026-12-04T05:52:55Z-seth-live-inquiry-e2e
+
+**Request and scope.** Seth authorized Codex to use one synthetic inquiry, a temporary Editor account and a test email on the live SR&C site. Seth performed the MFA setup. The scenario checks the workflow shipped in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113).
+
+**Verified result.** In separate signed-in Editor and Admin sessions, the Editor opened the unassigned test, claimed it through an internal note, moved it to Contacted and retained access. The note left Replied at No. The reviewed test reply was accepted by the provider and the detail updated without a reload. The inbox displayed Yes with the matching date. Admin reassignment removed both Editor inbox and direct-link access. The [verification handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test) and [status](status.md#december-3--staff-inquiry-workflow) record the evidence and limits. Inbox delivery was not checked. The synthetic record and Editor account remain available pending separate cleanup authorization.
