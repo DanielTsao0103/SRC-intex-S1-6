@@ -19,7 +19,7 @@ These are fictional demonstration figures, not real receipts, people or outcomes
 - Chromium at 1440, 390 and 320 CSS pixels verified populated charts, differing line paths, $7,000 burn, six months, keyboard month selection and the six-row data table. A simulated 503 displayed no financial figures; retry restored the database snapshot. The final pass verified a readable phone plot height of at least 180 CSS pixels. Screenshots and logs are in `/tmp/kpi-sample-qa/`.
 - The browser fixture uses the repository's synthetic login setting; production authentication and MFA are unchanged. These are viewport simulations, not physical-device or full WCAG acceptance.
 
-Branch `daniel/kpi-sample-charts`, based on current main `a989ab2`. Pending review and AWS release; no hosted database or production changes were made during this task. The sample is initialized on deployment using existing application privileges. To retire the demonstration later, switch the Admin dashboard to an approved live dataset and archive the private sample document; never move it into the real ledger.
+Branch `daniel/kpi-sample-charts`, based on current main `a989ab2`, commit `5101510`, pushed in [PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125). Pending review and AWS release; no hosted database or production changes were made during this task. The sample is initialized on deployment using existing application privileges. To retire the demonstration later, switch the Admin dashboard to an approved live dataset and archive the private sample document; never move it into the real ledger.
 
 ## Pending Trello update
 
