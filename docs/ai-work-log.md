@@ -3128,3 +3128,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:01:30Z-daniel-field-android-5
 
 **Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:43Z-daniel-white-admin-sidebar
+
+**Confirmed request · Daniel Tsao / Codex · daniel/white-admin-sidebar.** Apply only the solid white local sidebar style while retaining the current live navigation options. The application diff is confined to `prototype/src/routes/admin/workspace.css`; navigation, permissions and public pages remain unchanged. [Handoff](handoffs/2026-12-03-white-admin-sidebar.md).
+
+**Verified locally.** All 31 existing verification suites passed. Browser checks confirmed the white desktop rail and the phone menu opening and closing after navigation without horizontal overflow. Production rebuild and release checks are pending. No production data writes or schema changes. Next: complete the PR gates and existing AWS release, then verify the deployed CSS and readiness.

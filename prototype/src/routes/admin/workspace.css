@@ -237,3 +237,23 @@
   display: inline-flex; align-items: center; min-height: 44px; color: var(--workspace-blue); font-size: .9rem; font-weight: 600;
 }
 .staff-site .workspace-heading a { text-decoration: underline; text-underline-offset: .2em; }
+
+/* Solid white staff rail; navigation content and permissions stay in index.tsx. */
+.staff-site .staff-workspace-shell .admin-sidebar {
+  background: #fff;
+}
+@media (min-width: 1024px) {
+  .staff-site:has(.staff-workspace-shell:not(.admin-editor-shell)) > main {
+    width: 100%; max-width: none; margin: 0; padding-top: 0; padding-left: 0;
+  }
+  .staff-site .staff-workspace-shell:not(.admin-editor-shell) {
+    grid-template-columns: calc(var(--rail-width) + 24px) minmax(0, 1fr);
+  }
+  .staff-site .staff-workspace-shell:not(.admin-editor-shell) .admin-sidebar {
+    min-height: calc(100dvh - 60px); padding: 24px 12px;
+    border: 0; border-right: 1px solid #d6e1ef; border-radius: 0;
+  }
+  .staff-site .staff-workspace-shell:not(.admin-editor-shell) > .admin-workspace {
+    margin-top: 24px;
+  }
+}
