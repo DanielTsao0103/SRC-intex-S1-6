@@ -14,7 +14,7 @@ Implemented locally; [owner activation and acceptance are pending](../handoffs/2
 | POST same + `/complete` | Whole JPEG/hash/dimensions/metadata checks before sealing. |
 | GET same + `/bytes` | Authenticated private bytes; current withdrawal checked. |
 | POST `/field/records/:revision/delivered` | Durable delivery ACK after all photos complete; not review approval. |
-| GET `/field/records` |20-item latest-revision pages; `before` cursor and `scope=mine`, `review=pending`. Current review is separate from upload receipt. |
+| GET `/field/records` |Up to 20 results with a `before` cursor and optional `scope=mine`. Omit `review` or use `all` for latest revisions. Use `pending`, `approved` (latest approved and not live) or `rejected` for latest revision queues. Use `published` for the actual current release, including when a newer revision exists. Filtering precedes pagination. Upload receipt is separate. |
 | GET `/field/records/:revision` | Private canonical capture, consent proof/decisions, photos, history/conflicts. |
 | POST same + `/consents/:consent/verify` | Independent immutable verified/rejected decision and reason. |
 | POST same + `/review` | Independent entry/report approval/rejection atomically; incomplete uploads/conflicts/unverified consent block approval. |

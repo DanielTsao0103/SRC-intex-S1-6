@@ -1145,3 +1145,11 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ### Typed Field names
 
 **Daniel/team idea.** Daniel suggested typing the project name and choosing Education, Basic human needs or Job creation. **Assistant implementation.** Keep the original dropdown and add a named project or business path. Create a missing active project or business on authenticated sync only. The UI discloses shared creation. Keep existing identities distinct and reject uncertain matches. No public release or assumed business metrics.
+
+## December 3 Field review inbox
+
+**Confirmed decision from Daniel, FLD06.** Replace the Pending only / All entries filter with Pending, Approved, Needs correction and Published. Keep [immediate selection](#december-3-direct-field-review-selection). After a confirmed decision show the entry number and destination, reload the filtered queue and open the next entry. **Implementation choice.** Keep the required reason, independent review, consent verification and separate Admin release. Published follows the live release even when another version is under review. See [verification](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox).
+
+## December 3 Field release controls
+
+**Confirmed clarification.** Daniel meant the release button overlapped the text box. Preserve its wording and place actions below the inputs. **Implementation choice.** Separately, suggest an editable public province from the saved GPS fix. Never publish automatically or send private GPS to a geocoder. [Map and limitations](field-app-guide.md#gps-suggestions-for-public-release).

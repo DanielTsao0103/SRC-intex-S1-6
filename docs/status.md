@@ -1343,6 +1343,12 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Typed names.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) also retains the dropdown and adds offline project or business names with all three pillars. [Guide](field-app-guide.md#field-users). Clean PostgreSQL and browser checks passed locally. No production sample insertion.
 
+## December 3 Field review inbox
+
+**Verified locally.** The [four-tab review workflow](decisions.md#december-3-field-review-inbox) passed approval, rejection, automatic advancement and after-reload checks against disposable PostgreSQL. [Evidence and limits](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox). Branch review and AWS deployment remain pending.
+
 ## December 4 UTC — Automatic Field updates live
 
 **Verified result.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) shipped in [AWS run 47266767075](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266767075). Signed-in Admin counts confirmed one operational project (School Fee Support, Education), zero businesses, zero archived and zero missing pillar links, excluding training. [Typed names and update instructions](field-app-guide.md#automatic-field-updates) are live. Two fresh desktop Chrome sessions reopened offline. The installed Android upgrade still needs physical confirmation.
+
+**Field release controls.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) now separates the release button from inputs and suggests the public province when the recorded GPS is sufficiently clear. [Local checks](ai-work-log.md#2026-12-04t044150z-daniel-release-spacing) passed. Hosted review remains pending.

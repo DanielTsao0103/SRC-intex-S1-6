@@ -112,6 +112,33 @@ try{
  await review.getByRole('button',{name:/^Inspect photo /}).first().click();await review.locator('img.photo-preview').waitFor();await waitUntil(()=>review.locator('img.photo-preview').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)));
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'A decoded review photo fits the phone viewport');
  await page.screenshot({path:join(output,'main-admin-evidence-390.png'),fullPage:true});
+ // Exercise actual staff decisions, the filtered API and durable PostgreSQL records.
+ const decisionReason=review.getByRole('textbox',{name:'Decision or correction reason'});
+ const button=name=>review.getByRole('button',{name,exact:true});
+ const pendingIds=choices.filter(([id])=>expectedIds.includes(id));
+ const [[acceptedId,acceptedRevision],[returnedId,returnedRevision],[nextId]]=pendingIds;
+ await picker.selectOption(acceptedRevision);
+ await review.getByRole('heading',{name:'Entry '+acceptedId+', revision 1'}).waitFor();
+ assert.ok(await button('Approve entry').isDisabled());
+ await decisionReason.fill('Synthetic verified consent');
+ await button('Verify this grant').click();
+ await waitUntil(()=>button('Approve entry').isEnabled());
+ await decisionReason.fill('Synthetic verified report');
+ await button('Approve entry').click();
+ await review.getByRole('heading',{name:'Entry '+returnedId+', revision 1'}).waitFor();
+ assert.equal(await decisionReason.inputValue(),'');
+ await decisionReason.fill('Synthetic date correction');
+ await button('Reject entry for correction').click();
+ await review.getByRole('heading',{name:'Entry '+nextId+', revision 1'}).waitFor();
+ await page.reload();
+ await button('Approved').click();
+ await picker.selectOption(acceptedRevision);
+ await review.getByText(/Synthetic verified report/).waitFor();
+ await button('Needs correction').click();
+ await picker.selectOption(returnedRevision);
+ await review.getByText(/Synthetic date correction/).waitFor();
+ const decisions=await fixture.database.query('SELECT decision,reason FROM src_course.field_review WHERE field_revision_id IN ($1,$2) ORDER BY decision',[acceptedRevision,returnedRevision]);
+ assert.deepEqual(decisions.rows,[{decision:'approved',reason:'Synthetic verified report'},{decision:'rejected',reason:'Synthetic date correction'}]);
  assert.deepEqual(errors,[]);await writeFile(join(output,'native-result.json'),JSON.stringify({scope:'desktop Chrome, synthetic data and admin provider label, virtual authenticator offline browser close and reopen; physical Android remains pending',version,counts,droppedMetadata:fixture.faults.droppedMetadata,droppedChunk:fixture.faults.droppedChunks,offlinePhotoReopen:10,encryptedAtRest:true,staleShellResponses:fixture.faults.staleShellResponses,mainAdminExactEntries:10,independentStaffPhotoInspection:true,screenshots:['offline-queue-390.png','delivered-queue-390.png','offline-records-390.png','delivered-records-390.png']},null,2));
  } finally {await reviewer.close();}
  console.log('PASS native browser capture/IDB/offline/reopen/resume proof.');
