@@ -204,3 +204,7 @@ At the published base rate of $0.10 per 1,000 outbound messages, 1,000 inquiries
 ### Hosted timing comparison
 
 **Verified result.** On the [revised PostgreSQL 18 run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248966613), the six requests completed in 17–37 ms and confirmation capture took 24–54 ms after moving the transaction-local setting to intake. These are synthetic measurements without SES transit. The two-second test remained unchanged.
+
+**Release evidence.** The [merged main test](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47249739412) measured 18–41 ms to capture. A newer package superseded that rollout. The [university page build](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47249905147) failed an assertion for the former word “fictional”. The updated check verifies the new disclaimer, idea labels and proposals. No visitor copy changed in the fix.
+
+**Verified recovery.** Release `17a7fe4` included [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). Email showed one recovered template linked to the same synthetic inquiry, the updated Volunteer/Mentor triage, original text, follow-up details and prompts for requirements, fees and timing. Approval was disabled and Send was absent. Gmail still contained just the receipt. The [Trello record](https://trello.com/c/W1tKrfkz) retained its earlier evidence and new status after reload.

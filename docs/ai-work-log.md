@@ -2726,6 +2726,12 @@ A fresh staff tab in an existing signed-in browser switched to Pending only, ope
 
 **Release pending.** At this check intex-web readiness returned ready and /field/ still included Offline passphrase and lacked Save and queue. Last recorded version remains [17a7fe4](#2026-12-04t021325z-daniel-field-review-live). No rollback performed. University page owner to reconcile copy and tests, then release owner to verify AWS version, shared sign-in and queue controls. No live credentials tested in this check.
 
+## 2026-12-04T02:17:14Z-daniel-university-inquiry-check
+
+Daniel Tsao requested live inquiry confirmations. Codex on `daniel/university-inquiry-check` reconciled `prototype/verification/journey-checks.mjs` with the team’s updated university source in `044bffc`. The stale wording assertion blocked the [current release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47249905147). [Decision](decisions.md#december-3-university-inquiry-check), [status](status.md) and [verification](handoffs/2026-12-03-inquiry-email-plan.md#hosted-timing-comparison).
+
+**Verified result.** All 29 local frontend checks passed including the five distinct proposal ideas, disclaimer, filters and prefilled university inquiry. Also verified the recovered staff template on the live site and saved Trello status. No app or AWS configuration change. Codex will verify the deployed version and handoff timing. Staff own QA and Send.
+
 ## 2026-12-04T02:19:00Z-daniel-field-requirements-qa
 
 **Request.** Daniel Tsao asked Codex to audit the Lowbandwidth Field app against the complete supplied brief, test normal and unexpected cases, fix defects and commission three independent Q&A rounds. Branch: `codex/field-requirements-qa`, [draft PR #105](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/105). Started on `d25cf6f` and reconciled the concurrently merged [capture and sign-in work](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).
