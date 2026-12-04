@@ -1210,6 +1210,8 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **December 4 UTC · Verified end to end on production.** A temporary Editor claimed a dummy inquiry by adding a note, moving New to Contacted. The first reply reached provider acceptance and updated the open detail and the inbox date automatically. Assigned-to-another access was denied. [Test evidence and cleanup status](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test).
 
+**December 4 UTC · Test cleanup verified.** The synthetic record is archived with its reply history intact, and the temporary Editor was disabled and signed out. [Cleanup receipt](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup).
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.

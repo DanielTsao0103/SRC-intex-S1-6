@@ -3111,6 +3111,10 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Daniel’s test report · Codex · main.** Android 3E draft preservation passed as reported. No independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md). Daniel requested listing automatic return to Records after successful explicit Save to edit later for after testing. No navigation change implemented. Checked documentation diff and links.
 
+## 2026-12-04T05:54:57Z-seth-live-inquiry-test-cleanup
+
+**Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
+
 ## 2026-12-04T05:54:58Z-daniel-homepage-numbers-release
 
 **Confirmed decision · Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested merging the [homepage figures and Admin controls](handoffs/2026-12-03-report-impact.md#homepage-figures) into main, deploying to AWS and verifying the three numbers and editing flow. Merged current main locally, preserving Startups, Brand and logo, shared headers and the photo register. Updated the optional impact migration reference to 108. No migration or sample import is part of this release.
