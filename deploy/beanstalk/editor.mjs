@@ -129,7 +129,7 @@ const publicPages = `WITH pages AS MATERIALIZED (
 
 async function publicPage(query, path) {
   const { rows } = await query(`${publicPages}
-  SELECT id, slug, aliases, visible, CASE WHEN requested THEN body END AS body,
+  SELECT id, slug, aliases, visible, requested, CASE WHEN requested OR id='home' THEN body END AS body,
     CASE WHEN requested THEN ARRAY(
       SELECT u.title FROM used_uploads u WHERE EXISTS (
         SELECT FROM picture_refs r WHERE r.id=e.id AND r.shown AND r.image=u.image)
@@ -143,6 +143,7 @@ async function publicPage(query, path) {
     .map(item => item.published.meta.slug));
   let site = null;
   let page = null;
+  let homeHeader = null;
   for (const row of rows) {
     const document = row.body && JSON.parse(row.body);
     for (const title of row.uploads ?? []) {
@@ -162,10 +163,12 @@ async function publicPage(query, path) {
     }
     destinations.add(row.slug);
     for (const alias of row.aliases) destinations.add(alias);
-    if (document) page = { id: row.id, document };
+    // The Home page's header is the header on every page, so each public response carries it.
+    if (row.id === 'home' && document?.header) homeHeader = document.header;
+    if (document && row.requested) page = { id: row.id, document };
   }
   if (!page && path === practicePath) page = await readPracticePage(query);
-  return { page, hidden, site, destinations: [...destinations], uploads: [...uploads.values()] };
+  return { page, hidden, site, homeHeader, destinations: [...destinations], uploads: [...uploads.values()] };
 }
 
 // Keep attribution aligned with public navigation, including published aliases.

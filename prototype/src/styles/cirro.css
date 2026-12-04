@@ -964,6 +964,9 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .hero-logo-slot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hero-logo-fly { position: fixed; top: 0; left: 0; z-index: 40; display: block; will-change: transform, width, height; }
 .hero-logo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hero-logo-path { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: visible; }
+.hero-logo-path line { stroke: #0050b9; stroke-width: 3; stroke-dasharray: 8 8; }
+.hero-logo-path circle { fill: none; stroke: #0050b9; stroke-width: 3; stroke-dasharray: 4 4; }
 .morph-logo-active .site-bar .bar-logo { opacity: 0; pointer-events: none; }
 @media (max-width: 520px) { .hero-logo-slot { margin-top: 24px; } }
 
