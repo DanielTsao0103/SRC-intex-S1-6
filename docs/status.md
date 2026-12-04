@@ -1,6 +1,6 @@
 # Project status
 
-**Demo autofill · December 4 UTC · in review.** “Autofill the entry” fills six inquiry types and four Field entry types. Chrome checks confirmed that nothing was sent and Field kept its normal device draft. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+**Demo autofill · December 4 UTC · deployed.** “Autofill the entry” is live for six inquiry and four Field entry types. Field autosaves locally. Submitting or queuing still creates real records. [Release verification](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
 
 **Field bandwidth · December 4 UTC.** The largest live cold transfer including offline setup was 349,225 bytes. Sign-in and public results were readable within 3.406 s. Four private screens using the local release and synthetic data took up to 4.518 s. Physical Android testing with populated records remains open. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 
