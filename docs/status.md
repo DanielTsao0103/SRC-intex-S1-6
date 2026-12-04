@@ -1479,7 +1479,7 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 
 ## Compact work queues
 
-**December 4 UTC · verified locally.** Staff overview uses one compact queue strip and aligned phone rows. The five-item layout includes field review; Viewer fills the width with its four permitted inquiry queues. Build and synthetic Chromium responsive/interaction checks passed. Review/release remain pending; Trello is unsynced after automatic approval review rejected private-board access. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
+**December 4 UTC · deployed and verified.** PR #141 is merged and live as `1bae5e6`. All five release jobs passed, including two exact-version Green/database/staff checks. Authenticated Chrome shows the five-item strip and both refresh controls work. All 31 frontend suites and six-width local checks passed. Trello remains unsynced under the earlier private-board access block. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
 
 ## Home partner artwork — December 4
 

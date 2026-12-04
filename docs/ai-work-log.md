@@ -3446,3 +3446,14 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 - Verified result: Production TypeScript/public/field build passed. Chromium with synthetic API responses passed at 1557/1280/1024/768/390/320px, plus keyboard refresh, preserved filter URLs, independent refresh, failed inquiry and field requests, unlinked field account and Viewer visibility. Local screenshots and measurements: `/Users/danieltsao/Documents/ChatGPT/Intex/output/compact-work-queues/`. All 31 existing frontend verification suites passed, and the normal staff-login-enabled builds were restored; whitespace and hidden-marker checks passed.
 - Limits / next steps: Local UI verification uses synthetic API responses; no production database or deployment was changed. Daniel reviews the visual before release. Trello is unsynced: automatic approval review rejected binding the existing private board tab as outside the authorized source scope. Exact pending update is in the handoff; permission to access the board is pending.
 - Current records: [Status](status.md#compact-work-queues) / [Decision](decisions.md#compact-work-queues) / [Handoff](handoffs/2026-12-04-compact-work-queues.md).
+
+
+## 2026-12-04T08:54:20Z-daniel-compact-work-queues-live
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; documentation branch `daniel/compact-work-queues-release-record` refreshed from current main, preserving concurrent title and partner-artwork work.
+- Confirmed request: “push it live.” PR #141 passed its four build/application checks, merged as `1bae5e6`, and [release run 47300188518](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47300188518) passed all five jobs.
+- Verified deployment: `gh-1bae5e603ace4fc8aa2587788b0f90a4328d2289-47300188518-1`, existing `intex-web`, `us-west-1`. Exact-version Green/database/staff checks passed at 08:52:43 and 08:52:55 UTC. Temporary Red during rotation cleared.
+- Live verification: new compact inline bundle and public/staff readiness passed; authenticated Chrome reload visibly showed all five equal segments and both count refreshes returned 4/2/0/0/7. No production record, migration, permission or auth change. Local six-width and all 31 frontend checks remain documented separately.
+- Tool route: GitHub connector returned 403 for PR creation; authenticated GitHub CLI created/merged the exact checked PR. Read-only connector workflow/job logs and live browser established release evidence.
+- Remaining: requested application release is complete. Trello remains unsynced under the previous private-board access rejection; no retry. Physical-device/client acceptance is separate.
+- Current records / recovery: [handoff](handoffs/2026-12-04-compact-work-queues.md), [status](status.md#compact-work-queues), [decisions](decisions.md). Prior version `gh-9ab608411a1e499e788539ffdf99ff21fef54bb1-47298389597-1`; recheck newer releases before rollback. No rollback performed.

@@ -1293,3 +1293,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Partner size balance — December 4
 
 **Confirmed Daniel direction.** Make the Church and Orchard marks closer in size, with the Church larger. Enlarge Orchard’s existing plain text to 26px desktop / 24px phone, using a 200px slot, and enlarge the Church slot to 260px desktop / 246px phone. Keep the white transparent Church wordmark and current ribbon motion rules. [Checks](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Compact work queues release — 2026-12-04T08:54:20Z
+
+**Confirmed Daniel authorization / verified result.** Push the approved queue layout live through the existing PR/main-to-AWS workflow. PR #141 merged as `1bae5e6`; all five release jobs, stable exact-version health and authenticated live layout/count refresh passed. No schema, permission or authentication change. [Release receipt](handoffs/2026-12-04-compact-work-queues.md#verified-live-release).
