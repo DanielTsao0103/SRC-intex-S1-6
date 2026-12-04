@@ -3076,3 +3076,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Live verification.** Normal visitor requests passed 16 Chromium/WebKit viewport combinations and 40 public-page combinations. Monitoring captured 1,476 HTTP samples and 172 browser rounds without sampled failures from 05:27:44.877 to 05:44:15.136 UTC; the own-release interval contains 633 HTTP samples and 74 browser rounds. Earlier queued releases are included only in the wider count. No continuous-availability guarantee or physical-device, screen-reader, full WCAG or slow-3G certification. Evidence files remain in Daniel's `output/mobile-homepage-release-2026-12-03/`.
 
 **Trello and recovery.** Verified Daniel owns [QA card #76](https://trello.com/c/7wWd6kNf); pre-release and final live comments saved successfully. Existing acceptance status and membership preserved. Previous access block resolved. The preflight rollback version is `gh-43964edc305620036c9a51c3d7b1a4fdaa17cd49-47273340624-1`; check for later deployments before any recovery. No rollback performed. No remaining release action; physical-device and human accessibility acceptance stay with Daniel/team.
+
+## 2026-12-04T05:50:51Z-daniel-field-android-3c
+
+**Daniel’s Android report · Codex · main.** Test 3C accepted unusual characters. Indentation looked wrong and Notes repeatedly lost focus after typing paused. Daniel had to tap again to resume. Neither issue independently reproduced. Cause unknown. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel continues with 3D before any fixes. After testing, investigate focus loss and indentation separately. Documentation only. Checked diff and relative links.
