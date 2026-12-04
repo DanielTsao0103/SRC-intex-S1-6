@@ -13,6 +13,7 @@ async function until(check) {
   const end = Date.now() + 3000;
   while (!check()) { assert.ok(Date.now() < end, 'UI did not settle before timeout'); await settle(); }
 }
+const syntheticJpeg = new Uint8Array([255,216,255,218,0,2,255,217]);
 async function open() {
   dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/field/', runScripts: 'outside-only', pretendToBeVisual: true });
   w = dom.window; d = w.document;
@@ -22,7 +23,7 @@ async function open() {
   w.URL.createObjectURL = () => 'blob:synthetic-preview'; w.URL.revokeObjectURL = () => {};
   w.createImageBitmap = async () => ({ width: 1600, height: 1200, close() {} });
   w.HTMLCanvasElement.prototype.getContext = () => ({ fillRect() {}, drawImage() {} });
-  w.HTMLCanvasElement.prototype.toBlob = function(callback, type) { callback(new Blob(['compressed-test-photo'], { type })); };
+  w.HTMLCanvasElement.prototype.toBlob = function(callback, type) { callback(new Blob([syntheticJpeg], { type })); };
   w.indexedDB = { open(name) {
     const store = name === 'src-field-connection' ? jobs : rows;
     const db = { close() {}, transaction() {
@@ -78,7 +79,7 @@ assert.equal(rows.size, 1);
 const original = [...rows.values()][0];
 assert.equal(original.data.peopleServed, '0');
 assert.equal(original.photos[0].blob.type, 'image/jpeg');
-assert.equal(await original.photos[0].blob.text(), 'compressed-test-photo');
+assert.deepEqual(new Uint8Array(await original.photos[0].blob.arrayBuffer()), syntheticJpeg);
 assert.equal(original.consentEvidence[0].date, '2026-12-01');
 assert.equal(original.location.status, 'unresolved');
 assert.match(d.body.textContent, /Saved on this browser/);
@@ -129,7 +130,7 @@ assert.equal(rows.size, 2);
 assert.equal(rows.get(original.id).data.note, 'Other tab version');
 const fork = [...rows.values()].find(record => record.conflictOf === original.id);
 assert.equal(fork.data.note, 'This tab alternative');
-assert.equal(await fork.photos[0].blob.text(), 'compressed-test-photo');
+assert.deepEqual(new Uint8Array(await fork.photos[0].blob.arrayBuffer()), syntheticJpeg);
 assert.match(d.body.textContent, /neither version was overwritten/);
 assert.equal(d.querySelectorAll('.conflict-comparison').length, 2);
 // A page change preserves unfinished inputs, rather than unmounting the capture form.
@@ -180,7 +181,7 @@ assert.ok(![...d.querySelectorAll('label')].some(el => el.textContent.includes('
   'Photo or story records must not prompt for a delivery destination');
 assert.ok(![...d.querySelectorAll('button')].some(el => el.textContent === 'Send test visit'));
 assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(10\)/);
-for (const row of rows.values()) assert.equal(await row.photos[0].blob.text(), 'compressed-test-photo');
+for (const row of rows.values()) assert.deepEqual(new Uint8Array(await row.photos[0].blob.arrayBuffer()), syntheticJpeg);
 await click(button('Edit saved record')); await set(input('Note'), 'Correction after local queuing'); await click(button('Save on this browser'));
 assert.equal(rows.size, 10);
 assert.equal([...rows.values()].filter(record => record.status === 'queued').length, 9, 'editing a queued record must invalidate local queue readiness');
@@ -205,7 +206,7 @@ failSave = false; await click(move);
 assert.ok(rows.get(targetId).trashedAt);
 assert.equal(rows.get(targetId).status, 'local-draft');
 assert.equal(rows.get(targetId).queuedAt, undefined);
-assert.equal(await rows.get(targetId).photos[0].blob.text(), 'compressed-test-photo');
+assert.deepEqual(new Uint8Array(await rows.get(targetId).photos[0].blob.arrayBuffer()), syntheticJpeg);
 assert.match(d.querySelector('.field-navigation').textContent, /Review & send \(8\)/);
 dom.window.close(); await open();
 assert.match(d.querySelector('.trash-records summary').textContent, /Trash \(1\)/);
@@ -213,7 +214,7 @@ await click(button('Restore entry'));
 assert.equal(rows.get(targetId).trashedAt, undefined);
 assert.equal(rows.get(targetId).status, 'local-draft');
 assert.equal(rows.size, 10);
-assert.equal(await rows.get(targetId).photos[0].blob.text(), 'compressed-test-photo');
+assert.deepEqual(new Uint8Array(await rows.get(targetId).photos[0].blob.arrayBuffer()), syntheticJpeg);
 globalThis.indexedDB = w.indexedDB;
 await assert.rejects(setRecordTrashed(targetId, 'stale-version', true), /changed in another tab/);
 delete globalThis.indexedDB;
