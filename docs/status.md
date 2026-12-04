@@ -1360,3 +1360,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 4 UTC — Field review inbox live
 
 **Verified on AWS.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) supersedes the pending deployment notes for the four tabs, automatic advancement, GPS suggestion and release spacing. All four live queues loaded. [Health, rollback and verification limits](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live).
+
+## December 4 UTC — Field review button colors
+
+**Verified locally.** The [button styling](decisions.md#december-4-utc--field-review-button-colors) keeps primary and secondary actions distinct and pairs Previous and Next at narrow widths. [Browser results](ai-work-log.md#2026-12-04t050420z-daniel-review-buttons). Review and deployment pending.

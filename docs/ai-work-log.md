@@ -2998,3 +2998,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified result.** [Run 47269316197](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269316197) passed frontend, PostgreSQL, package and startup checks and deployed `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` to Elastic Beanstalk intex-web. Health recovered from Red to two consecutive Green readings with database and staff ready. No migration. Prior version `gh-cd9016d74610f7477f0763d515b88056958532d1-47267859157-1` is the rollback reference. Check later releases before reverting.
 
 **Live check.** The signed-in Pending queue opened its first entry and switched directly to entry 6. Approved, Needs correction and Published returned their empty states. No production decisions or publications. The release form and write paths were tested with synthetic data. No deployment blocker remains.
+
+## 2026-12-04T05:04:20Z-daniel-review-buttons
+
+**Confirmed request.** Daniel asked Codex on `codex/field-review-button-hierarchy` to distinguish the main path in blue from secondary actions on Field review. ReviewWorkspace.tsx and review-queue.css now reserve solid blue for primary steps and use gray for secondary controls. The selected tab uses a lighter fill and underline. Previous and Next share a row on narrow phones. [Decision](decisions.md#december-4-utc--field-review-button-colors) · [Status](status.md#december-4-utc--field-review-button-colors).
+
+**Verified locally.** TypeScript, both connected builds and field-review-feedback.py passed. Synthetic desktop Chrome checks at 320, 390, 768 and 1280 CSS pixels verified button colors, minimum 44 px target heights and no horizontal overflow on Pending and Published. No production writes, database changes or physical-device testing. Team review and deployment remain pending.
