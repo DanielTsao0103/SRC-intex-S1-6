@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 · Confirm field saves and sends
+
+**Field owner request.** Make Save and submit visibly acknowledge each action. **Implementation choice.** Confirm device storage separately from queuing. Show Sent to staff only after the completed delivery receipt. Approval remains a separate staff decision. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
+
 ## December 3 · Field entry form interpretation
 
 **Original client draft and implementation choice.** The [brief’s field table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) specifies eleven data groups and input types. It leaves screen layout open. Use linked dropdowns and retain valid project/pillar pairs. The recorder sees review status, while staff decisions remain with a separate reviewer. Preserve whole minutes for existing reports and allow entry in hours with extra minutes. [Source reconciliation](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).

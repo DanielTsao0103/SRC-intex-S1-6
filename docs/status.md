@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Field save and delivery feedback in PR #96.** Explicit saves now show a confirmation time. Each queued entry shows offline, waiting, interrupted or receipt-confirmed status beside its actions. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
+
 **December 3 · Field entry requirements checked in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The form now has distinct project and pillar dropdowns, hours and extra minutes, required indicators and read-only review information. [Local checks and limits](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
 
 **December 3 · Field navigation ready for review.** The connected field UI now puts Records and Review & send together, shows missing items on both screens and lets staff save and review a draft in one step. [Local evidence and limits](ai-work-log.md#2026-12-04t010523z-field-owner-navigation). Pending teammate review and hosted and physical Android checks.

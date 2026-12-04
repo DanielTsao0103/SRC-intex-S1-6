@@ -11,8 +11,39 @@ import {activate,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFo
 import {createVault,decrypt,encrypt,exportVault,importVault,loadItems,readStore,saveItem,unlock,type Profile,type Stored,type Vault} from './vault';
 type View='records'|'new'|'queue'|'review'|'results';
 const viewForHash=():View=>location.hash.includes('/new')?'new':location.hash.includes('/queue')?'queue':location.hash.includes('/review')?'review':location.hash.includes('/results')?'results':'records';
+function DeliveryFeedback({job, online, repeated}: {job: QueueJob; online: boolean; repeated: boolean}) {
+  if (job.state === 'delivered' && job.delivery) {
+    return <span className="field-feedback success">
+      <strong>{repeated ? 'Already sent. No duplicate created.' : 'Sent to staff.'}</strong>
+      {' '}Delivery receipt #{job.delivery.revisionId}. Staff review is separate.
+    </span>;
+  }
+  if (job.state === 'queued' || job.state === 'syncing') {
+    return <span className="field-feedback waiting">
+      <strong>{online ? (job.state === 'syncing' ? 'Sending…' : 'Queued for sending.') : 'Queued offline.'}</strong>
+      {' '}{online ? 'Waiting for a delivery receipt.' : 'This entry will send when you reconnect and are signed in.'}
+    </span>;
+  }
+  if (job.state === 'failed' || job.state === 'blocked' || job.state === 'conflict') {
+    return <span className="field-feedback attention">
+      {job.state === 'conflict' ? 'Staff need to compare the two versions.' : 'Delivery needs attention. Your saved entry is still here.'}
+    </span>;
+  }
+  return null;
+}
+
 export function FieldWorkspace(){
+ const [repeatedJob, setRepeatedJob] = useState<string | null>(null);
+ const [reviewSaved, setReviewSaved] = useState(false);
+ const [confirmedAt, setConfirmedAt] = useState<number | null>(null);
  const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[selected,setSelected]=useState(''),[passphrase,setPassphrase]=useState(''),[showSignIn,setShowSignIn]=useState(false),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
+ useEffect(() => {
+   if (view !== 'new' || !vault || hidden) setConfirmedAt(null);
+   if (view !== 'queue' || !vault || hidden) {
+     setRepeatedJob(null);
+     setReviewSaved(false);
+   }
+ }, [view, vault, hidden]);
  const heading=useRef<HTMLHeadingElement>(null),status=useRef<HTMLParagraphElement>(null),saveRef=useRef(false),editRef=useRef(editing),draftRef=useRef(draft),dirtyRef=useRef(dirty),vaultRef=useRef(vault),stamp=useRef(0),queueRef=useRef(false),initial=useRef(true);
  const [serverStates,setServerStates]=useState<Record<string,{reviewStatus:string;revisionId:string;reason:string|null}>>({}),[serverLabel,setServerLabel]=useState('Current staff decisions have not been checked online.');
  const recovery=useRef(new Map<string,{staffId:string;id:string;box:{iv:string;cipher:string}}>());
@@ -30,10 +61,10 @@ export function FieldWorkspace(){
  const buffered=recovery.current.get(current.staffId);if(buffered?.staffId===current.staffId){const item=await decrypt<FieldRecord>(current.key,buffered.box,'field-memory-recovery:'+buffered.id);setEditing({id:'record:'+item.id,version:0,value:item});setDraft(item.draft);setDirty(true);setSaveLabel('Recovered unsaved work from this tab. Save it before closing.');recovery.current.delete(current.staffId);navigate('new');}
  }catch(failure){fail(failure);}finally{setBusy(false);}}
  async function unlockSelected(){setBusy(true);setError('');try{if(!isSecureContext)throw new Error('Use HTTPS before unlocking private data.');const profile=profiles.find(p=>p.id===(pending?.staffId??selected));if(profile)await openWorkspace(await unlock(profile,passphrase),pending??undefined);else if(pending){const current=await createVault(pending.staffId,pending.displayName,passphrase);setProfiles(await readStore<Profile>('profiles'));await openWorkspace(current,pending);}else throw new Error('Choose an offline workspace or sign in first.');}catch(failure){fail(failure);}finally{setPassphrase('');setBusy(false);}}
- function change(next:Draft){stamp.current++;setDraft(next);setDirty(true);setSaveLabel('Unsaved changes.');setError('');}
- async function saveDraft():Promise<boolean>{const current=vaultRef.current,source=editRef.current;if(!current||!source||saveRef.current||!loaded)return false;if(!dirtyRef.current&&source.version>0)return true;saveRef.current=true;setSaving(true);setError('');const capturedStamp=stamp.current;const item:FieldRecord={...source.value,draft:draftRef.current,savedAt:new Date().toISOString(),status:'draft'};
+ function change(next:Draft){setConfirmedAt(null);stamp.current++;setDraft(next);setDirty(true);setSaveLabel('Unsaved changes.');setError('');}
+ async function saveDraft():Promise<boolean>{const current=vaultRef.current,source=editRef.current;if(!current||!source||saveRef.current||!loaded)return false;if(!dirtyRef.current&&source.version>0){setSaveLabel('Saved on this device.');return true;}saveRef.current=true;setSaving(true);setError('');const capturedStamp=stamp.current;const item:FieldRecord={...source.value,draft:draftRef.current,savedAt:new Date().toISOString(),status:'draft'};
  try{let saved:Stored<FieldRecord>;try{const version=await saveItem(current,'record:'+item.id,item,source.version||null);saved={id:'record:'+item.id,version,value:item};}catch(failure){if(!(failure instanceof Error)||!failure.message.includes('Another tab'))throw failure;const alternative={...item,id:crypto.randomUUID(),conflictOf:item.id};const version=await saveItem(current,'record:'+alternative.id,alternative,null);saved={id:'record:'+alternative.id,version,value:alternative};setNotice('A newer local version exists. Both copies are saved separately; compare them before queuing.');}
- if(vaultRef.current?.staffId!==current.staffId)return false;setEditing(saved);editRef.current=saved;setSaveLabel('Saved on this device.');if(stamp.current===capturedStamp){setDirty(false);dirtyRef.current=false;recovery.current.delete(current.staffId);}else setEpoch(value=>value+1);await refresh(current);void navigator.storage?.persist?.().catch(()=>false);return stamp.current===capturedStamp;
+ if(vaultRef.current?.staffId!==current.staffId)return false;setEditing(saved);editRef.current=saved;if(stamp.current===capturedStamp){setSaveLabel('Saved on this device.');setDirty(false);dirtyRef.current=false;recovery.current.delete(current.staffId);}else setEpoch(value=>value+1);await refresh(current);void navigator.storage?.persist?.().catch(()=>false);return stamp.current===capturedStamp;
  }catch(failure){recovery.current.set(current.staffId,{staffId:current.staffId,id:item.id,box:await encrypt(current.key,item,'field-memory-recovery:'+item.id)});setSaveLabel('Save failed. Keep this tab open and retry without clearing app data.');fail(failure);return false;}finally{saveRef.current=false;setSaving(false);}}
  useEffect(()=>{if(!dirty||!vault||!editing||!loaded)return;const timer=setTimeout(()=>void saveDraft(),900);return()=>clearTimeout(timer);},[draft,epoch,dirty,editing?.id,loaded]);
  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(dirtyRef.current){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[]);
@@ -44,7 +75,38 @@ export function FieldWorkspace(){
  async function drive(manual=false){if(queueRef.current||!vaultRef.current||!navigator.onLine)return;queueRef.current=true;setQueueBusy(true);try{await runQueue();await refreshDecisions();if(manual)setNotice('Delivery check finished. Check each entry for its receipt and review status.');}catch(failure){setNotice(messageFor(failure));}finally{const current=vaultRef.current;if(current)await refresh(current);queueRef.current=false;setQueueBusy(false);}}
  useEffect(()=>{if(!vault)return;const start=()=>void drive();window.addEventListener('online',start);const timer=setInterval(start,10000);const progress=new BroadcastChannel('src-field-progress');progress.onmessage=()=>{const current=vaultRef.current;if(current)void refresh(current);};void drive();return()=>{window.removeEventListener('online',start);clearInterval(timer);progress.close();};},[vault?.staffId]);
  function startNew(){if(dirty){fail(new Error('Save the current draft before starting another entry.'));return;}const id=crypto.randomUUID();const value:FieldRecord={id,clientId:id,draft:newDraft(),savedAt:new Date().toISOString(),status:'draft',baseRevisionId:null};setEditing({id:'record:'+id,version:0,value});setDraft(value.draft);setDirty(false);setSaveLabel('Not saved yet.');navigate('new');}
- async function queue(row:Stored<FieldRecord>){if(!vault||!options||dirty||busy)return;setBusy(true);setError('');try{const previous=jobs.filter(job=>job.recordId===row.value.id).sort((a,b)=>b.queuedAt.localeCompare(a.queuedAt))[0];const job=await makeJob(row.value,options,previous);const value={...row.value,status:'queued' as const};await saveItem(vault,row.id,value,row.version);await enqueue(vault,job);await refresh(vault);setNotice(job.state==='delivered'?'This version already has a delivery receipt; no duplicate was created.':'Queued on this device. It will retry automatically when authorized and connected.');void drive();}catch(failure){fail(failure);}finally{setBusy(false);}}
+ async function confirmSave(review: boolean) {
+   if (!await saveDraft() || dirtyRef.current) return;
+   if (review) {
+     setReviewSaved(true);
+     navigate('queue');
+   } else {
+     setConfirmedAt(Date.now());
+   }
+ }
+
+ async function queue(row: Stored<FieldRecord>) {
+   if (!vault || !options || dirty || busy) return;
+   setBusy(true);
+   setError('');
+   setNotice('');
+   setReviewSaved(false);
+   setRepeatedJob(null);
+   try {
+     const previous = latestJobs.get(row.value.id);
+     const job = await makeJob(row.value, options, previous);
+     await saveItem(vault, row.id, {...row.value, status: 'queued' as const}, row.version);
+     await enqueue(vault, job);
+     await refresh(vault);
+     if (vaultRef.current !== vault) return;
+     setRepeatedJob(job.state === 'delivered' ? job.id : null);
+     void drive();
+   } catch (failure) {
+     fail(failure);
+   } finally {
+     setBusy(false);
+   }
+ }
  async function archive(row:Stored<FieldRecord>,archived:boolean){if(!vault||dirty)return;setBusy(true);try{await disableBackground(vault.staffId);if(archived)await blockRecord(vault,row.value.id);await saveItem(vault,row.id,{...row.value,archived,status:'draft'},row.version);await activate(vault,true,background);await refresh(vault);setNotice(archived?'Moved to Trash; this device’s future delivery attempts are paused for the entry. Existing server data is retained.':'Restored as a draft. Review it before queuing again.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function chooseLocal(row:Stored<FieldRecord>){if(!vault||!row.value.conflictOf)return;setBusy(true);try{const original=records.find(item=>item.value.id===row.value.conflictOf);if(!original)throw new Error('The original local version is unavailable. Keep both copies and ask staff.');const backup={...original.value,id:crypto.randomUUID(),archived:true};await saveItem(vault,'record:'+backup.id,backup,null);await saveItem(vault,original.id,{...row.value,id:original.value.id,conflictOf:undefined,status:'draft'},original.version);for(const item of records.filter(item=>item.value.conflictOf===original.value.id&&!item.value.archived))await saveItem(vault,item.id,{...item.value,archived:true},item.version);await refresh(vault);setNotice('Chosen local version saved. The other copies remain in Trash.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function backup(){if(!vault)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Encrypted backup prepared. Keep its offline passphrase separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
@@ -132,13 +194,21 @@ export function FieldWorkspace(){
      )}</ul>}
    </details>
  </>}
- {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} onSave={()=>void saveDraft()} onReview={async()=>{if(await saveDraft())navigate('queue');}} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
- {view==='queue'&&options&&<><h2>Review before sending</h2>
+ {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} confirmedAt={confirmedAt} onSave={()=>void confirmSave(false)} onReview={()=>confirmSave(true)} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
+ {view==='queue'&&options&&<>
+ <div role="status" aria-atomic="true">
+   {reviewSaved && <p className="field-feedback success"><strong>Saved on this device.</strong> Review the entry below and queue it when ready.</p>}
+ </div>
+ <h2>Review before sending</h2>
  <p>Queue each entry when it’s ready. It will send automatically when you’re signed in and online.</p>
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}
  <ul className="saved-records">{active.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}>
  {(other || row.value.conflictOf) && <p>Compare both copies in <a href="#/field">Records</a> before sending.</p>}
  {job&&<><p>Staff review: {serverStates[row.value.clientId]?.reviewStatus??'Not checked'}{serverStates[row.value.clientId]?.reason?' · '+serverStates[row.value.clientId].reason:''}</p><ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(()=>drive(true)).catch(fail)}>Retry retained snapshot</button>}</>}
+ <div role="status" aria-atomic="true">
+   {job && row.value.status === 'queued' && <DeliveryFeedback job={job} online={online}
+     repeated={repeatedJob === job.id}/>}
+ </div>
  <button className="primary" disabled={busy||dirty||issues.length>0||Boolean(row.value.conflictOf)||other||Boolean(job&&!['delivered','resolved','cancelled'].includes(job.state))} onClick={()=>void queue(row)}>Queue this saved version</button><button disabled={busy||dirty} onClick={()=>{setEditing(row);setDraft(row.value.draft);setDirty(false);setSaveLabel('Saved draft loaded.');navigate('new');}}>Edit saved entry</button></SavedRecordCard>;})}</ul>
  <section className="delivery-options"><h2>Delivery &amp; staff decisions</h2><button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button><p role="status">{serverLabel}</p><p>A delivery receipt confirms the upload. Staff approve or reject the entry separately.</p><label className="check"><input type="checkbox" checked={background} onChange={event=>{setBackground(event.target.checked);void activate(vault,true,event.target.checked);}}/>Allow supported background retries while this account remains signed in</label><p>Browsers may suspend work, especially after force-stop. Opening this workspace resumes from the server-confirmed bytes. Locking or signing out stops this device’s future attempts and retains encrypted drafts.</p><button disabled={queueBusy||busy||dirty} onClick={()=>void drive(true)}>Check delivery now</button>
 </section></>}

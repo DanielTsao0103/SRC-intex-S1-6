@@ -147,6 +147,7 @@ export function EntryForm({
   onReview,
   saving,
   saveLabel,
+  confirmedAt,
   reviewStatus,
 }: {
   draft: Draft;
@@ -156,6 +157,7 @@ export function EntryForm({
   onReview: () => Promise<void>;
   saving: boolean;
   saveLabel: string;
+  confirmedAt: number | null;
   reviewStatus?: string;
 }) {
   const [finding, setFinding] = useState(false),
@@ -549,7 +551,16 @@ export function EntryForm({
             <p>Unfinished work can still be saved as a draft.</p>
           </details>
         )}
-        <p role="status">{saveLabel}</p>
+        <div role="status" aria-atomic="true">
+          {saveLabel === 'Saved on this device.' ? (
+            <p className="field-feedback success" key={confirmedAt}>
+              <strong>{saveLabel}</strong>
+              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'}
+            </p>
+          ) : (
+            <p>{saveLabel}</p>
+          )}
+        </div>
         <button className="primary" type="button" disabled={saving || processing} onClick={onSave}>
           Save draft on this device
         </button>
