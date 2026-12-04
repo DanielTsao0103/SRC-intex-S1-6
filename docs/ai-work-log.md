@@ -2791,3 +2791,17 @@ Daniel asked Codex to remove the extra Open entry step for new admins. On `codex
 **Daniel Tsao · Codex · `daniel/report-impact`.** Daniel requested live website number updates, QA, GitHub publication and AWS deployment. He chose the current RDS schema. [Decision](decisions.md#december-3-2026--current-rds-release) supersedes the earlier owner prerequisite. Code in `6e6c4b4` and `f87883b` connects shared facts and Admin publication to the content tables, reconciles PR #105 dates and cleared photo descriptions, and retains Ivy’s design. See [API](backend/api-contract.md), [status](status.md) and [release notes](handoffs/2026-12-03-report-impact.md#current-rds-release).
 
 **Verified locally.** 31 database checks, 29 frontend suites, a separate browser publication and restoration, and the merged Field workflow on the prior schema. Daniel owns deployment verification. The 12 sample reports remain local. No production migration or grants requested.
+
+## 2026-12-04T02:39:00Z-daniel-field-review-release
+
+**Confirmed decision.** Daniel approved the [one-step review](decisions.md#december-3-direct-field-review-selection) after previewing it. Codex merged [PR #106](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/106) from `codex/field-review-auto-open` as `8b71768`. This handoff on `codex/field-review-release-note` updates [status](status.md#december-3-direct-field-review-selection).
+
+**Verified result.** The original package was superseded. The [successor deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47252021963) passed frontend, PostgreSQL, packaging and startup checks. Elastic Beanstalk intex-web deployed `gh-dbcd268e9166bda32d3ec2230c142ef258b26929-47252021963-1`. Health recovered from Red to two consecutive Green checks with database and staff ready. The live pending queue opened entry 6 automatically and switching to 5 and back updated the details immediately. No production reviews submitted and no migration required for this change. No outstanding release action. If rollback is needed, the release owner should check intervening changes before restoring the previous app version `gh-56bf4ddb21975cdb689ffda0554bc8c61faf1f54-47250799981-1`.
+
+## 2026-12-04T02:39:09Z-daniel-field-settings-live
+
+**Confirmed decision.** Daniel requested deployment. Codex merged [Field Settings #107](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/107) from codex/field-settings-menu to main at `dbcd268e9166bda32d3ec2230c142ef258b26929`. [Status](status.md) · [Decisions](decisions.md) · [Implementation evidence](#2026-12-04t022513z-daniel-field-settings).
+
+**Verified result.** [AWS release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47252021963) passed all five jobs. Elastic Beanstalk intex-web in us-west-1 deployed `gh-dbcd268e9166bda32d3ec2230c142ef258b26929-47252021963-1`. Green, database and staff readiness passed twice consecutively. No migrations. Prior rollback version `gh-56bf4ddb21975cdb689ffda0554bc8c61faf1f54-47250799981-1` was recorded and unused.
+
+The merged build passed local synthetic Chrome Settings, keyboard, reflow and offline delivery tests. Three fresh hosted Field responses contained the controls and each matched the integrity digest in its hosted service worker. /health/ready returned ready. No production sign-out, private record writes or physical device tests. Team to retain manual device acceptance checks.
