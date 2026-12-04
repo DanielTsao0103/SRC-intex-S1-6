@@ -40,3 +40,8 @@ html:has(.cms-section[data-bleed]), body:has(.cms-section[data-bleed]) { overflo
   html body .public-site .cms-section[data-overlay] .cms-overlay { position: static !important; inset: auto !important; display: grid !important; justify-items: center; gap: 16px; padding: 16px; overflow: visible !important; }
   html body .public-site .cms-section[data-overlay] .cms-overlay > * { position: static !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; translate: none !important; transform: none !important; width: min(100%, 420px) !important; max-width: 100% !important; }
 }
+/* On phones, button rows wrap and sit side by side without saved desktop offsets pushing one over the other. */
+@media (max-width: 760px) {
+  html body .public-site .island-hero .action-row { display: flex !important; flex-wrap: wrap !important; justify-content: center; gap: 12px !important; }
+  html body .public-site .island-hero .action-row > * { translate: none !important; position: static !important; margin: 0 !important; max-width: 100% !important; }
+}
