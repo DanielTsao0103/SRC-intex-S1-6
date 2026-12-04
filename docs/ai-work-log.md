@@ -3512,14 +3512,6 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 **Verified production release · Seth Sherman · Codex · 2026-12-04T16:19:14Z.** [PR #144](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/144) merged at `b5f1edca530a9b7eb8c015bfc1e9ab47a1eec10a`. Elastic Beanstalk `intex-web` reported Ready and Green on `gh-b5f1edca530a9b7eb8c015bfc1e9ab47a1eec10a-47372992073-1`. [Workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47372992073).
 
 The encrypted snapshot `intex-before-labeled-accountability-20261204` was available before the labeled seed was committed in a hostname-verified private `intex_app` session. No schema or ledger edits. Verified SBD 480,000 received and SBD 444,000 spent across three pillars. Verified four cards and exactly one “Sample data” note in the live browser section, three labeled file attachments with HTTP 200, and a ready public health endpoint. The [seed runbook](../ops/database/README.md#labeled-course-accountability-records) describes how to retire finance and files together. Temporary transfer and test resources were removed.
-## ivy-editor-shape-fit-wash
-- Added Shape presets (Square, Rounded, Arch, Pill, Circle, Original), Fit (In the page / Edge to edge) and a transparent color wash for photos to the website editor. Available for any element, and for hand-registered photos next to the framing panel. Photos use object-fit cover so they no longer stretch. Deleted auto elements now fully disappear in the editor.
-- Verified in the demo editor on About: arch card to Square and back, hero photo edge to edge (full viewport width) with a navy wash. Not verified on the hosted editor or real devices.
-
-## ivy-editor-edge-to-edge-bands
-- Full-width bands (hero, tinted sections) are drawn with a huge box-shadow and clip-path, so fills and photos could not reach them. They are now tagged as bands: a fill recolors the whole band, a Background photo (approved library) with an optional color wash fills the band edge to edge, and clicking the band's colored strip selects it.
-- Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
-- Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
 
 ## 2026-12-04T16:46:16Z-drew-iphone-photo-metadata
 
@@ -3530,3 +3522,15 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 No real private image/live write, production data correction, AWS/owner/config change, main merge or deployment in preparation. Existing blocked snapshots retained, not silently rewritten; fresh fictional attachment after release is the bounded recovery test. Actual iPhone camera/library/reopen/reconnect/Admin readback still required. Documentation accompanies implementation review, not context-only fast path. Next: finish checks/publish focused PR; record review/release separately under the earlier AWS pause.
 
 Verification/publication follow-up: all31 frontend suites, connected shipping build/actual release assembly and3 release-page tests pass. Updated old test fixtures/assertions to structural JPEG bytes; initial sandbox loopback denial required the approved local-test run. Implementation efb4b95 is in [PR145](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/145). Integrated newer mainde5bc18 without changing its editor fix or losing any main log bytes; exact main log is retained as a prefix. Current source CI results follow. No main merge/deployment.
+
+CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deployment skipped for the PR. Preserved the later main27b235a section-blue editor swatch. This dated record is inserted before existing undated editor-tail sections so subsequent teammate append-only notes do not conflict. Removing this task block exactly recovers the latest main work log, byte-for-byte. Application release evidence follows here.
+
+## ivy-editor-shape-fit-wash
+- Added Shape presets (Square, Rounded, Arch, Pill, Circle, Original), Fit (In the page / Edge to edge) and a transparent color wash for photos to the website editor. Available for any element, and for hand-registered photos next to the framing panel. Photos use object-fit cover so they no longer stretch. Deleted auto elements now fully disappear in the editor.
+- Verified in the demo editor on About: arch card to Square and back, hero photo edge to edge (full viewport width) with a navy wash. Not verified on the hosted editor or real devices.
+
+## ivy-editor-edge-to-edge-bands
+- Full-width bands (hero, tinted sections) are drawn with a huge box-shadow and clip-path, so fills and photos could not reach them. They are now tagged as bands: a fill recolors the whole band, a Background photo (approved library) with an optional color wash fills the band edge to edge, and clicking the band's colored strip selects it.
+- Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
+- Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
+- Added the site's section blue (#D3E3F7) to the editor color swatches so recolored bands can match the existing ones.
