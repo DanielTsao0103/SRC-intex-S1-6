@@ -1274,3 +1274,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Impact map release and card approval - 2026-12-04T08:04:57Z
 
 **Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.
+
+
+## December 4 UTC — Employee directory history and filters
+
+**Confirmed request from Daniel, ADM01/ADM02 team addition.** Resume implementation of deletion after deactivation with history retained, Admin editing, and filters for active/deactivated/deleted employees, role and recent logins. The [implementation and checks](handoffs/2026-12-04-employee-directory-filters.md) use the same employee identity and completed website sign-ins. **Scope boundary:** supersedes the earlier source-work hold; does not authorize production IAM changes, migrations or deployment. Daniel explicitly chose to leave Trello unchanged after automatic approval review blocked a board move.

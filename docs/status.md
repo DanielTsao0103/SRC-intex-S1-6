@@ -1485,3 +1485,8 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Impact map samples verified live - 2026-12-04T08:04:57Z
 
 **Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.
+
+
+## December 4 UTC — Employee directory filters
+
+**Verified locally; draft PR #129.** Daniel resumed employee account work. [Combined status, role and recent-login filters](handoffs/2026-12-04-employee-directory-filters.md) sit above the table; Admin Edit saves username, display name and role together. Delete requires deactivation and retains employee/history records. All 32 frontend suites, 61 backend checks and native Chromium desktop/phone flows passed. Production IAM stays unchanged; installer 004, release review and hosted verification remain pending. Daniel explicitly requested leaving Trello unchanged.

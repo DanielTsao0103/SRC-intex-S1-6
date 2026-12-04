@@ -19,7 +19,7 @@ const runtime = new pg.Pool({ host: '127.0.0.1', port, database: 'intex', user: 
 const config = { origin: 'https://localhost:4196', host: 'localhost:4196', inApp: true,
   issuer: 'https://fixture.example.invalid/' + randomUUID() };
 const identities = new Map(), tokens = {};
-for (const [name, role, mfaStatus] of [['Admin','Admin','active'],['Backup','Admin','active'],['Employee','Editor','not_set_up'],['Viewer','Viewer','active']]) {
+for (const [name, role, mfaStatus] of [['Admin','Admin','active'],['Backup','Admin','active'],['Employee','Editor','not_set_up'],['Viewer','Viewer','active'],['Former','Viewer','active']]) {
   const username = 'Fixture' + name + randomBytes(3).toString('hex'), subject = randomUUID();
   const { rows: [row] } = await pool.query(`INSERT INTO staff_account(username,display_name,role,password_hash)
     VALUES($1,$2,$3,'!') RETURNING id`, [username, 'Fixture ' + name, role]);
@@ -29,6 +29,9 @@ for (const [name, role, mfaStatus] of [['Admin','Admin','active'],['Backup','Adm
   await pool.query(`INSERT INTO staff_session(token_hash,account_id,csrf_token,expires_at,cognito_issuer,cognito_subject)
     VALUES($1,$2,$3,now()+interval '1 hour',$4,$5)`, [createHash('sha256').update(token).digest('hex'), row.id, randomUUID(), config.issuer, subject]);
   tokens[name.toLowerCase()] = token;
+  await pool.query(`UPDATE staff_account SET active=$2, last_login_at=CASE
+    WHEN $3='Admin' THEN now() WHEN $3='Employee' THEN now()-interval '2 hours'
+    WHEN $3='Backup' THEN now()-interval '2 days' ELSE NULL END WHERE id=$1`, [row.id, name !== 'Former', name]);
 }
 const directory = { async get(subject) { return identities.get(subject); }, async setPassword() {} };
 const app = express();

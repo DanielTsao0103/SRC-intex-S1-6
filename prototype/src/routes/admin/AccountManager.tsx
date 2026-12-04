@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
+import { filterStaffAccounts, type EmployeeStatus, type LoginPeriod } from './employeeFilters';
 import { AuthError, authMessage, createAccount, currentUser, deleteAccount, listAccounts, refreshSession, setEmployeePassword, staffInvitationsEnabled, staffManagementEnabled, staffSignInMethod, staffRoleLabel, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
 const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '', email: '' };
@@ -32,12 +33,13 @@ function EmployeeEditor({ account, close, saved }: { account: StaffAccount; clos
   const dialog = useRef<HTMLDialogElement>(null);
   const [username, setUsername] = useState(account.username);
   const [displayName, setDisplayName] = useState(account.displayName);
+  const [role, setRole] = useState(account.role);
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [fields, setFields] = useState<FieldErrors>({});
-  const dirty = username !== account.username || displayName !== account.displayName || Boolean(password);
+  const dirty = username !== account.username || displayName !== account.displayName || role !== account.role || Boolean(password);
   useDraftWarning(dirty, 'Leave and discard unsaved employee changes?');
   useEffect(() => {
     dialog.current?.showModal();
@@ -66,7 +68,7 @@ function EmployeeEditor({ account, close, saved }: { account: StaffAccount; clos
     <p>{account.username}</p>
     <form onSubmit={event => {
       event.preventDefault();
-      void submit(() => updateAccount(account.id, { username: username.trim(), displayName: displayName.trim() }), 'Employee updated. A changed username signs them out.', true);
+      void submit(() => updateAccount(account.id, { username: username.trim(), displayName: displayName.trim(), role }), 'Employee updated. Username or role changes sign them out.', true);
     }}>
       <AccountField id="employee-edit-username" label="Username" hint={usernameHint} error={fields.username}>
         <input id="employee-edit-username" autoFocus required minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]+"
@@ -77,8 +79,14 @@ function EmployeeEditor({ account, close, saved }: { account: StaffAccount; clos
         <input id="employee-edit-name" maxLength={80} disabled={busy} value={displayName}
           aria-describedby="employee-edit-name-help" onChange={event => setDisplayName(event.target.value)} />
       </AccountField>
-      <p className="employee-help">Changing the username signs this employee out. Their history and authenticator stay with the same account.</p>
-      <button className="pill pill-dark" disabled={busy || (username === account.username && displayName === account.displayName)}>Save changes</button>
+      <AccountField id="employee-edit-role" label="Role" error={fields.role}>
+        <select id="employee-edit-role" disabled={busy} value={role} aria-invalid={Boolean(fields.role)}
+          aria-describedby={fields.role ? 'employee-edit-role-help' : undefined} onChange={event => setRole(event.target.value as StaffRole)}>
+          {staffRoles.map(item => <option key={item} value={item}>{staffRoleLabel[item]}</option>)}
+        </select>
+      </AccountField>
+      <p className="employee-help">Changing the username or role signs this employee out. Their history and authenticator stay with the same account.</p>
+      <button className="pill pill-dark" disabled={busy || (username === account.username && displayName === account.displayName && role === account.role)}>Save changes</button>
     </form>
     <form onSubmit={event => {
       event.preventDefault();
@@ -118,7 +126,16 @@ export function AccountManager() {
   const [roleDrafts, setRoleDrafts] = useState<Record<string, StaffRole>>({});
   const [resetFor, setResetFor] = useState<{ id: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<EmployeeStatus>('current');
+  const [roleFilter, setRoleFilter] = useState<StaffRole | ''>('');
+  const [loginFilter, setLoginFilter] = useState<LoginPeriod>('any');
+  const [filterTime, setFilterTime] = useState(Date.now);
+  const includeDeleted = statusFilter === 'deleted' || statusFilter === 'all';
+  useEffect(() => {
+    // Keep rolling login windows accurate while the directory stays open.
+    const timer = window.setInterval(() => setFilterTime(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [editFor, setEditFor] = useState<StaffAccount | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showResetPassword, setShowResetPassword] = useState(false);
@@ -218,8 +235,10 @@ export function AccountManager() {
       return;
     }
     if (resetFor?.password && !window.confirm('Discard the unfinished password reset and switch employees?')) {
-      // Bring the original employee back if the search hid their row.
-      if (!resetInput.current) setSearch('');
+      // Bring the original employee back if a directory filter hid their row.
+      if (!resetInput.current) {
+        setSearch(''); setStatusFilter('current'); setRoleFilter(''); setLoginFilter('any');
+      }
     } else {
       setShowResetPassword(false);
       setResetFor({ id, password: '' });
@@ -228,9 +247,8 @@ export function AccountManager() {
   }
 
   const term = search.trim().toLowerCase();
-  const matches = accounts.filter(account =>
-    [account.username, account.displayName, account.email, account.role, staffRoleLabel[account.role]].some(value => value?.toLowerCase().includes(term))
-  );
+  const matches = filterStaffAccounts(accounts, { search, status: statusFilter, role: roleFilter, login: loginFilter }, filterTime);
+  const filtered = Boolean(term || statusFilter !== 'current' || roleFilter || loginFilter !== 'any');
 
   return <section className="account-manager">
     <div className="workspace-heading">
@@ -301,11 +319,39 @@ export function AccountManager() {
     {!loading && !directoryError && !accounts.length && <p role="status">No staff accounts are available.</p>}
     {accounts.some(account => account.active && account.identityLinked === false) &&
       <p>For staff marked “Needs identity link”, ask the identity administrator to verify and link their existing account before sign-in.</p>}
-    <div className="employee-directory-tools"><label className="admin-control directory-search">Search staff
-      <input id="staff-directory-search" type="search" placeholder="Name, username, email or role" value={search} onChange={event => setSearch(event.target.value)} />
-    </label><button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(async () => {}, 'Employee details refreshed.'); }}>Refresh</button>
-    {management && <label className="check-label"><input type="checkbox" checked={includeDeleted}
-      onChange={event => setIncludeDeleted(event.target.checked)} /> Show deleted employees</label>}</div>
+    <div className="employee-directory-tools">
+      <label className="admin-control directory-search">Search staff
+        <input id="staff-directory-search" type="search" placeholder="Name, username, email or role" value={search} onChange={event => setSearch(event.target.value)} />
+      </label>
+      <div className="employee-directory-filters" role="group" aria-label="Filter employees">
+        <label className="admin-control">Status
+          <select aria-label="Status" value={statusFilter} onChange={event => setStatusFilter(event.target.value as EmployeeStatus)}>
+            <option value="current">Current employees</option><option value="active">Active</option>
+            <option value="disabled">Deactivated</option>
+            {management && <><option value="deleted">Deleted</option><option value="all">All including deleted</option></>}
+          </select>
+        </label>
+        <label className="admin-control">Role
+          <select aria-label="Role" value={roleFilter} onChange={event => setRoleFilter(event.target.value as StaffRole | '')}>
+            <option value="">All roles</option>
+            {staffRoles.map(role => <option key={role} value={role}>{staffRoleLabel[role]}</option>)}
+          </select>
+        </label>
+        <label className="admin-control">Last login
+          <select aria-label="Last login" value={loginFilter} onChange={event => { setLoginFilter(event.target.value as LoginPeriod); setFilterTime(Date.now()); }}>
+            <option value="any">Any time</option><option value="24h">Last 24 hours</option>
+            <option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+            <option value="never">Never logged in</option>
+          </select>
+        </label>
+        <button type="button" className="button-secondary" disabled={busy || loading} onClick={() => { setFilterTime(Date.now()); void load(); }}>Refresh</button>
+        {filtered && <button type="button" className="button-secondary" onClick={() => {
+          setSearch(''); setStatusFilter('current'); setRoleFilter(''); setLoginFilter('any');
+        }}>Clear filters</button>}
+      </div>
+    </div>
+    <p className="employee-help">Deactivated employees keep their records and can be enabled again. Last login shows completed sign-ins, not current online status.</p>
+    {!loading && !directoryError && <p role="status">Showing {matches.length} of {accounts.length} employees in this view.</p>}
     {management && <p className="employee-help">2FA shows whether an authenticator is enrolled. Deleting a disabled employee removes access and keeps their past logs and interactions.</p>}
     <div className="admin-table-scroll" role="region" aria-label="Staff directory" aria-busy={loading} tabIndex={0}>
     <table className="account-table">
@@ -336,14 +382,15 @@ export function AccountManager() {
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
           {!account.archivedAt && <div className="employee-row-actions">
-          {management && <button type="button" className="button-secondary" disabled={busy} aria-label={`Edit ${account.username}`}
+          {management && <button id={`staff-edit-${account.id}`} type="button" className="button-secondary" disabled={busy} aria-label={`Edit ${account.username}`}
             onClick={() => setEditFor(account)}>Edit</button>}
           <button type="button" className="button-secondary employee-disable" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>
           {management && <button type="button" className="employee-delete" disabled={busy || account.active}
             aria-label={`Delete ${account.username}`} title={account.active ? 'Disable this employee first' : 'Delete employee and keep history'}
             onClick={() => {
               if (window.confirm(`Delete ${account.username}? They will be removed from the employee list and cannot sign in. Their past logs and interactions will be kept.`))
-                void run(() => deleteAccount(account.id), `"${account.username}" deleted. Their history was kept.`);
+                void run(() => deleteAccount(account.id), `"${account.username}" deleted. Their history was kept.`)
+                  .then(done => { if (done) restoreDirectoryFocus('staff-directory-search'); });
             }}>Delete</button>}
           </div>}
           {localPasswords && <button id={`staff-reset-${account.id}`} type="button" className="button-secondary"
@@ -372,9 +419,13 @@ export function AccountManager() {
         </td>
       </tr>)}</tbody>
     </table></div>
-    {term && !loading && !directoryError && !matches.length && <p role="status">No staff match your search.</p>}
-    {editFor && <EmployeeEditor key={editFor.id} account={editFor} close={() => setEditFor(null)} saved={async message => {
-      setStatus({ kind: 'ok', text: message }); await load();
+    {filtered && !loading && !directoryError && !matches.length && <p role="status">No employees match these filters. Clear filters to see all current employees.</p>}
+    {editFor && <EmployeeEditor key={editFor.id} account={editFor} close={() => {
+      setEditFor(null); restoreDirectoryFocus(`staff-edit-${editFor.id}`);
+    }} saved={async message => {
+      setStatus({ kind: 'ok', text: message });
+      setRoleDrafts(current => { const next = { ...current }; delete next[editFor.id]; return next; });
+      await refreshSession(); await load();
     }} />}
   </section>;
 }
