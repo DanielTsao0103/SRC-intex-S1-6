@@ -1255,7 +1255,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) covers one-click publication and the photo comparison when original images need review. A PostgreSQL-backed browser test verified two successive Home publications, independent visitor updates and unchanged About responses. Daniel approved release of this and the photo-selection fix. See the [work log](ai-work-log.md#2026-12-04t005500z-daniel-editor-page-publishing) for release status.
 
-**Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The follow-up for the partially clipped publish label passed 14 local viewport widths in two browser engines.
+**Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The [toolbar fix](ai-work-log.md#2026-12-04t021254z-daniel-editor-toolbar-release) passed 14 widths locally in two browser engines and the full Review & publish button fit the live 808 px window. Staff still need to review two Home photos before publishing the private draft.
 
 ## December 3 connected Field review feedback
 
