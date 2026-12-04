@@ -126,7 +126,12 @@ main button { min-height: 44px; }
 }
 .field-connection .connection-dot { background: #157253; }
 .field-connection .is-offline { background: #965519; }
-.field-title .lock { margin: 0; padding: .5rem; font-size: .875rem; border-color: transparent; background: transparent; }
+.field-title .settings-toggle { margin: 0; padding: .5rem .8rem; gap: .5rem; font-size: .9375rem; background: white; border-color: #aac4df; }
+.field-title .settings-toggle[aria-expanded=true] { background: #e0edff; border-color: #215db5; }
+.records .field-account { background: white; padding: 1rem; border: 1px solid #cfdfed; border-radius: 1rem; margin-top: .75rem; overflow-wrap: anywhere; }
+.field-account h2 { margin-top: 0; }
+.field-account h3, .field-account details { margin: 1rem 0 0; padding-top: .75rem; border-top: 1px solid #cfdfed; }
+.field-account button { margin: .25rem 0; }
 .field-connection + .field-navigation { margin-block: 1rem 1.5rem; }
 .field-access { max-width: 38rem; margin: 1.25rem auto; padding: clamp(1rem, 4vw, 2rem); border-radius: 1.25rem; background: white; border: 1px solid #cfdfed; }
 .field-access form { border: none; padding: 0; }
@@ -139,7 +144,7 @@ main button { min-height: 44px; }
 }
 .records button.primary:enabled:hover, .staff-continue:hover { background: #103262; }
 .staff-continue { display: inline-block; margin-block: .75rem; padding: .75rem 1.25rem; border-radius: .65rem; text-decoration: none; font-weight: 600; }
-.records .field-account, .delivery-options { border-top: 1px solid #cfdfed; margin-top: 2rem; padding-block: 1.25rem; }
+.delivery-options { border-top: 1px solid #cfdfed; margin-top: 2rem; padding-block: 1.25rem; }
 .field-account h2, .delivery-options h2 { font-size: 1.125rem; }
 .field-account p, .delivery-options p, .field-account button { font-size: .9375rem; }
 .saved-records .entry-issues summary { color: #873913; }
@@ -153,13 +158,11 @@ main button { min-height: 44px; }
   header:has(+ .records .field-title) .workspace-links { gap: .75rem; }
   header:has(+ .records .field-title) .workspace-links a { padding-inline: 0; }
   .records:has(.field-title) { padding-top: 1rem; }
-  .field-title .lock { padding-inline: 0; }
   .field-connection { gap: .125rem .75rem; font-size: .875rem; }
   .field-connection + .field-navigation a { padding-inline: .8rem; flex: 1 0 auto; }
   .record-heading .new-entry-link, .saved-records > li > button, .records .primary + button { width: 100%; margin-inline: 0; }
   .saved-records > li > button { margin-top: .5rem; }
   .records fieldset button.primary { width: 100%; }
-  .field-account .field-actions { gap: .25rem; }
 }
 
 .field-entry label:has(> :required)::before { content: "* " / ""; color: #963f1b; }
