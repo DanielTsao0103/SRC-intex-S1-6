@@ -8,8 +8,8 @@ Public pages no longer show "ADDITIONAL INFO NEEDED" notes. Missing facts are le
 | Board members and local team (names, roles) | About | Section removed |
 | Registration certificate and date | About, Legal status | Row removed (Charitable Trust Act, CT 134 of 2026 still shown) |
 | Key milestones since 2025 | About, history | Removed |
-| Open volunteer and mentor roles, time commitment | Volunteer, Mentoring | General "tell us your skills" wording |
-| Real open problems for universities, how to apply, scoring rubric, milestone amounts, eligibility | University board | Made-up sample problems; general three-step process |
+| Open volunteer and mentor roles, time commitment | Volunteer, Mentoring | Interest in volunteering or mentoring, with no guaranteed placement |
+| Real open problems for universities, how to apply, scoring rubric, milestone amounts, eligibility | University board | Five labeled fictional challenges and a university inquiry to discuss ideas |
 | Ways to give (Zeffy or bank), what gifts cost | Work With Us, FAQ | "Start with an inquiry and the team will reply" |
 | Annual reports, governance documents, funds raised and spent | Impact | Removed |
 | Named projects, success stories, photos with consent (Education page) | Education pillar | Made-up sample projects and one illustrative story, without sample labels |
