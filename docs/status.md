@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
 **December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
 
 **December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
@@ -14,7 +16,7 @@
 
 **December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
 
-**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. Recovery merged in [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). The live review queue recovered a single staff template with the missing answers flagged. [PR #103](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/103) captured all six confirmations in 18–41 ms on merged main. [Final rollout](handoffs/2026-12-03-inquiry-email-plan.md#hosted-timing-comparison) awaits the updated university journey check.
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. Recovery merged in [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). The live review queue recovered a single staff template with the missing answers flagged. [PR #103](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/103) captured all six confirmations in 18–41 ms on merged main. [Final rollout](handoffs/2026-12-03-inquiry-email-plan.md#final-live-inquiry-check) passed. SES accepted the final test in 343 ms. Gmail showed one receipt for each test. A fresh AI draft using both forms is waiting for staff QA. Neither test reply was sent.
 
 **December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
 
@@ -1272,6 +1274,14 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
 
 **Verified live on AWS.** The [successor release and browser check](ai-work-log.md#2026-12-04t021325z-daniel-field-review-live) confirmed that the entry picker and filter load, opening an entry focuses its details, and refreshing keeps the open review visible. Older and Newer passed the local multi-page browser test.
+
+## December 3 field requirements and failure-path QA
+
+**Implementation for review.** The [field QA handoff](handoffs/2026-12-03-daniel-field-requirements-qa.md) traces Daniel’s supplied brief through the new capture and sign-in baseline. The branch addresses stale capture callbacks, idle requests, background retry preferences, invalid backups, interrupted sign-out, cleared image descriptions and dates on approved public figures. See the [implementation decision](decisions.md#december-3-field-reliability-and-public-evidence) and [acceptance gates](backend/field-acceptance.md). The Field entry met the local slow-3G target, while four connected public or staff screens exceeded five seconds in a repeat run. Android, an independent SR&C staff walkthrough, manual accessibility and production acceptance remain open.
+
+## December 3 direct Field review selection
+
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. Review and AWS release are pending.
 
 ## December 3, 2026 — Public impact
 

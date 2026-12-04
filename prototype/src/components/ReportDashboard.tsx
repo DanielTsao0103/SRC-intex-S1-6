@@ -77,8 +77,8 @@ export function ReportDashboard() {
         </svg>
         <p className="idash-hint">Larger bubbles show more {showServices ? 'services' : 'reports'}. Orange marks multiple programs.
           Select a bubble or province to filter reports.</p>
-        {data?.hasServiceObservations && <p className="idash-hint">{data.serviceDefinition}</p>}
-        {data?.hasEmployeeObservations && <p className="idash-hint">Paid employees · {data.employeeDefinition}</p>}
+        {data?.hasServiceObservations && <p className="idash-hint">{data.serviceDefinition} {data.serviceAsOf && <>As of {data.serviceAsOf}.</>}</p>}
+        {data?.hasEmployeeObservations && <p className="idash-hint">Paid employees · {data.employeeDefinition} {data.employeeMonth && <>Latest reporting month {data.employeeMonth.slice(0,7)}.</>}</p>}
       </div>
       <aside className="idash-side" aria-label="Report filters and details">
         <div className="idash-filter"><h3>Program</h3>
@@ -116,7 +116,7 @@ export function ReportDashboard() {
             {picked.summary && <p>{picked.summary}</p>}
             {picked.mediaId && <><button onClick={() => setPhoto(photo === picked.id ? '' : picked.id)}>
               {photo === picked.id ? 'Hide photo' : 'Load consent-cleared photo'}</button>
-              {photo === picked.id && <img src={'/api/v1/public/field/photos/' + picked.id} alt={picked.summary || picked.title} />}</>}
+              {photo === picked.id && <img src={'/api/v1/public/field/photos/' + picked.id} alt={picked.photoDescription || picked.summary || picked.title} />}</>}
           </> : <p>Select a report below to see its details.</p>}
         </div>
       </aside>

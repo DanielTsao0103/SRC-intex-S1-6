@@ -76,7 +76,20 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     const delivered=await (await call('POST','/field/records/'+capture.revisionId+'/delivered',owner,{})).json();assert.equal(delivered.state,capture.state==='conflict'?'conflict':'delivered');
     return capture;
   }
+  const valid=body(999,'visit');
+  const malformed=[
+    {...valid,location:null}, {...valid,location:{...valid.location,latitude:91}},
+    {...valid,location:{...valid.location,accuracy:-1}}, {...valid,date:'2026-11-31'},
+    {...valid,metrics:{minutes:-1}}, {...valid,metrics:{minutes:1441}},
+    {...valid,photos:[{...valid.photos[0],bytes:250001}]}, {...valid,photos:[valid.photos[0],valid.photos[0]]},
+    {...valid,people:[{...valid.people[0],minor:true}]}, {...valid,people:[null]},
+    {...valid,entryType:'unknown'}, {...valid,pillar:'BASIC'}
+  ];
+  for(const invalid of malformed)await call('POST','/field/records/sync',owner,invalid,422);
+  const neverSaved=await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=$1',[valid.clientId]);
+  assert.equal(neverSaved.rows[0].n,0,'Invalid payloads leave no partial entry');
   for(let i=0;i<10;i++)records.push({body:body(i)});
+  records[0].body.date='2026-12-01';
   for(const row of records)row.capture=await deliver(row.body);
   const count=await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=ANY($1::uuid[])',[records.map(row=>row.body.clientId)]);assert.equal(count.rows[0].n,10);
   const revisions=await db.query('SELECT count(*)::int AS n FROM src_course.field_revision WHERE client_operation_uuid=ANY($1::uuid[])',[records.map(row=>row.body.operationId)]);assert.equal(revisions.rows[0].n,10);
@@ -85,18 +98,28 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.deepEqual(pending.provinces, []);
   const history = (await (await call('GET', '/public/field/history')).json()).data;
   assert.equal(history.find(row => row.metric === 'safe_water').lowerBound, true);
-  assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, asOf: null, sample: false });
+  assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, asOf: null, sample: false,
+    educationServicesAsOf: null, basicNeedsServicesAsOf: null, paidEmployeesAsOf: null });
   for(const row of records){
     const id=row.capture.revisionId;
     await call('POST','/field/records/'+id+'/review',owner,{decision:'approved',reason:'Synthetic'},403);
     await call('POST','/field/records/'+id+'/review',reviewer,{decision:'approved',reason:'Synthetic'},422);
     for(const consent of row.capture.consents)await call('POST','/field/records/'+id+'/consents/'+consent.consentId+'/verify',reviewer,{decision:'verified',reason:'Synthetic independent evidence verification'});
     await call('POST','/field/records/'+id+'/review',reviewer,{decision:'approved',reason:'Synthetic independent approval'});
-    const release=await (await call('POST','/field/records/'+id+'/release',reviewer,{title:'Synthetic public entry',summary:'Explicitly approved synthetic information.',province:'SB-GU',mediaId:row.capture.photos[0].mediaId})).json();row.release=release.releaseId;
+    const publicCopy={title:'Synthetic public entry',summary:'Explicitly approved synthetic information.',
+      province:'SB-GU',mediaId:row.capture.photos[0].mediaId,photoDescription:'Public description of a synthetic color swatch.'};
+    if(row===records[0])for(const invalid of [[],42,'   ','x'.repeat(301)]){
+      await call('POST','/field/records/'+id+'/release',reviewer,{...publicCopy,photoDescription:invalid},422);
+    }
+    const release=await (await call('POST','/field/records/'+id+'/release',reviewer,publicCopy)).json();row.release=release.releaseId;
     assert.ok((await call('GET','/public/field/photos/'+row.release)).headers.get('cache-control').includes('no-store'));
   }
-  let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
-  assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7', totalServices: '18', asOf: '2026-11-30', sample: false });
+  let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.equal(results.asOf,'2026-12-01');
+  assert.equal(results.serviceAsOf,'2026-11-30');assert.equal(results.employeeMonth,'2026-11-01');
+  assert.ok(results.entries.every(entry=>entry.photoDescription==='Public description of a synthetic color swatch.'));
+  assert.ok(!JSON.stringify(results).includes('A generated solid blue test square'),'Private capture descriptions stay private');assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
+  assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7', totalServices: '18', asOf: '2026-12-01', sample: false,
+    educationServicesAsOf: '2026-11-30', basicNeedsServicesAsOf: null, paidEmployeesAsOf: '2026-11-01' });
   assert.deepEqual(results.provinces, [{ province: 'SB-GU', reports: 10, services: '18', programs: ['EDU', 'JOB'] }]);
   assert.equal(results.reportCount, 10);
   const services = await (await call('GET', '/public/field/results?pillar=EDU,JOB&entryType=people_served')).json();
@@ -150,7 +173,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   await call('GET','/public/field/photos/'+records[1].release,{},undefined,404);
   results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,16);
   assert.equal(results.provinces[0].services, '16');
-  assert.deepEqual(await programFigures(), { educationServices: '16', basicNeedsServices: null, paidEmployees: '7', totalServices: '16', asOf: '2026-11-30', sample: false });
+  assert.deepEqual(await programFigures(), { educationServices: '16', basicNeedsServices: null, paidEmployees: '7', totalServices: '16', asOf: '2026-12-01', sample: false,
+    educationServicesAsOf: '2026-11-30', basicNeedsServicesAsOf: null, paidEmployeesAsOf: '2026-11-01' });
   await assert.rejects(db.query('UPDATE src_course.consent SET withdrawn_at=NULL WHERE consent_id=$1',[records[1].capture.consents[0].consentId]),{code:'23514'});
   // A full multilingual consent roster exceeds the old 64 KB parser but fits the bounded contract.
   const large=body(30,'story');large.photos=[];large.people=Array.from({length:20},(_,i)=>({...large.people[0],id:randomUUID(),name:'Synthetic roster '+i,policyText:'文'.repeat(4000),evidenceText:'文'.repeat(4000)}));

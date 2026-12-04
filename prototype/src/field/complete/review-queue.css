@@ -1,3 +1,13 @@
+.field-review-workspace {
+  overflow-wrap: anywhere;
+}
+
+.field-review-workspace .photo-preview {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
 .field-review-queue {
   display: grid;
   gap: .75rem;
@@ -11,10 +21,6 @@
   min-inline-size: 0;
 }
 
-.field-review-queue > label {
-  max-inline-size: 15rem;
-}
-
 .field-review-queue select {
   font: inherit;
   inline-size: 100%;
@@ -26,7 +32,7 @@
 
 .field-review-picker {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 10rem minmax(0, 1fr);
   align-items: end;
   gap: .5rem;
 }
@@ -34,6 +40,7 @@
 .field-review-navigation {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: .5rem;
 }
 

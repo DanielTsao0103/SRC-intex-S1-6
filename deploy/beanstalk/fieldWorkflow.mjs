@@ -21,7 +21,7 @@ async function impactSource(query) {
 }
 
 const latestReleasedHeadcounts = `
-  SELECT DISTINCT ON (b.business_id) b.business_id, v.employee_headcount
+  SELECT DISTINCT ON (b.business_id) b.business_id, b.report_month, v.employee_headcount
   FROM src_course.business_report b
   JOIN src_course.report_revision v USING (business_report_id)
   JOIN src_course.report_review q USING (report_revision_id)
@@ -303,15 +303,19 @@ export function registerFieldWorkflow(router,auth,database,context) {
   router.post('/field/records/:revision/release',writeGate,feature(async(req,res)=>{
     insist(req.session.user.role==='Admin','forbidden',403);
     insist(isId(req.params.revision)&&req.body&&typeof req.body.title==='string'&&req.body.title.trim()&&req.body.title.length<=100&&typeof req.body.summary==='string'&&req.body.summary.length<=300&&['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(req.body.province)&&(req.body.mediaId===null||isId(req.body.mediaId)),'invalid_release');
+    const photoDescription=req.body.photoDescription===undefined
+      ? (req.body.summary.trim()||req.body.title.trim())
+      : req.body.photoDescription;
+    insist(req.body.mediaId===null||(typeof photoDescription==='string'&&photoDescription.trim()&&photoDescription.length<=300),'invalid_release');
     const result=await transaction(req,async(query,actorId)=>{
       const entry=await entryFor(query,req.params.revision,actorId,true);insist(!(await activeConflicts(query,entry.id)).length,'unresolved_conflict',409);
       const {rows:[latest]}=await query(`SELECT r.field_revision_id::text AS id FROM src_course.field_revision r JOIN src_course.field_review q USING(field_revision_id) WHERE r.field_entry_id=$1 AND q.decision='approved' ORDER BY r.version_no DESC LIMIT 1`,[entry.id]);insist(latest?.id===req.params.revision,'approved_revision_required',409);
       const capture=await snapshot(query,req.params.revision);
-      const key=req.body.operationId??randomUUID();insist(isUuid(key),'invalid_operation');const fingerprint=digest(JSON.stringify({actorId,title:req.body.title,summary:req.body.summary,province:req.body.province,mediaId:req.body.mediaId}));const prior=await receipt(query,'field-release:'+req.params.revision,key);if(prior){insist(prior.fingerprint===fingerprint,'operation_reused',409);return prior.result;}
+      const key=req.body.operationId??randomUUID();insist(isUuid(key),'invalid_operation');const fingerprint=digest(JSON.stringify({actorId,title:req.body.title,summary:req.body.summary,province:req.body.province,mediaId:req.body.mediaId,...(req.body.photoDescription===undefined?{}:{photoDescription})}));const prior=await receipt(query,'field-release:'+req.params.revision,key);if(prior){insist(prior.fingerprint===fingerprint,'operation_reused',409);return prior.result;}
       const {rows:[version]}=await query('SELECT coalesce(max(version_no),0)+1 AS n FROM src_course.field_public_release WHERE field_revision_id=$1',[req.params.revision]);
       const releaseId=randomUUID();
       await query(`INSERT INTO src_course.field_public_release(release_ref,field_revision_id,version_no,actor_account_id,province_code,public_title,public_summary,media_asset_id,photo_description,report_revision_id)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[releaseId,req.params.revision,version.n,actorId,req.body.province,req.body.title,req.body.summary,req.body.mediaId,req.body.mediaId?req.body.summary||req.body.title:null,capture.reportId]);
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[releaseId,req.params.revision,version.n,actorId,req.body.province,req.body.title,req.body.summary,req.body.mediaId,req.body.mediaId?photoDescription.trim():null,capture.reportId]);
       await keep(query,'field-release:'+req.params.revision,key,{releaseId},fingerprint);await audit(query,actorId,'field.public.released',req.params.revision);return {releaseId};
     });res.json(result);
   }));
@@ -343,6 +347,10 @@ export function registerFieldWorkflow(router,auth,database,context) {
       SELECT sum(service_count) FILTER (WHERE pillar_code='EDU')::text AS "educationServices",
         sum(service_count) FILTER (WHERE pillar_code='BASIC')::text AS "basicNeedsServices",
         sum(service_count)::text AS "totalServices",
+        max(occurred_on) FILTER (WHERE pillar_code='EDU' AND service_count IS NOT NULL)::text AS "educationServicesAsOf",
+        max(occurred_on) FILTER (WHERE pillar_code='BASIC' AND service_count IS NOT NULL)::text AS "basicNeedsServicesAsOf",
+        coalesce((SELECT max(report_month) FROM jobs WHERE employee_headcount IS NOT NULL),
+          max(occurred_on) FILTER (WHERE example_employees IS NOT NULL))::text AS "paidEmployeesAsOf",
         coalesce((SELECT sum(employee_headcount) FROM jobs), sum(example_employees))::text AS "paidEmployees",
         max(occurred_on)::text AS "asOf", coalesce(bool_or(sample),false) AS sample
       FROM ${await impactSource(database.query)} WHERE NOT sample OR $3`, [['JOB'], null, req.query.preview === '1']);
@@ -375,12 +383,16 @@ export function registerFieldWorkflow(router,auth,database,context) {
         ), details AS (
           SELECT id, title, summary, province_code AS province, pillar_code AS pillar,
             occurred_on::text AS date, released_at AS "releasedAt", media_asset_id::text AS "mediaId",
-            field_revision_id::text AS "revisionId", entry_type AS "entryType"
+            field_revision_id::text AS "revisionId", entry_type AS "entryType",
+            CASE WHEN media_asset_id IS NOT NULL THEN (SELECT c.photo_description
+              FROM src_course.current_field_releases c WHERE c.release_ref::text = reports.id) END AS "photoDescription"
           FROM reports ORDER BY released_at DESC, occurred_on DESC, id LIMIT 100
         )
         SELECT max(occurred_on)::text AS "asOf", coalesce(bool_or(sample),false) AS sample,
           count(*)::int AS "reportCount", sum(service_count)::text AS services,
           sum(example_employees)::text AS "exampleEmployees",
+          max(occurred_on) FILTER (WHERE service_count IS NOT NULL)::text AS "serviceAsOf",
+          max(occurred_on) FILTER (WHERE example_employees IS NOT NULL)::text AS "exampleMonth",
           coalesce((SELECT jsonb_agg(p ORDER BY province) FROM provinces p),'[]') AS provinces,
           coalesce((SELECT jsonb_agg(d ORDER BY "releasedAt" DESC, date DESC, id) FROM details d),'[]') AS entries
         FROM reports`, [...filters, req.query.preview === '1', type]);
@@ -392,12 +404,12 @@ export function registerFieldWorkflow(router,auth,database,context) {
       const monthly=[...new Map(business.slice(0, 100).map(row=>[row.businessId+':'+row.month,row]).reverse()).values()];
       const { rows: [headcount] } = showBusinesses ? await query(`
         WITH latest AS (${latestReleasedHeadcounts})
-        SELECT sum(employee_headcount)::text AS employees FROM latest`, filters) : { rows: [{ employees: null }] };
+        SELECT sum(employee_headcount)::text AS employees, max(report_month)::text AS month FROM latest`, filters) : { rows: [{ employees: null }] };
       const exact = value => Number.isSafeInteger(Number(value)) ? Number(value) : value;
-      const { services, exampleEmployees, ...publicSummary } = summary;
+      const { services, exampleEmployees, exampleMonth, ...publicSummary } = summary;
       const employees = headcount.employees ?? exampleEmployees;
       return {
-        ...publicSummary, monthly,
+        ...publicSummary, monthly, employeeMonth: headcount.month ?? exampleMonth,
         serviceInstances: exact(services ?? '0'), hasServiceObservations: services !== null,
         serviceDefinition: 'Each time someone receives help counts once. A person can receive help more than once.',
         paidEmployees: exact(employees ?? '0'), hasEmployeeObservations: employees !== null,

@@ -1,14 +1,14 @@
 import {useEffect,useState,useId} from 'react';
 import geo from '../../content/solomonMap.json';
 import './public-results.css';
-import {request} from './queue';
+import {messageFor,request} from './queue';
 interface ProvinceTotal { province: string; reports: number; services: string | null; programs: string[] }
 export interface PublicData {
  sample: boolean;
  provinces: ProvinceTotal[];
  reportCount: number;
  hasEmployeeObservations: boolean;
- asOf:string|null;serviceInstances:number|string;hasServiceObservations?:boolean;serviceDefinition:string;paidEmployees:number|string;employeeDefinition:string;monthly:{businessId:string;name:string;month:string;currency:string;revenue:string;employees:number;paidMinutes:number;volunteerMinutes:number;basis:string;pillar:string;province:string}[];entries:{id:string;title:string;summary:string;province:string;pillar:string;date:string;mediaId:string|null;entryType:string}[];truncated:boolean}
+ asOf:string|null;serviceAsOf?:string|null;employeeMonth?:string|null;serviceInstances:number|string;hasServiceObservations?:boolean;serviceDefinition:string;paidEmployees:number|string;employeeDefinition:string;monthly:{businessId:string;name:string;month:string;currency:string;revenue:string;employees:number;paidMinutes:number;volunteerMinutes:number;basis:string;pillar:string;province:string}[];entries:{id:string;title:string;summary:string;province:string;pillar:string;date:string;mediaId:string|null;photoDescription?:string|null;entryType:string}[];truncated:boolean}
 export const pillarNames: Record<string, string> = { EDU: 'Education', BASIC: 'Basic needs', JOB: 'Job creation' };
 // Generalized label anchors on the bundled map. Coordinates from field devices stay private.
 export const provinces: Record<string, { name: string; x: number; y: number; labelX: number; labelY: number }> = {
@@ -45,10 +45,10 @@ export function usePublicResults(pillar: string, province: string, entryType = '
      setData(value);
      setError('');
     }
-   } catch {
+   } catch (failure) {
     if (active) {
      setData(null);
-     setError('Could not load the latest reports.');
+     setError(messageFor(failure));
     }
    } finally {
     loading = false;
@@ -94,9 +94,9 @@ export function PublicResults({pillar = ''}:{pillar?:string}){
    <div><dt>Reports</dt><dd>{data.reportCount ?? entries.length}</dd></div>
    <div><dt>Locations</dt><dd>{areas.length}</dd></div>
  </dl>
- {data.hasServiceObservations && <p>{data.serviceDefinition}</p>}
+ {data.hasServiceObservations && <p>{data.serviceDefinition} {data.serviceAsOf && <>As of {data.serviceAsOf}.</>}</p>}
  {pillar === 'EDU' && !data.hasServiceObservations && <p>No released education service counts yet.</p>}
- {data.hasEmployeeObservations && <p>{data.employeeDefinition}</p>}
+ {data.hasEmployeeObservations && <p>{data.employeeDefinition} {data.employeeMonth && <>Latest reporting month {data.employeeMonth.slice(0,7)}.</>}</p>}
  {data.truncated && <p>Details show up to 100 recent reports and 100 business records. Totals include all published reports in this view.</p>}
  {areas.length > 0 && <div className="impact-geography">
    <figure>
@@ -135,7 +135,7 @@ export function PublicResults({pillar = ''}:{pillar?:string}){
    </table>
  </div>}
  {!entries.length&&<p>No released observations in this view.</p>}
- <ul className="saved-records">{entries.map(entry=><li key={entry.id}><h3>{entry.title}</h3><p>{entry.date} · {pillarNames[entry.pillar]} · {provinces[entry.province]?.name??entry.province}</p>{entry.summary && <p>{entry.summary}</p>}{entry.mediaId&&<><button onClick={()=>setPhotos(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id])}>{photos.includes(entry.id)?'Hide photo':'Load consent-cleared photo'}</button>{photos.includes(entry.id)&&<img loading="lazy" className="photo-preview" src={'/api/v1/public/field/photos/'+entry.id} alt={entry.summary||entry.title}/>}</>}</li>)}</ul>
+ <ul className="saved-records">{entries.map(entry=><li key={entry.id}><h3>{entry.title}</h3><p>{entry.date} · {pillarNames[entry.pillar]} · {provinces[entry.province]?.name??entry.province}</p>{entry.summary && <p>{entry.summary}</p>}{entry.mediaId&&<><button onClick={()=>setPhotos(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id])}>{photos.includes(entry.id)?'Hide photo':'Load consent-cleared photo'}</button>{photos.includes(entry.id)&&<img loading="lazy" className="photo-preview" src={'/api/v1/public/field/photos/'+entry.id} alt={entry.photoDescription||entry.summary||entry.title}/>}</>}</li>)}</ul>
  <MonthlyReports monthly={monthly} />
  </>}
  </section>;
