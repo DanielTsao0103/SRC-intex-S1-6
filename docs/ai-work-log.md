@@ -3273,3 +3273,17 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified release · Daniel Tsao / Codex · daniel/white-sidebar-release-record.** [PR #130](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/130) merged as `e85b520`; [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47279617277) passed all five jobs and deployed `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1`. Exact-version Ready/Green, database and staff readiness passed twice at 06:25:32/06:25:44 UTC. The post-rotation Red/Yellow readings cleared. [Status](status.md#white-admin-sidebar--december-3-mountain-time) · [Handoff, checks and rollback](handoffs/2026-12-03-white-admin-sidebar.md).
 
 The application change remains 20 CSS lines. Current-main menu source and role checks are unchanged. Live signed-in Chrome loaded the rail rules and all 11 current destinations; its actual narrow viewport had no horizontal overflow, and the menu opened and closed after navigation. Desktop geometry was verified locally; the attempted Chrome viewport override did not apply. No physical-device or full accessibility certification. No production data writes or migration. Automatic approval review rejected the QA-card comment as outside this sidebar-only request; exact pending wording is local and Trello remains unsynced. No website release work remains; posting the QA note requires explicit approval.
+
+
+## 2026-12-04T06:34:20Z - daniel - erd-right-angle-connectors
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Request: clean up the ERD lines with straight segments and sharp 90-degree cuts.
+- Classification: confirmed presentation preference; verified diagram-only result.
+- Changed: [live RDS ERD](database/erd-2026-12-03/README.md) full PDF, SVG, fixed-position DOT, searchable viewer, overview and readable reference now use orthogonal connectors. Original table positions and all 132 tables, 805 fields and 235 FK relationships are retained.
+- Source: the existing verified RDS catalog captured at 2026-12-04T05:57:13.414287Z; no fresh database access or schema changes.
+- Method: obstacle-aware horizontal/vertical routing after Graphviz's fixed-layout orthogonal renderer failed; exact key endpoints, composite-key register and cardinality marks are preserved.
+- Checks: all 235 connector spines contain only axis-aligned segments; zero connector/table-interior intersections; 132 SVG table nodes; all table names in the full PDF; rendered PDF/overview and browser focus inspected.
+- Shared records: this log, status, decisions, AGENTS correction and Daniel-owned Trello card tKwvE2Ai (saved, reloaded and verified in Done).
+- Limits: line crossings are not junctions; database capture time and prior scope exclusions are unchanged. No deployment, permissions, migration or record values changed.
+- Next: use the revised PDF/viewer; no diagram work remains for this request.

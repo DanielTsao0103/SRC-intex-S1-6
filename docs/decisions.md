@@ -1230,3 +1230,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## Current-schema ERD scope - 2026-12-04T06:13:27Z
 
 Confirmed Daniel direction: produce an accurate diagram of the installed RDS schema and keep production permissions unchanged. Migration 004 is stopped for this ERD task; proposed PR 129 tables are excluded. The [live RDS ERD](database/erd-2026-12-03/README.md) is a verified catalog snapshot, not authorization for DDL, IAM changes, deployment or employee actions.
+
+
+## ERD connector style - 2026-12-04T06:34:20Z
+
+Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. The verified [live RDS ERD](database/erd-2026-12-03/README.md) preserves the installed schema and exact key mapping while using obstacle-aware orthogonal routes. This is a presentation decision with no schema or production changes.
