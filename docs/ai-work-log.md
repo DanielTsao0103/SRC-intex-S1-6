@@ -3260,6 +3260,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.
 
+## 2026-12-04T06:30:07Z-daniel-complete-ai-triage-briefing
+
+**Confirmed request · Daniel / Codex · `codex/complete-ai-triage-briefing`.** Close the named-owner and acceptance-evidence gaps. The implementation suggests the current eligible owner or the active Admin/Editor with the fewest open inquiries. Staff retain assignment control and the existing audit trail. No schema, IAM or provider configuration change. PR review and hosted verification remain open.
+
+**Verified result.** Ran 30 real OpenRouter/Google Haiku 5.5 calls using the existing app key and synthetic inputs. Current v3 scored 12/30 exact matches, with all 3 spam cases flagged and 0 of 27 legitimate cases flagged. All 30 returned valid results. Reported total USD 0.006433. Verified the frozen fixture and adapter hashes after execution. Local TypeScript, backend AI unit and frontend AI interaction checks passed. The PR's disposable PostgreSQL check includes transient and exhausted 503 behavior plus saved manual correction. Did not induce an AWS outage.
+
+**Writeback and owners.** See [handoff](handoffs/2026-12-03-ai-triage-briefing-verification.md), [verification data](verification/ai-private-signals-v3-2026-12-03.json), [status](status.md), [decisions](decisions.md#december-3-mountain-time--recommend-a-named-inquiry-owner), [API contract](backend/api-contract.md) and [requirements](prototype/requirements-inventory.md#h-ai-and-university-board). Daniel/team owns reviewing the named routing rule and improving type/value accuracy. Use an independent case set after any tuning. Current benchmark completion is distinct from approval of the prompt or release.
+
 ## 2026-12-04T06:50:00Z-ivy-footer-white-logo-file
 
 **Confirmed request.** Ivy supplied the all-white Solomon Rise and Care logo on black, said the footer rendering was bad, and asked for the black removed and that exact artwork used.

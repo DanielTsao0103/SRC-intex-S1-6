@@ -535,6 +535,9 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   assert.equal(initial.responseRecordedAt, null);
   assert.ok(initial.owners.some(person => person.id === staff.Editor.id));
   assert.ok(!initial.owners.some(person => person.id === staff.Viewer.id));
+  assert.equal(initial.ownerStaffId, null);
+  assert.ok(initial.owners.some(person => person.id === initial.suggestedOwnerStaffId));
+  assert.equal((await read('Viewer')).suggestedOwnerStaffId, undefined);
   let version = start.headers.get('etag');
   const write = async (role, method, suffix, body, expected = 200, key = randomBytes(20).toString('hex'), match = version) => {
     const response = await request(method, path + suffix, { ...users[role], 'if-match': match, 'idempotency-key': key }, body);
@@ -548,6 +551,7 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
   const assigned = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id });
   assert.equal(assigned.owner, staff.Editor.username);
+  assert.equal(assigned.suggestedOwnerStaffId, staff.Editor.id);
   assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
   const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
   assert.ok((await list.json()).data.items.some(item => item.id === ref));
@@ -625,6 +629,7 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   const archived = await read('Admin');
   assert.equal(archived.original.message, original);
   assert.equal(archived.owner, staff.Admin.username);
+  assert.equal(archived.suggestedOwnerStaffId, null);
   assert.deepEqual(archived.notes.map(n => [n.number, n.text]), [[1, 'Follow up next week.'], [2, 'Scheduled']]);
   assert.deepEqual(archived.contacts, [person]);
   const actions = archived.history.map(event => event.action);

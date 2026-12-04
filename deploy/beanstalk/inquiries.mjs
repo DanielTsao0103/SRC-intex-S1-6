@@ -322,13 +322,26 @@ async function detailItem(query, row, user) {
       c.archived_at IS NOT NULL AS archived
     FROM src_course.inquiry_contact c JOIN src_course.person p USING (person_id)
     WHERE c.inquiry_id=$1 AND (c.archived_at IS NULL OR $2) ORDER BY p.person_id`, [row.inquiry_id, user.role === 'Admin']);
-  const owners = row.archived_at ? [] : (await query(`
-    SELECT id, coalesce(nullif(trim(display_name),''),username) AS name
-    FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
+  const eligibleOwners = row.archived_at ? [] : (await query(`
+    SELECT staff.id, coalesce(nullif(trim(staff.display_name),''),staff.username) AS name,
+      row_number() OVER (ORDER BY workload.open_count, staff.id) = 1 AS first_available
+    FROM staff_auth.staff_account staff
+    LEFT JOIN src_course.account account ON account.auth_subject='staff_auth:' || staff.id::text
+    CROSS JOIN LATERAL (
+      SELECT count(*) AS open_count FROM src_course.inquiry assigned
+      WHERE assigned.owner_account_id=account.account_id AND assigned.archived_at IS NULL
+        AND coalesce((SELECT to_status FROM src_course.inquiry_status_event event
+          WHERE event.inquiry_id=assigned.inquiry_id ORDER BY event_no DESC LIMIT 1),'new') <> 'closed'
+    ) workload
+    WHERE staff.active AND staff.role IN ('Admin','Editor') ORDER BY lower(staff.display_name),staff.id`)).rows;
+  const owners = eligibleOwners.map(({ id, name }) => ({ id, name }));
+  const currentOwner = owners.find(owner => owner.id === row.owner_staff_id);
+  const suggestedOwnerStaffId = row.status === 'closed' ? null :
+    currentOwner?.id ?? eligibleOwners.find(owner => owner.first_available)?.id ?? null;
   const { rows: messages } = await query(`SELECT kind,status FROM src_course.email_outbox
     WHERE inquiry_id=$1 AND kind IN ('acknowledgment','staff_notification') ORDER BY email_outbox_id`, [row.inquiry_id]);
   const partnership = row.has_partnership ? await partnershipDetail(query, row.inquiry_id, user.role === 'Admin') : null;
-  return { ...result, related, notes, contacts, owners, partnership, messages, ownerStaffId: row.owner_staff_id,
+  return { ...result, related, notes, contacts, owners, partnership, messages, ownerStaffId: row.owner_staff_id, suggestedOwnerStaffId,
     hasOwner: row.owner_account_id !== null,
     history: rows.map(entry => ({ actor: entry.actor ?? (entry.action === 'Partnership details received' ? 'Submitter' : 'Staff'), at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };

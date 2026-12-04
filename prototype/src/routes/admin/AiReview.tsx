@@ -4,9 +4,12 @@ import { currentUser } from '../../data/authApi';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Control,Panel,timestamp } from './shared';
 
-export function AiInquiryPanel({id}:{id:string}){return <AiWorkspace key={id} path={`/api/v1/inquiries/${id}/ai`} />;}
+type OwnerSuggestion = { suggestedOwner?: string; keepingOwner?: boolean };
+export function AiInquiryPanel({id,suggestedOwner,keepingOwner}:{id:string}&OwnerSuggestion){
+  return <AiWorkspace key={id} path={`/api/v1/inquiries/${id}/ai`} suggestedOwner={suggestedOwner} keepingOwner={keepingOwner} />;
+}
 export function AiDonorUpdates(){return currentUser()?.role==='Admin'?<AiWorkspace path="/api/v1/donor-drafts" donor />:<p>Donor-update drafts are available to an Admin.</p>;}
-function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
+function AiWorkspace({path,donor=false,suggestedOwner,keepingOwner}:{path:string;donor?:boolean}&OwnerSuggestion){
   const api=useMemo(aiApi,[]);
   const [items,setItems]=useState<AiRun[]>([]),[configured,setConfigured]=useState(false),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const [automatic,setAutomatic]=useState(false);
@@ -48,10 +51,11 @@ function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
     </div>
     <p role="status" aria-live="polite">{notice}</p>
     {!items.length&&<p>No saved AI drafts yet.</p>}
-    {items.map(row=><AiRunReview key={row.id+':'+row.version} row={row} onChange={next=>setItems(old=>old.map(item=>item.id===next.id?next:item))} />)}
+    {items.map(row=><AiRunReview key={row.id+':'+row.version} row={row} suggestedOwner={suggestedOwner} keepingOwner={keepingOwner}
+      onChange={next=>setItems(old=>old.map(item=>item.id===next.id?next:item))} />)}
   </Panel>;
 }
-export function AiRunReview({row,onChange,onDirty}:{row:AiRun;onChange:(row:AiRun)=>void;onDirty?:(dirty:boolean)=>void}){
+export function AiRunReview({row,onChange,onDirty,suggestedOwner,keepingOwner}:{row:AiRun;onChange:(row:AiRun)=>void;onDirty?:(dirty:boolean)=>void}&OwnerSuggestion){
   const api=useMemo(aiApi,[]);
   const [output,setOutput]=useState(row.output??{}),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const dirty=JSON.stringify(output)!==JSON.stringify(row.output??{});
@@ -80,7 +84,12 @@ export function AiRunReview({row,onChange,onDirty}:{row:AiRun;onChange:(row:AiRu
         {([['inquiryType','Suggested category',['donor','funder','university','business','volunteer/mentor','other']],['pillar','Suggested pillar',['education','basic-needs','job-creation','unknown']],['likelyValue','Opportunity fit',['low','medium','high','unknown']]] as const).map(([key,label,values])=><Control key={key} label={label}><select disabled={!editable||busy} value={String(output[key])} onChange={e=>change(key,e.target.value)}>{values.map(value=><option key={value}>{value}</option>)}</select></Control>)}
         <label><input type="checkbox" disabled={!editable||busy} checked={output.potentialSpam===true} onChange={e=>change('potentialSpam',e.target.checked)} />Possible spam</label>
         <Control label="Triage explanation"><textarea maxLength={600} disabled={!editable||busy} value={String(output.reason??'')} onChange={e=>change('reason',e.target.value)} /></Control>
-        <p>Suggested queue: {row.suggestedOwnerQueue}. Choose an actual staff owner using the inquiry’s manual assignment controls.</p>
+        <p>Suggested queue: {row.suggestedOwnerQueue}.</p>
+        {!row.superseded&&row.status!=='rejected'&&(suggestedOwner
+          ? <p>Suggested owner: <strong>{suggestedOwner}</strong>. {keepingOwner
+            ? 'They already own this inquiry.'
+            : 'They have the fewest open inquiries among eligible staff. Confirm or choose another owner under Status and owner.'}</p>
+          : <p>Review the owner under Status and owner.</p>)}
       </>:<>
         {row.purpose==='reply_draft'&&<Control label="Reply subject"><input maxLength={160} disabled={!editable||busy} value={String(output.subject??'')} onChange={e=>change('subject',e.target.value)} /></Control>}
         <Control label="Draft text"><textarea rows={6} maxLength={4000} disabled={!editable||busy} value={String(output.body??'')} onChange={e=>change('body',e.target.value)} /></Control>

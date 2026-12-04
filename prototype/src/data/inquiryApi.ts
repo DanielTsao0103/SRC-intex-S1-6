@@ -36,6 +36,7 @@ export interface StaffInquiry extends RelatedInquiry {
   limited?: boolean;
   confirmationStatus?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
+  suggestedOwnerStaffId?: string | null;
   notes?: { number: number; actor: string; at: string; text: string }[];
   contacts?: (ContactDetails & { id: string; archived: boolean })[];
   name: string; pillars: string[]; owner: string; overdue: boolean; original?: InquirySubmission; history?: HistoryLine[];
@@ -83,6 +84,7 @@ function decodeItem(value: unknown): StaffInquiry {
   if (value.original !== undefined && (
     !Array.isArray(value.owners) || !value.owners.every(o => isRecord(o) && typeof o.id === 'string' && typeof o.name === 'string') ||
     !(value.ownerStaffId === null || typeof value.ownerStaffId === 'string') || typeof value.hasOwner !== 'boolean' ||
+    !(value.suggestedOwnerStaffId == null || typeof value.suggestedOwnerStaffId === 'string') ||
     !Array.isArray(value.contacts) || !value.contacts.every(c => isRecord(c) && typeof c.id === 'string' &&
       typeof c.name === 'string' && typeof c.email === 'string' && typeof c.phone === 'string' && typeof c.archived === 'boolean') ||
     !Array.isArray(value.notes) || !value.notes.every(n => isRecord(n) && Number.isInteger(n.number) &&

@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 const require=createRequire(import.meta.url);
 const {JSDOM}=require('jsdom'),{build}=require('esbuild');
-const script=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{refreshSession}from'./prototype/src/data/authApi';import{AiInquiryPanel}from'./prototype/src/routes/admin/AiReview';import{ReplyQueue}from'./prototype/src/routes/admin/ReplyQueue';void(async()=>{await refreshSession();const root=createRoot(document.getElementById('root'));window.showReplies=()=>root.render(createElement(ReplyQueue,{mode:'ses'}));root.render(createElement(AiInquiryPanel,{id:'INQ-test'}));})();`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,loader:{'.css':'empty'},write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
+const script=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{refreshSession}from'./prototype/src/data/authApi';import{AiInquiryPanel}from'./prototype/src/routes/admin/AiReview';import{ReplyQueue}from'./prototype/src/routes/admin/ReplyQueue';void(async()=>{await refreshSession();const root=createRoot(document.getElementById('root'));window.showReplies=()=>root.render(createElement(ReplyQueue,{mode:'ses'}));root.render(createElement(AiInquiryPanel,{id:'INQ-test',suggestedOwner:'Synthetic editor'}));})();`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,loader:{'.css':'empty'},write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
 const dom=new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/#/admin/inquiries/INQ-test',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document;w.Headers=Headers;w.AbortController=AbortController;w.crypto.randomUUID=randomUUID;
 let previews=0,sends=0;
@@ -52,7 +52,7 @@ async function click(text,root=d){
 async function set(el,value){Object.getOwnPropertyDescriptor(el.tagName==='SELECT'?w.HTMLSelectElement.prototype:el.tagName==='TEXTAREA'?w.HTMLTextAreaElement.prototype:w.HTMLInputElement.prototype,'value').set.call(el,value);el.dispatchEvent(new w.Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));await settle();}
 try{
   w.eval(script.outputFiles[0].text);await settle();assert.equal(generated,0);
-  await click('Generate triage');assert.equal(generated,1);assert.ok(d.body.textContent.includes('Suggested queue: fundraising'));
+  await click('Generate triage');assert.equal(generated,1);assert.ok(d.body.textContent.includes('Suggested queue: fundraising'));assert.ok(d.body.textContent.includes('Suggested owner: Synthetic editor'));
   await set(field('Suggested category'),'other');assert.ok(button('Approve triage').disabled);
   await set(field('Reason for correction'),'Staff reviewed the ambiguous intent.');await click('Save correction');
   await click('Approve triage');assert.ok(d.body.textContent.includes('Inquiry triage · approved'));

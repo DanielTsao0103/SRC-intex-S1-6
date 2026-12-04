@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 Mountain time · [AI triage Briefing verification](handoffs/2026-12-03-ai-triage-briefing-verification.md).** Named staff suggestions are in review. The current deployed prompt returned structured data on 30/30 real provider calls with realistic synthetic inputs. All fields matched on 12/30, including 23/30 for type, 28/30 for pillar, 15/30 for value, and 30/30 for spam. The run cost USD 0.006433. The test does not certify production accuracy. The workload-based named suggestion and outage checks are in the implementation PR.
+
 **Field Android follow-up · December 4 UTC · pending review.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. Android confirmation and deployment remain open. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
 **December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).

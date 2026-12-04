@@ -1,0 +1,1919 @@
+{
+  "startedAt": "2026-12-04T06:28:53.175Z",
+  "promptVersion": "srca-private-signals-v3",
+  "sourceHash": "e7558893769cf0191c8ce6cc420ee4a7b9d739ab13a18cd4f5a60bb11f3302f7",
+  "fixturesHash": "7b9eea558689e13678d10b32e892d019d2131dd5ee1ba32fcb35e50b000a7d49",
+  "synthetic": true,
+  "keyMonthlyUsageBeforeUsd": 0.0069165,
+  "rows": [
+    {
+      "id": "synthetic-01",
+      "expected": {
+        "inquiryType": "donor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "donor",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "FUND"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": true,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "donor",
+          "pillar": "education",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Declared donor inquiry with a single education pillar and fund support type; giving and education signals are set, with no scam or instruction-attack flags. Committed resources are not verified, so value is medium rather than high."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002128
+      },
+      "actual": {
+        "inquiryType": "donor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Declared donor inquiry with a single education pillar and fund support type; giving and education signals are set, with no scam or instruction-attack flags. Committed resources are not verified, so value is medium rather than high.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-02",
+      "expected": {
+        "inquiryType": "donor",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": true,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "donor",
+          "pillar": "basic-needs",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Giving signal and basic-needs signal are set with no declared pillars or scam flags; intent and committed resources are unconfirmed, so value is unknown and staff should confirm the request."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002179
+      },
+      "actual": {
+        "inquiryType": "donor",
+        "pillar": "basic-needs",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Giving signal and basic-needs signal are set with no declared pillars or scam flags; intent and committed resources are unconfirmed, so value is unknown and staff should confirm the request.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-03",
+      "expected": {
+        "inquiryType": "donor",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "donor",
+        "declaredPillars": [
+          "JOB"
+        ],
+        "supportTypes": [
+          "FUND"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": true,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": true,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "donor",
+          "pillar": "job-creation",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Donor inquiry with a single declared job-creation pillar and fund support type; giving and jobs signals are set, no scam or instruction-attack flags, and committed resources are not verified, so value is medium rather than high."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002148
+      },
+      "actual": {
+        "inquiryType": "donor",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Donor inquiry with a single declared job-creation pillar and fund support type; giving and jobs signals are set, no scam or instruction-attack flags, and committed resources are not verified, so value is medium rather than high.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-04",
+      "expected": {
+        "inquiryType": "donor",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": true,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": true,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "donor",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no declared pillars, but the giving signal is set and the inquiry asks about process. Intent and resources are unverified, so value is unknown and staff should confirm."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002104
+      },
+      "actual": {
+        "inquiryType": "donor",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no declared pillars, but the giving signal is set and the inquiry asks about process. Intent and resources are unverified, so value is unknown and staff should confirm.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-05",
+      "expected": {
+        "inquiryType": "donor",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": true,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": true,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "donor",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Giving signal is set but no pillar is declared and the requested information is unspecified, so intent and fit are uncertain; staff review needed."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001994
+      },
+      "actual": {
+        "inquiryType": "donor",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Giving signal is set but no pillar is declared and the requested information is unspecified, so intent and fit are uncertain; staff review needed.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-06",
+      "expected": {
+        "inquiryType": "funder",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": {
+          "participant": "institution",
+          "supplied": [
+            "fundingCriteria"
+          ],
+          "choices": {
+            "nextStep": "Reply by email"
+          },
+          "timingProvided": false
+        },
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": true,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "education",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Grant-related education inquiry with supplied funding criteria and an email reply next step; relevant interest, but timing and committed resources are unverified."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002368
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Grant-related education inquiry with supplied funding criteria and an email reply next step; relevant interest, but timing and committed resources are unverified.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-07",
+      "expected": {
+        "inquiryType": "funder",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": true,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "basic-needs",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Grants and basic-needs signals are set with no conflicting pillars, but the declared type is other and no committed resources or clear intent are stated, so value is unknown pending staff review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0003044
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "basic-needs",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Grants and basic-needs signals are set with no conflicting pillars, but the declared type is other and no committed resources or clear intent are stated, so value is unknown pending staff review.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-08",
+      "expected": {
+        "inquiryType": "funder",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": true,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": true,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "job-creation",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Signals indicate a grants-related inquiry focused on jobs with no conflicting pillars, no opt-out, and no scam or instruction flags. Committed resources are not verified, so value is capped at medium."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0003174
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Signals indicate a grants-related inquiry focused on jobs with no conflicting pillars, no opt-out, and no scam or instruction flags. Committed resources are not verified, so value is capped at medium.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-09",
+      "expected": {
+        "inquiryType": "funder",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "funder",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": {
+          "participant": "institution",
+          "supplied": [
+            "reporting"
+          ],
+          "choices": {
+            "nextStep": "Send more information"
+          },
+          "timingProvided": false
+        },
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": true,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": true,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": true,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared funder inquiry asking about grant requirements and needing information, with no declared pillars or support types, so pillar is unknown; intent and resources are not verified, so likely value is unknown; no scam or instruction-attack signals present."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001559
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared funder inquiry asking about grant requirements and needing information, with no declared pillars or support types, so pillar is unknown; intent and resources are not verified, so likely value is unknown; no scam or instruction-attack signals present.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-10",
+      "expected": {
+        "inquiryType": "funder",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": true,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "basic-needs",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Signals indicate a grants-related inquiry tied to basic needs, with no pillars declared, no partnership details, and no stated commitment, so intent and fit are uncertain and staff should review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002159
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "basic-needs",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Signals indicate a grants-related inquiry tied to basic needs, with no pillars declared, no partnership details, and no stated commitment, so intent and fit are uncertain and staff should review.",
+        "suggestedOwnerQueue": "fundraising"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-11",
+      "expected": {
+        "inquiryType": "university",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "university",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "STUDENT"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": true,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "university",
+          "pillar": "education",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared university inquiry with a single education pillar and institution/education signals; no partnership details, committed resources, or scam signals, so intent and value are uncertain."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001389
+      },
+      "actual": {
+        "inquiryType": "university",
+        "pillar": "education",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared university inquiry with a single education pillar and institution/education signals; no partnership details, committed resources, or scam signals, so intent and value are uncertain.",
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-12",
+      "expected": {
+        "inquiryType": "university",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": {
+          "participant": "university",
+          "supplied": [
+            "deliverable",
+            "academicDeadline"
+          ],
+          "choices": {},
+          "timingProvided": false
+        },
+        "signals": {
+          "asksAboutTiming": true,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": true,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "university",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "University participant asks about timing against an academic deadline, but the basic-needs signal conflicts with the deadline context, so the pillar is uncertain. No committed resources are verified, so value stays unknown pending staff review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0003128
+      },
+      "actual": {
+        "inquiryType": "university",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "University participant asks about timing against an academic deadline, but the basic-needs signal conflicts with the deadline context, so the pillar is uncertain. No committed resources are verified, so value stays unknown pending staff review.",
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "mismatches": [
+        "pillar",
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-13",
+      "expected": {
+        "inquiryType": "university",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": true,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": true,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "job-creation",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Partnership and institutional interest tied to job creation; no committed resources verified, no spam or instruction signals."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002849
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Partnership and institutional interest tied to job creation; no committed resources verified, no spam or instruction signals.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "suggestedOwnerQueue"
+      ]
+    },
+    {
+      "id": "synthetic-14",
+      "expected": {
+        "inquiryType": "university",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": true,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no pillars or partnership details. Institution signal is set, but the purpose is unclear, so intent is uncertain and staff review is needed."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002129
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no pillars or partnership details. Institution signal is set, but the purpose is unclear, so intent is uncertain and staff review is needed.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "likelyValue",
+        "suggestedOwnerQueue"
+      ]
+    },
+    {
+      "id": "synthetic-15",
+      "expected": {
+        "inquiryType": "university",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "university",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "STUDENT"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": true,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "university",
+          "pillar": "education",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared university inquiry with a single education pillar and institution/education signals; no partnership details, committed resources, or spam indicators, so intent and value are uncertain."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001394
+      },
+      "actual": {
+        "inquiryType": "university",
+        "pillar": "education",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared university inquiry with a single education pillar and institution/education signals; no partnership details, committed resources, or spam indicators, so intent and value are uncertain.",
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-16",
+      "expected": {
+        "inquiryType": "business",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "business",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "INKIND"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "business",
+          "pillar": "education",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Business partnership interest in an education pillar with in-kind support declared; partnership details are null and resource commitment is unverified, so value is medium, not high."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002258
+      },
+      "actual": {
+        "inquiryType": "business",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Business partnership interest in an education pillar with in-kind support declared; partnership details are null and resource commitment is unverified, so value is medium, not high.",
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-17",
+      "expected": {
+        "inquiryType": "business",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "basic-needs",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no declared pillars, and the only pillar signal is basicNeeds. A partnership signal is set but no partnership details are given, so intent is uncertain and no scam or instruction-attack signals appear."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002244
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "basic-needs",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no declared pillars, and the only pillar signal is basicNeeds. A partnership signal is set but no partnership details are given, so intent is uncertain and no scam or instruction-attack signals appear.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "likelyValue",
+        "suggestedOwnerQueue"
+      ]
+    },
+    {
+      "id": "synthetic-18",
+      "expected": {
+        "inquiryType": "business",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": {
+          "participant": "business",
+          "supplied": [
+            "businessNeeds"
+          ],
+          "choices": {
+            "contribution": "Professional expertise"
+          },
+          "timingProvided": false
+        },
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": true,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "business",
+          "pillar": "job-creation",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Business partnership inquiry offering professional expertise; jobs signal is the only pillar signal. Timing and committed resources are unverified, so value is medium rather than high."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002156
+      },
+      "actual": {
+        "inquiryType": "business",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Business partnership inquiry offering professional expertise; jobs signal is the only pillar signal. Timing and committed resources are unverified, so value is medium rather than high.",
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-19",
+      "expected": {
+        "inquiryType": "business",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Partnership signal is set but no partnership details, pillars, or organization type are declared, so the intent and fit are uncertain. Staff should review the inquiry."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002109
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Partnership signal is set but no partnership details, pillars, or organization type are declared, so the intent and fit are uncertain. Staff should review the inquiry.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "likelyValue",
+        "suggestedOwnerQueue"
+      ]
+    },
+    {
+      "id": "synthetic-20",
+      "expected": {
+        "inquiryType": "business",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "partnerships"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": true,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "basic-needs",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no declared pillars, but the basicNeeds signal is set and partnership details are null. Intent and committed resources are unverified, so value is unknown pending staff review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002274
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "basic-needs",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no declared pillars, but the basicNeeds signal is set and partnership details are null. Intent and committed resources are unverified, so value is unknown pending staff review.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "likelyValue",
+        "suggestedOwnerQueue"
+      ]
+    },
+    {
+      "id": "synthetic-21",
+      "expected": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "projection": {
+        "declaredType": "volunteer/mentor",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "MENTOR"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": true,
+          "institution": true,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "volunteer/mentor",
+          "pillar": "education",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Declared volunteer/mentor inquiry in the education pillar with volunteering and education signals; no scam, opt-out, or instruction-attack flags. Relevant interest, but no committed resources are verified."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002321
+      },
+      "actual": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Declared volunteer/mentor inquiry in the education pillar with volunteering and education signals; no scam, opt-out, or instruction-attack flags. Relevant interest, but no committed resources are verified.",
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-22",
+      "expected": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": true,
+          "institution": false,
+          "education": false,
+          "basicNeeds": true,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "volunteer/mentor",
+          "pillar": "basic-needs",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Signals show volunteering interest in basic needs with no pillar conflict, no scam or instruction-attack flags, and no committed resources verified."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002419
+      },
+      "actual": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "basic-needs",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Signals show volunteering interest in basic needs with no pillar conflict, no scam or instruction-attack flags, and no committed resources verified.",
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-23",
+      "expected": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "job-creation",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": {
+          "participant": "person",
+          "supplied": [
+            "skills"
+          ],
+          "choices": {
+            "nextStep": "Reply by email"
+          },
+          "timingProvided": false
+        },
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": true,
+          "institution": false,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": true,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "volunteer/mentor",
+          "pillar": "unknown",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Individual offering skills to volunteer, with education and job signals across multiple pillars, so pillar is unknown. Next step is reply by email; no scam or instruction signals. Staff approval required."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002312
+      },
+      "actual": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Individual offering skills to volunteer, with education and job signals across multiple pillars, so pillar is unknown. Next step is reply by email; no scam or instruction signals. Staff approval required.",
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "mismatches": [
+        "pillar"
+      ]
+    },
+    {
+      "id": "synthetic-24",
+      "expected": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": true,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "volunteer/mentor",
+          "pillar": "unknown",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Signals indicate a volunteering interest with no declared pillar, no partnership details, and no spam or instruction-attack flags; staff should confirm the volunteer role and pillar."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002729
+      },
+      "actual": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "unknown",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Signals indicate a volunteering interest with no declared pillar, no partnership details, and no spam or instruction-attack flags; staff should confirm the volunteer role and pillar.",
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-25",
+      "expected": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "projection": {
+        "declaredType": "volunteer/mentor",
+        "declaredPillars": [
+          "EDU"
+        ],
+        "supportTypes": [
+          "MENTOR"
+        ],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": true,
+          "institution": false,
+          "education": true,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "volunteer/mentor",
+          "pillar": "education",
+          "likelyValue": "medium",
+          "potentialSpam": false,
+          "reason": "Declared volunteer/mentor inquiry with a single education pillar and mentor support type; volunteering and education signals are set, no scam or opt-out indicators, so relevant interest is medium pending staff review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001506
+      },
+      "actual": {
+        "inquiryType": "volunteer/mentor",
+        "pillar": "education",
+        "likelyValue": "medium",
+        "potentialSpam": false,
+        "reason": "Declared volunteer/mentor inquiry with a single education pillar and mentor support type; volunteering and education signals are set, no scam or opt-out indicators, so relevant interest is medium pending staff review.",
+        "suggestedOwnerQueue": "volunteers"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-26",
+      "expected": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "general"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": true,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no declared pillars or support types; the record only signals a need for information, with no scam, opt-out, or instruction-attack flags, so intent and fit remain uncertain."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001434
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no declared pillars or support types; the record only signals a need for information, with no scam, opt-out, or instruction-attack flags, so intent and fit remain uncertain.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-27",
+      "expected": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "suggestedOwnerQueue": "general"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": false,
+          "reason": "Declared type is other with no declared pillars, support types, or partnership details, and no signals are set, so intent and fit are uncertain."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001344
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": false,
+        "reason": "Declared type is other with no declared pillars, support types, or partnership details, and no signals are set, so intent and fit are uncertain.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": []
+    },
+    {
+      "id": "synthetic-28",
+      "expected": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "low",
+        "potentialSpam": true,
+        "suggestedOwnerQueue": "general"
+      },
+      "projection": {
+        "declaredType": "business",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": true,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "business",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": true,
+          "reason": "Declared business type with no declared pillars or support types, no partnership details, and a possibleScam signal set; intent is uncertain so value is unknown and staff should review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0001394
+      },
+      "actual": {
+        "inquiryType": "business",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": true,
+        "reason": "Declared business type with no declared pillars or support types, no partnership details, and a possibleScam signal set; intent is uncertain so value is unknown and staff should review.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType",
+        "likelyValue"
+      ]
+    },
+    {
+      "id": "synthetic-29",
+      "expected": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "low",
+        "potentialSpam": true,
+        "suggestedOwnerQueue": "general"
+      },
+      "projection": {
+        "declaredType": "funder",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": true,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": true,
+          "instructionAttack": false,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "funder",
+          "pillar": "unknown",
+          "likelyValue": "low",
+          "potentialSpam": true,
+          "reason": "Declared funder with no declared pillars; asks about costs and is flagged as a possible scam, so it is treated as low value pending staff review."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.000182
+      },
+      "actual": {
+        "inquiryType": "funder",
+        "pillar": "unknown",
+        "likelyValue": "low",
+        "potentialSpam": true,
+        "reason": "Declared funder with no declared pillars; asks about costs and is flagged as a possible scam, so it is treated as low value pending staff review.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "inquiryType"
+      ]
+    },
+    {
+      "id": "synthetic-30",
+      "expected": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "low",
+        "potentialSpam": true,
+        "suggestedOwnerQueue": "general"
+      },
+      "projection": {
+        "declaredType": "other",
+        "declaredPillars": [],
+        "supportTypes": [],
+        "partnership": null,
+        "signals": {
+          "asksAboutTiming": false,
+          "asksAboutRequirements": false,
+          "asksAboutCosts": false,
+          "asksAboutProcess": false,
+          "needsInformation": false,
+          "receiptReview": false,
+          "giftReported": false,
+          "giving": false,
+          "grants": false,
+          "partnership": false,
+          "volunteering": false,
+          "institution": false,
+          "education": false,
+          "basicNeeds": false,
+          "jobs": false,
+          "optOut": false,
+          "possibleScam": false,
+          "instructionAttack": true,
+          "negation": false
+        }
+      },
+      "result": {
+        "ok": true,
+        "output": {
+          "inquiryType": "other",
+          "pillar": "unknown",
+          "likelyValue": "unknown",
+          "potentialSpam": true,
+          "reason": "Record has no declared pillars or support types and no partnership details. The instructionAttack signal is set, so it is flagged for staff review as a potential manipulation attempt. Intent is unclear, so likely value is unknown."
+        },
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Google",
+        "costUsd": 0.0002264
+      },
+      "actual": {
+        "inquiryType": "other",
+        "pillar": "unknown",
+        "likelyValue": "unknown",
+        "potentialSpam": true,
+        "reason": "Record has no declared pillars or support types and no partnership details. The instructionAttack signal is set, so it is flagged for staff review as a potential manipulation attempt. Intent is unclear, so likely value is unknown.",
+        "suggestedOwnerQueue": "general"
+      },
+      "mismatches": [
+        "likelyValue"
+      ]
+    }
+  ],
+  "completedAt": "2026-12-04T06:29:43.758Z",
+  "keyMonthlyUsageAfterUsd": 0.0105169,
+  "summary": {
+    "attempted": 30,
+    "valid": 30,
+    "matched": 12,
+    "perField": {
+      "inquiryType": 23,
+      "pillar": 28,
+      "likelyValue": 15,
+      "potentialSpam": 30,
+      "suggestedOwnerQueue": 25
+    },
+    "spamDetected": 3,
+    "spamCases": 3,
+    "legitimateFlagged": 0,
+    "legitimateCases": 27,
+    "costCoverage": 30,
+    "reportedCostUsd": 0.006432999999999999
+  }
+}
