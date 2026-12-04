@@ -2,7 +2,7 @@
 
 ## December 4 UTC · Website editor controls
 
-**Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. Release evidence follows separately.
+**Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. [Released to intex-web](ai-work-log.md#2026-12-04t032754z-daniel-editor-controls-release) via PR #111. Public checks passed in Chromium and WebKit at desktop and phone widths. Staff edits were tested with a disposable database.
 
 **December 4 UTC · Field Settings deployed.** PR #107 is live on intex-web. Three fresh Field loads included Settings and matched the offline worker integrity check. This supersedes the pending review note below. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
 
@@ -1307,11 +1307,15 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 4 UTC — Field dropdown refresh
 
-**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh-local-candidate) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.
+**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.
+
+## December 4 UTC — Field dropdown release
+
+**Verified result.** [PR #110](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/110) shipped in [AWS run 47257109084](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47257109084). Two fresh desktop Chrome sessions verified the updated offline app. [Refresh instructions](field-app-guide.md#project-list-refresh). The authenticated list on Daniel’s phone still needs confirmation.
 
 ## Website photo source tracking under review
 
-December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 107, private import, reviewed release and hosted readback.
+December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. The production database and private import are verified. The pending app release pairs the Admin register with a public credit for each team-supplied file.
 
 **December 3 follow-up.** The named AWS Core project connection now reaches the INTEX environment and private RDS metadata. Primary stayed on the student account. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) initially used photo migration 105 after the merged ticker migration 104. The [owner import](handoffs/2026-12-03-website-photo-register.md#owner-rollout) still needs a separate database owner session.
 

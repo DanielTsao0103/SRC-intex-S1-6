@@ -329,6 +329,12 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       .filter(name => name.endsWith('.webp') && name !== 'mission-poster.webp')
       .sort();
     assert.deepEqual(photos.map(row => row.name).sort(), bundledPhotos);
+    const credits = readFileSync(new URL('credits.txt', directory), 'utf8');
+    const creditHeading = 'Photos supplied by Solomon Rise and Care Association (SR&C):';
+    assert.ok(credits.includes(creditHeading));
+    const teamCredits = credits.split(creditHeading)[1].trim().split(/\s+/).sort();
+    assert.deepEqual(teamCredits, photos.filter(row => row.importedBy === 'Ivy').map(row => row.name).sort());
+    assert.doesNotMatch(credits, /do not publish beyond this prototype/i);
     for (const row of photos) {
       assert.equal(row.sha256, createHash('sha256').update(readFileSync(new URL(row.name, directory))).digest('hex'));
       assert.equal(row.practiceRef, null);
