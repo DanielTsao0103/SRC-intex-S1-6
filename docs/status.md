@@ -1330,3 +1330,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
 **December 3 photo register release.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) adds the photo register as 107. Production is verified through 107. The live public credits match the release file. The hosted Admin register displayed all 14 bundled photos and one staff-attested photo, and search found the founders photo. Signed-out register requests returned HTTP 401. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
+## December 4 UTC — Startups page layout
+
+**Verified locally.** A follow-up to [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). Hosted verification pending.

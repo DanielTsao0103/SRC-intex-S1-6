@@ -648,3 +648,5 @@ SUB-03 now reflects the live SQL/ERD file upload fields. All 402 IDs and impleme
 ## December 3, 2026 — SR&C Startups
 
 Daniel/team addition to PUB02 and CMS01. [Ivy’s page and Daniel’s admin workflow](../handoffs/2026-12-03-sr-c-startups.md) cover editable business profiles, running status, reversible public stages, dated jobs and people employed, progress, photo assignment, visibility, ordering and removal. Keep private references and unpublished entries off the public site. Do not count the proposed HER pilot as an active partnership.
+
+**December 4 UTC layout follow-up.** Daniel requested a cleaner Startups page. The [public layout](../decisions.md#december-4-utc--startups-page-layout) separates planned and established businesses, operational updates and possible pilots. Keep assigned covers, photo credits, dated counts and the direct business inquiry accessible on narrow screens. [Verification](../ai-work-log.md#2026-12-04t042025z-daniel-startups-layout).
