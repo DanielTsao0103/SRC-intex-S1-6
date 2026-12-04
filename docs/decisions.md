@@ -1167,3 +1167,5 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## December 4 UTC — Direct Field name entry
 
 **Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
+
+**December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
