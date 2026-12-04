@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
 **December 3 Mountain time · [Donor receipt intake](handoffs/2026-12-03-donor-receipt-intake.md).** Local PostgreSQL, frontend and independent QA passed. The private form saves one unverified gift report and refreshes triage. U.S. prompts support review. Other jurisdictions and legal issuer status require finance review. No migration or automatic tax receipt. [Work log](ai-work-log.md#2026-12-04t022820z-daniel-donor-receipt-intake).
 
 **December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
@@ -1274,3 +1276,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
 
 **Verified live on AWS.** The [successor release and browser check](ai-work-log.md#2026-12-04t021325z-daniel-field-review-live) confirmed that the entry picker and filter load, opening an entry focuses its details, and refreshing keeps the open review visible. Older and Newer passed the local multi-page browser test.
+
+## December 3 direct Field review selection
+
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. Review and AWS release are pending.

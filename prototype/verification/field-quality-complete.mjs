@@ -29,6 +29,10 @@ try{
  await page.evaluate(async args=>{const r=await fetch('/api/v1/field/security/verify',{method:'POST',headers:args.headers,body:JSON.stringify({code:args.code})});if(!r.ok)throw new Error('Synthetic MFA failed');}, {headers:enrollment.headers,code:totp(Buffer.from(secret),Math.floor(Date.now()/30000))});
  async function clickButton(name){await page.waitForFunction(name=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()===name&&!b.disabled),{},name);await page.evaluate(name=>[...document.querySelectorAll('button')].find(b=>b.textContent.trim()===name).click(),name);}
  await clickButton('Use existing staff sign in');await page.waitForFunction(()=>document.body.textContent.includes('No saved entries in this unlocked workspace.'));await flow.snapshot({name:'Unlocked records'});
+ await page.click('.settings-toggle');
+ await page.waitForSelector('#field-settings',{visible:true});
+ await flow.snapshot({name:'Expanded Field settings'});
+ await page.click('.settings-toggle');
  await clickButton('New entry');await page.waitForSelector('select');await flow.snapshot({name:'Private entry form'});
  await page.type('.field-entry textarea','Synthetic draft for accessibility checks');
  await page.waitForFunction(()=>document.body.textContent.includes('Saved on this device.'));await page.evaluate(()=>location.hash='/field/queue');await flow.snapshot({name:'Delivery queue'});

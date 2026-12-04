@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Field Settings
+
+**Daniel/team idea.** Keep occasional account actions out of daily navigation. **Assistant implementation.** Replace duplicate sign-out buttons with one connection-aware action in Settings. Keep recovery controls available when locked and manual delivery checks in the queue. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
 ## December 3 donor receipt requests
 
 **Confirmed by Daniel.** Collect structured donor reports through inquiry follow-up, use AI for triage, apply U.S. guidance first and refer other jurisdictions to staff. Leave the issuer unverified. Daniel authorized a public PR, merge after checks and AWS release after independent QA.
@@ -1065,3 +1069,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 confirmation timing
 
 **Implementation choice.** Keep the two-second capture assertion and all mail checks. The final mail read experiment left little timing margin. Move the transaction-local PostgreSQL optimization to the intake source-page check. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
+
+## December 3 direct Field review selection
+
+**Confirmed decision from Daniel, FLD06.** Selecting an entry opens it immediately. This supersedes the [separate Open entry action](#december-3-field-review-queue-organization) and the [focus change on every selection](#december-3-field-review-feedback). **Implementation choice.** Show the first result automatically, keep focus on the picker for keyboard browsing, and offer Previous and Next within the page. Keep unfinished text in memory by revision while this workspace stays mounted. Review decisions and public release still require explicit actions. [Evidence](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review)
