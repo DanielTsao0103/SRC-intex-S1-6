@@ -27,6 +27,10 @@ export function App() {
   // Use the same publication for the page content and its surrounding layout.
   const page = hostedEditor ? publication.active : Object.values(demo.editor).find(item =>
     item.publishedRevision > 0 && (item.published.meta?.slug === route.path || item.aliases?.includes(route.path)));
+  // One header for every page: whatever was published on Home.
+  const sharedHeader = hostedEditor
+    ? (publication.homeHeader !== undefined ? publication.homeHeader ?? undefined : page?.id === 'home' ? page.published.header : undefined)
+    : demo.editor.home?.published.header;
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [resetNotice, setResetNotice] = useState<string>('');
@@ -93,7 +97,7 @@ export function App() {
   }
 
   return <ImageLibraryProvider uploads={publication.uploads}><Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
-    pageHeader={page?.published.header} publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
+    pageHeader={sharedHeader} publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}
   </Layout></ImageLibraryProvider>;

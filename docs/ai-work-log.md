@@ -25,6 +25,17 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Supersedes / follows up: entry ID or Not applicable
 ```
 
+## 2026-12-04T04:30:00Z — ivy — logo-fade-and-shared-header
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/logo-fade (pushed to main)
+- Request summary: Stop editor changes from breaking the home hero logo fade, and make header changes apply to every page.
+- Classification: verified result for the checks listed below
+- Changes or new knowledge: The hero logo previously fell back to a static logo whenever any edit was saved on it. It now always animates from wherever the logo sits (its saved position and size) into the header logo spot, and the editor draws a dashed path to the header while the logo is selected. A custom motion path, a hidden logo or typed text still replace the fade on purpose. The header (button order, labels, links) is now shared: it is stored with the Home page, Edit header is only available on Home, and every public page and editor preview shows Home's header. The public pages endpoint returns the published Home header as `homeHeader`. Per-page headers saved earlier on other pages are no longer shown.
+- Decision and concise rationale: Stored the shared header on Home so the existing page save and publish flow is unchanged. The scroll animation stays Home only.
+- Sources / evidence: prototype/src/components/HeroLogo.tsx, app/Layout.tsx, app/App.tsx, editor/VisualEditor.tsx, deploy/beanstalk/editor.mjs.
+- Files / current documents updated: HeroLogo.tsx, cirro.css, Layout.tsx, App.tsx, hosted.ts, VisualEditor.tsx, HeaderInspector.tsx, editor.mjs, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc and npm run verify pass. Headless browser checks confirmed the fade runs on public Home, still runs after moving the logo in the editor, the path shows in the editor, and a header arrangement published from Home appears on About and a pillar page. The hosted server change (SQL and response field) is covered only by CI, not run locally.
+
 ## 2026-12-03T23:00:00Z — ivy — editor-simple-tools
 - Requester / owner / AI tool: Ivy / Ivy / Claude
 - Branch / commit or PR: ivy/editor-simple-tools (local, not pushed)
