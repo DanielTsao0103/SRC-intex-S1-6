@@ -156,3 +156,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel confirmed sitewide reuse of the existing SR&C website photos. Preserve the selected file and crop at publication. Keep withdrawal checks and permissions for new uploads. For direct editing, select the entire FAQ row or action without triggering its visitor behavior, constrain header drags and make cross-page moves explicit.
 
 - 2026-12-03 — Daniel rejected the Startups redesign in PR #116 and asked to refine the previous page. Start from Ivy’s PR #114, preserve its layout and copy, and compare the original and revised page at phone and desktop widths before release.
+
+- 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.

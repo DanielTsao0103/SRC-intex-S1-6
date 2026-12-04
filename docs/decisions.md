@@ -1189,3 +1189,11 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
+
+## December 4 UTC — Website KPI controls
+
+**Daniel request · CMS01, PUB03 and PUB04.** Staff need automatic public numbers, manual changes and simpler admin navigation. **Implementation choice for review.** Store dated staff figures in versioned website content and show the underlying KPI separately in Admin. Selecting Automatic follows the current released data again. Preserve report calculations, withdrawal rules and private planning inputs. [Procedure and evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Daniel correction.** All three Home columns need prominent numbers above their captions. **Implementation choice for review.** Replace empty field messages with [corresponding dated Impact figures](handoffs/2026-12-03-report-impact.md#homepage-figures) when available. Preserve the actual measure, source, date and minimum sign. Released zeroes take priority over dated figures. A failed request cannot establish an empty count.
+
+**Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.

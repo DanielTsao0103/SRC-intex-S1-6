@@ -36,14 +36,14 @@ function DemoConsent() {
 }
 export function Employees() {
   return <><Title>Employees &amp; roles</Title><AccountManager />
-    <details className="staff-role-reference"><summary>View proposed staff permissions</summary>
+    {!liveInquiries && <details className="staff-role-reference"><summary>View proposed staff permissions</summary>
     <Table caption="Synthetic staff" headings={['Staff label', 'Role / capability']}>
       {['Admin', 'Editor', 'Viewer'].map(r => <tr key={r}><th scope="row">Demo {r}</th><td>{r}</td></tr>)}<tr><th scope="row">Demo Field Officer</th><td>Proposed narrowed Editor capability; not a fourth role. Final privileges need clarification.</td></tr>
     </Table>
     <Table caption="PRD §6 proposed mapping" headings={['Action', 'Admin', 'Editor', 'Viewer']}>
       {[['View allowed staff dashboard', 'Yes', 'Yes', 'Read only, restricted fields'], ['Create assigned field entries', 'Yes', 'Yes', 'No'], ['Edit assigned CRM records and drafts', 'Yes', 'Yes', 'No'], ['Approve entries and publish', 'Yes', 'Yes', 'No'], ['Export CRM', 'Yes', 'No', 'No'], ['Manage users and roles', 'Yes', 'No', 'No']].map(([action, ...permissions]) => <tr key={action}><th scope="row">{action}</th>{permissions.map((p, i) => <td key={i}>{p}</td>)}</tr>)}
     </Table><p>Proposed mapping, not server permissions. Field-recording privileges need clarification; recorders must not automatically gain publishing or donor access. Reviewer remains unresolved (D005).</p>
-    </details>
+    </details>}
   </>;
 }
 export { KpiDashboard as Dashboard } from './KpiDashboard';
@@ -63,12 +63,13 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
     <nav className="settings-list" aria-label="Settings destinations">
       {(!hostedEditor || user?.role !== 'Viewer') &&
         <a href="#/admin/settings?task=website"><strong>Website settings</strong><span>Name, navigation and footer</span></a>}
+      {liveInquiries && user?.role === 'Admin' && <a href="#/admin/numbers"><strong>Website numbers</strong><span>Update public figures and choose which reports to follow</span></a>}
       {(!hostedEditor || user?.role !== 'Viewer') &&
         <a href="#/admin/settings?task=brand"><strong>Brand and logo</strong><span>Logo files, colors, fonts and usage notes</span></a>}
       {admin && <a href="#/admin/employees?task=directory"><strong>Staff directory</strong><span>Find employees and manage their access</span></a>}
       {user && <a href="#/admin/settings?task=account"><strong>My account</strong><span>View your signed-in account or sign out</span></a>}
     </nav>
-    <details className="workspace-experiment"><summary>Mentorship hub preview</summary>
+    {!liveInquiries && <details className="workspace-experiment"><summary>Mentorship hub preview</summary>
       <p>Try the proposed hub for this session. Enrollment is closed.</p>
       <label className="check-label"><input type="checkbox" disabled={!admin} checked={state.mentorship} onChange={e => {
         if (!admin) return;
@@ -76,7 +77,7 @@ export function Settings({ website, user }: { website: boolean; user: StaffUser 
         setNotice(`Mentorship concept ${e.target.checked ? 'on' : 'off'} in memory only.`);
       }} />Enable proposed mentorship hub (demo)</label>
       <p role="status">{notice}</p><a className="cta-link" href="#/mentorship">View mentorship route</a>
-    </details>
+    </details>}
   </>;
 }
 function InquiryDelivery() {
@@ -105,8 +106,11 @@ export function Email() {
   if (liveInquiries) return <>
     <Title>Email</Title>
     <InquiryDelivery />
-    <AiDonorUpdates />
-    <ReviewedMail />
+    <details className="workspace-experiment">
+      <summary>Write or send a donor update</summary>
+      <AiDonorUpdates />
+      <ReviewedMail />
+    </details>
   </>;
   return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>;
 }

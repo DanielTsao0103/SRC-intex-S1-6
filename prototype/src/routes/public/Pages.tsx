@@ -1,7 +1,8 @@
-import { employmentContext, localPhone, useSiteNumbers } from '../../data/SiteNumbersContext';
+import { HighlightsContext, employmentContext, localPhone, useSiteNumbers } from '../../data/SiteNumbersContext';
+import { historicalLabels, type HistoricalFigure, type HistoryKey } from '../../data/siteNumbers';
 import { liveInquiries } from '../../data/inquiryApi';
 import { Marked } from '../../components/Needed';
-import type {ReactNode} from 'react';
+import { useContext, type ReactNode } from 'react';
 import {PublicResults as LiveFieldResults} from '../../field/complete/PublicResults';
 const liveResults=(pillar:string)=>import.meta.env.VITE_REQUIRE_STAFF_LOGIN!=='false'?<LiveFieldResults pillar={pillar}/>:null;
 import {LinkedCard,EditableElement,EditableImage,MediaCredit} from '../../editor/PageComposer';
@@ -57,24 +58,20 @@ function Facts({ title, items, tint, editId, photo, arches }: FactCards) {
     </div>
   </section>;
 }
-type HistoricalFigure = { metric: string; amount: number; lowerBound: boolean; month: string; source: string };
-const historicalLabels: Record<string, string> = {
-  school_fees: 'children and youth in school through school fees',
-  wash_stations: 'WASH stations built',
-  safe_water: 'people with safe water and sanitation',
-  food_support: 'widows and single mothers receiving food support',
-  local_employees: 'local employees',
-  microloans: 'microloans provided to start small businesses',
-};
-
-function ProgramHistory({ metrics }: { metrics?: string[] }) {
+function ProgramHistory({ metrics }: { metrics?: HistoryKey[] }) {
+  const reports = useContext(HighlightsContext);
   const { data, failed, retry } = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 30_000, hostedEditor || (!metrics && import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false'));
-  if (failed) return <button type="button" onClick={retry}>Retry loading historical figures</button>;
-  const figures = data?.filter(row => historicalLabels[row.metric] && (!metrics || metrics.includes(row.metric)));
-  if (!figures?.length) return null;
-  if (!metrics) return <HeadlineResults figures={figures} />;
+  const figures = (metrics ?? Object.keys(historicalLabels) as HistoryKey[]).flatMap(metric => {
+    const report = reports[metric];
+    if (report) return [{ metric, ...report, source: 'SR&C staff report' }];
+    return data?.filter(row => row.metric === metric) ?? [];
+  });
+  const retryHistory = failed && <button type="button" onClick={retry}>Retry loading historical figures</button>;
+  if (!figures.length) return retryHistory;
+  if (!metrics) return <>{retryHistory}<HeadlineResults figures={figures} /></>;
   return <details className="story-block story-tint-blue program-history">
     <summary>Historical program figures</summary>
+    {retryHistory}
     <div className="story-results">{figures.map(row => <div key={row.metric}>
       <strong>{row.amount.toLocaleString('en')}{row.lowerBound && '+'}</strong>
       <span>{historicalLabels[row.metric]}</span>
@@ -89,7 +86,7 @@ function HeadlineResults({ figures }: { figures: HistoricalFigure[] }) {
   const stations = byMetric.get('wash_stations');
   // Ivy's water card combines two measures only when they describe the same period.
   const combineWater = water && stations && water.month === stations.month && water.source === stations.source;
-  const order = ['school_fees', 'wash_stations', 'local_employees', 'food_support', 'microloans'];
+  const order: HistoryKey[] = ['school_fees', 'wash_stations', 'local_employees', 'food_support', 'microloans'];
   if (!combineWater) order.push('safe_water');
   const sharedDate = figures.every(row => row.month === figures[0].month && row.source === figures[0].source);
   const amount = (row: HistoricalFigure) => row.amount.toLocaleString('en') + (row.lowerBound ? '+' : '');
