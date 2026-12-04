@@ -1335,7 +1335,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 ## December 4 UTC — Startups page layout
 
-**Verified locally.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). Hosted verification pending.
+**Verified live.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). [Release and rollback](ai-work-log.md#2026-12-04t043845z-daniel-startups-layout-release). The [public page](https://solomonriseandcare.1-06.is404.net/#/startups) passed six viewport checks and scored 100 in the Lighthouse accessibility audit.
 
 ## December 4 UTC — Field updates and catalog
 
