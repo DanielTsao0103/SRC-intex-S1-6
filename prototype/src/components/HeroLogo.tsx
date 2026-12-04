@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-import { useContext, useEffect, useRef } from 'react';
-import { EditableElement, PreviewContext, SectionContext } from '../editor/PageComposer';
-=======
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
->>>>>>> 7b1dc8c (Keep the scrolling logo above the header fade so it stays solid)
+import { EditableElement, PreviewContext, SectionContext } from '../editor/PageComposer';
 
 const base = import.meta.env.BASE_URL;
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
@@ -38,8 +34,12 @@ function AnimatedLogo() {
   const fly = useRef<HTMLAnchorElement>(null);
   const word = useRef<HTMLImageElement>(null);
   const icon = useRef<HTMLImageElement>(null);
+  // The moving logo is placed on the page body (of whichever document we are in) so the header fade cannot cover it.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => { setHost(slot.current!.ownerDocument.body); }, []);
 
   useEffect(() => {
+    if (!host) return;
     // Preview frames have their own header and scroll position.
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;
@@ -74,13 +74,13 @@ function AnimatedLogo() {
       window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule);
       window.clearTimeout(late); if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [host]);
 
   return <>
     <div className="hero-logo-slot" ref={slot} aria-hidden="true" />
-    {createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
+    {host && createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
       <img ref={word} className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" width="1600" height="688" />
       <img ref={icon} className="hero-logo-icon" src={`${base}brand/src-logo.png`} alt="" aria-hidden="true" style={{ opacity: 0 }} />
-    </a>, document.body)}
+    </a>, host)}
   </>;
 }
