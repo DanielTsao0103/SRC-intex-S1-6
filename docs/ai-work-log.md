@@ -2594,6 +2594,12 @@ The field owner asked Codex to confirm saves and submissions in the connected ap
 
 **Verified locally.** All 29 frontend suites and 22 isolated Chromium cases passed, including first-party axe scans, preselected donor inquiries, mobile layouts, keyboard navigation, new-tab draft preservation and checkout recovery. Tests used simulated provider and submission responses. No payment was made. SR&C owns account setup and follow-up. The external Zeffy frame controls payment amounts.
 
+## 2026-12-04T01:25:40Z-daniel-inquiry-reply-review
+
+Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent reply. On `daniel/inquiry-reply-review` updated the Beanstalk inquiry, partnership, AI and reviewed mail paths, staff Email and AI controls, and integration and UI checks. See [decision](decisions.md#december-3-inquiry-confirmation-and-staff-reply), [status](status.md), [API](backend/api-contract.md), [handoff](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry) and AGENTS.md.
+
+**Verified locally.** PostgreSQL with synthetic mail capture and the React review test covered the explicit confirmation, optional form replay, privacy projection, stale approval, edits, separate preview, original recipient and concurrent Send. Typecheck and build passed. Staff see the full context because the provider receives only allowlisted signals. No new schema or provider configuration. Codex will check CI and the live release. Daniel and staff own final QA and Send.
+
 ## 2026-12-04T01:32:28Z-daniel-field-staff-access
 
 **Confirmed decision.** Daniel requested one employee login and first loads under 1 MB. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96). The [original course brief](https://intex.schuetzler.net/projects/intex-f26) specifies offline capture, staff roles and MFA without prescribing another password.

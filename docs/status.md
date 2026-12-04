@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** The existing receipt service is live. The revised subject and automatic draft queue passed local review and delivery tests. Release verification is pending.
+
 **December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
 
 **December 3 · [Donor inquiry update](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).** The release candidate leaves only Choose your path in the hero, offers direct giving above the donor form and directs gifts over US$10,000 to a donor inquiry. SR&C still needs to finish Zeffy setup.

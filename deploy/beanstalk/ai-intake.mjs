@@ -3,33 +3,45 @@ import {AI_PROMPT_VERSION,inquirySignals,validateAiOutput} from './ai-provider.m
 import {lockAiBudget,readAiBudget} from './ai-budget.mjs';
 
 const retryable=error=>error==='provider_or_format_failure'||error==='provider_incomplete'||error==='provider_http_429'||/^provider_http_5\d\d$/.test(error);
-const sourceSql=`SELECT q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,
+// The follow-up is append-only and can be submitted once. Its presence identifies the source version.
+export const partnerColumns = `p.participant_type,p.goal,p.timing,p.details,
+  (SELECT jsonb_object_agg(question_code,answer) FROM src_course.inquiry_partnership_answer
+   WHERE inquiry_id=q.inquiry_id) AS answers`;
+// Only one partnership response can exist. A later response supersedes any earlier approval.
+export const currentInputs = `(CASE WHEN pg_input_is_valid(a.output_text,'jsonb')
+    THEN coalesce(a.output_text::jsonb->>'withDetails','false') ELSE 'false' END =
+    (EXISTS(SELECT FROM src_course.inquiry_partnership form WHERE form.inquiry_id=q.inquiry_id))::text)`;
+const sourceSql=`SELECT q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,${partnerColumns},
   coalesce((SELECT array_agg(pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS pillars,
   coalesce((SELECT array_agg(support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS support
   FROM src_course.inquiry_revision original JOIN src_course.inquiry q USING(inquiry_id)
   JOIN LATERAL(SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true
+  LEFT JOIN src_course.inquiry_partnership p ON p.inquiry_id=q.inquiry_id
   WHERE original.inquiry_revision_id=$1`;
 
 // The pending ai_run is the durable work record, committed with the inquiry.
 // No new tables, credentials, personal-data copies or provider calls in intake.
-export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLimit=300,pollMs=5000,leaseMs=120000,maxAttempts=3}={}) {
+export function createAiIntake(db,{provider,enabled=false,draftReplies=true,startAt=null,monthlyLimit=300,pollMs=5000,leaseMs=120000,maxAttempts=3}={}) {
   let running=false,timer=null,inFlight=null;
   const cutover=typeof startAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/.test(startAt)&&Number.isFinite(Date.parse(startAt))?startAt:null;
   const tx=work=>db.transaction(async query=>{await query('SET LOCAL search_path=pg_catalog,src_course');return work(query);});
-  async function enqueue(query,{inquiryRevisionId}) {
+  async function enqueue(query,{inquiryRevisionId,withDetails=false,triage=null}) {
     if(!enabled)return;
-    const envelope={state:'queued',output:null,sources:[],costUsd:null,error:null,
+    const purpose=triage?'reply_draft':'triage';
+    const ref=`AI-AUTO-${triage?'REPLY-':''}${inquiryRevisionId}${withDetails?'-details':''}-v1`;
+    const envelope={state:'queued',output:null,sources:[],costUsd:null,error:null,withDetails,
+      ...(triage?{triage}:{}),
       automation:{attemptCount:0,attemptsThisMonth:0,budgetMonth:null,nextAttemptAt:null,leaseUntil:null,leaseToken:null}};
     await query(`INSERT INTO src_course.ai_run(run_ref,inquiry_revision_id,purpose,provider,model,prompt_version,input_field_allowlist,output_text,status,created_at)
-      VALUES($1,$2,'triage',$3,$4,$5,$6,$7,'draft',now()) ON CONFLICT(run_ref) DO NOTHING`,
-      [`AI-AUTO-${inquiryRevisionId}-v1`,inquiryRevisionId,provider.provider,provider.model,AI_PROMPT_VERSION,
-        JSON.stringify(['declaredType','declaredPillars','supportTypes','signals']),JSON.stringify(envelope)]);
+      VALUES($1,$2,$8,$3,$4,$5,$6,$7,'draft',now()) ON CONFLICT(run_ref) DO NOTHING`,
+      [ref,inquiryRevisionId,provider.provider,provider.model,AI_PROMPT_VERSION,
+        JSON.stringify(['declaredType','declaredPillars','supportTypes','signals','partnership',...(triage?['triage']:[])]),JSON.stringify(envelope),purpose]);
   }
   async function claim() {
     return tx(async query=>{
       await lockAiBudget(query);
       const {rows:[row]}=await query(`SELECT * FROM src_course.ai_run
-        WHERE run_ref LIKE 'AI-AUTO-%' AND purpose='triage' AND status='draft' AND (
+        WHERE run_ref LIKE 'AI-AUTO-%' AND purpose IN ('triage','reply_draft') AND status='draft' AND (
           (output_text::jsonb->>'state'='queued' AND coalesce((output_text::jsonb #>> '{automation,nextAttemptAt}')::timestamptz,'-infinity')<=clock_timestamp()) OR
           (output_text::jsonb->>'state'='generating' AND (output_text::jsonb #>> '{automation,leaseUntil}')::timestamptz<=clock_timestamp()))
         ORDER BY created_at,ai_run_id FOR UPDATE SKIP LOCKED LIMIT 1`);
@@ -37,7 +49,8 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
       const envelope=JSON.parse(row.output_text),job=envelope.automation;
       if(envelope.state==='generating'){job.costIncomplete=true;envelope.costUsd=null;}
       const {rows:[source]}=await query(sourceSql,[row.inquiry_revision_id]);
-      const sourceChanged=!source||source.archived_at||String(source.inquiry_revision_id)!==String(row.inquiry_revision_id);
+      const sourceChanged=!source||source.archived_at||String(source.inquiry_revision_id)!==String(row.inquiry_revision_id)
+        ||Boolean(source.participant_type)!==Boolean(envelope.withDetails);
       if(sourceChanged||job.attemptCount>=maxAttempts){
         envelope.state='failed';envelope.error=sourceChanged?'source_changed':'automatic_attempt_limit';
         job.leaseToken=null;job.leaseUntil=null;
@@ -56,7 +69,7 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
       job.leaseUntil=new Date(new Date(budget.now).getTime()+leaseMs).toISOString();job.nextAttemptAt=null;
       envelope.state='generating';envelope.error=null;
       await query('UPDATE src_course.ai_run SET output_text=$2,row_version=row_version+1 WHERE ai_run_id=$1',[row.ai_run_id,JSON.stringify(envelope)]);
-      return {row,envelope,projection:inquirySignals(source)};
+      return {row,envelope,projection:{...inquirySignals(source),...(envelope.triage?{triage:envelope.triage}:{})}};
     });
   }
   async function processOne() {
@@ -77,8 +90,8 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
     if(!item)return false;
     let result;
     try{
-      result=await provider.generate('triage',item.projection);
-      if(result.ok)validateAiOutput('triage',result.output);
+      result=await provider.generate(item.row.purpose,item.projection);
+      if(result.ok)validateAiOutput(item.row.purpose,result.output);
     }catch{result={ok:false,error:'provider_or_format_failure'};}
     const error=result.ok?null:typeof result.error==='string'&&/^[a-z0-9_]{1,70}$/.test(result.error)?result.error:'provider_or_format_failure';
     await tx(async query=>{
@@ -87,7 +100,8 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
       // An expired worker cannot overwrite a later attempt, review or result.
       if(current.status!=='draft'||currentEnvelope.automation?.leaseToken!==item.envelope.automation.leaseToken)return;
       const {rows:[source]}=await query(sourceSql,[current.inquiry_revision_id]);
-      const changed=!source||source.archived_at||String(source.inquiry_revision_id)!==String(current.inquiry_revision_id);
+      const changed=!source||source.archived_at||String(source.inquiry_revision_id)!==String(current.inquiry_revision_id)
+        ||Boolean(source.participant_type)!==Boolean(currentEnvelope.withDetails);
       const job=currentEnvelope.automation;
       const retry=!changed&&!result.ok&&retryable(error)&&job.attemptCount<maxAttempts;
       const now=(await query('SELECT clock_timestamp() AS now')).rows[0].now;
@@ -96,11 +110,17 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
       const usable=result.ok&&!changed;
       const reportedCost=typeof result.costUsd==='number'&&Number.isFinite(result.costUsd)&&result.costUsd>=0;
       job.costIncomplete=job.costIncomplete||!reportedCost;
-      const next={state:usable?'ready':retry?'queued':'failed',output:usable?result.output:null,sources:[],
+      const next={withDetails:Boolean(currentEnvelope.withDetails),...(currentEnvelope.triage?{triage:currentEnvelope.triage}:{}),state:usable?'ready':retry?'queued':'failed',output:usable?result.output:null,sources:[],
         costUsd:job.costIncomplete?null:(currentEnvelope.costUsd??0)+result.costUsd,
         error:changed?'source_changed':error,automation:job};
       await query(`UPDATE src_course.ai_run SET output_text=$2,status=$3,model=$4,provider=$5,row_version=row_version+1 WHERE ai_run_id=$1`,
         [current.ai_run_id,JSON.stringify(next),usable||retry?'draft':'failed',result.model??current.model,result.provider??current.provider]);
+      // Commit the draft job with triage, never with an outbound mail job.
+      if (usable && draftReplies && current.purpose==='triage') {
+        const { inquiryType, pillar, likelyValue, potentialSpam } = result.output;
+        await enqueue(query,{inquiryRevisionId:current.inquiry_revision_id,withDetails:next.withDetails,
+          triage:{inquiryType,pillar,likelyValue,potentialSpam}});
+      }
     });
     return true;
   }
@@ -114,8 +134,9 @@ export function createAiIntake(db,{provider,enabled=false,startAt=null,monthlyLi
     if(!running)return;
     clearTimeout(timer);
     timer=setTimeout(async()=>{
-      try{await runOnce();}catch{console.warn(JSON.stringify({event:'ai_intake_worker_deferred'}));}
-      finally{schedule();}
+      let more=false;
+      try{more=await runOnce();}catch{console.warn(JSON.stringify({event:'ai_intake_worker_deferred'}));}
+      finally{schedule(more?0:pollMs);}
     },delay);timer.unref();
   }
   return {enabled,enqueue,runOnce,
