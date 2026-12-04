@@ -1406,3 +1406,6 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 3 — Employee account controls
 
 **Implemented and verified locally.** [Employee account controls](handoffs/2026-12-03-employee-account-controls.md) adds verified work emails and software-token 2FA status, username/display-name editing, temporary password changes, a smaller Disable action and confirmed red Delete after disabling. Deleted employees retain their identities, inquiry ownership and audit history and are hidden by default. Scope excludes MFA rollout at Daniel's request. The separate staff-schema migration 004, scoped Cognito read/password/sign-out permission, PR checks, release and hosted read-only acceptance remain pending. [Daniel's current Trello card](https://trello.com/c/Hw6HX5b3) is In progress.
+
+
+**Employee-controls scope clarification.** Daniel chose unchanged production permissions and clarified the current goal is an accurate live-database ERD. PR #129 remains an undeployed draft, despite passing four CI jobs. Migration 004 and the proposed IAM policy were not applied. The live-schema ERD excludes both proposed tables. [Final direction](handoffs/2026-12-03-employee-account-controls.md#daniels-final-direction-current-database-erd-only).

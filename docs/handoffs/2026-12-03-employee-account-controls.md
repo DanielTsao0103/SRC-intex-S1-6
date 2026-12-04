@@ -48,3 +48,7 @@ An application rollback retains the additive tables and immutable history. Keep 
 ## Production permission approval
 
 Automatic approval review rejected `iam:PutRolePolicy` for `intex-beanstalk-ec2-role` because trusted user approval did not explicitly identify the recipient role, three actions and exact production pool. No policy was applied. The proposed `IntexStaffAccountControls` policy is checked in for review: AdminGetUser, AdminSetUserPassword and AdminUserGlobalSignOut, only on `arn:aws:cognito-idp:us-west-1:754947719325:userpool/us-west-1_L92INwxUv`. User approval for that exact change is required before retrying; do not work around the rejection. This does not authorize any employee enrollment or real password reset.
+
+## Daniel's final direction: current database ERD only
+
+Daniel chose to keep production permissions unchanged and clarified that he only needs an ERD accurate to the existing database. Staff controls remain a draft in PR #129; do not merge or deploy this code under the current direction. No Cognito policy, migration 004 or employee action was applied. All four PR checks passed at b10c66a in run 47278355108; the native browser flow passed on the integrated build. The ERD chat confirmed a read-only live catalog capture with 132 installed tables, 805 columns and 235 foreign keys, excluding the proposed staff archive/event tables. The source, tested migration and policy are retained for a future separately authorized feature task.

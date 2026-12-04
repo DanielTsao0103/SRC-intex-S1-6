@@ -3136,3 +3136,8 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:01:30Z-daniel-field-android-5
 
 **Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+
+## 2026-12-04T06:12:18Z-daniel-staff-draft-and-live-erd
+
+**Confirmed direction from Daniel · Codex · daniel/employee-account-controls.** Daniel declined the exact proposed Cognito runtime permission change and clarified he needs an ERD accurate to the existing database. Keep production permissions unchanged. PR #129 remains an undeployed draft; no owner migration or employee changes occurred. All four [CI jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47278355108) passed at b10c66a, and the final integrated native browser test passed. [Final scope](handoffs/2026-12-03-employee-account-controls.md#daniels-final-direction-current-database-erd-only). The authorized ERD coordination was explicitly told not to apply 004 and to exclude unapplied tables. The live diagram's 132 table nodes, 805 field definitions and 235 FK edges were independently compared with the captured RDS metadata and matched exactly. This supersedes the pending-approval assumption; no further IAM retry or staff release is authorized by this task.
