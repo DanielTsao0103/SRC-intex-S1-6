@@ -17,7 +17,7 @@ export function CaptureFields({ location, locating, onLocate, photos, processing
 }) {
   return <>
     <fieldset><legend>Location</legend>
-      <p>Location is captured by your phone, with your permission. Saved location stays private and is not published.</p>
+      <p>Allow your phone to capture GPS automatically. Location is required before sending and stays private.</p>
       <p role="status">{locating ? 'Finding location…' : location.status === 'captured'
         ? `Location captured · device accuracy ±${Math.round(location.accuracy)} m · ${new Date(location.capturedAt).toLocaleString()}`
         : `Location unresolved: ${location.reason}`}</p>

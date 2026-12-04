@@ -1,43 +1,562 @@
-import {useEffect,useRef,useState} from 'react';
-import {CaptureFields} from '../CaptureFields';
-import {captureLocation,compressPhoto,MAX_PHOTOS} from '../capture';
-import {draftIssues,newPerson,type Draft,type Options} from './model';
-export function EntryForm({draft,options,onChange,onSave,onReview,saving,saveLabel}:{draft:Draft;options:Options;onChange:(next:Draft)=>void;onSave:()=>void;onReview:()=>Promise<void>;saving:boolean;saveLabel:string}){
- const [finding,setFinding]=useState(false),[processing,setProcessing]=useState(false),[photoError,setPhotoError]=useState('');
- const latest=useRef(draft);latest.current=draft;
- useEffect(()=>{if(draft.location.status==='unresolved'&&draft.location.reason==='Not captured yet.')void locate();},[]);
- const set=<K extends keyof Draft>(key:K,value:Draft[K])=>onChange({...draft,[key]:value});
- async function locate(){setFinding(true);try{const location=await captureLocation();onChange({...latest.current,location});}finally{setFinding(false);}}
- async function photos(files:File[]){if(processing||!files.length)return;if(draft.photos.length+files.length>MAX_PHOTOS){setPhotoError('Keep at most four photos per entry.');return;}setProcessing(true);setPhotoError('');try{const values=[];for(const file of files)values.push(await compressPhoto(file));onChange({...latest.current,photos:[...latest.current.photos,...values],noPeople:false});}catch(error){setPhotoError(error instanceof Error?error.message:'Photo processing failed.');}finally{setProcessing(false);}}
- const number=(key:'minutes'|'count'|'employees'|'paidMinutes'|'volunteerMinutes'|'revenue'|'donations'|'grants',label:string,required=true,decimal=false)=><label>{label}<input name={key} type="number" inputMode={decimal?'decimal':'numeric'} min="0" step={decimal?'0.01':'1'} required={required} value={draft[key]} onChange={event=>set(key,event.target.value)}/></label>;
- const person=(index:number,key:string,value:unknown)=>set('people',draft.people.map((p,i)=>i===index?{...p,[key]:value}:p));
- const issues=draftIssues(draft,options);
- return <form onSubmit={event=>{event.preventDefault();onSave();}}><fieldset disabled={saving||processing}><legend>Visit or result</legend><p>You can save an unfinished entry offline. Complete the required fields before sending.</p>
- <label>Project or business and pillar<select required value={draft.target} onChange={event=>set('target',event.target.value)}><option value="">Choose a project or business</option>{options.targets.map(target=><option key={`${target.kind}:${target.id}:${target.pillar}`} value={`${target.kind}:${target.id}:${target.pillar}`}>{target.name} · {target.kind} · {target.pillar}</option>)}</select></label>
- <details><summary>Project list updates</summary><p>Last checked {new Date(options.refreshedAt).toLocaleString()}. The server rechecks it before delivery.</p></details>
- <label>Entry type<select value={draft.entryType} onChange={event=>set('entryType',event.target.value as Draft['entryType'])}><option value="visit">Visit</option><option value="people_served">People served</option><option value="business_metrics">Business metrics</option><option value="story">Story</option></select></label>
- <label>Observation date<input required type="date" value={draft.date} onChange={event=>set('date',event.target.value)}/></label>
- {draft.entryType==='visit'&&number('minutes','Visit duration in minutes (optional)',false)}
- {draft.entryType==='people_served'&&<>{number('count','Service instances')}<p>This counts distinct service events, not unique people. Repeated service to one person may count again.</p></>}
- {draft.entryType==='business_metrics'&&<>{number('employees','Paid employees at month end')}{number('paidMinutes','Paid work minutes for the month')}{number('volunteerMinutes','Volunteer minutes for the month')}{number('revenue','Monthly sales revenue',true,true)}{number('donations','Donations received in the month',true,true)}{number('grants','Grants received in the month',true,true)}<p>Enter a confirmed zero where appropriate. Staff cannot approve the current unfinished reporting month.</p>
- <label>Currency<select value={draft.currency} onChange={event=>set('currency',event.target.value)}><option>SBD</option><option>USD</option></select></label><label>Reporting month<input required type="month" value={draft.month} onChange={event=>set('month',event.target.value)}/></label><label>Revenue basis<select required value={draft.basis} onChange={event=>set('basis',event.target.value)}><option value="">Choose the source’s basis</option><option value="cash_collections">Cash collections</option><option value="recognized_sales">Recognized sales</option><option value="unconfirmed">Unconfirmed — cannot be approved yet</option></select></label></>}
- {(draft.entryType==='business_metrics'||draft.entryType==='people_served')&&<label>Source and measurement scope<textarea required maxLength={700} value={draft.source} onChange={event=>set('source',event.target.value)} placeholder="Describe the activity or reporting record, time period and how overlap was excluded."/></label>}
- <CaptureFields location={draft.location} locating={finding} onLocate={()=>void locate()} photos={draft.photos} processing={processing} photoError={photoError} onPhotos={files=>void photos(files)} onRemove={id=>set('photos',draft.photos.filter(photo=>photo.id!==id))}/>
- <label>Take a photo with the camera<input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={processing||draft.photos.length>=MAX_PHOTOS} onChange={event=>{const files=Array.from(event.target.files??[]);event.target.value='';void photos(files);}}/></label>
- {draft.photos.map((photo,index)=><label key={photo.id}>Photo {index+1} description<input maxLength={300} value={draft.photoAlts[photo.id]??''} onChange={event=>set('photoAlts',{...draft.photoAlts,[photo.id]:event.target.value})}/></label>)}
- {(draft.photos.length>0||draft.entryType==='story')&&<fieldset><legend>People and consent</legend><p>List everyone depicted or described. Record the actual wording and evidence; a checkbox alone is not public permission. An independent staff member verifies it before approval.</p>
- {draft.people.map((p,index)=><section className="person" key={p.id}><h3>Person {index+1}</h3>{(['name','giver','date','scope','policyLabel','policyText','evidenceText'] as const).map(key=><label key={key}>{({name:'Person’s name',giver:'Consent giver',date:'Consent date',scope:'Agreed scope',policyLabel:'Policy or script name/version',policyText:'Exact policy or script wording shown',evidenceText:'Recorded evidence of the grant'} as Record<string,string>)[key]}{['policyText','evidenceText'].includes(key)?<textarea maxLength={4000} value={p[key]} onChange={event=>person(index,key,event.target.value)}/>:<input type={key==='date'?'date':'text'} maxLength={key==='scope'?500:key==='policyLabel'?120:160} value={p[key]} onChange={event=>person(index,key,event.target.value)}/>}</label>)}
- {(['consented','minor','allowsStory','allowsMedia'] as const).map(key=><label className="check" key={key}><input type="checkbox" checked={p[key]} onChange={event=>person(index,key,event.target.checked)}/>{({consented:'Grant recorded',minor:'Person is a child',allowsStory:'Permission includes public story/summary',allowsMedia:'Permission includes public photo use'} as Record<string,string>)[key]}</label>)}
- {p.minor&&<><label>Guardian name<input maxLength={160} value={p.guardian} onChange={event=>person(index,'guardian',event.target.value)}/></label><label>Guardian relationship<input maxLength={160} value={p.relationship} onChange={event=>person(index,'relationship',event.target.value)}/></label><label className="check"><input type="checkbox" checked={p.guardianConsent} onChange={event=>person(index,'guardianConsent',event.target.checked)}/>Guardian consent recorded</label></>}
- <button type="button" onClick={()=>set('people',draft.people.filter((_,i)=>i!==index))}>Remove person {index+1}</button></section>)}
- <button type="button" disabled={draft.people.length>=20} onClick={()=>onChange({...draft,people:[...draft.people,newPerson()],noPeople:false})}>Add depicted person</button>
- {draft.people.length===0&&draft.entryType!=='story'&&<label className="check"><input type="checkbox" checked={draft.noPeople} onChange={event=>set('noPeople',event.target.checked)}/>I confirm no people are depicted in any attached photo.</label>}
- </fieldset>}
- <label>{draft.entryType==='story'?'Story':'Note (optional)'}<textarea maxLength={4000} rows={4} required={draft.entryType==='story'} value={draft.note} onChange={event=>set('note',event.target.value)}/></label>
- <p>Recorded by {options.displayName}. Submission and staff approval are separate steps.</p>
- {issues.length>0&&<details><summary>Before this can be queued ({issues.length})</summary><ul>{issues.map(issue=><li key={issue}>{issue}</li>)}</ul><p>Unfinished work can still be saved as a draft.</p></details>}
- <p role="status">{saveLabel}</p>
- <button className="primary" type="button" disabled={saving||processing} onClick={onSave}>Save draft on this device</button>
- <button type="button" disabled={saving||processing} onClick={()=>void onReview()}>Save and review</button>
- </fieldset></form>;
+import { useEffect, useRef, useState } from 'react';
+import { CaptureFields } from '../CaptureFields';
+import { captureLocation, compressPhoto, MAX_PHOTOS } from '../capture';
+import { draftIssues, newPerson, type Draft, type Options, type Target } from './model';
+
+const pillarNames: Record<string, string> = {
+  EDU: 'Education',
+  BASIC: 'Basic human needs',
+  JOB: 'Job creation',
+};
+
+function projectKey(target: Target) {
+  return target.kind + ':' + target.id;
+}
+
+function ProjectFields({
+  options,
+  value,
+  onChange,
+}: {
+  options: Options;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const projects = new Map(options.targets.map((target) => [projectKey(target), target]));
+  const [kind, id, pillar] = value.split(':');
+  const project = value ? kind + ':' + id : '';
+  const choices = options.targets.filter((target) => projectKey(target) === project);
+  const unavailable = value && !choices.some((target) => target.pillar === pillar) && pillar;
+
+  function chooseProject(key: string) {
+    const matches = options.targets.filter((target) => projectKey(target) === key);
+    // Keep a partial selection in an offline draft until its pillar is chosen.
+    onChange(key ? key + ':' + (matches.length === 1 ? matches[0].pillar : '') : '');
+  }
+
+  return (
+    <>
+      <label>
+        Project or business
+        <select required value={project} onChange={(event) => chooseProject(event.target.value)}>
+          <option value="">Choose a project or business</option>
+          {project && !projects.has(project) && (
+            <option disabled value={project}>
+              Previously selected item unavailable
+            </option>
+          )}
+          {Array.from(projects, ([key, target]) => (
+            <option key={key} value={key}>
+              {target.name} · {target.kind}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Pillar
+        <select
+          required
+          disabled={!choices.length}
+          value={pillar ?? ''}
+          onChange={(event) => onChange(project + ':' + event.target.value)}
+        >
+          <option value="">{project ? 'Choose a pillar' : 'Choose a project or business first'}</option>
+          {unavailable && (
+            <option disabled value={pillar}>
+              {pillarNames[pillar] ?? pillar} · unavailable
+            </option>
+          )}
+          {choices.map((target) => (
+            <option key={target.pillar} value={target.pillar}>
+              {pillarNames[target.pillar] ?? target.pillar}
+            </option>
+          ))}
+        </select>
+      </label>
+      {unavailable && (
+        <p role="alert">This assignment has changed. Choose a current project and pillar before sending.</p>
+      )}
+      {!projects.size && (
+        <p>
+          No projects or businesses are available. Connect and refresh your staff sign-in to update the list.
+        </p>
+      )}
+    </>
+  );
+}
+
+// The existing draft and reporting API store whole minutes, including confirmed zeroes.
+function WorkTime({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (minutes: string) => void;
+}) {
+  const hours = value === '' ? '' : Math.floor(Number(value) / 60);
+  const remainder = Number(value) % 60;
+  const [invalid, setInvalid] = useState(false);
+  return (
+    <div className="work-time">
+      <label>
+        {label} hours
+        <input
+          type="number"
+          required
+          min="0"
+          step="1"
+          inputMode="numeric"
+          value={hours}
+          onChange={(event) => {
+            const input = event.target.value;
+            const valid = /^\d+$/.test(input) && Number(input) * 60 + remainder <= 2147483647;
+            setInvalid(event.target.validity.badInput || (input !== '' && !valid));
+            onChange(valid ? String(Number(input) * 60 + remainder) : '');
+          }}
+        />
+      </label>
+      <label>
+        Extra minutes
+        <select
+          aria-label={label + ' extra minutes'}
+          value={remainder}
+          onChange={(event) => {
+            setInvalid(false);
+            onChange(String(Number(hours) * 60 + Number(event.target.value)));
+          }}
+        >
+          {Array.from({ length: 60 }, (_, minute) => (
+            <option key={minute} value={minute}>
+              {minute}
+            </option>
+          ))}
+        </select>
+      </label>
+      {invalid && <p role="alert">Enter whole hours and choose any extra minutes separately.</p>}
+    </div>
+  );
+}
+
+export function EntryForm({
+  draft,
+  options,
+  onChange,
+  onSave,
+  onReview,
+  saving,
+  saveLabel,
+  reviewStatus,
+}: {
+  draft: Draft;
+  options: Options;
+  onChange: (next: Draft) => void;
+  onSave: () => void;
+  onReview: () => Promise<void>;
+  saving: boolean;
+  saveLabel: string;
+  reviewStatus?: string;
+}) {
+  const [finding, setFinding] = useState(false),
+    [processing, setProcessing] = useState(false),
+    [photoError, setPhotoError] = useState('');
+  const latest = useRef(draft);
+  latest.current = draft;
+  useEffect(() => {
+    if (draft.location.status === 'unresolved' && draft.location.reason === 'Not captured yet.')
+      void locate();
+  }, []);
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => onChange({ ...draft, [key]: value });
+  async function locate() {
+    setFinding(true);
+    try {
+      const location = await captureLocation();
+      onChange({ ...latest.current, location });
+    } finally {
+      setFinding(false);
+    }
+  }
+  async function photos(files: File[]) {
+    if (processing || !files.length) return;
+    if (draft.photos.length + files.length > MAX_PHOTOS) {
+      setPhotoError('Keep at most four photos per entry.');
+      return;
+    }
+    setProcessing(true);
+    setPhotoError('');
+    try {
+      const values = [];
+      for (const file of files) values.push(await compressPhoto(file));
+      onChange({ ...latest.current, photos: [...latest.current.photos, ...values], noPeople: false });
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : 'Photo processing failed.');
+    } finally {
+      setProcessing(false);
+    }
+  }
+  const number = (
+    key: 'minutes' | 'count' | 'employees' | 'revenue' | 'donations' | 'grants',
+    label: string,
+    required = true,
+    decimal = false,
+  ) => (
+    <label>
+      {label}
+      <input
+        name={key}
+        type="number"
+        inputMode={decimal ? 'decimal' : 'numeric'}
+        min="0"
+        step={decimal ? '0.01' : '1'}
+        required={required}
+        value={draft[key]}
+        onChange={(event) => set(key, event.target.value)}
+      />
+    </label>
+  );
+  const person = (index: number, key: string, value: unknown) =>
+    set(
+      'people',
+      draft.people.map((p, i) => (i === index ? { ...p, [key]: value } : p)),
+    );
+  const issues = draftIssues(draft, options);
+  return (
+    <form
+      className="field-entry"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      <fieldset disabled={saving || processing}>
+        <legend>Visit or result</legend>
+        <p>Fields marked * are required before sending. You can save an unfinished draft offline.</p>
+        <ProjectFields options={options} value={draft.target} onChange={(value) => set('target', value)} />
+        <label>
+          Entry type
+          <select
+            required
+            value={draft.entryType}
+            onChange={(event) => set('entryType', event.target.value as Draft['entryType'])}
+          >
+            <option value="visit">Visit</option>
+            <option value="people_served">People served</option>
+            <option value="business_metrics">Business metrics</option>
+            <option value="story">Story</option>
+          </select>
+        </label>
+        <label>
+          Date
+          <input
+            required
+            type="date"
+            value={draft.date}
+            onChange={(event) => set('date', event.target.value)}
+          />
+        </label>
+        {draft.entryType === 'visit' && number('minutes', 'Visit duration in minutes (optional)', false)}
+        {draft.entryType === 'people_served' && (
+          <>
+            {number('count', 'People served')}
+            <p>Count each time someone received a service. A person served twice counts twice.</p>
+          </>
+        )}
+        {draft.entryType === 'business_metrics' && (
+          <>
+            <fieldset>
+              <legend>Monthly business metrics</legend>
+              {draft.target.startsWith('project:') && (
+                <p role="alert">Choose a business above to report monthly figures.</p>
+              )}
+              <label>
+                Reporting month
+                <input
+                  required
+                  type="month"
+                  value={draft.month}
+                  onChange={(event) => set('month', event.target.value)}
+                />
+              </label>
+              {number('employees', 'Paid employees at month end')}
+              <WorkTime
+                label="Paid work"
+                value={draft.paidMinutes}
+                onChange={(value) => set('paidMinutes', value)}
+              />
+              <WorkTime
+                label="Volunteer"
+                value={draft.volunteerMinutes}
+                onChange={(value) => set('volunteerMinutes', value)}
+              />
+              <label>
+                Currency
+                <select
+                  required
+                  value={draft.currency}
+                  onChange={(event) => set('currency', event.target.value)}
+                >
+                  <option>SBD</option>
+                  <option>USD</option>
+                </select>
+              </label>
+              {number('revenue', 'Monthly sales revenue', true, true)}
+              {number('donations', 'Donations received in the month', true, true)}
+              {number('grants', 'Grants received in the month', true, true)}
+              <p>
+                Enter a confirmed zero where appropriate. Staff cannot approve the current unfinished
+                reporting month.
+              </p>
+              <label>
+                Revenue basis
+                <select required value={draft.basis} onChange={(event) => set('basis', event.target.value)}>
+                  <option value="">Choose the source’s basis</option>
+                  <option value="cash_collections">Cash collections</option>
+                  <option value="recognized_sales">Recognized sales</option>
+                  <option value="unconfirmed">Unconfirmed — cannot be approved yet</option>
+                </select>
+              </label>
+            </fieldset>
+          </>
+        )}
+        {(draft.entryType === 'business_metrics' || draft.entryType === 'people_served') && (
+          <label>
+            Source and measurement scope
+            <textarea
+              required
+              maxLength={700}
+              value={draft.source}
+              onChange={(event) => set('source', event.target.value)}
+              placeholder="Describe the activity or reporting record, time period and how overlap was excluded."
+            />
+          </label>
+        )}
+        <CaptureFields
+          location={draft.location}
+          locating={finding}
+          onLocate={() => void locate()}
+          photos={draft.photos}
+          processing={processing}
+          photoError={photoError}
+          onPhotos={(files) => void photos(files)}
+          onRemove={(id) =>
+            set(
+              'photos',
+              draft.photos.filter((photo) => photo.id !== id),
+            )
+          }
+        />
+        <label>
+          Take a photo with the camera
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            capture="environment"
+            disabled={processing || draft.photos.length >= MAX_PHOTOS}
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? []);
+              event.target.value = '';
+              void photos(files);
+            }}
+          />
+        </label>
+        {draft.photos.map((photo, index) => (
+          <label key={photo.id}>
+            Photo {index + 1} description
+            <input
+              required
+              maxLength={300}
+              value={draft.photoAlts[photo.id] ?? ''}
+              onChange={(event) => set('photoAlts', { ...draft.photoAlts, [photo.id]: event.target.value })}
+            />
+          </label>
+        ))}
+        {(draft.photos.length > 0 || draft.entryType === 'story') && (
+          <fieldset>
+            <legend>People and consent</legend>
+            <p>
+              Add each person shown or described. Record their consent and select at least one permitted use.
+              Children need guardian consent. A second staff member verifies the evidence.
+            </p>
+            {draft.people.map((p, index) => (
+              <section className="person" key={p.id}>
+                <h3>Person {index + 1}</h3>
+                {(
+                  ['name', 'giver', 'date', 'scope', 'policyLabel', 'policyText', 'evidenceText'] as const
+                ).map((key) => (
+                  <label key={key}>
+                    {
+                      (
+                        {
+                          name: 'Person’s name',
+                          giver: 'Consent giver',
+                          date: 'Consent date',
+                          scope: 'Agreed scope',
+                          policyLabel: 'Policy or script name/version',
+                          policyText: 'Exact policy or script wording shown',
+                          evidenceText: 'Recorded evidence of the grant',
+                        } as Record<string, string>
+                      )[key]
+                    }
+                    {['policyText', 'evidenceText'].includes(key) ? (
+                      <textarea
+                        required
+                        maxLength={4000}
+                        value={p[key]}
+                        onChange={(event) => person(index, key, event.target.value)}
+                      />
+                    ) : (
+                      <input
+                        required
+                        type={key === 'date' ? 'date' : 'text'}
+                        maxLength={key === 'scope' ? 500 : key === 'policyLabel' ? 120 : 160}
+                        value={p[key]}
+                        onChange={(event) => person(index, key, event.target.value)}
+                      />
+                    )}
+                  </label>
+                ))}
+                {(['consented', 'minor', 'allowsStory', 'allowsMedia'] as const).map((key) => (
+                  <label className="check" key={key}>
+                    <input
+                      type="checkbox"
+                      required={key === 'consented'}
+                      checked={p[key]}
+                      onChange={(event) => person(index, key, event.target.checked)}
+                    />
+                    {
+                      (
+                        {
+                          consented: 'Consent recorded',
+                          minor: 'Person is a child',
+                          allowsStory: 'Permission includes public story/summary',
+                          allowsMedia: 'Permission includes public photo use',
+                        } as Record<string, string>
+                      )[key]
+                    }
+                  </label>
+                ))}
+                {p.minor && (
+                  <>
+                    <label>
+                      Guardian name
+                      <input
+                        required
+                        maxLength={160}
+                        value={p.guardian}
+                        onChange={(event) => person(index, 'guardian', event.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Guardian relationship
+                      <input
+                        required
+                        maxLength={160}
+                        value={p.relationship}
+                        onChange={(event) => person(index, 'relationship', event.target.value)}
+                      />
+                    </label>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        required
+                        checked={p.guardianConsent}
+                        onChange={(event) => person(index, 'guardianConsent', event.target.checked)}
+                      />
+                      Guardian consent recorded
+                    </label>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    set(
+                      'people',
+                      draft.people.filter((_, i) => i !== index),
+                    )
+                  }
+                >
+                  Remove person {index + 1}
+                </button>
+              </section>
+            ))}
+            <button
+              type="button"
+              disabled={draft.people.length >= 20}
+              onClick={() => onChange({ ...draft, people: [...draft.people, newPerson()], noPeople: false })}
+            >
+              Add depicted person
+            </button>
+            {draft.people.length === 0 && draft.entryType !== 'story' && (
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={draft.noPeople}
+                  onChange={(event) => set('noPeople', event.target.checked)}
+                />
+                I confirm no people are depicted in any attached photo.
+              </label>
+            )}
+          </fieldset>
+        )}
+        <label>
+          {draft.entryType === 'story' ? 'Story' : 'Note (optional)'}
+          <textarea
+            maxLength={4000}
+            rows={4}
+            required={draft.entryType === 'story'}
+            value={draft.note}
+            onChange={(event) => set('note', event.target.value)}
+          />
+        </label>
+        <fieldset>
+          <legend>Staff review</legend>
+          <p>
+            Recorded by <strong>{options.displayName}</strong>
+          </p>
+          <label>
+            Review status
+            <select disabled value={reviewStatus || ''}>
+              <option value="">Draft · pending once delivered</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </label>
+          <p>
+            {reviewStatus
+              ? 'This is the last known decision for the submitted entry. Changes need a new review.'
+              : 'A separate staff member reviews each submission. Saving a draft keeps it on this device.'}
+          </p>
+        </fieldset>
+        <details>
+          <summary>Project list updates</summary>
+          <p>
+            Last checked {new Date(options.refreshedAt).toLocaleString()}. The server rechecks it before
+            delivery.
+          </p>
+        </details>
+
+        {issues.length > 0 && (
+          <details>
+            <summary>Before this can be queued ({issues.length})</summary>
+            <ul>
+              {issues.map((issue) => (
+                <li key={issue}>{issue}</li>
+              ))}
+            </ul>
+            <p>Unfinished work can still be saved as a draft.</p>
+          </details>
+        )}
+        <p role="status">{saveLabel}</p>
+        <button className="primary" type="button" disabled={saving || processing} onClick={onSave}>
+          Save draft on this device
+        </button>
+        <button type="button" disabled={saving || processing} onClick={() => void onReview()}>
+          Save and review
+        </button>
+      </fieldset>
+    </form>
+  );
 }

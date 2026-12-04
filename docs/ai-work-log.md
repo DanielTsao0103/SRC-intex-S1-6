@@ -2554,3 +2554,13 @@ Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed respo
 **Open.** The field owner and teammate should review the three screens and check a physical Android phone, manual accessibility, and the hosted staff workflow after release. The work is on a review branch. No AWS deployment or live data changes.
 
 **Follow-up verification.** All 29 frontend suites passed. With dropped metadata and photo acknowledgments, local PostgreSQL recorded exactly ten entries, ten revisions and ten photos. The separate native script reached the main admin employee login and timed out because that production-mode page requires a provider absent from the password fixture. Its final admin assertion remains open. The independent in-app Staff review check above passed separately.
+
+## 2026-12-04T01:12:26Z-field-owner-entry-inputs
+
+**Request.** The field owner asked Codex to check the original capture fields and correct the entry screen. Branch `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), [status](status.md), [decision](decisions.md#december-3--field-entry-form-interpretation).
+
+**Original client draft.** The [course brief](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) and [PRD §5](INTEX_Team_1-06_PRD.html#requirements) list project/business, pillar, type, date, automatic GPS, conditional measures, optional images, consent per person, optional note, automatic recorder and review status. Layout is open. The connected app also requires reporting context and consent evidence. Story text uses the existing note field and is required for stories by the server. The review dropdown displays known status or explains pending review after delivery. Only an independent reviewer can decide.
+
+**Changes.** Updated EntryForm, Workspace, CaptureFields and shell.css in the field frontend and the native browser selectors. Keep partial project choices in device drafts. Existing targets and whole-minute reports remain compatible. See the form for conditional business, people, photo and guardian fields.
+
+**Verified locally.** Build passed. Desktop Chrome on disposable PostgreSQL exercised all four types at 320, 390 and 1280 CSS pixels. A missing pillar retained the draft and blocked queueing. The business entry reopened with 8 hours 35 minutes and zero volunteer hours and queued offline. Child consent fields appeared. Six Lighthouse snapshots scored 100. At 500 kbit/s and 400 ms latency the field heading appeared in 2.038 seconds with 131,852 initial bytes. The owner and teammate still need physical Android, manual accessibility and hosted review. This follow-up did not rerun the full ten-photo scenario or deploy.

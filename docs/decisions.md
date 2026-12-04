@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 · Field entry form interpretation
+
+**Original client draft and implementation choice.** The [brief’s field table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) specifies eleven data groups and input types. It leaves screen layout open. Use linked dropdowns and retain valid project/pillar pairs. The recorder sees review status, while staff decisions remain with a separate reviewer. Preserve whole minutes for existing reports and allow entry in hours with extra minutes. [Source reconciliation](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
+
 ## December 3 · Field UI scope
 
 **Confirmed direction from the field app owner.** Use their original Records, New entry and Review & send screens as navigation references. Keep the connected workflow, the existing data requirements and the review gate. **Implementation choice for review.** Use two primary destinations, show New entry on Records, and keep a separate explicit queue action after saving. [Rationale and verification](ai-work-log.md#2026-12-04t010523z-field-owner-navigation).

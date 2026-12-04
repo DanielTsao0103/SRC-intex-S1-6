@@ -132,7 +132,7 @@ export function FieldWorkspace(){
      )}</ul>}
    </details>
  </>}
- {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} draft={draft} options={options} onChange={change} onSave={()=>void saveDraft()} onReview={async()=>{if(await saveDraft())navigate('queue');}} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
+ {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} onSave={()=>void saveDraft()} onReview={async()=>{if(await saveDraft())navigate('queue');}} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
  {view==='queue'&&options&&<><h2>Review before sending</h2>
  <p>Queue each entry when it’s ready. It will send automatically when you’re signed in and online.</p>
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}

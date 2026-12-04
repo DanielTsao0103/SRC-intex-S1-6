@@ -161,3 +161,12 @@ main button { min-height: 44px; }
   .records fieldset button.primary { width: 100%; }
   .field-account .field-actions { gap: .25rem; }
 }
+
+.field-entry label:has(> :required)::before { content: "* " / ""; color: #963f1b; }
+.field-entry .work-time { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: .75rem; }
+.field-entry .work-time label { min-width: 0; align-self: end; margin-block: .25rem .75rem; }
+.field-entry select:disabled { opacity: 1; background: #edf2f7; color: #405b73; }
+.field-entry [role="alert"] { color: #873913; }
+@media (max-width: 360px) {
+  .field-entry .work-time { grid-template-columns: 1fr; gap: 0; }
+}
