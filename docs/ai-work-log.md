@@ -2728,7 +2728,7 @@ A fresh staff tab in an existing signed-in browser switched to Pending only, ope
 
 ## 2026-12-04T02:19:00Z-daniel-field-requirements-qa
 
-**Request.** Daniel Tsao asked Codex to audit the Lowbandwidth Field app against the complete supplied brief, test normal and unexpected cases, fix defects and commission three independent Q&A rounds. Branch: `codex/field-requirements-qa`. Started on `d25cf6f` and reconciled the concurrently merged [capture and sign-in work](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).
+**Request.** Daniel Tsao asked Codex to audit the Lowbandwidth Field app against the complete supplied brief, test normal and unexpected cases, fix defects and commission three independent Q&A rounds. Branch: `codex/field-requirements-qa`, [draft PR #105](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/105). Started on `d25cf6f` and reconciled the concurrently merged [capture and sign-in work](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).
 
 **Implementation for review.** The field capture form, workspace, queue and vault now protect delayed callbacks, respect the background delivery setting, avoid idle fetches, validate encrypted restores and lock locally when sign-out confirmation is lost. The field API, staff review and public result views keep cleared photo descriptions and dates with their own published facts. The staged university test adjustment preserves the merged public copy and verifies the existing discussion-only boundary. [Decision](decisions.md#december-3-field-reliability-and-public-evidence), [status](status.md#december-3-field-requirements-and-failure-path-qa), [API contract](backend/field-records-api.md) and [guide](field-app-guide.md).
 

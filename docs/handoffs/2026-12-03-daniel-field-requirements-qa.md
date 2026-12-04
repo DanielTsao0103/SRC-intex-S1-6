@@ -49,4 +49,4 @@ All three reviews were performed by a separate Codex subagent using synthetic da
 
 ## Release state
 
-The candidate uses the existing schema and reviewed deployment path. A read-only hosted check during this task returned HTTP 200 for the Field page, service worker, manifest, public results and readiness. It describes the separately deployed site at that time. See the [Field card](https://trello.com/c/2QvOHKvw) for team tracking. Daniel and the field owner own human/device acceptance and the release handoff.
+The candidate is pushed to [draft PR #105](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/105) and uses the existing schema and reviewed deployment path. A read-only hosted check during this task returned HTTP 200 for the Field page, service worker, manifest, public results and readiness. It describes the separately deployed site at that time. See the [Field card](https://trello.com/c/2QvOHKvw) for team tracking. Daniel and the field owner own human/device acceptance and the release handoff.
