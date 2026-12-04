@@ -14,7 +14,7 @@ White transparent presentation verification: production frontend/Field build pas
 
 Size balance follow-up: Daniel requested closer sizes, with the Church wordmark larger. Orchard text now uses 26px on desktop and 24px on phones (previously 15px), within a 200px slot. Church uses a 260px desktop / 246px phone slot and retains its full white transparent wordmark. Production build and Chromium 1440/390/320px plus desktop reduced-motion checks passed for image/color/transparency, the larger Church image box, text sizes, duplicate rules and no page overflow/errors. Desktop and phone screenshots inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-organization-logo-balance/`.
 
-Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Daniel authorized pushing this change live. Branch pushed to GitHub, then refreshed with current main; review checks and deployment verification are in progress. No completed merge/deployment claim yet.
+Branch: `codex/home-organization-logos`, based on refreshed `origin/main` (`52d5127`). Daniel authorized the live release; [PR #143](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/143) is merged and deployed. The release receipt below supersedes the earlier local-only and in-progress statements.
 
 ## Trello — unsynced
 
@@ -22,6 +22,19 @@ Daniel ownership verified on [Apply site styles and write photo rules](https://t
 
 Exact pending update:
 
-> Home partner-logo follow-up, December 4: Dan requested accurate organization logos. The current page lists the Church and Orchard Charities. The Church wordmark supplied by Dan is prepared locally with source attribution; staff logo replacement remains available. The supplied Church wordmark is displayed in white with a transparent background. Dan confirmed Orchard Charities has no official logo, so its plain name is intentional. Orchard’s text is enlarged to bring the two marks closer in size while keeping the Church larger. The final build and desktop/phone checks passed; no deployment has occurred. Branch: codex/home-organization-logos.
+> Home partner-logo follow-up, December 4: Dan requested accurate organization logos. The current page lists the Church and Orchard Charities. The Church wordmark supplied by Dan is prepared locally with source attribution; staff logo replacement remains available. The supplied Church wordmark is displayed in white with a transparent background. Dan confirmed Orchard Charities has no official logo, so its plain name is intentional. Orchard’s text is enlarged to bring the two marks closer in size while keeping the Church larger. PR #143 is merged and deployed to AWS. All five release jobs, exact-version readiness checks and live desktop/phone logo checks passed. Branch: codex/home-organization-logos.
 
 Posting remains pending Dan’s approval; no Trello retry was made for this clarification.
+
+
+## Live release — 2026-12-04T09:03:32Z
+
+Daniel authorized pushing the finished logo design live. [PR #143](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/143) passed all four PR jobs and merged as `2385ce5a851bf951b1135535a2c34384a0efc4d9`. Refreshed main twice and retained concurrent title, impact-map and staff-queue work; the conflicts were documentation append conflicts. The checked PR merge tree and squash-merged tree matched at `09fd50fd18ed1a0a0cbf956c53cb0d0f01a6c825`.
+
+[Run 47300700742](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47300700742) passed all five jobs and deployed `gh-2385ce5a851bf951b1135535a2c34384a0efc4d9-47300700742-1` to Elastic Beanstalk `intex-web`, `us-west-1`. It waited for the previous release and used the existing Rolling with Additional Batch policy, launching one additional instance. Final exact-version checks passed Ready / Green, database and staff readiness twice at 09:01:01 and 09:01:12 UTC. Transient Red/Yellow environment health was recorded during recovery; public database/staff probes remained ready. No configuration change, owner migration or production data write.
+
+**Live verification.** Fresh Chromium at 1440, 390 and 320px plus desktop reduced motion passed the supplied artwork, white lettering, transparent container, relative logo sizes, existing animation/duplicate rules, no errors and no overflow. Desktop and phone screenshots were inspected. Three fresh Home responses and three logo responses matched the release ZIP byte for byte. The selected PNG retained its exact supplied hash. Public website settings have no partner-image override. These are viewport checks, not physical-phone/client acceptance.
+
+**Observed availability.** HTTP sampling from 2026-12-04T08:46:23.738Z through 2026-12-04T09:01:49.531Z recorded 1389 requests across Home, readiness and public pages, 0 failures and 0 HTTP 502s. Browser startup/inquiry-navigation sampling ran 2026-12-04T08:46:25.401382+00:00 through 2026-12-04T09:01:48.778613+00:00: 144 fresh browser rounds, 0 failed rounds, no submissions. This window includes the preceding queued release and this rollout. The samples do not establish continuous uptime or independently verify steady instance count.
+
+**Evidence and recovery.** Local release ZIP, masked deployment log, JSON receipt/comparisons and screenshots are in `/Users/danieltsao/Documents/ChatGPT/Intex/output/home-logo-live-2026-12-04/`. Prior version: `gh-1bae5e603ace4fc8aa2587788b0f90a4328d2289-47300188518-1`. No rollback was used; check intervening releases before restoring a compatible version and repeat health/logo checks afterward. Deployment and live-logo verification are complete. Trello remains unsynced under the earlier approval block; no retry occurred.

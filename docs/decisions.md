@@ -1298,3 +1298,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Compact work queues release — 2026-12-04T08:54:20Z
 
 **Confirmed Daniel authorization / verified result.** Push the approved queue layout live through the existing PR/main-to-AWS workflow. PR #141 merged as `1bae5e6`; all five release jobs, stable exact-version health and authenticated live layout/count refresh passed. No schema, permission or authentication change. [Release receipt](handoffs/2026-12-04-compact-work-queues.md#verified-live-release).
+
+
+## Home logo release — December 4
+
+**Confirmed Daniel authorization / verified result.** Push the completed partner-logo design live. PR #143 merged and the existing AWS workflow deployed exact source `2385ce5` after all checks passed, with no schema, configuration or production data changes. The white transparent Church wordmark and larger Orchard text passed live viewport and artifact checks. [Release receipt and rollback](handoffs/2026-12-04-home-partner-logos.md). Earlier local-only statements are superseded; Trello posting remains unapproved and unsynced.
