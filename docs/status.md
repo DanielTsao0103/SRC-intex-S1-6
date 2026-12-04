@@ -1436,12 +1436,12 @@ Daniel selected only the white sidebar style from the older local workspace. The
 Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 columns and 235 foreign keys from a fresh read-only TLS catalog capture at 2026-12-04T05:57:13.414287Z. All schemas are included. Complete/vector/readable/editable exports and coverage checks are saved. No database or production permission changed. Unapplied PR 129 staff-control tables and optional 108 are excluded. [Daniel's completed follow-up](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) is verified in Done.
 
 
-**December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
+**December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), merged and deployed).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
 
 
 ## Admin professional review — December 3 Mountain time
 
-PR118 and PR125 are merged. Three AI professional-role reviewers graded all admin pages and verified focused refinements locally: protected drafts, retained searches, directory-first staff management, closer inquiry Save and clearer action hierarchy. All31 frontend suites and desktop/phone checks passed. [Scorecard, evidence and live release record](handoffs/2026-12-03-admin-professional-review.md). AWS and final live status are recorded in that handoff; human/device acceptance remains separate.
+PR118 and PR125 are merged. Three AI professional-role reviewers graded all admin pages and verified focused refinements locally: protected drafts, retained searches, directory-first staff management, closer inquiry Save and clearer action hierarchy. All 31 frontend suites and desktop/phone checks passed. [Scorecard, evidence and live release record](handoffs/2026-12-03-admin-professional-review.md). AWS and final live status are recorded in that handoff; human/device acceptance remains separate.
 ## ERD right-angle cleanup - 2026-12-04T06:34:20Z
 
 The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizontal/vertical connectors with sharp 90-degree bends. All 132 tables, 805 fields and 235 relationships from the existing live snapshot are retained. Geometry checks found zero diagonal connector-spine segments and zero table-interior crossings; rendered PDF and browser checks passed. Daniel's matching Trello card was updated and verified. Presentation only; no database or permission changes.
@@ -1453,3 +1453,8 @@ December 3 Mountain time. The web app copy and tab title use SR&C branding and d
 ## ERD second QA and cleanup - 2026-12-04T06:46:52Z
 
 Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-area table positions, sharp orthogonal routes, crossing halos, R IDs and exact single-relationship tracing. Same captured 132 tables, 805 fields and 235 FKs, with zero table/connector collisions. Full vector PDF, SVG, 6000px PNG and viewer saved; desktop/mobile/keyboard checks passed. [Work log](ai-work-log.md#2026-12-04t064652z-daniel-erd-second-qa) records evidence and limits. Daniel's Trello card is saved and verified in Done. Documentation only; no database, permission or app changes.
+
+
+## Admin refinement release — 2026-12-04T07:05:14Z
+
+PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. All five release jobs and two stable health/database/staff checks passed. Live combined inquiry status/owner persistence and restoration passed. NordVPN blocks the KPI sample API in the connected Chrome profile; Daniel has browser control to review its warning, and live chart/refinement spot checks remain pending. [Receipt, all 17 page grades and limits](handoffs/2026-12-03-admin-professional-review.md). No security bypass, outgoing email or migration. Trello remains unsynced.
