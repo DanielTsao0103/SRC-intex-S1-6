@@ -1013,3 +1013,5 @@ html:has(.public-site) { scroll-padding-top: 100px; }
   .hero-description { animation-delay: 60ms; }
   .hero-wordmark { animation-delay: 100ms; }
 }
+
+@media (max-width: 760px) { .public-site .hero-logo-slot { display: none; } }
