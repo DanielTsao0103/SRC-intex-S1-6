@@ -126,7 +126,7 @@
 .accountability-figure dd { margin: 0; color: #e3edf9; }
 .accountability-figure .accountability-value { order: -1; font-size: 26px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
 .accountability-grid p { color: #b8c9df; font-size: 15px; }
-.accountability-section .content-note { color: #b8c9df; }
+.accountability-section .content-note { color: #b8c9df; margin-inline: auto; text-align: center; }
 .band-involve { padding-top: 160px; }
 .band-involve .section-heading .section-kicker { display: none; }
 .involve-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1152px; margin: auto; }
