@@ -3120,3 +3120,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Confirmed decision · Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested merging the [homepage figures and Admin controls](handoffs/2026-12-03-report-impact.md#homepage-figures) into main, deploying to AWS and verifying the three numbers and editing flow. Merged current main locally, preserving Startups, Brand and logo, shared headers and the photo register. Updated the optional impact migration reference to 108. No migration or sample import is part of this release.
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
+
+## 2026-12-04T05:59:24Z-daniel-field-android-4
+
+**Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
