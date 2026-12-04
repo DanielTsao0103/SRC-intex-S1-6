@@ -158,3 +158,4 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel rejected the Startups redesign in PR #116 and asked to refine the previous page. Start from Ivy’s PR #114, preserve its layout and copy, and compare the original and revised page at phone and desktop widths before release.
 
 - 2026-12-03 — Daniel wants database-backed dummy KPI figures for demonstration: actual/projected funding as a line chart, net burn as dollars, runway in months, and no manually entered estimate fields. Clearly label samples and keep them separate from operational receipts, inquiries and public impact.
+- 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.

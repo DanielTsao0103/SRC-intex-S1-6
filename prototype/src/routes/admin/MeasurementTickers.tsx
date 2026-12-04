@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import type { InquirySummary } from '../../data/inquiryApi';
 import { InquiryCharts } from './InquiryCharts';
-import { PublicTickerPublication } from './PublicTickerPublication';
 
 export type MonthlyFunding = { currency: string; month: string; grossAmount: string; projectedAmount: string };
 export type KpiSnapshot = {
@@ -116,7 +115,6 @@ export function MeasurementTickers() {
     <InquiryCharts counts={data.inquirySummary} sample />
     <section className="kpi-panel kpi-donations" aria-labelledby="measurement-tickers-title"><FinancialOverview data={data} />
       <p>Sample snapshot saved <time dateTime={data.asOf}>{new Date(data.asOf).toLocaleString()}</time></p>
-      <PublicTickerPublication />
     </section>
   </>;
 }

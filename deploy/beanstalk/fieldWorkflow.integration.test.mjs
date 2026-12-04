@@ -132,6 +132,9 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.equal(results.asOf,'2026-12-01');
   assert.equal(results.serviceAsOf,'2026-11-30');assert.equal(results.employeeMonth,'2026-11-01');
+  await call('GET','/field/consent-photos',owner,undefined,403);
+  const photoInbox = (await (await call('GET','/field/consent-photos',reviewer)).json()).photos;
+  assert.ok(records.every(row=>photoInbox.some(photo=>photo.id==='field-'+row.capture.photos[0].mediaId && photo.decision==='approved')));
   assert.ok(results.entries.every(entry=>entry.photoDescription==='Public description of a synthetic color swatch.'));
   assert.ok(!JSON.stringify(results).includes('A generated solid blue test square'),'Private capture descriptions stay private');assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
   assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7', totalServices: '18', asOf: '2026-12-01', sample: false,

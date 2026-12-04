@@ -3,12 +3,27 @@
 **December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
 
 ## Mobile menu release authorized
+**Field Android · Test 8 passed for automatic sending.** Daniel reported that all entries queued offline sent on reconnect. Staff-side reconciliation remains open. [Test log](ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).
 
-Daniel authorized merge/deployment of PR #122 after the local QA pass. His website QA Trello card #76 is now updated and its existing status preserved. PR checks on current main and live release verification are next. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+**Field Android · Test 7 passed.** Daniel confirmed the pending queue survived closing and reopening offline. Reconnect delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).
 
-## December 3 Mountain time · Mobile homepage navigation
+**Field Android · Test 6 passed.** Daniel confirmed one entry queued offline while the other drafts stayed unchanged. Delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
 
-**Verified locally; release pending.** The animated Home logo covered the dropdown. The review branch raises the open menu above it and preserves scrollable full-size items on short screens. Both Chromium and WebKit passed eight viewports and four scroll positions; ten public routes passed at 320/390 px in both engines. All 29 frontend suites passed. Daniel excluded deployment. Trello access was rejected by automatic approval review and its pending update is unsynced. [QA and exact writeback](handoffs/2026-12-03-mobile-homepage-qa.md).
+**Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
+
+**Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
+
+**Field Android · 3E passed.** Daniel reported the incomplete draft saved and reopened as expected. Follow-up after testing: return to Records on successful Save to edit later. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
+**Field Android · Test 3D.** Daniel confirmed submission was blocked with a blank photo description. Next is 3E, saving and reopening an incomplete draft. [Test log](ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
+
+**Field Android · Test 3C · December 4 UTC.** Daniel reported that Notes accepted the test characters but indentation was off and typing pauses repeatedly caused focus loss. Next is 3D. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+**Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
+## Mobile menu fix deployed · December 3 Mountain time
+
+**Verified live.** [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122) merged at `a989ab2`; [run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) deployed the exact version to intex-web and passed two Ready/Green checks with database and staff ready. Live Chromium/WebKit passed 16 viewport combinations at four scroll positions and 40 public-page checks. The open menu stays above the animated logo and keeps scrollable full-size items on short screens. Daniel's [QA card #76](https://trello.com/c/7wWd6kNf) is synchronized. This supersedes the earlier local-only release hold and Trello block. Physical-phone and screen-reader checks remain open. [Release, monitoring and rollback record](handoffs/2026-12-03-mobile-homepage-qa.md).
 
 ## December 4 UTC · Website editor controls
 
@@ -1206,6 +1221,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **December 4 UTC · Verified on AWS.** [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) merged as `ed26d6b`. The later Startups styling build carried the inquiry changes to production. [All five release jobs passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47265869378). The signed-in Admin inbox showed Replied and its matching date in detail. Original submission opened expanded, and the test inquiry showed the note-claim guidance. [Version, live checks and rollback](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release).
 
+**December 4 UTC · Verified end to end on production.** A temporary Editor claimed a dummy inquiry by adding a note, moving New to Contacted. The first reply reached provider acceptance and updated the open detail and the inbox date automatically. Assigned-to-another access was denied. [Test evidence and cleanup status](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test).
+
+**December 4 UTC · Test cleanup verified.** The synthetic record is archived with its reply history intact, and the temporary Editor was disabled and signed out. [Cleanup receipt](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup).
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
@@ -1333,6 +1352,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) and [Admin](https://solomonriseandcare.1-06.is404.net/#/admin/startups). Codex published the original six entries through Daniel’s Admin session. Reload and anonymous readback confirmed version 1. See the [release and rollback](ai-work-log.md#2026-12-04t034543z-daniel-ivy-startups-release) and [staff workflow](handoffs/2026-12-03-sr-c-startups.md).
 
+## Image consent review and uploads
+
+**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+
 ## Website photo source tracking under review
 
 December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. The production database and private import are verified. The pending app release pairs the Admin register with a public credit for each team-supplied file.
@@ -1384,3 +1407,11 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## Field direct name release
 
 **Verified result, December 4 UTC.** [PR #121](ai-work-log.md#2026-12-04t052700z-daniel-field-direct-live) shipped to [Field](https://solomonriseandcare.1-06.is404.net/field/). New entry begins with Project name. Record for switches to Business. Desktop Chrome passed two offline reloads after deployment. Physical Android remains unverified.
+
+## December 4 UTC — Website KPI controls
+
+**Verified locally.** Admins can search 37 figures, edit individual facts and choose automatic or dated manual reporting for 10 program measures. Checked the dashboard, an open visitor tab, cross-page updates, simultaneous edits, mobile layouts and accessibility. Daniel owns review and the release decision. [Procedure, testing and limits](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
+
+**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.

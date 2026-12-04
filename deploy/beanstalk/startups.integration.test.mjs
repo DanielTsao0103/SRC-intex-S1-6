@@ -71,6 +71,13 @@ test('startup profiles, photo clearance, permissions and conflicting edits', asy
     { published: true, source: '' }, { published: true, asOf: '' }]) {
     assert.equal((await save({ ...create, profile: { ...profile, ...invalid } })).status, 422);
   }
+  // The shared picker must keep a new upload out of Startups until an Admin reviews it.
+  assert.equal((await save(create)).status, 422);
+  assert.equal((await photo(picture)).status, 404);
+  assert.equal((await request('/consents/photos/' + picture, admin, {
+    version: 0, decision: 'approved',
+    review: { roster: 'none', subjects: [], rights: 'Synthetic fixture', expires: '', notes: '', checked: true, safe: true },
+  })).status, 200);
   assert.equal((await save({ initialize: true, version: 0 })).status, 200);
   assert.equal((await visitors()).length, 6);
   assert.equal((await save({ initialize: true, version: 0 })).status, 409);

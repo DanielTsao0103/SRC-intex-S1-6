@@ -2906,9 +2906,25 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 **Limits and recovery.** Editing, moving a link between two pages, publishing each draft and withdrawing a pillar file used disposable PostgreSQL and synthetic content. The deployed Home draft was left private. Physical phones and a new staff publication on production were outside this check. If rollback is needed, inspect revisions using new header or crop fields before restoring the previous healthy version `gh-217a7db4ff66484b18567e28d8ee0d65b6b7a66f-47257109084-1`. Earlier validators may reject newer document fields. Keep revisions and withdrawal records intact.
 
+## 2026-12-04T03:28:57Z-daniel-photo-screening
+
+**Daniel / Codex · daniel/admin-photo-screening · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel requested one upload, screening and consent workflow for groups with examples on every photo. [Decision](decisions.md) and [requirement](prototype/requirements-inventory.md) distinguish the reported blanket permission from individual releases. The team must confirm local safeguarding and legal requirements.
+
+**Implementation.** Local commit `3e95681` integrates the [source register](handoffs/2026-12-03-website-photo-register.md) with the gallery, PhotoRelease, shared photoConsent rules, private Beanstalk revisions, editor publication checks and Field evidence. Examples are view-only and isolated to prevent accidental approval. See the [API](backend/api-contract.md) and [walkthrough, tests and pending card text](handoffs/2026-12-04-photo-screening.md).
+
+**Verified result.** PostgreSQL 16, 38 backend checks, 30 frontend suites, 20 example previews, two-guardian save and reload, mobile layout, publication and source withdrawal passed locally. [Status](status.md) remains local and unsynced. Daniel and the team own review, deployment, hosted verification and external cache removal. Automatic approval review blocked the Trello save.
+
 ## 2026-12-04T03:30:29Z-seth-public-photo-credits-and-admin-register
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
+
+## 2026-12-04T03:30:38Z-daniel-website-kpi-controls
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested automatic and manual website figures plus a walkthrough and simpler staff experience. The [implementation decision](decisions.md#december-4-utc--website-kpi-controls) and [requirements](prototype/requirements-inventory.md#f-admin-crm-cms-and-consent) keep the KPI and the dated public statement distinct. Changes span the Beanstalk numbers router and integration test, prototype data and layout, Home and Impact templates, admin routes and styles, and the browser publication check.
+
+**Verified locally.** [Procedure and test evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) · [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted acceptance. Automatic approval review blocked access to the private [candidate Trello card](https://trello.com/c/HgSxLqlB). Verify ownership before posting this pending update.
+
+> Dec 3. I tested the new Website numbers page locally. Staff can find a number, preview a change and switch back to automatic updates. The same total appeared on the dashboard and Home. I checked all ten admin screens on desktop and phone sizes. Next we need team review and a check on the hosted site.
 
 ## 2026-12-04T03:41:31Z-seth-photo-register-release-approval
 
@@ -3030,6 +3046,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
 
+## 2026-12-04T05:13:53Z-daniel-homepage-figures
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel’s screenshot showed three captions without numbers. He requested a number above each one. The [implementation choice](decisions.md#december-4-utc--website-kpi-controls) extends the local KPI controls in `0ef901a`. Home, Cirro styles, the shared site numbers module, CMS import, Admin dashboard and Website numbers preview now pair each available value with the correct measure. [PUB03 evidence](prototype/requirements-inventory.md) and AGENTS.md capture the correction.
+
+**Verified locally.** The [handoff and browser regression](handoffs/2026-12-03-report-impact.md#homepage-figures) cover four viewport widths, two PostgreSQL fixtures, manual publication and restoration, a simulated zero and the import check. [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted checks. No shared data or deployment changed.
+
 ## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
 
 **Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
@@ -3071,3 +3093,86 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified results.** TypeScript, 31 frontend suites on the final patch, all 13 CRUD checks on a fresh disposable PostgreSQL 18 database, and Chromium at 1440/390/320 CSS pixels. The database test changed a saved amount and read it back through the API, verified repeated initialization preserved it and checked that sample storage changed no operational financial/inquiry counts or publications. Final responsive frontend/browser rerun passed. No schema migration, production data access, outgoing message or AWS operation.
 
 **Review handoff.** Commit `5101510` is pushed in [PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125). **Remaining.** Review and deployment plus hosted/human acceptance. The earlier private-card approval block still prevents Trello sync; no retry or mutation, exact pending update in the handoff. Daniel/team owns review and live acceptance.
+## 2026-12-04T05:45:15Z-daniel-field-android-3ab
+
+**Daniel’s test report · Codex · main.** Daniel confirmed 3A passed and all 3B cases behaved as expected except the misleading whole-number message for `999999999999`. The value was rejected. No independent reproduction or maximum confirmed. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel will continue with 3C. Defer wording changes until testing finishes, then check the actual count limit before choosing the message. Documentation only, no app change. Verified the diff and links.
+
+## 2026-12-04T05:46:54Z-daniel-mobile-menu-live
+
+**Owner/request/tool/branch.** Daniel explicitly authorized updating his Trello card, then merging and deploying the mobile fix. Codex synchronized concurrent team source, resolved append-only log conflicts by retaining both records, verified the eight-line CSS delta and used `daniel/mobile-homepage-qa` for [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122). This documentation-only receipt is on `daniel/mobile-release-record` from current main `273d9f4`.
+
+**Verified release.** All four PR gates passed at `f902d78`; the synchronized local browser matrix passed all 16 cases. PR #122 merged as `a989ab2`. [Run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) passed frontend, PostgreSQL, ZIP and packaged-startup gates, then deployed `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. Exact-version Ready/Green, database and staff readiness passed twice at 05:43:49/05:44:00 UTC; AWS plugin readback confirmed the version and health. No migration or production content writes. [Current status](status.md#mobile-menu-fix-deployed--december-3-mountain-time) · [Decision](decisions.md#mobile-menu-release-completed--december-4-utc) · [Full handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Live verification.** Normal visitor requests passed 16 Chromium/WebKit viewport combinations and 40 public-page combinations. Monitoring captured 1,476 HTTP samples and 172 browser rounds without sampled failures from 05:27:44.877 to 05:44:15.136 UTC; the own-release interval contains 633 HTTP samples and 74 browser rounds. Earlier queued releases are included only in the wider count. No continuous-availability guarantee or physical-device, screen-reader, full WCAG or slow-3G certification. Evidence files remain in Daniel's `output/mobile-homepage-release-2026-12-03/`.
+
+**Trello and recovery.** Verified Daniel owns [QA card #76](https://trello.com/c/7wWd6kNf); pre-release and final live comments saved successfully. Existing acceptance status and membership preserved. Previous access block resolved. The preflight rollback version is `gh-43964edc305620036c9a51c3d7b1a4fdaa17cd49-47273340624-1`; check for later deployments before any recovery. No rollback performed. No remaining release action; physical-device and human accessibility acceptance stay with Daniel/team.
+
+## 2026-12-04T05:50:51Z-daniel-field-android-3c
+
+**Daniel’s Android report · Codex · main.** Test 3C accepted unusual characters. Indentation looked wrong and Notes repeatedly lost focus after typing paused. Daniel had to tap again to resume. Neither issue independently reproduced. Cause unknown. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel continues with 3D before any fixes. After testing, investigate focus loss and indentation separately. Documentation only. Checked diff and relative links.
+
+## 2026-12-04T05:51:56Z-daniel-field-android-3d
+
+**Daniel’s Android report · Codex · main.** 3D passed the submission-blocking check with a blank photo description. No independent reproduction or confirmation of the specific validation message. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel continues with 3E under the existing [testing-first decision](decisions.md). Documentation only. Checked diff and links.
+
+## 2026-12-04T05:52:55Z-seth-live-inquiry-e2e
+
+**Request and scope.** Seth authorized Codex to use one synthetic inquiry, a temporary Editor account and a test email on the live SR&C site. Seth performed the MFA setup. The scenario checks the workflow shipped in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113).
+
+**Verified result.** In separate signed-in Editor and Admin sessions, the Editor opened the unassigned test, claimed it through an internal note, moved it to Contacted and retained access. The note left Replied at No. The reviewed test reply was accepted by the provider and the detail updated without a reload. The inbox displayed Yes with the matching date. Admin reassignment removed both Editor inbox and direct-link access. The [verification handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test) and [status](status.md#december-3--staff-inquiry-workflow) record the evidence and limits. Inbox delivery was not checked. The synthetic record and Editor account remain available pending separate cleanup authorization.
+
+## 2026-12-04T05:53:50Z-daniel-field-android-3e
+
+**Daniel’s test report · Codex · main.** Android 3E draft preservation passed as reported. No independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md). Daniel requested listing automatic return to Records after successful explicit Save to edit later for after testing. No navigation change implemented. Checked documentation diff and links.
+
+## 2026-12-04T05:54:57Z-seth-live-inquiry-test-cleanup
+
+**Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
+
+## 2026-12-04T05:54:58Z-daniel-homepage-numbers-release
+
+**Confirmed decision · Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested merging the [homepage figures and Admin controls](handoffs/2026-12-03-report-impact.md#homepage-figures) into main, deploying to AWS and verifying the three numbers and editing flow. Merged current main locally, preserving Startups, Brand and logo, shared headers and the photo register. Updated the optional impact migration reference to 108. No migration or sample import is part of this release.
+
+**Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
+
+## 2026-12-04T05:57:59Z-daniel-image-consent-release
+
+**Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
+
+**Verified result before release.** Reapplied the gallery, private revision storage and publication checks on top of the merged register and current Startups code. Retained public credit checks and added a pending-upload rejection to Startups. The existing 107 migration is unchanged. Local PostgreSQL passed all 42 feature checks. The pre-release environment was Ready and Green on `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. None of the 14 published page responses or the Startups feed referenced a staff photo upload. GitHub checks, AWS rollout and authenticated readback follow separately.
+
+## 2026-12-04T05:59:24Z-daniel-field-android-4
+
+**Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:01:30Z-daniel-field-android-5
+
+**Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:05:07Z-daniel-field-android-6
+
+**Daniel’s report · Codex · main.** Android Test 6 passed. One completed test entry queued offline without affecting other drafts. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun or delivery claim. **Assistant proposal.** Daniel to compare the pending count and entry after closing and reopening offline, without queueing again. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:09Z-daniel-field-android-7
+
+**Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:08:31Z-daniel-field-android-8
+
+**Daniel’s report · Codex · main.** Android Test 8 automatic delivery passed as reported. All offline-queued entries sent on reconnect. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to compare each submitted version with Staff review for duplicates, completeness and absence of draft-only entries. No production records inspected or changed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:00:00Z-ivy-logo-fill
+
+**Confirmed request.** Ivy asked, on branch `ivy/mobile-header-space`, for white inside the hibiscus letters instead of see-through on every page, then for the white footer logo with no background. Claude (Sonnet 5.5, Claude Code) made the change.
+
+**Finding.** The live header logo is an uploaded copy of the solid-icon file whose SR&C letters are cut out, so the page behind the header showed through. The hero logo (`brand/src-logo.png`) already has white letters. The footer upload is the plain flower with the wordmark, so it has no letter cut-outs.
+
+**Change.** `prototype/src/components/filledLogo.ts` fills enclosed cut-outs larger than 0.15% of the image with white at runtime, caching the result; `Layout.tsx` uses it for the header and footer logos, so it also covers later uploads. `sitePictures.css` renders the footer logo all white (`brightness(0) invert(1)`) at 220 px with no box. No database or uploaded file changed.
+
+**Verified locally.** TypeScript and `npm run verify` passed before the footer style; build and TypeScript passed after it. The fill was rendered on the solid-icon and full-logo files over navy in a test browser. Not yet checked on the live site, which needs a deploy.
+
+**Next.** Push to main to deploy, then check the header on a gradient section and the footer on the live site.

@@ -38,21 +38,6 @@ const validId = value => typeof value === 'string' && /^[1-9][0-9]{0,18}$/.test(
 
 export function registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection }) {
   const roles = ['Admin'];
-  // Independent of grant withdrawal so an older database cannot block an urgent takedown.
-  router.get('/consents/photos', secure, requireStaff({ roles }), wrap(async (_req, res) => {
-    const { rows } = await db.query(`
-      SELECT r.image_key AS id, r.name, r.source_name AS source, r.imported_by AS "importedBy",
-             r.git_commit AS "gitCommit", r.sha256, r.credit, r.license_name AS license,
-             r.source_url AS "sourceUrl", r.reported_by AS "reportedBy", r.reported_on::text AS "reportedOn",
-             r.rights_basis AS basis, r.withdrawn_at AS "withdrawnAt", r.uploaded_at AS "uploadedAt",
-             r.permission_ref AS "permissionRef", r.location,
-             CASE WHEN $1 THEN p.practice_ref END AS "practiceRef"
-        FROM src_course.website_photo_register r
-        LEFT JOIN src_course.website_photo_practice p USING (image_key)
-       ORDER BY r.uploaded_at DESC NULLS LAST, r.image_key`, [practiceEnabled]);
-    res.json({ photos: rows });
-  }));
-
   router.get('/consents', secure, requireStaff({ roles }), wrap(async (req, res) => {
     const before = req.query.before ?? null;
     if (before !== null && !validId(before)) return fail(res, 422, 'validation');

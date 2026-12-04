@@ -1,5 +1,5 @@
-import { islandContext, useSiteNumbers } from '../../data/SiteNumbersContext';
-import { originalNumbers } from '../../data/siteNumbers';
+import { HighlightsContext, islandContext, useSiteNumbers } from '../../data/SiteNumbersContext';
+import { homepageAlternative, originalHistory, originalNumbers, type HistoricalFigure, type ProgramFigures, type Highlight } from '../../data/siteNumbers';
 import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
@@ -31,11 +31,11 @@ const programFigures = [
   { key: 'basicNeedsServices', label: 'Recorded basic-needs service instances', empty: 'No released basic-needs service counts yet.' },
   { key: 'paidEmployees', label: 'Paid employees at reporting businesses', empty: 'No released paid employee counts yet.' },
 ] as const;
-type ProgramFigureKey = (typeof programFigures)[number]['key'];
-type ProgramFigures = Record<ProgramFigureKey, string | null> &
-  Partial<Record<'educationServicesAsOf' | 'basicNeedsServicesAsOf' | 'paidEmployeesAsOf', string | null>> & {
-  totalServices: string | null; sample: boolean; asOf: string | null;
-};
+function StaffFigure({ report }: { report: Highlight }) {
+  return <>{report.amount.toLocaleString('en')}{report.lowerBound && '+'}
+    <small className="content-note"> SR&amp;C report · <time dateTime={report.month}>{report.month}</time></small>
+  </>;
+}
 const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, sample: false, asOf: null };
 const questions = (live: boolean, founded: number) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in ' + founded + ' by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
@@ -108,6 +108,22 @@ function AccountabilitySection() {
   const picture = pictureFor('accountability-background');
   const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures?preview=1', 30_000, hostedEditor);
   const data = hostedEditor ? snapshot : emptyProgramFigures;
+  const reports = useContext(HighlightsContext);
+  const history = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 30_000, hostedEditor);
+  const figures = programFigures.map(({ key, label, empty }) => {
+    const report = reports[key];
+    if (report) return { key, label, value: report.amount.toLocaleString('en') + (report.lowerBound ? '+' : ''),
+      date: report.month, source: 'SR&C staff report' };
+    const prior = homepageAlternative(key, data, hostedEditor ? history.data : originalHistory, reports);
+    if (prior) return { key, label: prior.label, value: prior.value, date: prior.month, source: prior.source };
+    const raw = data?.[key];
+    const date = data?.[`${key}AsOf`];
+    const waiting = hostedEditor && !history.data && !history.failed;
+    return { key, label, value: raw != null && /^\d+$/.test(raw) ? BigInt(raw).toLocaleString('en') : null,
+      date: key === 'paidEmployees' ? date?.slice(0, 7) : date, source: 'Field reports',
+      empty: failed || history.failed ? 'Results unavailable' : waiting ? 'Loading…' : empty };
+  });
+  const needsHistory = history.failed && figures.some(figure => figure.value === null);
   return <section className="accountability-section" aria-label="Program results">
     <DeferredPhoto {...pictureProps('accountability-background', 'Accountability background', picture, 'island-coast')}
       className="landscape" width={1800} height={1200} decoding="async" />
@@ -119,27 +135,26 @@ function AccountabilitySection() {
       <EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement>
     </Reveal>
     {data?.sample && <p className="impact-sample">Sample data · Fictional reports and counts for demonstration</p>}
-    {data?.totalServices != null && <p className="impact-total"><strong>{BigInt(data.totalServices).toLocaleString('en')}</strong> times people received help across all programs</p>}
-    {failed ? <div className="accountability-grid">
+    {reports.totalServices ? <p className="impact-total"><strong><StaffFigure report={reports.totalServices} /></strong> times people received help across all programs</p>
+      : data?.totalServices != null && <p className="impact-total"><strong>{BigInt(data.totalServices).toLocaleString('en')}</strong> times people received help across all programs</p>}
+    {failed && <div>
       <p role="status">Program results are unavailable.</p>
       <button type="button" className="pill pill-white" onClick={retry}>Retry loading program results</button>
-    </div> : !data ? <div className="accountability-grid"><p role="status">Loading program results…</p></div>
-      : <dl className="accountability-grid">{programFigures.map(({ key, label, empty }) => {
-        const raw = data[key];
-        const value = typeof raw === 'string' && /^\d+$/.test(raw) ? raw : null;
-        const date = data[`${key}AsOf`];
-        return <div key={key} className="accountability-figure">
+    </div>}
+    {!data && !failed ? <div className="accountability-grid"><p role="status">Loading program results…</p></div>
+      : <dl className="accountability-grid">{figures.map(({ key, label, value, date, source, empty }) =>
+        <div key={key} className="accountability-figure">
           <dt>{label}</dt>
-          <dd className={value === null ? undefined : 'accountability-value'}>
-            {value === null ? empty : BigInt(value).toLocaleString('en')}
-            {value !== null && date && <small className="content-note">
-              {' '}{key === 'paidEmployees' ? 'Latest reporting month' : 'As of'}{' '}
-              <time dateTime={key === 'paidEmployees' ? date.slice(0, 7) : date}>{key === 'paidEmployees' ? date.slice(0, 7) : date}</time>
-            </small>}
-          </dd>
-        </div>;
-      })}</dl>}
-    {data && <p className="content-note">{data.asOf && <>As of {data.asOf}. </>}Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
+          <dd className={value === null ? undefined : 'accountability-value'}>{value ?? empty}</dd>
+          {value !== null && date && <dd className="accountability-date">{source} · <time dateTime={date}>
+            {new Date(date.length === 7 ? date + '-01' : date).toLocaleDateString('en', {
+              month: 'long', year: 'numeric', day: date.length === 7 ? undefined : 'numeric', timeZone: 'UTC',
+            })}</time></dd>}
+        </div>
+      )}</dl>}
+    {needsHistory && <button type="button" className="pill pill-white" onClick={history.retry}>Retry loading impact reports</button>}
+    {(data?.totalServices != null || programFigures.some(({ key }) => data?.[key] != null && !reports[key])) &&
+      <p className="content-note">{data?.asOf && <>Field reports as of {data.asOf}. </>}Service counts can include repeat services. Field employee counts use the latest released month-end report for each business.</p>}
     <p className="content-note"><a href="#/impact">See the impact map</a></p>
     {picture && <p className="content-note">{pictureCredit(picture)}</p>}
   </section>;

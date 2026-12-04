@@ -1,7 +1,8 @@
 import { createContext, useContext } from 'react';
-import { originalNumbers, type SiteNumbers } from './siteNumbers';
+import { originalNumbers, type Highlights, type SiteNumbers } from './siteNumbers';
 
 export const SiteNumbersContext = createContext<SiteNumbers>(originalNumbers);
+export const HighlightsContext = createContext<Highlights>({});
 export function useSiteNumbers() {
   return useContext(SiteNumbersContext);
 }

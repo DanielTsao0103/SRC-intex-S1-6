@@ -5,6 +5,7 @@ import { useDemoState } from '../../demo/state';
 import { InquiryCharts } from './InquiryCharts';
 import { liveInquiries } from '../../data/inquiryApi';
 import { InquiryCounts } from './InquiryCounts';
+import { WebsiteKpis } from './SiteNumberPublication';
 import { Title } from './shared';
 import './kpi.css';
 
@@ -17,8 +18,8 @@ export function KpiDashboard() {
   const demo = useDemoState();
   const sample = liveInquiries && currentUser()?.role === 'Admin';
   return <div className="kpi-dashboard"><div className="kpi-snapshot">
-    <Title>KPI dashboard</Title>
-    {sample ? <MeasurementTickers /> : <>
+    <div className="workspace-heading"><Title>KPI dashboard</Title>{sample && <a href="#/admin/numbers">Website numbers →</a>}</div>
+    {sample ? <><MeasurementTickers /><WebsiteKpis /></> : <>
       <InquiryCounts autoRefresh>{counts => <InquiryCharts counts={counts} />}</InquiryCounts>
       {!liveInquiries && demo.role === 'Admin' && <section className="kpi-panel kpi-donations"><FinancialOverview demo /></section>}
     </>}
