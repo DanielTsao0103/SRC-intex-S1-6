@@ -14,7 +14,7 @@ const serialize=row=>({id:row.run_ref,purpose:row.purpose,status:row.status,vers
   suggestedOwnerQueue:row.purpose==='triage' ? (safeJson(row.output_text)?.output?.potentialSpam ? 'general' : aiQueues[safeJson(row.output_text)?.output?.inquiryType] ?? 'general') : null});
 function publicOutput(text){
   const value=safeJson(text)??{};
-  return {state:value.state,output:value.output??null,sources:value.sources??[],costUsd:value.costUsd??null,error:value.error??null,automatic:Boolean(value.automation),withDetails:Boolean(value.withDetails)};
+  return {state:value.state,output:value.output??null,sources:value.sources??[],costUsd:value.costUsd??null,error:value.error??null,automatic:Boolean(value.automation || value.template),template:Boolean(value.template),withDetails:Boolean(value.withDetails)};
 }
 const inquirySql=`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,${partnerColumns},
   coalesce((SELECT array_agg(pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS pillars,

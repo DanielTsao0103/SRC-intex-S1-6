@@ -1,10 +1,62 @@
 # Decision register
 
+## December 4 UTC · Field merge
+
+**Confirmed decision.** Daniel authorized merging the reviewed Field changes to main. This supersedes pending merge notes for #96. Keep normal AWS release checks in place. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
+
+## December 4 UTC · Distinguish preview credentials
+
+**Assistant implementation.** Label the local password fixture as test-only and link directly to live Field. Keep staff sign-in on the hosted site. The local preview must not suggest using real credentials.
+
+## December 4 UTC · First-time field user feedback
+
+**Confirmed request.** Daniel requested three usability rounds followed by independent review and implementation. **Assistant implementation.** Use contextual links and plain labels in the existing workflow. GPS alone no longer creates an empty entry. Retain the explicit two save actions, safeguards and the immutable queued version. Display that version separately from a newer local draft. [Observations and reviewer decisions](handoffs/2026-12-03-field-novice-qa.md).
+
+## December 4 UTC · Two field save actions
+
+**Confirmed decision (Daniel).** The blue primary action is Save and queue. The outlined action is Save to edit later. This supersedes the earlier Review before sending shortcut. Queueing requires a complete entry and schedules delivery without a second tap. Only a server receipt confirms delivery. Staff review remains required for publication. Local drafts and autosaves do not create delivery jobs.
+
+## December 4 UTC · Drafts, review and delivery
+
+**Original course.** The [Field entries table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) marks project or business, pillar, type, date, automatic GPS, recorder and review status as required. Metrics depend on type. Consent applies to people shown in photos or stories, with guardian consent for children. Photos and notes are optional. The app supplies recorder and pending status on delivery.
+
+**Assistant implementation responding to Daniel.** Keep local draft saves available offline. Replace Save and review with Review before sending, disabled while incomplete. Only explicit sending queues a complete version. This supersedes the previous incomplete-draft review shortcut. Separate validation at the queue and server remains in place. Detailed evidence, reporting source and timing checks are application rules.
+
+## December 4 UTC · Field project choices
+
+**Assistant implementation.** Retain each distinct project or business ID even if names match. Show a reference only when labels collide within a type. The local preview lists only its two stable synthetic examples. This is not a limit on the operational list.
+
+## December 4 UTC · Same employee credentials in both apps
+
+**Confirmed decision (Daniel).** Field staff use the exact admin username, password and authenticator. In hosted in-app Cognito mode the same EmployeeSignIn component now appears directly inside Field. This supersedes the extra navigation step in PR #96. Staff roles and restrictions remain in force. Local fixture accounts are isolated from real users.
+
+## December 4 UTC · Shared employee access to Field
+
+**Confirmed decision (Daniel).** Reuse the admin sign-in and keep first loads under 1 MB. The [original course brief](https://intex.schuetzler.net/projects/intex-f26) requires staff MFA, roles, offline capture and reconnect. It does not specify a separate offline password. This supersedes mandatory passphrase creation in the prior field guide.
+
+**Assistant implementation in PR #96.** New workspaces use a browser key and separate backup recovery code. Existing encrypted data needs its old secret once. Optional device verification allows offline reopening on personal devices. Access depends on browser and device trust. See the [field guide](field-app-guide.md) before testing.
+
 ## December 3, 2026 - Donor inquiries and major gifts
 
 **Confirmed by Daniel.** Keep only Choose your path in the Work With Us hero. Keep the direct link above volunteering and explain the choice before the individual donor form. The setup warning belongs on the donation view. This supersedes the extra hero action in the [earlier layout](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
 
 Daniel requires an inquiry for gifts over $10,000 so SR&C can discuss a major gift or partnership. We use US dollars to match the campaign. This is a website instruction. Zeffy controls the amount field, and neither a visit nor an inquiry assigns donor or partner status. [Details](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).
+
+## December 3 · Location capture and sending
+
+**Field owner request.** Troubleshoot unreliable location and simplify navigation. **Implementation choice.** Request a fresh high-accuracy reading first. On timeout or unavailability, try standard accuracy once and show reported precision. Keep a prior reading if refresh fails and ask the recorder to verify the visit location. Preserve draft saving and required GPS before sending. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
+
+## December 3 · Confirm field saves and sends
+
+**Field owner request.** Make Save and submit visibly acknowledge each action. **Implementation choice.** Confirm device storage separately from queuing. Show Sent to staff only after the completed delivery receipt. Approval remains a separate staff decision. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
+
+## December 3 · Field entry form interpretation
+
+**Original client draft and implementation choice.** The [brief’s field table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) specifies eleven data groups and input types. It leaves screen layout open. Use linked dropdowns and retain valid project/pillar pairs. The recorder sees review status, while staff decisions remain with a separate reviewer. Preserve whole minutes for existing reports and allow entry in hours with extra minutes. [Source reconciliation](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
+
+## December 3 · Field UI scope
+
+**Confirmed direction from the field app owner.** Use their original Records, New entry and Review & send screens as navigation references. Keep the connected workflow, the existing data requirements and the review gate. **Implementation choice for review.** Use two primary destinations, show New entry on Records, and keep a separate explicit queue action after saving. [Rationale and verification](ai-work-log.md#2026-12-04t010523z-field-owner-navigation).
 
 ## December 3, 2026 - University ideas and volunteer interest
 
@@ -995,6 +1047,18 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ### December 3 Field review queue organization
 
 **Daniel's request.** Keep Field review manageable as entries accumulate. **Implementation choice for FLD06.** Use labeled native selectors, a separate Open entry action and the server's existing newest-first cursor pages. The default scope follows the staff route. Browsing queue pages leaves the open review and unsaved text in place. Refresh goes to the newest page in the current scope. [Evidence](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)
+
+## December 3 reply recovery
+
+**Implementation choice from live QA.** Keep the failed generation in history. Give staff a clearly labeled, editable local template if the provider exhausts its retries. Require verified answers and a separate Send. See [test and rollback](handoffs/2026-12-03-inquiry-email-plan.md#live-review-and-recovery).
+
+## December 3 university inquiry check
+
+**Verified source change.** Main commits `194ed30` and `044bffc` label the university proposals as ideas for discussion. Test the current labels, discussion-only disclaimer, five distinct proposal titles, filters and university inquiry handoff. Keep the team’s public copy unchanged.
+
+## December 3 confirmation timing
+
+**Implementation choice.** Keep the two-second capture assertion and all mail checks. The final mail read experiment left little timing margin. Move the transaction-local PostgreSQL optimization to the intake source-page check. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
 
 ## December 3, 2026 — Report-driven impact
 

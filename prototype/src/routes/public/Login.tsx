@@ -183,7 +183,8 @@ type Challenge = {
   code?: string;
 };
 
-function EmployeeSignIn() {
+export function EmployeeSignIn({onFieldLogin}: {onFieldLogin?: () => Promise<void>}) {
+  const Heading = onFieldLogin ? 'h2' : 'h1';
   const [username, setUsername] = useState('');
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
@@ -207,7 +208,7 @@ function EmployeeSignIn() {
       heading.current?.focus();
       if (step === 'setup') revealSetup(document.querySelector('.login-account img'));
     }
-    document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
+    if (!onFieldLogin) document.title = (heading.current?.textContent ?? 'Employee log in') + ' | SR&C';
   }, [challenge, step]);
   useEffect(() => {
     if (!challenge) return;
@@ -231,6 +232,7 @@ function EmployeeSignIn() {
       const result = await requestJson<Challenge | { step: 'complete' }>('POST', '/session/challenge', { step, ...fields });
       if (result.step === 'complete') {
         if (!await refreshSession()) reset('Unable to open your workspace. Sign in again.');
+        else await onFieldLogin?.();
         return;
       }
       setChallenge(result.retry ? { ...challenge, ...result } : result);
@@ -253,11 +255,11 @@ function EmployeeSignIn() {
   }
 
   return <div className="login-page login-in-app">
-    <p className="login-back">{first ? <a href="#/">&larr; Back to home</a> :
-      <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>
-    <h1 ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
-      step === 'setup' ? 'Connect your app' : 'Enter your code'}</h1>
-    <p className="login-lead" id="login-instructions">{first ? 'Enter your staff username and password. New employees can find them in their invitation.' :
+    {(!first || !onFieldLogin) && <p className="login-back">{first ? <a href="#/">&larr; Back to home</a> :
+      <button type="button" disabled={busy} onClick={cancel}>&larr; Back to log in</button>}</p>}
+    <Heading ref={heading} tabIndex={-1}>{first ? 'Employee log in' : step === 'new-password' ? 'Create a password' :
+      step === 'setup' ? 'Connect your app' : 'Enter your code'}</Heading>
+    <p className="login-lead" id="login-instructions">{first ? onFieldLogin ? 'Use the same username, password and authenticator you use for the admin page.' : 'Enter your staff username and password. New employees can find them in their invitation.' :
       step === 'new-password' ? 'Replace your temporary password with one only you know.' :
       step === 'setup' ? 'Your authenticator app will generate six-digit codes for signing in to SR&C.' :
       <>Open your authenticator app and find the six-digit code for <strong>{username.trim()}</strong>.</>}</p>

@@ -92,9 +92,12 @@ export function ReplyQueue({ mode }: { mode: string }) {
     return () => controller.abort();
   }, [load]);
   useEffect(() => {
-    if (opened || busy || !allowed || !items.some(row => row.draft.state !== 'ready')) return;
-    const timer = window.setTimeout(() => { void load(); }, 10000);
-    return () => window.clearTimeout(timer);
+    if (opened || busy || !allowed || items.length > 25) return;
+    const pending = items.some(row => row.draft.state !== 'ready');
+    const timer = window.setTimeout(() => { if (!document.hidden) void load(); }, pending ? 10000 : 30000);
+    const onVisible = () => { if (!document.hidden) void load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisible); };
   }, [items, opened, allowed, busy, load]);
   if (!allowed) return null;
   function remove(id: string, message: string) {
@@ -112,7 +115,7 @@ export function ReplyQueue({ mode }: { mode: string }) {
       {items.map(row => {
         const { draft, details, triage } = row;
         const active = opened === draft.id;
-        const stage = draft.status === 'approved' ? 'Ready to send' : draft.state === 'ready' ? 'Needs review' : 'Drafting';
+        const stage = draft.status === 'approved' ? 'Ready to send' : draft.template ? 'Needs staff input' : draft.state === 'ready' ? 'Needs review' : 'Drafting';
         return <article className="reply-item" key={draft.id}>
           <button className="reply-summary" type="button" aria-expanded={active} disabled={busy || (!!opened && !active)}
             onClick={() => { if (!dirty || window.confirm('Discard your unsaved reply edits?')) setOpened(active ? null : draft.id); }}>

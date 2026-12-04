@@ -10,19 +10,37 @@ function PhotoPreview({ photo }: { photo: LocalPhoto }) {
   return url ? <img className="photo-preview" src={url} alt="Attached photo" width={photo.width} height={photo.height} /> : null;
 }
 
-export function CaptureFields({ location, locating, onLocate, photos, processing, photoError, onPhotos, onRemove }: {
-  location: CapturedLocation; locating: boolean; onLocate: () => void;
+export function CaptureFields({ location, locating, retrying, locationWarning, onLocate, photos, processing, photoError, onPhotos, onRemove }: {
+  location: CapturedLocation; locating: boolean; retrying?: boolean; locationWarning?: string; onLocate: () => void;
   photos: LocalPhoto[]; processing: boolean; photoError: string;
   onPhotos: (files: File[]) => void; onRemove: (id: string) => void;
 }) {
   return <>
-    <fieldset><legend>Location</legend>
-      <p>Location is captured by your phone, with your permission. Saved location stays private and is not published.</p>
-      <p role="status">{locating ? 'Finding location…' : location.status === 'captured'
-        ? `Location captured · device accuracy ±${Math.round(location.accuracy)} m · ${new Date(location.capturedAt).toLocaleString()}`
-        : `Location unresolved: ${location.reason}`}</p>
-      <button type="button" disabled={locating} onClick={onLocate}>{location.status === 'captured' ? 'Refresh location' : 'Retry location'}</button>
-      <p>You can save an unresolved draft. GPS may be unavailable indoors or offline.</p>
+    <fieldset id="entry-location" tabIndex={-1}>
+      <legend>Location (required)</legend>
+      <p>Your device finds your location automatically. It stays private.</p>
+      <div role="status" aria-atomic="true">
+        {locating ? <p className="field-feedback waiting">
+          {retrying ? 'Trying again with standard accuracy…' : 'Finding location… Allow access if prompted.'}
+        </p> : location.status === 'captured' ? <>
+          <p className="field-feedback success">
+            Location captured · device accuracy ±{Math.ceil(location.accuracy)} m · {new Date(location.capturedAt).toLocaleString()}
+          </p>
+          {locationWarning && <p className="field-feedback attention">{locationWarning}</p>}
+        </> : <p className="field-feedback attention">{location.reason}</p>}
+      </div>
+      {!locating && <button type="button" onClick={onLocate}>
+        {location.status === 'captured' ? 'Refresh location' : 'Retry location'}
+      </button>}
+      {location.status !== 'captured' && <p>Save a draft now or retry at the visit site before sending.</p>}
+      {(!locating && (location.status !== 'captured' || locationWarning)) && <details>
+        <summary>How to allow location</summary>
+        <ol>
+          <li>Turn on Location Services in your device settings and allow your browser to use it.</li>
+          <li>Open site settings beside the address bar and allow Location for this site.</li>
+          <li>Return here and tap Retry location or Refresh location. If needed, try outdoors.</li>
+        </ol>
+      </details>}
     </fieldset>
     <fieldset><legend>Photos (optional)</legend>
       <p>Up to {MAX_PHOTOS} photos. Each is resized to at most 1280 pixels and compressed to 250 KB or less before saving. Only the compressed copy is kept here.</p>
