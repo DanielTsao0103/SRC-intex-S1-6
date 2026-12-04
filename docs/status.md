@@ -1,8 +1,30 @@
 # Project status
 
+**December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
+
+**December 4 UTC · [Three first-time user tests](handoffs/2026-12-03-field-novice-qa.md) in PR #96.** An AI tester and separate reviewer identified and addressed navigation, validation and delivery-state confusion. A Chrome test recovered all ten photos offline and the independent synthetic staff account found all ten entries after reconnect. Human and Android acceptance remain open.
+
+**December 4 UTC · Field save actions in PR #96.** Save and queue sends a completed entry automatically when connected and signed in. Save to edit later keeps a local draft. Chrome verified both paths, including offline reload and reconnect. [Test record](ai-work-log.md#2026-12-04t015003z-daniel-field-save-actions).
+
+**December 4 UTC · Draft and review distinction in PR #96.** Unfinished drafts stay in Records. Required items are visible before review. A previous delivery remains visible if a correction is incomplete. Local browser, queue and server validation checks passed. [Evidence](ai-work-log.md#2026-12-04t014254z-daniel-field-review).
+
+**December 4 UTC · Field project list in PR #96.** Local previews reuse one sample project and one sample business. Chrome verified the two choices and separate handling of same-name records and multi-pillar projects. [Work log](ai-work-log.md#2026-12-04t014011z-daniel-field-choices).
+
+**December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
+
 **December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. A staff template for exhausted attempts passed local tests and awaits deployment.
 
+**December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
+
 **December 3 · [Donor inquiry update](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).** The [deployed page](https://solomonriseandcare.1-06.is404.net/#/work-with-us) leaves only Choose your path in the hero, offers direct giving above the donor form and directs gifts over US$10,000 to a donor inquiry. SR&C still needs to finish Zeffy setup.
+
+**December 3 · Field location recovery in PR #96.** The connected entry screen now retries a slow location fix, keeps a valid reading on failed refresh and ignores late results from a previous form. Real device accuracy and hosted acceptance remain open. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
+
+**December 3 · Field save and delivery feedback in PR #96.** Explicit saves now show a confirmation time. Each queued entry shows offline, waiting, interrupted or receipt-confirmed status beside its actions. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
+
+**December 3 · Field entry requirements checked in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The form now has distinct project and pillar dropdowns, hours and extra minutes, required indicators and read-only review information. [Local checks and limits](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
+
+**December 3 · Field navigation ready for review.** The connected field UI now puts Records and Review & send together, shows missing items on both screens and lets staff save and review a draft in one step. [Local evidence and limits](ai-work-log.md#2026-12-04t010523z-field-owner-navigation). Pending teammate review and hosted and physical Android checks.
 
 **December 3 · [Student challenges and volunteer interest](decisions.md#december-3-2026---university-ideas-and-volunteer-interest).** Five fictional problems invite student ideas through the inquiry form. Volunteer interest carries no placement guarantee. On AWS before the copy change, all six inquiry types saved once and matched the staff inbox. All six test records were archived and verified after reload. [PR #97](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/97) deployed on [AWS](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47243176857). All 18 post-release type and viewport checks passed. [Trello](https://trello.com/c/4g1jyU2p)
 
