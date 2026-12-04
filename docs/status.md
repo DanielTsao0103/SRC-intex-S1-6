@@ -1370,3 +1370,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **Verified locally.** New entries open on Project name. Record for switches to Business. All three pillars are available for typed names. Local Chrome checks covered duplicate references, offline reopening and automatic updates. [Guide](field-app-guide.md#field-users). Release and physical Android verification remain pending.
 
 **Field review button colors live.** The [AWS handoff](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) supersedes the pending deployment note for PR #120. The released build passed responsive checks using synthetic data.
+
+## Field direct name release
+
+**Verified result, December 4 UTC.** [PR #121](ai-work-log.md#2026-12-04t052700z-daniel-field-direct-live) shipped to [Field](https://solomonriseandcare.1-06.is404.net/field/). New entry begins with Project name. Record for switches to Business. Desktop Chrome passed two offline reloads after deployment. Physical Android remains unverified.
