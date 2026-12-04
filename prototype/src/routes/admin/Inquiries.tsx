@@ -94,7 +94,7 @@ function DemoInquiries({ query }: { query: URLSearchParams }) {
         window.history.replaceState(window.history.state, '', `#/admin/inquiries${suffix}`);
       }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td><td><Replied at={item.respondedAt ?? null} /></td></tr>)}
     </Table>{!rows.length && <p>No inquiries match these filters. Change your search or clear the filters.</p>}
-    {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>Admin-only export — not in prototype; production denies and logs direct requests and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
+    {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>CSV export is unavailable in practice mode. The live system restricts export to Admins, logs denied requests, and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
   </>;
 }
 export function InquiryDetail({ id, query }: { id: string; query: URLSearchParams }) {

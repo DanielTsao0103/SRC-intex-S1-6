@@ -125,7 +125,7 @@ export function AutomationPanel({ snapshot, apply, readOnly }: AutomationPanelPr
         <p role="status">{configuration}</p>
         <p>Start it through your AI app; running it in a separate terminal creates a different server connection. The pairing code changes whenever it restarts.</p>
       </details>
-      <p className="editor-automation-footnote">Local prototype only. Access is off until connected and ends when you leave this editor. AI edits use the same draft controls; section changes support Undo. It cannot publish, delete pages or access staff inquiries. Your chosen AI app may send the shared website content to its provider. Export a backup to keep work beyond this browser session.</p>
+      <p className="editor-automation-footnote">Access is off until connected and ends when you leave this editor. AI edits use the same draft controls; section changes support Undo. It cannot publish, delete pages or access staff inquiries. Your chosen AI app may send the shared website content to its provider. Export a backup to keep work beyond this browser session.</p>
     </div>
   </details>;
 }

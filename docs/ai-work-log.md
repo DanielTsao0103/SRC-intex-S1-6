@@ -3304,6 +3304,13 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 
 **Rollback and limits.** The preceding Beanstalk version was `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1`. For a regression check intervening releases before restoring a compatible version, then repeat readiness and Field checks. No production submissions or physical Android rerun. Daniel owns the phone retest, including focus after autosave and offline delivery.
 
+
+## 2026-12-04T06:46:00Z-daniel-remove-prototype-wording
+
+**Confirmed request · Daniel Tsao · Codex · `codex/remove-prototype-copy`.** Remove “prototype” from the web app and browser title. The public and staff pages use `Page name | SR&C` after rendering, with `SR&C` in the initial HTML. Updated app copy in public forms, practice field and staff routes, and the website editor. Practice limits and retention notices still describe what each screen does. The standalone field titles already use SR&C Field. The repository path in the editor's developer setup command is a literal path.
+
+**Verified locally.** Production build and the route/title, staff and field DOM checks passed. Title expectations in `prototype/verification/dom-checks.mjs` check the complete rendered title. Source diff checked for remaining labels and changed behavior. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time). Next owner: team review, then verify the title on the next authorized AWS release.
+
 ## 2026-12-04T06:46:05Z-daniel-field-size-check
 
 **Verified result · Daniel · Codex · main.** Daniel asked whether deployed Field meets the size and slow-3G requirements. [Measurements and screenshots](handoffs/field-size-2026-12-04/README.md) compare the original course limits with six live Chrome cold loads and four local screens served from the release ZIP with synthetic responses. Live connections received at most 349,225 bytes including installation. Readable content took up to 3.406 s live and 4.518 s on the local private screens. Counting worker downloads avoids understating first-use cost. No application, requirement, deployment or production data changes. Daniel owns remaining populated Android and real-network checks. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decisions](decisions.md).

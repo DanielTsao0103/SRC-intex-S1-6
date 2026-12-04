@@ -1446,6 +1446,9 @@ PR118 and PR125 are merged. Three AI professional-role reviewers graded all admi
 
 The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizontal/vertical connectors with sharp 90-degree bends. All 132 tables, 805 fields and 235 relationships from the existing live snapshot are retained. Geometry checks found zero diagonal connector-spine segments and zero table-interior crossings; rendered PDF and browser checks passed. Daniel's matching Trello card was updated and verified. Presentation only; no database or permission changes.
 
+## Prototype wording
+
+December 3 Mountain time. The web app copy and tab title use SR&C branding and describe practice limitations where applicable. The change is on the review branch. The live title is pending release. [Change and local checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
 
 ## ERD second QA and cleanup - 2026-12-04T06:46:52Z
 
