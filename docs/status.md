@@ -1414,3 +1414,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
 **Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+
+## White admin sidebar — December 3 Mountain time
+
+Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. Local frontend suites and desktop/phone viewport checks passed; PR checks and deployment are pending. [Evidence and release record](handoffs/2026-12-03-white-admin-sidebar.md).
