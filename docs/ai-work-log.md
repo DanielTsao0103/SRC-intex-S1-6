@@ -3149,6 +3149,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T05:55:30Z-daniel-employee-account-controls
+
+**Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel asked to finish the missing staff controls with simple UI, red Delete, smaller Disable, editable employee usernames/passwords and visible 2FA status. He excluded MFA rollout and authorized coordination with the separate RDS ERD chat for the additive owner migration. [Employee account controls](handoffs/2026-12-03-employee-account-controls.md) records the implementation, exact owner steps, generated/scoped provider policy, verification and rollback. Updated [current status](status.md#december-3--employee-account-controls), [decision](decisions.md#december-3--simple-employee-administration), API contract and project lessons. [Trello](https://trello.com/c/Hw6HX5b3) was created in In progress, assigned to Daniel, and the saved progress/remaining work was verified after reload.
+
+**Verified locally.** Existing frontend suites/builds, fresh PostgreSQL checks and native Chromium workflows cover email/2FA status, rename persistence and canonical provider lookup, temporary-password outcomes, Admin/Viewer checks, confirmation, phone layout and deletion retaining inquiry/audit references. The handoff records test-environment failures and their corrections, including test isolation and preserving SELECT-only identity mapping privileges. No real employee password or account was changed.
+
+**Pending release.** Owner migration 004 and exact scoped provider permission precede deployment; PR/CI, release and authenticated hosted read-only checks remain with Daniel/Codex. User enrollment and MFA rollout are outside scope. No Product Owner acceptance is claimed.
+
 ## 2026-12-04T06:06:48Z-seth-release-employee-roles
 
 - **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
@@ -3169,6 +3177,13 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:01:30Z-daniel-field-android-5
 
 **Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+
+## 2026-12-04T06:12:18Z-daniel-staff-draft-and-live-erd
+
+**Confirmed direction from Daniel · Codex · daniel/employee-account-controls.** Daniel declined the exact proposed Cognito runtime permission change and clarified he needs an ERD accurate to the existing database. Keep production permissions unchanged. PR #129 remains an undeployed draft; no owner migration or employee changes occurred. All four [CI jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47278355108) passed at b10c66a, and the final integrated native browser test passed. [Final scope](handoffs/2026-12-03-employee-account-controls.md#daniels-final-direction-current-database-erd-only). The authorized ERD coordination was explicitly told not to apply 004 and to exclude unapplied tables. The live diagram's 132 table nodes, 805 field definitions and 235 FK edges were independently compared with the captured RDS metadata and matched exactly. This supersedes the pending-approval assumption; no further IAM retry or staff release is authorized by this task.
+
+**Trello scope sync.** Daniel's employee-controls card was returned to Sprint Backlog with the deferred/no-deployment decision and PR link; the saved description, ownership and list were verified after reload.
 
 ## 2026-12-04T06:05:07Z-daniel-field-android-6
 
@@ -3433,9 +3448,26 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 
 **Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.
 
+
+## 2026-12-04T083700Z-daniel-employee-directory-filters
+
+**Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel requested deletion after deactivation with history retained, active/recent-login/Admin filters at the table's top right, and Admin employee editing. Reused draft PR #129 and merged current main while preserving its invitation/navigation and loading controls. [Handoff](handoffs/2026-12-04-employee-directory-filters.md) records the combined filters, unified username/name/role edit, retained deletion history, exact acceptance behavior, files and release boundary. Updated [status](status.md#december-4-utc--employee-directory-filters), [decision](decisions.md#december-4-utc--employee-directory-history-and-filters) and [requirement inventory](prototype/requirements-inventory.md#december-4-utc--employee-administration-follow-up).
+
+**Verified result.** All 32 frontend suites/builds, 61 backend checks on restricted disposable UTF-8 PostgreSQL, focused time-boundary predicates and native desktop/phone Chromium passed. Search survived a delayed role save; edits survived reload; deletion required disable/confirmation and retained read-only history. A professional-role AI subagent review found the filtered unfinished-reset issue; all hiding filters now clear on cancellation. Initial SQL_ASCII/test-label setup failures and fixes are recorded honestly in the handoff. Human client, screen-reader and physical-device acceptance remain open.
+
+**Release/board scope.** Source work resumes; no production IAM change, installer, deployment or real-account mutation is authorized or performed. The earlier exact IAM approval gate remains. Automatic approval review rejected the Trello move; Daniel explicitly answered Leave Trello unchanged, so no card update was attempted after that response. The exact unsynced note is saved in the handoff. Next: publish the tested branch/PR for review; Daniel/authorized owner handles any future production decision.
+
+
 ## 2026-12-04-daniel-website-title-async-follow-up
 
 **Verified finding and corrective implementation · Daniel / Codex · codex/consistent-website-title.** During Daniel-authorized live verification of PR138, Home and About rendered the requested title, but Login reset it to “Employee log in | SR&C” after its asynchronous session check. Removed route-specific title overrides from Login, StaffGate and Partnership; App owns the website title consistently. Focus behavior is preserved. The standalone Field product and private editor iframe retain their separate document titles. The first browser check observed the title too early; the final check must wait for content and verify title stability after the session check and route navigation. Next: full frontend and PR checks, merge/deploy, final live verification.
+
+
+## 2026-12-04T09:12:03Z-daniel-employee-toolbar-cleanup
+
+**Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel requested removing the comments below employee search/filters and aligning the controls. Removed both explanatory paragraphs and made the result count visually hidden while retaining its accessible status announcement. Applied consistent 48px input/select/button heights, removed the search label's extra bottom margin, and aligned label spacing. On narrow screens search/status span the row with role/login paired below. Updated project lessons and the employee handoff.
+
+**Verified locally.** Production build/TypeScript passed; the open local preview was refreshed. Browser geometry confirmed equal top, bottom and approximately 48px height for search/status/role/login/Refresh on a shared row. Follow-up narrow/wide verification is recorded in the handoff. This changes presentation only; no new account/schema/security behavior. Trello remains unchanged per Daniel's instruction, and production remains on hold.
 
 ## 2026-12-04T08:35:13Z — daniel — compact-work-queues
 - Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.

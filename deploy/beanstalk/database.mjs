@@ -24,7 +24,7 @@ export function createDatabase(pool) {
   };
 }
 
-export async function checkStaffSetup(query, cognitoIssuer) {
+export async function checkStaffSetup(query, cognitoIssuer, { controls = false } = {}) {
   const { rows: [row] } = await query(`
     SELECT EXISTS (
       SELECT FROM staff_auth.staff_account WHERE active AND role = 'Admin'
@@ -36,6 +36,14 @@ export async function checkStaffSetup(query, cognitoIssuer) {
     return { state: 'failed', code: 'staff_permissions_missing' };
   }
   if (!row.active_admin) return { state: 'failed', code: 'staff_admin_missing' };
+  if (controls) {
+    const { rows: [access] } = await query(`SELECT
+      has_table_privilege(to_regclass('staff_auth.staff_account_archive'),'SELECT')
+      AND has_table_privilege(to_regclass('staff_auth.staff_account_archive'),'INSERT')
+      AND has_table_privilege(to_regclass('staff_auth.staff_account_event'),'SELECT')
+      AND has_table_privilege(to_regclass('staff_auth.staff_account_event'),'INSERT') AS ready`);
+    if (!access.ready) return { state: 'failed', code: 'staff_controls_not_configured' };
+  }
   if (cognitoIssuer) {
     // Check the commissioned Admin link and flow-table access using the runtime role.
     const { rows: [mfa] } = await query(`

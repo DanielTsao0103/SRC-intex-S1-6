@@ -656,3 +656,8 @@ Daniel/team addition to PUB02 and CMS01. [Ivy’s page and Daniel’s admin work
 **December 4 UTC layout follow-up.** Daniel requested a cleaner Startups page. The [public layout](../decisions.md#december-4-utc--startups-page-layout) separates planned and established businesses, operational updates and possible pilots. Keep assigned covers, photo credits, dated counts and the direct business inquiry accessible on narrow screens. [Verification](../ai-work-log.md#2026-12-04t042025z-daniel-startups-layout).
 
 **December 4 UTC correction from Daniel.** Restore the pre-116 public layout. Keep the heading clear of the site navigation on phones, and keep the original closing business inquiry and staff-assigned photos. [Decision](../decisions.md#december-4-utc--restore-the-startups-layout).
+
+
+## December 4 UTC — Employee administration follow-up
+
+**Daniel/team request, ADM01/ADM02.** Admins can edit employee username, display name and role; deactivated employees remain recorded, and confirmed deletion hides access while preserving identity and past interactions. Combine status, saved role and recent completed-sign-in filters above the table, including the last 24 hours. [Acceptance evidence and production limits](../handoffs/2026-12-04-employee-directory-filters.md). Implemented and tested locally in draft PR #129; not deployed.

@@ -8,6 +8,8 @@ import { createAuthRouter } from './auth.mjs';
 import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mjs';
 import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
+import { createStaffAccountControls, createStaffIdentityDirectory } from './staff-accounts.mjs';
+
 import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
@@ -116,7 +118,7 @@ let setupTimer;
 let automaticTriage;
 async function refreshStaffSetup() {
   try {
-    Object.assign(setup, await checkStaffSetup(database.query, cognito?.issuer));
+    Object.assign(setup, await checkStaffSetup(database.query, cognito?.issuer, { controls: Boolean(cognito?.inApp) }));
   } catch (error) {
     Object.assign(setup, { state: 'failed', code: error.code ?? 'probe_failed' });
   }
@@ -129,9 +131,12 @@ if (database) {
   await initializeKpiSamples(database);
   await initializeImpactSamples(database);
   const mail = await readyMail(database.query, configuredMail());
-  const auth = createAuthRouter({ query: database.query, cognito,
+  const staffAccounts = cognito?.inApp ? createStaffAccountControls({ database, config: cognito,
+    directory: createStaffIdentityDirectory({ config: cognito }) }) : null;
+  const auth = createAuthRouter({ query: database.query, cognito, staffAccounts,
     inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,
-    challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
+    challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query,
+      resolveUsername: staffAccounts.resolveUsername }) : null,
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
       registerField(router, guards, database);

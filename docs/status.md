@@ -1426,6 +1426,15 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
+**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+
+## December 3 — Employee account controls
+
+**Implemented and verified locally.** [Employee account controls](handoffs/2026-12-03-employee-account-controls.md) adds verified work emails and software-token 2FA status, username/display-name editing, temporary password changes, a smaller Disable action and confirmed red Delete after disabling. Deleted employees retain their identities, inquiry ownership and audit history and are hidden by default. Scope excludes MFA rollout at Daniel's request. The separate staff-schema migration 004, scoped Cognito read/password/sign-out permission, PR checks, release and hosted read-only acceptance remain pending. [Daniel's current Trello card](https://trello.com/c/Hw6HX5b3) is In progress.
+
+
+**Employee-controls scope clarification.** Daniel chose unchanged production permissions and clarified the current goal is an accurate live-database ERD. PR #129 remains an undeployed draft, despite passing four CI jobs. Migration 004 and the proposed IAM policy were not applied. The live-schema ERD excludes both proposed tables. [Final direction](handoffs/2026-12-03-employee-account-controls.md#daniels-final-direction-current-database-erd-only).
+
 **Verified release.** Following [Daniel’s authorization](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release), [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) shipped to AWS. Live Home and Admin showed 977, 450+ and 110. All three previews worked. Publication and restoration used a disposable database. See the [release checks, two timeouts and rollback record](handoffs/2026-12-03-report-impact.md#homepage-numbers-release).
 
 ## White admin sidebar — December 3 Mountain time
@@ -1476,6 +1485,14 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Impact map samples verified live - 2026-12-04T08:04:57Z
 
 **Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.
+
+
+## December 4 UTC — Employee directory filters
+
+**Verified locally; draft PR #129.** Daniel resumed employee account work. [Combined status, role and recent-login filters](handoffs/2026-12-04-employee-directory-filters.md) sit above the table; Admin Edit saves username, display name and role together. Delete requires deactivation and retains employee/history records. All 32 frontend suites, 61 backend checks and native Chromium desktop/phone flows passed. Production IAM stays unchanged; installer 004, release review and hosted verification remain pending. Daniel explicitly requested leaving Trello unchanged.
+
+
+**December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.
 
 ## Compact work queues
 

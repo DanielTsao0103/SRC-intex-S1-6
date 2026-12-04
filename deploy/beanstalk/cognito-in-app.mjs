@@ -14,7 +14,7 @@ const opaque = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{43}$/.test(
 const password = value => typeof value === 'string' && value.length > 0 && value.length <= 256;
 const lifetime = 10 * 60_000;
 
-export function createStaffChallenge({ config, query, now = Date.now,
+export function createStaffChallenge({ config, query, now = Date.now, resolveUsername = null,
   client = new CognitoIdentityProviderClient({ region: config.poolId.split('_')[0], maxAttempts: 1 }),
   verifier = CognitoJwtVerifier.create({ userPoolId: config.poolId, clientId: config.clientId, tokenUse: 'id' }),
 }) {
@@ -58,6 +58,11 @@ export function createStaffChallenge({ config, query, now = Date.now,
         username = body.username;
         if (typeof username !== 'string' || !/^[a-zA-Z0-9._-]{3,32}$/.test(username) || !password(body.password)) {
           return fail(401, 'invalid_credentials');
+        }
+        // Staff may rename their website login without replacing their Cognito identity.
+        if (resolveUsername) {
+          username = await resolveUsername(username);
+          if (!username) return fail(401, 'invalid_credentials');
         }
         response = await send(new InitiateAuthCommand({
           AuthFlow: 'USER_PASSWORD_AUTH', ClientId: clientId,

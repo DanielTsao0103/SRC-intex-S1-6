@@ -1226,6 +1226,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.
 
+## December 3 — Simple employee administration
+
+**Confirmed by Daniel.** Add work email and actual 2FA enrollment status to Employee accounts. Let an Admin edit employee usernames and set temporary passwords. Make Disable secondary and Delete red, requiring disable first while preserving past logs and interactions. Daniel explicitly excluded MFA rollout/enrollment during implementation. Passwords remain private; employee-selected passwords follow an administrator-set temporary password. The current website login name resolves to the existing immutable Cognito identity rather than replacing that employee. Implementation, migration, tests and release limits: [Employee account controls](handoffs/2026-12-03-employee-account-controls.md).
+
 **Verified result.** [Website numbers](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) replaces the old Manage public totals workflow for these figures. [Release verification](handoffs/2026-12-03-report-impact.md#homepage-numbers-release) supersedes the local-only status.
 
 ## White admin sidebar — December 3 Mountain time
@@ -1270,6 +1274,14 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Impact map release and card approval - 2026-12-04T08:04:57Z
 
 **Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.
+
+
+## December 4 UTC — Employee directory history and filters
+
+**Confirmed request from Daniel, ADM01/ADM02 team addition.** Resume implementation of deletion after deactivation with history retained, Admin editing, and filters for active/deactivated/deleted employees, role and recent logins. The [implementation and checks](handoffs/2026-12-04-employee-directory-filters.md) use the same employee identity and completed website sign-ins. **Scope boundary:** supersedes the earlier source-work hold; does not authorize production IAM changes, migrations or deployment. Daniel explicitly chose to leave Trello unchanged after automatic approval review blocked a board move.
+
+
+**December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.
 
 ## Compact work queues
 
