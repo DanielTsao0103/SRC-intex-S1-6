@@ -1,5 +1,13 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 9.** Daniel saw the submissions in Admin. Arrival confirmed. No separate confirmation yet of exact counts, duplicates, per-field fidelity, photo completeness or draft exclusion. [Test log](../ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
+
+**Daniel’s Android report · Test 8.** All entries queued offline sent when connectivity returned. Exact count, receipts, draft isolation and the absence of duplicate staff records were not independently verified. [Test log](../ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).
+
+**Daniel’s Android report · Test 7 passed.** After closing and reopening Field offline, the queue count stayed the same. The pending entry retained its details and photos without visible duplication. Server delivery is a separate check. [Test log](../ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).
+
+**Daniel’s Android report · Test 6 passed.** Save and queue confirmed offline queueing. The count increased by one, the entry showed awaiting delivery without a sent confirmation, and other drafts stayed unchanged. This checks local queueing only. [Test log](../ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
+
 **Daniel’s Android report · Test 5 passed.** After a phone restart in airplane mode, Field reopened and the saved records, photos, GPS and notes were intact without reported loss or duplication. This updates the Android restart gap below. Storage pressure and delivery remain separate checks. [Test log](../ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
 
 **Daniel’s Android report · Test 4 passed.** Three offline entries saved for later with distinct notes reopened individually without duplication or overwriting. This check did not establish delivery or persistence across a phone restart. [Test log](../ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).

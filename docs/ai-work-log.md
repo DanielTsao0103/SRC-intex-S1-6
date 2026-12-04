@@ -2906,6 +2906,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 **Limits and recovery.** Editing, moving a link between two pages, publishing each draft and withdrawing a pillar file used disposable PostgreSQL and synthetic content. The deployed Home draft was left private. Physical phones and a new staff publication on production were outside this check. If rollback is needed, inspect revisions using new header or crop fields before restoring the previous healthy version `gh-217a7db4ff66484b18567e28d8ee0d65b6b7a66f-47257109084-1`. Earlier validators may reject newer document fields. Keep revisions and withdrawal records intact.
 
+## 2026-12-04T03:28:57Z-daniel-photo-screening
+
+**Daniel / Codex · daniel/admin-photo-screening · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel requested one upload, screening and consent workflow for groups with examples on every photo. [Decision](decisions.md) and [requirement](prototype/requirements-inventory.md) distinguish the reported blanket permission from individual releases. The team must confirm local safeguarding and legal requirements.
+
+**Implementation.** Local commit `3e95681` integrates the [source register](handoffs/2026-12-03-website-photo-register.md) with the gallery, PhotoRelease, shared photoConsent rules, private Beanstalk revisions, editor publication checks and Field evidence. Examples are view-only and isolated to prevent accidental approval. See the [API](backend/api-contract.md) and [walkthrough, tests and pending card text](handoffs/2026-12-04-photo-screening.md).
+
+**Verified result.** PostgreSQL 16, 38 backend checks, 30 frontend suites, 20 example previews, two-guardian save and reload, mobile layout, publication and source withdrawal passed locally. [Status](status.md) remains local and unsynced. Daniel and the team own review, deployment, hosted verification and external cache removal. Automatic approval review blocked the Trello save.
+
 ## 2026-12-04T03:30:29Z-seth-public-photo-credits-and-admin-register
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
@@ -3131,6 +3139,18 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T06:06:48Z-seth-release-employee-roles
+
+- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
+- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
+- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+
+## 2026-12-04T05:57:59Z-daniel-image-consent-release
+
+**Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
+
+**Verified result before release.** Reapplied the gallery, private revision storage and publication checks on top of the merged register and current Startups code. Retained public credit checks and added a pending-upload rejection to Startups. The existing 107 migration is unchanged. Local PostgreSQL passed all 42 feature checks. The pre-release environment was Ready and Green on `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. None of the 14 published page responses or the Startups feed referenced a staff photo upload. GitHub checks, AWS rollout and authenticated readback follow separately.
+
 ## 2026-12-04T05:59:24Z-daniel-field-android-4
 
 **Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
@@ -3138,3 +3158,70 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:01:30Z-daniel-field-android-5
 
 **Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:05:07Z-daniel-field-android-6
+
+**Daniel’s report · Codex · main.** Android Test 6 passed. One completed test entry queued offline without affecting other drafts. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun or delivery claim. **Assistant proposal.** Daniel to compare the pending count and entry after closing and reopening offline, without queueing again. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:09Z-daniel-field-android-7
+
+**Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:43Z-daniel-white-admin-sidebar
+
+**Confirmed request · Daniel Tsao / Codex · daniel/white-admin-sidebar.** Apply only the solid white local sidebar style while retaining the current live navigation options. The application diff is confined to `prototype/src/routes/admin/workspace.css`; navigation, permissions and public pages remain unchanged. [Handoff](handoffs/2026-12-03-white-admin-sidebar.md).
+
+**Verified locally.** All 31 existing verification suites passed. Browser checks confirmed the white desktop rail and the phone menu opening and closing after navigation without horizontal overflow. Production rebuild and release checks are pending. No production data writes or schema changes. Next: complete the PR gates and existing AWS release, then verify the deployed CSS and readiness.
+
+## 2026-12-04T06:08:31Z-daniel-field-android-8
+
+**Daniel’s report · Codex · main.** Android Test 8 automatic delivery passed as reported. All offline-queued entries sent on reconnect. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to compare each submitted version with Staff review for duplicates, completeness and absence of draft-only entries. No production records inspected or changed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:00:00Z-ivy-logo-fill
+
+**Confirmed request.** Ivy asked, on branch `ivy/mobile-header-space`, for white inside the hibiscus letters instead of see-through on every page, then for the white footer logo with no background. Claude (Sonnet 5.5, Claude Code) made the change.
+
+**Finding.** The live header logo is an uploaded copy of the solid-icon file whose SR&C letters are cut out, so the page behind the header showed through. The hero logo (`brand/src-logo.png`) already has white letters. The footer upload is the plain flower with the wordmark, so it has no letter cut-outs.
+
+**Change.** `prototype/src/components/filledLogo.ts` fills enclosed cut-outs larger than 0.15% of the image with white at runtime, caching the result; `Layout.tsx` uses it for the header and footer logos, so it also covers later uploads. `sitePictures.css` renders the footer logo all white (`brightness(0) invert(1)`) at 220 px with no box. No database or uploaded file changed.
+
+**Verified locally.** TypeScript and `npm run verify` passed before the footer style; build and TypeScript passed after it. The fill was rendered on the solid-icon and full-logo files over navy in a test browser. Not yet checked on the live site, which needs a deploy.
+
+**Next.** Push to main to deploy, then check the header on a gradient section and the footer on the live site.
+
+## 2026-12-04T06:10:04Z-daniel-field-android-9
+
+**Daniel’s report · Codex · main.** Test 9 confirmed staff-side arrival. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel asked to consider hiding sent records and defer implementation. [Proposal](decisions.md) keeps receipts available while protecting the newer edits distinguished in SavedRecordCard.tsx. Revisit after testing with Daniel. Documentation only. Checked diff and links. No production data inspected or changed.
+
+
+## 2026-12-04T06:13:27Z - daniel - live-rds-erd
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Branch / commit: documentation-only addition to refreshed main; no application release.
+- Request: regenerate an accurate ERD from the currently installed Amazon RDS database; preserve production permissions and the existing CloudShell home.
+- Classification: Verified result; confirmed read-only task boundary.
+- Result: [live RDS ERD](database/erd-2026-12-03/README.md) captured from intex-db/intex PostgreSQL 18.3 at 2026-12-04T05:57:13.414287Z: 132 tables, 805 columns, 235 FKs (src_course 127/776/232; staff_auth 4/26/3; public 1/3/0).
+- Evidence: read-only repeatable-read PostgreSQL catalog query over hostname-verified TLS; source metadata gzip SHA-256 4d51c209bda5f36cee9f8dca3e0771e7389490c4bcf93f2c5bc1400e7d82c0a4. No record values or credentials are in the artifacts.
+- Files: complete searchable ERD, vector full/overview PDFs, readable 70-page reference, DBML/Mermaid/SVG, relationship register, schema model and verification receipt.
+- Checks: exact SVG coverage of 132 nodes/235 edges; all 805 fields and 235 references covered; FK types/unique targets; PDF names/page bounds; zero table-box overlaps; sample rendered pages; native-browser table selection, focus and zoom. Live application columns match main a989ab2 catalog through 107, excluding unapplied 108.
+- Limits: snapshot at the stated time, not a normalization certification or course-upload/PO-acceptance claim. Conditional trigger/business rules remain in owning SQL.
+- Staff controls: PR 129 tables staff_account_archive/staff_account_event were absent. Daniel stopped migration 004 for this task and selected unchanged production permissions. No owner migration, snapshot, grant, IAM change or employee action was performed; PR remains draft.
+- Backlog: Daniel-owned [live ERD card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) saved, reloaded and verified in Done. Drew's accepted ERD card was not changed.
+- Access: CloudShell credential-provider failure was worked around with the existing managed app login in a protected prompt. The original shell home was not reset. Attempted creation of a second environment was denied; no new environment exists.
+- Next: use the complete PDF/viewer for the current schema; refresh after any later owner-approved migration.
+
+## 2026-12-04T06:13:41Z-daniel-homepage-numbers-live
+
+**Verified result · Daniel Tsao / Codex · daniel/website-kpi-release-record.** Completed the [requested main and AWS release](#2026-12-04t055458z-daniel-homepage-numbers-release). [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) merged as `c2383d3`. [AWS run 47277867063](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277867063) passed all five jobs. Updated the [staff procedure and release receipt](handoffs/2026-12-03-report-impact.md#homepage-numbers-release), [status](status.md#december-4-utc--website-kpi-controls) and [decision](decisions.md#december-4-utc--website-kpi-controls).
+
+**Evidence and limits.** The live homepage and signed-in Admin agreed on 977, 450+ and 110. All six related previews worked. Kept the public figures intact by testing publication and restoration locally. Two requests timed out during rotation. The final build matched the package and passed consecutive Green checks. Daniel can publish future approved changes in Website numbers.
+
+## 2026-12-04T06:30:00Z-ivy-logo-transparent-swap
+
+**Confirmed request.** Ivy sent a version of the hibiscus logo on a white page and asked for the outer white to be removed with the white SR&C letters kept, then used in place of the current one. Claude (Sonnet 5.5, Claude Code) made the change on `ivy/mobile-header-space`.
+
+**Change.** `prototype/public/brand/src-logo.png` is replaced by her artwork with the outside background made transparent, trimmed, 512 px square and reduced to 26 KB (was 83 KB). It is the hero logo icon and the default header symbol. The uploaded header and footer logos in the database are unchanged and still go through the white fill from [the earlier entry](#2026-12-04t060000z-ivy-logo-fill).
+
+**Verified locally.** The result was rendered over navy and over light blue and showed no white fringe. Build run before commit. Not yet checked on the live site.
+
+**Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.
