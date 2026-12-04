@@ -1335,7 +1335,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 ## December 4 UTC — Startups page layout
 
-**Verified locally.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). Hosted verification pending.
+**Verified live.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). [Release and rollback](ai-work-log.md#2026-12-04t043845z-daniel-startups-layout-release). The [public page](https://solomonriseandcare.1-06.is404.net/#/startups) passed six viewport checks and scored 100 in the Lighthouse accessibility audit.
 
 ## December 4 UTC — Field updates and catalog
 
@@ -1346,3 +1346,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 3 Field review inbox
 
 **Verified locally.** The [four-tab review workflow](decisions.md#december-3-field-review-inbox) passed approval, rejection, automatic advancement and after-reload checks against disposable PostgreSQL. [Evidence and limits](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox). Branch review and AWS deployment remain pending.
+
+## December 4 UTC — Automatic Field updates live
+
+**Verified result.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) shipped in [AWS run 47266767075](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47266767075). Signed-in Admin counts confirmed one operational project (School Fee Support, Education), zero businesses, zero archived and zero missing pillar links, excluding training. [Typed names and update instructions](field-app-guide.md#automatic-field-updates) are live. Two fresh desktop Chrome sessions reopened offline. The installed Android upgrade still needs physical confirmation.
