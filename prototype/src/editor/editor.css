@@ -272,3 +272,15 @@
 .position-row button[aria-pressed="true"]{background:#0050b9;color:#fff;border-color:#0050b9}
 .font-row{display:grid;gap:4px;font-size:13px;margin:8px 0}
 @media(max-width:900px){.compare-grid{grid-template-columns:1fr}}
+
+.editor-publish-dialog {
+  max-width: min(32rem, calc(100vw - 2rem));
+  color: var(--text, #18252e);
+  background: var(--surface, #fff);
+  padding: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+}
+.editor-publish-dialog::backdrop { background: rgb(10 22 30 / 65%); }
+.editor-publish-dialog h2 { margin-top: 0; }
+.editor-publish-dialog .arrange-buttons { margin-top: 1rem; }

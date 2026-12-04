@@ -5,7 +5,8 @@ import { getDemoState, updateDemo } from '../demo/state';
 import { initialEditor, initialSite, withSitePicture, type ImageMetadata, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
 import { staticEditorPages } from './registryData';
 
-export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
+import { hostedEditor } from './editorAccess';
+export { hostedEditor } from './editorAccess';
 type SavedPage = {
   id: string; custom: boolean; linked: boolean; version: number; aliases: string[]; revisions: PageRevision[];
   published: PageDocument | null; publishedRevision: number | null;
@@ -29,7 +30,7 @@ const messages: Record<string, string> = {
   stale_page: 'Another change was saved. Copy your edits and reload the latest version.',
   linked_page: 'This page or its source has linked media or field evidence. It requires source review.',
   protected_content: 'Keep approved evidence and impact figures intact.',
-  forbidden: 'Please sign in again with an Admin or Editor account.',
+  forbidden: 'This account could not complete the action. Only admins can publish website changes.',
   unauthenticated: 'Please sign in again.',
   https_required: 'Open the secure HTTPS website to edit pages.',
 };

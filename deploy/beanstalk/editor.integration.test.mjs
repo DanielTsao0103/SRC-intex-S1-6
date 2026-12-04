@@ -58,10 +58,11 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     sections: [{ ...blankSection('text', 'hero'), title: 'Community update' }] };
   const create = { version: 0, document };
   assert.equal((await request('/pages')).status, 401);
-  assert.equal((await request('/pages', viewer)).status, 403);
-  assert.equal((await request(draft, viewer, create)).status, 403);
+  assert.equal((await request('/pages', viewer)).status, 200);
   assert.equal((await request(draft, { cookie: editor.cookie }, create)).status, 403);
-  assert.equal((await request(draft, editor, create)).status, 200);
+  assert.equal((await request(draft, viewer, create)).status, 200);
+  assert.equal((await request(publish, viewer, { version: 1, revision: 1 })).status, 403);
+  assert.equal((await request(publish, editor, { version: 1, revision: 1 })).status, 403);
   assert.equal((await request('/pages/page-other/draft', admin, create)).status, 409);
   assert.equal((await read()).page, null);
   const saved = await (await request('/pages', admin)).json();
@@ -109,7 +110,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await saveCopy(1)).status, 409, 'Require the current source version');
   assert.equal((await saveCopy(2)).status, 200);
   assert.equal((await read(copy.meta.slug)).page, null);
-  assert.equal((await request('/pages/page-community-copy/publish', editor, { version: 1, revision: 1 })).status, 200);
+  assert.equal((await request('/pages/page-community-copy/publish', admin, { version: 1, revision: 1 })).status, 200);
   assert.equal((await read(copy.meta.slug)).page.document.sections[0].title, 'Community update');
   visitorReads = [];
   const visitor = await read('/community');
@@ -124,7 +125,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await read()).page.document.sections[0].title, 'Community update');
   assert.equal((await read('/new-address')).page, null);
   assert.equal((await request(publish, admin, { version: 2, revision: 1 })).status, 409);
-  assert.equal((await request(publish, editor, { version: 3, revision: 2 })).status, 200);
+  assert.equal((await request(publish, admin, { version: 3, revision: 2 })).status, 200);
   assert.deepEqual(await read(), await read('/new-address'));
   const settings = initialSite().draft;
   const saveSite = version => request('/pages/_website/draft', editor, { version, document: settings });
@@ -132,6 +133,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   settings.brand = 'Local verification';
   settings.footerLinks.push({ label: 'Our story', href: '#/missing-page' });
   assert.equal((await saveSite(0)).status, 200);
+  assert.equal((await request('/pages/_website/publish', editor, { version: 1, revision: 1 })).status, 403);
   assert.equal((await (await saveSite(1)).json()).version, 1, 'Unchanged website settings keep the same version');
   assert.equal((await publishSite(1, 1)).status, 422);
   assert.equal((await read()).site, null);
@@ -155,7 +157,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.notEqual((await read()).site.tagline, settings.tagline);
   document.meta.archived = true;
   assert.equal((await request(draft, editor, { version: 4, document })).status, 200);
-  assert.equal((await request(publish, editor, { version: 5, revision: 3 })).status, 200);
+  assert.equal((await request(publish, admin, { version: 5, revision: 3 })).status, 200);
   assert.equal((await read()).page, null);
   assert.ok(!(await read()).destinations.includes('/community'));
   assert.equal((await publishSite(4, 3)).status, 422);
@@ -323,7 +325,6 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       assert.equal(response.headers.get('cache-control'), 'no-store');
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
     };
-    assert.equal((await upload({}, viewer)).status, 403);
     assert.equal((await upload({}, { cookie: editor.cookie })).status, 403);
     for (const patch of [{ approved: false }, { noPeople: false }, { credit: '' }, { kind: 'other' },
       { data: input.data.slice(0, -8) }, { data: 'data:image/png;base64,' + webp.toString('base64') },
@@ -331,7 +332,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       assert.equal((await upload(patch)).status, 422);
     }
     assert.equal((await upload({ data: 'a'.repeat(441 * 1024) })).status, 413);
-    const uploaded = await upload();
+    const uploaded = await upload({}, viewer);
     assert.equal(uploaded.status, 201);
     const photo = await uploaded.json();
     assert.match(photo.id, /^upload-[a-f0-9]{32}$/);
@@ -345,7 +346,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.ok(listed.images.includes(photo.id) && !listed.images.includes(logo.id));
     assert.ok(!JSON.stringify(listed).includes(webp.toString('base64')));
     assert.equal((await staffImage(photo.id)).status, 401);
-    assert.equal((await staffImage(photo.id, viewer)).status, 403);
+    assert.equal((await staffImage(photo.id, viewer)).status, 200);
     await checkImage(await staffImage(photo.id, admin), 'image/webp', webp);
     await checkImage(await staffImage(logo.id, editor), 'image/png', png);
     assert.equal((await visitorImage(photo.id)).status, 404);
@@ -417,7 +418,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       };
       const command = (row, slot) => ({ version: row.version, revision: row.revisions.at(-1).id, slot });
       const releasePicture = async (row, slot, expected) => {
-        const response = await request(endpoint, editor, command(row, slot));
+        const response = await request(endpoint, admin, command(row, slot));
         assert.equal(response.status, 200);
         const saved = await response.json();
         assert.equal(saved.version, row.version + 1);
@@ -437,13 +438,14 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       const clear = command(row, 'work-education');
       assert.equal((await request(endpoint, {}, clear)).status, 401);
       assert.equal((await request(endpoint, viewer, clear)).status, 403);
+      assert.equal((await request(endpoint, editor, clear)).status, 403);
       assert.equal((await request(endpoint, { cookie: editor.cookie }, clear)).status, 403);
       for (const patch of [{ slot: 'brand' }, { slot: null }, { slot: undefined }, { revision: 0 },
         { version: '1' }, { version: 0 }, { image: logo.id }, { document: defaults }]) {
-        assert.equal((await request(endpoint, editor, { ...clear, ...patch })).status, 422);
+        assert.equal((await request(endpoint, admin, { ...clear, ...patch })).status, 422);
       }
       assert.equal((await request(endpoint, admin, { ...clear, revision: clear.revision - 1 })).status, 409);
-      assert.equal((await request(endpoint, editor, { ...clear, version: clear.version - 1 })).status, 409);
+      assert.equal((await request(endpoint, admin, { ...clear, version: clear.version - 1 })).status, 409);
       assert.equal((await publishSite(clear.version, clear.revision)).status, 422, 'Whole draft still contains an unavailable link');
       assert.deepEqual((await workspace()).site, row);
       // Removing the last public override must restore the absence of settings,
@@ -451,7 +453,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       row = await releasePicture(row, 'work-education', null);
       assert.equal(row.publishedRevision, null);
       assert.equal(row.revisions.at(-1).id, clear.revision);
-      assert.equal((await request(endpoint, editor, command(row, 'work-education'))).status, 422);
+      assert.equal((await request(endpoint, admin, command(row, 'work-education'))).status, 422);
 
       const logoCommand = command(row, 'header-logo');
       const logoOnly = { ...defaults, pictures: { 'header-logo': logo.id } };
@@ -464,7 +466,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
           assert.equal(asset.rowCount, 1);
           return work(query);
         }));
-        const response = await request(endpoint, editor, command(row, slot));
+        const response = await request(endpoint, admin, command(row, slot));
         missing.mock.restore();
         assert.equal(response.status, 422);
         assert.equal((await response.json()).code, 'unavailable_image');
@@ -486,7 +488,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       assert.equal((await read('/')).site, null);
       assert.equal((await visitorImage(logo.id)).status, 404);
 
-      const race = await Promise.all([admin, editor].map(user => request(endpoint, user, logoCommand)));
+      const race = await Promise.all([admin, await login('Admin', 'PictureRace')].map(user => request(endpoint, user, logoCommand)));
       assert.deepEqual(race.map(response => response.status).sort(), [200, 409]);
       row = await race.find(response => response.ok).json();
       assert.equal(row.version, logoCommand.version + 1);
@@ -507,7 +509,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
         if (++attempts === 2) throw new Error('Simulated loss of the post-commit read');
         return original(work);
       });
-      const uncertain = await request(endpoint, editor, menu);
+      const uncertain = await request(endpoint, admin, menu);
       lost.mock.restore();
       assert.equal(uncertain.status, 503);
       assert.equal(attempts, 2, 'One committed transaction, then one independent read, no replay');
@@ -516,7 +518,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       assert.deepEqual(row.revisions.at(-1).document, privateDraft);
       assert.deepEqual(row.published, { ...defaults, pictures: { 'header-logo': logo.id, 'work-job-creation': photo.id } });
       assert.deepEqual((await read('/')).site, row.published);
-      assert.equal((await request(endpoint, editor, menu)).status, 409);
+      assert.equal((await request(endpoint, admin, menu)).status, 409);
       await checkImage(await visitorImage(photo.id), 'image/webp', webp);
       row = await saveSettings(row, logoOnly);
       const existingRevision = row.revisions.at(-1).id;

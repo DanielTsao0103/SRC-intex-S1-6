@@ -358,7 +358,7 @@ async function confirmPicture(db, _req, saved) {
 
 export function registerEditor(router, { requireStaff, fail, wrap }, db, { allowLocalHttp = false,
   practiceEnabled = process.env.FIELD_TRAINING_ENABLED === 'true' && process.env.FIELD_CONNECTION_ENABLED !== 'true' } = {}) {
-  const roles = ['Admin', 'Editor'];
+  const roles = ['Admin', 'Editor', 'Viewer'];
   const secure = (req, res, next) => req.secure || (allowLocalHttp && req.hostname === '127.0.0.1')
     ? next() : fail(res, 426, 'https_required');
   registerMediaConsent(router, { requireStaff, fail, wrap }, db, secure, { practiceEnabled, blankSection });
@@ -391,6 +391,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
       destinations, images: [...images, ...photos], uploads };
   }));
   const change = requireStaff({ roles, write: true });
+  const publish = requireStaff({ roles: ['Admin'], write: true });
   router.post('/pages/images', secure, change, handle(async (query, req) => {
     const image = await storeImage(query, req.body, req.session.user);
     if (!image) throw new EditorError(422, 'invalid_image');
@@ -401,9 +402,9 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
   { needsImages: false, binary: true });
   router.get('/pages/images/:id', secure, requireStaff({ roles }), imageRoute());
   router.get('/public/images/:id', imageRoute(publicPages));
-  router.post('/pages/_website/publish-picture', secure, change, handle(publishPicture,
+  router.post('/pages/_website/publish-picture', secure, publish, handle(publishPicture,
     { needsImages: false, afterCommit: confirmPicture }));
   router.post('/pages/:id/draft', secure, change, handle(
     (query, req, images) => writePage(query, req, false, images), { afterCommit: confirmDraft }));
-  router.post('/pages/:id/publish', secure, change, handle((query, req, images) => writePage(query, req, true, images)));
+  router.post('/pages/:id/publish', secure, publish, handle((query, req, images) => writePage(query, req, true, images)));
 }

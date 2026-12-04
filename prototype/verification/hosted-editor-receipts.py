@@ -43,21 +43,27 @@ def check_receipts(page: Page, base: str) -> None:
         committed.append(response.json()['version'])
         route.abort()
 
-    def lost(button: str, message: str) -> None:
+    def lost(button: str, message: str | None = None) -> None:
         before = len(writes)
         before_reads = len(reads)
         page.route(path, lose_reply, times=1)
         page.get_by_role('button', name=button, exact=True).click()
-        expect(page.get_by_role('status').filter(has_text=message)).to_be_visible()
+        if message:
+            expect(page.get_by_role('status').filter(has_text=message)).to_be_visible()
+        else:
+            page.get_by_role('button', name='Confirm publish', exact=True).click()
+            expect(page).to_have_url(base + '/#/')
         assert len(writes) == before + 1, 'Never automatically replay an uncertain write'
         assert len(reads) == before_reads + 1, 'Read back exactly once'
+        if message is None:
+            page.go_back()
 
     lost('Save draft', 'Draft saved privately')
     expect(history).to_contain_text('1')
-    lost('Publish', 'Published to the website')
+    lost('Publish')
     headline.fill('Second local revision')
     lost('Save draft', 'Draft saved privately')
-    lost('Publish', 'Published to the website')
+    lost('Publish')
 
     page.locator('.editor-history summary').filter(has_text='Version history').click()
     page.get_by_role('button', name='Restore revision 1 to draft').click()
@@ -70,7 +76,7 @@ def check_receipts(page: Page, base: str) -> None:
         public_link.click()
     expect(public.value.get_by_role('heading', name='Second local revision', exact=True)).to_be_visible()
     public.value.close()
-    lost('Publish', 'Published to the website')
+    lost('Publish')
     with page.expect_popup() as public:
         public_link.click()
     expect(public.value.get_by_role('heading', name=label, exact=True)).to_be_visible()
@@ -80,7 +86,7 @@ def check_receipts(page: Page, base: str) -> None:
     tagline = page.get_by_label('Short tagline', exact=True)
     tagline.fill(label)
     lost('Save website settings', 'Website settings saved privately')
-    lost('Publish website settings', 'Website settings published')
+    lost('Publish website settings')
     assert committed == [1, 2, 3, 4, 5, 6, initial_version + 1, initial_version + 2], committed
     page.reload()
     expect(tagline).to_have_value(label)
@@ -125,6 +131,7 @@ def check_receipts(page: Page, base: str) -> None:
     tagline.fill('Saved first, published separately')
     page.route('**/api/v1/pages/_website/publish', lambda route: route.abort(), times=1)
     page.get_by_role('button', name='Save & publish', exact=True).click()
+    page.get_by_role('button', name='Confirm save and publish', exact=True).click()
     expect(page.get_by_role('status').filter(has_text='Could not confirm')).to_be_visible()
     page.reload()
     expect(tagline).to_have_value('Saved first, published separately')
@@ -133,12 +140,13 @@ def check_receipts(page: Page, base: str) -> None:
     # Even a successful POST cannot confirm the public website if its readback fails.
     page.route('**/api/v1/public/pages?*', lambda route: route.abort(), times=1)
     page.get_by_role('button', name='Publish website settings', exact=True).click()
+    page.get_by_role('button', name='Confirm publish', exact=True).click()
     expect(page.get_by_role('status').filter(has_text='live version could not be verified')).to_be_visible()
     expect(page.locator('.settings-save-state')).to_have_text('Live status unknown')
     before = len(writes)
     recheck = page.get_by_role('button', name='Check live version', exact=True)
     recheck.click()
-    expect(page.locator('.settings-save-state')).to_have_text('Up to date')
+    expect(page).to_have_url(base + '/#/')
     expect(recheck).to_have_count(0)
     assert len(writes) == before, 'Checking settings must never publish twice'
     visitor = page.context.new_page()
@@ -178,6 +186,7 @@ def check_receipts(page: Page, base: str) -> None:
 
     page.route('**/api/v1/public/pages?*', stale_visitor, times=1)
     page.get_by_role('button', name='Save & publish', exact=True).click()
+    page.get_by_role('button', name='Confirm save and publish', exact=True).click()
     expect(state).to_have_text('Live status unknown')
     expect(state).not_to_contain_text('Published')
     expect(page.locator('.editor-notice')).to_contain_text('live version could not be verified')
@@ -204,6 +213,7 @@ def check_receipts(page: Page, base: str) -> None:
     page.route('**/api/v1/pages', lambda route: route.abort(), times=1)
     before = len(writes)
     page.get_by_role('button', name='Save & publish', exact=True).click()
+    page.get_by_role('button', name='Confirm save and publish', exact=True).click()
     expect(page.locator('.editor-notice')).to_contain_text('Draft saved. Could not confirm publication')
     expect(state).to_have_text('Live status unknown')
     expect(page.get_by_role('button', name='Publish', exact=True)).to_be_disabled()

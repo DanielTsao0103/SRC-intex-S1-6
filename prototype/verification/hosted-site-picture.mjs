@@ -13,8 +13,9 @@ const output = await build({
     contents: `
       import { createRoot } from 'react-dom/client';
       import { HostedSettings } from './src/editor/SiteSettingsPanel';
-      import { getDemoState } from './src/demo/state';
+      import { getDemoState, updateDemo } from './src/demo/state';
       window.site = () => getDemoState().site;
+      window.renderSettings = () => updateDemo(state => ({ ...state }));
       window.mount = () => createRoot(document.querySelector('main')).render(<HostedSettings />);
     `,
   },
@@ -41,6 +42,8 @@ async function until(condition, message) {
 
 try {
   // The settings validator expects plain objects from the same realm as the application.
+  w.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  w.HTMLDialogElement.prototype.close = function () { this.open = false; };
   w.structuredClone = value => w.JSON.parse(JSON.stringify(value));
   w.eval(output.outputFiles[0].text);
   const defaults = structuredClone(w.site().published);
@@ -84,19 +87,32 @@ try {
   await until(() => enabled(publish), 'Saved picture should be independently publishable');
   assert.deepEqual(structuredClone(w.site().published), defaults);
   button(publish).click();
+  await until(() => enabled('Confirm publish'), 'A saved picture requires confirmation');
+  assert.equal(requests.length, 2, 'Opening the confirmation must not send a publish request');
+  button('Back to editor').click();
+  await until(() => !button('Confirm publish'), 'Cancel should close without changing the draft');
+  button(publish).click();
+  await until(() => enabled('Confirm publish'), 'Publish confirmation did not reopen');
+  button('Confirm publish').click();
   await until(() => enabled('Check live version'), 'A stale visitor response requires verification');
   assert.match(notice(), /could not be verified/i);
+  assert.match(w.location.hash, /^#\/admin\//);
   assert.deepEqual(structuredClone(w.site().saved), edited);
   assert.deepEqual(structuredClone(w.site().published), live);
   button('Check live version').click();
-  await until(() => /live website settings verified/i.test(notice()), 'Read-only verification failed');
+  await until(() => w.location.hash === '#/', 'Read-only verification did not redirect to the public home');
   assert.ok(!enabled(publish), 'The saved header logo is already live');
 
+  w.history.replaceState(null, '', '/#/admin/settings?task=website&media=header-logo');
+  w.renderSettings();
+  await until(() => enabled('Restore original'), 'The logo picker did not reopen');
   button('Restore original').click();
   const saveAndPublish = 'Save & publish only header logo';
   await until(() => enabled(saveAndPublish), 'Restoring the original should offer one-step publication');
   button(saveAndPublish).click();
-  await until(() => notice() === 'Header logo published. Live settings verified.', 'The default logo was not verified');
+  await until(() => enabled('Confirm save and publish'), 'Unsaved changes require confirmation');
+  button('Confirm save and publish').click();
+  await until(() => w.location.hash === '#/', 'The default logo was not verified and redirected');
   assert.deepEqual(structuredClone(w.site().published), defaults);
   assert.deepEqual(structuredClone(w.site().draft), draft);
   assert.deepEqual(structuredClone(w.site().saved), draft);

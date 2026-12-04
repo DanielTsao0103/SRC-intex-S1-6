@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
-import { guardRoute } from '../app/router';
+import { guardRoute, navigate } from '../app/router';
 
 const websiteWarning = 'Leave and discard unsaved website changes? Cancel to keep editing.';
 const dirtyForms = new Set<{ message: string }>();
 let stopWatching: (() => void) | undefined;
+let confirmedDestination = '';
+
+/** The publish dialog already confirmed what happens to drafts when leaving. */
+export function goToPublishedHome(): void {
+  if (stopWatching) confirmedDestination = new URL('#/', window.location.href).href;
+  navigate('/');
+}
 
 function confirmExit(): boolean {
   const message = dirtyForms.size === 1 ? [...dirtyForms][0].message
@@ -39,7 +46,9 @@ function watchExits(): () => void {
   }
   function confirmHistory(event: HashChangeEvent): boolean {
     // The browser has already changed the URL. Stop the router only on cancellation.
-    if (event.oldURL !== entry.url || event.newURL === approvedLink || confirmExit()) return true;
+    const confirmed = event.newURL === confirmedDestination;
+    confirmedDestination = '';
+    if (confirmed || event.oldURL !== entry.url || event.newURL === approvedLink || confirmExit()) return true;
     const index = historyIndex();
     if (entry.index !== undefined && index !== undefined && entry.index !== index) {
       // Return to the actual entry, preserving both directions and the selected editor page.
@@ -54,6 +63,7 @@ function watchExits(): () => void {
   window.addEventListener('beforeunload', warnOnReload);
   window.addEventListener('click', confirmLink);
   return () => {
+    confirmedDestination = '';
     window.removeEventListener('beforeunload', warnOnReload);
     window.removeEventListener('click', confirmLink);
     removeGuard();
