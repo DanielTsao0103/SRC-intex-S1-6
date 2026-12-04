@@ -224,7 +224,7 @@ export function AccountManager() {
         <td data-label="Status">{!account.active ? 'Disabled' : account.identityLinked === false ? 'Needs identity link' : 'Active'}</td>
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
-          <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
+          <button type="button" className={account.active ? "button-danger" : "button-secondary"} disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
           {localPasswords && <button id={`staff-reset-${account.id}`} type="button" className="button-secondary"
             disabled={busy} aria-expanded={resetFor?.id === account.id} onClick={() => toggleReset(account.id)}>
             {resetFor?.id === account.id ? 'Cancel reset' : 'Reset password'}

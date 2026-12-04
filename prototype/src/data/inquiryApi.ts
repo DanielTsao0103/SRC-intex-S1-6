@@ -10,7 +10,12 @@ export const secureInquiries = () => window.location.protocol === 'https:';
 export const liveInquiryApi = () => createInquiryApi(createApiClient({ origin: window.location.origin, csrfToken: currentCsrfToken }));
 
 export interface ContactDetails { name: string; email: string; phone: string }
+export interface InquiryFormChanges {
+  status?: InquiryStatus; ownerStaffId?: string | null; staffResponse?: true;
+  note?: { text: string }; contact?: ContactDetails;
+}
 export type InquiryChange =
+  | { kind: 'form'; body: InquiryFormChanges; key: string }
   | { kind: 'status'; status: InquiryStatus }
   | { kind: 'response' }
   | { kind: 'owner'; ownerStaffId: string | null }
@@ -121,6 +126,9 @@ export function createInquiryApi(client: ApiClient) {
     update(id: string, change: InquiryChange, etag: string) {
       const path = `/api/v1/inquiries/${id}`;
       const shared = { etag, decode: decodeItem };
+      if (change.kind === 'form') {
+        return client.request({ ...shared, path, method: 'PATCH', body: { changes: change.body }, idempotencyKey: change.key });
+      }
       if (change.kind === 'contacts' || change.kind === 'notes') {
         return client.request({ ...shared, path: `${path}/${change.kind}`, method: 'POST',
           body: change.body, idempotencyKey: change.key });

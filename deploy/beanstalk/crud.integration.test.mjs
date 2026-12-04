@@ -417,6 +417,48 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 1 }, 'Business inquiries count in All new');
   const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
+  await t.test('one form saves all follow-up fields atomically and retries without duplicate append records', async () => {
+    const created = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
+      { ...payload, name: 'Combined form fixture' });
+    assert.equal(created.status, 201);
+    const path = '/inquiries/' + (await created.json()).data.id;
+    const initial = await request('GET', path, users.Admin);
+    const version = initial.headers.get('etag');
+    const before = (await initial.json()).data;
+    const changes = { status: 'In conversation', ownerStaffId: staff.Admin.id, staffResponse: true,
+      note: { text: 'One reviewed follow-up' }, contact: { name: 'Fictional contact', email: 'combined@example.invalid', phone: '' } };
+    const headers = { ...users.Admin, 'if-match': version, 'idempotency-key': randomBytes(20).toString('hex') };
+    assert.equal((await request('PATCH', path, { ...headers, ...users.Viewer }, { changes })).status, 403);
+    assert.equal((await request('PATCH', path, headers, { changes: { ...changes, contact: { name: '' } } })).status, 422);
+    // Reject a syntactically valid owner after an earlier status change; no partial save may remain.
+    assert.equal((await request('PATCH', path, headers, { changes: { status: 'Closed', ownerStaffId: staff.Viewer.id } })).status, 422);
+    const unchanged = await request('GET', path, users.Admin);
+    assert.equal(unchanged.headers.get('etag'), version);
+    assert.deepEqual((await unchanged.json()).data, before);
+    const saved = await request('PATCH', path, headers, { changes });
+    assert.equal(saved.status, 200, await saved.clone().text());
+    const after = (await saved.json()).data;
+    assert.equal(after.status, 'In conversation');
+    assert.equal(after.ownerStaffId, staff.Admin.id);
+    assert.ok(after.responseRecordedAt);
+    assert.equal(after.notes.length, 1);
+    assert.equal(after.contacts.length, 1);
+    const retry = await request('PATCH', path, headers, { changes });
+    assert.equal(retry.status, 200);
+    assert.equal(retry.headers.get('etag'), saved.headers.get('etag'));
+    assert.deepEqual((await retry.json()).data, after);
+    assert.equal((await request('PATCH', path, { ...headers, 'idempotency-key': randomBytes(20).toString('hex') }, { changes })).status, 412);
+    assert.equal((await request('PATCH', path, headers, { changes: { status: 'Closed' } })).status, 409);
+    const fresh = (await (await request('GET', path, users.Admin)).json()).data;
+    assert.deepEqual(fresh, after);
+    const returned = await request('PATCH', path, { ...users.Admin, 'if-match': saved.headers.get('etag'),
+      'idempotency-key': randomBytes(20).toString('hex') },
+      { changes: { ownerStaffId: null, note: { text: 'Return to intake with context' } } });
+    assert.equal(returned.status, 200);
+    assert.equal((await returned.json()).data.ownerStaffId, null, 'explicit unassignment wins over automatic note claiming');
+    assert.equal((await request('DELETE', path, { ...users.Admin, 'if-match': returned.headers.get('etag') })).status, 204);
+  });
+
   await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
     await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
   });

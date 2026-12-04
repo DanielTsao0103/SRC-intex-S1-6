@@ -51,7 +51,7 @@
   padding-block: .4rem; overflow-wrap: anywhere; text-underline-offset: .15em;
 }
 .live-inquiry .related-inquiries a span + span { font-size: .875rem; }
-.live-inquiry .inquiry-updates { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem .5rem; }
+.live-inquiry .inquiry-updates { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; gap: .75rem .5rem; }
 .live-inquiry .inquiry-updates p { grid-column: 1 / -1; }
 .live-inquiry .inquiry-updates .admin-control { min-width: 0; margin: 0; }
 .staff-site .live-inquiry .inquiry-updates button, .staff-site .live-inquiry .inquiry-reference button { min-height: 44px; }
@@ -65,6 +65,8 @@
   .live-inquiry .inquiry-reference code { flex: 1 1 8rem; }
 }
 @container (min-width: 44rem) {
-  .live-inquiry .inquiry-updates { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
-  .live-inquiry .inquiry-updates button:first-of-type { margin-right: 1rem; }
+  .live-inquiry .inquiry-updates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.live-inquiry .inquiry-save-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1rem; border-top: 1px solid #c4d2e5; }
+.staff-site .live-inquiry .inquiry-save-actions button { min-height: 44px; }

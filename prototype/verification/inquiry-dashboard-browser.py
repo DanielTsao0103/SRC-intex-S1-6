@@ -44,8 +44,8 @@ def check_dashboard(browser: Browser, base: str) -> None:
     expect(staff.get_by_label('Filter by status')).to_have_value('New')
     staff.locator('.admin-workspace tbody th a').press('Enter')
     staff.get_by_label('Status', exact=True).select_option('Partner/Donor')
-    staff.get_by_role('button', name='Update status').click()
-    expect(staff.get_by_text('Inquiry status saved.')).to_be_visible()
+    staff.get_by_role('button', name='Save changes').click()
+    expect(staff.get_by_text('All inquiry changes saved.')).to_be_visible()
     staff.close()
 
     phone = sign_in(browser, base, 320)
