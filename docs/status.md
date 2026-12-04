@@ -1445,3 +1445,8 @@ PR118 and PR125 are merged. Three AI professional-role reviewers graded all admi
 ## ERD right-angle cleanup - 2026-12-04T06:34:20Z
 
 The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizontal/vertical connectors with sharp 90-degree bends. All 132 tables, 805 fields and 235 relationships from the existing live snapshot are retained. Geometry checks found zero diagonal connector-spine segments and zero table-interior crossings; rendered PDF and browser checks passed. Daniel's matching Trello card was updated and verified. Presentation only; no database or permission changes.
+
+
+## ERD second QA and cleanup - 2026-12-04T06:46:52Z
+
+Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-area table positions, sharp orthogonal routes, crossing halos, R IDs and exact single-relationship tracing. Same captured 132 tables, 805 fields and 235 FKs, with zero table/connector collisions. Full vector PDF, SVG, 6000px PNG and viewer saved; desktop/mobile/keyboard checks passed. [Work log](ai-work-log.md#2026-12-04t064652z-daniel-erd-second-qa) records evidence and limits. Daniel's Trello card is saved and verified in Done. Documentation only; no database, permission or app changes.

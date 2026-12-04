@@ -1,0 +1,8000 @@
+{
+  "tables": [
+    {
+      "name": "src_course.ai_override",
+      "columns": [
+        {
+          "name": "ai_override_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "override_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "field_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "old_value",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "new_value",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.ai_public_source",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "release_ref",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "figure",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.ai_run",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "run_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "prompt_version",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "input_field_allowlist",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "output_text",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "period_month",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.ai_source",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.communication_preference_event",
+      "columns": [
+        {
+          "name": "communication_preference_event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "request_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "previous_event_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "received_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.email_outbox",
+      "columns": [
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "body_snapshot",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "dispatch_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "current_attempt",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "receipt_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "submitter_person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "acting_organization_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "owner_account_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_calendar",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "timezone",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "holidays",
+          "type": "date[]",
+          "nullable": false
+        },
+        {
+          "name": "backup_account_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_contact",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "contact_role",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_note",
+      "columns": [
+        {
+          "name": "inquiry_note_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "note_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_partnership",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "participant_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "organization_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "contact_role",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "goal",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "timing",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "details",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "use_original_organization",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_partnership_answer",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "question_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "question_label",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "answer",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_pillar",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_revision",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "submitted_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "submitted_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "submitted_phone",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "submitted_organization",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "submitted_position",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "giving_range",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "university_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "university_program",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_page",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "contact_consent_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "newsletter_opt_in_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_routing",
+      "columns": [
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "owner_account_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_status_event",
+      "columns": [
+        {
+          "name": "inquiry_status_event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "to_status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "staff_response",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_support",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.intake_window",
+      "columns": [
+        {
+          "name": "bucket",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "period_start",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "hits",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.local_mail_delivery",
+      "columns": [
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "delivered_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.mail_attempt",
+      "columns": [
+        {
+          "name": "attempt_ref",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "number",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "approved_by",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "lease_until",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "provider_message_id",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.mail_dispatch_event",
+      "columns": [
+        {
+          "name": "event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "attempt_ref",
+          "type": "uuid",
+          "nullable": true
+        },
+        {
+          "name": "state",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.mail_preference_link",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.mail_suppression",
+      "columns": [
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.mentorship_interest",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "interest_kind",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.mentorship_setting",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "enabled",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.request_receipt",
+      "columns": [
+        {
+          "name": "scope",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "request_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "fingerprint",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "result",
+          "type": "jsonb",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.reviewed_mail_link",
+      "columns": [
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "preference_token",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "app_origin",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation",
+      "columns": [
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider_account_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "external_transaction_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recipient_organization_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donor_person_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "donor_organization_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "acting_person_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation_allocation",
+      "columns": [
+        {
+          "name": "donation_allocation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation_event",
+      "columns": [
+        {
+          "name": "donation_event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "external_event_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation_receipt_key",
+      "columns": [
+        {
+          "name": "receipt_key_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "provider_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "provider_account_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "external_transaction_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "legacy_conflict",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation_review",
+      "columns": [
+        {
+          "name": "donation_review_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.donation_revision",
+      "columns": [
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "gross_amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        },
+        {
+          "name": "fee_amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        },
+        {
+          "name": "restriction_text",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.gift_account_claim",
+      "columns": [
+        {
+          "name": "claim_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "affiliation_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "verification_source",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "issued_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "claimed_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "revoked_by",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.gift_receipt_reconciliation",
+      "columns": [
+        {
+          "name": "receipt_key_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "selected_donation_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.consent",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "consent_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "subject_person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "given_by_person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "subject_was_minor",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "guardian_relationship",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.consent_evidence",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "policy_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "allows_story",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "allows_media",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.document",
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "document_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "access_class",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.document_text_evidence",
+      "columns": [
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "excerpt",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.document_version",
+      "columns": [
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "correction_note",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_consent",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_consent_decision",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewer",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "checked_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_consent_submission",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "granted_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "policy_label",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "policy_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "allows_story",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "allows_media",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_count_context",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "metric_definition_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "source_reference",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_entry",
+      "columns": [
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "client_uuid",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "entry_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "entry_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "captured_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "synced_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_media",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_photo_chunk",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "start_offset",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "bytes",
+          "type": "bytea",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_photo_transfer",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "next_offset",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "complete",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "no_people_declared",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_public_release",
+      "columns": [
+        {
+          "name": "field_public_release_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "release_ref",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "released_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "province_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "public_title",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "public_summary",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "photo_description",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_review",
+      "columns": [
+        {
+          "name": "field_review_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_revision",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "base_revision_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "occurred_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "latitude",
+          "type": "numeric(10,7)",
+          "nullable": true
+        },
+        {
+          "name": "longitude",
+          "type": "numeric(10,7)",
+          "nullable": true
+        },
+        {
+          "name": "location_status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "people_served_count",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "story_text",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_visit_duration",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "minutes",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.media_archive_manifest",
+      "columns": [
+        {
+          "name": "destination_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "object_version",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "byte_size",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.media_archive_namespace",
+      "columns": [
+        {
+          "name": "singleton",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "namespace_id",
+          "type": "uuid",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.media_asset",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "media_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "byte_size",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "alt_text",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.media_consent",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.access_role",
+      "columns": [
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.account",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "auth_subject",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "login_email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "disabled_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "field_only",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "staff_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "staff_enrollment",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.account_access_role",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.affiliation",
+      "columns": [
+        {
+          "name": "affiliation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "position_title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "verification_state",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "verification_source",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.android_pairing",
+      "columns": [
+        {
+          "name": "verifier_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "code_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "approved_session",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.currency",
+      "columns": [
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "decimal_places",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_affiliation_context",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "affiliation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_authentication",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.inquiry_type",
+      "columns": [
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.local_credential",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "salt",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.local_mfa",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "sealed_secret",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "enrolled_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "last_counter",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "pending_session",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "pending_until",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.local_mfa_recovery",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "code_hash",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.local_signup",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "salt",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.oidc_attempt",
+      "columns": [
+        {
+          "name": "state_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "browser_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "audience",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "pkce_verifier",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "nonce",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "previous_session_hash",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "return_path",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.organization",
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "organization_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "website",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.person",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "is_minor",
+          "type": "boolean",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "profile_version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.person_role",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "since_on",
+          "type": "date",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.pillar",
+      "columns": [
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.provider_identity",
+      "columns": [
+        {
+          "name": "issuer",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "native_mfa_verified_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.session",
+      "columns": [
+        {
+          "name": "session_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "session_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "authentication_method",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "android_field_only",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.support_type",
+      "columns": [
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "staff_auth.staff_account",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "username",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "display_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "role",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "password_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "active",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "last_login_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "staff_auth.staff_cognito_flow",
+      "columns": [
+        {
+          "name": "state_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "browser_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "nonce",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "verifier",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "staff_auth.staff_cognito_identity",
+      "columns": [
+        {
+          "name": "issuer",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "staff_auth.staff_session",
+      "columns": [
+        {
+          "name": "token_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "csrf_token",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "cognito_subject",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "cognito_issuer",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "public.src_migration",
+      "columns": [
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "checksum",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "applied_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.expenditure_decision",
+      "columns": [
+        {
+          "name": "proposal_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewer",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "verified_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.expenditure_proposal",
+      "columns": [
+        {
+          "name": "proposal_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "source_system",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_transaction_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "replaces_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "paid_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        },
+        {
+          "name": "payee",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "record_state",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.expenditure_record",
+      "columns": [
+        {
+          "name": "expenditure_record_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "source_system",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_transaction_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "revision_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "replaces_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "paid_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "record_state",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_mfa_enrollment",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "sealed_secret",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "enrolled_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "last_counter",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "pending_session",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "pending_until",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_mfa_proof",
+      "columns": [
+        {
+          "name": "session_hash",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.field_mfa_recovery",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "code_hash",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.payroll_export_batch",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "batch_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "replaces_batch_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.payroll_export_item",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "earning_code",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.payroll_mapping",
+      "columns": [
+        {
+          "name": "payroll_mapping_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.payroll_provider",
+      "columns": [
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "provider_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "template_version",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "mapping_verified_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.public_ticker_gift",
+      "columns": [
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "included",
+          "type": "boolean",
+          "nullable": false
+        },
+        {
+          "name": "changed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.public_ticker_inquiry_month",
+      "columns": [
+        {
+          "name": "reporting_month",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "lower_bound",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "published_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.work_allocation",
+      "columns": [
+        {
+          "name": "work_allocation_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "minutes",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.work_log",
+      "columns": [
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "work_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "worker_person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "sponsoring_organization_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.work_review",
+      "columns": [
+        {
+          "name": "work_review_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.work_revision",
+      "columns": [
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "work_date",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "work_class",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actual_minutes",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.business",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "activity",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "self_sustaining_note",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "ownership_state",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.business_pillar",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.business_project",
+      "columns": [
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.business_report",
+      "columns": [
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "report_month",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.employee_profile",
+      "columns": [
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "employee_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "pay_basis",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "active_from",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "inactive_on",
+          "type": "date",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.participation_period",
+      "columns": [
+        {
+          "name": "participation_period_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.project",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "project_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "row_version",
+          "type": "integer",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.project_pillar",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.accountability_decision",
+      "columns": [
+        {
+          "name": "material_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewer",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.accountability_file",
+      "columns": [
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "file_bytes",
+          "type": "bytea",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.accountability_material",
+      "columns": [
+        {
+          "name": "material_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.accountability_revision",
+      "columns": [
+        {
+          "name": "revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "material_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "activity",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "progress_definition",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "progress",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.audit_event",
+      "columns": [
+        {
+          "name": "audit_event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "event_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "object_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "object_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.content_field_release",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "release_ref",
+          "type": "uuid",
+          "nullable": false
+        },
+        {
+          "name": "source_kind",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.content_media",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.content_page",
+      "columns": [
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "page_kind",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "editor_key",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "editor_version",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "editor_custom",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.content_revision",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.content_source",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.editor_address",
+      "columns": [
+        {
+          "name": "address",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "was_published",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.editor_library_image",
+      "columns": [
+        {
+          "name": "image_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.publication",
+      "columns": [
+        {
+          "name": "publication_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.website_photo_practice",
+      "columns": [
+        {
+          "name": "image_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "practice_ref",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "simulated_status",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.website_photo_source",
+      "columns": [
+        {
+          "name": "image_key",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "git_commit",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "imported_by",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_name",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "rights_basis",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reported_by",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "reported_on",
+          "type": "date",
+          "nullable": true
+        },
+        {
+          "name": "photographer",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "license_name",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "source_url",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.annual_issue",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false
+        },
+        {
+          "name": "issue_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "issued_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "supersedes_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "issue_note",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "snapshot_sha256",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.annual_issue_month",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.exchange_rate",
+      "columns": [
+        {
+          "name": "exchange_rate_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "from_currency",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "to_currency",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "effective_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "rate_type",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "rate",
+          "type": "numeric(20,10)",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "previous_rate_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "source_note",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.exchange_rate_display_event",
+      "columns": [
+        {
+          "name": "display_event_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "exchange_rate_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "published_source",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "recorded_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.metric_definition",
+      "columns": [
+        {
+          "name": "metric_definition_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "metric_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "definition_text",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.metric_type",
+      "columns": [
+        {
+          "name": "metric_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "unit",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "aggregation_rule",
+          "type": "text",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.report_conversion",
+      "columns": [
+        {
+          "name": "report_conversion_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "output_document_version_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "exchange_rate_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "rounding_places",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.report_evidence",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "src_course.report_headcount_context",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "metric_definition_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "source_reference",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.report_review",
+      "columns": [
+        {
+          "name": "report_review_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true
+        }
+      ]
+    },
+    {
+      "name": "src_course.report_revision",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "sales_amount",
+          "type": "numeric(14,2)",
+          "nullable": true
+        },
+        {
+          "name": "donation_amount",
+          "type": "numeric(14,2)",
+          "nullable": true
+        },
+        {
+          "name": "grant_amount",
+          "type": "numeric(14,2)",
+          "nullable": true
+        },
+        {
+          "name": "paid_minutes",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "volunteer_minutes",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "employee_headcount",
+          "type": "integer",
+          "nullable": true
+        },
+        {
+          "name": "hours_source",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "source_reference",
+          "type": "text",
+          "nullable": true
+        },
+        {
+          "name": "revenue_basis",
+          "type": "text",
+          "nullable": false
+        },
+        {
+          "name": "submitted_by",
+          "type": "bigint",
+          "nullable": false
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "nullable": false
+        },
+        {
+          "name": "lock_anchor",
+          "type": "boolean",
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R001",
+      "parent": "src_course.ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "src_course.ai_override",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R002",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.ai_override",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R003",
+      "parent": "src_course.ai_source",
+      "parent_columns": [
+        "ai_run_id",
+        "field_revision_id"
+      ],
+      "child": "src_course.ai_public_source",
+      "child_columns": [
+        "ai_run_id",
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R004",
+      "parent": "src_course.field_public_release",
+      "parent_columns": [
+        "release_ref"
+      ],
+      "child": "src_course.ai_public_source",
+      "child_columns": [
+        "release_ref"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R005",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.ai_run",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R006",
+      "parent": "src_course.inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "src_course.ai_run",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R007",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.ai_run",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R008",
+      "parent": "src_course.ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "src_course.ai_source",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R009",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.ai_source",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R010",
+      "parent": "src_course.communication_preference_event",
+      "parent_columns": [
+        "communication_preference_event_id"
+      ],
+      "child": "src_course.communication_preference_event",
+      "child_columns": [
+        "previous_event_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R011",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.communication_preference_event",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R012",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.communication_preference_event",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R013",
+      "parent": "src_course.mail_attempt",
+      "parent_columns": [
+        "email_outbox_id",
+        "attempt_ref"
+      ],
+      "child": "src_course.email_outbox",
+      "child_columns": [
+        "email_outbox_id",
+        "current_attempt"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R014",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.email_outbox",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R015",
+      "parent": "src_course.ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "src_course.email_outbox",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R016",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.inquiry",
+      "child_columns": [
+        "submitter_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R017",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.inquiry",
+      "child_columns": [
+        "acting_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R018",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry",
+      "child_columns": [
+        "owner_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R019",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_calendar",
+      "child_columns": [
+        "backup_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R020",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_contact",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R021",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.inquiry_contact",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R022",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_note",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R023",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_note",
+      "child_columns": [
+        "author_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R024",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_partnership",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R025",
+      "parent": "src_course.inquiry_partnership",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_partnership_answer",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R026",
+      "parent": "src_course.inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "src_course.inquiry_pillar",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R027",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.inquiry_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R028",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_revision",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R029",
+      "parent": "src_course.inquiry_type",
+      "parent_columns": [
+        "inquiry_type_code"
+      ],
+      "child": "src_course.inquiry_revision",
+      "child_columns": [
+        "inquiry_type_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R030",
+      "parent": "src_course.inquiry_type",
+      "parent_columns": [
+        "inquiry_type_code"
+      ],
+      "child": "src_course.inquiry_routing",
+      "child_columns": [
+        "inquiry_type_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R031",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_routing",
+      "child_columns": [
+        "owner_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R032",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_status_event",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R033",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_status_event",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R034",
+      "parent": "src_course.inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "src_course.inquiry_support",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R035",
+      "parent": "src_course.support_type",
+      "parent_columns": [
+        "support_code"
+      ],
+      "child": "src_course.inquiry_support",
+      "child_columns": [
+        "support_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R036",
+      "parent": "src_course.email_outbox",
+      "parent_columns": [
+        "email_outbox_id"
+      ],
+      "child": "src_course.local_mail_delivery",
+      "child_columns": [
+        "email_outbox_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R037",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.mail_attempt",
+      "child_columns": [
+        "approved_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R038",
+      "parent": "src_course.email_outbox",
+      "parent_columns": [
+        "email_outbox_id"
+      ],
+      "child": "src_course.mail_attempt",
+      "child_columns": [
+        "email_outbox_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R039",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.mail_dispatch_event",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R040",
+      "parent": "src_course.mail_attempt",
+      "parent_columns": [
+        "email_outbox_id",
+        "attempt_ref"
+      ],
+      "child": "src_course.mail_dispatch_event",
+      "child_columns": [
+        "email_outbox_id",
+        "attempt_ref"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R041",
+      "parent": "src_course.email_outbox",
+      "parent_columns": [
+        "email_outbox_id"
+      ],
+      "child": "src_course.mail_dispatch_event",
+      "child_columns": [
+        "email_outbox_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R042",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.mentorship_interest",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R043",
+      "parent": "src_course.email_outbox",
+      "parent_columns": [
+        "email_outbox_id"
+      ],
+      "child": "src_course.reviewed_mail_link",
+      "child_columns": [
+        "email_outbox_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R044",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.donation",
+      "child_columns": [
+        "recipient_organization_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R045",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.donation",
+      "child_columns": [
+        "donor_person_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R046",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.donation",
+      "child_columns": [
+        "donor_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R047",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.donation",
+      "child_columns": [
+        "acting_person_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R048",
+      "parent": "src_course.donation_revision",
+      "parent_columns": [
+        "donation_revision_id"
+      ],
+      "child": "src_course.donation_allocation",
+      "child_columns": [
+        "donation_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R049",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.donation_allocation",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R050",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.donation_allocation",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R051",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.donation_allocation",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R052",
+      "parent": "src_course.donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "src_course.donation_event",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R053",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.donation_event",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R054",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.donation_event",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R055",
+      "parent": "src_course.donation_revision",
+      "parent_columns": [
+        "donation_revision_id"
+      ],
+      "child": "src_course.donation_review",
+      "child_columns": [
+        "donation_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R056",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.donation_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R057",
+      "parent": "src_course.donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "src_course.donation_revision",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R058",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.donation_revision",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R059",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.donation_revision",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R060",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.donation_revision",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R061",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R062",
+      "parent": "src_course.affiliation",
+      "parent_columns": [
+        "affiliation_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "affiliation_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R063",
+      "parent": "src_course.donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R064",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "issued_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R065",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "revoked_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R066",
+      "parent": "src_course.donation_revision",
+      "parent_columns": [
+        "donation_revision_id"
+      ],
+      "child": "src_course.gift_account_claim",
+      "child_columns": [
+        "verified_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R067",
+      "parent": "src_course.document_text_evidence",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.gift_receipt_reconciliation",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R068",
+      "parent": "src_course.donation_receipt_key",
+      "parent_columns": [
+        "receipt_key_id"
+      ],
+      "child": "src_course.gift_receipt_reconciliation",
+      "child_columns": [
+        "receipt_key_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R069",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.gift_receipt_reconciliation",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R070",
+      "parent": "src_course.donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "src_course.gift_receipt_reconciliation",
+      "child_columns": [
+        "selected_donation_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R071",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.consent",
+      "child_columns": [
+        "subject_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R072",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.consent",
+      "child_columns": [
+        "given_by_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R073",
+      "parent": "src_course.consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "src_course.consent_evidence",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R074",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.consent_evidence",
+      "child_columns": [
+        "policy_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R075",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.consent_evidence",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R076",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.consent_evidence",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R077",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.consent_evidence",
+      "child_columns": [
+        "verified_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R078",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.document_text_evidence",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R079",
+      "parent": "src_course.document",
+      "parent_columns": [
+        "document_id"
+      ],
+      "child": "src_course.document_version",
+      "child_columns": [
+        "document_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R080",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.document_version",
+      "child_columns": [
+        "uploaded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R081",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_consent",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R082",
+      "parent": "src_course.consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "src_course.field_consent",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R083",
+      "parent": "src_course.field_consent_submission",
+      "parent_columns": [
+        "consent_id",
+        "version_no"
+      ],
+      "child": "src_course.field_consent_decision",
+      "child_columns": [
+        "consent_id",
+        "version_no"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R084",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_consent_decision",
+      "child_columns": [
+        "reviewer"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R085",
+      "parent": "src_course.consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "src_course.field_consent_submission",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R086",
+      "parent": "src_course.document_text_evidence",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.field_consent_submission",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R087",
+      "parent": "src_course.document_text_evidence",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.field_consent_submission",
+      "child_columns": [
+        "policy_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R088",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_consent_submission",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R089",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_count_context",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R090",
+      "parent": "src_course.metric_definition",
+      "parent_columns": [
+        "metric_definition_id"
+      ],
+      "child": "src_course.field_count_context",
+      "child_columns": [
+        "metric_definition_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R091",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.field_count_context",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R092",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R093",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R094",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R095",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R096",
+      "parent": "src_course.project_pillar",
+      "parent_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R097",
+      "parent": "src_course.business_pillar",
+      "parent_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "child": "src_course.field_entry",
+      "child_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R098",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_media",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R099",
+      "parent": "src_course.media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.field_media",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R100",
+      "parent": "src_course.field_photo_transfer",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.field_photo_chunk",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R101",
+      "parent": "src_course.media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.field_photo_transfer",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R102",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_public_release",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R103",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_public_release",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R104",
+      "parent": "src_course.media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.field_public_release",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R105",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.field_public_release",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R106",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_review",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R107",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R108",
+      "parent": "src_course.field_entry",
+      "parent_columns": [
+        "field_entry_id"
+      ],
+      "child": "src_course.field_revision",
+      "child_columns": [
+        "field_entry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R109",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_revision",
+      "child_columns": [
+        "base_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R110",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_revision",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R111",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.field_visit_duration",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R112",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.media_asset",
+      "child_columns": [
+        "uploaded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R113",
+      "parent": "src_course.media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.media_consent",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R114",
+      "parent": "src_course.consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "src_course.media_consent",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R115",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.account",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R116",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.account_access_role",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R117",
+      "parent": "src_course.access_role",
+      "parent_columns": [
+        "role_code"
+      ],
+      "child": "src_course.account_access_role",
+      "child_columns": [
+        "role_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R118",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.affiliation",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R119",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.affiliation",
+      "child_columns": [
+        "organization_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R120",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.affiliation",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R121",
+      "parent": "src_course.session",
+      "parent_columns": [
+        "session_hash"
+      ],
+      "child": "src_course.android_pairing",
+      "child_columns": [
+        "approved_session"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R122",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_affiliation_context",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R123",
+      "parent": "src_course.affiliation",
+      "parent_columns": [
+        "affiliation_id"
+      ],
+      "child": "src_course.inquiry_affiliation_context",
+      "child_columns": [
+        "affiliation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R124",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_affiliation_context",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R125",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.inquiry_affiliation_context",
+      "child_columns": [
+        "organization_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R126",
+      "parent": "src_course.inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "src_course.inquiry_authentication",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R127",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.inquiry_authentication",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R128",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.local_credential",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R129",
+      "parent": "src_course.local_credential",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.local_mfa",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R130",
+      "parent": "src_course.local_mfa",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.local_mfa_recovery",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R131",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.person_role",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R132",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.provider_identity",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R133",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.session",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R134",
+      "parent": "staff_auth.staff_account",
+      "parent_columns": [
+        "id"
+      ],
+      "child": "staff_auth.staff_account",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R135",
+      "parent": "staff_auth.staff_account",
+      "parent_columns": [
+        "id"
+      ],
+      "child": "staff_auth.staff_cognito_identity",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R136",
+      "parent": "staff_auth.staff_account",
+      "parent_columns": [
+        "id"
+      ],
+      "child": "staff_auth.staff_session",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R137",
+      "parent": "src_course.expenditure_proposal",
+      "parent_columns": [
+        "proposal_id"
+      ],
+      "child": "src_course.expenditure_decision",
+      "child_columns": [
+        "proposal_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R138",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.expenditure_decision",
+      "child_columns": [
+        "reviewer"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R139",
+      "parent": "src_course.expenditure_record",
+      "parent_columns": [
+        "expenditure_record_id"
+      ],
+      "child": "src_course.expenditure_decision",
+      "child_columns": [
+        "verified_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R140",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.expenditure_proposal",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R141",
+      "parent": "src_course.document_text_evidence",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.expenditure_proposal",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R142",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.expenditure_proposal",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R143",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.expenditure_proposal",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R144",
+      "parent": "src_course.expenditure_record",
+      "parent_columns": [
+        "expenditure_record_id"
+      ],
+      "child": "src_course.expenditure_proposal",
+      "child_columns": [
+        "replaces_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R145",
+      "parent": "src_course.expenditure_record",
+      "parent_columns": [
+        "expenditure_record_id"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "replaces_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R146",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R147",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R148",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R149",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R150",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.expenditure_record",
+      "child_columns": [
+        "verified_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R151",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_mfa_enrollment",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R152",
+      "parent": "src_course.field_mfa_enrollment",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_mfa_proof",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R153",
+      "parent": "src_course.field_mfa_enrollment",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.field_mfa_recovery",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R154",
+      "parent": "src_course.payroll_provider",
+      "parent_columns": [
+        "payroll_provider_id"
+      ],
+      "child": "src_course.payroll_export_batch",
+      "child_columns": [
+        "payroll_provider_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R155",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.payroll_export_batch",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R156",
+      "parent": "src_course.payroll_export_batch",
+      "parent_columns": [
+        "payroll_export_batch_id"
+      ],
+      "child": "src_course.payroll_export_batch",
+      "child_columns": [
+        "replaces_batch_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R157",
+      "parent": "src_course.payroll_export_batch",
+      "parent_columns": [
+        "payroll_export_batch_id"
+      ],
+      "child": "src_course.payroll_export_item",
+      "child_columns": [
+        "payroll_export_batch_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R158",
+      "parent": "src_course.work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "src_course.payroll_export_item",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R159",
+      "parent": "src_course.employee_profile",
+      "parent_columns": [
+        "employee_profile_id"
+      ],
+      "child": "src_course.payroll_mapping",
+      "child_columns": [
+        "employee_profile_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R160",
+      "parent": "src_course.payroll_provider",
+      "parent_columns": [
+        "payroll_provider_id"
+      ],
+      "child": "src_course.payroll_mapping",
+      "child_columns": [
+        "payroll_provider_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R161",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.public_ticker_gift",
+      "child_columns": [
+        "changed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R162",
+      "parent": "src_course.donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "src_course.public_ticker_gift",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R163",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.public_ticker_inquiry_month",
+      "child_columns": [
+        "published_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R164",
+      "parent": "src_course.work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R165",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R166",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R167",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R168",
+      "parent": "src_course.project_pillar",
+      "parent_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R169",
+      "parent": "src_course.business_pillar",
+      "parent_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "child": "src_course.work_allocation",
+      "child_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R170",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.work_log",
+      "child_columns": [
+        "worker_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R171",
+      "parent": "src_course.organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "src_course.work_log",
+      "child_columns": [
+        "sponsoring_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R172",
+      "parent": "src_course.work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "src_course.work_review",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R173",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.work_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R174",
+      "parent": "src_course.work_log",
+      "parent_columns": [
+        "work_log_id"
+      ],
+      "child": "src_course.work_revision",
+      "child_columns": [
+        "work_log_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R175",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.work_revision",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R176",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.business_pillar",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R177",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.business_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R178",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.business_project",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R179",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.business_project",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R180",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.business_report",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R181",
+      "parent": "src_course.person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "src_course.employee_profile",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R182",
+      "parent": "src_course.business_project",
+      "parent_columns": [
+        "business_project_id"
+      ],
+      "child": "src_course.participation_period",
+      "child_columns": [
+        "business_project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R183",
+      "parent": "src_course.project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "src_course.project_pillar",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R184",
+      "parent": "src_course.pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "src_course.project_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R185",
+      "parent": "src_course.accountability_revision",
+      "parent_columns": [
+        "material_id",
+        "revision_id"
+      ],
+      "child": "src_course.accountability_decision",
+      "child_columns": [
+        "material_id",
+        "revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R186",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.accountability_decision",
+      "child_columns": [
+        "reviewer"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R187",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.accountability_file",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R188",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.accountability_material",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R189",
+      "parent": "src_course.document",
+      "parent_columns": [
+        "document_id"
+      ],
+      "child": "src_course.accountability_material",
+      "child_columns": [
+        "document_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R190",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.accountability_revision",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R191",
+      "parent": "src_course.accountability_file",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.accountability_revision",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R192",
+      "parent": "src_course.document_text_evidence",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.accountability_revision",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R193",
+      "parent": "src_course.accountability_material",
+      "parent_columns": [
+        "material_id"
+      ],
+      "child": "src_course.accountability_revision",
+      "child_columns": [
+        "material_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R194",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.accountability_revision",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R195",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.audit_event",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R196",
+      "parent": "src_course.content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "src_course.content_field_release",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R197",
+      "parent": "src_course.field_public_release",
+      "parent_columns": [
+        "release_ref"
+      ],
+      "child": "src_course.content_field_release",
+      "child_columns": [
+        "release_ref"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R198",
+      "parent": "src_course.content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "src_course.content_media",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R199",
+      "parent": "src_course.media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "src_course.content_media",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R200",
+      "parent": "src_course.content_page",
+      "parent_columns": [
+        "content_page_id"
+      ],
+      "child": "src_course.content_revision",
+      "child_columns": [
+        "content_page_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R201",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.content_revision",
+      "child_columns": [
+        "author_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R202",
+      "parent": "src_course.content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "src_course.content_source",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R203",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.content_source",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R204",
+      "parent": "src_course.content_page",
+      "parent_columns": [
+        "content_page_id"
+      ],
+      "child": "src_course.editor_address",
+      "child_columns": [
+        "content_page_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R205",
+      "parent": "src_course.content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "src_course.publication",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R206",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.publication",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R207",
+      "parent": "src_course.website_photo_source",
+      "parent_columns": [
+        "image_key"
+      ],
+      "child": "src_course.website_photo_practice",
+      "child_columns": [
+        "image_key"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R208",
+      "parent": "src_course.business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "src_course.annual_issue",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R209",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.annual_issue",
+      "child_columns": [
+        "issued_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R210",
+      "parent": "src_course.annual_issue",
+      "parent_columns": [
+        "annual_issue_id"
+      ],
+      "child": "src_course.annual_issue",
+      "child_columns": [
+        "supersedes_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R211",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.annual_issue",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R212",
+      "parent": "src_course.annual_issue",
+      "parent_columns": [
+        "annual_issue_id"
+      ],
+      "child": "src_course.annual_issue_month",
+      "child_columns": [
+        "annual_issue_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R213",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.annual_issue_month",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R214",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.exchange_rate",
+      "child_columns": [
+        "from_currency"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R215",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.exchange_rate",
+      "child_columns": [
+        "to_currency"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R216",
+      "parent": "src_course.exchange_rate",
+      "parent_columns": [
+        "exchange_rate_id"
+      ],
+      "child": "src_course.exchange_rate",
+      "child_columns": [
+        "previous_rate_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R217",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.exchange_rate",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R218",
+      "parent": "src_course.exchange_rate",
+      "parent_columns": [
+        "exchange_rate_id"
+      ],
+      "child": "src_course.exchange_rate_display_event",
+      "child_columns": [
+        "exchange_rate_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R219",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.exchange_rate_display_event",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R220",
+      "parent": "src_course.metric_type",
+      "parent_columns": [
+        "metric_code"
+      ],
+      "child": "src_course.metric_definition",
+      "child_columns": [
+        "metric_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R221",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.report_conversion",
+      "child_columns": [
+        "output_document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R222",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.report_conversion",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R223",
+      "parent": "src_course.exchange_rate",
+      "parent_columns": [
+        "exchange_rate_id"
+      ],
+      "child": "src_course.report_conversion",
+      "child_columns": [
+        "exchange_rate_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R224",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.report_conversion",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R225",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.report_evidence",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R226",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.report_evidence",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R227",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.report_headcount_context",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R228",
+      "parent": "src_course.metric_definition",
+      "parent_columns": [
+        "metric_definition_id"
+      ],
+      "child": "src_course.report_headcount_context",
+      "child_columns": [
+        "metric_definition_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R229",
+      "parent": "src_course.document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "src_course.report_headcount_context",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R230",
+      "parent": "src_course.report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "src_course.report_review",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R231",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.report_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R232",
+      "parent": "src_course.business_report",
+      "parent_columns": [
+        "business_report_id"
+      ],
+      "child": "src_course.report_revision",
+      "child_columns": [
+        "business_report_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R233",
+      "parent": "src_course.field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "src_course.report_revision",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R234",
+      "parent": "src_course.currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "src_course.report_revision",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R235",
+      "parent": "src_course.account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "src_course.report_revision",
+      "child_columns": [
+        "submitted_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    }
+  ],
+  "warnings": []
+}

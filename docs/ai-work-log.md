@@ -3307,3 +3307,16 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 ## 2026-12-04T06:46:05Z-daniel-field-size-check
 
 **Verified result · Daniel · Codex · main.** Daniel asked whether deployed Field meets the size and slow-3G requirements. [Measurements and screenshots](handoffs/field-size-2026-12-04/README.md) compare the original course limits with six live Chrome cold loads and four local screens served from the release ZIP with synthetic responses. Live connections received at most 349,225 bytes including installation. Readable content took up to 3.406 s live and 4.518 s on the local private screens. Counting worker downloads avoids understating first-use cost. No application, requirement, deployment or production data changes. Daniel owns remaining populated Android and real-network checks. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decisions](decisions.md).
+
+
+## 2026-12-04T06:46:52Z-daniel-erd-second-qa
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex. Documentation-only commit from refreshed main; staff-controls branch remains separate.
+- Request: another QA round and cleaner ERD relationship lines. Classification: confirmed presentation request; verified artifact-only result.
+- Changed: [complete ERD](database/erd-2026-12-03/README.md) now aligns all tables in eight subject areas, uses sharp orthogonal routes and crossing halos, labels exact R IDs, and supports single-relationship tracing with composite columns and cardinalities. Full SVG, one-page vector PDF, offline viewer and new 6000px PNG use the new layout.
+- Rationale: gutters keep connectors outside table interiors; exact relationship tracing resolves dense account/audit hubs without dropping real relationships or repeating tables. Crossings are not junctions.
+- Evidence: same read-only RDS catalog capture at 2026-12-04T05:57:13.414287Z. Independently matched all 805 column names/types/nullability/positions and all 235 ordered FK column pairs. All 132 unchanged table artworks retained.
+- Checks: zero overlapping tables, diagonal spine segments, connector/table-interior intersections or R-label/table overlaps; all 132 names in one-page vector PDF; rendered PDF inspected; desktop 1440px and mobile 390/320px viewer checks passed for search, keyboard, composite relationship detail, zoom/reset and exports with no page errors. QA receipts and reproducible layout/scripts accompany the ERD.
+- Shared records: this log, status, decisions and ERD README. Daniel-owned [Trello card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) updated, reloaded and verified in Done.
+- Supersession / limits: replaces the previous complete-diagram positions/routing. Overview/reference remain supporting earlier-layout exports; DOT/DBML/Mermaid are semantic or earlier-layout sources, routed-layout JSON holds exact new geometry. Snapshot freshness unchanged; no course-upload/PO-acceptance claim, fresh DB access, schema/permission change or app deployment.
+- Next / owner: Daniel can use the revised complete PDF/viewer; refresh the catalog after a later migration. No cleanup work remains.
