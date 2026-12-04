@@ -23,6 +23,13 @@ function ProjectFields({
   onChange: (value: string) => void;
 }) {
   const projects = new Map(options.targets.map((target) => [projectKey(target), target]));
+  // Names are not identifiers. Only show a reference when two labels would match.
+  const labelKey = (target: Target) => target.kind + ':' + target.name.trim().toLowerCase();
+  const counts = new Map<string, number>();
+  for (const target of projects.values()) {
+    const key = labelKey(target);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
   const [kind, id, pillar] = value.split(':');
   const project = value ? kind + ':' + id : '';
   const choices = options.targets.filter((target) => projectKey(target) === project);
@@ -47,7 +54,7 @@ function ProjectFields({
           )}
           {Array.from(projects, ([key, target]) => (
             <option key={key} value={key}>
-              {target.name} · {target.kind}
+              {target.name} · {target.kind}{(counts.get(labelKey(target)) ?? 0) > 1 ? ' #' + target.id : ''}
             </option>
           ))}
         </select>

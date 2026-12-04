@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Field project choices
+
+**Assistant implementation.** Retain each distinct project or business ID even if names match. Show a reference only when labels collide within a type. The local preview lists only its two stable synthetic examples. This is not a limit on the operational list.
+
 ## December 4 UTC · Same employee credentials in both apps
 
 **Confirmed decision (Daniel).** Field staff use the exact admin username, password and authenticator. In hosted in-app Cognito mode the same EmployeeSignIn component now appears directly inside Field. This supersedes the extra navigation step in PR #96. Staff roles and restrictions remain in force. Local fixture accounts are isolated from real users.

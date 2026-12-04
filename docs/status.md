@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field project list in PR #96.** Local previews reuse one sample project and one sample business. Chrome verified the two choices and separate handling of same-name records and multi-pillar projects. [Work log](ai-work-log.md#2026-12-04t014011z-daniel-field-choices).
+
 **December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
 
 **December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** The existing receipt service is live. The revised subject and automatic draft queue passed local review and delivery tests. Release verification is pending.

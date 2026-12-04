@@ -2613,3 +2613,11 @@ Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent repl
 **Confirmed decision.** Daniel asked Codex to make the same admin credentials work directly in Field. On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), Login and SecurityPanel now share the employee form, challenge and session. Field styles fit the form within the existing card. This removes a second page load. No password copies, role changes or database migrations. See [decision](decisions.md), [status](status.md) and [guide](field-app-guide.md).
 
 **Verified result.** The hosted session reported in-app Cognito and the hosted field HTML still included the legacy password prompt. No real employee credentials were used. Local build, shared-session regression, Chrome field-login-browser, field-quality-complete, whitespace and ten Cognito/PostgreSQL tests passed. Field loaded 140,119 bytes with username visible at 2.242 seconds. [Acceptance details](backend/field-acceptance.md). Review and release owner to verify the deployed flow with an authorized account and a physical phone. No AWS deployment in this task.
+
+## 2026-12-04T01:40:11Z-daniel-field-choices
+
+**Request and verified finding.** Daniel asked why Project or business showed repeated names. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), found five project IDs and five business IDs from repeated local fixture launches. No production data inspected or deleted.
+
+**Assistant implementation.** The local browser fixture reuses stable sample references and limits its list to those samples. EntryForm distinguishes same-name records by reference, preserving multiple pillars under one choice. See [status](status.md), [decision](decisions.md) and [guide](field-app-guide.md).
+
+**Verified result.** Production build, diff check, repeated fixture startup and field-login-browser passed. The new Chrome preview showed exactly two samples. Synthetic UI tests covered two identically named projects, one with two pillars, a business with an overlapping ID, shared sign-in and offline draft reload. Pending teammate review and deployment. No production database changes.

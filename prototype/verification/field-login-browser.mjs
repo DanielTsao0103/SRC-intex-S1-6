@@ -16,7 +16,12 @@ app.post('/api/v1/session/challenge',(req,res)=>{
   authenticated=req.body.step==='code'&&req.body.code==='012345';
   res.json({step:authenticated?'complete':'password'});
 });
-app.get('/api/v1/field/records/options',(_,res)=>authenticated?res.json({staffId:user.id,displayName:user.displayName,actorId:'41',role:'Admin',targets:[],schema:2}):res.sendStatus(401));
+app.get('/api/v1/field/records/options',(_,res)=>authenticated?res.json({staffId:user.id,displayName:user.displayName,actorId:'41',role:'Admin',targets:[
+  {kind:'project',id:'12',name:'Test garden',pillar:'EDU'},
+  {kind:'project',id:'12',name:'Test garden',pillar:'JOB'},
+  {kind:'project',id:'21',name:'Test garden',pillar:'BASIC'},
+  {kind:'business',id:'12',name:'Test garden',pillar:'JOB'}
+],schema:2}):res.sendStatus(401));
 app.get('/api/v1/field/records',(_,res)=>res.json({entries:[],next:null}));
 app.use(express.static('prototype/dist'));
 const server=app.listen(0,'localhost');await once(server,'listening');
@@ -59,6 +64,17 @@ try {
   await page.getByText('Enable offline screen lock').click();
   await page.getByText('Screen lock is ready for offline use.').first().waitFor();
   await newEntry.click();
+  const target=page.getByRole('combobox',{name:'Project or business',exact:true});
+  await target.waitFor();
+  assert.deepEqual(await target.locator('option').allTextContents(),[
+    'Choose a project or business','Test garden · project #12','Test garden · project #21','Test garden · business'
+  ]);
+  await target.selectOption('project:12');
+  const pillar=page.getByRole('combobox',{name:'Pillar',exact:true});
+  assert.deepEqual(await pillar.locator('option').allTextContents(),['Choose a pillar','Education','Job creation']);
+  await target.selectOption('project:21');
+  assert.equal(await pillar.inputValue(),'BASIC');
+  console.log('PASS distinct same-name projects, shared pillars and independent business IDs');
   await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft');
   await page.getByText('Saved on this device.',{exact:true}).waitFor();
   await context.setOffline(true);await page.reload();
