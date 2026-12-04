@@ -60,9 +60,11 @@ try{
   await click('Generate reply draft');await click('Approve draft');await click('Copy approved draft');
   assert.equal(approvedCopies,1);assert.ok(clipboard.includes('Thank you for your interest.'));
   assert.equal(generated,2);console.log('PASS AI opt-in generation, minimal payload, CSRF, saved correction, approval freeze and fresh approved-copy validation.');
-  rows=[{...rows[0],id:'AI-queue',status:'draft',output:{subject:'Tutoring',body:'[Confirm availability]'}}];
+  rows=[{...rows[0],id:'AI-queue',template:true,status:'draft',output:{subject:'Tutoring',body:'[Confirm availability]'}}];
   w.showReplies();await settle();await settle();
+  assert.match(d.body.textContent,/Needs staff input/);
   d.querySelector('.reply-summary').click();await settle();
+  assert.match(d.body.textContent,/local template/);
   for(const text of ['Can I help with tutoring?', 'Weekends','Reading sessions','Education interest'])assert.ok(d.body.textContent.includes(text),text);
   assert.ok(button('Approve draft').disabled);
   await set(field('Draft text'),'Thanks for offering to tutor on weekends.');

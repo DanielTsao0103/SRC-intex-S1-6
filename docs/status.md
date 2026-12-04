@@ -8,7 +8,7 @@
 
 **December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
 
-**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** The existing receipt service is live. The revised subject and automatic draft queue passed local review and delivery tests. Release verification is pending.
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. A staff template for exhausted attempts passed local tests and awaits deployment.
 
 **December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
 
@@ -1255,8 +1255,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 3 connected Field review feedback
 
-**Verified on AWS.** Entry details render below the queue while focus stays on the review button. Refresh can return the same queue without a visible completion message. Staff can scroll below the queue to reach the selected entry on the current release.
+**Reproduced on the prior AWS release.** Entry details rendered below the queue while focus stayed on the review button. Refresh could return the same queue without a visible completion message.
 
-**Verified locally.** The patch confirms queue refresh next to the button and brings the chosen entry heading into view and focus. Chromium passed on narrow and wide viewports with synthetic API responses. The patch awaits teammate review and hosted verification. [Work log](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
+**Verified locally.** The patch confirms queue refresh next to the button and brings the chosen entry heading into view and focus. Chromium passed on narrow and wide viewports with synthetic API responses. The patch is merged to main. [Work log](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
 
 **Queue organization follow-up.** [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99) now shows a single entry picker with Pending only and All entries views. Newer and Older replace the current group of up to 20 entries. Selecting a different option keeps the current review open until staff choose Open entry. [Work log](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)
+
+**Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)

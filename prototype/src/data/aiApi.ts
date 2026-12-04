@@ -2,7 +2,7 @@ import { createApiClient,isRecord } from './http';
 import { currentCsrfToken } from './authApi';
 export interface AiRun {
   id:string;purpose:'triage'|'reply_draft'|'donor_update';status:'draft'|'approved'|'rejected'|'failed';version:number;
-  state:'queued'|'generating'|'ready'|'failed';output:Record<string,string|boolean>|null;model:string;provider:string;automatic?:boolean;withDetails?:boolean;superseded?:boolean;
+  state:'queued'|'generating'|'ready'|'failed';output:Record<string,string|boolean>|null;model:string;provider:string;automatic?:boolean;template?:boolean;withDetails?:boolean;superseded?:boolean;
   suggestedOwnerQueue:string|null;error?:string;costUsd:number|null;createdAt:string;
   sources:{revisionId:string;releaseId:string;figure:string}[];
   reviewHistory?:{reason:string;at:string}[];
