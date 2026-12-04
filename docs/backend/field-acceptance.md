@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · 3E passed.** Daniel confirmed the incomplete draft saved and reopened as expected, including the photo, note and entered fields. This does not settle the earlier indentation and focus issues. [Test log](../ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
 **Daniel’s Android report · Test 3D.** Submission was blocked with the photo description blank. Specific error wording and whether this was the only blocker remain unconfirmed. Draft persistence is covered in 3E. [Test log](../ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
 
 **Daniel’s Android report · Test 3C · December 4 UTC.** Special characters and multilingual text worked. Indentation did not appear as expected. Each pause while typing left Notes unfocused and required another tap to resume. Retest these separately after the remaining tests, including caret position across a pause. [Test log](../ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).

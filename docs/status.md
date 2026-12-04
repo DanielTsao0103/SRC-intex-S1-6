@@ -1,5 +1,7 @@
 # Project status
 
+**Field Android · 3E passed.** Daniel reported the incomplete draft saved and reopened as expected. Follow-up after testing: return to Records on successful Save to edit later. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
 **Field Android · Test 3D.** Daniel confirmed submission was blocked with a blank photo description. Next is 3E, saving and reopening an incomplete draft. [Test log](ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
 
 **Field Android · Test 3C · December 4 UTC.** Daniel reported that Notes accepted the test characters but indentation was off and typing pauses repeatedly caused focus loss. Next is 3D. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
