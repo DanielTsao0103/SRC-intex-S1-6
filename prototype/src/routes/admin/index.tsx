@@ -9,6 +9,7 @@ import { isOverdue, updateDemo, useDemoState } from '../../demo/state';
 import { navigate, type Route } from '../../app/router';
 import { Inquiries, InquiryDetail, type InboxPosition } from './Inquiries';
 import { PendingFieldCount } from './PendingFieldCount';
+import { StartupsEditor } from './StartupsEditor';
 import { FieldReview } from './FieldReview';
 import { Consent, Content, Dashboard, Email, Employees, Settings } from './Tools';
 import { Control, Title } from './shared';
@@ -18,7 +19,7 @@ import { authMessage, currentUser, logout, subscribeAuth } from '../../data/auth
 import { focusAdminHeading } from '../../app/focusAdminHeading';
 const navigation = [
   { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['field-review', 'Field review']] },
-  { label: 'Publishing', links: [['content', 'Website editor'], ['consent', 'Image consent'], ['email', 'Email']] },
+  { label: 'Publishing', links: [['content', 'Website editor'], ['startups', 'SR&C Startups'], ['consent', 'Image consent'], ['email', 'Email']] },
   { label: 'Administration', links: [['employees', 'Employees & roles'], ['dashboard', 'KPI dashboard'], ['settings', 'Settings']] },
 ];
 
@@ -93,7 +94,7 @@ export function Admin({ route }: { route: Route }) {
   function showTool(slug: string): boolean {
     if (!user) return true;
     if (slug === 'employees' || (hostedEditor && slug === 'consent')) return user.role === 'Admin';
-    if ((hostedEditor && slug === 'content') || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
+    if ((hostedEditor && (slug === 'content' || slug === 'startups')) || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
     return true;
   }
 
@@ -146,6 +147,7 @@ export function Admin({ route }: { route: Route }) {
   else if (/^\/admin\/inquiries\/[^/]+$/.test(route.path)) page = <InquiryDetail id={route.path.split('/')[3]} query={route.query} />;
   else if (route.path === '/admin/field-review') page = <FieldReview pendingOnly={route.query.get('status') === 'pending'} />;
   else if (route.path === '/admin/content') page = <Content />;
+  else if (route.path === '/admin/startups') page = <><Title>SR&amp;C Startups</Title><StartupsEditor /></>;
   else if (route.path === '/admin/consent') page = <Consent />;
   else if (route.path === '/admin/email') page = <Email />;
   else if (route.path === '/admin/employees') page = <Employees />;
