@@ -30,7 +30,45 @@ export const numberFields = {
 } as const;
 export type NumberKey = keyof typeof numberFields;
 export type SiteNumbers = Record<NumberKey, number>;
-export type NumberPublication = { version: number; values: SiteNumbers };
+export type NumberPublication = { version: number; values: SiteNumbers; highlights?: Highlights };
+
+/** A dated staff report is a separate public statement. It never changes the underlying KPI. */
+export const programLabels = {
+  educationServices: 'Education services',
+  basicNeedsServices: 'Basic needs services',
+  paidEmployees: 'Paid employees',
+  totalServices: 'Services across all programs',
+} as const;
+export const historicalLabels = {
+  school_fees: 'children and youth in school through school fees',
+  wash_stations: 'WASH stations built',
+  safe_water: 'people with safe water and sanitation',
+  food_support: 'widows and single mothers receiving food support',
+  local_employees: 'local employees',
+  microloans: 'microloans provided to start small businesses',
+} as const;
+export type ProgramKey = keyof typeof programLabels;
+export type HistoryKey = keyof typeof historicalLabels;
+export type HighlightKey = ProgramKey | HistoryKey;
+export type Highlight = { amount: number; month: string; lowerBound: boolean };
+export type Highlights = Partial<Record<HighlightKey, Highlight>>;
+export type HistoricalFigure = Highlight & { metric: HistoryKey; source: string };
+export type ProgramFigures = Record<ProgramKey, string | null> &
+  Partial<Record<`${ProgramKey}AsOf`, string | null>> & { sample: boolean; asOf: string | null };
+
+export function reportingMonth() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Pacific/Guadalcanal' }).format(new Date()).slice(0, 7);
+}
+
+export function validHighlights(values: Highlights): boolean {
+  if (!values || typeof values !== 'object' || Array.isArray(values)) return false;
+  const latest = reportingMonth();
+  return Object.entries(values).every(([key, row]) =>
+    (Object.hasOwn(programLabels, key) || Object.hasOwn(historicalLabels, key)) &&
+    row && Object.keys(row).length === 3 && Number.isSafeInteger(row.amount) && row.amount >= 0 &&
+    typeof row.lowerBound === 'boolean' && typeof row.month === 'string' &&
+    /^(19|20)\d{2}-(0[1-9]|1[0-2])$/.test(row.month) && row.month <= latest);
+}
 export const numberKeys = Object.keys(numberFields) as NumberKey[];
 export const originalNumbers = Object.fromEntries(numberKeys.map(key => [key, numberFields[key][1]])) as SiteNumbers;
 

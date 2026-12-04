@@ -1109,3 +1109,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 **Assistant implementation.** Reuse the verified project list at unlock and refresh it after reconnect or on request. Keep pillar choices tied to the selected record per the [entry contract](INTEX_Team_1-06_PRD.html#requirements). Never create synthetic live choices to fill a dropdown.
 
 **Confirmed decision, December 4 UTC.** Daniel authorized deployment of the Field project list refresh. This supersedes the local-only release state. The release preserves existing assignments. See [release status](status.md#december-4-utc--field-dropdown-release).
+
+## December 4 UTC — Website KPI controls
+
+**Daniel request · CMS01, PUB03 and PUB04.** Staff need automatic public numbers, manual changes and simpler admin navigation. **Implementation choice for review.** Store dated staff figures in versioned website content and show the underlying KPI separately in Admin. Selecting Automatic follows the current released data again. Preserve report calculations, withdrawal rules and private planning inputs. [Procedure and evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).

@@ -2,6 +2,20 @@
 
 Daniel Tsao · December 3, 2026 · [Trello 54](https://trello.com/c/HgSxLqlB) · [Client brief](../sources/2026-12-01/brief.txt)
 
+## Website numbers in Admin
+
+**Local candidate · December 4 UTC.** This replaces the older Manage public totals procedure below when released. Open **Website numbers** in the staff menu, KPI dashboard or Settings. Search by page, number or label. Select **Edit** to see where the number appears and compare the current and proposed values.
+
+- **Automatic** follows published reports. The four Home results use field releases and business headcounts. The six dated Impact measures use published program history. The dashboard shows the underlying Home KPIs alongside any manual selections.
+- **Manual** uses a separately approved number. Enter the amount and reporting month, select the minimum option for a lower bound, and record the approval reference. Choose **Publish change**. Each visitor sees the reporting month and staff attribution. Select **Automatic** and publish again to follow reports. Staff should correct field records through Field review. Map calculations always follow the released records.
+- The 27 website facts each have a manual value. Some belong to the archived Solomon Islands page. Page-specific custom prose, historical dates, citations and step numbers stay with their authors. Gift and inquiry disclosure controls affect the existing aggregate feed. The public totals box was removed in `c3cec26`. Funding scenarios, private inbox counts and individual gifts stay out of the number selector.
+
+The existing website policy revision holds the display selections. The private revision title records the source. An older facts-only client preserves selections. A concurrent publication prompts the second editor to review the latest website value with their draft still open. Visible pages refresh every 30 seconds and on return. No schema change is needed. To recover a figure, select Automatic or publish the corrected fact with its source.
+
+**Verified locally with synthetic records.** PostgreSQL 16 passed 37 server and integration checks. The frontend passed type checking and 29 suites. [Browser check](../../prototype/verification/site-numbers-browser.py) covered a live Home refresh, Work With Us, Job Creation, a manual education figure and return to Automatic. A second fixture showed 116 education services on the dashboard, editor and Home. A dated 265+ reached Impact, About and Job Creation before restoration. Concurrent Admin sessions preserved both edits for review. Editor and Viewer had no publishing controls.
+
+Chrome exercised ten admin destinations at 320, 390 and 1366 CSS pixels. The password fixture lacked a linked field queue. The [connected Field review test](../../prototype/verification/field-review-feedback.py) separately passed with synthetic responses at 320, 390 and 1280 pixels. Axe reported zero violations in 13 tested states. Mobile Lighthouse accessibility snapshots scored 100 on staff home, KPIs, Website numbers and the edit dialog. Physical-device, hosted staff and human usability checks remain open.
+
 ## What changes
 
 Home, Impact, Education, Basic Needs, Job Creation and Businesses read current field results. About, Businesses, Impact and the relevant pillars read the dated program history. November's published figures use different units, including stations, loans and people. They stay in history. Public gift and inquiry tickers already have their own publication rules. Country statistics, dates, contact details and planned pilot durations are editorial facts.

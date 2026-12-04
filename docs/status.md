@@ -1312,3 +1312,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — Field dropdown release
 
 **Verified result.** [PR #110](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/110) shipped in [AWS run 47257109084](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47257109084). Two fresh desktop Chrome sessions verified the updated offline app. [Refresh instructions](field-app-guide.md#project-list-refresh). The authenticated list on Daniel’s phone still needs confirmation.
+
+## December 4 UTC — Website KPI controls
+
+**Verified locally.** Admins can search 37 figures, edit individual facts and choose automatic or dated manual reporting for 10 program measures. Checked the dashboard, an open visitor tab, cross-page updates, simultaneous edits, mobile layouts and accessibility. Daniel owns review and the release decision. [Procedure, testing and limits](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).

@@ -1,6 +1,5 @@
 import { useState, type CSSProperties } from 'react';
 import { useTickerSnapshot } from '../../data/measurementTickers';
-import { PublicTickerPublication } from './PublicTickerPublication';
 
 type MonthlyReceipt = { currency: string; month: string; grossAmount: string };
 type TickerData = {
@@ -155,6 +154,5 @@ export function MeasurementTickers() {
       <button type="button" className="button-secondary" onClick={retry}>Retry loading totals</button>
     </> : !data ? <p role="status">Loading live totals…</p>
       : <p>Updated <time dateTime={data.asOf}>{new Date(data.asOf).toLocaleString()}</time></p>}
-    <PublicTickerPublication />
   </section>;
 }
