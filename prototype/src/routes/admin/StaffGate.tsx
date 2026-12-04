@@ -28,9 +28,6 @@ export function StaffGate({ children }: { children?: ReactNode }) {
       window.location.replace(window.location.hash === '#/login?return=field' ? '/field/' : destination);
       return;
     }
-    // A session check can change the page heading without changing its hash.
-    const heading = document.querySelector('main h1');
-    if (heading) document.title = `${heading.textContent} | SR&C`;
     if (user && showedForm.current) focusAdminHeading();
     showedForm.current = !user;
   }, [loginRoute, checked, user]);
