@@ -1205,3 +1205,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## White admin sidebar — December 3 Mountain time
 
 **Confirmed decision from Daniel.** Transfer only the solid white sidebar presentation from the older local workspace. Keep all current live menu labels, destinations, grouping and role visibility. Other local admin improvements are outside this release. [Implementation and verification](handoffs/2026-12-03-white-admin-sidebar.md).
+
+
+## Current-schema ERD scope - 2026-12-04T06:13:27Z
+
+Confirmed Daniel direction: produce an accurate diagram of the installed RDS schema and keep production permissions unchanged. Migration 004 is stopped for this ERD task; proposed PR 129 tables are excluded. The [live RDS ERD](database/erd-2026-12-03/README.md) is a verified catalog snapshot, not authorization for DDL, IAM changes, deployment or employee actions.

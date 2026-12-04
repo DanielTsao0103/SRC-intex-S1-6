@@ -3176,3 +3176,20 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:10:04Z-daniel-field-android-9
 
 **Daniel’s report · Codex · main.** Test 9 confirmed staff-side arrival. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel asked to consider hiding sent records and defer implementation. [Proposal](decisions.md) keeps receipts available while protecting the newer edits distinguished in SavedRecordCard.tsx. Revisit after testing with Daniel. Documentation only. Checked diff and links. No production data inspected or changed.
+
+
+## 2026-12-04T06:13:27Z - daniel - live-rds-erd
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Branch / commit: documentation-only addition to refreshed main; no application release.
+- Request: regenerate an accurate ERD from the currently installed Amazon RDS database; preserve production permissions and the existing CloudShell home.
+- Classification: Verified result; confirmed read-only task boundary.
+- Result: [live RDS ERD](database/erd-2026-12-03/README.md) captured from intex-db/intex PostgreSQL 18.3 at 2026-12-04T05:57:13.414287Z: 132 tables, 805 columns, 235 FKs (src_course 127/776/232; staff_auth 4/26/3; public 1/3/0).
+- Evidence: read-only repeatable-read PostgreSQL catalog query over hostname-verified TLS; source metadata gzip SHA-256 4d51c209bda5f36cee9f8dca3e0771e7389490c4bcf93f2c5bc1400e7d82c0a4. No record values or credentials are in the artifacts.
+- Files: complete searchable ERD, vector full/overview PDFs, readable 70-page reference, DBML/Mermaid/SVG, relationship register, schema model and verification receipt.
+- Checks: exact SVG coverage of 132 nodes/235 edges; all 805 fields and 235 references covered; FK types/unique targets; PDF names/page bounds; zero table-box overlaps; sample rendered pages; native-browser table selection, focus and zoom. Live application columns match main a989ab2 catalog through 107, excluding unapplied 108.
+- Limits: snapshot at the stated time, not a normalization certification or course-upload/PO-acceptance claim. Conditional trigger/business rules remain in owning SQL.
+- Staff controls: PR 129 tables staff_account_archive/staff_account_event were absent. Daniel stopped migration 004 for this task and selected unchanged production permissions. No owner migration, snapshot, grant, IAM change or employee action was performed; PR remains draft.
+- Backlog: Daniel-owned [live ERD card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) saved, reloaded and verified in Done. Drew's accepted ERD card was not changed.
+- Access: CloudShell credential-provider failure was worked around with the existing managed app login in a protected prompt. The original shell home was not reset. Attempted creation of a second environment was denied; no new environment exists.
+- Next: use the complete PDF/viewer for the current schema; refresh after any later owner-approved migration.
