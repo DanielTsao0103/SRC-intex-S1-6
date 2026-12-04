@@ -11,6 +11,7 @@ import { Reveal } from '../../components/Reveal';
 import { pillars, type InquiryType } from '../../fixtures/public';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import { DonorPageVisible, giving } from '../../config/donations';
+import { HeroLogo } from '../../components/HeroLogo';
 import { Marked } from '../../components/Needed';
 
 const paths: { id: string; name: string; detail: string; title: string; description: string; items: string[]; type: InquiryType }[] = [
@@ -128,7 +129,7 @@ export function Home({ headline }: { headline: string }) {
     <section className="island-hero" aria-label="Welcome to SR&C">
       <EditableImage fallback="group-house" eager className="hero-landscape" />
       <div className="hero-shade" />
-      <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">Solomon Rise and Care</EditableElement>
+      <HeroLogo />
       <div className="hero-intro">
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
         <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><HomeGivingAction visible={visible} /></div></div>
