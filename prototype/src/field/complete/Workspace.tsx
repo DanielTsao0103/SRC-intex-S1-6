@@ -34,7 +34,6 @@ function DeliveryFeedback({job, online, repeated}: {job: QueueJob; online: boole
 
 export function FieldWorkspace(){
  const [repeatedJob, setRepeatedJob] = useState<string | null>(null);
- const [reviewSaved, setReviewSaved] = useState(false);
  const [confirmedAt, setConfirmedAt] = useState<number | null>(null);
  const [backupRecovery, setBackupRecovery] = useState('');
  const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[passphrase,setPassphrase]=useState(''),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
@@ -42,7 +41,6 @@ export function FieldWorkspace(){
    if (view !== 'new' || !vault || hidden) setConfirmedAt(null);
    if (view !== 'queue' || !vault || hidden) {
      setRepeatedJob(null);
-     setReviewSaved(false);
    }
  }, [view, vault, hidden]);
  const heading=useRef<HTMLHeadingElement>(null),status=useRef<HTMLParagraphElement>(null),saveRef=useRef(false),editRef=useRef(editing),draftRef=useRef(draft),dirtyRef=useRef(dirty),vaultRef=useRef(vault),stamp=useRef(0),queueRef=useRef(false),initial=useRef(true);
@@ -149,32 +147,49 @@ export function FieldWorkspace(){
  async function drive(manual=false){if(queueRef.current||!vaultRef.current||!navigator.onLine)return;queueRef.current=true;setQueueBusy(true);try{await runQueue();await refreshDecisions();if(manual)setNotice('Delivery check finished. Check each entry for its receipt and review status.');}catch(failure){setNotice(messageFor(failure));}finally{const current=vaultRef.current;if(current)await refresh(current);queueRef.current=false;setQueueBusy(false);}}
  useEffect(()=>{if(!vault)return;const start=()=>void drive();window.addEventListener('online',start);const timer=setInterval(start,10000);const progress=new BroadcastChannel('src-field-progress');progress.onmessage=()=>{const current=vaultRef.current;if(current)void refresh(current);};void drive();return()=>{window.removeEventListener('online',start);clearInterval(timer);progress.close();};},[vault?.staffId]);
  function startNew(){if(dirty){fail(new Error('Save the current draft before starting another entry.'));return;}const id=crypto.randomUUID();const value:FieldRecord={id,clientId:id,draft:newDraft(),savedAt:new Date().toISOString(),status:'draft',baseRevisionId:null};setEditing({id:'record:'+id,version:0,value});setDraft(value.draft);setDirty(false);setSaveLabel('Not saved yet.');navigate('new');}
- async function confirmSave(review: boolean) {
-   if (review && (!options || draftIssues(draftRef.current, options).length)) return;
-   if (!await saveDraft() || dirtyRef.current) return;
-   if (review) {
-     setReviewSaved(true);
-     navigate('queue');
+ async function confirmSave(send: boolean) {
+   if (busy || saving || !options || !vault) return;
+   if (send && draftIssues(draftRef.current, options).length) return;
+   if (!await saveDraft() || dirtyRef.current || vaultRef.current !== vault) return;
+   const saved = editRef.current;
+   if (!saved) return;
+   if (send) {
+     // The save may have created a new version or a conflict copy.
+     await queue(saved, true);
+   } else if (saved.value.status === 'queued') {
+     setSaveLabel('Already queued. Saving does not cancel an earlier delivery.');
    } else {
      setConfirmedAt(Date.now());
    }
  }
 
- async function queue(row: Stored<FieldRecord>) {
-   if (!vault || !options || dirty || busy) return;
+ async function queue(row: Stored<FieldRecord>, fromForm = false) {
+   if (!vault || !options || dirtyRef.current || busy) return;
+   if (row.value.conflictOf || active.some(item => item.value.conflictOf === row.value.id)) {
+     fail(new Error('Compare both copies in Records before sending.'));
+     return;
+   }
    setBusy(true);
    setError('');
    setNotice('');
-   setReviewSaved(false);
    setRepeatedJob(null);
    try {
      const previous = latestJobs.get(row.value.id);
      const job = await makeJob(row.value, options, previous);
-     await saveItem(vault, row.id, {...row.value, status: 'queued' as const}, row.version);
+     const queued = {...row.value, status: 'queued' as const};
+     const version = await saveItem(vault, row.id, queued, row.version);
+     if (editRef.current?.id === row.id) {
+       editRef.current = {id: row.id, value: queued, version};
+       setEditing(editRef.current);
+     }
      await enqueue(vault, job);
      await refresh(vault);
      if (vaultRef.current !== vault) return;
      setRepeatedJob(job.state === 'delivered' ? job.id : null);
+     if (fromForm) {
+       setSaveLabel('Saved. Check Review & send for delivery status.');
+       navigate('queue');
+     }
      void drive();
    } catch (failure) {
      fail(failure);
@@ -290,13 +305,10 @@ export function FieldWorkspace(){
      )}</ul>}
    </details>
  </>}
- {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} confirmedAt={confirmedAt} onSave={()=>void confirmSave(false)} onReview={()=>confirmSave(true)} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
+ {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} confirmedAt={confirmedAt} onSave={()=>void confirmSave(false)} onQueue={()=>confirmSave(true)} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
  {view==='queue'&&options&&<>
- <div role="status" aria-atomic="true">
-   {reviewSaved && <p className="field-feedback success"><strong>Saved on this device.</strong> Check the details below before sending.</p>}
- </div>
- <h2>Review before sending</h2>
- <p>{online ? 'Send completed entries to staff for review.' : 'Choose Send when online to save an entry for automatic delivery when you reconnect and are signed in.'}</p>
+ <h2>Delivery status</h2>
+ <p>Queued entries send automatically when you’re online and signed in. You can also send a completed draft here.</p>
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}
   {active.length > reviewRows.length && <p className="field-feedback attention">
    {active.length - reviewRows.length === 1 ? 'One unfinished draft is' : (active.length - reviewRows.length) + ' unfinished drafts are'} saved on this device only. <a href="#/field">Finish in Records</a>

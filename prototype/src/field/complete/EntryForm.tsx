@@ -151,7 +151,7 @@ export function EntryForm({
   options,
   onChange,
   onSave,
-  onReview,
+  onQueue,
   saving,
   saveLabel,
   confirmedAt,
@@ -161,7 +161,7 @@ export function EntryForm({
   options: Options;
   onChange: (next: Draft) => void;
   onSave: () => void;
-  onReview: () => Promise<void>;
+  onQueue: () => Promise<void>;
   saving: boolean;
   saveLabel: string;
   confirmedAt: number | null;
@@ -567,7 +567,7 @@ export function EntryForm({
 
         {issues.length > 0 ? (
           <section className="entry-issues" id="entry-requirements">
-            <strong>Before you can review and send ({issues.length})</strong>
+            <strong>Before you can queue this entry ({issues.length})</strong>
             <ul>
               {issues.map((issue) => (
                 <li key={issue}>{issue}</li>
@@ -577,25 +577,27 @@ export function EntryForm({
               onClick={() => document.getElementById('entry-location')?.focus()}>Go to location</button>}
           </section>
         ) : (
-          <p>Ready to review. You’ll choose when to send it to staff.</p>
+          <p>Queued entries send to staff automatically when you’re online and signed in.</p>
         )}
         <div role="status" aria-atomic="true">
           {saveLabel === 'Saved on this device.' ? (
             <p className="field-feedback success" key={confirmedAt}>
               <strong>{saveLabel}</strong>
-              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'} Draft only. Not sent to staff.
+              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'} This draft stays on this device.
             </p>
           ) : (
             <p>{saveLabel}</p>
           )}
         </div>
-        <button className="primary" type="button" disabled={saving || processing} onClick={onSave}>
-          Save draft on this device
-        </button>
-        <button type="button" disabled={saving || processing || issues.length > 0}
-          aria-describedby={issues.length ? 'entry-requirements' : undefined} onClick={() => void onReview()}>
-          Review before sending
-        </button>
+        <div className="entry-save-actions">
+          <button className="primary" type="button" disabled={saving || processing || issues.length > 0}
+            aria-describedby={issues.length ? 'entry-requirements' : undefined} onClick={() => void onQueue()}>
+            Save and queue
+          </button>
+          <button type="button" disabled={saving || processing} onClick={onSave}>
+            Save to edit later
+          </button>
+        </div>
       </fieldset>
     </form>
   );

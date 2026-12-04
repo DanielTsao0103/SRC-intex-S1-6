@@ -2653,3 +2653,9 @@ Daniel asked Codex to organize the database entries in Field review so they do n
 ## 2026-12-04T01:44:35Z-daniel-major-gift-release
 
 Daniel Tsao asked Codex to simplify the donor journey and route gifts over US$10,000 to an inquiry. On `daniel/donor-flow-release-log` updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries) after [PR #98](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/98). The [combined deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed all checks after the earlier email fixture failure. Verified live links, headings and form order, then reloaded the [saved Trello card](https://trello.com/c/kBMZim3z). SR&C owns Zeffy activation. The site explains the rule and cannot enforce a provider-side cap.
+
+## 2026-12-04T01:50:03Z-daniel-field-save-actions
+
+**Confirmed decision.** Daniel requested two choices with a blue primary queue action and a secondary local save. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), changed EntryForm, Workspace and field styles. Save and queue uses the latest saved version and existing delivery checks. Save to edit later retains the local draft. See [decision](decisions.md), [status](status.md) and [guide](field-app-guide.md).
+
+**Verified result.** Build, diff check, field-queue-complete and field-login-browser passed. Chrome with synthetic responses checked the two button colors and 320px layout, incomplete draft restriction, no upload for local save, offline queue reload, exactly one submission of the latest edit after reconnection and immediate online delivery. Native photo and recovery scripts updated, full device runs pending. Review and release remain with the team. No migration or deployment.

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Two field save actions
+
+**Confirmed decision (Daniel).** The blue primary action is Save and queue. The outlined action is Save to edit later. This supersedes the earlier Review before sending shortcut. Queueing requires a complete entry and schedules delivery without a second tap. Only a server receipt confirms delivery. Staff review remains required for publication. Local drafts and autosaves do not create delivery jobs.
+
 ## December 4 UTC · Drafts, review and delivery
 
 **Original course.** The [Field entries table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) marks project or business, pillar, type, date, automatic GPS, recorder and review status as required. Metrics depend on type. Consent applies to people shown in photos or stories, with guardian consent for children. Photos and notes are optional. The app supplies recorder and pending status on delivery.

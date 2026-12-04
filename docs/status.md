@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field save actions in PR #96.** Save and queue sends a completed entry automatically when connected and signed in. Save to edit later keeps a local draft. Chrome verified both paths, including offline reload and reconnect. [Test record](ai-work-log.md#2026-12-04t015003z-daniel-field-save-actions).
+
 **December 4 UTC · Draft and review distinction in PR #96.** Unfinished drafts stay in Records. Required items are visible before review. A previous delivery remains visible if a correction is incomplete. Local browser, queue and server validation checks passed. [Evidence](ai-work-log.md#2026-12-04t014254z-daniel-field-review).
 
 **December 4 UTC · Field project list in PR #96.** Local previews reuse one sample project and one sample business. Chrome verified the two choices and separate handling of same-name records and multi-pillar projects. [Work log](ai-work-log.md#2026-12-04t014011z-daniel-field-choices).

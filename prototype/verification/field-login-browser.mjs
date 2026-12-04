@@ -23,6 +23,12 @@ app.get('/api/v1/field/records/options',(_,res)=>authenticated?res.json({staffId
   {kind:'business',id:'12',name:'Test garden',pillar:'JOB'}
 ],schema:2}):res.sendStatus(401));
 app.get('/api/v1/field/records',(_,res)=>res.json({entries:[],next:null}));
+const synced=[];
+app.post('/api/v1/field/records/sync',(req,res)=>{
+  synced.push(req.body);
+  res.json({clientId:req.body.clientId,operationId:req.body.operationId,revisionId:'1',entryId:'1',photos:[],state:'pending',reviewStatus:'pending',version:1});
+});
+app.post('/api/v1/field/records/1/delivered',(_,res)=>res.json({revisionId:'1',state:'delivered',deliveredAt:new Date().toISOString()}));
 app.use(express.static('prototype/dist'));
 const server=app.listen(0,'localhost');await once(server,'listening');
 const origin='http://localhost:'+server.address().port;
@@ -71,10 +77,10 @@ try {
   const target=page.getByRole('combobox',{name:'Project or business',exact:true});
   await target.waitFor();
   await page.getByText(/Location captured · device accuracy/).waitFor();
-  const review=page.getByRole('button',{name:'Review before sending',exact:true});
-  assert.ok(await review.isDisabled());
-  await page.getByRole('button',{name:'Save draft on this device'}).click();
-  await page.getByText(/Draft only. Not sent to staff/).waitFor();
+  const queueButton=page.getByRole('button',{name:'Save and queue',exact:true});
+  assert.ok(await queueButton.isDisabled());
+  await page.getByRole('button',{name:'Save to edit later'}).click();
+  await page.getByText(/This draft stays on this device/).waitFor();
   await page.getByRole('link',{name:'Review & send',exact:true}).click();
   await page.getByText('Finish in Records').click();
   await page.getByText('Unfinished draft · not sent').waitFor();
@@ -91,15 +97,36 @@ try {
   assert.equal(await pillar.inputValue(),'BASIC');
   console.log('PASS distinct same-name projects, shared pillars and independent business IDs');
   await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft');
-  await page.getByText('Saved on this device.',{exact:true}).waitFor();
-  await review.click();
-  await page.getByRole('button',{name:'Send to staff',exact:true}).waitFor();
-  assert.equal(uploads,0,'Review is not submission');
-  console.log('PASS unfinished work stays in Records and completed review does not transmit');
-  await context.setOffline(true);await page.reload();
+  await page.getByRole('button',{name:'Save to edit later'}).click();
+  await page.getByText(/Save confirmed at/).waitFor();
+  assert.equal(uploads,0);
+  await page.setViewportSize({width:320,height:700});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const buttons=await page.locator('.entry-save-actions button').evaluateAll(nodes=>nodes.map(n=>[n.textContent.trim(),getComputedStyle(n).backgroundColor]));
+  assert.deepEqual(buttons,[['Save and queue','rgb(23, 75, 150)'],['Save to edit later','rgb(255, 255, 255)']]);
+  await context.setOffline(true);
+  await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft latest');
+  await queueButton.click();
+  await page.getByText('Queued offline.',{exact:true}).waitFor();
+  assert.equal(uploads,0);
+  await page.reload();
   await page.getByRole('button',{name:/with screen lock/}).click();
   await page.getByRole('link',{name:'Records',exact:true}).click();
   await page.getByText('Synthetic draft',{exact:false}).first().waitFor();
-  console.log('PASS offline reopen with virtual device verification and saved draft');
+  await page.getByRole('link',{name:'Review & send',exact:true}).click();
+  await context.setOffline(false);
+  await page.getByText('Sent to staff.',{exact:true}).waitFor({timeout:18000});
+  assert.equal(synced.length,1);
+  assert.equal(synced[0].note,'Synthetic draft latest');
+  console.log('PASS edit later stays local, one-click offline queue sends the latest edit once after reload and reconnect');
+  await page.getByRole('link',{name:'Records',exact:true}).click();
+  await newEntry.click();
+  await target.selectOption('project:21');
+  await page.getByText(/Location captured · device accuracy/).waitFor();
+  await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Online entry');
+  await queueButton.click();
+  await page.locator('li').filter({hasText:'Online entry'}).getByText('Sent to staff.',{exact:true}).waitFor({timeout:18000});
+  assert.deepEqual(synced.map(entry=>entry.note),['Synthetic draft latest','Online entry']);
+  console.log('PASS blue primary and white secondary at 320px, online save and queue sends immediately');
 } catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,450));throw e;}
 finally {await browser.close();server.close();}

@@ -205,3 +205,7 @@ main button { min-height: 44px; }
 .field-access .login-password .login-show { margin: 0; min-height: 42px; padding: 0 .6rem; border: none; }
 .field-access .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .field-access .login-submit { width: 100%; margin: 0; }
+
+.entry-save-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.records .entry-save-actions button { margin: 0; }
+@media (max-width: 34rem) { .entry-save-actions button { width: 100%; } }
