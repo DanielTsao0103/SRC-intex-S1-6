@@ -953,3 +953,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 sender domain authorization
 
 **Confirmed decision.** Daniel explicitly authorized the website subdomain for SES verification, its signing records and the no-reply sender. Keep the organization’s Gmail account out of this workflow. [DNS and sender verification](handoffs/2026-12-03-inquiry-email-plan.md#dns-and-sender-verification) records the implementation and links it to the remaining activation steps.
+
+## December 3 website editor photo selection
+
+**Daniel's request, CMS01.** Keep photos stationary when selecting layers above them. The [local implementation](../prototype/EDITOR-GUIDE.md#select-group-and-copy) uses the existing drag threshold to distinguish selecting items from clicking a photo. A touch swipe scrolls until the editor chooses Box select.

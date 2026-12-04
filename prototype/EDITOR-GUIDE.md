@@ -76,7 +76,7 @@ To edit the homepage example, choose **Home → Our purpose → Animate text** o
 
 ## Select, group and copy
 
-Choose **Box select** (the dashed square) below the canvas and drag across items in one section. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
+With **Select**, drag from an empty spot or a photo across the items you want in one section. The photo stays in place. Click it to edit the photo. On a touch screen or to start on top of text or a button, choose **Box select** (the dashed square) below the canvas first. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
 
 | Action | Mac | Windows |
 | --- | --- | --- |

@@ -1173,7 +1173,7 @@ function EditorCanvas() {
                   ? 'Drag to move together. Shift-click to change the selection. Ctrl or ⌘ + G groups it.'
                   : element && element.kind !== 'image'
                 ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
-                : 'Double-click text to edit. Shift-click or drag a box to select several items.'}
+                : 'Double-click text to edit. Click a photo to edit it. Drag across it or Shift-click to select items.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
