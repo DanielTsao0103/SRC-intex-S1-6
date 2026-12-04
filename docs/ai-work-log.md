@@ -3166,3 +3166,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified locally.** TypeScript and `npm run verify` passed before the footer style; build and TypeScript passed after it. The fill was rendered on the solid-icon and full-logo files over navy in a test browser. Not yet checked on the live site, which needs a deploy.
 
 **Next.** Push to main to deploy, then check the header on a gradient section and the footer on the live site.
+
+## 2026-12-04T06:10:04Z-daniel-field-android-9
+
+**Daniel’s report · Codex · main.** Test 9 confirmed staff-side arrival. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel asked to consider hiding sent records and defer implementation. [Proposal](decisions.md) keeps receipts available while protecting the newer edits distinguished in SavedRecordCard.tsx. Revisit after testing with Daniel. Documentation only. Checked diff and links. No production data inspected or changed.
