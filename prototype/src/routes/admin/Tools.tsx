@@ -1,3 +1,4 @@
+import { ReplyQueue } from './ReplyQueue';
 import { ReviewedMail } from './ReviewedMail';
 import { AiDonorUpdates } from './AiReview';
 import { liveInquiries } from '../../data/inquiryApi';
@@ -89,12 +90,12 @@ function InquiryDelivery() {
     unavailable: 'Delivery status is unavailable. Check the inbox for new inquiries.',
     off: 'Automatic acknowledgments and staff notifications are off. Check the inbox for new inquiries.',
     capture: 'Local preview only. Confirmations and staff alerts go to the test mailbox.',
-    ses: 'New inquiries queue a confirmation with a private form and an alert for staff. Open an inquiry to see its delivery status.',
+    ses: 'A receipt with an optional form goes out immediately. Staff review the separate reply below before sending.',
   };
-  return <Panel title="Inquiry emails">
+  return <><Panel title="Inquiry emails">
     <p role="status">{descriptions[mode]}</p>
     <a className="cta-link" href="#/admin/inquiries?status=New">Open new inquiries</a>
-  </Panel>;
+  </Panel><ReplyQueue mode={mode} /></>;
 }
 
 export function Email() {

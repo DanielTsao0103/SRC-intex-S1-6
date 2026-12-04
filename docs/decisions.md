@@ -979,3 +979,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 **Daniel's request, CMS01.** Save and publish the current page easily, then refresh open copies of that page. Daniel approved releasing this with the photo-selection change to Elastic Beanstalk.
 
 **Implementation choice.** Keep the existing database revision and public readback as the source of truth. The hosted client revalidates the active public route using its ETag. A shared navigation or media change can affect several routes. Rebuild application assets on code releases only. No separate CDN distribution or per-edit deployment is needed for this website. Conditional reads still reach the server. Offer a before-and-after comparison for eligible template photos and require confirmation before replacing them.
+
+## December 3 inquiry confirmation and staff reply
+
+**Confirmed decision from Daniel.** Automatically acknowledge receipt and invite optional details. Triage both forms and prepare one current reply for staff to check in Email. Require separate approval, preview and Send to the original address. New answers supersede a pending approval. Preserve the privacy boundary and leave unverified details for staff. See the [workflow and release plan](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).
