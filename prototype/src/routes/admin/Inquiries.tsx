@@ -601,7 +601,9 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         </div>}
       </Panel>}
       </form>
-      {canEdit && <AiInquiryPanel id={item.id} />}
+      {canEdit && <AiInquiryPanel id={item.id}
+        suggestedOwner={item.owners?.find(option => option.id === item.suggestedOwnerStaffId)?.name}
+        keepingOwner={Boolean(item.suggestedOwnerStaffId && item.suggestedOwnerStaffId === item.ownerStaffId)} />}
       {canEdit && <ReviewedMail key={item.id} inquiry={item.id} />}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
       {canEdit && <div className="inquiry-save-actions">

@@ -109,6 +109,21 @@ test('automatic triage is transactional, recoverable, fenced and budgeted withou
     behavior=()=>({ok:false,error:'provider_http_503'});
     for(let i=0;i<3;i++){if(i)await fastForward(ref,'nextAttemptAt');await worker().runOnce();}
     assert.equal(calls.length-base,3);assert.equal((await current(id)).state,'failed');assert.equal(await worker().runOnce(),false);
+    const detail=await request('GET',`/inquiries/${id}`,staff.Editor);
+    assert.equal(detail.status,200);
+    assert.equal((await detail.json()).data.ownerStaffId,null);
+    const manual=await request('POST',`/inquiries/${id}/ai`,staff.Editor,
+      {purpose:'triage',requestId:randomUUID(),manual:true});
+    assert.equal(manual.status,200,await manual.clone().text());
+    const draft=(await manual.json()).data;
+    assert.equal(draft.provider,'manual');
+    assert.equal(draft.state,'ready');
+    assert.equal(draft.costUsd,0);
+    const review=await request('PATCH',`/ai-runs/${draft.id}`,staff.Editor,
+      {action:'edit',version:draft.version,output:good,reason:'Reviewed original inquiry during outage.'});
+    assert.equal(review.status,200,await review.clone().text());
+    assert.equal((await history(id)).items.find(run=>run.id===draft.id).reviewHistory.length,1);
+    assert.equal(calls.length-base,3,'manual review does not call the failing provider');
     const permanent=await submit();behavior=()=>({ok:false,error:'provider_http_401'});await worker().runOnce();
     assert.equal((await current(permanent)).state,'failed');assert.equal(await worker().runOnce(),false);
     behavior=()=>result(good);
