@@ -8,7 +8,7 @@ import { FrameSurface, editableTarget } from './FrameSurface';
 import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
 import { elementRules, type ElementLayout } from './elementLayout';
-import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes } from 'react';
+import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes, type Ref } from 'react';
 import { useDemoState } from '../demo/state';
 import { safeHref, displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
@@ -29,7 +29,7 @@ const slots:Record<string,string[]>={home:['hero','intro','collaborators','pilla
 /** Explicitly registered presentation fields preserve React rendering and escape all text. */
 type EditableProps = HTMLAttributes<HTMLElement> & {
   id: string; as?: 'h1'|'h2'|'h3'|'p'|'a'|'span'|'strong'|'div'|'button';
-  keepDisplay?: boolean; type?: 'button'; href?: string; target?: string; rel?: string;
+  ref?: Ref<HTMLElement>; keepDisplay?: boolean; type?: 'button'; href?: string; target?: string; rel?: string;
   field?: 'title'|'body'|'button'; kind?: 'text'|'decoration';
 };
 
