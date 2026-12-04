@@ -25,6 +25,17 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Supersedes / follows up: entry ID or Not applicable
 ```
 
+## 2026-12-04T05:45:00Z — ivy — mobile-header-spacing
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/mobile-header-space (pushed to main)
+- Request summary: On phones, add space above inner page headings, rebuild the header order, remove the white box behind the footer logo, and make animations feel less laggy.
+- Classification: verified result for the checks listed below
+- Changes or new knowledge: At 700px and below, inner page heroes get 96px top padding (about 45px clear of the header buttons) and SR&C Startups gets 20px. At 600px and below the header reads logo, log in, work with us, menu from left to right, with no change on tablet or desktop. The footer logo no longer sits in a white box. On phones, section reveals and the hero intro now take about 350 to 400ms with a 14px rise instead of 900ms and 40px, card rows no longer stagger, the stock Home mission slide-in is skipped (a path an editor sets still plays), and the partner logo strip shows in place instead of drifting.
+- Decision and concise rationale: CSS and one small motion check only, so editor documents and the database are untouched. Reduced-motion users already had these animations off.
+- Sources / evidence: prototype/src/styles/cirro.css, sitePictures.css, collaborators.css, editor/elementMotion.ts.
+- Files / current documents updated: cirro.css, sitePictures.css, collaborators.css, elementMotion.ts, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc and npm run verify pass. Headless browser checks at 390 and 360 pixel widths confirmed the header order, a consistent heading gap on every public inner page, no sideways scroll on Home, a still partner strip and an in-place mission video. The footer logo itself was not rendered locally because the demo build shows the text name, so the white box removal is checked by the CSS rule only. Animation smoothness was not measured on a real phone.
+
 ## 2026-12-04T04:30:00Z — ivy — logo-fade-and-shared-header
 - Requester / owner / AI tool: Ivy / Ivy / Claude
 - Branch / commit or PR: ivy/logo-fade (pushed to main)
