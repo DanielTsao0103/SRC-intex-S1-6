@@ -3358,3 +3358,15 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Deployment and verification.** [Run 47286361328](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47286361328) deployed `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1` to Elastic Beanstalk `intex-web` in `us-west-1`. Its final environment, database and staff setup probes passed twice. The live health endpoints returned 200. After rotation, three fresh Home and Field responses each matched the release ZIP byte for byte. The browser rendered “Rising Together, Caring Forever | SR&C” on Home and “Staff overview | SR&C” in staff. No production migration or data changes, and no live enrollment or enrollment-bandwidth test was performed. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time).
 
 **Rollback.** The recorded previous environment version is `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. No rollback was used. Recheck any intervening deployment before considering rollback. No follow-up remains for the wording release.
+
+
+## 2026-12-04T07:26:36Z-daniel-impact-map-samples
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; branch `daniel/impact-map-samples` from refreshed `origin/main` `52d5127`.
+- Request: put dummy data in the database so the empty Impact map demonstrates concentrations of change.
+- Classification: confirmed sample-data request; verified local implementation and tests; no verified real outcomes.
+- Changes: dedicated idempotent published CMS fixture, map-only read path, sample retirement after any real publication, relative bubble sizing, package allowlist and database integration assertions. [Handoff](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decision](decisions.md).
+- Rationale: existing restricted CMS storage avoids a separate owner migration and keeps fictional observations out of operational records and normal public totals. Existing optional owner examples remain compatible.
+- Evidence: live read returned zero reports; disposable restricted PostgreSQL workflow passed with optional Impact tables present and absent. Chromium used actual local database APIs at 1440/390/320 pixels; all counts, bubble variation, filters, keyboard reset, details and overflow/error checks passed. TypeScript, all 31 frontend verification suites and hosted builds passed. No production data write or physical phone check.
+- Remaining: review/release, hosted map/readiness verification and saved Trello update. Current local progress must not be reported as deployed. Daniel/Codex owns follow-through.
+- Follows up: [December 3 report release](handoffs/2026-12-03-report-impact.md); the present request authorizes the distinct map sample import previously excluded.

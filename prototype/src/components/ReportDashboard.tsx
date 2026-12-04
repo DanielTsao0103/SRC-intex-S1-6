@@ -21,7 +21,7 @@ export function ReportDashboard() {
   const detail = useRef<HTMLDivElement>(null);
   const enabled = checked.length > 0;
   const { data, error, retry } = usePublicResults(
-    checked.length === programs.length ? '' : checked.join(','), province, type, enabled,
+    checked.length === programs.length ? '' : checked.join(','), province, type, enabled, true,
   );
   // Visit, story and business reports have no service count. Compare reports in those views.
   const showServices = !!data?.hasServiceObservations;
@@ -64,7 +64,7 @@ export function ReportDashboard() {
             const color = area.programs?.length === 1 ? colors[area.programs[0]] : '#f28e2b';
             const label = `${point.name}, ${area.reports} reports`;
             return <circle key={area.province} className="idash-dot" cx={point.x} cy={point.y}
-              r={Math.min(16, 7 + Math.sqrt(Number(value(area))))} fill={color}
+              r={7 + 17 * Math.sqrt(Math.max(0, Number(value(area))) / largest)} fill={color}
               fillOpacity={active ? .95 : .72} stroke={active ? '#0f2547' : '#fff'} strokeWidth={active ? 3 : 1}
               tabIndex={0} role="button" aria-label={label} aria-pressed={province === area.province}
               onClick={() => selectProvince(area.province)} onKeyDown={event => {
