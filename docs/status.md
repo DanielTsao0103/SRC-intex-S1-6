@@ -1270,3 +1270,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
 
 **Verified live on AWS.** The [successor release and browser check](ai-work-log.md#2026-12-04t021325z-daniel-field-review-live) confirmed that the entry picker and filter load, opening an entry focuses its details, and refreshing keeps the open review visible. Older and Newer passed the local multi-page browser test.
+
+## December 3 direct Field review selection
+
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. Review and AWS release are pending.
