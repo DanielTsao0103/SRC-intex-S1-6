@@ -33,3 +33,7 @@ Daniel supplied the original brief for a complete field-scope reassessment. The 
 **Verified result, December 4 UTC.** [PR #105 deployment and offline reload](../handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) passed on hosted desktop Chrome. The ten-photo test used a local synthetic database. Physical Android remains unverified.
 
 **Direct name entry, December 4 UTC.** Local Chrome with synthetic responses confirmed immediate name entry, Project and Business separation, duplicate disambiguation, retained linked IDs after refresh and offline reload, and no automatic blank draft from GPS. The update test retained a typed name, pillar, photo and queue operation. Hosted Android verification remains open.
+
+## Direct name release verification
+
+**Verified result, December 4 UTC.** After [deployment](../ai-work-log.md#2026-12-04t052700z-daniel-field-direct-live), two fresh desktop Chrome sessions at 390 × 844 received HTTP 200 for readiness, public results, manifest, both icons, worker and Field HTML. Both confirmed direct-name code, matching worker integrity and signed-out offline reload without page errors. Form interaction and preservation of drafts, queued work and photos during upgrade were tested locally with synthetic data. No live entry was submitted or physical Android device tested.

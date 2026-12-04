@@ -985,3 +985,29 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .cirro-home .island-hero .hero-shade { background: rgba(255, 255, 255, .5); }
 .cirro-home .island-hero .pill-glass { background: #ffffffb3; color: #0a1c33; border-color: #ffffff; }
 .cirro-home .island-hero .hero-bottom { color: #0a1c33; opacity: .75; }
+
+/* Phones: give every inner page heading breathing room under the header buttons. */
+@media (max-width: 700px) {
+  .public-site:not(.public-home) .story-lead { padding-top: 96px; }
+  .public-site.page-startups .story-page .story-lead { padding-top: 20px; }
+}
+
+/* Phones only: logo, log in, work with us, then the menu, left to right. */
+@media (max-width: 600px) {
+  .public-site .site-bar:not(.is-bare) { grid-template-columns: auto minmax(0, 1fr) auto !important; column-gap: 8px; }
+  .public-site .site-bar:not(.is-bare) > .bar-logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .public-site .site-bar:not(.is-bare) > .bar-left { grid-column: 2; grid-row: 1; flex-direction: var(--bar-mobile, row) !important; align-items: center; flex-wrap: nowrap; gap: 6px; min-width: 0; }
+  .public-site .site-bar:not(.is-bare) > .menu-toggle { grid-column: 3; grid-row: 1; justify-self: end; }
+  .public-site .site-bar .bar-left a { white-space: nowrap; padding-inline: 12px; font-size: 13px; min-width: 0; }
+}
+
+/* Phones: shorter, smaller entrances so pages feel quick while scrolling. */
+@keyframes arrive-short { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .public-site .reveal[data-reveal="ready"] { transform: translateY(14px); transition: opacity 350ms var(--ease-out), transform 350ms var(--ease-out); }
+  .public-site .pillar-reveal[data-reveal="ready"] { transform: translateY(14px); }
+  .pillar-reveal:nth-child(2), .pillar-reveal:nth-child(3), .journey-cards > .reveal:nth-child(2), .journey-cards > .reveal:nth-child(3) { transition-delay: 0ms; }
+  .hero-title, .hero-description, .hero-wordmark { animation: arrive-short 400ms var(--ease-out) both; }
+  .hero-description { animation-delay: 60ms; }
+  .hero-wordmark { animation-delay: 100ms; }
+}

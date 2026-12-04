@@ -25,6 +25,17 @@ Copy below the latest entry. Use Unknown or Not applicable rather than inventing
 - Supersedes / follows up: entry ID or Not applicable
 ```
 
+## 2026-12-04T05:45:00Z — ivy — mobile-header-spacing
+- Requester / owner / AI tool: Ivy / Ivy / Claude
+- Branch / commit or PR: ivy/mobile-header-space (pushed to main)
+- Request summary: On phones, add space above inner page headings, rebuild the header order, remove the white box behind the footer logo, and make animations feel less laggy.
+- Classification: verified result for the checks listed below
+- Changes or new knowledge: At 700px and below, inner page heroes get 96px top padding (about 45px clear of the header buttons) and SR&C Startups gets 20px. At 600px and below the header reads logo, log in, work with us, menu from left to right, with no change on tablet or desktop. The footer logo no longer sits in a white box. On phones, section reveals and the hero intro now take about 350 to 400ms with a 14px rise instead of 900ms and 40px, card rows no longer stagger, the stock Home mission slide-in is skipped (a path an editor sets still plays), and the partner logo strip shows in place instead of drifting.
+- Decision and concise rationale: CSS and one small motion check only, so editor documents and the database are untouched. Reduced-motion users already had these animations off.
+- Sources / evidence: prototype/src/styles/cirro.css, sitePictures.css, collaborators.css, editor/elementMotion.ts.
+- Files / current documents updated: cirro.css, sitePictures.css, collaborators.css, elementMotion.ts, docs/ai-work-log.md.
+- Verification actually performed and limitations: tsc and npm run verify pass. Headless browser checks at 390 and 360 pixel widths confirmed the header order, a consistent heading gap on every public inner page, no sideways scroll on Home, a still partner strip and an in-place mission video. The footer logo itself was not rendered locally because the demo build shows the text name, so the white box removal is checked by the CSS rule only. Animation smoothness was not measured on a real phone.
+
 ## 2026-12-04T04:30:00Z — ivy — logo-fade-and-shared-header
 - Requester / owner / AI tool: Ivy / Ivy / Claude
 - Branch / commit or PR: ivy/logo-fade (pushed to main)
@@ -3035,6 +3046,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** The [successor run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47271930460) contained identical ReviewWorkspace and review-queue styles. Frontend, PostgreSQL, packaging and startup checks passed. Elastic Beanstalk intex-web deployed `gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1` with two consecutive Green checks and database and staff ready. The live readiness endpoint returned ready. Chrome ran field-review-feedback.py against a local copy of the deployed HTML with synthetic responses at 320, 390 and 1280 CSS pixels. Primary and secondary colors, navigation and release spacing passed. No production decisions or schema changes. No outstanding release action. Check intervening versions before rolling back to `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1`.
 
+## 2026-12-04T05:27:00Z-daniel-field-direct-live
+
+**Verified result.** Daniel requested deployment of the latest Field work. Codex merged [PR #121](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/121) from codex/field-direct-name to main after four checks passed. This delivers [direct name entry](decisions.md#december-4-utc--direct-field-name-entry) without an initial saved-list step. [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47272681594) deployed gh-08b5cf5df7a6f39b34f57e68435d68e4a926ec1d-47272681594-1 to intex-web in us-west-1. Upload, stable health, database and staff setup passed. No migration. Before rollback check for subsequent releases, then redeploy gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1 if appropriate and repeat readiness and offline checks.
+
+**Evidence.** The merged build passed 21 local checks across shell, login, update and queue tests. During rotation one page and worker came from different releases. After completion two clean desktop Chrome sessions passed [live checks](backend/field-acceptance.md#direct-name-release-verification) with matching hashes. [Status](status.md#field-direct-name-release) supersedes the pending release note. Daniel still needs to confirm a physical Android upgrade.
 
 ## 2026-12-04T05:27:14Z-daniel-mobile-release-authorization
 
@@ -3043,3 +3059,4 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified Trello update.** Daniel owns [website QA card #76](https://trello.com/c/7wWd6kNf). Saved the local verification results, PR link, release authorization and remaining physical-phone/screen-reader limits; Trello displayed Comment added successfully. Its existing Accepted by Product Owner list and membership were preserved. The previous access rejection is resolved by explicit authorization.
 
 **Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
