@@ -200,3 +200,7 @@ Daniel and SR&C need to confirm a domain they control, the monitored reply addre
 At the published base rate of $0.10 per 1,000 outbound messages, 1,000 inquiries with two messages each cost about **$0.20** for sending before credits, attachments, other services or optional features. Resend is a fallback if SES approval delays launch. Its free tier allows 100 emails per day, or 50 inquiry pairs if nothing else uses the allowance. [SES pricing](https://aws.amazon.com/ses/pricing/) · [Resend pricing](https://resend.com/pricing)
 
 **Acceptance check.** Submit synthetic examples for every type, retry a dropped response and send two distinct inquiries from the same address. Verify one email pair per inquiry, a working reply address, accessible mobile form, correct staff history and no cross-linking. Check expired and reused links, an offline mail provider, suppressed delivery and disabled AI. Verify actual receipt separately from provider acceptance before launch.
+
+### Hosted timing comparison
+
+**Verified result.** On the [revised PostgreSQL 18 run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248966613), the six requests completed in 17–37 ms and confirmation capture took 24–54 ms after moving the transaction-local setting to intake. These are synthetic measurements without SES transit. The two-second test remained unchanged.

@@ -2543,6 +2543,18 @@ Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed respo
 
 **Verified result.** During the approved editor rollout, main `d094c45` replaced the editable Home title with an animated logo. On `daniel/editor-photo-selection`, Codex preserved that default animation and restored the same title identifier for custom text, movement and publication in HeroLogo and cirro.css. The preview uses its own document. Updated [guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) and canvas and publication checks. Both browser engines passed photo selection again. Chromium passed the publishing regression with the logo as the private-draft baseline. A separate WebKit run kept the first editor open and checked the actual 304 at the local server because Playwright reported 200. Both saw two successive publications. Release verification remains with Codex under [PR #95](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/95).
 
+## 2026-12-04T01:05:23Z-field-owner-navigation
+
+**Request and scope.** The field app owner asked Codex to simplify the existing low-bandwidth UI using three original screen PDFs. Branch `codex/field-navigation`. [Current status](status.md) and [decision register](decisions.md). Original client requirements and team checks are in the [PRD](INTEX_Team_1-06_PRD.html#requirements) and [acceptance register](backend/field-acceptance.md).
+
+**Implementation for review.** In `prototype/src/field/complete/`, Workspace, SecurityPanel, EntryForm and SavedRecordCard use the two primary destinations, a clear new-entry action, a save-before-review shortcut, a shared card with missing items and separate delivery/review feedback. Routine checks no longer insert a success banner over the form. Account and delivery settings follow the work, with Lock still at the top. Updated `shell.css` and the native, quality and recovery browser checks for current labels and controls. Saving never queues or approves a draft.
+
+**Verified local results.** A production-mode build passed. In desktop Chrome with disposable PostgreSQL, the three screens fit 320, 390 and 1280 CSS pixels. An incomplete draft survived Save and review and Edit, with queuing disabled. Six Lighthouse accessibility snapshots scored 100. The sign-in heading appeared after 2.023 seconds and the measured initial transfer was 130,855 bytes at 500 kbit/s and 400 ms latency. Ten synthetic entries with photos reopened offline. An independent staff workspace displayed the ten newest database IDs and opened a photo. Quota failure, backup, lock and restoration passed in the password fixture build. The normal build requires authenticated staff sessions for sign-out, so the disposable password fixture uses its test build for that check.
+
+**Open.** The field owner and teammate should review the three screens and check a physical Android phone, manual accessibility, and the hosted staff workflow after release. The work is on a review branch. No AWS deployment or live data changes.
+
+**Follow-up verification.** All 29 frontend suites passed. With dropped metadata and photo acknowledgments, local PostgreSQL recorded exactly ten entries, ten revisions and ten photos. The separate native script reached the main admin employee login and timed out because that production-mode page requires a provider absent from the password fixture. Its final admin assertion remains open. The independent in-app Staff review check above passed separately.
+
 ## 2026-12-04T01:06:02Z-daniel-giving-student-challenges
 
 **Daniel Tsao · Codex · `daniel/giving-student-challenges`.** Daniel confirmed the two-step Donate flow, requested six hosted inquiry tests and chose student problem prompts and volunteer interest. Updated the university board, Home, Work With Us, volunteer page, form guidance, narrow-screen spacing, journey and site checks, AGENTS, [missing content](missing-content.md), [decision](decisions.md#december-3-2026---university-ideas-and-volunteer-interest) and [status](status.md). The five fictional cards previously looked like real opportunities. No account, checkout, staff, database or email configuration changed. [Student challenges](https://trello.com/c/4g1jyU2p) · [Inbox](https://trello.com/c/ZZreFJ2y) · [Giving](https://trello.com/c/kBMZim3z)
@@ -2550,6 +2562,31 @@ Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed respo
 **Verified results.** Before this copy release, Chromium at 390 CSS pixels submitted one fictional donor, funder, university, business, volunteer/mentor and other inquiry through the AWS public site. Invalid email and missing consent blocked submission. Each valid request returned 201 once and its distinct reference survived reload. The separate signed-in inbox showed six New records. Each full reference, original message, reserved address and source matched the submission. All six confirmations showed suppressed. After archive, zero matches remained active and the saved archive link returned all six after reload. This verifies database persistence through the application, without direct SQL or real email delivery. No gift was made.
 
 **Local verification.** All 29 frontend suites and the isolated Zeffy browser checks passed. A phone screenshot exposed navigation overlap. After spacing adjustments, the six routes passed Chromium prefill, field validation, heading clearance and width checks at 320, 390 and 1280 CSS pixels. The four university filters returned 5, 2, 2 and 1 examples. These were simulated viewports. Daniel requested PR review, merge and AWS verification next. Formal university applications, scoring and milestone payments remain outside this release.
+
+## 2026-12-04T01:12:26Z-field-owner-entry-inputs
+
+**Request.** The field owner asked Codex to check the original capture fields and correct the entry screen. Branch `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), [status](status.md), [decision](decisions.md#december-3--field-entry-form-interpretation).
+
+**Original client draft.** The [course brief](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) and [PRD §5](INTEX_Team_1-06_PRD.html#requirements) list project/business, pillar, type, date, automatic GPS, conditional measures, optional images, consent per person, optional note, automatic recorder and review status. Layout is open. The connected app also requires reporting context and consent evidence. Story text uses the existing note field and is required for stories by the server. The review dropdown displays known status or explains pending review after delivery. Only an independent reviewer can decide.
+
+**Changes.** Updated EntryForm, Workspace, CaptureFields and shell.css in the field frontend and the native browser selectors. Keep partial project choices in device drafts. Existing targets and whole-minute reports remain compatible. See the form for conditional business, people, photo and guardian fields.
+
+**Verified locally.** Build passed. Desktop Chrome on disposable PostgreSQL exercised all four types at 320, 390 and 1280 CSS pixels. A missing pillar retained the draft and blocked queueing. The business entry reopened with 8 hours 35 minutes and zero volunteer hours and queued offline. Child consent fields appeared. Six Lighthouse snapshots scored 100. At 500 kbit/s and 400 ms latency the field heading appeared in 2.038 seconds with 131,852 initial bytes. The owner and teammate still need physical Android, manual accessibility and hosted review. This follow-up did not rerun the full ten-photo scenario or deploy.
+
+## 2026-12-04T01:18:44Z-field-owner-save-send-feedback
+
+The field owner asked Codex to confirm saves and submissions in the connected app. On `codex/field-navigation` in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), updated EntryForm, Workspace, shell.css, [status](status.md) and [decisions](decisions.md). Autosave could finish before a manual click, leaving the original label unchanged. Explicit save now confirms the time, Save and review carries confirmation to the next screen, and the queue announces progress beside each action. The existing [delivery workflow](../prototype/src/field/complete/queue.ts) supplies a receipt after upload completion. Repeating the same submission identifies the previous receipt.
+
+**Verified locally.** Build and whitespace checks passed. Chrome at 390 CSS pixels with a disposable PostgreSQL fixture confirmed autosave, two manual saves, review navigation, offline queueing with no sent message, a receipt after reconnect, and one database entry after repeat submission. Inspected the three feedback states visually. Physical Android and hosted checks remain open for the field owner after review. No deployment.
+
+## 2026-12-04T01:22:29Z-field-owner-location-recovery
+
+**Request.** The field owner asked Codex to improve the workflow and diagnose location capture. Branch `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), [status](status.md), [decisions](decisions.md), [original capture requirements](INTEX_Team_1-06_PRD.html#requirements).
+
+**Findings and changes.** In the connected EntryForm, a failed refresh could replace valid GPS, and a delayed callback could write through the previous form after navigation. EntryForm and capture.ts now discard cancelled requests and preserve a prior valid fix on failure. A fresh standard-accuracy attempt follows a timeout or unavailable response. A 35-second overall limit covers a stalled permission prompt. CaptureFields and shell.css show permission help, accuracy, capture time and a shortcut. Workspace names the online and offline send actions separately and hides the send button for an already submitted unchanged version. Updated field-capture-checks and field-native-complete selectors.
+
+**Verified locally.** Build, whitespace and capture checks passed. Chrome with simulated GPS and disposable PostgreSQL exercised permission denial, blocked submission, timeout then fallback, failed refresh retaining accuracy, late callback isolation, offline queueing, reconnection and the delivery receipt. Review fit 320, 390 and 1280 pixels. A fresh interactive Chrome preview reported permission state prompt. The hosted page returned HTTPS 200. The original device cause, physical GPS accuracy, hosted authenticated flow and full ten-photo repeat remain unverified. The field owner can check on an actual phone after review. No deployment.
+
 
 ## 2026-12-04T01:22:50Z-daniel-donor-inquiry-clarity
 
@@ -2571,6 +2608,14 @@ Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent repl
 
 **Verified locally.** PostgreSQL with synthetic mail capture and the React review test covered the explicit confirmation, optional form replay, privacy projection, stale approval, edits, separate preview, original recipient and concurrent Send. Typecheck and build passed. Staff see the full context because the provider receives only allowlisted signals. No new schema or provider configuration. Codex will check CI and the live release. Daniel and staff own final QA and Send.
 
+## 2026-12-04T01:32:28Z-daniel-field-staff-access
+
+**Confirmed decision.** Daniel requested one employee login and first loads under 1 MB. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96). The [original course brief](https://intex.schuetzler.net/projects/intex-f26) specifies offline capture, staff roles and MFA without prescribing another password.
+
+**Implementation for review.** SecurityPanel and StaffGate reuse the employee form and return to Field. Workspace and vault open new encrypted records with authorized staff access. Optional device verification supports offline reopening. Existing data requires its original secret once to avoid losing drafts. The local key is browser-managed and the device gate relies on same-origin trust. See [decisions](decisions.md), [guide](field-app-guide.md), [status](status.md) and [acceptance](backend/field-acceptance.md).
+
+**Verified result.** Build, diff check, vault migration/backup checks, staff session regression, synthetic MFA return and offline draft reload passed. The password-mode test build passed quota, recovery and logout checks. Cold Chrome transferred 134,023 bytes for Field and 254,293 for employee login. Six field accessibility snapshots scored 100. Updated field verification scripts include a virtual authenticator reload. Full ten-photo restart with this change, manual accessibility, real phone and hosted account tests remain for the team. No migration or AWS deployment. Teammate review pending.
+
 ## 2026-12-04T01:36:01Z-daniel-giving-release
 
 **Daniel Tsao · Codex · `daniel/giving-release-verification`.** Daniel authorized public publication, review, merge and AWS deployment. [PR #97](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/97) preserved the concurrent homepage and editor work. Its four [PR checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47242285371) passed. The squash merge `52168b9` matched the expected tree. Updated this log and [status](status.md) for the [confirmed decision](decisions.md#december-3-2026---university-ideas-and-volunteer-interest).
@@ -2591,6 +2636,28 @@ Daniel asked Codex to organize the database entries in Field review so they do n
 
 **Follow-up on `daniel/editor-publish-width`.** The 808 px live workspace cut off part of Review & publish. Updated workspace.css and the [publishing test](../prototype/verification/hosted-editor-publishing.py) to check the full control and toolbar at 14 widths. Chromium and the WebKit variant passed locally from 320 to 1440 px. Codex will verify the layout in the next rollout. See [status](status.md#december-3-page-publishing-and-visitor-refresh) and [decision](decisions.md#december-3-publish-toolbar).
 
+## 2026-12-04T01:36:51Z-daniel-field-credentials
+
+**Confirmed decision.** Daniel asked Codex to make the same admin credentials work directly in Field. On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), Login and SecurityPanel now share the employee form, challenge and session. Field styles fit the form within the existing card. This removes a second page load. No password copies, role changes or database migrations. See [decision](decisions.md), [status](status.md) and [guide](field-app-guide.md).
+
+**Verified result.** The hosted session reported in-app Cognito and the hosted field HTML still included the legacy password prompt. No real employee credentials were used. Local build, shared-session regression, Chrome field-login-browser, field-quality-complete, whitespace and ten Cognito/PostgreSQL tests passed. Field loaded 140,119 bytes with username visible at 2.242 seconds. [Acceptance details](backend/field-acceptance.md). Review and release owner to verify the deployed flow with an authorized account and a physical phone. No AWS deployment in this task.
+
+## 2026-12-04T01:40:11Z-daniel-field-choices
+
+**Request and verified finding.** Daniel asked why Project or business showed repeated names. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), found five project IDs and five business IDs from repeated local fixture launches. No production data inspected or deleted.
+
+**Assistant implementation.** The local browser fixture reuses stable sample references and limits its list to those samples. EntryForm distinguishes same-name records by reference, preserving multiple pillars under one choice. See [status](status.md), [decision](decisions.md) and [guide](field-app-guide.md).
+
+**Verified result.** Production build, diff check, repeated fixture startup and field-login-browser passed. The new Chrome preview showed exactly two samples. Synthetic UI tests covered two identically named projects, one with two pillars, a business with an overlapping ID, shared sign-in and offline draft reload. Pending teammate review and deployment. No production database changes.
+
+## 2026-12-04T01:42:54Z-daniel-field-review
+
+**Request and finding.** Daniel asked why unfinished entries could be reviewed and which fields are mandatory. Codex checked the [original course field list](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) against EntryForm, model, Workspace, queue and fieldPayload. The review shortcut allowed incomplete local work through to the next screen. Delivery already checked completeness.
+
+**Assistant implementation.** On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), updated the form, model, saved cards, styles and review list to distinguish local drafts, require valid fields before review and preserve prior receipts. See [status](status.md), [decisions](decisions.md) and [guide](field-app-guide.md).
+
+**Verified result.** Build, diff check, field-login-browser and field-queue-complete passed with synthetic data. Chrome retained the unfinished draft in Records with zero uploads and allowed review of a complete visit without transmitting. Queue and server validators rejected missing mandatory data and accepted a visit without photos or note. Updated recovery navigation to use Records. Physical device and hosted checks remain pending with teammate review and release. No database or AWS changes.
+
 ## 2026-12-04T01:44:35Z-daniel-major-gift-release
 
 Daniel Tsao asked Codex to simplify the donor journey and route gifts over US$10,000 to an inquiry. On `daniel/donor-flow-release-log` updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries) after [PR #98](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/98). The [combined deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed all checks after the earlier email fixture failure. Verified live links, headings and form order, then reloaded the [saved Trello card](https://trello.com/c/kBMZim3z). SR&C owns Zeffy activation. The site explains the rule and cannot enforce a provider-side cap.
@@ -2601,17 +2668,37 @@ Daniel Tsao requested a reviewed second email. Codex verified [PR #100](https://
 
 **Verified result.** Gmail received one confirmation, SES accepted it in 290 ms, staff saw the initial AI draft, and the additional details changed triage. The new draft failed and no staff reply was sent. Local PostgreSQL tests verified immediate and restart recovery without another provider call. Typecheck and React tests passed, including the approval block. Codex will verify recovery after release. Daniel owns the live test review.
 
+## 2026-12-04T01:50:03Z-daniel-field-save-actions
+
+**Confirmed decision.** Daniel requested two choices with a blue primary queue action and a secondary local save. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), changed EntryForm, Workspace and field styles. Save and queue uses the latest saved version and existing delivery checks. Save to edit later retains the local draft. See [decision](decisions.md), [status](status.md) and [guide](field-app-guide.md).
+
+**Verified result.** Build, diff check, field-queue-complete and field-login-browser passed. Chrome with synthetic responses checked the two button colors and 320px layout, incomplete draft restriction, no upload for local save, offline queue reload, exactly one submission of the latest edit after reconnection and immediate online delivery. Native photo and recovery scripts updated, full device runs pending. Review and release remain with the team. No migration or deployment.
+
 ## 2026-12-04T01:57:11Z-daniel-field-review-main
 
 Daniel authorized Codex to merge the picker and refresh fixes. Reconciled concurrent work-log entries on `codex/field-review-feedback`. The final [PR validation](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47246141041) passed all four checks. Squash-merged [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99) into main at `66f13e01b5d79d20e9c23dc078a1e7d8639cabb3` and verified that the checked and merged trees matched. Updated [status](status.md#december-3-connected-field-review-feedback) and retained the [picker decision](decisions.md#december-3-field-review-queue-organization).
 
 The [merge run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47246657429) passed pre-deployment checks. Its AWS job skipped upload because newer application inputs were already on main. A later build hit the separate inquiry email fixture, and [the current successor run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247539474) still contains the Field review changes. Hosted picker acceptance is pending. Neither the picker nor this merge required a schema or environment configuration change.
 
+## 2026-12-04T02:00:23Z-daniel-field-novice-qa
+
+**Confirmed request.** Daniel requested three novice QA rounds and independent review of improvements. Codex on `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96). The [QA report](handoffs/2026-12-03-field-novice-qa.md) records all scenarios, measurements, decisions and limits.
+
+**Assistant implementation.** The reviewing agent changed EntryForm, Workspace, SavedRecordCard, model and shell styles to improve first-screen access, avoid GPS-only drafts, link problems directly to controls, expose relevant metrics and distinguish queued copies from later edits. The parent adjusted delivery guidance and added browser regressions. [Status](status.md), [decisions](decisions.md), [field guide](field-app-guide.md) and [acceptance](backend/field-acceptance.md).
+
+**Verified results.** Build and diff checks, employee browser flow, queue, GPS, staff session, native ten-photo and quality tests passed. Simulated slow 3G Field load was 142,451 bytes and 2.376 seconds to the username field. Six Lighthouse accessibility scores were 100. Native Chrome reloaded ten photos offline and the separate reviewer found all ten delivered IDs despite interrupted responses. The admin test used a synthetic provider label after fixture MFA. The ten-photo run preceded final feedback wording and warning cleanup, which passed repeat browser and quality tests. Human, physical Android, browser restart, manual accessibility and hosted acceptance remain with the team. No AWS deployment or database migration.
+
 ## 2026-12-04T02:00:39Z-daniel-inquiry-mail-latency
 
 Daniel requested immediate confirmation. Codex investigated two slow main checks on `daniel/inquiry-mail-latency` after [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). Changed only the last eligibility transaction in `deploy/beanstalk/inquiry-mail.mjs` to skip query compilation. [Decision](decisions.md#december-3-confirmation-timing), [status](status.md) and [timing evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
 
 **Verified locally.** Restricted PostgreSQL CRUD, all six inquiry paths and 15 AI tests passed. The fixture lacks JIT. Codex will compare the hosted checks and verify the live release. No change to test limits, permissions, approved text or schema.
+
+## 2026-12-04T02:04:05Z-daniel-field-preview-access
+
+**Verified result.** Daniel asked why admin credentials failed on Field. Codex confirmed the localhost preview uses fixture-login and the hosted site uses Cognito. Live Field verified the existing browser staff session, then requested opening or creating an offline workspace. No password was entered or changed and no workspace was created.
+
+**Assistant implementation.** On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), SecurityPanel now labels local test-only sign-in and links to live Field. Build, field-login-browser and field-staff-session-checks passed. [Status](status.md) and [decision](decisions.md). Release remains pending review. No AWS changes.
 
 ## 2026-12-04T02:05:42Z-daniel-inquiry-intake-timing
 
