@@ -8,6 +8,8 @@
 
 **December 3 · Field navigation ready for review.** The connected field UI now puts Records and Review & send together, shows missing items on both screens and lets staff save and review a draft in one step. [Local evidence and limits](ai-work-log.md#2026-12-04t010523z-field-owner-navigation). Pending teammate review and hosted and physical Android checks.
 
+**December 3 · [Student challenges and volunteer interest](decisions.md#december-3-2026---university-ideas-and-volunteer-interest).** Five fictional problems invite student ideas through the inquiry form. Volunteer interest carries no placement guarantee. On AWS before the copy change, all six inquiry types saved once and matched the staff inbox. All six test records were archived and verified after reload. The revised public pages still need deployment verification. [Trello](https://trello.com/c/4g1jyU2p)
+
 **December 3 · [Zeffy form deployed](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness).** The link above volunteering opens the [interactive form](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Zeffy requires SR&C to link its bank before accepting payments. Recheck the suggested amounts before launch. No donation or receipt was tested.
 
 **December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).

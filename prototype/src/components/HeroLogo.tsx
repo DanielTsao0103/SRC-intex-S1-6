@@ -1,4 +1,5 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { EditableElement, PreviewContext, SectionContext } from '../editor/PageComposer';
 
 const base = import.meta.env.BASE_URL;
@@ -33,8 +34,12 @@ function AnimatedLogo() {
   const fly = useRef<HTMLAnchorElement>(null);
   const word = useRef<HTMLImageElement>(null);
   const icon = useRef<HTMLImageElement>(null);
+  // The moving logo is placed on the page body (of whichever document we are in) so the header fade cannot cover it.
+  const [host, setHost] = useState<HTMLElement | null>(null);
+  useEffect(() => { setHost(slot.current!.ownerDocument.body); }, []);
 
   useEffect(() => {
+    if (!host) return;
     // Preview frames have their own header and scroll position.
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;
@@ -69,13 +74,13 @@ function AnimatedLogo() {
       window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule);
       window.clearTimeout(late); if (frame) window.cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [host]);
 
   return <>
     <div className="hero-logo-slot" ref={slot} aria-hidden="true" />
-    <a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
-      <img ref={word} className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" width="1000" height="433" />
+    {host && createPortal(<a className="hero-logo-fly" ref={fly} href="#/" aria-label="Solomon Rise and Care home" style={{ visibility: 'hidden' }}>
+      <img ref={word} className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" width="1600" height="688" />
       <img ref={icon} className="hero-logo-icon" src={`${base}brand/src-logo.png`} alt="" aria-hidden="true" style={{ opacity: 0 }} />
-    </a>
+    </a>, host)}
   </>;
 }
