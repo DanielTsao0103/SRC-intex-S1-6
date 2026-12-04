@@ -4,11 +4,8 @@ import { ServicePhoto, servicePhotos } from '../../components/ServicePhoto';
 import { pictureCredit, useSectionPictures } from '../../components/SitePictures';
 import type { InquiryType } from '../../fixtures/public';
 import { giving, givingPath } from '../../config/donations';
+import { MajorGiftNotice } from '../../components/MajorGiftNotice';
 import { Marked } from '../../components/Needed';
-
-function DonateAction() {
-  return giving && <a className="pill pill-dark" href={givingPath}>Donate <span aria-hidden="true">→</span></a>;
-}
 
 function InquiryAction({ type, children, editId }: { type: InquiryType; children: string; editId: string }) {
   return <EditableElement id={editId} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(type)}`}>{children}<span aria-hidden="true">↗</span></EditableElement>;
@@ -67,13 +64,27 @@ function WorkPaths() {
       Would you rather donate directly? <a className="text-link" href={givingPath}>
         {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview the Zeffy form'} <span aria-hidden="true">→</span>
       </a>
+      <span className="work-gift-guidance"><MajorGiftNotice /></span>
     </p>}
     <p className="work-paths-note">Want to volunteer instead? <EditableElement id="work-path-volunteer" as="a" className="text-link" href="#/volunteer">See the volunteer page <span aria-hidden="true">→</span></EditableElement></p>
   </section>;
 }
 export function WorkWithUs() {
   return <div className="journey-page donor-page"><PageComposer page="donor">
-    <section className="journey-hero section-space"><Reveal><EditableElement id="donor-kicker" as="p" className="section-kicker">Work With Us</EditableElement><h1 tabIndex={-1}><EditableText field="title">Help families in the Solomon Islands.</EditableText></h1><p><EditableText field="body">Donors, universities and businesses each have a path. Choose yours and send an inquiry.</EditableText></p><div className="action-row"><DonateAction /><EditableElement as="button" id="choose-path-action" type="button" className={giving ? 'pill journey-secondary giving-paths' : 'pill pill-dark'} onClick={() => document.getElementById('work-paths')?.scrollIntoView({ block: 'start' })}>Choose your path <span aria-hidden="true">↓</span></EditableElement></div><small className="content-note">{giving?.setupPending ? 'Payments are unavailable until SR&C finishes setting up Zeffy.' : giving?.interactive ? 'No account or inquiry needed to donate.' : giving ? 'Donate opens a preview. Online giving isn’t open yet.' : 'Online giving is not available yet.'} <a href="#/inquiry?type=donor">Ask about giving</a></small></Reveal><div className="journey-hero-photo"><EditableImage fallback="beach-gathering" eager /><span><MediaCredit fallback="beach-gathering" /></span></div></section>
+    <section className="journey-hero section-space">
+      <Reveal>
+        <EditableElement id="donor-kicker" as="p" className="section-kicker">Work With Us</EditableElement>
+        <h1 tabIndex={-1}><EditableText field="title">Help families in the Solomon Islands.</EditableText></h1>
+        <p><EditableText field="body">Donors, universities and businesses each have a path. Choose yours and send an inquiry.</EditableText></p>
+        <div className="action-row">
+          <EditableElement as="button" id="choose-path-action" type="button" className="pill pill-dark"
+            onClick={() => document.getElementById('work-paths')?.scrollIntoView({ block: 'start' })}>
+            Choose your path <span aria-hidden="true">↓</span>
+          </EditableElement>
+        </div>
+      </Reveal>
+      <div className="journey-hero-photo"><EditableImage fallback="beach-gathering" eager /><span><MediaCredit fallback="beach-gathering" /></span></div>
+    </section>
     <WorkPaths />
     <section className="mission-panel section-space"><Reveal><EditableElement id="donor-mission-kicker" as="p" className="section-kicker">Jobs, not just aid</EditableElement><h2><EditableText field="title">Local people. Local jobs.</EditableText></h2><p>About 9,000 young Solomon Islanders enter the job market each year, but only about 2,100 formal jobs are created. SR&C employs 110 local people and is starting businesses of its own.</p><EditableElement id="donor-mission-description" as="p">Local SR&C crews do the building, so water, housing and school work also creates jobs.</EditableElement><span className="journey-status">Business pilots are being planned</span></Reveal><Reveal><div className="funding-card"><EditableElement id="funding-heading" as="h3">What funding pays for</EditableElement><ul><li>School fees, uniforms and books</li><li>Water tanks, toilets, showers and sinks</li><li>Home repairs and food support</li><li>Wages for local SR&C crews and staff</li></ul><InquiryAction type="funder" editId="funder-inquiry-action">Send a funder inquiry</InquiryAction></div></Reveal></section>
     <section className="section-space journey-section"><Reveal><EditableElement id="donor-evidence-kicker" as="p" className="section-kicker">Accountability</EditableElement><EditableElement id="donor-evidence-heading" as="h2">Know what your support means.</EditableElement></Reveal><div className="journey-cards">{[

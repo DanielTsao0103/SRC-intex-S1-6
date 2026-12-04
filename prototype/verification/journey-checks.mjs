@@ -41,7 +41,10 @@ assert.equal(d.querySelector('[name="sourcePage"]').value, '#/university-project
 await route('/work-with-us');
 assert.ok(d.querySelector('main').textContent.includes('What funding pays for'));
 assert.equal(d.querySelector('main iframe'), null, 'general inquiries must not contact a payment provider');
-if (!d.querySelector('.journey-hero a[href="#/work-with-us?donate=1"]')) {
+assert.equal(d.querySelectorAll('.journey-hero .action-row :is(a, button)').length, 1);
+assert.match(d.querySelector('.journey-hero button').textContent, /Choose your path/);
+assert.equal(d.querySelector('.journey-hero .content-note'), null);
+if (!d.querySelector('.work-paths-note a[href="#/work-with-us?donate=1"]')) {
   await route('/work-with-us?donate=1');
   assert.equal(d.querySelector('main iframe'), null, 'a query cannot enable an unconfigured checkout');
   assert.ok(d.querySelector('main a[href="#/inquiry?type=donor"]'));

@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Donor inquiries and major gifts
+
+**Confirmed by Daniel.** Keep only Choose your path in the Work With Us hero. Keep the direct link above volunteering and explain the choice before the individual donor form. The setup warning belongs on the donation view. This supersedes the extra hero action in the [earlier layout](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
+
+Daniel requires an inquiry for gifts over $10,000 so SR&C can discuss a major gift or partnership. We use US dollars to match the campaign. This is a website instruction. Zeffy controls the amount field, and neither a visit nor an inquiry assigns donor or partner status. [Details](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).
+
 ## December 3, 2026 - University ideas and volunteer interest
 
 **Confirmed by Daniel.** Keep the homepage Donate link to Work With Us and the separate Zeffy and donor inquiry choices there. Present five fictional challenges as questions for students to solve. Invite a university inquiry about a possible approach. Keep volunteering and mentoring interest-only, with independent programs clearly identified.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { embedUrl, type Campaign } from '../config/donations';
+import { MajorGiftNotice } from './MajorGiftNotice';
 import '../styles/donations.css';
 
 /** Keep payment fields and provider scripts inside Zeffy's own browsing context. */
@@ -33,6 +34,7 @@ export function ZeffyDonation({ config }: { config: Campaign }) {
       <p className="section-kicker">Solomon Rise &amp; Care</p>
       <h1 id="giving-title" tabIndex={-1}>Donate to SR&amp;C</h1>
       <p>Support education, clean water and local jobs in the Solomon Islands.</p>
+      <p className="giving-note major-gift-note"><MajorGiftNotice /> Our team will follow up about becoming a major donor or partner.</p>
       {config.setupPending && <p className="giving-note" role="note"><strong>Payments are unavailable until SR&amp;C finishes setting up Zeffy.</strong> You can explore the form or ask our team about giving.</p>}
       {config.interactive
         ? <p className="giving-note">Zeffy handles payments. You don’t need an SR&amp;C account. Any contribution to Zeffy is optional and separate from your gift.</p>
