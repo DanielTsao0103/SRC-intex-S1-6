@@ -11,6 +11,7 @@ import { Reveal } from '../../components/Reveal';
 import { pillars, type InquiryType } from '../../fixtures/public';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import { DonorPageVisible, giving } from '../../config/donations';
+import { MajorGiftNotice } from '../../components/MajorGiftNotice';
 import { HeroLogo } from '../../components/HeroLogo';
 import { Marked } from '../../components/Needed';
 
@@ -33,7 +34,7 @@ const questions = (live: boolean) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
   ['donations', 'Can I donate through this website?', live
-    ? 'Choose Donate on the Work With Us page to give through Zeffy. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
+    ? 'On Work With Us, choose “Donate with Zeffy” below the three paths. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
     : 'Online giving is not available yet. You can still ask our team about making a gift.'],
   ['impact', 'Where can I see the impact?', 'The Impact & Accountability page shows SR&C’s headline results and how funds are received, used and reported.'],
 ];
@@ -155,7 +156,7 @@ export function Home({ headline }: { headline: string }) {
 
     <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
         ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
-        : <p><Marked text={answer} />{id === 'donations' && !live && <> <a className="giving-faq-link" href="#/inquiry?type=donor">Ask about giving</a></>}</p>}</details>)}</div></section>
+        : <p><Marked text={answer} />{id === 'donations' && <> <MajorGiftNotice /></>}</p>}</details>)}</div></section>
 
     <SocialPresence />
 

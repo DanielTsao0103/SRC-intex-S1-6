@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Donor inquiries and major gifts
+
+**Confirmed by Daniel.** Keep only Choose your path in the Work With Us hero. Keep the direct link above volunteering and explain the choice before the individual donor form. The setup warning belongs on the donation view. This supersedes the extra hero action in the [earlier layout](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).
+
+Daniel requires an inquiry for gifts over $10,000 so SR&C can discuss a major gift or partnership. We use US dollars to match the campaign. This is a website instruction. Zeffy controls the amount field, and neither a visit nor an inquiry assigns donor or partner status. [Details](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).
+
 ## December 3, 2026 - Interactive Zeffy form during setup
 
 **Daniel requested testing and deployment.** Use the interactive campaign on Work With Us with a setup notice and a direct fallback. This supersedes the website preview-only release plan. Zeffy controls collection and SR&C remains responsible for completing its own account setup. [Release details](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
