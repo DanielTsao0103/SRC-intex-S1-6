@@ -1307,4 +1307,8 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 4 UTC — Field dropdown refresh
 
-**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh-local-candidate) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.
+**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.
+
+## December 4 UTC — Field dropdown release
+
+**Verified result.** [PR #110](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/110) shipped in [AWS run 47257109084](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47257109084). Two fresh desktop Chrome sessions verified the updated offline app. [Refresh instructions](field-app-guide.md#project-list-refresh). The authenticated list on Daniel’s phone still needs confirmation.
