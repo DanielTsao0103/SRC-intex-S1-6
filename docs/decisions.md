@@ -1240,3 +1240,8 @@ Confirmed Daniel direction: produce an accurate diagram of the installed RDS sch
 ## ERD connector style - 2026-12-04T06:34:20Z
 
 Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. The verified [live RDS ERD](database/erd-2026-12-03/README.md) preserves the installed schema and exact key mapping while using obstacle-aware orthogonal routes. This is a presentation decision with no schema or production changes.
+
+
+## Web app wording — December 3 Mountain time
+
+Confirmed Daniel direction to remove “prototype” from the browser title and app copy. The title uses SR&C, and any practice screens retain clear limitations. [Implementation and checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).

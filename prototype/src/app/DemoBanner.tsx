@@ -18,7 +18,7 @@ export function DemoBanner({ onReset, editor=false, staff=false, login=false }: 
     };
   }, []);
   return <aside ref={banner} className="demo-banner" aria-label="Demo notice">
-    <p>{hostedEditor ? (editor ? 'Save draft keeps edits private. Publish updates the public website.' : 'Staff accounts, website pages and submitted inquiries use the database.') : login ? 'Reset demo clears sample data only. Your password and authenticator stay the same.' : editor?'Prototype — edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Prototype — use test details only. Reset demo clears sample content and keeps accounts.'}</p>
+    <p>{hostedEditor ? (editor ? 'Save draft keeps edits private. Publish updates the public website.' : 'Staff accounts, website pages and submitted inquiries use the database.') : login ? 'Reset demo clears sample data only. Your password and authenticator stay the same.' : editor?'Edits stay in this session. Download a backup to keep your work.':liveInquiries ? 'Staff accounts and submitted inquiries use the database. Website editor changes stay in this tab.' : staff?'Inquiries, field reviews and website edits use practice data.':'Use test details only. Reset demo clears sample content and keeps accounts.'}</p>
     {!hostedEditor && <button type="button" onClick={onReset}>Reset demo</button>}
   </aside>;
 }
