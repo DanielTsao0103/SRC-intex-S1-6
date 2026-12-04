@@ -1,3 +1,4 @@
+import { currentInputs } from './ai-intake.mjs';
 import { randomBytes } from 'node:crypto';
 import { actorId } from './database.mjs';
 import { digest } from './mail-preferences.mjs';
@@ -27,13 +28,15 @@ export function renderReviewed(row) {
 async function prepare(query, body, user, origin) {
   const { run, subscriber, version } = body;
   if (typeof run !== 'string' || !Number.isInteger(version) || run.length > 120) reject(422);
-  const { rows: [row] } = await query(`SELECT a.*,r.submitted_email,i.inquiry_id,i.inquiry_ref,
-    i.archived_at,r.contact_consent_at,EXISTS(SELECT 1 FROM src_course.inquiry_revision newer
-      WHERE newer.inquiry_id=i.inquiry_id AND newer.version_no>r.version_no) AS stale
+  const { rows: [row] } = await query(`SELECT a.*,r.submitted_email,q.inquiry_id,q.inquiry_ref,
+    q.archived_at,r.contact_consent_at,EXISTS(SELECT 1 FROM src_course.inquiry_revision newer
+      WHERE newer.inquiry_id=q.inquiry_id AND newer.version_no>r.version_no) AS stale
     FROM src_course.ai_run a LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
-    LEFT JOIN src_course.inquiry i USING(inquiry_id)
+    LEFT JOIN src_course.inquiry q USING(inquiry_id)
     WHERE a.run_ref=$1 AND a.row_version=$2 AND a.status='approved' AND a.reviewed_by IS NOT NULL
-    AND a.purpose IN ('reply_draft','donor_update') FOR SHARE OF a`, [run, version]);
+    AND (a.purpose='donor_update' OR (a.purpose='reply_draft' AND ${currentInputs}
+      AND EXISTS(SELECT FROM src_course.inquiry_revision first WHERE first.inquiry_id=q.inquiry_id
+        AND first.version_no=1 AND lower(btrim(first.submitted_email))=lower(btrim(r.submitted_email))))) FOR SHARE OF a`, [run, version]);
   if (!row) reject();
   const donor = row.purpose === 'donor_update';
   if (donor && user.role !== 'Admin') reject(403);
@@ -68,6 +71,18 @@ async function prepare(query, body, user, origin) {
 
 async function enqueue(query, message, user, config) {
   const { row, key, kind, snapshot, preview } = message;
+  if (kind === 'approved_reply') {
+    // Serialize Send with the optional form and other reviewers. A preview may have gone stale.
+    await query('SELECT inquiry_id FROM src_course.inquiry WHERE inquiry_id=$1 FOR UPDATE',[row.inquiry_id]);
+    const {rows:[fresh]}=await query(`SELECT ${currentInputs} AS valid,
+      EXISTS(SELECT FROM src_course.email_outbox o WHERE o.inquiry_id=q.inquiry_id AND o.kind='approved_reply'
+        AND o.status IN ('queued','dispatching','unknown','accepted','delivered','sent','captured')
+        AND (o.ai_run_id=a.ai_run_id OR a.run_ref LIKE 'AI-AUTO-%')) AS duplicate
+      FROM src_course.ai_run a JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
+      JOIN src_course.inquiry q USING(inquiry_id) WHERE a.ai_run_id=$1 AND q.archived_at IS NULL`,[row.ai_run_id]);
+    if(!fresh?.valid) reject();
+    if(fresh.duplicate) return {duplicate:true};
+  }
   const { rows: [created] } = await query(`INSERT INTO src_course.email_outbox
     (idempotency_key,inquiry_id,ai_run_id,kind,recipient_email,subject,body_snapshot,status,attempt_count,created_at)
     VALUES($1,$2,$3,$4,$5,$6,$7,'queued',0,now()) ON CONFLICT(idempotency_key) DO NOTHING RETURNING email_outbox_id`,
@@ -103,9 +118,10 @@ export function registerReviewedMail(router, { requireStaff, wrap, fail, tls }, 
     if (inquiry !== null && (typeof inquiry !== 'string' || !inquiry.startsWith('INQ-'))) reject(422);
     const { rows: drafts } = await query(`SELECT a.run_ref AS run,a.row_version AS version,a.output_text,a.purpose,a.reviewed_at AS at
       FROM src_course.ai_run a LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
-      LEFT JOIN src_course.inquiry i USING(inquiry_id) WHERE a.status='approved' AND a.reviewed_by IS NOT NULL AND
-      (($1::text IS NULL AND a.purpose='donor_update') OR (a.purpose='reply_draft' AND i.inquiry_ref=$1 AND i.archived_at IS NULL
-        AND NOT EXISTS(SELECT 1 FROM src_course.inquiry_revision n WHERE n.inquiry_id=i.inquiry_id AND n.version_no>r.version_no)))
+      LEFT JOIN src_course.inquiry q USING(inquiry_id) WHERE a.status='approved' AND a.reviewed_by IS NOT NULL AND
+      (($1::text IS NULL AND a.purpose='donor_update') OR (a.purpose='reply_draft' AND q.inquiry_ref=$1 AND q.archived_at IS NULL AND ${currentInputs}
+        AND NOT EXISTS(SELECT FROM src_course.email_outbox sent WHERE sent.ai_run_id=a.ai_run_id AND sent.status<>'suppressed')
+        AND NOT EXISTS(SELECT 1 FROM src_course.inquiry_revision n WHERE n.inquiry_id=q.inquiry_id AND n.version_no>r.version_no)))
       ORDER BY a.reviewed_at DESC LIMIT 30`, [inquiry]);
     const subscribers = inquiry ? [] : (await query(`SELECT communication_preference_event_id AS id,recipient_email AS email
       FROM src_course.current_communication_permission p WHERE action='grant' AND purpose='newsletter'
