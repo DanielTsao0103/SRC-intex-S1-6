@@ -1344,3 +1344,7 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Explicit release authorization - 2026-12-04T17:20:18Z
 
 Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.
+
+## December4 — Explicitly authorized iPhone fix is deployed
+
+**Confirmed request — Drew:** deploy the focused fix. **Verified result:** the teammate's9fca095 registration/test correction cleared the release gate; run47383965581 passed all required tests plus actual AWS upload/version/Ready/Green/database/staff verification. Fresh Field HTML and worker match the checked ZIP, including metadata sanitization. This supersedes the17:05 blocked/not-live conclusion, without rewriting its evidence. Preserve earlier mixed-worker/Yellow/Red observations and final two Green checks. [Version, checks, rollback and retest](handoffs/2026-12-04-drew-iphone-photo-metadata.md#deployed-release--december4172320-utc). No owner DDL/manual secret/permission/configuration change. Existing rejected snapshot unchanged; actual fresh-photo iPhone/Admin acceptance remains pending.

@@ -1,0 +1,70 @@
+{
+  "requester": "Drew Ferguson",
+  "authorization": "Explicit deploy it request, December4",
+  "deployed_commit": "9fca095a8d7b836c4c14ff2322473bf145a74e36",
+  "photo_fix_commit": "333ed20bf34ef8fdba7daf4d69e551c7f079b442",
+  "environment": "intex-web",
+  "application": "intex",
+  "account": "754947719325",
+  "region": "us-west-1",
+  "workflow": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47383965581",
+  "version": "gh-9fca095a8d7b836c4c14ff2322473bf145a74e36-47383965581-1",
+  "previous_version": "gh-27b235a55f748b78c7928e3efde539916b9c04db-47381193855-1",
+  "artifact_sha256": "dcdba726235a4979d4b980d395887b49229e720a41d87b2a08ab47c3bbdde704",
+  "field_html_sha256": "6dac103d482091eadb1d04b8eaf59b47442bd2a71011495cf56e0b6d4d5bc8b8",
+  "field_worker_sha256": "3bdd04ff2544b0372b869d257b74312bf64de2fd4b2230b8a8ce1cb6c4f06114",
+  "offline_integrity": "sha256-bawQPUggkerbHQS46vWbR0Qr0qcQEUlc9W4LbU1byLg=",
+  "source_and_deploy_checks": {
+    "conclusion": "success",
+    "headSha": "9fca095a8d7b836c4c14ff2322473bf145a74e36",
+    "jobs": [
+      {
+        "completedAt": "2026-12-04T17:10:56Z",
+        "conclusion": "success",
+        "name": "Verify frontend workflows",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-04T17:10:40Z",
+        "conclusion": "success",
+        "name": "Verify PostgreSQL migrations and restricted CRUD",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-04T17:10:34Z",
+        "conclusion": "success",
+        "name": "Build the Beanstalk ZIP",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-04T17:11:03Z",
+        "conclusion": "success",
+        "name": "Start and check the packaged application",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-04T17:22:11Z",
+        "conclusion": "success",
+        "name": "Deploy to the existing intex-web environment",
+        "status": "completed"
+      }
+    ],
+    "status": "completed",
+    "updatedAt": "2026-12-04T17:22:11Z"
+  },
+  "last_live_verification": "2026-12-04T17:23:20.298Z",
+  "final_fresh_rounds": 3,
+  "final_http_requests": 9,
+  "final_artifact_matches": 6,
+  "database_and_staff_readiness": "HTTP200/ready; pipeline true during both Green checks",
+  "stable_health_checks": [
+    "2026-12-04T17:21:57.081Z Green database=true staff=true consecutive=1",
+    "2026-12-04T17:22:09.096Z Green database=true staff=true consecutive=2"
+  ],
+  "rollout_observations": "Old/new workers mixed before completion; AWS temporarily Yellow/Red with database/staff ready, then two Green checks. Full public probe history preserved.",
+  "owner_sql": "No owner migration/DDL performed by this task; teammate migration109 is checked-in source, live installation not verified here",
+  "manual_config_or_secrets_or_permissions_changed": false,
+  "live_capture_test_records_written": false,
+  "physical_iphone_test": "Drew retest pending with newly attached photo; existing blocked snapshot retained unchanged",
+  "rollback": "Not performed. Prior artifact label recorded; retain current evidence and withdrawals before any rollback."
+}
