@@ -3030,6 +3030,16 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
 
+## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
+
+**Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
+
+**Verified result.** The body-portaled logo at layer 40 covered the dropdown inside header layer 20. The fix raises only the open header, uses its measured menu height and prevents shrinking menu items. The unchanged live site fails the behavioral regression on a covered Accountability link. The revised local site passed all 29 frontend suites and production builds, 16 Chromium/WebKit viewport combinations at four scroll positions, and 40 public-route/browser/width checks. No production writes. [QA, sources, commands and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Affected files and current documents.** `prototype/src/styles/cirro.css`, `prototype/verification/mobile-navigation.py`, this log, [status](status.md), [decisions](decisions.md), AGENTS lessons and the linked handoff. Evidence came from current source and read-only published AWS content. Physical phones, screen readers, full WCAG and slow-3G testing remain outside this pass. No original requirement changed.
+
+**Remaining work/owner.** Daniel/team review the PR before a separately authorized release. A merge would trigger AWS deployment, so no merge or deployment was performed. Automatic approval review blocked the private Trello board as unrelated to this QA request; ownership and save could not be verified. The exact pending update is saved in the handoff and remains unsynced.
+
 ## 2026-12-04T05:20:12Z-daniel-review-buttons-live
 
 **Confirmed decision.** Daniel requested deployment of the [Field review button changes](#2026-12-04t050420z-daniel-review-buttons). Codex merged [PR #120](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/120) as `2c5d656`. This release handoff on `codex/field-buttons-release` updates [status](status.md) and [decisions](decisions.md).
@@ -3041,3 +3051,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified result.** Daniel requested deployment of the latest Field work. Codex merged [PR #121](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/121) from codex/field-direct-name to main after four checks passed. This delivers [direct name entry](decisions.md#december-4-utc--direct-field-name-entry) without an initial saved-list step. [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47272681594) deployed gh-08b5cf5df7a6f39b34f57e68435d68e4a926ec1d-47272681594-1 to intex-web in us-west-1. Upload, stable health, database and staff setup passed. No migration. Before rollback check for subsequent releases, then redeploy gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1 if appropriate and repeat readiness and offline checks.
 
 **Evidence.** The merged build passed 21 local checks across shell, login, update and queue tests. During rotation one page and worker came from different releases. After completion two clean desktop Chrome sessions passed [live checks](backend/field-acceptance.md#direct-name-release-verification) with matching hashes. [Status](status.md#field-direct-name-release) supersedes the pending release note. Daniel still needs to confirm a physical Android upgrade.
+
+## 2026-12-04T05:27:14Z-daniel-mobile-release-authorization
+
+**Confirmed decision.** Daniel explicitly authorized updating his Trello card, then merging and deploying PR #122. This supersedes the earlier QA-only release hold. On `daniel/mobile-homepage-qa`, Codex synchronized current main `43964ed`, preserving both work-log additions and all concurrent team changes.
+
+**Verified Trello update.** Daniel owns [website QA card #76](https://trello.com/c/7wWd6kNf). Saved the local verification results, PR link, release authorization and remaining physical-phone/screen-reader limits; Trello displayed Comment added successfully. Its existing Accepted by Product Owner list and membership were preserved. The previous access rejection is resolved by explicit authorization.
+
+**Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
