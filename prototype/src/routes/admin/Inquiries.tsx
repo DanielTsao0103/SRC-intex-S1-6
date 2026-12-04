@@ -88,11 +88,11 @@ function DemoInquiries({ query }: { query: URLSearchParams }) {
       </div>
     </details>
     <p role="status">{rows.length} matching inquiries · demo data</p>
-    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags', ...(state.role === 'Viewer' ? [] : ['Replied'])]}>
+    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags', 'Replied']}>
       {rows.map(item => <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}${suffix}`} onClick={() => {
         // Preserve the queue on browser Back as well as the record's return link.
         window.history.replaceState(window.history.state, '', `#/admin/inquiries${suffix}`);
-      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td>{state.role !== 'Viewer' && <td><Replied at={item.respondedAt ?? null} /></td>}</tr>)}
+      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td><td><Replied at={item.respondedAt ?? null} /></td></tr>)}
     </Table>{!rows.length && <p>No inquiries match these filters. Change your search or clear the filters.</p>}
     {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>Admin-only export — not in prototype; production denies and logs direct requests and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
   </>;
