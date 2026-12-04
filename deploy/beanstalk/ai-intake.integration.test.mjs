@@ -51,7 +51,7 @@ test('automatic triage is transactional, recoverable, fenced and budgeted withou
   }
   const history=async id=>(await (await request('GET',`/inquiries/${id}/ai`,staff.Editor)).json()).data;
   const current=async id=>(await (await request('GET',`/inquiries/${id}/ai/triage`,staff.Editor)).json()).data;
-  const worker=(options={})=>createAiIntake(db,{provider,enabled:true,...options});
+  const worker=(options={})=>createAiIntake(db,{provider,enabled:true,draftReplies:false,...options});
   const budget=()=>db.transaction(query=>readAiBudget(query));
   const fastForward=async(ref,field)=>db.query(`UPDATE src_course.ai_run SET output_text=jsonb_set(output_text::jsonb,$2::text[],to_jsonb((clock_timestamp()-interval '1 second')::text))::text WHERE run_ref=$1`,[ref,['automation',field]]);
 
@@ -111,6 +111,35 @@ test('automatic triage is transactional, recoverable, fenced and budgeted withou
     assert.equal(calls.length-base,3);assert.equal((await current(id)).state,'failed');assert.equal(await worker().runOnce(),false);
     const permanent=await submit();behavior=()=>({ok:false,error:'provider_http_401'});await worker().runOnce();
     assert.equal((await current(permanent)).state,'failed');assert.equal(await worker().runOnce(),false);
+    behavior=()=>result(good);
+  });
+  await t.test('startup restores a failed two-form workflow without repeating the provider call',async()=>{
+    const id=await submit();
+    behavior=()=>({ok:false,error:'provider_http_503'});
+    await worker({maxAttempts:1}).runOnce();
+    const before=calls.length;
+    assert.equal((await history(id)).items.length,1);
+    await worker({draftReplies:true}).runOnce();
+    const rows=(await history(id)).items;
+    assert.equal(rows.filter(row=>row.template).length,1);
+    assert.equal(calls.length,before);
+    behavior=()=>result(good);
+  });
+  await t.test('a failed reply leaves one editable, approval-blocked staff template across restarts',async()=>{
+    const id=await submit(),background=worker({draftReplies:true,maxAttempts:1});
+    behavior=()=>result(good);await background.runOnce();
+    behavior=()=>({ok:false,error:'provider_incomplete'});await background.runOnce();
+    const attempts=calls.length;
+    await worker({draftReplies:true}).runOnce();
+    const saved=(await history(id)).items;
+    assert.equal(saved.filter(row=>row.template).length,1);
+    const fallback=saved.find(row=>row.template);
+    assert.equal(fallback.status,'draft');assert.equal(fallback.state,'ready');
+    assert.equal(fallback.provider,'manual');assert.match(fallback.output.body,/\[Answer any other/);
+    assert.ok(!fallback.output.body.includes('PRIVATE_FIXTURE_LABEL'));
+    assert.ok(saved.some(row=>row.status==='failed' && row.purpose==='reply_draft'));
+    assert.equal((await request('PATCH',`/ai-runs/${fallback.id}`,staff.Editor,{action:'approve',version:fallback.version})).status,422);
+    assert.equal(calls.length,attempts);
     behavior=()=>result(good);
   });
   await t.test('archive prevents inference and rolled-back intake leaves no orphan job',async()=>{

@@ -4,7 +4,7 @@
 
 ## What visitors see
 
-**Confirmed decision, December 3.** Daniel kept **Work With Us** as the blue navigation button. The original homepage **Donate** link also opens Work With Us. Choose **Donate** at the top to open Zeffy without signing in or filing an inquiry. The **Donors and funders** card keeps **Start a donor inquiry** and the institutional funder link. Below the cards, **Would you rather donate directly?** appears immediately above the volunteer option. The link reads **Open the Zeffy form** during account setup, **Preview the Zeffy form** in read-only demos and **Donate with Zeffy** after activation. Both open the embedded form in the same tab. This supersedes the earlier draft’s checkout shortcuts in the menu, footer and homepage. The header has a separate SR&C log in link. **Ask about giving** opens a donor inquiry. Institutional funders, universities and businesses retain their separate inquiry choices.
+**Confirmed decision, December 3.** Daniel kept **Work With Us** as the blue navigation button. The original homepage **Donate** link also opens Work With Us. The single **Choose your path** button scrolls to the three paths. The **Donors and funders** card keeps **Start a donor inquiry** and the institutional funder link. Below the cards, **Would you rather donate directly?** appears immediately above the volunteer option. The link reads **Open the Zeffy form** during account setup, **Preview the Zeffy form** in read-only demos and **Donate with Zeffy** after activation. The link opens the embedded form in the same tab. This supersedes the earlier draft’s checkout shortcuts in the menu, footer and homepage. The header has a separate SR&C log in link. **Ask about giving** opens a donor inquiry. Institutional funders, universities and businesses retain their separate inquiry choices.
 
 **Original client.** The [brief](../sources/2026-12-01/brief.txt#L17-L26) calls for evidence, governance and a way to make contact. [Get involved](../sources/2026-12-01/brief.txt#L47-L52) calls for prefilled inquiries and assigns MFA to staff. **Team direction.** Drew [allowed guest gifts](../database/normalization-review-2026-12-01.md#L26) and requested [client-controlled activation](2026-12-01-drew-zeffy-client-handoff.md). Daniel asked for an intuitive Zeffy entry point and independent overnight checks. Donations are an additional option. No new account or link to a donor record is created.
 
@@ -24,7 +24,7 @@ From the repository root with the locked frontend dependencies installed, run th
 VITE_ZEFFY_MODE=preview VITE_ZEFFY_DONATION_URL=https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care npm --prefix prototype run dev -- --host 127.0.0.1 --port 4195 --strictPort
 ```
 
-Open [the homepage](http://127.0.0.1:4195/#/), choose [Work With Us](http://127.0.0.1:4195/#/work-with-us) and select **Donate** on that page. The [direct preview](http://127.0.0.1:4195/#/work-with-us?donate=1) displays the real external form in a read-only frame. The form is excluded from keyboard interaction and browser payment permission is disabled. Use **Ask about giving** to try the independent practice inquiry. Keep test inputs fictional.
+Open [the homepage](http://127.0.0.1:4195/#/), choose [Work With Us](http://127.0.0.1:4195/#/work-with-us) and select **Preview the Zeffy form** below the three paths. The [direct preview](http://127.0.0.1:4195/#/work-with-us?donate=1) displays the real external form in a read-only frame. The form is excluded from keyboard interaction and browser payment permission is disabled. Use **Ask about giving** to try the independent practice inquiry. Keep test inputs fictional.
 
 ## Configuration and boundaries
 
@@ -73,7 +73,7 @@ After the overnight run, the draft incorporated the team's updates through `df20
 
 ## Direct donation link below the cards
 
-**Confirmed by Daniel, December 3.** Move the second giving link out of the card and match the volunteer row shown in his screenshot. The hero action stays available. With giving disabled only the volunteer row appears. The donation view leaves room for the shared header so the logo clears the form controls.
+**Confirmed by Daniel, December 3.** Move the second giving link out of the card and match the volunteer row shown in his screenshot. The initial hero action was later removed in the [major gift update](#major-gift-inquiries). With giving disabled only the volunteer row appears. The donation view leaves room for the shared header so the logo clears the form controls.
 
 **Verified locally.** All 29 frontend suites and 16 isolated Chromium cases passed. The tests cover the link label, keyboard activation, header clearance, disabled configurations and the separate inquiry paths. Browser cases use a simulated provider. In a separate local preview, clicking the new link displayed the actual Zeffy one-time and monthly options in read-only mode. No payment was attempted. Release and client approval are still pending.
 
@@ -84,3 +84,23 @@ Daniel requested a functional form, testing and deployment. The connected HTTPS 
 **Provider check, December 3.** The [public campaign](https://www.zeffy.com/en-US/donation-form/solomon-rise-and-care) identified SR&C and allowed switching between one-time and monthly amounts. Zeffy explicitly said the nonprofit must complete account setup before it can accept payments. No personal or payment details were entered. The setup notice is informational. If SR&C activates its account and publishes the same campaign, Zeffy can start taking payments independently of a website release.
 
 **Local checks.** The 22 Chromium cases cover hosted, live, read-only and disabled configurations with simulated network responses. The release checks cover packaging, monitoring and AWS readiness. A successful link or successful release can never stand in for a completed donation or receipt.
+
+## AWS release and payment readiness
+
+[PR #56](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/56) merged as `11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e`. On December 3 [run 47227961484](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47227961484) deployed `gh-11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e-47227961484-1` to Elastic Beanstalk `intex-web`. All five jobs passed. Two consecutive Green checks confirmed database readiness and staff setup. The independent release monitor saw 138 successful requests out of 138. No migration was needed. This supersedes the draft and pending release notes above.
+
+**Production checks.** From Work With Us, the link above volunteering opened the [donation view](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Chrome loaded the campaign at desktop and simulated phone widths. Switching between one-time and monthly and explicitly selecting amounts worked. The external link opened the same campaign and the inquiry path preselected Donor. The in-app browser initially could not reach Zeffy, then loaded both frequency options on retry.
+
+**Before accepting gifts.** Zeffy says SR&C must link its bank. On one 390-pixel load the provider highlighted $400 while its field showed $300. Explicit selection synchronized the field. SR&C should verify the suggested amounts in Zeffy and confirm the setup warning is gone before the web team changes the site to live mode. No donor details, payment or receipt were submitted or verified.
+
+**Rollback.** The previous version was `gh-88a2cb08a55192e9ec52857efbf98d0440c0fc08-47226665513-1`. Check for later releases before restoring it. For an isolated donation issue, package current main with `./deploy/beanstalk/package-bundle.ps1 -ZeffyMode off` and redeploy the resulting bundle to preserve inquiries, then verify the page and readiness checks.
+
+## Major gift inquiries
+
+**December 3 update from Daniel.** The Work With Us hero offers only Choose your path. The direct donation link remains next to the volunteer option. The individual donor page explains the choice immediately below its heading. A new tab protects unsent answers. Only the donation view carries the Zeffy setup warning.
+
+For gifts over US$10,000, the FAQ, Work With Us and donation page point to the [donor inquiry](https://solomonriseandcare.1-06.is404.net/#/inquiry?type=donor) for a conversation about becoming a major donor or partner. Exactly US$10,000 is outside this rule. The website provides instructions and a preselected form. It cannot inspect or limit a payment in the external frame. No automatic account, role or gift record is created.
+
+**AWS verification.** [PR #98](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/98) merged as `9eb0f91` after four successful PR checks. Its [first main workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47243881000) and retry stopped before deployment when the inquiry test captured zero of two expected emails within two seconds. The cause remains unconfirmed. The subsequent [release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) included the unchanged donor UI and the team's email updates. All five jobs succeeded. Elastic Beanstalk `intex-web` deployed `gh-046badbb1a6887270352eab6f8d76c54fa051a43-47244498430-1` with two consecutive Green checks for database and staff readiness. The public monitor recorded 300 successful requests in two windows. This UI change required no database migration. The preceding version was `gh-52168b91158bf8a904c2e4789f4e0f1d2dde6773-47243176857-1`. Check intervening releases before rolling back because a full rollback would also undo the email changes.
+
+**Live checks.** At 390 and 1280 CSS pixels the heading cleared the header and the donor choice appeared above the form without horizontal overflow. The hero showed only Choose your path. The FAQ, Work With Us and donation page all opened Donor. On the phone layout, tapping the visible words of the wrapped checkout link worked after a center click missed it. Zeffy showed one-time and monthly controls and the setup warning remained on checkout. No live inquiry, payment or campaign change was made during this check.

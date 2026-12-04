@@ -4,15 +4,28 @@ import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 const require=createRequire(import.meta.url);
 const {JSDOM}=require('jsdom'),{build}=require('esbuild');
-const script=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{refreshSession}from'./prototype/src/data/authApi';import{AiInquiryPanel}from'./prototype/src/routes/admin/AiReview';void(async()=>{await refreshSession();createRoot(document.getElementById('root')).render(createElement(AiInquiryPanel,{id:'INQ-test'}));})();`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
+const script=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{refreshSession}from'./prototype/src/data/authApi';import{AiInquiryPanel}from'./prototype/src/routes/admin/AiReview';import{ReplyQueue}from'./prototype/src/routes/admin/ReplyQueue';void(async()=>{await refreshSession();const root=createRoot(document.getElementById('root'));window.showReplies=()=>root.render(createElement(ReplyQueue,{mode:'ses'}));root.render(createElement(AiInquiryPanel,{id:'INQ-test'}));})();`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,loader:{'.css':'empty'},write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
 const dom=new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/#/admin/inquiries/INQ-test',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document;w.Headers=Headers;w.AbortController=AbortController;w.crypto.randomUUID=randomUUID;
+let previews=0,sends=0;
+const email='review@example.test';
 let rows=[],generated=0,approvedCopies=0,clipboard='';
 Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async text=>{clipboard=text;}}});
 w.fetch=async(url,options={})=>{
   const path=new URL(url,w.location.origin).pathname,body=options.body?JSON.parse(options.body):null;
   if(path==='/api/v1/session')return Response.json({authenticated:true,signInMethod:'cognito-app',csrfToken:'fixture-csrf',user:{id:'1',role:'Editor',username:'fixture',displayName:'Synthetic editor'}});
   if(options.method==='GET'&&path.endsWith('/ai'))return Response.json({data:{items:rows,configured:true}});
+  if(path.endsWith('/mail/replies'))return Response.json({data:{items:[{inquiry:'INQ-test',name:'Test reviewer',email,
+    message:'Can I help with tutoring?',details:{participant:'Individual',goal:'Reading sessions',timing:'In spring',answers:[{label:'Availability',answer:'Weekends'}]},
+    triage:{inquiryType:'volunteer/mentor',reason:'Education interest'},draft:rows[0]}],next:null}});
+  if(path.endsWith('/mail/preview')||path.endsWith('/mail/queue')){
+    assert.equal(options.method,'POST');assert.equal(rows[0].status,'approved');
+    assert.equal(new Headers(options.headers).get('X-CSRF-Token'),'fixture-csrf');
+    const send=path.endsWith('/queue');
+    assert.deepEqual(body,{run:rows[0].id,version:rows[0].version,...(send&&{proof:'reviewed'})});
+    if(send){sends++;return Response.json({data:{duplicate:false}});}
+    previews++;return Response.json({data:{recipient:email,subject:rows[0].output.subject,text:rows[0].output.body,proof:'reviewed'}});
+  }
   if(options.method==='POST'){
     assert.deepEqual(Object.keys(body).sort(),['manual','month','purpose','requestId']);assert.equal(new Headers(options.headers).get('X-CSRF-Token'),'fixture-csrf');generated++;
     const row={id:'AI-'+generated,purpose:body.purpose,status:'draft',version:2,state:'ready',provider:'fixture',model:'fixture',createdAt:new Date().toISOString(),costUsd:0,reviewHistory:[],sources:[],suggestedOwnerQueue:'fundraising',
@@ -47,4 +60,18 @@ try{
   await click('Generate reply draft');await click('Approve draft');await click('Copy approved draft');
   assert.equal(approvedCopies,1);assert.ok(clipboard.includes('Thank you for your interest.'));
   assert.equal(generated,2);console.log('PASS AI opt-in generation, minimal payload, CSRF, saved correction, approval freeze and fresh approved-copy validation.');
+  rows=[{...rows[0],id:'AI-queue',template:true,status:'draft',output:{subject:'Tutoring',body:'[Confirm availability]'}}];
+  w.showReplies();await settle();await settle();
+  assert.match(d.body.textContent,/Needs staff input/);
+  d.querySelector('.reply-summary').click();await settle();
+  assert.match(d.body.textContent,/local template/);
+  for(const text of ['Can I help with tutoring?', 'Weekends','Reading sessions','Education interest'])assert.ok(d.body.textContent.includes(text),text);
+  assert.ok(button('Approve draft').disabled);
+  await set(field('Draft text'),'Thanks for offering to tutor on weekends.');
+  await set(field('Reason for correction'),'Reviewed availability.');await click('Save correction');
+  await click('Approve draft');assert.equal(previews,0);assert.equal(sends,0);
+  await click('Preview approved reply');assert.equal(previews,1);assert.equal(sends,0);
+  assert.ok(d.querySelector('.mail-proof').textContent.includes('Thanks for offering to tutor on weekends.'));
+  await click('Send reply to '+email);assert.equal(sends,1);assert.equal(d.querySelector('.reply-summary'),null);
+  console.log('PASS Both forms, triage, required edits, approval, exact preview and explicit Send to original recipient.');
 }finally{w.close();}

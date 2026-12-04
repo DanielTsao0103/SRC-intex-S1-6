@@ -4,11 +4,8 @@ import { ServicePhoto, servicePhotos } from '../../components/ServicePhoto';
 import { pictureCredit, useSectionPictures } from '../../components/SitePictures';
 import type { InquiryType } from '../../fixtures/public';
 import { giving, givingPath } from '../../config/donations';
+import { MajorGiftNotice } from '../../components/MajorGiftNotice';
 import { Marked } from '../../components/Needed';
-
-function DonateAction() {
-  return giving && <a className="pill pill-dark" href={givingPath}>Donate <span aria-hidden="true">→</span></a>;
-}
 
 function InquiryAction({ type, children, editId }: { type: InquiryType; children: string; editId: string }) {
   return <EditableElement id={editId} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(type)}`}>{children}<span aria-hidden="true">↗</span></EditableElement>;
@@ -39,11 +36,11 @@ const workPaths: { id: string; label: string; title: string; copy: string; point
     { key: 'water', text: 'Water, sanitation and home repair' },
     { key: 'wages', text: 'Wages for local crews and staff' },
   ], type: 'donor', action: 'Start a donor inquiry', extra: { type: 'funder', label: 'Representing an institutional funder?' } },
-  { id: 'university', label: 'Universities', title: 'Work on real problems.', copy: 'SR&C is setting up a project board where student teams apply to work on open problems. Reviewers score each application, and approved teams receive funding at milestones, with a progress report at each one.', points: [
-    { text: 'Choose an open problem from the project board' },
-    { text: 'Apply as a student team and get reviewed' },
-    { text: 'Receive funding at milestones and report your progress' },
-  ], type: 'university', action: 'Start a university inquiry', read: { href: '#/university-project-board', label: 'How the project board works' } },
+  { id: 'university', label: 'Universities', title: 'How would you solve it?', copy: 'How could a family collect rainwater on a steep hillside? Explore five sample challenges and tell us what your team would try.', points: [
+    { text: 'Pick a question or suggest your own' },
+    { text: 'Explain how you’d test your idea' },
+    { text: 'Introduce your university and team' },
+  ], type: 'university', action: 'Start a university inquiry', read: { href: '#/university-project-board', label: 'Explore sample challenges' } },
   { id: 'business', label: 'Businesses and NGOs', title: 'Build it together.', copy: 'Offer expertise, in-kind support or a partnership. SR&C is planning businesses of its own, such as a café and shave ice shop and a farming project, and welcomes partners who can help them grow.', points: [
     { key: 'training', text: 'Expertise and training' },
     { key: 'in-kind', text: 'In-kind support' },
@@ -66,13 +63,27 @@ function WorkPaths() {
       Would you rather donate directly? <a className="text-link" href={givingPath}>
         {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview the Zeffy form'} <span aria-hidden="true">→</span>
       </a>
+      <span className="work-gift-guidance"><MajorGiftNotice /></span>
     </p>}
     <p className="work-paths-note">Want to volunteer instead? <EditableElement id="work-path-volunteer" as="a" className="text-link" href="#/volunteer">See the volunteer page <span aria-hidden="true">→</span></EditableElement></p>
   </section>;
 }
 export function WorkWithUs() {
   return <div className="journey-page donor-page"><PageComposer page="donor">
-    <section className="journey-hero section-space"><Reveal><EditableElement id="donor-kicker" as="p" className="section-kicker">Work With Us</EditableElement><h1 tabIndex={-1}><EditableText field="title">Help families in the Solomon Islands.</EditableText></h1><p><EditableText field="body">Donors, universities and businesses each have a path. Choose yours and send an inquiry.</EditableText></p><div className="action-row"><DonateAction /><EditableElement as="button" id="choose-path-action" type="button" className={giving ? 'pill journey-secondary giving-paths' : 'pill pill-dark'} onClick={() => document.getElementById('work-paths')?.scrollIntoView({ block: 'start' })}>Choose your path <span aria-hidden="true">↓</span></EditableElement></div><small className="content-note">{giving?.setupPending ? 'Payments are unavailable until SR&C finishes setting up Zeffy.' : giving?.interactive ? 'No account or inquiry needed to donate.' : giving ? 'Donate opens a preview. Online giving isn’t open yet.' : 'Online giving is not available yet.'} <a href="#/inquiry?type=donor">Ask about giving</a></small></Reveal><div className="journey-hero-photo"><EditableImage fallback="beach-gathering" eager /><span><MediaCredit fallback="beach-gathering" /></span></div></section>
+    <section className="journey-hero section-space">
+      <Reveal>
+        <EditableElement id="donor-kicker" as="p" className="section-kicker">Work With Us</EditableElement>
+        <h1 tabIndex={-1}><EditableText field="title">Help families in the Solomon Islands.</EditableText></h1>
+        <p><EditableText field="body">Donors, universities and businesses each have a path. Choose yours and send an inquiry.</EditableText></p>
+        <div className="action-row">
+          <EditableElement as="button" id="choose-path-action" type="button" className="pill pill-dark"
+            onClick={() => document.getElementById('work-paths')?.scrollIntoView({ block: 'start' })}>
+            Choose your path <span aria-hidden="true">↓</span>
+          </EditableElement>
+        </div>
+      </Reveal>
+      <div className="journey-hero-photo"><EditableImage fallback="beach-gathering" eager /><span><MediaCredit fallback="beach-gathering" /></span></div>
+    </section>
     <WorkPaths />
     <section className="mission-panel section-space"><Reveal><EditableElement id="donor-mission-kicker" as="p" className="section-kicker">Jobs, not just aid</EditableElement><h2><EditableText field="title">Local people. Local jobs.</EditableText></h2><p>About 9,000 young Solomon Islanders enter the job market each year, but only about 2,100 formal jobs are created. SR&C employs 110 local people and is starting businesses of its own.</p><EditableElement id="donor-mission-description" as="p">Local SR&C crews do the building, so water, housing and school work also creates jobs.</EditableElement><span className="journey-status">Business pilots are being planned</span></Reveal><Reveal><div className="funding-card"><EditableElement id="funding-heading" as="h3">What funding pays for</EditableElement><ul><li>School fees, uniforms and books</li><li>Water tanks, toilets, showers and sinks</li><li>Home repairs and food support</li><li>Wages for local SR&C crews and staff</li></ul><InquiryAction type="funder" editId="funder-inquiry-action">Send a funder inquiry</InquiryAction></div></Reveal></section>
     <section className="section-space journey-section"><Reveal><EditableElement id="donor-evidence-kicker" as="p" className="section-kicker">Accountability</EditableElement><EditableElement id="donor-evidence-heading" as="h2">Know what your support means.</EditableElement></Reveal><div className="journey-cards">{[
@@ -83,11 +94,11 @@ export function WorkWithUs() {
 }
 export function Volunteer() {
   return <div className="journey-page volunteer-page"><PageComposer page="volunteer">
-    <section className="journey-hero section-space"><Reveal><EditableElement id="volunteer-kicker" as="p" className="section-kicker">Become a volunteer</EditableElement><h1 tabIndex={-1}><EditableText field="title">Your time. Someone’s next step.</EditableText></h1><p><EditableText field="body">Share what you know.</EditableText></p><div className="action-row"><InquiryAction type="volunteer/mentor" editId="volunteer-inquiry-action">Become a volunteer</InquiryAction></div></Reveal><figure className="journey-hero-photo"><EditableImage fallback="volunteer-hero" eager className="service-photo" /><figcaption><MediaCredit fallback="volunteer-hero" /></figcaption></figure></section>
+    <section className="journey-hero section-space"><Reveal><EditableElement id="volunteer-kicker" as="p" className="section-kicker">Volunteering and mentoring</EditableElement><h1 tabIndex={-1}><EditableText field="title">Your time. Someone’s next step.</EditableText></h1><p><EditableText field="body">Share what you know.</EditableText></p><div className="action-row"><InquiryAction type="volunteer/mentor" editId="volunteer-inquiry-action">Share your volunteer interest</InquiryAction></div></Reveal><figure className="journey-hero-photo"><EditableImage fallback="volunteer-hero" eager className="service-photo" /><figcaption><MediaCredit fallback="volunteer-hero" /></figcaption></figure></section>
     <section className="section-space journey-section"><Reveal><EditableElement id="volunteer-options-kicker" as="p" className="section-kicker">A place for your strengths</EditableElement><h2><EditableText field="title">Choose how you’d like to help.</EditableText></h2></Reveal><div className="journey-cards">
-      <Reveal><article className="journey-card featured"><span className="card-number">01 / Give your time</span><EditableElement id="volunteer-card-heading" as="h3">Become a volunteer</EditableElement><EditableElement id="volunteer-card-description" as="p">Tell us about your experience, interests and the kind of contribution you have in mind.</EditableElement><InquiryAction type="volunteer/mentor" editId="volunteer-options-action">Volunteer inquiry</InquiryAction><small>General interest · no placement guaranteed</small></article></Reveal>
+      <Reveal><article className="journey-card featured"><span className="card-number">01 / Give your time</span><EditableElement id="volunteer-card-heading" as="h3">Volunteer or mentor</EditableElement><EditableElement id="volunteer-card-description" as="p">Tell us what you enjoy doing, how much time you have and whether you could help remotely.</EditableElement><InquiryAction type="volunteer/mentor" editId="volunteer-options-action">Ask about volunteering</InquiryAction><small>Sending an inquiry doesn’t guarantee a placement.</small></article></Reveal>
       <Reveal><article className="journey-card"><span className="card-number">02 / Explore service</span><EditableElement id="program-card-heading" as="h3">Service trips for teens</EditableElement><EditableElement id="program-card-description" as="p">Looking for humanitarian service for a teenager? Independent organizations run trips for teens in other countries. SR&amp;C does not run these trips, and they do not go to the Solomon Islands.</EditableElement><EditableElement id="hxp-explore-action" as="a" className="text-link" href="https://hxp.org/" target="_blank" rel="noreferrer">Explore HXP <span aria-hidden="true">↗</span></EditableElement><small>Check eligibility with each organizer</small></article></Reveal>
-    </div><Reveal><aside className="journey-card volunteer-fit-guide"><EditableElement id="volunteer-fit-heading" as="h3">Find a fit for your time.</EditableElement><EditableElement id="volunteer-fit-description" as="p">Start with what you can share: your skills, available time, preferred location or interest in helping remotely, and any budget limits. Ask what local teams need before making travel plans.</EditableElement><p className="content-note">An inquiry is a conversation, not a travel or funding commitment.</p></aside></Reveal></section>
+    </div><Reveal><aside className="journey-card volunteer-fit-guide"><EditableElement id="volunteer-fit-heading" as="h3">What could you share?</EditableElement><EditableElement id="volunteer-fit-description" as="p">For example, a teacher might offer an hour a week to help plan reading activities. What could you offer, and what would you need from the local team?</EditableElement><p className="content-note">Please check with SR&C before making travel plans or spending money.</p></aside></Reveal></section>
     <section className="service-programs section-space journey-section"><Reveal><div className="section-heading"><div><EditableElement id="programs-kicker" as="p" className="section-kicker">More ways to serve</EditableElement><EditableElement id="programs-heading" as="h2">A wider world<br />of opportunity.</EditableElement></div><EditableElement id="programs-description" as="p">Explore these organizations directly for current destinations, eligibility and availability.</EditableElement></div></Reveal><div className="program-grid">
       <a className="program-card" href="https://hxp.org/" target="_blank" rel="noreferrer"><EditableElement id="hxp-category" as="span" className="program-label">Humanitarian experiences</EditableElement><h3>HXP <small>formerly HEFY</small></h3><EditableElement id="hxp-description" as="p">Humanitarian trips for teens ages 14 to 19 in other countries. HXP is an independent nonprofit that follows Church of Jesus Christ standards, but it is not sponsored by the Church and is not an SR&amp;C program.</EditableElement><EditableElement id="hxp-visit" as="span" className="text-link" keepDisplay>Visit HXP <span aria-hidden="true">↗</span></EditableElement></a>
       <a className="program-card" href="https://www.justserve.org/" target="_blank" rel="noreferrer"><EditableElement id="justserve-category" as="span" className="program-label">Community service</EditableElement><h3>JustServe</h3><EditableElement id="justserve-description" as="p">Explore local or remote volunteer opportunities with community organizations, and look for a fit with your time and skills.</EditableElement><EditableElement id="justserve-visit" as="span" className="text-link" keepDisplay>Visit JustServe <span aria-hidden="true">↗</span></EditableElement></a>

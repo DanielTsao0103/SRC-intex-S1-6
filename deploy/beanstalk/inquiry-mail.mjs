@@ -13,23 +13,23 @@ const secretToken = (secret, ref) => createHmac('sha256', secret).update('partne
 export const invitationKey = token => 'partner-v1:' + createHash('sha256').update(token).digest('hex');
 
 const nextSteps = {
-  university: ['University projects', 'Tell us about your project', 'Who would take part, what would your team produce, and when does the term end?'],
-  business: ['Business partnerships', 'Tell us how you’d like to help', 'What could your business contribute, and what support would you need from us?'],
-  donor: ['Giving', 'Tell us what matters to you', 'Is there a project you’d like to support or a question we can answer before you give?'],
-  funder: ['Funding', 'Share the funding requirements', 'What are the eligibility criteria, application deadlines and reporting requirements?'],
-  volunteer_mentor: ['Volunteering', 'Tell us how you’d like to help', 'What skills would you like to share, and when could you volunteer or mentor?'],
-  other: ['Partnerships', 'Tell us about your idea', 'What would you like to do together, and what would help you get started?'],
+  university: ['University projects', 'Who would take part, what would your team produce, and when does the term end?'],
+  business: ['Business partnerships', 'What could your business contribute, and what support would you need from us?'],
+  donor: ['Giving', 'Is there a project you’d like to support or a question we can answer before you give?'],
+  funder: ['Funding', 'What are the eligibility criteria, application deadlines and reporting requirements?'],
+  volunteer_mentor: ['Volunteering', 'What skills would you like to share, and when could you volunteer or mentor?'],
+  other: ['Partnerships', 'What would you like to do together, and what would help you get started?'],
 };
 
 export function confirmation(type, reference = '', name = '') {
-  const [topic, heading, invite] = nextSteps[type] ?? nextSteps.other;
+  const [topic, invite] = nextSteps[type] ?? nextSteps.other;
   const personal = /^[\p{L}\p{M}][\p{L}\p{M} ’'-]{0,35}$/u.test(name);
   return {
-    subject: 'We received your inquiry | SR&C',
-    topic, heading, invite, reference,
-    greeting: personal ? 'Thank you, ' + name + '.' : 'Thanks for reaching out.',
-    intro: `We received your inquiry about ${topics[type] ?? topics.other}. Our team at Solomon Rise and Care Association will review your message.`,
-    footer: 'This private link is valid for 7 days. Please use the form to share details. Replies to this email aren’t monitored.',
+    subject: 'Inquiry confirmation | SR&C received your inquiry',
+    topic, heading: 'Would you like to add information?', invite: `This form is optional. ${invite}`, reference,
+    greeting: personal ? 'We received your inquiry, ' + name + '.' : 'We received your inquiry.',
+    intro: `Thank you for contacting Solomon Rise and Care Association about ${topics[type] ?? topics.other}. Our team will review your message and follow up by email. You don’t need to do anything else.`,
+    footer: 'This private link expires in 7 days. Replies to this email aren’t monitored.',
   };
 }
 
@@ -37,7 +37,7 @@ export function confirmation(type, reference = '', name = '') {
 export function renderConfirmation(copy, origin, token) {
   const url = `${origin}/#/inquiry/partnership?key=${token}`;
   const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-  const action = 'Add partnership details';
+  const action = 'Add optional details';
   const text = [copy.greeting, copy.intro, copy.heading, copy.invite, action + '\n' + url, copy.footer, 'The SR&C team',
     copy.reference && 'Reference ' + copy.reference].filter(Boolean).join('\n\n');
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -176,6 +176,10 @@ async function eligibleContent(transaction, config, row) {
       LEFT JOIN src_course.reviewed_mail_link l ON l.email_outbox_id=o.email_outbox_id
       WHERE o.email_outbox_id=$1 AND o.current_attempt=$2 AND o.status='dispatching' AND i.archived_at IS NULL
       AND (o.kind='donor_update' OR r.contact_consent_at IS NOT NULL)
+      AND (o.kind<>'approved_reply' OR (
+        lower(btrim(r.submitted_email))=lower(btrim(o.recipient_email))
+        AND coalesce(ai.output_text::jsonb->>'withDetails','false')=
+          (EXISTS(SELECT FROM src_course.inquiry_partnership p WHERE p.inquiry_id=i.inquiry_id))::text))
       AND (o.kind<>'acknowledgment' OR NOT EXISTS(SELECT 1 FROM src_course.current_communication_permission p
         WHERE p.recipient_email=o.recipient_email AND p.purpose='inquiry_followup' AND p.action='withdraw'))
       AND (o.ai_run_id IS NOT NULL OR o.created_at > now()-interval '7 days')`, [row.email_outbox_id,row.attempt]);

@@ -1,4 +1,8 @@
 .login-page { max-width: 460px; margin: 0 auto; padding: 24px 0 96px; }
+/* Let the logo and cookie choices scroll with the card so neither covers setup. */
+.public-site .site-bar.is-bare { position: relative; }
+.login-page:has(+ .cookie-notice) { padding-bottom: 24px; }
+.login-page + .cookie-notice { position: static; margin-bottom: 48px; }
 .login-page h1 { font-size: clamp(36px, 5vw, 52px); line-height: 1.04; letter-spacing: -.04em; margin: 0 0 12px; }
 .login-page .login-lead { color: #516278; font-size: 17px; line-height: 1.5; margin: 0 0 28px; }
 .login-card { background: #fff; border: 1px solid #d8e3f2; border-radius: 28px; padding: 32px; box-shadow: 0 12px 40px #0a1c3314; }

@@ -27,7 +27,7 @@
 
 Keep the account QR code, setup key and sign-in codes private. For a new invitation use the temporary password. After an approved authenticator reset use the existing password.
 
-The [browser check](../../prototype/verification/staff-mfa-browser.py) covers official destinations, keyboard navigation, phone-width layout and the distinction between password and Cognito mode. Installation on a new physical phone and independent screen-reader validation remain manual checks.
+The [browser check](../../prototype/verification/staff-mfa-browser.py) covers official destinations, keyboard navigation, phone-width layout and the distinction between password and Cognito mode. It checks that the QR and store actions are fully on screen and unobstructed before any cookie choice or screenshot scrolling. Installation on a new physical phone and independent screen-reader validation remain manual checks.
 
 ## Recovery rehearsal
 

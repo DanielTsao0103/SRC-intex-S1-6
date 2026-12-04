@@ -357,7 +357,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     await query('SET LOCAL search_path = pg_catalog, src_course');
     return work(query);
   });
-  registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, inquiryTransaction, mail);
+  registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, inquiryTransaction, mail, { onAccepted, onCreated });
   const worker = mail && startInquiryMail(inquiryTransaction, mail);
   const guards = { tls, originOk, fail, wrap, requireStaff };
   registerPreferences(router, guards, inquiryTransaction);

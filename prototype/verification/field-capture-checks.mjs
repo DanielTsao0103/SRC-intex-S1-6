@@ -20,10 +20,26 @@ success({ coords: { latitude: -9.43, longitude: 159.95, accuracy: 12 }, timestam
 assert.equal((await pending).latitude, -9.43);
 for (const [code, message] of [[1, /permission was denied/], [2, /could not find/], [3, /timed out/]]) {
   pending = captureLocation(); failure({ code });
+  if (code !== 1) {
+    assert.deepEqual(options, { enableHighAccuracy: false, timeout: 10000, maximumAge: 0 });
+    failure({ code });
+  } else assert.equal(options.enableHighAccuracy, true);
   const result = await pending; assert.equal(result.status, 'unresolved'); assert.match(result.reason, message);
 }
 pending = captureLocation(); success({ coords: { latitude: 200, longitude: 0, accuracy: 1 }, timestamp: Date.now() });
 assert.equal((await pending).status, 'unresolved');
+pending = captureLocation();
+failure({ code: 3 });
+success({ coords: { latitude: -9.43, longitude: 159.95, accuracy: 100 }, timestamp: Date.now() });
+assert.equal((await pending).accuracy, 100);
+const controller = new AbortController();
+pending = captureLocation(controller.signal);
+controller.abort();
+failure({ code: 2 });
+assert.equal((await pending).status, 'unresolved');
+assert.equal(options.enableHighAccuracy, true, 'A cancelled request must not start another lookup');
+navigator.geolocation.getCurrentPosition = () => { throw new Error('blocked'); };
+assert.match((await captureLocation()).reason, /blocked/);
 delete navigator.geolocation;
 assert.equal((await captureLocation()).status, 'unresolved');
 

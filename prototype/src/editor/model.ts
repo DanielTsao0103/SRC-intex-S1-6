@@ -37,13 +37,17 @@ export interface SiteEditorState {
   deletedPages: { page: EditorPage; deletedAt: string }[];
 }
 export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
-export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta';
+export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta' | 'split' | 'cards' | 'faq' | 'quote';
+/** Kinds an editor can add. Each one stores its words as ordinary titles, body text and element text. */
+export const addableKinds = ['text', 'photo', 'split', 'cards', 'faq', 'quote', 'cta'] as const;
+export const kindNames: Record<Exclude<SectionKind, 'builtin'>, string> = { text: 'Text section', photo: 'Photo story', split: 'Photo and text', cards: 'Three cards', faq: 'Questions and answers', quote: 'Quote', cta: 'Call to action' };
+export const themes = ['original', 'light', 'blue', 'sand', 'navy'] as const;
 export interface SectionData {
   id: string; slot: string; name: string; kind: SectionKind; fields: ('title' | 'body' | 'image')[];
   title?: string; body?: string; image?: string; pictures?: Record<string, string>; button?: string; href?: string;
   groups?: string[][];
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
-  hidden: boolean; theme: 'original' | 'light' | 'blue'; spacing: 'original' | 'compact' | 'roomy';
+  hidden: boolean; theme: (typeof themes)[number]; spacing: 'original' | 'compact' | 'roomy';
 }
 // Only unchanged template photos can stay in a private draft. Library images
 // are reviewed separately and can be withdrawn at any time.
@@ -193,13 +197,13 @@ export function validatePage(value: unknown): string[] {
   if(!record(value.sections[0])||value.sections[0].slot!=='hero'||value.sections[0].hidden)errors.push('Keep the welcome hero visible and first.');
   const ids=new Set<string>();
   for(const s of value.sections){
-    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','pictures','button','href','elements','groups','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!['original','light','blue'].includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
+    if(!record(s)||!onlyKeys(s,['id','slot','name','kind','fields','title','body','image','pictures','button','href','elements','groups','responsive','hidden','theme','spacing'])||!safeIdentifier(s.id)||!safeIdentifier(s.slot)||typeof s.name!=='string'||!s.name.trim()||s.name.length>100||typeof s.kind!=='string'||!['builtin','text','photo','cta','split','cards','faq','quote'].includes(s.kind)||!Array.isArray(s.fields)||s.fields.length>3||new Set(s.fields).size!==s.fields.length||s.fields.some(f=>typeof f!=='string'||!['title','body','image'].includes(f))||typeof s.hidden!=='boolean'||typeof s.theme!=='string'||!(themes as readonly string[]).includes(s.theme)||typeof s.spacing!=='string'||!['original','compact','roomy'].includes(s.spacing)){errors.push('Invalid section structure.');continue;}
     if(s.kind==='builtin') {
       if(typeof value.template!=='string'||!Object.hasOwn(builtinSlots,value.template)||!builtinSlots[value.template].includes(s.slot))errors.push('This section is not registered for the page template.');
       const defaults=initialEditor();
       const original=typeof value.template==='string'&&Object.hasOwn(defaults,value.template)?defaults[value.template].draft.sections.find(section=>section.slot===s.slot):undefined;
       if(original&&JSON.stringify(s.fields)!==JSON.stringify(original.fields))errors.push('Keep the registered fields for built-in sections.');
-    } else if(!s.fields.includes('title')||!s.fields.includes('body')||(s.kind==='photo'&&!s.fields.includes('image')))errors.push('Keep the content fields required by this section type.');
+    } else if(!s.fields.includes('title')||!s.fields.includes('body')||((s.kind==='photo'||s.kind==='split')&&!s.fields.includes('image')))errors.push('Keep the content fields required by this section type.');
     if(ids.has(s.id))errors.push('Section identifiers must be unique.'); ids.add(s.id);
     for(const [key,max] of [['title',160],['body',1200],['button',60]] as const)if(s[key]!==undefined&&(typeof s[key]!=='string'||s[key].length>max))errors.push(`${s.name}: invalid ${key}.`);
     if(!s.hidden&&s.fields.includes('title')&&(typeof s.title!=='string'||!s.title.trim()))errors.push(`${s.name}: add a heading.`);
@@ -258,7 +262,10 @@ export function validateSite(value:unknown): string[] {
   return [];
 }
 export function blankSection(kind: Exclude<SectionKind,'builtin'>='text',id=`section-${Date.now()}-${Math.random().toString(36).slice(2,7)}`):SectionData {
- return {id,slot:id,name:kind==='photo'?'Photo story':kind==='cta'?'Call to action':'Text section',kind,fields:['title','body',...(kind==='photo'?['image' as const]:[])],title:'A new chapter, together.',body:'Tell your community’s story here.',image:kind==='photo'?'shoreline':undefined,button:kind==='cta'?'Get involved':undefined,href:kind==='cta'?'#/work-with-us':undefined,hidden:false,theme:'light',spacing:'original'};
+ const withImage=kind==='photo'||kind==='split';
+ const title:Record<string,string>={faq:'Questions people ask.',cards:'Three ways we help.',quote:'In their own words.',split:'A story about our work.'};
+ const body:Record<string,string>={faq:'Short, honest answers for visitors.',cards:'Give each card a short title and one or two sentences.',quote:'Add a real quote here, with the speaker’s permission.',split:'Tell this part of the story next to a photo.'};
+ return {id,slot:id,name:kindNames[kind],kind,fields:['title','body',...(withImage?['image' as const]:[])],title:title[kind]??'A new chapter, together.',body:body[kind]??'Tell your community’s story here.',image:withImage?'shoreline':undefined,button:kind==='cta'?'Get involved':undefined,href:kind==='cta'?'#/work-with-us':undefined,hidden:false,theme:'light',spacing:'original'};
 }
 
 

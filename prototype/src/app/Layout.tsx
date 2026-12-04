@@ -1,7 +1,6 @@
 import { DonorPageVisible } from '../config/donations';
 import { SocialLinks } from '../components/SocialPresence';
 import { CookieNotice } from '../components/CookieNotice';
-import { PublicTickers } from '../components/PublicTickers';
 import { InquiryPrivacyLink } from '../components/InquiryPrivacyLink';
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { DemoBanner as PracticeBanner } from './DemoBanner';
@@ -191,7 +190,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       <SitePictures.Provider value={settings.pictures}>
         <DonorPageVisible.Provider value={(!hostedEditor || !!destinations) && visibleLink('#/work-with-us')}>{children}</DonorPageVisible.Provider>
       </SitePictures.Provider>
-      {!preview && hostedEditor && ['/', '/impact'].includes(path) && <PublicTickers />}
+      {!preview && path === '/login' && <CookieNotice />}
     </main>
     <footer>
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
@@ -204,6 +203,6 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
       <p className="photo-credit">Photography courtesy of SR&amp;C, Yvonne Green / DFAT, Xplore Dive and Alex DeCiccio. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
-    {!preview && <CookieNotice />}
+    {!preview && path !== '/login' && <CookieNotice />}
   </div>;
 }

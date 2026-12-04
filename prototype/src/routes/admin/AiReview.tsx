@@ -35,8 +35,8 @@ function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
   }
   return <Panel title={donor?'Donor update drafts':'AI assistance'}>
     <p>{donor?'Uses approved, publicly cleared field figures for the selected month. Figures and source references are added by the application.':'Uses selected inquiry fields and coarse message signals. Names, contact details, raw messages, photos and private notes are never sent to the model.'}</p>
-    <p>Suggestions can be wrong. Staff review is required. Nothing is emailed or published automatically.</p>
-    {!donor&&automatic&&<p>New inquiries are queued for automatic triage. Original form details and staff assignments stay authoritative.</p>}
+    <p>Suggestions can be wrong. Staff review is required. AI drafts stay private until reviewed. Approval alone does not send a message.</p>
+    {!donor&&automatic&&<p>New inquiries and additional details trigger triage and a reply draft. Review replies in the Email workspace.</p>}
     {!configured&&<p>The AI service is not configured. Manual drafts remain available.</p>}
     {donor&&<Control label="Reporting month"><input type="month" required value={month} onChange={event=>setMonth(event.target.value)} /></Control>}
     <div className="admin-filters">
@@ -51,12 +51,14 @@ function AiWorkspace({path,donor=false}:{path:string;donor?:boolean}){
     {items.map(row=><AiRunReview key={row.id+':'+row.version} row={row} onChange={next=>setItems(old=>old.map(item=>item.id===next.id?next:item))} />)}
   </Panel>;
 }
-function AiRunReview({row,onChange}:{row:AiRun;onChange:(row:AiRun)=>void}){
+export function AiRunReview({row,onChange,onDirty}:{row:AiRun;onChange:(row:AiRun)=>void;onDirty?:(dirty:boolean)=>void}){
   const api=useMemo(aiApi,[]);
   const [output,setOutput]=useState(row.output??{}),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState('');
   const dirty=JSON.stringify(output)!==JSON.stringify(row.output??{});
   useDraftWarning(dirty,'Leave and discard unsaved AI draft edits?');
-  const editable=row.status==='draft'&&row.state==='ready';
+  useEffect(()=>{onDirty?.(dirty);return()=>onDirty?.(false);},[dirty,onDirty]);
+  const unresolved=row.purpose==='reply_draft' && /\[[^\]]+\]/.test(String(output.body)+' '+String(output.subject));
+  const editable=!row.superseded&&row.status==='draft'&&row.state==='ready';
   async function review(action:'edit'|'approve'|'reject'){
     setBusy(true);setNotice('');
     try{const result=await api.review(row,action,output,reason);onChange(result.data);}
@@ -67,8 +69,11 @@ function AiRunReview({row,onChange}:{row:AiRun;onChange:(row:AiRun)=>void}){
   return <article className="admin-panel">
     <h3>{row.purpose==='triage'?'Inquiry triage':row.purpose==='reply_draft'?'Reply draft':'Donor update'} · {row.status}</h3>
     <p>{timestamp(row.createdAt)} · {row.provider} / {row.model}{row.costUsd!=null?` · Reported cost $${row.costUsd.toFixed(6)}`:''}</p>
-    {row.state==='queued'&&<p>{row.error==='ai_monthly_request_limit'?'Automatic triage is waiting for the next monthly request allowance. Manual processing remains available.':'Automatic triage is queued. Temporary provider failures are retried a limited number of times.'}</p>}
-    {row.state==='generating'&&<p>{row.automatic?'Automatic triage is processing. Interrupted work is recovered by the server.':'Generation has not finished. Reload history; a server interruption may require a new attempt.'}</p>}
+    {row.superseded&&<p>Earlier version. Review the latest information before sending.</p>}
+    {row.template&&<p>AI generation failed. This is a local template. Check every question against the forms before sending.</p>}
+    {row.withDetails&&<p>Includes the additional partnership form.</p>}
+    {row.state==='queued'&&<p>{row.error==='ai_monthly_request_limit'?'AI assistance is waiting for the next monthly request allowance. Manual processing remains available.':'AI assistance is queued. Temporary provider failures are retried a limited number of times.'}</p>}
+    {row.state==='generating'&&<p>{row.automatic?'AI assistance is processing. Interrupted work is recovered by the server.':'Generation has not finished. Reload history; a server interruption may require a new attempt.'}</p>}
     {row.status==='failed'&&<p>Manual review needed. No usable output was saved.</p>}
     {row.output&&<>
       {row.purpose==='triage'?<>
@@ -84,10 +89,11 @@ function AiRunReview({row,onChange}:{row:AiRun;onChange:(row:AiRun)=>void}){
       {editable&&<>
         <Control label="Reason for correction"><input maxLength={600} disabled={busy} value={reason} onChange={e=>setReason(e.target.value)} /></Control>
         <button disabled={busy||!dirty||!reason.trim()} onClick={()=>review('edit')}>Save correction</button>{' '}
-        <button disabled={busy||dirty} onClick={()=>review('approve')}>Approve {row.purpose==='triage'?'triage':'draft'}</button>{' '}
+        {unresolved&&<p role="alert">Replace the bracketed prompts with verified information before approving.</p>}
+        <button disabled={busy||dirty||unresolved} onClick={()=>review('approve')}>Approve {row.purpose==='triage'?'triage':'draft'}</button>{' '}
         <button className="button-secondary" disabled={busy||dirty} onClick={()=>review('reject')}>Reject draft</button>
       </>}
-      {row.status==='approved'&&row.purpose!=='triage'&&<button onClick={async()=>{
+      {!row.superseded&&row.status==='approved'&&row.purpose!=='triage'&&<button onClick={async()=>{
         try{
           const {data:fresh}=await api.approvedCopy(row);
           const text=[fresh.output?.subject,fresh.output?.body,...fresh.sources.map(source=>`${source.figure} [source ${source.releaseId}] ${window.location.origin}/api/v1/ai/sources/${source.releaseId}`)].filter(Boolean).join('\n\n');

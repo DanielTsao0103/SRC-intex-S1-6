@@ -1,8 +1,9 @@
 import { MeasurementInput } from './MeasurementInput';
+import { brandPalette, useAdvanced } from './editorMode';
 import type { ElementSelection } from './PageComposer';
 import { useState } from 'react';
 import type { Breakpoint, ElementValue } from './model';
-import { effectiveLayout, hexColor, type ElementLayout } from './elementLayout';
+import { effectiveLayout, fontChoices, hexColor, type ElementLayout } from './elementLayout';
 
 /** Relative luminance for opaque sRGB swatches. Photos and transparency need visual review. */
 function luminance(rgb: number): number {
@@ -62,6 +63,7 @@ interface Props {
   change: (next: ElementValue) => void;
 }
 export function ElementAppearance({ element, value, breakpoint, readOnly, decoration, change }: Props) {
+  const advanced = useAdvanced();
   const local = value?.layout?.[breakpoint] ?? {};
   const style = effectiveLayout(value?.layout, breakpoint);
   function set(key: keyof ElementLayout, amount?: number) {
@@ -81,6 +83,20 @@ export function ElementAppearance({ element, value, breakpoint, readOnly, decora
     const paint = key === 'color' ? color : fill;
     return (
       <div className="paint-row">
+        <div className="brand-palette" role="group" aria-label={label + ' palette'}>
+          {brandPalette.map((p) => (
+            <button
+              type="button"
+              key={p.name}
+              className="brand-swatch"
+              style={{ background: hexColor(p.value) }}
+              aria-label={label + ': ' + p.name}
+              aria-pressed={style[key] === p.value}
+              title={p.name}
+              onClick={() => set(key, p.value)}
+            />
+          ))}
+        </div>
         <label>
           <span
             className="paint-sample"
@@ -116,6 +132,48 @@ export function ElementAppearance({ element, value, breakpoint, readOnly, decora
       </legend>
       {!decoration && (
         <>
+          <div className="position-row" role="group" aria-label="Position on every screen size">
+            <span>Position</span>
+            {['Left', 'Center', 'Right'].map((label, index) => {
+              const active = local.blockAlign === index && local.textAlign === index;
+              return (
+                <button
+                  type="button"
+                  key={label}
+                  aria-pressed={active}
+                  onClick={() => change({ ...value, layout: { ...value?.layout, [breakpoint]: { ...local, blockAlign: index, textAlign: index } } })}
+                >
+                  {label}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              disabled={local.blockAlign === undefined && local.textAlign === undefined}
+              onClick={() => {
+                const next = { ...local };
+                delete next.blockAlign;
+                delete next.textAlign;
+                change({ ...value, layout: { ...value?.layout, [breakpoint]: next } });
+              }}
+            >
+              Original
+            </button>
+          </div>
+          <label className="font-row">
+            Font
+            <select
+              aria-label="Font"
+              value={local.font ?? ''}
+              onChange={(e) => set('font', e.target.value ? Number(e.target.value) : undefined)}
+            >
+              <option value="">Original</option>
+              {fontChoices.map((f, n) => (
+                <option key={f.name} value={n}>{f.name}</option>
+              ))}
+            </select>
+          </label>
+          {advanced && (
           <div className="geometry-grid">
             <MeasurementInput
               label="Text size"
@@ -156,22 +214,7 @@ export function ElementAppearance({ element, value, breakpoint, readOnly, decora
               commit={(n) => set('tracking', n)}
             />
           </div>
-          <div className="text-alignment" role="group" aria-label="Text alignment">
-            {['Inherit', 'Left', 'Center', 'Right'].map((label, index) => {
-              const alignment = index === 0 ? undefined : index - 1;
-              const active = local.textAlign === alignment;
-              return (
-                <button
-                  type="button"
-                  key={label}
-                  aria-pressed={active}
-                  onClick={() => !active && set('textAlign', alignment)}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
+          )}
         </>
       )}
       {!decoration && swatch('color', 'Text color')}

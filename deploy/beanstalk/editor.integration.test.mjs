@@ -319,7 +319,10 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     for (const user of [viewer, editor]) assert.equal((await request('/consents/photos', user)).status, 403);
     const photos = (await photoList()).filter(row => row.gitCommit);
     const directory = new URL('../../prototype/public/images/', import.meta.url);
-    assert.deepEqual(photos.map(row => row.name).sort(), readdirSync(directory).filter(name => name.endsWith('.webp')).sort());
+    const bundledPhotos = readdirSync(directory)
+      .filter(name => name.endsWith('.webp') && name !== 'mission-poster.webp')
+      .sort();
+    assert.deepEqual(photos.map(row => row.name).sort(), bundledPhotos);
     for (const row of photos) {
       assert.equal(row.sha256, createHash('sha256').update(readFileSync(new URL(row.name, directory))).digest('hex'));
       assert.equal(row.practiceRef, null);

@@ -63,7 +63,7 @@ export async function partnershipDetail(query, id) {
   return rows[0] ?? null;
 }
 
-export function registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, transaction, mail) {
+export function registerPartnership(router, { tls, originOk, fail, wrap, requireStaff }, transaction, mail, { onAccepted, onCreated } = {}) {
   router.get('/inquiry-mail', tls, requireStaff(), (_req, res) => {
     res.set('Cache-Control', 'no-store').json({ data: { mode: mail?.mode ?? 'off' } });
   });
@@ -108,10 +108,16 @@ export function registerPartnership(router, { tls, originOk, fail, wrap, require
       await query('UPDATE src_course.inquiry SET row_version=row_version+1 WHERE inquiry_id=$1', [row.inquiry_id]);
       await query(`INSERT INTO src_course.audit_event (event_ref,action,object_type,object_ref,occurred_at,summary)
         VALUES ($1,'partnership_details','inquiry',$2,clock_timestamp(),'Partnership details received')`, [randomUUID(), row.inquiry_ref]);
+      if (onAccepted) {
+        const {rows:[revision]} = await query(`SELECT inquiry_revision_id FROM src_course.inquiry_revision
+          WHERE inquiry_id=$1 ORDER BY version_no DESC LIMIT 1`,[row.inquiry_id]);
+        await onAccepted(query,{inquiryRef:row.inquiry_ref,inquiryRevisionId:revision.inquiry_revision_id,withDetails:true});
+      }
       return { complete: true, alreadySaved: false };
     });
     if (!data) return fail(res, 404, 'not_found');
     if (data.invalid) return fail(res, 422, 'validation');
     res.json({ data });
+    if (data.complete && !data.alreadySaved && onCreated) void Promise.resolve().then(() => onCreated()).catch(() => console.warn(JSON.stringify({ event: 'partnership_triage_deferred' })));
   }));
 }

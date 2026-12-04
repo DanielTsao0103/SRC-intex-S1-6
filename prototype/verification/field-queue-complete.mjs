@@ -32,3 +32,19 @@ console.log('PASS queue correction: server-selected conflict base survives resto
 
 const {providerLogoutDestination}=await moduleFor('prototype/src/field/complete/logout.ts'),origin='https://field.example.invalid',valid='https://synthetic.auth.us-west-1.amazoncognito.com/logout?'+new URLSearchParams({client_id:'synthetic',logout_uri:origin+'/'});assert.equal(providerLogoutDestination(valid,origin),valid);for(const bad of ['javascript:alert(1)','#/login',valid.replace('https:','http:'),valid.replace('amazoncognito.com','amazoncognito.com.evil.invalid'),valid.replace('/logout?','/oauth2/authorize?'),valid.replace('field.example.invalid','evil.invalid')])assert.equal(providerLogoutDestination(bad,origin),null);
 console.log('PASS field provider logout: absolute expected HTTPS Cognito destination accepted, unsafe origins/schemes/paths rejected.');
+
+const {validateCapture}=await import('../../deploy/beanstalk/fieldPayload.mjs');
+const visit=(await queue.makeJob({...record,draft:{...draft,note:'',photos:[]}},options)).payload;
+assert.doesNotThrow(()=>validateCapture(visit),'Notes and photos are optional on a visit');
+for(const change of [
+  {target:''},{target:'project:1:'},{entryType:''},{date:''},{date:'2999-01-01'},
+  {location:{status:'unresolved'}},{location:{...draft.location,latitude:NaN}},
+  {entryType:'people_served'},{entryType:'business_metrics'},{entryType:'story',note:'Example'},
+  {photos:[{id:'test'}],photoAlts:{test:'Example'}}
+])await assert.rejects(queue.makeJob({...record,draft:{...draft,...change}},options));
+for(const change of [
+  {targetId:''},{pillar:''},{entryType:''},{date:''},{location:{}},
+  {entryType:'people_served',metrics:{}},{entryType:'business_metrics',metrics:{}},
+  {entryType:'story',note:'Example',metrics:{}},{noPeople:false,people:[]}
+])assert.throws(()=>validateCapture({...visit,...change}),error=>error.status===422);
+console.log('PASS incomplete entries blocked in queue and server validation, optional visit note and photo omitted.');

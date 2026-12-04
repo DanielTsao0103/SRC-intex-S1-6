@@ -1,22 +1,52 @@
 # Project status
 
-**December 3 · [Interactive Zeffy release](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).** The deployment candidate makes the form interactive and shows the nonprofit setup requirement. Zeffy currently blocks payments. No gift or receipt has been verified.
+**December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
 
-**December 3 · [Direct donation link](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).** The Work With Us draft opens Zeffy from the row above volunteering. All 29 suites and 16 browser cases passed locally. The real form rendered read-only. Payment activation and deployment remain pending.
+**December 4 UTC · [Three first-time user tests](handoffs/2026-12-03-field-novice-qa.md) in PR #96.** An AI tester and separate reviewer identified and addressed navigation, validation and delivery-state confusion. A Chrome test recovered all ten photos offline and the independent synthetic staff account found all ten entries after reconnect. Human and Android acceptance remain open.
+
+**December 4 UTC · Field save actions in PR #96.** Save and queue sends a completed entry automatically when connected and signed in. Save to edit later keeps a local draft. Chrome verified both paths, including offline reload and reconnect. [Test record](ai-work-log.md#2026-12-04t015003z-daniel-field-save-actions).
+
+**December 4 UTC · Draft and review distinction in PR #96.** Unfinished drafts stay in Records. Required items are visible before review. A previous delivery remains visible if a correction is incomplete. Local browser, queue and server validation checks passed. [Evidence](ai-work-log.md#2026-12-04t014254z-daniel-field-review).
+
+**December 4 UTC · Field project list in PR #96.** Local previews reuse one sample project and one sample business. Chrome verified the two choices and separate handling of same-name records and multi-pillar projects. [Work log](ai-work-log.md#2026-12-04t014011z-daniel-field-choices).
+
+**December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
+
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. A staff template for exhausted attempts passed local tests and awaits deployment.
+
+**December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
+
+**December 3 · [Donor inquiry update](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).** The [deployed page](https://solomonriseandcare.1-06.is404.net/#/work-with-us) leaves only Choose your path in the hero, offers direct giving above the donor form and directs gifts over US$10,000 to a donor inquiry. SR&C still needs to finish Zeffy setup.
+
+**December 3 · Field location recovery in PR #96.** The connected entry screen now retries a slow location fix, keeps a valid reading on failed refresh and ignores late results from a previous form. Real device accuracy and hosted acceptance remain open. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
+
+**December 3 · Field save and delivery feedback in PR #96.** Explicit saves now show a confirmation time. Each queued entry shows offline, waiting, interrupted or receipt-confirmed status beside its actions. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
+
+**December 3 · Field entry requirements checked in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The form now has distinct project and pillar dropdowns, hours and extra minutes, required indicators and read-only review information. [Local checks and limits](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
+
+**December 3 · Field navigation ready for review.** The connected field UI now puts Records and Review & send together, shows missing items on both screens and lets staff save and review a draft in one step. [Local evidence and limits](ai-work-log.md#2026-12-04t010523z-field-owner-navigation). Pending teammate review and hosted and physical Android checks.
+
+**December 3 · [Student challenges and volunteer interest](decisions.md#december-3-2026---university-ideas-and-volunteer-interest).** Five fictional problems invite student ideas through the inquiry form. Volunteer interest carries no placement guarantee. On AWS before the copy change, all six inquiry types saved once and matched the staff inbox. All six test records were archived and verified after reload. [PR #97](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/97) deployed on [AWS](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47243176857). All 18 post-release type and viewport checks passed. [Trello](https://trello.com/c/4g1jyU2p)
+
+**December 3 · [Zeffy form deployed](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness).** The link above volunteering opens the [interactive form](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Zeffy requires SR&C to link its bank before accepting payments. Recheck the suggested amounts before launch. No donation or receipt was tested.
 
 **December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).
 
-**December 3 · [Inquiry release #90 live on AWS](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).** Required email validation passed all six hosted paths. The new private page rejects missing invitations. Outbound email remains off pending DNS verification, SES production access, owner migrations 105–106 and final configuration.
+**December 3 · [Inquiry release #90 live on AWS](handoffs/2026-12-03-inquiry-email-plan.md#aws-release-and-email-activation).** Required email validation passed all six hosted paths. The new private page rejects missing invitations. [Automatic confirmations are live](handoffs/2026-12-03-inquiry-email-plan.md#production-email-activation). The production test reached the inbox exactly once. SES accepted the message in 331 ms. Staff verified the saved partnership responses and archived the test. Bounce alerts reached the monitored inbox.
 
-**December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The new template has not been sent or deployed. Migrations 105 and 106 await owner review.
+**December 3 · [Tailored partnership forms](handoffs/2026-12-03-inquiry-email-plan.md#tailored-partnership-form) verified locally.** Daniel confirmed receiving the earlier samples. The revised confirmation previews the next questions. Both existing test links opened the two steps on the test Mac. A separate browser submission saved the answers for staff. The later [live verification](handoffs/2026-12-03-inquiry-email-plan.md#production-email-activation) supersedes the local-only status.
 
 **December 3 · Two Gmail examples received.** The [inbox check](ai-work-log.md#2026-12-03t222206z-daniel-inbox-smoke-test) verified locally generated university and volunteer confirmations, sent separately through the requester’s Gmail. Both temporary forms opened with the correct selection. The deployed service and SES remain untested by this check.
 
-**December 3 · Reviewed email workflow built locally.** [Drew’s handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends) cover staff previews, protected donor updates, preferences, delivery attempts and retry limits. Live sending is off. Database and SES activation remain pending.
+**December 3 · Reviewed email workflow built locally.** [Drew’s handoff and verification](handoffs/2026-12-03-inquiry-email-plan.md#drews-handoff-and-reviewed-sends) cover staff previews, protected donor updates, preferences, delivery attempts and retry limits. Automatic confirmations subsequently went live. Reviewed staff mail was outside that live test.
+
+**December 3 · Low-bandwidth UI baseline reviewed.** Use the connected `/field/` UI on current main for the upcoming fixes. The field owner is identifying the screens and issues. Preserve the distinction between local save, confirmed delivery and staff review, and keep the Android offline, bandwidth and accessibility checks visible. [Requirements and outstanding verification](ai-work-log.md#2026-12-04t005404z-field-owner-low-bandwidth-ui-baseline).
 
 **December 3 · Drew’s field update deployed to Elastic Beanstalk.** [PR #82](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/82) went live in the [deployment of c4ad12d](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47215290353). The hosted field page serves the new workspace and receipt indicators. The exact School Fee Support visit still needs authenticated receipt and independent review verification. [Release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
 
 **December 3 · Drew’s field app handoff verified locally.** The connected app on `main` already contains Drew’s connected field implementation and a newer public results view. The local `codex/drew-field-presentation` branch carries over the original Records layout and shows queued entries and server-confirmed delivery receipts separately. See the [handoff investigation and verification](ai-work-log.md#2026-12-03t215505z-seth-drew-field-presentation). Native Chrome verified ten synthetic offline entries, resumed delivery and independent staff access. Seth’s hosted School Fee Support receipt and independent review remain unverified.
+
+**December 3 · [Authenticator fix live on AWS](handoffs/2026-12-03-authenticator-store-release.md#first-visit-fix-deployed).** Both readiness endpoints passed. All 12 live browser scans decoded the correct store without a cookie choice. Five phone and tablet profiles passed with simulated pairing. Physical installation remains unverified.
 
 **December 3 · [Employee-only release check](handoffs/2026-12-03-in-app-staff-mfa.md#employee-only-release-check).** The live form already asks for employee username and password. Mandatory MFA is pending. [Draft #52](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/52) removes the public account demo and keeps the authenticator flow on Ivy’s page. The project console showed only staging in us-west-1. Provision production Cognito, apply the owner migrations, verify existing staff links and rehearse a linked Admin before merging.
 
@@ -35,6 +65,8 @@
 **December 3 · Website database checklist started.** Fresh-tab checks on the AWS site found that all 13 advertised public routes rendered while their CMS publication and site settings responses were empty. Education showed the expected empty state for released field observations. [Route baseline and proposed implementation order](handoffs/2026-12-03-website-database-baseline.md). Authenticated writes, labeled demo persistence and redacted database matches remain open for the other routes.
 
 **December 3 · On-canvas animation editing.** The [interaction and test notes](handoffs/2026-12-03-direct-motion.md) cover dragging Start and End, live inspector values, phone controls and the local save-to-visitor check. See the associated PR for release status.
+
+**December 3 · Simpler Website editor (local branch, not merged).** Adds Left, Center and Right placement, brand palette, font choices, four new section types, Before and after, and a Simple or Advanced switch. See the work log entry editor-simple-tools. Needs review and a hosted round trip test before release.
 
 **December 3 · Field app deployed to Beanstalk.** Migrations 102/103 are installed. Operational delivery remains disabled pending eligible accounts, MFA configuration and an approved project or business. See the [production release receipt](ai-work-log.md#2026-12-03t194200z-seth-field-production-release).
 
@@ -1215,6 +1247,26 @@ The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture
 
 The employee sign-in form was reachable and synthetic checks passed on the release package. The account holder still needs to verify a fresh main Admin MFA sign-in. The [live check](ai-work-log.md#2026-12-03t232213z-daniel-live-picture-publication) used an existing Editor session.
 
+## December 3 website editor photo selection
+
+**Verified locally.** In Simple and Advanced mode, dragging across the Home photo selected the two buttons above it. Clicking opened the photo controls. Chromium and WebKit passed, along with all 29 frontend suites. The [work log](ai-work-log.md#2026-12-04t002644z-daniel-editor-photo-selection) records touch coverage and pending release checks.
+
+## December 3 page publishing and visitor refresh
+
+**Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) covers one-click publication and the photo comparison when original images need review. A PostgreSQL-backed browser test verified two successive Home publications, independent visitor updates and unchanged About responses. Daniel approved release of this and the photo-selection fix. See the [work log](ai-work-log.md#2026-12-04t005500z-daniel-editor-page-publishing) for release status.
+
+**Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The follow-up for the partially clipped publish label passed 14 local viewport widths in two browser engines.
+
+## December 3 connected Field review feedback
+
+**Reproduced on the prior AWS release.** Entry details rendered below the queue while focus stayed on the review button. Refresh could return the same queue without a visible completion message.
+
+**Verified locally.** The patch confirms queue refresh next to the button and brings the chosen entry heading into view and focus. Chromium passed on narrow and wide viewports with synthetic API responses. The patch is merged to main. [Work log](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
+
+**Queue organization follow-up.** [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99) now shows a single entry picker with Pending only and All entries views. Newer and Older replace the current group of up to 20 entries. Selecting a different option keeps the current review open until staff choose Open entry. [Work log](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)
+
+**Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
+
 ## Website photo source tracking under review
 
 December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 107, private import, reviewed release and hosted readback.
@@ -1223,4 +1275,4 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
-**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production ledger verification, the owner import, and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).
+**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production is verified through 106. Owner approval for 107, the private import, and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).

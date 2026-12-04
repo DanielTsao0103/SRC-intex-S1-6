@@ -16,6 +16,7 @@ import { readElement } from './CanvasTransform';
 import { useSelectionTools } from './SelectionTools';
 import { applyMotion, applyPositions, canCombine, independent, members, moveLayers } from './layerSelection';
 import { MotionInspector } from './MotionInspector';
+import { EditorModeContext } from './editorMode';
 import { ElementInspector } from './ElementInspector';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { focusAdminHeading } from '../app/focusAdminHeading';
@@ -37,6 +38,9 @@ import {
   availableSlug,
 } from './actions';
 import {
+  addableKinds,
+  blankSection,
+  kindNames,
   destinations,
   displayedSection,
   initialEditor,
@@ -112,8 +116,9 @@ function Workspace() {
 }
 
 function EditorCanvas() {
-  const { images, uploading } = useMediaLibrary();
+  const { images, uploading, resolve } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
+  const publishReview = useRef<HTMLDialogElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
@@ -133,6 +138,14 @@ function EditorCanvas() {
   const [width, setWidth] = useState(() => (narrowCanvas() ? 390 : 1280));
   const [inspect, setInspect] = useState(true);
   const [insert, setInsert] = useState(false);
+  const [compare, setCompare] = useState(false);
+  const [advanced, setAdvancedState] = useState(() => {
+    try { return localStorage.getItem('src-editor-advanced') === 'true'; } catch { return false; }
+  });
+  function setAdvanced(next: boolean): void {
+    setAdvancedState(next);
+    try { localStorage.setItem('src-editor-advanced', String(next)); } catch { /* private mode */ }
+  }
   const [feedback, setFeedback] = useState<{ message: string; saved?: boolean }>({ message: '' });
   const setNotice = (message: string) => setFeedback({ message });
   const [height, setHeight] = useState(() => (narrowCanvas() ? 844 : 900));
@@ -288,13 +301,16 @@ function EditorCanvas() {
     errors.push('Replace unavailable photos before saving this draft.');
   const canSave = editable && !errors.length && !savedWithoutChanges;
   const saveFirst = hostedEditor && current.unsaved;
-  const canPublish =
+  const readyForReview =
     editable &&
     !delivery.reloadRequired &&
     (!dirty || saveFirst) &&
     !errors.length &&
-    !unapproved.length &&
     (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
+  const canPublish = readyForReview && !unapproved.length;
+  // The shortcut only covers original template slots with a reviewed replacement.
+  // Withdrawn media and other invalid edits still require individual changes.
+  const reviewBeforePublish = readyForReview && pending.length > 0 && replacements.length > 0;
   function selectLayer(item: ElementSelection) {
     // A layer may be below the fold or beyond the edge of a magnified canvas.
     selectMany(selected.id, [item], false, !item.screenReaderOnly);
@@ -451,7 +467,7 @@ function EditorCanvas() {
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        if (inline) return;
+        if (inline || publishReview.current?.open) return;
         // Number fields keep partial input until blur. Send the next render's
         // draft and validation result, never the value before the last keystroke.
         if (
@@ -474,10 +490,11 @@ function EditorCanvas() {
       frame?.removeEventListener('keydown', shortcut);
     };
   });
-  async function persist(publish: boolean) {
+  async function persist(publish: boolean, target = page) {
+    const needsSave = publish && (saveFirst || target !== page);
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
-      await delivery.write(publish, () => sendPage(page, publish, publish && saveFirst));
+      await delivery.write(publish, () => sendPage(target, publish, needsSave));
       const nextStep = unapproved.length ? 'Review photos before publishing.' :
         hasPublicPage ? 'The live page is unchanged.' : 'Publish when ready.';
       const message = !publish ? 'Draft saved privately. ' + nextStep : page.draft.meta?.archived
@@ -486,7 +503,7 @@ function EditorCanvas() {
       setFeedback({ saved: true, message });
     } catch (error) {
       const saved = getDemoState().editor[page.id];
-      const savedFirst = publish && saveFirst && saved && saved.version === (page.version ?? 0) + 1;
+      const savedFirst = needsSave && saved && saved.version === (page.version ?? 0) + 1;
       setNotice((savedFirst ? 'Draft saved. ' : '') + editorMessage(error));
     }
   }
@@ -667,22 +684,8 @@ function EditorCanvas() {
   }
   function add(kind: Exclude<SectionKind, 'builtin'>): void {
     const id = `added-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    const name = { text: 'Text section', photo: 'Photo story', cta: 'Call to action' }[kind];
-    const section: SectionData = {
-      id,
-      slot: id,
-      name,
-      kind,
-      fields: ['title', 'body', ...(kind === 'photo' ? ['image' as const] : [])],
-      title: 'A little care. A new possibility.',
-      body: 'Write your verified message here. Use fictional content while exploring this prototype.',
-      image: kind === 'photo' ? 'shoreline' : undefined,
-      button: kind === 'cta' ? 'Get involved' : undefined,
-      href: kind === 'cta' ? '#/work-with-us' : undefined,
-      hidden: false,
-      theme: 'light',
-      spacing: 'original',
-    };
+    const section: SectionData = blankSection(kind, id);
+    const name = section.name;
     changePage(pageId, (doc) => ({
       ...doc,
       sections: [...doc.sections.slice(0, index + 1), section, ...doc.sections.slice(index + 1)],
@@ -711,7 +714,8 @@ function EditorCanvas() {
     setNotice('Section removed from draft. Undo is available.');
   }
   return (
-    <div className="visual-editor" data-panel={panel} data-focused={focused}>
+    <EditorModeContext.Provider value={{ advanced }}>
+    <div className="visual-editor" data-panel={panel} data-focused={focused} data-advanced={advanced}>
       <header className="workspace-bar">
         <div className="editor-title-row">
           <Title>Website editor</Title>
@@ -725,6 +729,19 @@ function EditorCanvas() {
             {publication && !showPublication && !busy && !unconfirmed && <small>{publication}</small>}
           </div>
           <div className="editor-toolbar-actions">
+            <div className="mode-switch" data-view-only role="group" aria-label="Editing mode">
+              <button type="button" aria-pressed={!advanced} onClick={() => setAdvanced(false)}>Simple</button>
+              <button type="button" aria-pressed={advanced} onClick={() => setAdvanced(true)}>Advanced</button>
+            </div>
+            <button
+              className="button-secondary"
+              aria-pressed={compare}
+              data-view-only
+              onClick={() => setCompare(!compare)}
+              title="Show the live page next to your changes"
+            >
+              Before and after
+            </button>
             <button
               className="button-secondary"
               disabled={!editable || !page.past.length}
@@ -801,19 +818,46 @@ function EditorCanvas() {
             </button>
             <button
               className="editor-publish"
-              disabled={!canPublish}
+              disabled={!canPublish && !reviewBeforePublish}
               aria-describedby={unapproved.length ? 'editor-photos' : undefined}
               onClick={() => {
+                if (reviewBeforePublish) return publishReview.current?.showModal();
                 if (hostedEditor) return void persist(true);
                 publishPage(pageId);
                 setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
               }}
             >
-              {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
+              {!hostedEditor ? 'Publish (demo)' : reviewBeforePublish ? 'Review & publish' :
+                saveFirst && canPublish ? 'Save & publish' : 'Publish'}
             </button>
           </div>
         </div>
       </header>
+      {reviewBeforePublish && (
+        <dialog ref={publishReview} className="publish-review" aria-labelledby="publish-review-title">
+          <h2 id="publish-review-title">Publish {page.draft.meta?.label} with approved photos?</h2>
+          <p>These photos are limited to drafts. Publishing will replace them as shown and reset their cropping.</p>
+          {pending.map((section, i) => {
+            const before = resolve(section.image);
+            const after = resolve(replacements[i % replacements.length]);
+            return <div className="publish-photo" key={section.id}>
+              <strong>{section.name}</strong>
+              <figure><img src={before?.src} alt={before?.alt} /><figcaption>{before?.name}</figcaption></figure>
+              <span aria-hidden="true">→</span>
+              <figure><img src={after?.src} alt={after?.alt} /><figcaption>{after?.name}</figcaption></figure>
+            </div>;
+          })}
+          <div className="publish-review-actions">
+            <button className="button-secondary" onClick={() => publishReview.current?.close()}>Cancel</button>
+            <button className="button-primary" onClick={() => {
+              publishReview.current?.close();
+              replacePending();
+              // Read the draft with the exact replacements the editor just approved.
+              void persist(true, getDemoState().editor[page.id]);
+            }}>Replace photos &amp; publish</button>
+          </div>
+        </dialog>
+      )}
       {!!unapproved.length && (
         <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
           <EditorIcon name="alert" size={15} />
@@ -984,14 +1028,14 @@ function EditorCanvas() {
           {insert && (
             <div className="section-library">
               <h3>Insert after selection</h3>
-              {(['text', 'photo', 'cta'] as const).map((kind) => (
+              {addableKinds.map((kind) => (
                 <button
                   key={kind}
                   disabled={!editable}
                   className="button-secondary"
                   onClick={() => add(kind)}
                 >
-                  {kind === 'text' ? 'Text section' : kind === 'photo' ? 'Photo story' : 'Call to action'}{' '}
+                  {kindNames[kind]}{' '}
                   <span aria-hidden="true">+</span>
                 </button>
               ))}
@@ -1082,6 +1126,28 @@ function EditorCanvas() {
           >
             Skip preview to inspector
           </a>
+          {compare && (
+            <div className="compare-grid">
+              <div>
+                <h3 className="compare-label">Before: live page</h3>
+                <PreviewFrame width={width} height={height}>
+                  <Layout path={page.published.meta?.slug || '/'} onReset={() => {}} preview>
+                    <RenderEditorPage id={pageId} document={page.published} />
+                  </Layout>
+                </PreviewFrame>
+              </div>
+              <div>
+                <h3 className="compare-label">After: your changes</h3>
+                <PreviewFrame width={width} height={height}>
+                  <Layout path={page.draft.meta?.slug || '/'} onReset={() => {}} preview>
+                    <RenderEditorPage id={pageId} document={page.draft} />
+                  </Layout>
+                </PreviewFrame>
+              </div>
+            </div>
+          )}
+          {!compare && (
+          <>
           <PreviewFrame width={width} height={height} inspect={inspect && editable}
             tools={state.role === 'Viewer' ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
             <PreviewContext.Provider
@@ -1115,6 +1181,8 @@ function EditorCanvas() {
               </Layout>
             </PreviewContext.Provider>
           </PreviewFrame>
+          </>
+          )}
           {inline && (
             <CanvasText
               item={inline}
@@ -1137,7 +1205,7 @@ function EditorCanvas() {
                   ? 'Drag to move together. Shift-click to change the selection. Ctrl or ⌘ + G groups it.'
                   : element && element.kind !== 'image'
                 ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
-                : 'Double-click text to edit. Shift-click or drag a box to select several items.'}
+                : 'Double-click text to edit. Click a photo to edit it. Drag across it or Shift-click to select items.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
@@ -1198,7 +1266,7 @@ function EditorCanvas() {
             </label>
           )}
           {selectionTools}
-          {element && !element.screenReaderOnly && (
+          {advanced && element && !element.screenReaderOnly && (
             <MotionInspector
               key={[pageId, selected.id, element.id].join('/')}
               motion={override?.motion}
@@ -1310,7 +1378,7 @@ function EditorCanvas() {
                   } else setOverride(element.id, value);
                 }}
               />
-              <details className="inspector-fold">
+              {advanced && <details className="inspector-fold">
                 <summary>Align & space</summary>
                 <AlignmentTools
                   key={`${pageId}-${selected.id}-${element.id}`}
@@ -1321,7 +1389,7 @@ function EditorCanvas() {
                   readOnly={!editable}
                   arrange={arrangeElements}
                 />
-              </details>
+              </details>}
               <button
                 className="button-secondary"
                 disabled={!editable || !selected.elements?.[element.id]}
@@ -1485,6 +1553,8 @@ function EditorCanvas() {
                       <option value="original">Original design</option>
                       <option value="light">Light</option>
                       <option value="blue">Soft blue</option>
+                      <option value="sand">Sand</option>
+                      <option value="navy">Navy</option>
                     </select>
                   </label>
                   <label className="editor-field">
@@ -1629,5 +1699,6 @@ function EditorCanvas() {
         </aside>
       )}
     </div>
+    </EditorModeContext.Provider>
   );
 }

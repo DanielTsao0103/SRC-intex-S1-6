@@ -7,7 +7,7 @@ import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
-import { DonorPageVisible, giving, givingPath } from '../../config/donations';
+import { directGiftLimit, DonorPageVisible, giving, givingPath } from '../../config/donations';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
@@ -18,7 +18,14 @@ function DonorGivingOption({ completed = false }: { completed?: boolean }) {
   const visible = useContext(DonorPageVisible);
   if (!visible || !giving) return null;
   return <aside className="donor-giving-option" aria-label="Optional donation">
-    <p>{completed ? 'No donation was made with this inquiry.' : 'You can send a message without making a donation.'}</p>
+    {completed ? <>
+      <p>No donation was made with this inquiry.</p>
+      <p>For gifts over {directGiftLimit}, please work directly with SR&amp;C instead of using Zeffy.</p>
+    </> : <>
+      <p>You can send an inquiry without making a donation.</p>
+      <p><strong>Gifts over {directGiftLimit} require an inquiry.</strong> Use the form below instead of Zeffy to discuss becoming a major donor or partner.</p>
+      <p>Prefer to donate directly?</p>
+    </>}
     <a href={givingPath} target={completed ? undefined : '_blank'} rel={completed ? undefined : 'noopener noreferrer'}>
       {giving.setupPending ? 'Open the Zeffy form' : giving.interactive ? 'Donate with Zeffy' : 'Preview a Zeffy donation'}{!completed && ' (opens in a new tab)'}
     </a>
@@ -137,12 +144,12 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
   return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
+    {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
     {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
       <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">
         <Field id="type" label="Inquiry type" error={errors.type}><select id="type" name="type" required value={data.type} aria-invalid={Boolean(errors.type)} aria-describedby={described('type')} onChange={event => changeType(event.target.value)}><option value="">Choose a type</option>{inquiryTypes.map(type => <option key={type} value={type}>{typeLabels[type]}</option>)}</select></Field>
-        {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
         <div className="inquiry-contact">
           {textInput('name', 'Name')}
           {textInput('email', 'Email')}
@@ -167,8 +174,9 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
           </Field>}
         {data.type === 'university' && textInput('university', 'University and program')}
         <Field id="message" label="Message" error={errors.message}>
-          {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Share your skills, available time, where you would like to help (including remotely), and any budget limits. This is an expression of interest, with no travel or funding commitment.{!liveInquiries && ' Use fictional details in this demo.'}</p>}
-          <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
+          {data.type === 'volunteer/mentor' && <p id="volunteer-message-hint">Tell us what you’d like to do, when you’re available and whether you can help remotely. Include any travel or budget limits. An inquiry doesn’t guarantee a placement.{!liveInquiries && ' Use fictional details in this demo.'}</p>}
+          {data.type === 'university' && <p id="university-message-hint">Describe a problem your team would like to explore and how you might test an idea. This inquiry starts a conversation with SR&amp;C.</p>}
+        <textarea id="message" required value={data.message} maxLength={3000} rows={5} aria-invalid={Boolean(errors.message)} aria-describedby={[data.type === 'volunteer/mentor' ? 'volunteer-message-hint' : data.type === 'university' ? 'university-message-hint' : '', described('message')].filter(Boolean).join(' ') || undefined} onChange={event => update('message', event.target.value)} />
         </Field>
         {!liveInquiries && <label className="check-label"><input id="newsletter" type="checkbox" checked={data.newsletter} onChange={event => update('newsletter', event.target.checked)} />Newsletter opt-in (optional, demo only)</label>}
         <label className="check-label" htmlFor="consent"><input id="consent" type="checkbox" required checked={data.consent} aria-invalid={Boolean(errors.consent)} aria-describedby={described('consent')} onChange={event => update('consent', event.target.checked)} />{liveInquiries ? 'SR&C may contact me about this inquiry (required)' : 'I consent to be contacted (required, demo only)'}</label>

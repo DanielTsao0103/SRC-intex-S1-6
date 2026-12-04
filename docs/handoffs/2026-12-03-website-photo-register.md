@@ -4,7 +4,7 @@ Daniel asked to move consent tracking from visitor captions into PostgreSQL. [Sp
 
 ## Photo history
 
-The register covers the 14 current top-level WebP photographs under `prototype/public/images`. Logos, icons, video, deleted photos and private field records are separate. The Git author identifies the importer. A code co-author does not establish who supplied or photographed a scene.
+The register covers the 14 current top-level WebP photographs under `prototype/public/images`. Logos, icons, video, deleted photos and private field records follow their own workflows. The mission video frame used for `mission-poster.webp` is outside the 14-photo register. The Git author identifies the importer. A code co-author does not establish who supplied or photographed a scene.
 
 | GitHub change | Photos | Source evidence |
 | --- | --- | --- |

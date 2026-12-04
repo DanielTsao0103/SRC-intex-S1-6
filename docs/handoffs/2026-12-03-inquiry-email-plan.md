@@ -2,17 +2,63 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## Two emails for an inquiry
+
+**Confirmed decision, December 3.** Daniel requested an immediate confirmation and a separate staff reply. This supersedes the earlier manual-only drafting plan. CRM03 and CRM04 are tracked on [Daniel’s card](https://trello.com/c/W1tKrfkz).
+
+1. The fixed subject is “Inquiry confirmation | SR&C received your inquiry”. The private form is optional. The receipt goes straight to the mail worker without waiting for the model.
+2. The background worker triages the inquiry and prepares a reply. When the one-time form is saved, the worker repeats both steps with the combined information. The earlier draft stays in history. Any earlier approval or preview becomes invalid. Saving details sends no additional receipt.
+3. In **Email → Inquiry replies**, an Admin or Editor compares the message and answers with the triage and draft. Resolve bracketed questions, save corrections with a reason and approve. Preview the final text and recipient, then click **Send reply**. Only this action queues the follow-up. Check delivery history in the inquiry.
+
+**Implementation and limits.** The model receives fixed choices and locally derived signals. Raw messages, open-ended answers and contact details remain on the server. Staff must check for questions the signals missed and supply verified facts. Each successful pass uses two requests within the existing shared allowance, plus any retries. If generation fails, review the inquiry history and use manual drafting. No historical mail is backfilled. Permissions, opt-outs, the original address and current source are checked again before sending. An already accepted message cannot be recalled.
+
+**Release plan.** Use the checked-in Beanstalk pipeline and existing mail, triage and partnership configuration. No DDL or new AWS resources. Verify the new receipt with a consented test, check the updated draft after a follow-up, and leave Send to staff. If drafting fails, pause automatic triage and use manual review. If outbound delivery is unsafe, disable mail before rollback and reconcile queued items before resuming. Avoid dispatching any obsolete approvals with an older worker.
+
+## Live review and recovery
+
+**Verified December 3.** [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100) deployed as `gh-046badbb1a6887270352eab6f8d76c54fa051a43-47244498430-1` to `intex-web`. [Release checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed. The temporary instance version warning cleared to Ready/Green. Both readiness checks, six inquiry email paths, private form protection and the offline desktop and mobile previews passed. One authorized test reached Gmail with the new subject, SPF and DKIM passed, and SES accepted it in 290 ms. That measures handoff only.
+
+The original draft appeared in Email, with approval blocked for missing facts. New form answers shifted the triage from Other to Volunteer/Mentor and invalidated the first draft. The provider did not return a usable replacement after retries. No second email went out. No external staff reply was tested. Local mail capture verified approval, preview and duplicate Send behavior.
+
+**Implementation choice.** On exhausted generation, retain the failure and add a separate local template for the current inputs, using triage when available. A reviewer must replace all bracketed prompts and verify every answer. On startup recover unhandled failures from the two-form workflow only. No resending, approval or historical outreach. A closed queue refreshes while visible and an open editor keeps its edits. No additional AWS configuration or migration. For rollback to `046badb`, check failed runs in inquiry history manually. Staff retain responsibility for QA and Send.
+
+## Production email activation
+
+**December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.
+
+**Feedback.** The transactional configuration set suppresses bounces and complaints. SES publishes those events through EventBridge to a confirmed SNS subscription. An input transformer passes the event type, time, SES message ID and action instructions without the visitor address or inquiry text. A simulator bounce produced an alert in the monitored inbox. Check the regional SES suppression list when alerted, stop further contact and investigate the underlying issue. Do not retry complaints or hard bounces.
+
+**Website configuration.** The production app remains on `gh-c3cec267cd4cf6fb7c32526003e8f49fefdf94dc-47234992705-1` with [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90). The initial encrypted parameter reference rolled back because the runtime permissions boundary did not cover the read. The website policy and boundary version 3 limit the additions to the website role, sending from the approved no-reply address with the domain and configuration set, and reading one SecureString for invitation signing. Both actions passed IAM simulation. The app checks table permissions on startup. This session did not run any DDL.
+
+**Verified live.** The website accepted the signing reference and `MAIL_DELIVERY_ENABLED=true`. The update completed at 00:57 UTC. After the prior instance rotated out, Beanstalk returned to Ready/Green with no health warnings. Both readiness endpoints returned 200 and ready. The [staff Email page](https://solomonriseandcare.1-06.is404.net/#/admin/email) reported active confirmations. All six inquiry paths passed required, malformed and valid address checks.
+
+One authorized synthetic submission through Other on the [public site](https://solomonriseandcare.1-06.is404.net/#/inquiry) produced a single matching confirmation in the test inbox. SPF and DKIM passed. The application logged 331 ms from outbox creation to SES acceptance. This is one observation, with no guarantee of two-second inbox placement. Both email formats included the private invitation. The form suggested Myself and saved a required goal and timing plus an optional response to the original inquiry. Staff readback confirmed the saved values and accepted status. Reopening showed Details already received. Archiving the test retained its audit history and closed its link. This exercises the 105–106 storage and permissions without separately attesting to the migration ledger. No donor campaign or reviewed AI reply was sent.
+
+**Rollback.** If delivery needs to stop, set `MAIL_DELIVERY_ENABLED=false`, wait for the update and check the staff Email page and website readiness. Preserve the signing material, pending investigation records, database, DNS and feedback monitoring. Before restoring earlier IAM settings, remove the environment’s signing reference, confirm that removal succeeded, and check for intervening policy changes. Version 2 predates the two scoped additions.
+
+## DNS and sender verification
+
+**Verified December 3.** Daniel asked Codex to use the existing course access instructions and publish the approved email records. All three new SES signing CNAMEs were active after reloading the DNS portal. Cloudflare and Google public DNS each returned the exact AWS targets for all three records. All ten original records, including the website and TLS records, were unchanged. This resolves the earlier DNS sign-in blocker. No login details belong in the repository.
+
+The approved sender is `no-reply@solomonriseandcare.1-06.is404.net`. The live `intex-web` configuration now specifies this address, `src-inquiry-transactional` and `us-west-1`. The configuration update started on `gh-11853054c1e3a54dc3788a960c8c6a3d7e1e3b0e-47227961484-1`. Sending remains off. No database migration or permission change was part of this update.
+
+**Hosted checks.** Beanstalk reported a successful update at 23:46 UTC. A temporary version and capacity warning cleared after the extra instance rotated out. The environment returned to Ready/Green with one healthy instance and the three settings present. Both readiness endpoints returned HTTP 200 and ready. The six inquiry topics still required a valid email, the privacy notice was present and the private page rejected a missing invitation. Browser writes were blocked.
+
+**Production access.** At 23:48 UTC SES still reported DKIM pending and the domain was unverified for sending. The AWS account remains in the sandbox. The AWS owner must confirm the team can handle bounce and complaint notifications and sends only requested messages before making the [production access request](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html). The suppression list alone does not demonstrate a monitored process.
+
+**Rollback.** Leave delivery disabled. For a configuration regression, first compare the current environment with this receipt. Remove only the three newly added settings if they are still unchanged and no later release depends on them. Recheck site readiness. Keep the existing website and certificate records intact.
+
 ## AWS release and email activation
 
 **Verified December 3.** Daniel approved live publication. [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged as `df64cb0` after [four checks passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47225955119). The first main job skipped a superseded package. The [successor release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47226665513) contains the merge plus only a social-preview CSS change. The `intex-web` environment in us-west-1 deployed `gh-88a2cb08a55192e9ec52857efbf98d0440c0fc08-47226665513-1`. Its recorded prior version was `gh-2765753fc8e3fb6ffc22d14ffa094a9142903cf6-47224989042-1`. Preserve the database and audit history in any rollback. Check for newer releases before changing the environment.
 
 During rotation, fresh browsers briefly saw a mix of old and new forms. After completion the [live inquiry](https://solomonriseandcare.1-06.is404.net/#/inquiry) showed email autofill and handled missing, malformed and valid single addresses for all six topics. The partnership page without a key showed an unavailable notice, no answers and a contact link. The privacy notice described the link. Browser writes were blocked. No live test inquiry, delivery or saved partnership response was created. Database readiness and staff setup returned HTTP 200 and ready. The environment recovered to Ready/Green and the deployment workflow passed its final health checks.
 
-**Activation still pending.** Daniel explicitly authorized the website subdomain, its verification records and its no-reply sender. AWS created the domain identity and configuration set `src-inquiry-transactional` with bounce and complaint suppression. At this check, DKIM was pending, the course DNS portal required sign-in and SES remained in the sandbox. No Gmail sender was configured. The application flag stays off. Do not treat registration as sender verification.
+**At initial release.** Daniel explicitly authorized the website subdomain, its verification records and its no-reply sender. AWS created the domain identity and configuration set `src-inquiry-transactional` with bounce and complaint suppression. At this check, DKIM was pending, the course DNS portal required sign-in and SES remained in the sandbox. No Gmail sender was configured. The application flag stays off. Do not treat registration as sender verification.
 
-1. The course DNS operator publishes the three SES CNAME entries for the site subdomain and verifies DKIM. Keep the existing website and TLS records in place.
+1. [DNS publication and sender configuration](#dns-and-sender-verification) supersede the original sign-in blocker. Check SES verification independently of public DNS.
 2. The database operator reviews and installs 105 and 106 plus runtime grants from the [owner package](../../ops/database/README.md). No owner installation was performed in this release. The separate private operator connection is required. The upgrade from 104, all 40 migration digests and the restricted application probe passed on disposable PostgreSQL.
-3. The AWS owner confirms a monitored bounce and complaint process, SES production access and send permissions. Configure the no-reply sender, configuration set and stable invitation secret through the approved server configuration. Test acceptance, delivery, private form submission and staff readback before enabling public sending. The two-second goal remains unverified on AWS.
+3. The AWS owner confirms a monitored bounce and complaint process, SES production access and send permissions. Store a stable invitation signing secret through the approved server configuration. Test acceptance, delivery, private form submission and staff readback before enabling public sending. The two-second goal remains unverified on AWS.
 
 ## No-reply release
 

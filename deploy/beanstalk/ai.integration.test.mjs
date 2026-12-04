@@ -28,8 +28,10 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
   const captures=[];
   const mail={mode:'capture',origin:'https://example.invalid',secret:randomUUID(),staffEmail:'staff@example.invalid',
     send:async message=>{captures.push(message);return {state:'captured'};}};
-  let worker;
-  app.use('/api/v1',createAuthRouter({query:db.query,secureCookie:false,registerFeatures(router,auth){worker=registerInquiries(router,auth,db,{allowLocalHttp:true,mail});registerAi(router,auth,db,{provider});}}));
+  let worker,automatic,autoEnabled=false;
+  app.use('/api/v1',createAuthRouter({query:db.query,secureCookie:false,registerFeatures(router,auth){worker=registerInquiries(router,auth,db,{allowLocalHttp:true,mail,
+    onAccepted:(query,source)=>autoEnabled && automatic.enqueue(query,source)});
+    automatic=registerAi(router,auth,db,{provider,autoEnabled:true}).automatic;}}));
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});
   const origin=`http://127.0.0.1:${server.address().port}`;
   const request=(method,path,user={},body)=>fetch(origin+'/api/v1'+path,{method,headers:{origin,'content-type':'application/json',...user},body:body===undefined?undefined:JSON.stringify(body)});
@@ -219,6 +221,74 @@ test('AI uses real inquiry storage, staff/CSRF guards and durable versioned revi
   await drain();
   assert.equal(captures.filter(m=>m.to===payload.email&&m.html).length,1,'guest resubmission preserves withdrawal');
   await db.query('UPDATE src_course.inquiry SET archived_at=now() WHERE inquiry_ref=$1',[id]);
+  await t.test('an optional form replaces the approval and only explicit Send delivers a second message', async()=>{
+    autoEnabled=true;
+    const email=randomUUID()+'@example.invalid';
+    const submitted=await request('POST','/inquiries',{'idempotency-key':randomUUID()},{...payload,email});
+    assert.equal(submitted.status,201);
+    const inquiry=(await submitted.json()).data.id;
+    const inbox=()=>captures.filter(m=>m.to===email);
+    await drain();
+    assert.equal(inbox().length,1);
+    assert.equal(inbox()[0].subject,'Inquiry confirmation | SR&C received your inquiry');
+    assert.match(inbox()[0].text,/form is optional/);
+    const token=inbox()[0].text.match(/partnership\?key=([\w-]{43})/)[1];
+    const drafts=async()=>{
+      const res=await request('GET','/mail/replies',users.Editor);
+      assert.equal(res.status,200,await res.clone().text());
+      return (await res.json()).data.items.filter(entry=>entry.inquiry===inquiry);
+    };
+    assert.equal((await request('GET','/mail/replies')).status,401);
+    assert.equal((await request('GET','/mail/replies',users.Viewer)).status,403);
+    assert.equal((await request('GET','/mail/replies?before=bad',users.Editor)).status,422);
+    const approve=async draft=>{
+      const res=await request('PATCH','/ai-runs/'+draft.id,users.Editor,{version:draft.version,action:'approve'});
+      assert.equal(res.status,200,await res.clone().text());
+      const choice={run:draft.id,version:(await res.json()).data.version};
+      const proof=await preview(choice);
+      assert.equal(proof.status,200,await proof.clone().text());
+      return {...choice,proof:(await proof.json()).data.proof};
+    };
+    const process=async()=>{assert.ok(await automatic.runOnce());assert.ok(await automatic.runOnce());};
+    await process();
+    const [initial]=await drafts();
+    assert.ok(initial.draft.automatic && !initial.draft.withDetails);
+    assert.equal(initial.draft.status,'draft');
+    assert.equal(initial.triage.inquiryType,'donor');
+    assert.equal((await queue({run:initial.draft.id,version:initial.draft.version})).status,409);
+    const old=await approve(initial.draft);
+    await drain();assert.equal(inbox().length,1,'approval never sends');
+    const follow=()=>request('POST','/inquiry-partnership',{}, {token,answers:{
+      participant:'person',goal:'PRIVATE_FOLLOWUP mentoring',timing:'Next semester',
+      givingQuestions:'PRIVATE_QUESTION how much does it cost?',nextStep:'Send more information'}});
+    assert.equal((await follow()).status,200);
+    assert.equal((await (await follow()).json()).data.alreadySaved,true);
+    assert.equal((await queue(old)).status,409,'a preview from before the form is no longer valid');
+    assert.equal((await request('GET','/ai-runs/'+old.run+'/approved-copy',users.Editor)).status,409);
+    assert.equal((await drafts()).length,0);
+    await process();
+    assert.equal(await automatic.runOnce(),false,'replaying the form did not queue extra work');
+    const refreshed=await drafts();assert.equal(refreshed.length,1);
+    const [entry]=refreshed;
+    assert.equal(entry.email,email);assert.equal(entry.details.goal,'PRIVATE_FOLLOWUP mentoring');
+    assert.ok(entry.draft.withDetails);assert.notEqual(entry.draft.id,old.run);
+    const input=projections.at(-1);
+    assert.ok(input.signals.volunteering && input.signals.asksAboutCosts && input.signals.giving);
+    assert.equal(input.triage.inquiryType,'donor');
+    assert.equal(input.partnership.choices.nextStep,'Send more information');
+    assert.ok(!JSON.stringify(input).includes('PRIVATE_')&&!JSON.stringify(input).includes(email));
+    const edited=await request('PATCH','/ai-runs/'+entry.draft.id,users.Editor,{version:entry.draft.version,
+      action:'edit',reason:'Address both requests',output:{subject:'Your questions',body:'Reviewed information about giving and mentoring.'}});
+    assert.equal(edited.status,200);
+    const latest=await approve((await edited.json()).data);
+    await drain();assert.equal(inbox().length,1);
+    assert.equal((await queue({...latest,recipient:'different@example.invalid'})).status,422);
+    const both=await Promise.all([queue(latest),queue(latest)]);
+    assert.deepEqual(await Promise.all(both.map(r=>r.status)),[200,200]);
+    await drain();assert.equal(inbox().length,2);
+    assert.match(inbox()[1].text,/Reviewed information about giving and mentoring/);
+    assert.equal((await drafts()).length,0);
+  });
   // Archive also prevents copying the old reply.
   assert.equal((await request('GET',`/ai-runs/${draft.id}/approved-copy`,users.Editor)).status,409);
 });

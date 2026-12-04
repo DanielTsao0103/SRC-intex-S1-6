@@ -44,7 +44,7 @@ export function App() {
       else { heading?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
     }
     previousView.current = { key: route.key, resetVersion, failed: publication.failed };
-  }, [route.key, resetVersion, publication.loading, publication.failed]);
+  }, [route.key, resetVersion, publication.loading, publication.failed, page?.published]);
   const resetNavigation = useRef(false);
   useEffect(() => {
     if (resetNavigation.current) resetNavigation.current = false;
