@@ -88,7 +88,7 @@ try{
  const revisionsByEntry=new Map(choices);
  for(const id of expectedIds)assert.ok(revisionsByEntry.get(id),'Main admin page is missing capture '+id);
  await picker.selectOption(revisionsByEntry.get(expectedIds[0]));
- await review.getByRole('button',{name:'Open entry',exact:true}).click();
+ await review.getByRole('heading',{name:new RegExp('^Entry '+expectedIds[0]+', revision ')}).waitFor();
  await review.getByRole('button',{name:/^Inspect photo /}).first().click();await review.locator('img.photo-preview').waitFor();await waitUntil(()=>review.locator('img.photo-preview').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)));await page.screenshot({path:join(output,'main-admin-evidence-390.png'),fullPage:true});
  assert.deepEqual(errors,[]);await writeFile(join(output,'native-result.json'),JSON.stringify({scope:'desktop Chrome, synthetic data and admin provider label, virtual authenticator offline reload; physical Android remains pending',version,counts,droppedMetadata:fixture.faults.droppedMetadata,droppedChunk:fixture.faults.droppedChunks,offlinePhotoReopen:10,encryptedAtRest:true,staleShellResponses:fixture.faults.staleShellResponses,mainAdminExactEntries:10,independentStaffPhotoInspection:true,screenshots:['offline-queue-390.png','delivered-queue-390.png','offline-records-390.png','delivered-records-390.png']},null,2));
  } finally {await reviewer.close();}

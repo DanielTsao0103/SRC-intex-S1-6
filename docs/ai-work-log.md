@@ -2732,6 +2732,12 @@ Daniel Tsao requested live inquiry confirmations. Codex on `daniel/university-in
 
 **Verified result.** All 29 local frontend checks passed including the five distinct proposal ideas, disclaimer, filters and prefilled university inquiry. Also verified the recovered staff template on the live site and saved Trello status. No app or AWS configuration change. Codex will verify the deployed version and handoff timing. Staff own QA and Send.
 
+## 2026-12-04T02:18:54Z-daniel-direct-field-review
+
+Daniel asked Codex to remove the extra Open entry step for new admins. On `codex/field-review-auto-open`, updated [ReviewWorkspace](../prototype/src/field/complete/ReviewWorkspace.tsx) and its queue styles to open the selected revision directly, keep controls together, step through results, clear obsolete details during loading and retry failed reads. Draft text stays in memory by revision until leaving the workspace. This supersedes the prior interaction under [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). See [decision](decisions.md#december-3-direct-field-review-selection), [status](status.md#december-3-direct-field-review-selection) and [Field card](https://trello.com/c/2QvOHKvw).
+
+**Verified locally.** [Chromium at 390 and 1280 CSS pixels](../prototype/verification/field-review-feedback.py) exercised synthetic API reads, first selection, paging, filtering, switching, keyboard focus, delayed and failed responses, retry, empty queues, draft isolation and zero writes. Updated and syntax-checked the [native browser test](../prototype/verification/field-native-complete.mjs). After syncing [PR #104](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/104), type checking, builds and all 29 verification suites passed. Teammate review and hosted acceptance remain pending.
+
 ## 2026-12-04T02:23:30Z-daniel-editor-live-persistence
 
 **Confirmed scope.** Daniel asked Codex to check that published changes actually take effect and persist. He authorized two temporary headings on the unlinked SRQA Verification 1202 page and re-archival. This evidence-only follow-up on main from `56bf4dd` covers [CMS01](https://trello.com/c/Wc1jjmpm), [PR #95](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/95) and [PR #101](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/101). No code, deployment, permissions or database schema changed.
