@@ -1195,3 +1195,7 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Daniel correction.** All three Home columns need prominent numbers above their captions. **Implementation choice for review.** Replace empty field messages with [corresponding dated Impact figures](handoffs/2026-12-03-report-impact.md#homepage-figures) when available. Preserve the actual measure, source, date and minimum sign. Released zeroes take priority over dated figures. A failed request cannot establish an empty count.
 
 **Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.
+
+## Employee roles and invitation release
+
+**Confirmed direction from Seth.** Ship the employee roles, invitation layout and password controls using the existing website styles. Preserve stored role IDs and access outside inquiries. Editors can claim an unassigned inquiry through the existing note workflow or the Claim inquiry action. Admin controls reassignment. Staff-Viewer can see submitter name, receipt date and confirmation status, and reply status and date. [Work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles).

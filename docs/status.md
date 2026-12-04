@@ -1402,3 +1402,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
 **Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+
+## Employee roles and invitation release
+
+The employee release integrates the remaining features with the deployed [inquiry workflow](handoffs/2026-12-03-inquiry-forms-workflow.md). See the [work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles) for scope and verification.

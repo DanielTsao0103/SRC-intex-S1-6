@@ -334,8 +334,10 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await detail.json()).data.original.message, payload.message);
   const etag = detail.headers.get('etag');
   const viewer = (await (await request('GET', path, users.Viewer)).json()).data;
-  assert.equal(viewer.name, 'Restricted');
-  assert.equal(viewer.original, undefined);
+  assert.deepEqual(viewer, { id: receipt.id, name: payload.name, received: receipt.receivedAt,
+    confirmationStatus: null, responseRecordedAt: null });
+  const viewerList = await request('GET', '/inquiries?q=' + encodeURIComponent(payload.name), users.Viewer);
+  assert.deepEqual((await viewerList.json()).data.items, [viewer]);
   const list = await request('GET', '/inquiries?q=Synthetic&status=New&pillar=Education&type=university', users.Editor);
   assert.equal(list.status, 200, await list.clone().text());
   assert.ok((await list.json()).data.items.some(item => item.id === receipt.id));
@@ -401,7 +403,9 @@ test('Work With Us persists consented intake, audited status and archive through
     const change = await request('PATCH', refs[0], { ...users.Editor, 'if-match': current.headers.get('etag') }, { status });
     assert.equal(change.status, 200);
     assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 2, [status]: 1 });
-    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    const limited = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    assert.equal((await limited.json()).data.items.length, 3, 'Viewer inbox does not expose private status through filtering');
+    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Admin);
     assert.deepEqual((await filtered.json()).data.items.map(row => '/inquiries/' + row.id), [refs[0]]);
   }
   for (const ref of refs) {
@@ -498,16 +502,17 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   };
   const contacted = await write('Editor', 'PATCH', '', { status: 'Contacted' });
   assert.equal(contacted.overdue, true, 'a status change does not record a response');
-  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 422);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 403);
   await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
-  const assigned = await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
+  const assigned = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id });
   assert.equal(assigned.owner, staff.Editor.username);
   assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
   const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
   assert.ok((await list.json()).data.items.some(item => item.id === ref));
-  assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
-  const transferred = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
-  assert.equal(transferred.original, undefined, 'the transfer response masks inquiry detail');
+  await write('Editor', 'PATCH', '', { ownerStaffId: null }, 403);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id }, 403);
+  assert.equal((await write('Admin', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Admin.id });
   assert.equal((await request('GET', path, users.Editor)).status, 404);
   const hidden = await request('GET', '/inquiries?q=' + ref, users.Editor);
   assert.deepEqual((await hidden.json()).data.items, []);
@@ -551,7 +556,8 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   await write('Admin', 'PATCH', link, { archived: false });
   assert.deepEqual((await read('Editor')).contacts, [person]);
   const viewer = await read('Viewer');
-  for (const field of ['contacts','notes','owners','history','ownerStaffId','original','responseRecordedAt']) assert.equal(viewer[field], undefined);
+  assert.deepEqual(Object.keys(viewer).sort(), ['confirmationStatus', 'id', 'name', 'received', 'responseRecordedAt']);
+  assert.equal(viewer.responseRecordedAt, null);
   const overdue = async () => (await (await request('GET', '/inquiries?overdue=true&q=' + ref, users.Editor)).json()).data.items;
   assert.equal((await overdue()).length, 1);
   await write('Viewer', 'PATCH', '', { staffResponse: true }, 403);
@@ -563,6 +569,7 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   assert.equal(response.overdue, false);
   assert.ok(Number.isFinite(Date.parse(response.responseRecordedAt)));
   assert.equal((await read('Admin')).responseRecordedAt, response.responseRecordedAt);
+  assert.equal((await read('Viewer')).responseRecordedAt, response.responseRecordedAt);
   assert.equal((await overdue()).length, 0);
   const replied = await request('GET', '/inquiries?q=' + ref, users.Editor);
   assert.equal((await replied.json()).data.items[0].responseRecordedAt, response.responseRecordedAt);

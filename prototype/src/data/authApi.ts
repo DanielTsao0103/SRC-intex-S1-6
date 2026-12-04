@@ -2,6 +2,7 @@
  *  The session lives in an HttpOnly cookie; only the CSRF token is kept, in memory. */
 export type StaffRole = 'Admin' | 'Editor' | 'Viewer';
 export const staffRoles: StaffRole[] = ['Admin', 'Editor', 'Viewer'];
+export const staffRoleLabel: Record<StaffRole, string> = { Admin: 'Admin', Editor: 'Staff-Editor', Viewer: 'Staff-Viewer' };
 export interface StaffUser { id: string; username: string; displayName: string; role: StaffRole }
 type StaffSignInMethod = 'password' | 'cognito' | 'cognito-app';
 interface SessionResponse {
