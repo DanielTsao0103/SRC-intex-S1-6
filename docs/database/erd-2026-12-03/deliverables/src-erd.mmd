@@ -1,0 +1,1305 @@
+erDiagram
+  src_course__ai_override {
+    bigint ai_override_id PK "bigint; NOT NULL"
+    bigint ai_run_id FK "bigint; NOT NULL"
+    integer override_no "integer; NOT NULL"
+    text field_name "text; NOT NULL"
+    text old_value "text; NULL"
+    text new_value "text; NOT NULL"
+    text reason "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__ai_public_source {
+    bigint ai_run_id PK,FK "bigint; NOT NULL"
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    uuid release_ref FK "uuid; NOT NULL"
+    text figure "text; NOT NULL"
+  }
+  src_course__ai_run {
+    bigint ai_run_id PK "bigint; NOT NULL"
+    text run_ref "text; NOT NULL"
+    bigint inquiry_revision_id FK "bigint; NULL"
+    text purpose "text; NOT NULL"
+    text provider "text; NOT NULL"
+    text model "text; NOT NULL"
+    text prompt_version "text; NOT NULL"
+    text input_field_allowlist "text; NOT NULL"
+    text output_text "text; NOT NULL"
+    text status "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    bigint reviewed_by FK "bigint; NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NULL"
+    integer row_version "integer; NOT NULL"
+    date period_month "date; NULL"
+    bigint created_by FK "bigint; NULL"
+  }
+  src_course__ai_source {
+    bigint ai_run_id PK,FK "bigint; NOT NULL"
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__communication_preference_event {
+    bigint communication_preference_event_id PK "bigint; NOT NULL"
+    text request_ref "text; NOT NULL"
+    text recipient_email "text; NOT NULL"
+    text purpose "text; NOT NULL"
+    text action "text; NOT NULL"
+    bigint previous_event_id FK "bigint; NULL"
+    timestamp_with_time_zone occurred_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone received_at "timestamp with time zone; NOT NULL"
+    text source "text; NOT NULL"
+    bigint evidence_version_id FK "bigint; NULL"
+    bigint recorded_by FK "bigint; NULL"
+  }
+  src_course__email_outbox {
+    bigint email_outbox_id PK,FK "bigint; NOT NULL"
+    text idempotency_key "text; NOT NULL"
+    bigint inquiry_id FK "bigint; NULL"
+    bigint ai_run_id FK "bigint; NULL"
+    text kind "text; NOT NULL"
+    text recipient_email "text; NOT NULL"
+    text subject "text; NOT NULL"
+    text body_snapshot "text; NOT NULL"
+    text status "text; NOT NULL"
+    integer attempt_count "integer; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone sent_at "timestamp with time zone; NULL"
+    integer dispatch_version "integer; NOT NULL"
+    uuid current_attempt FK "uuid; NULL"
+    timestamp_with_time_zone receipt_at "timestamp with time zone; NULL"
+  }
+  src_course__inquiry {
+    bigint inquiry_id PK "bigint; NOT NULL"
+    text inquiry_ref "text; NOT NULL"
+    bigint submitter_person_id FK "bigint; NOT NULL"
+    bigint acting_organization_id FK "bigint; NULL"
+    bigint owner_account_id FK "bigint; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+    integer row_version "integer; NOT NULL"
+  }
+  src_course__inquiry_calendar {
+    boolean singleton PK "boolean; NOT NULL"
+    text timezone "text; NOT NULL"
+    date__ holidays "date[]; NOT NULL"
+    bigint backup_account_id FK "bigint; NULL"
+    integer version "integer; NOT NULL"
+  }
+  src_course__inquiry_contact {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    bigint person_id PK,FK "bigint; NOT NULL"
+    text contact_role "text; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+  }
+  src_course__inquiry_note {
+    bigint inquiry_note_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer note_no "integer; NOT NULL"
+    bigint author_account_id FK "bigint; NOT NULL"
+    text body "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__inquiry_partnership {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    text participant_type "text; NOT NULL"
+    text organization_name "text; NULL"
+    text contact_role "text; NULL"
+    text goal "text; NOT NULL"
+    text timing "text; NOT NULL"
+    text details "text; NULL"
+    timestamp_with_time_zone submitted_at "timestamp with time zone; NOT NULL"
+    boolean use_original_organization "boolean; NOT NULL"
+  }
+  src_course__inquiry_partnership_answer {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    text question_code PK "text; NOT NULL"
+    text question_label "text; NOT NULL"
+    text answer "text; NOT NULL"
+  }
+  src_course__inquiry_pillar {
+    bigint inquiry_revision_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+  }
+  src_course__inquiry_revision {
+    bigint inquiry_revision_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text inquiry_type_code FK "text; NOT NULL"
+    text submitted_name "text; NOT NULL"
+    text submitted_email "text; NOT NULL"
+    text submitted_phone "text; NULL"
+    text submitted_organization "text; NULL"
+    text submitted_position "text; NULL"
+    text country_code "text; NOT NULL"
+    text region "text; NOT NULL"
+    text giving_range "text; NULL"
+    text university_name "text; NULL"
+    text university_program "text; NULL"
+    text message "text; NOT NULL"
+    text source_page "text; NOT NULL"
+    timestamp_with_time_zone contact_consent_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone newsletter_opt_in_at "timestamp with time zone; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__inquiry_routing {
+    text inquiry_type_code PK,FK "text; NOT NULL"
+    bigint owner_account_id FK "bigint; NULL"
+  }
+  src_course__inquiry_status_event {
+    bigint inquiry_status_event_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer event_no "integer; NOT NULL"
+    text to_status "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone changed_at "timestamp with time zone; NOT NULL"
+    boolean staff_response "boolean; NOT NULL"
+  }
+  src_course__inquiry_support {
+    bigint inquiry_revision_id PK,FK "bigint; NOT NULL"
+    text support_code PK,FK "text; NOT NULL"
+  }
+  src_course__intake_window {
+    text bucket PK "text; NOT NULL"
+    timestamp_with_time_zone period_start PK "timestamp with time zone; NOT NULL"
+    integer hits "integer; NOT NULL"
+  }
+  src_course__local_mail_delivery {
+    bigint email_outbox_id PK,FK "bigint; NOT NULL"
+    timestamp_with_time_zone delivered_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__mail_attempt {
+    uuid attempt_ref PK "uuid; NOT NULL"
+    bigint email_outbox_id FK "bigint; NOT NULL"
+    integer number "integer; NOT NULL"
+    bigint approved_by FK "bigint; NULL"
+    timestamp_with_time_zone lease_until "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    text provider_message_id "text; NULL"
+  }
+  src_course__mail_dispatch_event {
+    bigint event_id PK "bigint; NOT NULL"
+    bigint email_outbox_id FK "bigint; NOT NULL"
+    uuid attempt_ref FK "uuid; NULL"
+    text state "text; NOT NULL"
+    text reason "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NULL"
+    timestamp_with_time_zone occurred_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__mail_preference_link {
+    text token_hash PK "text; NOT NULL"
+    text recipient_email "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__mail_suppression {
+    text recipient_email PK "text; NOT NULL"
+    text reason "text; NOT NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__mentorship_interest {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    text interest_kind "text; NOT NULL"
+  }
+  src_course__mentorship_setting {
+    boolean singleton PK "boolean; NOT NULL"
+    boolean enabled "boolean; NOT NULL"
+    integer version "integer; NOT NULL"
+  }
+  src_course__request_receipt {
+    text scope PK "text; NOT NULL"
+    text request_key PK "text; NOT NULL"
+    text fingerprint "text; NOT NULL"
+    jsonb result "jsonb; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__reviewed_mail_link {
+    bigint email_outbox_id PK,FK "bigint; NOT NULL"
+    text preference_token "text; NOT NULL"
+    text app_origin "text; NOT NULL"
+  }
+  src_course__donation {
+    bigint donation_id PK "bigint; NOT NULL"
+    text donation_ref "text; NOT NULL"
+    text provider "text; NOT NULL"
+    text provider_account_ref "text; NOT NULL"
+    text external_transaction_ref "text; NOT NULL"
+    bigint recipient_organization_id FK "bigint; NOT NULL"
+    bigint donor_person_id FK "bigint; NULL"
+    bigint donor_organization_id FK "bigint; NULL"
+    bigint acting_person_id FK "bigint; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__donation_allocation {
+    bigint donation_allocation_id PK "bigint; NOT NULL"
+    bigint donation_revision_id FK "bigint; NOT NULL"
+    integer allocation_no "integer; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+  }
+  src_course__donation_event {
+    bigint donation_event_id PK "bigint; NOT NULL"
+    bigint donation_id FK "bigint; NOT NULL"
+    text external_event_ref "text; NOT NULL"
+    text event_type "text; NOT NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+    date effective_on "date; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+  }
+  src_course__donation_receipt_key {
+    bigint receipt_key_id PK "bigint; NOT NULL"
+    text provider_name "text; NOT NULL"
+    text provider_account_ref "text; NOT NULL"
+    text external_transaction_ref "text; NOT NULL"
+    boolean legacy_conflict "boolean; NOT NULL"
+  }
+  src_course__donation_review {
+    bigint donation_review_id PK "bigint; NOT NULL"
+    bigint donation_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+    text reason "text; NULL"
+  }
+  src_course__donation_revision {
+    bigint donation_revision_id PK "bigint; NOT NULL"
+    bigint donation_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    date received_on "date; NOT NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ gross_amount "numeric(14,2); NOT NULL"
+    numeric_14_2_ fee_amount "numeric(14,2); NOT NULL"
+    text restriction_text "text; NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__gift_account_claim {
+    bigint claim_id PK "bigint; NOT NULL"
+    bigint donation_id FK "bigint; NOT NULL"
+    bigint verified_revision_id FK "bigint; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    bigint affiliation_id FK "bigint; NULL"
+    text token_hash "text; NOT NULL"
+    text verification_source "text; NOT NULL"
+    bigint issued_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone issued_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone claimed_at "timestamp with time zone; NULL"
+    timestamp_with_time_zone revoked_at "timestamp with time zone; NULL"
+    bigint revoked_by FK "bigint; NULL"
+  }
+  src_course__gift_receipt_reconciliation {
+    bigint receipt_key_id PK,FK "bigint; NOT NULL"
+    integer version_no PK "integer; NOT NULL"
+    bigint selected_donation_id FK "bigint; NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__consent {
+    bigint consent_id PK "bigint; NOT NULL"
+    text consent_ref "text; NOT NULL"
+    bigint subject_person_id FK "bigint; NOT NULL"
+    bigint given_by_person_id FK "bigint; NOT NULL"
+    boolean subject_was_minor "boolean; NOT NULL"
+    text guardian_relationship "text; NULL"
+    text scope "text; NOT NULL"
+    timestamp_with_time_zone granted_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone withdrawn_at "timestamp with time zone; NULL"
+  }
+  src_course__consent_evidence {
+    bigint consent_id PK,FK "bigint; NOT NULL"
+    bigint policy_version_id FK "bigint; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    boolean allows_story "boolean; NOT NULL"
+    boolean allows_media "boolean; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    bigint verified_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone verified_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__document {
+    bigint document_id PK "bigint; NOT NULL"
+    text document_ref "text; NOT NULL"
+    text title "text; NOT NULL"
+    text access_class "text; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+  }
+  src_course__document_text_evidence {
+    bigint document_version_id PK,FK "bigint; NOT NULL"
+    text excerpt "text; NOT NULL"
+  }
+  src_course__document_version {
+    bigint document_version_id PK "bigint; NOT NULL"
+    bigint document_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text object_key "text; NOT NULL"
+    text sha256 "text; NOT NULL"
+    text mime_type "text; NOT NULL"
+    bigint uploaded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone uploaded_at "timestamp with time zone; NOT NULL"
+    text correction_note "text; NULL"
+  }
+  src_course__field_consent {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    bigint consent_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__field_consent_decision {
+    bigint consent_id PK,FK "bigint; NOT NULL"
+    integer version_no PK,FK "integer; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewer FK "bigint; NOT NULL"
+    timestamp_with_time_zone checked_at "timestamp with time zone; NOT NULL"
+    text reason "text; NOT NULL"
+  }
+  src_course__field_consent_submission {
+    bigint consent_id PK,FK "bigint; NOT NULL"
+    integer version_no PK "integer; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NOT NULL"
+    date granted_on "date; NOT NULL"
+    text policy_label "text; NOT NULL"
+    bigint policy_version_id FK "bigint; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    boolean allows_story "boolean; NOT NULL"
+    boolean allows_media "boolean; NOT NULL"
+  }
+  src_course__field_count_context {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    bigint metric_definition_id FK "bigint; NOT NULL"
+    text source_reference "text; NOT NULL"
+    bigint evidence_version_id FK "bigint; NULL"
+  }
+  src_course__field_entry {
+    bigint field_entry_id PK "bigint; NOT NULL"
+    uuid client_uuid "uuid; NOT NULL"
+    text entry_ref "text; NOT NULL"
+    text entry_type "text; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone captured_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone synced_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__field_media {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    text caption "text; NULL"
+  }
+  src_course__field_photo_chunk {
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    integer start_offset PK "integer; NOT NULL"
+    bytea bytes "bytea; NOT NULL"
+  }
+  src_course__field_photo_transfer {
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    integer next_offset "integer; NOT NULL"
+    boolean complete "boolean; NOT NULL"
+    boolean no_people_declared "boolean; NOT NULL"
+  }
+  src_course__field_public_release {
+    bigint field_public_release_id PK "bigint; NOT NULL"
+    uuid release_ref "uuid; NOT NULL"
+    bigint field_revision_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone released_at "timestamp with time zone; NOT NULL"
+    text province_code "text; NULL"
+    text public_title "text; NULL"
+    text public_summary "text; NULL"
+    bigint media_asset_id FK "bigint; NULL"
+    text photo_description "text; NULL"
+    bigint report_revision_id FK "bigint; NULL"
+  }
+  src_course__field_review {
+    bigint field_review_id PK "bigint; NOT NULL"
+    bigint field_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+    text reason "text; NULL"
+  }
+  src_course__field_revision {
+    bigint field_revision_id PK "bigint; NOT NULL"
+    bigint field_entry_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint base_revision_id FK "bigint; NULL"
+    uuid client_operation_uuid "uuid; NOT NULL"
+    date occurred_on "date; NOT NULL"
+    numeric_10_7_ latitude "numeric(10,7); NULL"
+    numeric_10_7_ longitude "numeric(10,7); NULL"
+    text location_status "text; NOT NULL"
+    integer people_served_count "integer; NULL"
+    text story_text "text; NULL"
+    text note "text; NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__field_visit_duration {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    integer minutes "integer; NOT NULL"
+  }
+  src_course__media_archive_manifest {
+    text destination_hash PK "text; NOT NULL"
+    text kind PK "text; NOT NULL"
+    bigint source_id PK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text object_key "text; NOT NULL"
+    text object_version "text; NOT NULL"
+    integer byte_size "integer; NOT NULL"
+    text sha256 "text; NOT NULL"
+    timestamp_with_time_zone verified_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__media_archive_namespace {
+    boolean singleton PK "boolean; NOT NULL"
+    uuid namespace_id "uuid; NOT NULL"
+  }
+  src_course__media_asset {
+    bigint media_asset_id PK "bigint; NOT NULL"
+    text media_ref "text; NOT NULL"
+    text object_key "text; NOT NULL"
+    text sha256 "text; NOT NULL"
+    text mime_type "text; NOT NULL"
+    bigint byte_size "bigint; NOT NULL"
+    text alt_text "text; NOT NULL"
+    bigint uploaded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone uploaded_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone withdrawn_at "timestamp with time zone; NULL"
+  }
+  src_course__media_consent {
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    bigint consent_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__access_role {
+    text role_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  src_course__account {
+    bigint account_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    text auth_subject "text; NOT NULL"
+    text login_email "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone disabled_at "timestamp with time zone; NULL"
+    boolean field_only "boolean; NOT NULL"
+    integer staff_version "integer; NOT NULL"
+    text staff_enrollment "text; NOT NULL"
+  }
+  src_course__account_access_role {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text role_code PK,FK "text; NOT NULL"
+    timestamp_with_time_zone granted_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__affiliation {
+    bigint affiliation_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    bigint organization_id FK "bigint; NOT NULL"
+    text position_title "text; NOT NULL"
+    date started_on "date; NOT NULL"
+    date ended_on "date; NULL"
+    text verification_state "text; NOT NULL"
+    integer row_version "integer; NOT NULL"
+    bigint reviewed_by FK "bigint; NULL"
+    text verification_source "text; NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NULL"
+  }
+  src_course__android_pairing {
+    text verifier_hash PK "text; NOT NULL"
+    text code_hash "text; NOT NULL"
+    text approved_session FK "text; NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__currency {
+    text currency_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+    integer decimal_places "integer; NOT NULL"
+  }
+  src_course__inquiry_affiliation_context {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    bigint affiliation_id FK "bigint; NOT NULL"
+    bigint organization_id FK "bigint; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__inquiry_authentication {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+  }
+  src_course__inquiry_type {
+    text inquiry_type_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  src_course__local_credential {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text salt "text; NOT NULL"
+    text password_hash "text; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__local_mfa {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text sealed_secret "text; NOT NULL"
+    timestamp_with_time_zone enrolled_at "timestamp with time zone; NULL"
+    bigint last_counter "bigint; NULL"
+    text pending_session "text; NULL"
+    timestamp_with_time_zone pending_until "timestamp with time zone; NULL"
+  }
+  src_course__local_mfa_recovery {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text code_hash PK "text; NOT NULL"
+  }
+  src_course__local_signup {
+    text token_hash PK "text; NOT NULL"
+    text email "text; NOT NULL"
+    text name "text; NOT NULL"
+    text salt "text; NOT NULL"
+    text password_hash "text; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__oidc_attempt {
+    text state_hash PK "text; NOT NULL"
+    text browser_hash "text; NOT NULL"
+    text audience "text; NOT NULL"
+    text pkce_verifier "text; NOT NULL"
+    text nonce "text; NOT NULL"
+    text previous_session_hash "text; NULL"
+    text return_path "text; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__organization {
+    bigint organization_id PK "bigint; NOT NULL"
+    text organization_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text country_code "text; NULL"
+    text website "text; NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+  }
+  src_course__person {
+    bigint person_id PK "bigint; NOT NULL"
+    text person_ref "text; NOT NULL"
+    text full_name "text; NOT NULL"
+    text email "text; NULL"
+    text phone "text; NULL"
+    text country_code "text; NULL"
+    text region "text; NULL"
+    boolean is_minor "boolean; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    integer profile_version "integer; NOT NULL"
+  }
+  src_course__person_role {
+    bigint person_id PK,FK "bigint; NOT NULL"
+    text role_code PK "text; NOT NULL"
+    date since_on "date; NOT NULL"
+  }
+  src_course__pillar {
+    text pillar_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  src_course__provider_identity {
+    text issuer PK "text; NOT NULL"
+    text subject PK "text; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone native_mfa_verified_at "timestamp with time zone; NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__session {
+    bigint session_id PK "bigint; NOT NULL"
+    text session_hash "text; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone revoked_at "timestamp with time zone; NULL"
+    text authentication_method "text; NOT NULL"
+    boolean android_field_only "boolean; NOT NULL"
+  }
+  src_course__support_type {
+    text support_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  staff_auth__staff_account {
+    bigint id PK "bigint; NOT NULL"
+    text username "text; NOT NULL"
+    text display_name "text; NOT NULL"
+    text role "text; NOT NULL"
+    text password_hash "text; NOT NULL"
+    boolean active "boolean; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    bigint created_by FK "bigint; NULL"
+    timestamp_with_time_zone last_login_at "timestamp with time zone; NULL"
+  }
+  staff_auth__staff_cognito_flow {
+    text state_hash PK "text; NOT NULL"
+    text browser_hash "text; NOT NULL"
+    text nonce "text; NOT NULL"
+    text verifier "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+  }
+  staff_auth__staff_cognito_identity {
+    text issuer PK "text; NOT NULL"
+    text subject PK "text; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+  }
+  staff_auth__staff_session {
+    text token_hash PK "text; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    text csrf_token "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone last_seen_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+    text cognito_subject "text; NULL"
+    text cognito_issuer "text; NULL"
+  }
+  public__src_migration {
+    text name PK "text; NOT NULL"
+    text checksum "text; NOT NULL"
+    timestamp_with_time_zone applied_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__expenditure_decision {
+    bigint proposal_id PK,FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    text reason "text; NOT NULL"
+    bigint reviewer FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+    bigint verified_id FK "bigint; NULL"
+  }
+  src_course__expenditure_proposal {
+    bigint proposal_id PK "bigint; NOT NULL"
+    text source_system "text; NOT NULL"
+    text source_transaction_ref "text; NOT NULL"
+    bigint replaces_id FK "bigint; NULL"
+    bigint project_id FK "bigint; NOT NULL"
+    date paid_on "date; NOT NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+    text payee "text; NOT NULL"
+    text category "text; NOT NULL"
+    text description "text; NOT NULL"
+    text record_state "text; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__expenditure_record {
+    bigint expenditure_record_id PK "bigint; NOT NULL"
+    text source_system "text; NOT NULL"
+    text source_transaction_ref "text; NOT NULL"
+    integer revision_no "integer; NOT NULL"
+    bigint replaces_id FK "bigint; NULL"
+    bigint project_id FK "bigint; NOT NULL"
+    date paid_on "date; NOT NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+    text description "text; NOT NULL"
+    text record_state "text; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    bigint verified_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone verified_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__field_mfa_enrollment {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text sealed_secret "text; NOT NULL"
+    timestamp_with_time_zone enrolled_at "timestamp with time zone; NULL"
+    bigint last_counter "bigint; NULL"
+    text pending_session "text; NULL"
+    timestamp_with_time_zone pending_until "timestamp with time zone; NULL"
+  }
+  src_course__field_mfa_proof {
+    text session_hash PK "text; NOT NULL"
+    bigint account_id PK,FK "bigint; NOT NULL"
+    timestamp_with_time_zone verified_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone expires_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__field_mfa_recovery {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text code_hash PK "text; NOT NULL"
+  }
+  src_course__payroll_export_batch {
+    bigint payroll_export_batch_id PK "bigint; NOT NULL"
+    text batch_ref "text; NOT NULL"
+    bigint payroll_provider_id FK "bigint; NOT NULL"
+    date period_start "date; NOT NULL"
+    date period_end "date; NOT NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    text status "text; NOT NULL"
+    bigint replaces_batch_id FK "bigint; NULL"
+  }
+  src_course__payroll_export_item {
+    bigint payroll_export_batch_id PK,FK "bigint; NOT NULL"
+    bigint work_revision_id PK,FK "bigint; NOT NULL"
+    text external_employee_ref "text; NOT NULL"
+    text earning_code "text; NULL"
+  }
+  src_course__payroll_mapping {
+    bigint payroll_mapping_id PK "bigint; NOT NULL"
+    bigint employee_profile_id FK "bigint; NOT NULL"
+    bigint payroll_provider_id FK "bigint; NOT NULL"
+    text external_employee_ref "text; NOT NULL"
+  }
+  src_course__payroll_provider {
+    bigint payroll_provider_id PK "bigint; NOT NULL"
+    text provider_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text template_version "text; NULL"
+    timestamp_with_time_zone mapping_verified_at "timestamp with time zone; NULL"
+  }
+  src_course__public_ticker_gift {
+    bigint donation_id PK,FK "bigint; NOT NULL"
+    boolean included "boolean; NOT NULL"
+    bigint changed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone changed_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__public_ticker_inquiry_month {
+    date reporting_month PK "date; NOT NULL"
+    integer lower_bound "integer; NOT NULL"
+    bigint published_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone published_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__work_allocation {
+    bigint work_allocation_id PK "bigint; NOT NULL"
+    bigint work_revision_id FK "bigint; NOT NULL"
+    integer allocation_no "integer; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NOT NULL"
+    integer minutes "integer; NOT NULL"
+  }
+  src_course__work_log {
+    bigint work_log_id PK "bigint; NOT NULL"
+    text work_ref "text; NOT NULL"
+    bigint worker_person_id FK "bigint; NOT NULL"
+    bigint sponsoring_organization_id FK "bigint; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__work_review {
+    bigint work_review_id PK "bigint; NOT NULL"
+    bigint work_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+    text reason "text; NULL"
+  }
+  src_course__work_revision {
+    bigint work_revision_id PK "bigint; NOT NULL"
+    bigint work_log_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    uuid client_operation_uuid "uuid; NOT NULL"
+    date work_date "date; NOT NULL"
+    text work_class "text; NOT NULL"
+    integer actual_minutes "integer; NOT NULL"
+    text description "text; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone submitted_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__business {
+    bigint business_id PK "bigint; NOT NULL"
+    text business_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text activity "text; NOT NULL"
+    date started_on "date; NULL"
+    text public_location "text; NULL"
+    text self_sustaining_note "text; NULL"
+    text ownership_state "text; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+    integer row_version "integer; NOT NULL"
+  }
+  src_course__business_pillar {
+    bigint business_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__business_project {
+    bigint business_project_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    bigint project_id FK "bigint; NOT NULL"
+  }
+  src_course__business_report {
+    bigint business_report_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    date report_month "date; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__employee_profile {
+    bigint employee_profile_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    text employee_ref "text; NOT NULL"
+    text pay_basis "text; NOT NULL"
+    date active_from "date; NOT NULL"
+    date inactive_on "date; NULL"
+  }
+  src_course__participation_period {
+    bigint participation_period_id PK "bigint; NOT NULL"
+    bigint business_project_id FK "bigint; NOT NULL"
+    date started_on "date; NOT NULL"
+    date ended_on "date; NULL"
+  }
+  src_course__project {
+    bigint project_id PK "bigint; NOT NULL"
+    text project_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text description "text; NOT NULL"
+    text public_location "text; NULL"
+    text status "text; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+    integer row_version "integer; NOT NULL"
+  }
+  src_course__project_pillar {
+    bigint project_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__accountability_decision {
+    bigint material_id PK,FK "bigint; NOT NULL"
+    bigint revision_id FK "bigint; NOT NULL"
+    integer event_no PK "integer; NOT NULL"
+    text action "text; NOT NULL"
+    bigint reviewer FK "bigint; NOT NULL"
+    text reason "text; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__accountability_file {
+    bigint document_version_id PK,FK "bigint; NOT NULL"
+    bytea file_bytes "bytea; NOT NULL"
+  }
+  src_course__accountability_material {
+    bigint material_id PK "bigint; NOT NULL"
+    text kind "text; NOT NULL"
+    text category "text; NULL"
+    bigint document_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+  }
+  src_course__accountability_revision {
+    bigint revision_id PK "bigint; NOT NULL"
+    bigint material_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text title "text; NOT NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    bigint document_version_id FK "bigint; NULL"
+    bigint report_revision_id FK "bigint; NULL"
+    text activity "text; NULL"
+    date started_on "date; NULL"
+    text progress_definition "text; NULL"
+    text progress "text; NULL"
+    bigint evidence_version_id FK "bigint; NULL"
+  }
+  src_course__audit_event {
+    bigint audit_event_id PK "bigint; NOT NULL"
+    text event_ref "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NULL"
+    text action "text; NOT NULL"
+    text object_type "text; NOT NULL"
+    text object_ref "text; NOT NULL"
+    timestamp_with_time_zone occurred_at "timestamp with time zone; NOT NULL"
+    text summary "text; NOT NULL"
+  }
+  src_course__content_field_release {
+    bigint content_revision_id PK,FK "bigint; NOT NULL"
+    uuid release_ref PK,FK "uuid; NOT NULL"
+    text source_kind PK "text; NOT NULL"
+  }
+  src_course__content_media {
+    bigint content_revision_id PK,FK "bigint; NOT NULL"
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__content_page {
+    bigint content_page_id PK "bigint; NOT NULL"
+    text slug "text; NOT NULL"
+    text page_kind "text; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    timestamp_with_time_zone archived_at "timestamp with time zone; NULL"
+    text editor_key "text; NULL"
+    integer editor_version "integer; NOT NULL"
+    boolean editor_custom "boolean; NOT NULL"
+  }
+  src_course__content_revision {
+    bigint content_revision_id PK "bigint; NOT NULL"
+    bigint content_page_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text title "text; NOT NULL"
+    text body "text; NOT NULL"
+    bigint author_account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__content_source {
+    bigint content_revision_id PK,FK "bigint; NOT NULL"
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__editor_address {
+    text address PK "text; NOT NULL"
+    bigint content_page_id FK "bigint; NOT NULL"
+    boolean was_published "boolean; NOT NULL"
+  }
+  src_course__editor_library_image {
+    text image_key PK "text; NOT NULL"
+    timestamp_with_time_zone withdrawn_at "timestamp with time zone; NULL"
+  }
+  src_course__publication {
+    bigint publication_id PK "bigint; NOT NULL"
+    bigint content_revision_id FK "bigint; NOT NULL"
+    integer event_no "integer; NOT NULL"
+    text action "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamp_with_time_zone occurred_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__website_photo_practice {
+    text image_key PK,FK "text; NOT NULL"
+    text practice_ref "text; NOT NULL"
+    text simulated_status "text; NOT NULL"
+  }
+  src_course__website_photo_source {
+    text image_key PK "text; NOT NULL"
+    text sha256 "text; NOT NULL"
+    text git_commit "text; NOT NULL"
+    text imported_by "text; NOT NULL"
+    text source_name "text; NOT NULL"
+    text rights_basis "text; NOT NULL"
+    text reported_by "text; NULL"
+    date reported_on "date; NULL"
+    text photographer "text; NULL"
+    text license_name "text; NULL"
+    text source_url "text; NULL"
+    timestamp_with_time_zone withdrawn_at "timestamp with time zone; NULL"
+  }
+  src_course__annual_issue {
+    bigint annual_issue_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    date period_start "date; NOT NULL"
+    date period_end "date; NOT NULL"
+    integer issue_no "integer; NOT NULL"
+    timestamp_with_time_zone issued_at "timestamp with time zone; NOT NULL"
+    bigint issued_by FK "bigint; NOT NULL"
+    bigint supersedes_id FK "bigint; NULL"
+    bigint document_version_id FK "bigint; NOT NULL"
+    text issue_note "text; NULL"
+    text snapshot_sha256 "text; NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__annual_issue_month {
+    bigint annual_issue_id PK,FK "bigint; NOT NULL"
+    bigint report_revision_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__exchange_rate {
+    bigint exchange_rate_id PK "bigint; NOT NULL"
+    text from_currency FK "text; NOT NULL"
+    text to_currency FK "text; NOT NULL"
+    timestamp_with_time_zone effective_at "timestamp with time zone; NOT NULL"
+    text source "text; NOT NULL"
+    text rate_type "text; NOT NULL"
+    numeric_20_10_ rate "numeric(20,10); NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint previous_rate_id FK "bigint; NULL"
+    bigint recorded_by FK "bigint; NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NULL"
+    text source_note "text; NULL"
+  }
+  src_course__exchange_rate_display_event {
+    bigint display_event_id PK "bigint; NOT NULL"
+    bigint exchange_rate_id FK "bigint; NOT NULL"
+    text action "text; NOT NULL"
+    text published_source "text; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone recorded_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__metric_definition {
+    bigint metric_definition_id PK "bigint; NOT NULL"
+    text metric_code FK "text; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text definition_text "text; NOT NULL"
+  }
+  src_course__metric_type {
+    text metric_code PK "text; NOT NULL"
+    text unit "text; NOT NULL"
+    text aggregation_rule "text; NOT NULL"
+  }
+  src_course__report_conversion {
+    bigint report_conversion_id PK "bigint; NOT NULL"
+    bigint output_document_version_id FK "bigint; NOT NULL"
+    bigint report_revision_id FK "bigint; NOT NULL"
+    bigint exchange_rate_id FK "bigint; NOT NULL"
+    integer rounding_places "integer; NOT NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+  }
+  src_course__report_evidence {
+    bigint report_revision_id PK,FK "bigint; NOT NULL"
+    bigint document_version_id PK,FK "bigint; NOT NULL"
+  }
+  src_course__report_headcount_context {
+    bigint report_revision_id PK,FK "bigint; NOT NULL"
+    bigint metric_definition_id FK "bigint; NOT NULL"
+    text source_reference "text; NOT NULL"
+    bigint evidence_version_id FK "bigint; NULL"
+  }
+  src_course__report_review {
+    bigint report_review_id PK "bigint; NOT NULL"
+    bigint report_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone reviewed_at "timestamp with time zone; NOT NULL"
+    text reason "text; NULL"
+  }
+  src_course__report_revision {
+    bigint report_revision_id PK "bigint; NOT NULL"
+    bigint business_report_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint field_revision_id FK "bigint; NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ sales_amount "numeric(14,2); NULL"
+    numeric_14_2_ donation_amount "numeric(14,2); NULL"
+    numeric_14_2_ grant_amount "numeric(14,2); NULL"
+    integer paid_minutes "integer; NULL"
+    integer volunteer_minutes "integer; NULL"
+    integer employee_headcount "integer; NULL"
+    text hours_source "text; NOT NULL"
+    text source_reference "text; NULL"
+    text revenue_basis "text; NOT NULL"
+    bigint submitted_by FK "bigint; NOT NULL"
+    timestamp_with_time_zone submitted_at "timestamp with time zone; NULL"
+    timestamp_with_time_zone created_at "timestamp with time zone; NOT NULL"
+    boolean lock_anchor "boolean; NOT NULL"
+  }
+  src_course__ai_run ||--o{ src_course__ai_override : "R001 ai_run_id"
+  src_course__account ||--o{ src_course__ai_override : "R002 actor_account_id"
+  src_course__ai_source ||--o| src_course__ai_public_source : "R003 ai_run_id, field_revision_id"
+  src_course__field_public_release ||--o{ src_course__ai_public_source : "R004 release_ref"
+  src_course__account o|--o{ src_course__ai_run : "R005 created_by"
+  src_course__inquiry_revision o|--o{ src_course__ai_run : "R006 inquiry_revision_id"
+  src_course__account o|--o{ src_course__ai_run : "R007 reviewed_by"
+  src_course__ai_run ||--o{ src_course__ai_source : "R008 ai_run_id"
+  src_course__field_revision ||--o{ src_course__ai_source : "R009 field_revision_id"
+  src_course__communication_preference_event o|--o| src_course__communication_preference_event : "R010 previous_event_id"
+  src_course__document_version o|--o{ src_course__communication_preference_event : "R011 evidence_version_id"
+  src_course__account o|--o{ src_course__communication_preference_event : "R012 recorded_by"
+  src_course__mail_attempt o|--o| src_course__email_outbox : "R013 email_outbox_id, current_attempt"
+  src_course__inquiry o|--o{ src_course__email_outbox : "R014 inquiry_id"
+  src_course__ai_run o|--o{ src_course__email_outbox : "R015 ai_run_id"
+  src_course__person ||--o{ src_course__inquiry : "R016 submitter_person_id"
+  src_course__organization o|--o{ src_course__inquiry : "R017 acting_organization_id"
+  src_course__account o|--o{ src_course__inquiry : "R018 owner_account_id"
+  src_course__account o|--o{ src_course__inquiry_calendar : "R019 backup_account_id"
+  src_course__inquiry ||--o{ src_course__inquiry_contact : "R020 inquiry_id"
+  src_course__person ||--o{ src_course__inquiry_contact : "R021 person_id"
+  src_course__inquiry ||--o{ src_course__inquiry_note : "R022 inquiry_id"
+  src_course__account ||--o{ src_course__inquiry_note : "R023 author_account_id"
+  src_course__inquiry ||--o| src_course__inquiry_partnership : "R024 inquiry_id"
+  src_course__inquiry_partnership ||--o{ src_course__inquiry_partnership_answer : "R025 inquiry_id"
+  src_course__inquiry_revision ||--o{ src_course__inquiry_pillar : "R026 inquiry_revision_id"
+  src_course__pillar ||--o{ src_course__inquiry_pillar : "R027 pillar_code"
+  src_course__inquiry ||--o{ src_course__inquiry_revision : "R028 inquiry_id"
+  src_course__inquiry_type ||--o{ src_course__inquiry_revision : "R029 inquiry_type_code"
+  src_course__inquiry_type ||--o| src_course__inquiry_routing : "R030 inquiry_type_code"
+  src_course__account o|--o{ src_course__inquiry_routing : "R031 owner_account_id"
+  src_course__inquiry ||--o{ src_course__inquiry_status_event : "R032 inquiry_id"
+  src_course__account ||--o{ src_course__inquiry_status_event : "R033 actor_account_id"
+  src_course__inquiry_revision ||--o{ src_course__inquiry_support : "R034 inquiry_revision_id"
+  src_course__support_type ||--o{ src_course__inquiry_support : "R035 support_code"
+  src_course__email_outbox ||--o| src_course__local_mail_delivery : "R036 email_outbox_id"
+  src_course__account o|--o{ src_course__mail_attempt : "R037 approved_by"
+  src_course__email_outbox ||--o{ src_course__mail_attempt : "R038 email_outbox_id"
+  src_course__account o|--o{ src_course__mail_dispatch_event : "R039 actor_account_id"
+  src_course__mail_attempt o|--o{ src_course__mail_dispatch_event : "R040 email_outbox_id, attempt_ref"
+  src_course__email_outbox ||--o{ src_course__mail_dispatch_event : "R041 email_outbox_id"
+  src_course__inquiry ||--o| src_course__mentorship_interest : "R042 inquiry_id"
+  src_course__email_outbox ||--o| src_course__reviewed_mail_link : "R043 email_outbox_id"
+  src_course__organization ||--o{ src_course__donation : "R044 recipient_organization_id"
+  src_course__person o|--o{ src_course__donation : "R045 donor_person_id"
+  src_course__organization o|--o{ src_course__donation : "R046 donor_organization_id"
+  src_course__person o|--o{ src_course__donation : "R047 acting_person_id"
+  src_course__donation_revision ||--o{ src_course__donation_allocation : "R048 donation_revision_id"
+  src_course__project o|--o{ src_course__donation_allocation : "R049 project_id"
+  src_course__business o|--o{ src_course__donation_allocation : "R050 business_id"
+  src_course__pillar o|--o{ src_course__donation_allocation : "R051 pillar_code"
+  src_course__donation ||--o{ src_course__donation_event : "R052 donation_id"
+  src_course__document_version ||--o{ src_course__donation_event : "R053 evidence_version_id"
+  src_course__account ||--o{ src_course__donation_event : "R054 recorded_by"
+  src_course__donation_revision ||--o| src_course__donation_review : "R055 donation_revision_id"
+  src_course__account ||--o{ src_course__donation_review : "R056 reviewed_by"
+  src_course__donation ||--o{ src_course__donation_revision : "R057 donation_id"
+  src_course__currency ||--o{ src_course__donation_revision : "R058 currency_code"
+  src_course__document_version ||--o{ src_course__donation_revision : "R059 evidence_version_id"
+  src_course__account ||--o{ src_course__donation_revision : "R060 recorded_by"
+  src_course__account ||--o{ src_course__gift_account_claim : "R061 account_id"
+  src_course__affiliation o|--o{ src_course__gift_account_claim : "R062 affiliation_id"
+  src_course__donation ||--o{ src_course__gift_account_claim : "R063 donation_id"
+  src_course__account ||--o{ src_course__gift_account_claim : "R064 issued_by"
+  src_course__account o|--o{ src_course__gift_account_claim : "R065 revoked_by"
+  src_course__donation_revision ||--o{ src_course__gift_account_claim : "R066 verified_revision_id"
+  src_course__document_text_evidence ||--o{ src_course__gift_receipt_reconciliation : "R067 evidence_version_id"
+  src_course__donation_receipt_key ||--o{ src_course__gift_receipt_reconciliation : "R068 receipt_key_id"
+  src_course__account ||--o{ src_course__gift_receipt_reconciliation : "R069 reviewed_by"
+  src_course__donation o|--o{ src_course__gift_receipt_reconciliation : "R070 selected_donation_id"
+  src_course__person ||--o{ src_course__consent : "R071 subject_person_id"
+  src_course__person ||--o{ src_course__consent : "R072 given_by_person_id"
+  src_course__consent ||--o| src_course__consent_evidence : "R073 consent_id"
+  src_course__document_version ||--o{ src_course__consent_evidence : "R074 policy_version_id"
+  src_course__document_version ||--o{ src_course__consent_evidence : "R075 evidence_version_id"
+  src_course__account ||--o{ src_course__consent_evidence : "R076 recorded_by"
+  src_course__account ||--o{ src_course__consent_evidence : "R077 verified_by"
+  src_course__document_version ||--o| src_course__document_text_evidence : "R078 document_version_id"
+  src_course__document ||--o{ src_course__document_version : "R079 document_id"
+  src_course__account ||--o{ src_course__document_version : "R080 uploaded_by"
+  src_course__field_revision ||--o{ src_course__field_consent : "R081 field_revision_id"
+  src_course__consent ||--o{ src_course__field_consent : "R082 consent_id"
+  src_course__field_consent_submission ||--o| src_course__field_consent_decision : "R083 consent_id, version_no"
+  src_course__account ||--o{ src_course__field_consent_decision : "R084 reviewer"
+  src_course__consent ||--o{ src_course__field_consent_submission : "R085 consent_id"
+  src_course__document_text_evidence ||--o{ src_course__field_consent_submission : "R086 evidence_version_id"
+  src_course__document_text_evidence ||--o{ src_course__field_consent_submission : "R087 policy_version_id"
+  src_course__account ||--o{ src_course__field_consent_submission : "R088 recorded_by"
+  src_course__field_revision ||--o| src_course__field_count_context : "R089 field_revision_id"
+  src_course__metric_definition ||--o{ src_course__field_count_context : "R090 metric_definition_id"
+  src_course__document_version o|--o{ src_course__field_count_context : "R091 evidence_version_id"
+  src_course__project o|--o{ src_course__field_entry : "R092 project_id"
+  src_course__business o|--o{ src_course__field_entry : "R093 business_id"
+  src_course__pillar ||--o{ src_course__field_entry : "R094 pillar_code"
+  src_course__account ||--o{ src_course__field_entry : "R095 recorded_by"
+  src_course__project_pillar o|--o{ src_course__field_entry : "R096 project_id, pillar_code"
+  src_course__business_pillar o|--o{ src_course__field_entry : "R097 business_id, pillar_code"
+  src_course__field_revision ||--o{ src_course__field_media : "R098 field_revision_id"
+  src_course__media_asset ||--o{ src_course__field_media : "R099 media_asset_id"
+  src_course__field_photo_transfer ||--o{ src_course__field_photo_chunk : "R100 media_asset_id"
+  src_course__media_asset ||--o| src_course__field_photo_transfer : "R101 media_asset_id"
+  src_course__account ||--o{ src_course__field_public_release : "R102 actor_account_id"
+  src_course__field_revision ||--o{ src_course__field_public_release : "R103 field_revision_id"
+  src_course__media_asset o|--o{ src_course__field_public_release : "R104 media_asset_id"
+  src_course__report_revision o|--o{ src_course__field_public_release : "R105 report_revision_id"
+  src_course__field_revision ||--o| src_course__field_review : "R106 field_revision_id"
+  src_course__account ||--o{ src_course__field_review : "R107 reviewed_by"
+  src_course__field_entry ||--o{ src_course__field_revision : "R108 field_entry_id"
+  src_course__field_revision o|--o{ src_course__field_revision : "R109 base_revision_id"
+  src_course__account ||--o{ src_course__field_revision : "R110 created_by"
+  src_course__field_revision ||--o| src_course__field_visit_duration : "R111 field_revision_id"
+  src_course__account ||--o{ src_course__media_asset : "R112 uploaded_by"
+  src_course__media_asset ||--o{ src_course__media_consent : "R113 media_asset_id"
+  src_course__consent ||--o{ src_course__media_consent : "R114 consent_id"
+  src_course__person ||--o| src_course__account : "R115 person_id"
+  src_course__account ||--o{ src_course__account_access_role : "R116 account_id"
+  src_course__access_role ||--o{ src_course__account_access_role : "R117 role_code"
+  src_course__person ||--o{ src_course__affiliation : "R118 person_id"
+  src_course__organization ||--o{ src_course__affiliation : "R119 organization_id"
+  src_course__account o|--o{ src_course__affiliation : "R120 reviewed_by"
+  src_course__session o|--o{ src_course__android_pairing : "R121 approved_session"
+  src_course__account ||--o{ src_course__inquiry_affiliation_context : "R122 account_id"
+  src_course__affiliation ||--o{ src_course__inquiry_affiliation_context : "R123 affiliation_id"
+  src_course__inquiry ||--o| src_course__inquiry_affiliation_context : "R124 inquiry_id"
+  src_course__organization ||--o{ src_course__inquiry_affiliation_context : "R125 organization_id"
+  src_course__inquiry ||--o| src_course__inquiry_authentication : "R126 inquiry_id"
+  src_course__account ||--o{ src_course__inquiry_authentication : "R127 account_id"
+  src_course__account ||--o| src_course__local_credential : "R128 account_id"
+  src_course__local_credential ||--o| src_course__local_mfa : "R129 account_id"
+  src_course__local_mfa ||--o{ src_course__local_mfa_recovery : "R130 account_id"
+  src_course__person ||--o{ src_course__person_role : "R131 person_id"
+  src_course__account ||--o{ src_course__provider_identity : "R132 account_id"
+  src_course__account ||--o{ src_course__session : "R133 account_id"
+  staff_auth__staff_account o|--o{ staff_auth__staff_account : "R134 created_by"
+  staff_auth__staff_account ||--o{ staff_auth__staff_cognito_identity : "R135 account_id"
+  staff_auth__staff_account ||--o{ staff_auth__staff_session : "R136 account_id"
+  src_course__expenditure_proposal ||--o| src_course__expenditure_decision : "R137 proposal_id"
+  src_course__account ||--o{ src_course__expenditure_decision : "R138 reviewer"
+  src_course__expenditure_record o|--o| src_course__expenditure_decision : "R139 verified_id"
+  src_course__currency ||--o{ src_course__expenditure_proposal : "R140 currency_code"
+  src_course__document_text_evidence ||--o{ src_course__expenditure_proposal : "R141 evidence_version_id"
+  src_course__project ||--o{ src_course__expenditure_proposal : "R142 project_id"
+  src_course__account ||--o{ src_course__expenditure_proposal : "R143 recorded_by"
+  src_course__expenditure_record o|--o{ src_course__expenditure_proposal : "R144 replaces_id"
+  src_course__expenditure_record o|--o| src_course__expenditure_record : "R145 replaces_id"
+  src_course__project ||--o{ src_course__expenditure_record : "R146 project_id"
+  src_course__currency ||--o{ src_course__expenditure_record : "R147 currency_code"
+  src_course__document_version ||--o{ src_course__expenditure_record : "R148 evidence_version_id"
+  src_course__account ||--o{ src_course__expenditure_record : "R149 recorded_by"
+  src_course__account ||--o{ src_course__expenditure_record : "R150 verified_by"
+  src_course__account ||--o| src_course__field_mfa_enrollment : "R151 account_id"
+  src_course__field_mfa_enrollment ||--o{ src_course__field_mfa_proof : "R152 account_id"
+  src_course__field_mfa_enrollment ||--o{ src_course__field_mfa_recovery : "R153 account_id"
+  src_course__payroll_provider ||--o{ src_course__payroll_export_batch : "R154 payroll_provider_id"
+  src_course__account ||--o{ src_course__payroll_export_batch : "R155 created_by"
+  src_course__payroll_export_batch o|--o| src_course__payroll_export_batch : "R156 replaces_batch_id"
+  src_course__payroll_export_batch ||--o{ src_course__payroll_export_item : "R157 payroll_export_batch_id"
+  src_course__work_revision ||--o{ src_course__payroll_export_item : "R158 work_revision_id"
+  src_course__employee_profile ||--o{ src_course__payroll_mapping : "R159 employee_profile_id"
+  src_course__payroll_provider ||--o{ src_course__payroll_mapping : "R160 payroll_provider_id"
+  src_course__account ||--o{ src_course__public_ticker_gift : "R161 changed_by"
+  src_course__donation ||--o| src_course__public_ticker_gift : "R162 donation_id"
+  src_course__account ||--o{ src_course__public_ticker_inquiry_month : "R163 published_by"
+  src_course__work_revision ||--o{ src_course__work_allocation : "R164 work_revision_id"
+  src_course__project o|--o{ src_course__work_allocation : "R165 project_id"
+  src_course__business o|--o{ src_course__work_allocation : "R166 business_id"
+  src_course__pillar ||--o{ src_course__work_allocation : "R167 pillar_code"
+  src_course__project_pillar o|--o{ src_course__work_allocation : "R168 project_id, pillar_code"
+  src_course__business_pillar o|--o{ src_course__work_allocation : "R169 business_id, pillar_code"
+  src_course__person ||--o{ src_course__work_log : "R170 worker_person_id"
+  src_course__organization o|--o{ src_course__work_log : "R171 sponsoring_organization_id"
+  src_course__work_revision ||--o| src_course__work_review : "R172 work_revision_id"
+  src_course__account ||--o{ src_course__work_review : "R173 reviewed_by"
+  src_course__work_log ||--o{ src_course__work_revision : "R174 work_log_id"
+  src_course__account ||--o{ src_course__work_revision : "R175 recorded_by"
+  src_course__business ||--o{ src_course__business_pillar : "R176 business_id"
+  src_course__pillar ||--o{ src_course__business_pillar : "R177 pillar_code"
+  src_course__business ||--o{ src_course__business_project : "R178 business_id"
+  src_course__project ||--o{ src_course__business_project : "R179 project_id"
+  src_course__business ||--o{ src_course__business_report : "R180 business_id"
+  src_course__person ||--o| src_course__employee_profile : "R181 person_id"
+  src_course__business_project ||--o{ src_course__participation_period : "R182 business_project_id"
+  src_course__project ||--o{ src_course__project_pillar : "R183 project_id"
+  src_course__pillar ||--o{ src_course__project_pillar : "R184 pillar_code"
+  src_course__accountability_revision ||--o{ src_course__accountability_decision : "R185 material_id, revision_id"
+  src_course__account ||--o{ src_course__accountability_decision : "R186 reviewer"
+  src_course__document_version ||--o| src_course__accountability_file : "R187 document_version_id"
+  src_course__business o|--o| src_course__accountability_material : "R188 business_id"
+  src_course__document o|--o| src_course__accountability_material : "R189 document_id"
+  src_course__account ||--o{ src_course__accountability_revision : "R190 created_by"
+  src_course__accountability_file o|--o| src_course__accountability_revision : "R191 document_version_id"
+  src_course__document_text_evidence o|--o{ src_course__accountability_revision : "R192 evidence_version_id"
+  src_course__accountability_material ||--o{ src_course__accountability_revision : "R193 material_id"
+  src_course__report_revision o|--o{ src_course__accountability_revision : "R194 report_revision_id"
+  src_course__account o|--o{ src_course__audit_event : "R195 actor_account_id"
+  src_course__content_revision ||--o{ src_course__content_field_release : "R196 content_revision_id"
+  src_course__field_public_release ||--o{ src_course__content_field_release : "R197 release_ref"
+  src_course__content_revision ||--o{ src_course__content_media : "R198 content_revision_id"
+  src_course__media_asset ||--o{ src_course__content_media : "R199 media_asset_id"
+  src_course__content_page ||--o{ src_course__content_revision : "R200 content_page_id"
+  src_course__account ||--o{ src_course__content_revision : "R201 author_account_id"
+  src_course__content_revision ||--o{ src_course__content_source : "R202 content_revision_id"
+  src_course__field_revision ||--o{ src_course__content_source : "R203 field_revision_id"
+  src_course__content_page ||--o{ src_course__editor_address : "R204 content_page_id"
+  src_course__content_revision ||--o{ src_course__publication : "R205 content_revision_id"
+  src_course__account ||--o{ src_course__publication : "R206 actor_account_id"
+  src_course__website_photo_source ||--o| src_course__website_photo_practice : "R207 image_key"
+  src_course__business ||--o{ src_course__annual_issue : "R208 business_id"
+  src_course__account ||--o{ src_course__annual_issue : "R209 issued_by"
+  src_course__annual_issue o|--o{ src_course__annual_issue : "R210 supersedes_id"
+  src_course__document_version ||--o{ src_course__annual_issue : "R211 document_version_id"
+  src_course__annual_issue ||--o{ src_course__annual_issue_month : "R212 annual_issue_id"
+  src_course__report_revision ||--o{ src_course__annual_issue_month : "R213 report_revision_id"
+  src_course__currency ||--o{ src_course__exchange_rate : "R214 from_currency"
+  src_course__currency ||--o{ src_course__exchange_rate : "R215 to_currency"
+  src_course__exchange_rate o|--o| src_course__exchange_rate : "R216 previous_rate_id"
+  src_course__account o|--o{ src_course__exchange_rate : "R217 recorded_by"
+  src_course__exchange_rate ||--o{ src_course__exchange_rate_display_event : "R218 exchange_rate_id"
+  src_course__account ||--o{ src_course__exchange_rate_display_event : "R219 recorded_by"
+  src_course__metric_type ||--o{ src_course__metric_definition : "R220 metric_code"
+  src_course__document_version ||--o{ src_course__report_conversion : "R221 output_document_version_id"
+  src_course__report_revision ||--o{ src_course__report_conversion : "R222 report_revision_id"
+  src_course__exchange_rate ||--o{ src_course__report_conversion : "R223 exchange_rate_id"
+  src_course__account ||--o{ src_course__report_conversion : "R224 created_by"
+  src_course__report_revision ||--o{ src_course__report_evidence : "R225 report_revision_id"
+  src_course__document_version ||--o{ src_course__report_evidence : "R226 document_version_id"
+  src_course__report_revision ||--o| src_course__report_headcount_context : "R227 report_revision_id"
+  src_course__metric_definition ||--o{ src_course__report_headcount_context : "R228 metric_definition_id"
+  src_course__document_version o|--o{ src_course__report_headcount_context : "R229 evidence_version_id"
+  src_course__report_revision ||--o| src_course__report_review : "R230 report_revision_id"
+  src_course__account ||--o{ src_course__report_review : "R231 reviewed_by"
+  src_course__business_report ||--o{ src_course__report_revision : "R232 business_report_id"
+  src_course__field_revision o|--o| src_course__report_revision : "R233 field_revision_id"
+  src_course__currency ||--o{ src_course__report_revision : "R234 currency_code"
+  src_course__account ||--o{ src_course__report_revision : "R235 submitted_by"

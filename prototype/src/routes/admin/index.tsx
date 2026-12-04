@@ -17,7 +17,7 @@ import { BrandPage } from './BrandPage';
 import { Control, Title } from './shared';
 import './admin.css';
 import './workspace.css';
-import { authMessage, currentUser, logout, subscribeAuth } from '../../data/authApi';
+import { staffRoleLabel, authMessage, currentUser, logout, subscribeAuth } from '../../data/authApi';
 import { focusAdminHeading } from '../../app/focusAdminHeading';
 const navigation = [
   { label: 'Daily work', links: [['home', 'Home'], ['inquiries', 'Inquiries (Forms)'], ['email', 'Email'], ['field-review', 'Field review']] },
@@ -163,7 +163,7 @@ export function Admin({ route }: { route: Route }) {
     <dl className="admin-panel">
       <dt>Display name</dt><dd>{user.displayName || user.username}</dd>
       <dt>Username</dt><dd>{user.username}</dd>
-      <dt>Role</dt><dd>{user.role}</dd>
+      <dt>Role</dt><dd>{staffRoleLabel[user.role]}</dd>
     </dl>
     <button type="button" className="button-secondary account-signout" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
     {signOutError && <p role="alert">{signOutError}</p>}
@@ -193,16 +193,16 @@ export function Admin({ route }: { route: Route }) {
         )}</nav>
         {user && <div className="workspace-profile">
           <strong>{user.displayName || user.username}</strong>
-          <span>{user.role}</span>
+          <span>{staffRoleLabel[user.role]}</span>
           <button type="button" className="button-secondary" disabled={signingOut} onClick={signOut}>Sign out</button>
           {signOutError && <p role="alert">{signOutError}</p>}
         </div>}
         {!user && <details className="workspace-demo-controls" open>
           <summary>Demo controls</summary>
           <Control label="View as"><select value={state.role} onChange={e => updateDemo(old => ({ ...old, role: e.target.value as DemoRole }))}>
-            {roles.map(role => <option key={role}>{role}</option>)}
+            {roles.map(role => <option key={role} value={role}>{staffRoleLabel[role]}</option>)}
           </select></Control>
-          <p>Illustration only — not access control.</p><p role="status">Viewing as {state.role} (demo).</p>
+          <p>Illustration only — not access control.</p><p role="status">Viewing as {staffRoleLabel[state.role]} (demo).</p>
         </details>}
       </div>
     </aside>

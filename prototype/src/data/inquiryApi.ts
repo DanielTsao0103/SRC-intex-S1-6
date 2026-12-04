@@ -33,6 +33,8 @@ export interface StaffInquiry extends RelatedInquiry {
   messages?: { kind: string; status: string }[];
   related?: { total: number; items: RelatedInquiry[] };
   responseRecordedAt?: string | null;
+  limited?: boolean;
+  confirmationStatus?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
   notes?: { number: number; actor: string; at: string; text: string }[];
   contacts?: (ContactDetails & { id: string; archived: boolean })[];
@@ -44,6 +46,16 @@ function isInquiryReference(value: unknown): value is RelatedInquiry {
     typeof value.received === 'string' && Number.isFinite(Date.parse(value.received));
 }
 function decodeItem(value: unknown): StaffInquiry {
+  if (isRecord(value) && Object.hasOwn(value, 'confirmationStatus') && !Object.hasOwn(value, 'type')) {
+    const { id, name, received, confirmationStatus, responseRecordedAt } = value;
+    if (typeof id !== 'string' || typeof name !== 'string' || typeof received !== 'string' || !Number.isFinite(Date.parse(received)) ||
+        !(confirmationStatus === null || typeof confirmationStatus === 'string') ||
+        !(responseRecordedAt === null || (typeof responseRecordedAt === 'string' && Number.isFinite(Date.parse(responseRecordedAt))))) {
+      throw new Error('Invalid inquiry summary.');
+    }
+    return { id, name, received, confirmationStatus, responseRecordedAt, limited: true,
+      type: 'other', status: 'New', archived: false, owner: '', overdue: false, pillars: [] };
+  }
   if (!isRecord(value) || !isInquiryReference(value) || typeof value.name !== 'string' || typeof value.owner !== 'string' ||
       typeof value.overdue !== 'boolean' || !Array.isArray(value.pillars) ||
       !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
