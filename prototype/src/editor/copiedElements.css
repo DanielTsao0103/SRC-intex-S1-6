@@ -45,3 +45,7 @@ html:has(.cms-section[data-bleed]), body:has(.cms-section[data-bleed]) { overflo
   html body .public-site .island-hero .action-row { display: flex !important; flex-wrap: wrap !important; justify-content: center; gap: 12px !important; }
   html body .public-site .island-hero .action-row > * { translate: none !important; position: static !important; margin: 0 !important; max-width: 100% !important; }
 }
+/* Wide screens: text in a card that has an added photo beside it stops before the photo instead of running under it. */
+@media (min-width: 1101px) {
+  html body .public-site .cms-section[data-overlay] .story-feature > * { max-width: min(100%, 55%) !important; }
+}
