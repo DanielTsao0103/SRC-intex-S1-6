@@ -3150,3 +3150,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:06:09Z-daniel-field-android-7
 
 **Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:08:31Z-daniel-field-android-8
+
+**Daniel’s report · Codex · main.** Android Test 8 automatic delivery passed as reported. All offline-queued entries sent on reconnect. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to compare each submitted version with Staff review for duplicates, completeness and absence of draft-only entries. No production records inspected or changed by Codex. Documentation only. Checked diff and links.
