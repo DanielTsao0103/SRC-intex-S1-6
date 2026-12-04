@@ -97,8 +97,16 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
   assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7', totalServices: '18', asOf: '2026-11-30', sample: false });
-  assert.deepEqual(results.provinces, [{ province: 'SB-GU', reports: 10, services: '18' }]);
+  assert.deepEqual(results.provinces, [{ province: 'SB-GU', reports: 10, services: '18', programs: ['EDU', 'JOB'] }]);
   assert.equal(results.reportCount, 10);
+  const services = await (await call('GET', '/public/field/results?pillar=EDU,JOB&entryType=people_served')).json();
+  assert.equal(services.reportCount, 3);
+  assert.equal(services.serviceInstances, 18);
+  assert.deepEqual(services.provinces[0].programs, ['EDU']);
+  assert.equal(services.hasEmployeeObservations, false);
+  assert.deepEqual(services.monthly, []);
+  await call('GET', '/public/field/results?entryType=invalid', {}, undefined, 422);
+  await call('GET', '/public/field/results?pillar=EDU,invalid', {}, undefined, 422);
   assert.equal(results.sample, false);
   await call('GET', '/public/field/program-figures?pillar=EDU', {}, undefined, 422);
   const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.equal(education.hasServiceObservations,true);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
@@ -171,7 +179,7 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.equal(all.truncated, true);
   assert.equal(all.entries.length, 100);
   assert.ok(all.entries.every(entry => entry.province === 'SB-GU'));
-  assert.deepEqual(all.provinces.find(row => row.province === 'SB-ML'), { province: 'SB-ML', reports: 1, services: '0' });
+  assert.deepEqual(all.provinces.find(row => row.province === 'SB-ML'), { province: 'SB-ML', reports: 1, services: '0', programs: ['EDU'] });
   assert.equal(all.serviceInstances, 116);
   assert.equal((await programFigures()).totalServices, '116');
 

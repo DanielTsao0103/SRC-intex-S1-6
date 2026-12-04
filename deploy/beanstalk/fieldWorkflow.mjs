@@ -11,7 +11,7 @@ const latestReleasedHeadcounts = `
   JOIN src_course.current_field_releases c ON c.report_revision_id=v.report_revision_id
   JOIN src_course.field_entry e ON e.field_entry_id=c.field_entry_id
   WHERE q.decision='approved' AND e.entry_ref LIKE 'field-v2:%'
-    AND ($1::text IS NULL OR c.pillar_code=$1)
+    AND ($1::text[] IS NULL OR c.pillar_code=ANY($1))
     AND ($2::text IS NULL OR c.province_code=$2)
   ORDER BY b.business_id, b.report_month DESC, v.version_no DESC`;
 async function receipt(query,scope,key) { return (await query('SELECT result,fingerprint FROM src_course.request_receipt WHERE scope=$1 AND request_key=$2',[scope,key])).rows[0]; }
@@ -331,27 +331,32 @@ export function registerFieldWorkflow(router,auth,database,context) {
         sum(service_count)::text AS "totalServices",
         coalesce((SELECT sum(employee_headcount) FROM jobs), sum(example_employees))::text AS "paidEmployees",
         max(occurred_on)::text AS "asOf", coalesce(bool_or(sample),false) AS sample
-      FROM src_course.public_impact_report WHERE NOT sample OR $3`, ['JOB', null, req.query.preview === '1']);
+      FROM src_course.public_impact_report WHERE NOT sample OR $3`, [['JOB'], null, req.query.preview === '1']);
     res.set('Cache-Control', 'no-store').json({ data });
   }));
 
   router.get('/public/field/results', feature(async (req, res) => {
-    const pillar = req.query.pillar ?? null;
+    const type = req.query.entryType ?? null;
+    insist(type === null || ['people_served','visit','business_metrics','story'].includes(type), 'invalid_filter');
+    insist(req.query.pillar === undefined || typeof req.query.pillar === 'string', 'invalid_filter');
+    const pillars = req.query.pillar?.split(',') ?? null;
     const province = req.query.province ?? null;
-    insist(pillar === null || ['EDU','BASIC','JOB'].includes(pillar), 'invalid_filter');
+    insist(pillars === null || (pillars.length <= 3 && pillars.every(key => ['EDU','BASIC','JOB'].includes(key))), 'invalid_filter');
     insist(province === null || ['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(province), 'invalid_filter');
     insist(req.query.preview === undefined || req.query.preview === '1', 'invalid_filter');
-    const filters = [pillar, province];
+    const filters = [pillars, province];
+    const showBusinesses = type === null || type === 'business_metrics';
     const result = await database.transaction(async query => {
       await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
       // Group before paging the details so an older province remains on the map.
       const { rows: [summary] } = await query(`
         WITH reports AS (
           SELECT * FROM src_course.public_impact_report
-          WHERE ($1::text IS NULL OR pillar_code=$1) AND ($2::text IS NULL OR province_code=$2)
-            AND (NOT sample OR $3)
+          WHERE ($1::text[] IS NULL OR pillar_code=ANY($1)) AND ($2::text IS NULL OR province_code=$2)
+            AND (NOT sample OR $3) AND ($4::text IS NULL OR entry_type=$4)
         ), provinces AS (
-          SELECT province_code AS province, count(*)::int AS reports, sum(service_count)::text AS services
+          SELECT province_code AS province, count(*)::int AS reports, sum(service_count)::text AS services,
+            array_agg(DISTINCT pillar_code ORDER BY pillar_code) AS programs
           FROM reports GROUP BY province_code
         ), details AS (
           SELECT id, title, summary, province_code AS province, pillar_code AS pillar,
@@ -364,16 +369,16 @@ export function registerFieldWorkflow(router,auth,database,context) {
           sum(example_employees)::text AS "exampleEmployees",
           coalesce((SELECT jsonb_agg(p ORDER BY province) FROM provinces p),'[]') AS provinces,
           coalesce((SELECT jsonb_agg(d ORDER BY "releasedAt" DESC, date DESC, id) FROM details d),'[]') AS entries
-        FROM reports`, [...filters, req.query.preview === '1']);
-      const {rows:business}=await query(`SELECT b.business_id::text AS "businessId",b.name,r.report_month::text AS month,v.currency_code AS currency,v.sales_amount::text AS revenue,v.employee_headcount AS employees,v.paid_minutes AS "paidMinutes",v.volunteer_minutes AS "volunteerMinutes",v.revenue_basis AS basis,v.field_revision_id::text AS "revisionId",c.pillar_code AS pillar,c.province_code AS province
+        FROM reports`, [...filters, req.query.preview === '1', type]);
+      const {rows:business}=showBusinesses ? await query(`SELECT b.business_id::text AS "businessId",b.name,r.report_month::text AS month,v.currency_code AS currency,v.sales_amount::text AS revenue,v.employee_headcount AS employees,v.paid_minutes AS "paidMinutes",v.volunteer_minutes AS "volunteerMinutes",v.revenue_basis AS basis,v.field_revision_id::text AS "revisionId",c.pillar_code AS pillar,c.province_code AS province
         FROM src_course.business_report r JOIN src_course.report_revision v USING(business_report_id) JOIN src_course.report_review q USING(report_revision_id) JOIN src_course.business b USING(business_id) JOIN src_course.current_field_releases c ON c.report_revision_id=v.report_revision_id JOIN src_course.field_entry e ON e.field_entry_id=c.field_entry_id
-        WHERE q.decision='approved' AND v.report_revision_id IN(SELECT report_revision_id FROM src_course.current_field_releases) AND b.archived_at IS NULL AND e.entry_ref LIKE 'field-v2:%' AND ($1::text IS NULL OR c.pillar_code=$1) AND ($2::text IS NULL OR c.province_code=$2)
-        ORDER BY r.report_month DESC,v.version_no DESC LIMIT 101`,filters);
+        WHERE q.decision='approved' AND v.report_revision_id IN(SELECT report_revision_id FROM src_course.current_field_releases) AND b.archived_at IS NULL AND e.entry_ref LIKE 'field-v2:%' AND ($1::text[] IS NULL OR c.pillar_code=ANY($1)) AND ($2::text IS NULL OR c.province_code=$2)
+        ORDER BY r.report_month DESC,v.version_no DESC LIMIT 101`,filters) : { rows: [] };
       // Deduplicate business-month facts, then choose the latest month per business for paid headcount.
       const monthly=[...new Map(business.slice(0, 100).map(row=>[row.businessId+':'+row.month,row]).reverse()).values()];
-      const { rows: [headcount] } = await query(`
+      const { rows: [headcount] } = showBusinesses ? await query(`
         WITH latest AS (${latestReleasedHeadcounts})
-        SELECT sum(employee_headcount)::text AS employees FROM latest`, filters);
+        SELECT sum(employee_headcount)::text AS employees FROM latest`, filters) : { rows: [{ employees: null }] };
       const exact = value => Number.isSafeInteger(Number(value)) ? Number(value) : value;
       const { services, exampleEmployees, ...publicSummary } = summary;
       const employees = headcount.employees ?? exampleEmployees;

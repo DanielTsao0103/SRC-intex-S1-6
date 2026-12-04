@@ -2,12 +2,13 @@ import { liveInquiries } from '../../data/inquiryApi';
 import { NEEDED, Marked } from '../../components/Needed';
 import type {ReactNode} from 'react';
 import {PublicResults as LiveFieldResults} from '../../field/complete/PublicResults';
-const liveResults=(pillar?:string)=>import.meta.env.VITE_REQUIRE_STAFF_LOGIN!=='false'?<LiveFieldResults pillar={pillar}/>:null;
+const liveResults=(pillar:string)=>import.meta.env.VITE_REQUIRE_STAFF_LOGIN!=='false'?<LiveFieldResults pillar={pillar}/>:null;
 import {EditableElement,EditableImage,MediaCredit} from '../../editor/PageComposer';
 import { Landscape } from '../../components/Landscape';
 import { pillars } from '../../fixtures/public';
 import { UniversityBoard } from '../../components/UniversityBoard';
 import { ImpactDashboard } from '../../components/ImpactDashboard';
+import { ReportDashboard } from '../../components/ReportDashboard';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import { hostedEditor } from '../../editor/hosted';
 import { giving } from '../../config/donations';
@@ -55,7 +56,7 @@ function Facts({ title, items, tint, editId, photo }: FactCards) {
 }
 type HistoricalFigure = { metric: string; amount: number; lowerBound: boolean; month: string; source: string };
 const historicalLabels: Record<string, string> = {
-  school_fees: 'children and youth supported with school fees',
+  school_fees: 'children and youth in school through school fees',
   wash_stations: 'WASH stations built',
   safe_water: 'people with safe water and sanitation',
   food_support: 'widows and single mothers receiving food support',
@@ -64,10 +65,11 @@ const historicalLabels: Record<string, string> = {
 };
 
 function ProgramHistory({ metrics }: { metrics?: string[] }) {
-  const { data, failed, retry } = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 60_000, hostedEditor);
+  const { data, failed, retry } = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 60_000, hostedEditor || (!metrics && import.meta.env.VITE_REQUIRE_STAFF_LOGIN !== 'false'));
   if (failed) return <button type="button" onClick={retry}>Retry loading historical figures</button>;
   const figures = data?.filter(row => historicalLabels[row.metric] && (!metrics || metrics.includes(row.metric)));
   if (!figures?.length) return null;
+  if (!metrics) return <HeadlineResults figures={figures} />;
   return <details className="story-block story-tint-blue program-history">
     <summary>Historical program figures</summary>
     <div className="story-results">{figures.map(row => <div key={row.metric}>
@@ -77,10 +79,40 @@ function ProgramHistory({ metrics }: { metrics?: string[] }) {
     </div>)}</div>
   </details>;
 }
+
+function HeadlineResults({ figures }: { figures: HistoricalFigure[] }) {
+  const byMetric = new Map(figures.map(row => [row.metric, row]));
+  const water = byMetric.get('safe_water');
+  const stations = byMetric.get('wash_stations');
+  // Ivy's water card combines two measures only when they describe the same period.
+  const combineWater = water && stations && water.month === stations.month && water.source === stations.source;
+  const order = ['school_fees', 'wash_stations', 'local_employees', 'food_support', 'microloans'];
+  if (!combineWater) order.push('safe_water');
+  const sharedDate = figures.every(row => row.month === figures[0].month && row.source === figures[0].source);
+  const amount = (row: HistoricalFigure) => row.amount.toLocaleString('en') + (row.lowerBound ? '+' : '');
+  const caption = (row: HistoricalFigure) => {
+    const month = new Date(row.month + '-01T00:00:00Z').toLocaleDateString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return `As of ${month} · Source: ${row.source}`;
+  };
+  return <section className="story-block story-tint-blue">
+    <h2>Headline results</h2>
+    <div className="story-results">{order.map(metric => {
+      const row = byMetric.get(metric);
+      if (!row) return null;
+      return <div key={metric}>
+        <strong>{amount(row)}</strong>
+        <span>{metric === 'wash_stations' && combineWater
+          ? `WASH stations built, serving ${amount(water)} people` : historicalLabels[metric]}</span>
+        {!sharedDate && <span>{caption(row)}</span>}
+      </div>;
+    })}</div>
+    {sharedDate && <p className="story-caption">{caption(figures[0])}</p>}
+  </section>;
+}
 const contactDetails=<address className="story-contact-details"><strong>Solomon Rise and Care Association</strong><br/>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands<br/>Postal address: PO Box 739, Honiara, Solomon Islands<br/>Phone: <a href="tel:+6777150132">+677 715 0132</a> or <a href="tel:+6777566868">+677 756 6868</a><br/>Email: <a href="mailto:solomonriseandcare@gmail.com">solomonriseandcare@gmail.com</a></address>;
 function ImpactMap() {
-  return <section className="impact-map" id="impact-map" aria-labelledby="impact-map-heading"><h2 id="impact-map-heading">Impact map</h2><p>Explore reports by province. Locations are approximate to protect the people involved.</p>
-    {import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? <ImpactDashboard/> : liveResults()}</section>;
+  return <section className="impact-map" id="impact-map" aria-labelledby="impact-map-heading"><h2 id="impact-map-heading">Impact map</h2><p>Explore SR&amp;C projects and businesses across the Solomon Islands. The map shows approximate locations by province.</p>
+    {import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? <ImpactDashboard/> : <ReportDashboard/>}</section>;
 }
 export function About() {
   return <article className="story-page"><Lead id="about-heading" kicker="About SR&C" title="Uplifting families in the Solomon Islands."><EditableElement id="about-introduction" as="p">Solomon Rise and Care Association (SR&amp;C) is a non-profit charitable association based in Honiara. Our vision is to bridge the gap between need and opportunity, empowering lives of dignity, faith and self-reliance. Our motto is “Rising Together, Caring Forever.”</EditableElement></Lead>
@@ -136,7 +168,7 @@ export function StaticPage({ path }: { path: string }) {
     {liveResults('JOB')}<ProgramHistory metrics={['microloans']} />
     <section className="story-block"><EditableElement id="businesses-pilots" as="h2">The pilots</EditableElement><div className="story-card-grid story-card-grid-wide">{[['Café and shave ice shop','Pilot 1 · six months · planned','Led by the SR&C women’s team. The team is looking for a location outside the hotels, such as Pematina Plaza or the port. Rent quotes and a forecast are in progress.'],['Farming and gardens','Pilot 2 · six months · planned','Raising chickens, pigs and crops to sell in local markets. Poultry demand is high: one supplier imports all the day-old chicks.'],['HER Project, with World Vision','Possible pilot · not confirmed','Women make and sell reusable sanitary pads, paired with menstrual health education for girls in Makira Province.']].map(([name,status,copy])=><article className="story-card" key={name}><h3>{name}</h3><p>{copy}</p><p className="story-card-status">{status}</p></article>)}</div></section>
     <div className="story-action-row"><EditableElement id="business-inquiry-action" as="a" className="pill pill-dark" href="#/inquiry?type=business">Talk to us about a business partnership <span aria-hidden="true">↗</span></EditableElement></div></article>;
-  if (path === '/impact') return <article className="story-page"><Lead id="impact-heading" kicker="Impact & accountability" title="Where the money goes."><p>SR&amp;C reports how it receives and uses funds, and what that work delivers.</p></Lead><ImpactMap/><ProgramHistory/><ol className="story-flow">{[['Received','Funding comes primarily from the Lindley family in the United States, supplemented by other donors and potential Church grants.'],['Used','SR&C uses cash-based accounting. Every expenditure is reviewed and approved to ensure responsible stewardship.'],['Reported','Monthly reports go to donors and authorities.'],['Decided','A committee guides decisions in consultation with donors and partners.']].map(([title,copy],i)=><li key={title}><span>0{i+1}</span><h2>{title}</h2><p>{copy}</p></li>)}</ol><section className="story-feature"><h2>What comes next</h2><p>SR&amp;C will continue to operate as a non-profit, with all resources directed to humanitarian and educational support. Plans include expanding educational sponsorships to more families, increasing water and sanitation projects in rural areas, and establishing sustainable funding mechanisms for long-term impact.</p></section><a className="text-link" href="#/work-with-us">Support the mission <span aria-hidden="true">↗</span></a></article>;
+  if (path === '/impact') return <article className="story-page"><Lead id="impact-heading" kicker="Impact & accountability" title="Where the money goes."><p>SR&amp;C reports how it receives and uses funds, and what that work delivers.</p></Lead><ProgramHistory/><ol className="story-flow">{[['Received','Funding comes primarily from the Lindley family in the United States, supplemented by other donors and potential Church grants.'],['Used','SR&C uses cash-based accounting. Every expenditure is reviewed and approved to ensure responsible stewardship.'],['Reported','Monthly reports go to donors and authorities.'],['Decided','A committee guides decisions in consultation with donors and partners.']].map(([title,copy],i)=><li key={title}><span>0{i+1}</span><h2>{title}</h2><p>{copy}</p></li>)}</ol><ImpactMap/><section className="story-feature"><h2>What comes next</h2><p>SR&amp;C will continue to operate as a non-profit, with all resources directed to humanitarian and educational support. Plans include expanding educational sponsorships to more families, increasing water and sanitation projects in rural areas, and establishing sustainable funding mechanisms for long-term impact.</p></section><a className="text-link" href="#/work-with-us">Support the mission <span aria-hidden="true">↗</span></a></article>;
   if (path === '/mission-video') return <article className="story-page"><Lead id="mission-video-heading" kicker="People behind the purpose" title="Our story, in their words."><EditableElement id="mission-video-intro" as="p">A future film about community, learning and possibility—created with the people whose experiences it shares.</EditableElement></Lead><section className="story-video"><EditableImage fallback="palm-island"><Landscape image="palm-island" editable/></EditableImage><span>Mission film / in planning</span><EditableElement id="mission-video-title" as="h2">Every story starts<br/>with listening.</EditableElement><p>The mission video has not been produced yet. This is its future home, with captions and a transcript planned from the start.</p></section><p className="story-caption"><MediaCredit fallback="palm-island">Marovo Lagoon · Xplore Dive · CC BY 2.0.</MediaCredit> Landscape preview; no film is available to play.</p><div className="story-action-row"><EditableElement id="mission-about-action" as="a" className="pill pill-dark" href="#/about">Get to know the mission <span aria-hidden="true">↗</span></EditableElement></div></article>;
   if (path === '/mentorship') return <article className="story-page"><Lead id="mentorship-heading" kicker="Mentoring" title="Mentoring helps students keep going."><p>Mentoring is part of SR&amp;C’s education work. It encourages both academic success and spiritual growth for the children and youth we support.</p></Lead><section className="story-feature"><h2>Volunteer and mentor roles</h2><p>You can tell us about your skills and available time, and the team will reply.</p><div className="story-action-row"><a className="pill pill-dark" href="#/inquiry?type=volunteer%2Fmentor">Share your mentoring interest <span aria-hidden="true">↗</span></a><a className="text-link" href="#/volunteer">Explore volunteering <span aria-hidden="true">→</span></a></div></section></article>;
   if (path === '/privacy') return <article className="story-page"><Lead id="privacy-heading" kicker="Privacy" title="Your information deserves care."><p>How Solomon Rise and Care Association (SR&amp;C) collects, uses and protects personal information. Last updated December 2026.</p></Lead>
