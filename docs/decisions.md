@@ -1099,3 +1099,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 — Field release authorization
 
 **Confirmed decision.** Daniel authorized deploying the tested Field fixes with Settings and immediate review selection retained. [Release evidence](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) supersedes the draft hold. Physical Android acceptance remains open.
+
+## December 4 UTC — Field project list freshness
+
+**Assistant implementation.** Reuse the verified project list at unlock and refresh it after reconnect or on request. Keep pillar choices tied to the selected record per the [entry contract](INTEX_Team_1-06_PRD.html#requirements). Never create synthetic live choices to fill a dropdown.
