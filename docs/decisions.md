@@ -1,5 +1,9 @@
 # Decision register
 
+## Mobile menu release completed · December 4 UTC
+
+**Verified result.** Daniel authorized the release after the QA-only hold. PR #122 is merged and its AWS release passed. Live Chromium/WebKit checks confirmed the dropdown clears the body-portaled logo and retains scrollable full-size items. Trello synchronization is verified; the prior block is resolved. No requirement, database or infrastructure change. [Release evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 **Confirmed decision · December 4 UTC.** Daniel requested finishing the Field test sequence before changing the People served validation message. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
 
 ## Mobile menu release authorization

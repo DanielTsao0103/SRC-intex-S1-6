@@ -1,5 +1,21 @@
 # Mobile homepage and navigation QA
 
+## Deployed and verified on AWS
+
+Daniel authorized Trello, merge and deployment after the initial QA-only hold. [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122) merged at `a989ab26506d22f4381e681662e024ea44f933fd` on December 4 at 05:34:56 UTC (December 3 Mountain time). The final candidate incorporated the concurrent team phone-layout work and passed all four PR gates. [Release 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) passed all four build/test gates and deployed `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1` to **intex-web**, **us-west-1**, completing at 05:44:04 UTC. No database migration or production content change.
+
+**Verified health.** The workflow confirmed the exact version and two Ready/Green checks with database and staff readiness at 05:43:49 and 05:44:00 UTC. A separate AWS plugin read confirmed the same version, Ready/Green and expected account `754947719325`. The existing policy remained RollingWithAdditionalBatch, Fixed/1, `/health/ready`, minimum 1 and maximum 2. No infrastructure setting was changed by this task.
+
+**Verified live browsers.** Normal signed-out visitor requests, without replacing API responses, passed all 16 Chromium/WebKit viewport combinations at four scroll positions and all 40 public-page/browser/width checks. Open-menu hit targets, at least 44 px menu-item heights, bounded scrolling, header actions, Escape/focus return, Our work dialog and About navigation passed. The animated logo no longer covers the dropdown. Screenshots and JSON results are in `output/mobile-homepage-release-2026-12-03/` on Daniel's Mac. Physical-phone, screen-reader, complete WCAG, Lighthouse and slow-3G certification remain outside this focused check.
+
+**Availability evidence.** From 05:27:44.877 to 05:44:15.136 UTC, monitoring recorded 1,476 HTTP samples and 172 fresh-browser donor-navigation rounds with zero sampled failures or HTTP 502s. This wider window includes earlier queued team releases. From this release's upload start at 05:37:14 UTC through the monitor's end, 633 HTTP samples and 74 browser rounds passed. These are sampled observations, not a claim of continuous zero downtime. The transient Red period ended in the verified Green readings above.
+
+**Trello synchronized.** Confirmed Daniel owns [QA card #76](https://trello.com/c/7wWd6kNf). Saved the pre-release results and a final live-release comment; Trello confirmed both saves. Kept its existing membership and Accepted by Product Owner list. The historical unsynced note below is resolved.
+
+**Rollback reference.** The release preflight recorded `gh-43964edc305620036c9a51c3d7b1a4fdaa17cd49-47273340624-1`. If a regression requires rollback, first check for intervening releases, redeploy the appropriate previously verified version through the normal operator workflow, then repeat readiness and mobile checks. No rollback was performed.
+
+This receipt supersedes the pending release and blocked Trello statements retained below. No release action remains open for this fix.
+
 ## Release authorized after QA
 
 Daniel explicitly authorized Trello, merge and deployment in the follow-up request. This supersedes the pending-review/release hold below. Daniel-owned [QA card #76](https://trello.com/c/7wWd6kNf) was updated and Trello confirmed the save. PR #122 is ready for review; the branch includes current main `43964ed`. Deployment remains pending the PR gates and serialized release workflow.

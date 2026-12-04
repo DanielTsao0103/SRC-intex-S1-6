@@ -2,13 +2,9 @@
 
 **Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
 
-## Mobile menu release authorized
+## Mobile menu fix deployed · December 3 Mountain time
 
-Daniel authorized merge/deployment of PR #122 after the local QA pass. His website QA Trello card #76 is now updated and its existing status preserved. PR checks on current main and live release verification are next. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
-
-## December 3 Mountain time · Mobile homepage navigation
-
-**Verified locally; release pending.** The animated Home logo covered the dropdown. The review branch raises the open menu above it and preserves scrollable full-size items on short screens. Both Chromium and WebKit passed eight viewports and four scroll positions; ten public routes passed at 320/390 px in both engines. All 29 frontend suites passed. Daniel excluded deployment. Trello access was rejected by automatic approval review and its pending update is unsynced. [QA and exact writeback](handoffs/2026-12-03-mobile-homepage-qa.md).
+**Verified live.** [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122) merged at `a989ab2`; [run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) deployed the exact version to intex-web and passed two Ready/Green checks with database and staff ready. Live Chromium/WebKit passed 16 viewport combinations at four scroll positions and 40 public-page checks. The open menu stays above the animated logo and keeps scrollable full-size items on short screens. Daniel's [QA card #76](https://trello.com/c/7wWd6kNf) is synchronized. This supersedes the earlier local-only release hold and Trello block. Physical-phone and screen-reader checks remain open. [Release, monitoring and rollback record](handoffs/2026-12-03-mobile-homepage-qa.md).
 
 ## December 4 UTC · Website editor controls
 
