@@ -1426,7 +1426,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 ## White admin sidebar — December 3 Mountain time
 
-Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. Local frontend suites and desktop/phone viewport checks passed; PR checks and deployment are pending. [Evidence and release record](handoffs/2026-12-03-white-admin-sidebar.md).
+Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. All 31 local frontend suites, production builds and four PR gates passed. PR #130 deployed as `e85b520`; the AWS workflow confirmed Ready/Green, database and staff readiness twice at 06:25:32/06:25:44 UTC. The signed-in live menu and released sidebar CSS were verified. Trello QA note remains unsynced after automatic approval review rejected the external post. [Evidence, limits and rollback](handoffs/2026-12-03-white-admin-sidebar.md).
 
 
 ## Live RDS ERD - 2026-12-04T06:13:27Z
