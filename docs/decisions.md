@@ -1132,6 +1132,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Confirmed decision from Seth.** Expand Original submission first. Show Replied and the first recorded date in the inbox and refresh the open detail automatically. The first recorded staff reply advances New to Contacted. A note claims an unassigned open inquiry for its author and advances New to Contacted. Editors can view and edit unassigned inquiries and inquiries assigned to themselves. This supersedes the earlier unassigned-only interpretation. [Implementation and verification](handoffs/2026-12-03-inquiry-forms-workflow.md).
 
+**Confirmed release authorization, December 4 UTC.** Seth authorized merging PR #113 and verifying the AWS deployment and live inquiry views. The [release receipt](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release) supersedes the earlier review-only status.
+
 ## December 4 UTC — Startups page layout
 
 **Daniel/team refinement for PUB02.** Daniel requested a cleaner public page. Build on [Ivy’s design](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) with a general business class photo in the introduction. Only photos assigned in the startup manager illustrate a specific project. Read pilot numbers from the saved status so reordering never mislabels a project. Keep the potential partnership visibly unconfirmed. The [existing publication rules](#december-4-utc--startup-profiles-and-public-placement) still apply.

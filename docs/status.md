@@ -1194,6 +1194,8 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **Verified locally, submitted for review.** [Inquiry workflow refinement](handoffs/2026-12-03-inquiry-forms-workflow.md) brings the original submission to the top, shows whether and when staff replied, and scopes Editors to the intake queue and their own assignments. Passed 25 disposable PostgreSQL tests, TypeScript and focused frontend checks. GitHub checks and team review follow in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113). Release and hosted staff acceptance remain pending.
 
+**December 4 UTC · Verified on AWS.** [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) merged as `ed26d6b`. The later Startups styling build carried the inquiry changes to production. [All five release jobs passed](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47265869378). The signed-in Admin inbox showed Replied and its matching date in detail. Original submission opened expanded, and the test inquiry showed the note-claim guidance. [Version, live checks and rollback](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release).
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
