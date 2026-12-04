@@ -10,6 +10,10 @@ To implement a feature, consult the [table guide](table-guide.md), [field refere
 
 Migration `104_public_measurement_tickers.sql` is prepared for owner application. It adds explicit public gift decisions and an immutable monthly inquiry range. Apply it with the restricted runtime grants before deploying an app bundle that serves the public tickers. The migration adds no sample or published data.
 
+## Public impact migration 107
+
+Prepared for review. Follow the [owner order and comparison query](../../docs/handoffs/2026-12-03-report-impact.md). The optional example import runs separately from installation.
+
 ## Schema changes
 
 Append forward migrations to [migrations/](migrations/). Preserve the bytes of applied files and regenerate `create.sql` with `python3 build_create.py`. Refresh the [physical catalog](verification/catalog.json) using a disposable PostgreSQL instance and adjust [runtime-grants.sql](runtime-grants.sql) as needed. The PR workflow compares schema metadata and migration digests, then tests PostgreSQL access as the restricted `intex_app` login. Use expand/contract changes to keep the running release compatible while AWS is deploying.

@@ -995,3 +995,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ### December 3 Field review queue organization
 
 **Daniel's request.** Keep Field review manageable as entries accumulate. **Implementation choice for FLD06.** Use labeled native selectors, a separate Open entry action and the server's existing newest-first cursor pages. The default scope follows the staff route. Browsing queue pages leaves the open review and unsaved text in place. Refresh goes to the newest page in the current scope. [Evidence](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)
+
+## December 3, 2026 — Report-driven impact
+
+**Daniel request, PUB03/PUB04.** Back the map and current results with released field reports. **Implementation choice for review.** Keep six November facts dated in PostgreSQL. Count each service observation once, including repeat help, and use the latest reported month per business for employment. Use labeled examples only until the first public province release. Keep fictional rows out of operational reports and review history. See the [release handoff](handoffs/2026-12-03-report-impact.md).

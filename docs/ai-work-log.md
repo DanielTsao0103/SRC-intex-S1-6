@@ -2594,3 +2594,9 @@ Daniel asked Codex to organize the database entries in Field review so they do n
 ## 2026-12-04T01:44:35Z-daniel-major-gift-release
 
 Daniel Tsao asked Codex to simplify the donor journey and route gifts over US$10,000 to an inquiry. On `daniel/donor-flow-release-log` updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries) after [PR #98](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/98). The [combined deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed all checks after the earlier email fixture failure. Verified live links, headings and form order, then reloaded the [saved Trello card](https://trello.com/c/kBMZim3z). SR&C owns Zeffy activation. The site explains the rule and cannot enforce a provider-side cap.
+
+## 2026-12-04T01:54:46Z-daniel-report-impact
+
+**Daniel Tsao · Codex · `daniel/report-impact`.** Daniel requested about 12 randomized example reports and database-backed totals and map updates. Commit `cdb7edb` adds migration 107, an operator import, public field queries and checks, and connected public results. [Decision](decisions.md#december-3-2026--report-driven-impact) and [API contract](backend/api-contract.md) preserve the client brief's publication gate and distinguish historical measures from repeat services.
+
+**Verified locally.** [Handoff and status](handoffs/2026-12-03-report-impact.md) record the PostgreSQL upgrade, clean install, 37 backend checks, frontend suite, Chrome map update and full-history grouping. The private AWS database needs its owner session. Daniel owns review and hosted verification. The Trello move is unsynced.
