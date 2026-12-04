@@ -1,0 +1,26 @@
+/* SR&C Startups page: numbered pilot cards, status pills, dot markers for work in progress and an arch panel for the HER Project. */
+.story-page:has(.startup-directory) .story-lead{position:relative}
+.story-page:has(.startup-directory) .story-lead::before{content:'';position:absolute;right:-250px;top:-6px;width:150px;height:200px;border-radius:999px 999px 24px 24px;background:linear-gradient(#1a6bd6,#0b3a82)}
+.story-page:has(.startup-directory) .story-lead::after{content:'';position:absolute;right:-110px;top:70px;width:110px;height:130px;border-radius:999px 999px 24px 24px;background:#f2b705}
+.startup-directory .story-card-status{display:inline-flex;align-items:center;gap:8px;width:fit-content;margin:8px 0 0;padding:6px 14px;border-radius:999px;background:#e2edfc;color:#004094;font-size:12px;font-weight:600}
+.startup-directory .story-card-status::before{content:'';width:8px;height:8px;border-radius:50%;background:#1a6bd6}
+.startup-directory[aria-label="In progress"] .story-card-grid{counter-reset:pilot;gap:24px}
+.startup-directory[aria-label="In progress"] .story-card{counter-increment:pilot;position:relative;overflow:hidden;min-height:300px;padding:34px 32px 32px;border:0;border-radius:28px;background:linear-gradient(160deg,#0b3a82,#1558b8);display:flex;flex-direction:column;gap:12px}
+.startup-directory[aria-label="In progress"] .story-card:nth-child(even){background:linear-gradient(160deg,#142741,#2a5aa0)}
+.startup-directory[aria-label="In progress"] .story-card::before{content:counter(pilot,decimal-leading-zero);font-size:64px;font-weight:700;line-height:1;letter-spacing:-.05em;color:#f2b705}
+.startup-directory[aria-label="In progress"] .story-card::after{content:'';position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:#ffffff14}
+.startup-directory[aria-label="In progress"] .story-card h3{font-size:28px;line-height:1.1;color:#fff;margin:6px 0 0}
+.startup-directory[aria-label="In progress"] .story-card p{color:#e8f0fc;font-size:15px;line-height:1.65;margin:0}
+.startup-directory[aria-label="In progress"] .story-card .story-card-status{margin-top:auto;background:#ffffff26;color:#fff}
+.startup-directory[aria-label="In progress"] .story-card .story-card-status::before{background:#f2b705}
+.story-tint-blue.startup-directory .story-card-grid{padding-top:20px;gap:28px}
+.story-tint-blue.startup-directory .story-card{position:relative;padding:40px 26px 26px;border:0;border-radius:22px;background:#fff;box-shadow:0 12px 32px #1a4a8d1f}
+.story-tint-blue.startup-directory .story-card::before{content:'';position:absolute;top:-10px;left:26px;width:20px;height:20px;border-radius:50%;background:#1a6bd6;box-shadow:0 0 0 7px #d3e3f7}
+.story-feature.startup-directory{position:relative;overflow:hidden;padding:56px;background:linear-gradient(120deg,#e4eefc,#cde0f9)}
+.story-feature.startup-directory>*{position:relative;z-index:1;max-width:540px}
+.story-feature.startup-directory::after{content:'';position:absolute;right:64px;bottom:0;width:250px;height:290px;border-radius:999px 999px 0 0;background:linear-gradient(#1a6bd6,#0b3a82)}
+.story-feature.startup-directory::before{content:'';position:absolute;right:255px;bottom:0;width:150px;height:180px;border-radius:999px 999px 0 0;background:#f2b705}
+.story-feature.startup-directory p:has(>strong){display:inline-block;width:fit-content;padding:7px 16px;border-radius:999px;background:#fff;color:#142741;font-size:13px;margin:0 0 18px}
+.story-page:has(.startup-directory) .story-action-row .pill{padding-inline:28px}
+@media(max-width:1250px){.story-page:has(.startup-directory) .story-lead::before,.story-page:has(.startup-directory) .story-lead::after{display:none}}
+@media(max-width:800px){.story-feature.startup-directory{padding:28px}.story-feature.startup-directory::before,.story-feature.startup-directory::after{display:none}.story-tint-blue.startup-directory .story-card-grid{gap:34px}}
