@@ -6,7 +6,7 @@ Daniel Tsao · December 3, 2026 · [Trello 54](https://trello.com/c/HgSxLqlB) ·
 
 **Daniel request, December 3 Mountain time.** Put a number above each caption in the Home results section. The screenshot showed empty field counts in all three columns.
 
-**Implementation choice for review.** A manual Home value takes priority. In Automatic mode, a released field count, including zero, takes priority over the corresponding dated Impact figure. Until that count exists, Home uses the published Impact figure, including any staff update to that measure. The caption, date and source change with it. The [November program records](../../ops/database/migrations/107_public_impact.sql) give these starting values.
+**Implementation choice for review.** A manual Home value takes priority. In Automatic mode, a released field count, including zero, takes priority over the corresponding dated Impact figure. Until that count exists, Home uses the published Impact figure, including any staff update to that measure. The caption, date and source change with it. The [November program records](../../ops/database/migrations/108_public_impact.sql) give these starting values.
 
 | Home column | Dated Impact figure | November 2026 |
 | --- | --- | ---: |
@@ -16,7 +16,7 @@ Daniel Tsao · December 3, 2026 · [Trello 54](https://trello.com/c/HgSxLqlB) ·
 
 The combined service total stays independent. No dated figure enters the report calculations. Missing or unavailable evidence is never converted to zero. Hosted pages use the public APIs. The offline preview shares the initial CMS import values.
 
-**Verified locally.** Chrome showed each number above its caption at 320, 390, 1024 and 1440 CSS pixels. A second PostgreSQL fixture showed 116 education services, the dated 450+ water figure and 7 paid employees. The [browser check](../../prototype/verification/site-numbers-browser.py) tested manual publication and restoration, then simulated a released zero. A separate simulated query tested the CMS import and read path before migration 107. Hosted verification and physical phones remain open.
+**Verified locally.** Chrome showed each number above its caption at 320, 390, 1024 and 1440 CSS pixels. A second PostgreSQL fixture showed 116 education services, the dated 450+ water figure and 7 paid employees. The [browser check](../../prototype/verification/site-numbers-browser.py) tested manual publication and restoration, then simulated a released zero. A separate simulated query tested the CMS import and read path before migration 108. Hosted verification and physical phones remain open.
 
 ## Website numbers in Admin
 
@@ -69,7 +69,9 @@ The database groups all current releases by public province before the 100-detai
 
 ## Optional owner installation order
 
-1. The database owner reviews [migration 107](../../ops/database/migrations/107_public_impact.sql) and follows the [owner procedure](../../ops/database/README.md) for the private database. Verify the recovery snapshot and migration ledger first. Apply the generated installer and runtime grants before enabling the optional examples. Run the catalog and grant checks. The new tables and view are read-only for the runtime.
+The production photo register already occupies migration 107. The optional Impact SQL from the earlier draft retains its original contents at 108. Confirm the production ledger matches through the photo register before any separately approved installation.
+
+1. The database owner reviews [migration 108](../../ops/database/migrations/108_public_impact.sql) and follows the [owner procedure](../../ops/database/README.md) for the private database. Verify the recovery snapshot and migration ledger first. Apply the generated installer and runtime grants before enabling the optional examples. Run the catalog and grant checks. The new tables and view are read-only for the runtime.
 2. To populate the empty preview, run [impact-examples.sql](../../ops/database/impact-examples.sql) in the same authorized operator session. This separate, transactional import generates counts once for 12 fictional reports. Repeating it preserves the original values. It creates zero staff, field review, donor or financial records. Only requests with `preview=1` can show examples. The first public field release with a province retires the examples across all pages, including after a withdrawal.
 3. After review and deployment, check readiness and compare `/api/v1/public/field/results?preview=1` with `/api/v1/public/field/program-figures?preview=1` and the query below. Confirm the sample label on a signed-out phone and desktop. Use a designated test environment to exercise a new report through independent review, release and withdrawal.
 4. For rollback, restore the previous app version. The additive migration can stay installed. The owner can disable examples by removing only rows 1–12 from `src_course.public_impact_example` after checking the rows. Preserve the migration ledger, history and operational releases.

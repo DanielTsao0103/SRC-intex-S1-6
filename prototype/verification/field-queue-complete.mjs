@@ -49,6 +49,17 @@ console.log('PASS field provider logout: absolute expected HTTPS Cognito destina
 const {validateCapture}=await import('../../deploy/beanstalk/fieldPayload.mjs');
 const visit=(await queue.makeJob({...record,draft:{...draft,note:'',photos:[]}},options)).payload;
 assert.doesNotThrow(()=>validateCapture(visit),'Notes and photos are optional on a visit');
+for (const pillar of ['EDU','BASIC','JOB']) {
+  const custom={...draft,target:'project:new:'+pillar,targetName:'  Sample   project  '};
+  const named=await queue.makeJob({...record,draft:custom},{...options,targets:[]});
+  assert.equal(validateCapture(named.payload).targetName,'Sample project');
+  assert.equal(named.payload.pillar,pillar);
+  assert.equal(named.payload.targetId,'new');
+}
+for (const targetName of ['', ' ', 'x'.repeat(121)]) {
+  await assert.rejects(queue.makeJob({...record,draft:{...draft,target:'project:new:JOB',targetName}},options));
+}
+console.log('PASS typed offline projects use all three pillars even with an empty saved list.');
 for(const change of [
   {target:''},{target:'project:1:'},{entryType:''},{date:''},{date:'2999-01-01'},
   {location:{status:'unresolved'}},{location:{...draft.location,latitude:NaN}},

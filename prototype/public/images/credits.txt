@@ -27,10 +27,16 @@ These images show places in the Solomon Islands. They do not represent SR&C proj
 beneficiaries, partnerships, or endorsement by the photographers. Replaces all generic
 Pexels imagery from the initial local design draft.
 
-group-house.webp, education-kids.webp, water-tank-workers.webp, field-officers.webp
-- Photos supplied by Ivy for the SR&C website prototype (2026-12-01). Photographer, exact location and license are unconfirmed.
+Photos supplied by Solomon Rise and Care Association (SR&C):
 
-volunteer-hero.webp, classroom-visit.webp, business-class.webp, office-team.webp, beach-gathering.webp, school-group.webp
-- Photos supplied by the SR&C team in the zip "Solomon Rises materials to share with students" (2026-12-02). Resized and converted to WebP. Photographer, exact location and date are unconfirmed.
-
-SR&C has cleared the existing team photos for reuse on this website, as confirmed by the product owner on December 3, 2026. This does not grant permission for use elsewhere.
+beach-gathering.webp
+business-class.webp
+classroom-visit.webp
+education-kids.webp
+field-officers.webp
+founders.webp
+group-house.webp
+office-team.webp
+school-group.webp
+volunteer-hero.webp
+water-tank-workers.webp

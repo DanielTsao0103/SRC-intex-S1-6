@@ -7,7 +7,7 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, templatePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
+const { media, blankSection, templatePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
   safeIdentifier, validatePage, validateSite, unavailableLinks, withSitePicture } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
@@ -30,6 +30,12 @@ const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdra
 async function availableImages(query) {
   const result = await query(approvedImages);
   return result.rows.map(row => row.image_key);
+}
+
+/** Use the same current withdrawal decisions as the website editor. */
+export async function approvedSitePhotos(query) {
+  const keys = await availableImages(query);
+  return media.filter(item => keys.includes(item.id));
 }
 
 async function validateImages(query, document, images) {
@@ -123,7 +129,7 @@ const publicPages = `WITH pages AS MATERIALIZED (
 
 async function publicPage(query, path) {
   const { rows } = await query(`${publicPages}
-  SELECT id, slug, aliases, visible, CASE WHEN requested THEN body END AS body,
+  SELECT id, slug, aliases, visible, requested, CASE WHEN requested OR id='home' THEN body END AS body,
     CASE WHEN requested THEN ARRAY(
       SELECT u.title FROM used_uploads u WHERE EXISTS (
         SELECT FROM picture_refs r WHERE r.id=e.id AND r.shown AND r.image=u.image)
@@ -137,6 +143,7 @@ async function publicPage(query, path) {
     .map(item => item.published.meta.slug));
   let site = null;
   let page = null;
+  let homeHeader = null;
   for (const row of rows) {
     const document = row.body && JSON.parse(row.body);
     for (const title of row.uploads ?? []) {
@@ -156,10 +163,12 @@ async function publicPage(query, path) {
     }
     destinations.add(row.slug);
     for (const alias of row.aliases) destinations.add(alias);
-    if (document) page = { id: row.id, document };
+    // The Home page's header is the header on every page, so each public response carries it.
+    if (row.id === 'home' && document?.header) homeHeader = document.header;
+    if (document && row.requested) page = { id: row.id, document };
   }
   if (!page && path === practicePath) page = await readPracticePage(query);
-  return { page, hidden, site, destinations: [...destinations], uploads: [...uploads.values()] };
+  return { page, hidden, site, homeHeader, destinations: [...destinations], uploads: [...uploads.values()] };
 }
 
 // Keep attribution aligned with public navigation, including published aliases.

@@ -1,90 +1,60 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CaptureFields } from '../CaptureFields';
 import { captureLocation, compressPhoto, MAX_PHOTOS } from '../capture';
-import { pillarNames, draftProblems, newPerson, type Draft, type Options, type Target } from './model';
+import { pillarNames, matchingTargets, draftProblems, newPerson, type Draft, type Options, type Target } from './model';
 
-function projectKey(target: Target) {
-  return target.kind + ':' + target.id;
-}
-
-function ProjectFields({
-  options,
-  value,
-  onChange,
-}: {
+function ProjectFields({ draft, options, onChange }: {
+  draft: Draft;
   options: Options;
-  value: string;
-  onChange: (value: string) => void;
+  onChange: (draft: Draft) => void;
 }) {
-  const projects = new Map(options.targets.map((target) => [projectKey(target), target]));
-  // Names are not identifiers. Only show a reference when two labels would match.
-  const labelKey = (target: Target) => target.kind + ':' + target.name.trim().toLowerCase();
-  const counts = new Map<string, number>();
-  for (const target of projects.values()) {
-    const key = labelKey(target);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+  // Keep existing links by ID until the recorder actually edits the name or kind.
+  const [kind, id, pillar = ''] = (draft.target || 'project:new:').split(':');
+  const linked = id !== 'new';
+  const targets = options.targets.filter(t => t.kind === kind);
+  const assigned = targets.filter(t => t.id === id);
+  const name = linked ? assigned[0]?.name ?? '' : draft.targetName ?? '';
+  const matches = matchingTargets(targets, name);
+  const choices = linked ? assigned.map(t => t.pillar) : Object.keys(pillarNames);
+  const unavailable = linked && (!assigned.length || (pillar && !choices.includes(pillar)));
+  function update(target: string, targetName: string) {
+    onChange({ ...draft, target, targetName });
   }
-  const [kind, id, pillar] = value.split(':');
-  const project = value ? kind + ':' + id : '';
-  const choices = options.targets.filter((target) => projectKey(target) === project);
-  const unavailable = value && !choices.some((target) => target.pillar === pillar) && pillar;
-
-  function chooseProject(key: string) {
-    const matches = options.targets.filter((target) => projectKey(target) === key);
-    // Keep a partial selection in an offline draft until its pillar is chosen.
-    onChange(key ? key + ':' + (matches.length === 1 ? matches[0].pillar : '') : '');
+  function useMatch(match: Target) {
+    const pillars = targets.filter(t => t.id === match.id).map(t => t.pillar);
+    const next = pillars.includes(pillar) ? pillar : pillars.length === 1 ? pillars[0] : '';
+    update(kind + ':' + match.id + ':' + next, match.name);
   }
 
   return (
     <>
-      <label>
-        Project or business
-        <select id="entry-project" required value={project} onChange={(event) => chooseProject(event.target.value)}>
-          <option value="">Choose a project or business</option>
-          {project && !projects.has(project) && (
-            <option disabled value={project}>
-              Previously selected item unavailable
-            </option>
-          )}
-          {Array.from(projects, ([key, target]) => (
-            <option key={key} value={key}>
-              {target.name} · {target.kind}{(counts.get(labelKey(target)) ?? 0) > 1 ? ' #' + target.id : ''}
-            </option>
-          ))}
+      <label>Record for
+        <select id="entry-project" value={kind} onChange={event => update(event.target.value + ':new:' + pillar, name)}>
+          <option value="project">Project</option>
+          <option value="business">Business</option>
         </select>
       </label>
-      <label>
-        Pillar
-        <select
-          required
-          id="entry-pillar"
-          disabled={!choices.length}
-          value={pillar ?? ''}
-          onChange={(event) => onChange(project + ':' + event.target.value)}
-        >
-          <option value="">{project ? 'Choose a pillar' : 'Choose a project or business first'}</option>
-          {unavailable && (
-            <option disabled value={pillar}>
-              {pillarNames[pillar] ?? pillar} · unavailable
-            </option>
-          )}
-          {choices.map((target) => (
-            <option key={target.pillar} value={target.pillar}>
-              {pillarNames[target.pillar] ?? target.pillar}
-            </option>
-          ))}
+      <label>{kind === 'business' ? 'Business name' : 'Project name'}
+        <input id="entry-name" required maxLength={120} value={name}
+          onChange={event => update(kind + ':new:' + pillar, event.target.value)} />
+      </label>
+      {linked && assigned.length > 0 && <p>Linked to {kind} #{id}.</p>}
+      {!linked && <p>Use the official name. Sending will reuse a unique matching {kind} or add {kind === 'project' ? 'an active project' : 'a business'} to the staff list. Leave out personal details.</p>}
+      {Array.from(matches.values()).filter(t => t.id !== id).map(t =>
+        <button key={t.id} type="button" onClick={() => useMatch(t)}>Use {kind} #{t.id} · {t.name}</button>
+      )}
+      <label>Pillar
+        <select required id="entry-pillar" disabled={!choices.length} value={pillar}
+          onChange={event => update(kind + ':' + id + ':' + event.target.value, name)}>
+          <option value="">Choose a pillar</option>
+          {unavailable && pillar && <option disabled value={pillar}>{pillarNames[pillar] ?? pillar} · unavailable</option>}
+          {choices.map(code => <option key={code} value={code}>{pillarNames[code] ?? code}</option>)}
         </select>
       </label>
-      {projects.size === 1 && <p>Only one project or business is on this device’s list. To check for more, go online and choose Settings → Refresh projects and businesses.</p>}
+      {pillar === 'BASIC' && <p>Basic human needs include clean water and shelter.</p>}
+      {pillar === 'JOB' && kind === 'project' && <p>Choose Business above to report monthly business metrics.</p>}
       {choices.length === 1 && !unavailable && <p>Only one pillar is assigned to this {kind}.</p>}
-      {unavailable && (
-        <p role="alert">This assignment has changed. Choose a current project and pillar before sending.</p>
-      )}
-      {!projects.size && (
-        <p>
-          No projects or businesses are available. Go online and choose Settings → Refresh projects and businesses.
-        </p>
-      )}
+      {unavailable && <p role="alert">The assignment for {kind} #{id} changed. Refresh in Settings or correct the name and pillar before sending.</p>}
     </>
   );
 }
@@ -277,7 +247,7 @@ export function EntryForm({
           onClick={() => document.getElementById('entry-location')?.focus()}>
           {finding ? 'Finding location…' : draft.location.status === 'captured' ? 'View captured location' : 'Location needed'} ↓
         </button>
-        <ProjectFields options={options} value={draft.target} onChange={(value) => set('target', value)} />
+        <ProjectFields options={options} draft={draft} onChange={onChange} />
         <label>
           Entry type
           <select

@@ -76,7 +76,9 @@ export function useElementMotion(
       }
       for (const id of ids) {
         const motion = section.elements?.[id]?.motion ?? {};
-        const path = motion.path ?? getDefaultPath(page.template ?? 'home', section.slot, id);
+        // Phones skip the stock slide-in. A path an editor chose still plays.
+        const phone = !!(root.ownerDocument.defaultView ?? window).matchMedia?.('(max-width: 700px)').matches;
+        const path = motion.path ?? (phone ? undefined : getDefaultPath(page.template ?? 'home', section.slot, id));
         if (!path && !motion.enter && !motion.exit) continue;
         const node = root.querySelector<HTMLElement>(`[data-edit-id="${id}"]`);
         if (node && !node.closest('.visually-hidden')) {

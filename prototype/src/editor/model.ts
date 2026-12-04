@@ -36,7 +36,7 @@ export interface SiteEditorState {
   past: SiteSettings[]; future: SiteSettings[];
   deletedPages: { page: EditorPage; deletedAt: string }[];
 }
-export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
+export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['SR&C Startups','#/startups'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
 export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta' | 'split' | 'cards' | 'faq' | 'quote';
 /** Kinds an editor can add. Each one stores its words as ordinary titles, body text and element text. */
 export const addableKinds = ['text', 'photo', 'split', 'cards', 'faq', 'quote', 'cta'] as const;
@@ -77,16 +77,16 @@ export const media = [
   {id:'palm-island',name:'Marovo Lagoon',place:'Solomon Islands',credit:'Xplore Dive · CC BY 2.0',alt:'A palm tree over Marovo Lagoon in the Solomon Islands',context:'Landscape, not an SR&C project.'},
   {id:'founders',name:'Founders',place:'',credit:'SR&C',alt:'The founders of Solomon Rise and Care Association',context:''},
   {id:'mission-poster',name:'Mission video poster',place:'',credit:'SR&C',alt:'SR&C mission video poster',context:''},
-  {id:'group-house',name:'Village group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children and adults standing together on a village path in front of a thatched-roof house',context:''},
-  {id:'education-kids',name:'Students at school',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green and blue school uniforms gathered with adults outside a school building',context:''},
-  {id:'water-tank-workers',name:'Water tank team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A team of workers in orange and yellow work shirts standing beside a large water tank',context:''},
-  {id:'field-officers',name:'Field officers',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Two women in blue polo shirts smiling on a covered porch',context:''},
-  {id:'volunteer-hero',name:'Water station team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of local workers and visitors crouched and standing beside a block foundation for a water tank',context:'Supplied by SR&C.'},
-  {id:'classroom-visit',name:'Classroom',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green uniforms seated at long desks in a classroom while adults help',context:'Supplied by SR&C.'},
-  {id:'business-class',name:'Small business class',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of women gathered around a table in a small business class',context:'Supplied by SR&C.'},
-  {id:'office-team',name:'Office team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of men and women posing together in an office',context:'Supplied by SR&C.'},
-  {id:'beach-gathering',name:'Beach gathering',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children and adults standing together on a beach in front of a large tree',context:'Supplied by SR&C.'},
-  {id:'school-group',name:'School group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green and blue uniforms posing with adults outside a school',context:'Supplied by SR&C.'},
+  {id:'group-house',name:'Village group',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Children and adults standing together on a village path in front of a thatched-roof house',context:''},
+  {id:'education-kids',name:'Students at school',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Children in green and blue school uniforms gathered with adults outside a school building',context:''},
+  {id:'water-tank-workers',name:'Water tank team',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'A team of workers in orange and yellow work shirts standing beside a large water tank',context:''},
+  {id:'field-officers',name:'Field officers',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Two women in blue polo shirts smiling on a covered porch',context:''},
+  {id:'volunteer-hero',name:'Water station team',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'A group of local workers and visitors crouched and standing beside a block foundation for a water tank',context:''},
+  {id:'classroom-visit',name:'Classroom',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Children in green uniforms seated at long desks in a classroom while adults help',context:''},
+  {id:'business-class',name:'Small business class',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'A group of women gathered around a table in a small business class',context:''},
+  {id:'office-team',name:'Office team',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'A group of men and women posing together in an office',context:''},
+  {id:'beach-gathering',name:'Beach gathering',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Children and adults standing together on a beach in front of a large tree',context:''},
+  {id:'school-group',name:'School group',place:'Solomon Islands',credit:'Photo courtesy of SR&C',alt:'Children in green and blue uniforms posing with adults outside a school',context:''},
 ];
 const workPaths = {
   title: 'Three ways to work with SR&C.',
@@ -177,7 +177,7 @@ export const safeIdentifier = (value:unknown):value is string => typeof value===
 export const builtinSlots:Record<string,readonly string[]> = {
   home:['hero','intro','collaborators','pillars','islands','support','accountability','gallery','faq','social','closing'],
   donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect'],
-  ...Object.fromEntries(['about','education','needs','jobs','businesses','university','impact','solomon-islands','mission-video','privacy','contact'].map(template=>[template,['hero']])),
+  ...Object.fromEntries(['about','education','needs','jobs','businesses','startups','university','impact','solomon-islands','mission-video','privacy','contact'].map(template=>[template,['hero']])),
 };
 export function safeHref(value:unknown):value is string {
   if(typeof value!=='string'||value.length>500||/[\u0000-\u0020\u007f<>"\\]/.test(value))return false;

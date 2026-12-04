@@ -53,9 +53,11 @@ async function install() {
   const cache = await caches.open(CACHE);
   await cache.addAll(ASSETS);
   await cache.put(HOME, page);
+  // Install the complete verified shell even when a legacy tab stays open.
+  await self.skipWaiting();
 }
 self.addEventListener('install', event => event.waitUntil(install()));
-// Do not force an update into open work. A waiting worker activates after old tabs close.
+// Claim future navigations without navigating any open tab or touching IndexedDB.
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('src-field-shell-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
 });

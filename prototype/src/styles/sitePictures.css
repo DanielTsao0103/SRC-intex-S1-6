@@ -19,11 +19,12 @@
   filter: drop-shadow(0 1px 1px #11253c50);
 }
 
-.public-site .footer-logo:has(img),
 .public-site .collaborator-logo:has(img) {
   background: #fff;
   border-radius: 10px;
 }
+/* The footer is navy, so its logo sits directly on it with no white box. */
+.public-site .footer-logo:has(img) { background: none; }
 .public-site .footer-logo:has(img) { width: fit-content; max-width: 100%; }
 .public-site .collaborator-logo:has(img) { opacity: 1; }
 .public-site .work-panel-copy small {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { randomBytes } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import express from 'express';
 import pg from 'pg';
@@ -314,6 +314,49 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.deepEqual((await read('/about')).page.document, story);
   });
 
+  const photoList = async () => {
+    const result = await request('/consents/photos', admin);
+    assert.equal(result.status, 200);
+    assert.equal(result.headers.get('cache-control'), 'no-store');
+    return (await result.json()).photos;
+  };
+  await t.test('website permissions cover the exact shipped photos and stay separate from personal grants', async () => {
+    assert.equal((await request('/consents/photos')).status, 401);
+    for (const user of [viewer, editor]) assert.equal((await request('/consents/photos', user)).status, 403);
+    const photos = (await photoList()).filter(row => row.gitCommit);
+    const directory = new URL('../../prototype/public/images/', import.meta.url);
+    const bundledPhotos = readdirSync(directory)
+      .filter(name => name.endsWith('.webp') && name !== 'mission-poster.webp')
+      .sort();
+    assert.deepEqual(photos.map(row => row.name).sort(), bundledPhotos);
+    const credits = readFileSync(new URL('credits.txt', directory), 'utf8');
+    const creditHeading = 'Photos supplied by Solomon Rise and Care Association (SR&C):';
+    assert.ok(credits.includes(creditHeading));
+    const teamCredits = credits.split(creditHeading)[1].trim().split(/\s+/).sort();
+    assert.deepEqual(teamCredits, photos.filter(row => row.importedBy === 'Ivy').map(row => row.name).sort());
+    assert.doesNotMatch(credits, /do not publish beyond this prototype/i);
+    for (const row of photos) {
+      assert.equal(row.sha256, createHash('sha256').update(readFileSync(new URL(row.name, directory))).digest('hex'));
+      assert.equal(row.practiceRef, null);
+      if (row.importedBy === 'Ivy') {
+        // The public CI fixture deliberately has no private owner import.
+        assert.equal(row.basis, 'pending');
+        assert.equal(row.reportedBy, null);
+        assert.equal(row.reportedOn, null);
+      } else {
+        assert.equal(row.basis, 'licensed');
+        assert.match(row.license, /^CC BY/);
+        assert.ok(row.sourceUrl.startsWith('https://commons.wikimedia.org/'));
+      }
+    }
+    assert.equal(photos.filter(row => row.basis === 'pending').length, 11);
+    const demo = await db.query(`SELECT p.practice_ref, s.rights_basis FROM src_course.website_photo_practice p
+      JOIN src_course.website_photo_source s USING(image_key)
+      WHERE NOT EXISTS (SELECT FROM src_course.consent c WHERE c.consent_ref=p.practice_ref)`);
+    assert.equal(demo.rowCount, 3);
+    assert.ok(demo.rows.every(row => row.rights_basis === 'licensed'));
+  });
+
   await t.test('uploaded photos and logos follow published slots, visibility and archive state', async t => {
     const webp = readFileSync(new URL('../../prototype/public/images/shoreline.webp', import.meta.url));
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPgENX7DwABvwFLzrhCKAAAAABJRU5ErkJggg==', 'base64');
@@ -331,13 +374,13 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     };
     assert.equal((await upload({}, viewer)).status, 403);
     assert.equal((await upload({}, { cookie: editor.cookie })).status, 403);
-    for (const patch of [{ approved: false }, { noPeople: false }, { credit: '' }, { kind: 'other' },
+    for (const patch of [{ permissionRef: 'a'.repeat(121) }, { permissionRef: 'bad\nref' }, { approved: false }, { noPeople: false }, { credit: '' }, { kind: 'other' },
       { data: input.data.slice(0, -8) }, { data: 'data:image/png;base64,' + webp.toString('base64') },
       { data: 'data:image/webp;base64,' + Buffer.alloc(300 * 1024 + 1).toString('base64') }]) {
       assert.equal((await upload(patch)).status, 422);
     }
     assert.equal((await upload({ data: 'a'.repeat(441 * 1024) })).status, 413);
-    const uploaded = await upload();
+    const uploaded = await upload({ permissionRef: ' RELEASE-TEST-7 ' });
     assert.equal(uploaded.status, 201);
     const photo = await uploaded.json();
     assert.match(photo.id, /^upload-[a-f0-9]{32}$/);
@@ -348,6 +391,15 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const logo = await logoResponse.json();
     const listed = await workspace();
     assert.deepEqual(listed.uploads, [logo, photo]);
+    const register = await photoList();
+    assert.ok(!register.some(item => item.id === logo.id));
+    const recorded = register.find(item => item.id === photo.id);
+    assert.equal(recorded.permissionRef, 'RELEASE-TEST-7');
+    assert.equal(recorded.basis, 'staff_attested');
+    assert.equal(recorded.sha256, createHash('sha256').update(webp).digest('hex'));
+    assert.ok(recorded.importedBy && recorded.uploadedAt);
+    assert.ok(!JSON.stringify(register).includes(webp.toString('base64')));
+    assert.ok(!JSON.stringify(listed).includes('RELEASE-TEST-7'));
     assert.ok(listed.images.includes(photo.id) && !listed.images.includes(logo.id));
     assert.ok(!JSON.stringify(listed).includes(webp.toString('base64')));
     assert.equal((await staffImage(photo.id)).status, 401);
@@ -371,6 +423,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.deepEqual((await workspace()).pages.find(p => p.id === 'page-island').revisions[0].document, page);
     assert.equal((await visitorImage(photo.id)).status, 404);
     assert.equal((await release(1, 1)).status, 200);
+    assert.ok(!JSON.stringify(await read('/island')).includes('RELEASE-TEST-7'));
     await checkImage(await visitorImage(photo.id), 'image/webp', webp);
     assert.deepEqual((await read('/island')).uploads, [photo]);
     assert.deepEqual((await read('/about')).uploads, []);

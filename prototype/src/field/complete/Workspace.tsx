@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {logout} from '../../data/authApi';
 import {providerLogoutDestination} from './logout';
+import {useFieldUpdate} from './useFieldUpdate';
 import {EntryForm} from './EntryForm';
 import {PublicResults} from './PublicResults';
 import {ReviewWorkspace} from './ReviewWorkspace';
@@ -62,6 +63,11 @@ export function FieldWorkspace(){
  const [backupFile,setBackupFile]=useState<File|null>(null),[backupPassphrase,setBackupPassphrase]=useState('');
  const recovery=useRef(new Map<string,{staffId:string;id:string;box:{iv:string;cipher:string}}>());
  editRef.current=editing;draftRef.current=draft;dirtyRef.current=dirty;vaultRef.current=vault;
+ const updateReady = useFieldUpdate(
+   view === 'records' && !!vault && loaded && online && !hidden && !settingsOpen &&
+   !busy && !saving && !dirty && !photoProcessing && !queueBusy && !error &&
+   !backupRecovery && !recovery.current.size && !jobs.some(job => job.state === 'syncing')
+ );
  const navigate=(next:View)=>{location.hash=next==='records'?'/field':'/field/'+next;};
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
  useEffect(()=>{setSettingsOpen(false);setBackupRecovery('');},[view,hidden,vault?.staffId]);
@@ -82,7 +88,7 @@ export function FieldWorkspace(){
    }
  }, [vault, loaded, hidden]);
  useEffect(()=>{if(error)status.current?.focus();},[error]);
- useEffect(()=>{let active=true;const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);if(!isSecureContext)setOfflineReady('HTTPS is required for private capture, installation and offline setup.');else if(!import.meta.env.PROD)setOfflineReady('Use the built preview to prepare offline opening.');else if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{if(active)setOfflineReady('Ready to open offline.');}).catch(()=>{if(active)setOfflineReady('Offline setup failed. Reconnect and reload to retry.');});else setOfflineReady('This browser cannot prepare offline opening.');return()=>{active=false;window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
+ useEffect(()=>{let active=true;const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);if(!isSecureContext)setOfflineReady('HTTPS is required for private capture, installation and offline setup.');else if(!import.meta.env.PROD)setOfflineReady('Use the built preview to prepare offline opening.');else if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{if(active)setOfflineReady('Ready to open offline.');}).catch(()=>{if(active)setOfflineReady('Offline setup failed. Reconnect and reload to retry.');});else setOfflineReady('This browser cannot prepare offline opening.');return()=>{active=false;window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  async function refresh(current:Vault){try{const rows=await loadItems<FieldRecord>(current,'record:');if(vaultRef.current?.staffId!==current.staffId)return;setRecords(rows.sort((a,b)=>b.value.savedAt.localeCompare(a.value.savedAt)));const currentJobs=await jobsFor(current);if(vaultRef.current?.staffId!==current.staffId)return;setJobs(currentJobs.sort((a,b)=>b.queuedAt.localeCompare(a.queuedAt)));setLoaded(true);}catch(failure){setLoaded(false);fail(new Error('Could not read saved records. Writes are paused; retry without clearing browser data.'));}}
  async function openWorkspace(current:Vault,newOptions?:Options){setBusy(true);setError('');try{let value=newOptions;if(!value)value=(await loadItems<Options>(current,'reference')).find(row=>row.id==='reference')?.value;if(!value||value.staffId!==current.staffId)throw new Error('Connect as this account once to load verified project references.');if(navigator.onLine){try{const active=await session();if(active.authenticated&&active.user?.id!==current.staffId)throw new Error('The server is signed in as another account. Sign in as this workspace owner first.');}catch(failure){if(failure instanceof Error&&failure.message.includes('another account'))throw failure;}}
  const old=(await loadItems<Options>(current,'reference')).find(row=>row.id==='reference');if(newOptions)await saveItem(current,'reference',newOptions,old?.version??null);
@@ -130,14 +136,22 @@ export function FieldWorkspace(){
    await saveItem(current, 'reference', fresh, old?.version ?? null);
    if (active()) setOptions(fresh);
  }
- async function refreshCatalog(current: Vault) {
+ async function refreshCatalog(current: Vault, explain = false) {
    const id = ++catalogRequest.current;
    setCatalogMessage('Refreshing projects and businesses…');
    try {
-     const fresh = await request<Options>('/field/records/options');
+     type Counts = {eligible:number; archived:number; unassigned:number};
+     const path = '/field/records/options' + (explain && options?.role === 'Admin' ? '?catalog=summary' : '');
+     const {catalog, ...fresh} = await request<Options & {catalog?:Record<'project'|'business', Counts>}>(path);
      await updateCatalog(current, fresh, id);
      if (vaultRef.current === current && id === catalogRequest.current)
-       setCatalogMessage('Project and business list updated for offline use.');
+       setCatalogMessage('Project and business list updated for offline use.' + (catalog
+         ? (['project','business'] as const).map(kind => {
+             const counts = catalog[kind];
+             return ' ' + (kind === 'project' ? 'Projects' : 'Businesses') + ': ' + counts.eligible +
+               ' available, ' + counts.unassigned + ' missing a pillar, ' + counts.archived + ' archived.';
+           }).join('')
+         : ''));
    } catch {
      if (vaultRef.current === current && id === catalogRequest.current)
        setCatalogMessage('Could not refresh. Your saved list is still available. Check your connection and staff sign-in.');
@@ -153,6 +167,17 @@ export function FieldWorkspace(){
      window.removeEventListener('online', reconnect);
    };
  }, [vault, hidden]);
+
+ // A background delivery can add a named target after the reconnect refresh.
+ const catalogReceipts = useRef(new Set<string>());
+ useEffect(() => {
+   if (!vault || !online || hidden) return;
+   const added = jobs.filter(job => job.staffId === vault.staffId && job.receipt &&
+     job.payload.targetId === 'new' && !catalogReceipts.current.has(job.id));
+   if (!added.length) return;
+   for (const job of added) catalogReceipts.current.add(job.id);
+   void refreshCatalog(vault);
+ }, [vault, online, hidden, jobs]);
 
  async function openWithDevice(profile:Profile) {
    setBusy(true);
@@ -385,9 +410,10 @@ export function FieldWorkspace(){
        Settings <span aria-hidden="true">{settingsOpen?'▴':'▾'}</span>
      </button>}
    </div>
+   {updateReady && <p role="status">Field update downloaded. Finish your work and return to Records to load it automatically.</p>}
    {vault && !hidden && view !== 'results' && <section id="field-settings" className="field-account" aria-label="Settings" hidden={!settingsOpen}
    onKeyDown={event=>{if(event.key==='Escape'){setSettingsOpen(false);settingsButton.current?.focus();}}}><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
- <button type="button" disabled={!online||busy} onClick={()=>void refreshCatalog(vault)}>Refresh projects and businesses</button>
+ <button type="button" disabled={!online||busy} onClick={()=>void refreshCatalog(vault, true)}>Refresh projects and businesses</button>
  <p role="status">{catalogMessage || (!online ? 'Using the project list saved on this device.' : '')}</p>
  <button disabled={busy||saving||photoProcessing} onClick={()=>void lockWorkspace()}>{online?'Sign out and pause delivery':'Lock and pause delivery'}</button>
  <p>Drafts stay on this device. Delivery pauses until you reopen your workspace.</p>

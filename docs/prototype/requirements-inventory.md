@@ -297,6 +297,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - CRM02 | W | PRD §5 | Filter by type, status, pillar and owner. Only admins export. Viewer/editor direct URL or API attempts are denied and logged. CSV neutralizes formula injection.
 - CRM03 | W | PRD §5 | Exactly one fixed acknowledgment and one staff notification per inquiry, retry-safe. Failures don't lose the inquiry. AI drafts are never auto-sent.
 - CRM04 | W | PRD §5 | Rate limiting and spam checks. No staff response after 5 business days shows a visible flag; the auto-acknowledgment doesn't count. Confirm timezone and holidays (and when the clock starts, per §16).
+- **Confirmed team refinement of CRM01 and CRM04, December 3.** Original submission opens first. The inbox shows Replied and the first reply date. An actual first reply advances New to Contacted. A note on unassigned open work claims it for the author and advances New to Contacted. Editors see unassigned work and their own assignments. [Decision and implementation evidence](../handoffs/2026-12-03-inquiry-forms-workflow.md).
 - ADM02 | W | PRD §5 | CRUD inventory for all business tables. Audit/version records are protected from edit/delete; document this exception to the literal "all tables" request. Foreign keys prevent broken references.
 - CMS01 | W·P0 | PRD §5 | Pages, stories and business profiles editable without code. Drafts stay private until editor/admin publishes. Prior revisions available. Derived results are corrected via reviewed source data, not headline text.
   - Daniel request, December 3 Mountain time · [Website numbers in Admin](../handoffs/2026-12-03-report-impact.md#website-numbers-in-admin). Choose automatic KPI updates or a dated, sourced public figure for each headline. Preserve the calculated KPI, field evidence and private financial data. Local implementation verified with synthetic data.
@@ -645,3 +646,11 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 ## Source correction — December 1, 2026
 
 SUB-03 now reflects the live SQL/ERD file upload fields. All 402 IDs and implementation statuses are retained. KUDO-01 remains optional: the current form can show named kudos in a class feed before results publish. BOUND-01 remains an Assistant proposal, not an original course prohibition. See the [source audit](../research/course-source-audit-2026-12-01.md).
+
+## December 3, 2026 — SR&C Startups
+
+Daniel/team addition to PUB02 and CMS01. [Ivy’s page and Daniel’s admin workflow](../handoffs/2026-12-03-sr-c-startups.md) cover editable business profiles, running status, reversible public stages, dated jobs and people employed, progress, photo assignment, visibility, ordering and removal. Keep private references and unpublished entries off the public site. Do not count the proposed HER pilot as an active partnership.
+
+**December 4 UTC layout follow-up.** Daniel requested a cleaner Startups page. The [public layout](../decisions.md#december-4-utc--startups-page-layout) separates planned and established businesses, operational updates and possible pilots. Keep assigned covers, photo credits, dated counts and the direct business inquiry accessible on narrow screens. [Verification](../ai-work-log.md#2026-12-04t042025z-daniel-startups-layout).
+
+**December 4 UTC correction from Daniel.** Restore the pre-116 public layout. Keep the heading clear of the site navigation on phones, and keep the original closing business inquiry and staff-assigned photos. [Decision](../decisions.md#december-4-utc--restore-the-startups-layout).

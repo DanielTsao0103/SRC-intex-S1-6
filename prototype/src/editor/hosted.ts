@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { focusAdminHeading } from '../app/focusAdminHeading';
 import { AuthError, requestJson } from '../data/authApi';
 import { getDemoState, updateDemo } from '../demo/state';
-import { initialEditor, initialSite, withSitePicture, type ImageMetadata, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
+import { initialEditor, initialSite, withSitePicture, type ImageMetadata, type PageHeader, type SiteEditorState, type SiteSettings, type EditorPage, type PageDocument, type PageRevision } from './model';
 import { staticEditorPages } from './registryData';
 
 export const hostedEditor = import.meta.env?.VITE_WEBSITE_API === 'true';
@@ -14,7 +14,7 @@ type SavedSettings = {
   version: number; published: SiteSettings | null; publishedRevision: number | null; revisions: { id: number; document: SiteSettings }[];
 };
 type Workspace = { uploads?: ImageMetadata[]; pages: SavedPage[]; images: string[]; site: SavedSettings | null; destinations: string[] };
-type PublicResult = { uploads?: ImageMetadata[]; page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
+type PublicResult = { homeHeader?: PageHeader | null; uploads?: ImageMetadata[]; page: { id: string; document: PageDocument } | null; hidden: string[]; site: SiteSettings | null; destinations: string[] };
 
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const messages: Record<string, string> = {
@@ -289,7 +289,7 @@ export function usePublication(path: string) {
   const hidden = current?.value?.hidden ?? [];
   const page = current?.value?.page;
   const original = Object.values(builtins).find(item => item.published.meta?.slug === path && !hidden.includes(item.id));
-  return { hidden, uploads: current?.value?.uploads, site: current?.value?.site, destinations: current?.value?.destinations,
+  return { hidden, homeHeader: current?.value?.homeHeader, uploads: current?.value?.uploads, site: current?.value?.site, destinations: current?.value?.destinations,
     retry: () => setAttempt(previous => previous + 1),
     loading: needsPage && !current, failed: needsPage && !!current && !current.value,
     active: page ? { id: page.id, published: page.document } : original };

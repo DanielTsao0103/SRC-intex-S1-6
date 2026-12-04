@@ -23,7 +23,10 @@ async function set(el,value){assert.ok(el);const proto=el.tagName==='SELECT'?w.H
 const panel=(title)=>[...d.querySelectorAll('.admin-panel')].find(p=>p.querySelector('h2')?.textContent===title);
 await settle();
 const routes=['/admin','/admin/home','/admin/inquiries','/admin/inquiries/INQ-B','/admin/field-review','/admin/content','/admin/consent','/admin/email','/admin/employees','/admin/dashboard','/admin/settings','/admin/missing'];
-for(const path of routes){await route(path);assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelectorAll('nav[aria-label="Admin navigation"] a').length,9);for(const c of d.querySelectorAll('input,select,textarea'))assert.ok(c.labels.length);for(const table of d.querySelectorAll('table')){assert.ok(table.caption);assert.ok(table.querySelector('th[scope="col"]'));}assert.ok(text().includes('Illustration only — not access control.'));}
+for(const path of routes){await route(path);assert.equal(d.querySelectorAll('h1').length,1);const nav = d.querySelector('nav[aria-label="Admin navigation"]');
+  assert.equal(nav.querySelectorAll('a').length, 9);
+  assert.equal(nav.querySelector('a[href="#/admin/startups"]'), null, 'The offline demo has no signed-in Admin or Editor. The connected browser check covers Startups.');
+  for(const c of d.querySelectorAll('input,select,textarea'))assert.ok(c.labels.length);for(const table of d.querySelectorAll('table')){assert.ok(table.caption);assert.ok(table.querySelector('th[scope="col"]'));}assert.ok(text().includes('Illustration only — not access control.'));}
 assert.ok(text().includes('Page not found'));assert.equal(d.querySelectorAll('input[type="password"]').length,0);
 await route('/admin');await click(button('Enter staff demo'));assert.equal(w.location.hash,'#/admin/home');
 console.log('PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.');
@@ -31,6 +34,9 @@ const count=label=>panel(label).querySelector('.admin-count').textContent;
 assert.equal(count('New donor / funder inquiries'),'2 demo data');assert.equal(count('Overdue inquiries'),'2 demo data');
 await click([...d.querySelectorAll('a')].find(a=>a.textContent==='New donor / funder inquiries'));assert.equal(d.querySelectorAll('tbody tr').length,2);
 await route('/admin/inquiries/INQ-B');assert.ok(text().includes('Repeat contact:'));assert.ok(text().includes('Overdue'));
+const originalSubmission=d.querySelector('details.inquiry-original');
+assert.ok(originalSubmission.open);
+assert.ok(originalSubmission.compareDocumentPosition(labeled('Status')) & w.Node.DOCUMENT_POSITION_FOLLOWING);
 await set(labeled('Status'),'Contacted');await set(labeled('Owner'),'Demo Editor');await click(button('Update status and owner')); 
 await set(labeled('New note'),'Synthetic follow-up note');await click(button('Add note (demo)'));assert.ok(text().includes('Synthetic follow-up note'));
 await set(labeled('Additional contact name'),'Extra fictional contact');await set(labeled('Additional contact email'),'additional@example.com');await set(labeled('Additional contact phone'),'demo-only');await click(button('Add contact (demo)'));assert.ok(text().includes('Additional contact added'));
@@ -41,6 +47,13 @@ assert.ok(panel('Status and audit history').querySelectorAll('time').length>=7);
 await route('/admin/home');assert.equal(count('New donor / funder inquiries'),'1 demo data');assert.equal(count('Overdue inquiries'),'1 demo data');
 console.log('PASS computed metrics, filtered links, normalized repeat contact, status/owner/notes/contact/triage/reply histories and overdue cleared.');
 await route('/admin/inquiries');assert.ok(text().includes('Possible spam'));assert.ok(button('Export CSV').disabled);
+const replyColumn=[...d.querySelectorAll('th')].findIndex(cell=>cell.textContent==='Replied');
+assert.ok(replyColumn>=0);
+const demoRows=[...d.querySelectorAll('tbody tr')];
+const repliedCell=demoRows.find(row=>row.cells[0].textContent==='INQ-B').cells[replyColumn];
+assert.match(repliedCell.textContent,/^Yes/);
+assert.ok(repliedCell.querySelector('time').dateTime);
+assert.ok(demoRows.some(row=>row.cells[replyColumn].textContent==='No'));
 await set(labeled('Filter by type'),'funder');assert.equal(d.querySelectorAll('tbody tr').length,1);
 await set(labeled('Filter by status'),'Closed');assert.equal(d.querySelectorAll('tbody tr').length,0);assert.ok(text().includes('No inquiries match'));
 await set(labeled('Filter by status'),'');await set(labeled('Filter by type'),'');await set(labeled('Filter by pillar'),'Job creation');assert.equal(d.querySelectorAll('tbody tr').length,0);await set(labeled('Filter by pillar'),'');

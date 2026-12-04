@@ -33,7 +33,7 @@ export async function initializeNumbers(database) {
     ) INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at,disabled_at)
       SELECT person_id,'system:website-numbers','website-import@system.invalid',now(),now() FROM author
       RETURNING account_id`);
-    // Preserve the source and reporting period from Ivy's cards until the owner installs 107.
+    // Preserve the source and reporting period from Ivy's cards until the owner installs the optional impact tables.
     await publish(query, page.content_page_id, 1, { values: originalNumbers, history: originalHistory },
       author.account_id, 'SR&C published website and November 2026 program data');
   });
