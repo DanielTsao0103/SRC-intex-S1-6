@@ -1055,3 +1055,9 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 confirmation timing
 
 **Implementation choice.** Keep the two-second capture assertion and all mail checks. The final mail read experiment left little timing margin. Move the transaction-local PostgreSQL optimization to the intake source-page check. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
+
+## December 3 field reliability and public evidence
+
+**Original client requirements.** The supplied project brief and the [authoritative PRD](INTEX_Team_1-06_PRD.html#requirements) require durable offline capture, resumed photo delivery, retained conflicts, independent review, dated public results and withdrawable consent.
+
+**Implementation for review.** Keep a late GPS or image result attached to its original editor. Interrupting online sign-out after the queue has paused still locks the local view. Idle delivery checks stop before network authentication when there is no pending work, and background delivery honors the saved account preference. A portable backup is checked against its original secret before the local profile or records are installed. Staff clear a separate public photo description. The current observation date and latest included reporting month accompany their corresponding public measures. A missing measurement gets an empty state. Historical figures retain their existing values and historical labels. [QA and release limits](handoffs/2026-12-03-daniel-field-requirements-qa.md).

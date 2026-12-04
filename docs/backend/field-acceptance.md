@@ -23,3 +23,7 @@
 | 7. Final proof and handoff | Synthetic real-PostgreSQL tests, native Chrome ten-entry recovery/lost-ACK proof, six accessibility screens, load measurement, user/admin/recovery guide and owner/release/rollback runbook. | Physical Android ten-entry acceptance, hosted API/database/admin exact counts, independent tester, reviewed release, exact deployed version/health/rollback receipt and tested production restore. |
 
 No entire category is marked finally accepted. Local code/test completion, pushed source, merged main, deployed assets, owner-enabled service and final field acceptance are separate states. Current publication and exact evidence live in the [three-round QA handoff](../handoffs/2026-12-03-drew-field-three-round-qa.md). [User guide](../field-app-guide.md); [connectivity/power baseline](../research/field-connectivity-and-power-2026-12-02.md).
+
+## December 3 requirement and failure-path reassessment
+
+Daniel supplied the original brief for a complete field-scope reassessment. The [latest handoff](../handoffs/2026-12-03-daniel-field-requirements-qa.md) records the FLD01–07, PUB03–04 and CONS01 results, three independent AI reviews, and the comparison with the merged sign-in and simpler capture baseline. The candidate includes the loss-sensitive fixes and uses existing migrations. Physical Android, approved operational consent, manual accessibility, independent staff acceptance and a production restore remain separate gates.

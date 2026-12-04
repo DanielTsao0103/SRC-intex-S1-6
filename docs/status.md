@@ -1270,3 +1270,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
 
 **Verified live on AWS.** The [successor release and browser check](ai-work-log.md#2026-12-04t021325z-daniel-field-review-live) confirmed that the entry picker and filter load, opening an entry focuses its details, and refreshing keeps the open review visible. Older and Newer passed the local multi-page browser test.
+
+## December 3 field requirements and failure-path QA
+
+**Implementation for review.** The [field QA handoff](handoffs/2026-12-03-daniel-field-requirements-qa.md) traces Daniel’s supplied brief through the new capture and sign-in baseline. The branch addresses stale capture callbacks, idle requests, background retry preferences, invalid backups, interrupted sign-out, cleared image descriptions and dates on approved public figures. See the [implementation decision](decisions.md#december-3-field-reliability-and-public-evidence) and [acceptance gates](backend/field-acceptance.md). Android, an independent SR&C staff walkthrough, manual accessibility and production acceptance remain open.
