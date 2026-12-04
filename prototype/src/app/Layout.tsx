@@ -25,7 +25,7 @@ import '../styles/sitePictures.css';
 
 const workPillars = [
   { label: 'Education', href: '#/pillars/education', image: 'education-kids', position: 'center 30%', line: 'School fees, uniforms and books from nursery to Form 7.' },
-  { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 76%', line: 'Clean water, safe homes and food support.' },
+  { label: 'Basic human needs', href: '#/pillars/basic-needs', image: 'water-tank-workers', position: 'center 66%', line: 'Clean water, safe homes and food support.' },
   { label: 'Job creation', href: '#/pillars/job-creation', image: 'field-officers', position: 'center 26%', line: 'Local jobs, and new SR&C-owned businesses.' }
 ] as const;
 interface LayoutProps {
