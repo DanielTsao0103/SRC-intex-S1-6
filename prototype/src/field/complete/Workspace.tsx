@@ -7,8 +7,8 @@ import {ReviewWorkspace} from './ReviewWorkspace';
 import {SavedRecordCard} from './SavedRecordCard';
 import {SecurityPanel} from './SecurityPanel';
 import {draftIssues,newDraft,type Draft,type FieldRecord,type Options,type QueueJob} from './model';
-import {activate,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFor,pause,restoreQueue,retry,runQueue,session,request,switchAccount,adoptResolution,retireRejected} from './queue';
-import {createVault,decrypt,encrypt,exportVault,importVault,loadItems,readStore,saveItem,unlock,type Profile,type Stored,type Vault} from './vault';
+import {QueueError,activate,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFor,pause,restoreQueue,retry,runQueue,session,request,switchAccount,adoptResolution,retireRejected} from './queue';
+import {staffVault,linkExisting,backupCode,offlineProfiles,screenUnlock,enableScreenLock,decrypt,encrypt,exportVault,importVault,loadItems,readStore,saveItem,type Profile,type Stored,type Vault} from './vault';
 type View='records'|'new'|'queue'|'review'|'results';
 const viewForHash=():View=>location.hash.includes('/new')?'new':location.hash.includes('/queue')?'queue':location.hash.includes('/review')?'review':location.hash.includes('/results')?'results':'records';
 function DeliveryFeedback({job, online, repeated}: {job: QueueJob; online: boolean; repeated: boolean}) {
@@ -36,7 +36,8 @@ export function FieldWorkspace(){
  const [repeatedJob, setRepeatedJob] = useState<string | null>(null);
  const [reviewSaved, setReviewSaved] = useState(false);
  const [confirmedAt, setConfirmedAt] = useState<number | null>(null);
- const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[selected,setSelected]=useState(''),[passphrase,setPassphrase]=useState(''),[showSignIn,setShowSignIn]=useState(false),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
+ const [backupRecovery, setBackupRecovery] = useState('');
+ const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[passphrase,setPassphrase]=useState(''),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
  useEffect(() => {
    if (view !== 'new' || !vault || hidden) setConfirmedAt(null);
    if (view !== 'queue' || !vault || hidden) {
@@ -50,17 +51,77 @@ export function FieldWorkspace(){
  editRef.current=editing;draftRef.current=draft;dirtyRef.current=dirty;vaultRef.current=vault;
  const navigate=(next:View)=>{location.hash=next==='records'?'/field':'/field/'+next;};
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
- useEffect(()=>{readStore<Profile>('profiles').then(setProfiles).catch(fail);const change=()=>setView(viewForHash());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
+ useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>setView(viewForHash());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
  useEffect(()=>{document.title=`${view==='new'?'New entry':view==='queue'?'Delivery queue':view==='review'?'Staff review':view==='results'?'Reviewed results':'Records'} | SR&C Field`;if(initial.current){initial.current=false;return;}heading.current?.focus();},[view]);
  useEffect(()=>{if(error)status.current?.focus();},[error]);
  useEffect(()=>{let active=true;const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);if(!isSecureContext)setOfflineReady('HTTPS is required for private capture, installation and offline setup.');else if(!import.meta.env.PROD)setOfflineReady('Use the built preview to prepare offline opening.');else if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).then(()=>{if(active)setOfflineReady('Ready to open offline.');}).catch(()=>{if(active)setOfflineReady('Offline setup failed. Reconnect and reload to retry.');});else setOfflineReady('This browser cannot prepare offline opening.');return()=>{active=false;window.removeEventListener('online',update);window.removeEventListener('offline',update);};},[]);
  async function refresh(current:Vault){try{const rows=await loadItems<FieldRecord>(current,'record:');if(vaultRef.current?.staffId!==current.staffId)return;setRecords(rows.sort((a,b)=>b.value.savedAt.localeCompare(a.value.savedAt)));const currentJobs=await jobsFor(current);if(vaultRef.current?.staffId!==current.staffId)return;setJobs(currentJobs.sort((a,b)=>b.queuedAt.localeCompare(a.queuedAt)));setLoaded(true);}catch(failure){setLoaded(false);fail(new Error('Could not read saved records. Writes are paused; retry without clearing browser data.'));}}
  async function openWorkspace(current:Vault,newOptions?:Options){setBusy(true);setError('');try{let value=newOptions;if(!value)value=(await loadItems<Options>(current,'reference')).find(row=>row.id==='reference')?.value;if(!value||value.staffId!==current.staffId)throw new Error('Connect as this account once to load verified project references.');if(navigator.onLine){try{const active=await session();if(active.authenticated&&active.user?.id!==current.staffId)throw new Error('The server is signed in as another account. Sign in as this workspace owner first.');}catch(failure){if(failure instanceof Error&&failure.message.includes('another account'))throw failure;}}
  const old=(await loadItems<Options>(current,'reference')).find(row=>row.id==='reference');if(newOptions)await saveItem(current,'reference',newOptions,old?.version??null);
- vaultRef.current=current;setVault(current);setOptions(value);setPending(null);setShowSignIn(false);setPassphrase('');setHidden(false);setEditing(null);setDraft(newDraft());setDirty(false);setSaveLabel('');await restoreQueue(current);await refresh(current);
+ vaultRef.current=current;setVault(current);setOptions(value);setPending(null);setPassphrase('');setHidden(false);setEditing(null);setDraft(newDraft());setDirty(false);setSaveLabel('');await restoreQueue(current);await refresh(current);
  const buffered=recovery.current.get(current.staffId);if(buffered?.staffId===current.staffId){const item=await decrypt<FieldRecord>(current.key,buffered.box,'field-memory-recovery:'+buffered.id);setEditing({id:'record:'+item.id,version:0,value:item});setDraft(item.draft);setDirty(true);setSaveLabel('Recovered unsaved work from this tab. Save it before closing.');recovery.current.delete(current.staffId);navigate('new');}
  }catch(failure){fail(failure);}finally{setBusy(false);}}
- async function unlockSelected(){setBusy(true);setError('');try{if(!isSecureContext)throw new Error('Use HTTPS before unlocking private data.');const profile=profiles.find(p=>p.id===(pending?.staffId??selected));if(profile)await openWorkspace(await unlock(profile,passphrase),pending??undefined);else if(pending){const current=await createVault(pending.staffId,pending.displayName,passphrase);setProfiles(await readStore<Profile>('profiles'));await openWorkspace(current,pending);}else throw new Error('Choose an offline workspace or sign in first.');}catch(failure){fail(failure);}finally{setPassphrase('');setBusy(false);}}
+ async function enterStaffWorkspace(value: Options) {
+   setBusy(true);
+   setError('');
+   setNotice('');
+   try {
+     if (!isSecureContext) throw new Error('Open the secure field app to access your records.');
+     await switchAccount(value.staffId);
+     const channel = new BroadcastChannel('src-field-account');
+     channel.postMessage({switchTo:value.staffId});
+     channel.close();
+     const current = await staffVault(value.staffId, value.displayName);
+     if (current) await openWorkspace(current, value);
+     else setPending(value);
+   } finally { setBusy(false); }
+ }
+
+ async function restoreExisting() {
+   if (!pending) return;
+   setBusy(true);
+   try {
+     const fresh = await request<Options>('/field/records/options');
+     if (fresh.staffId !== pending.staffId) throw new Error('Sign in as the original recorder.');
+     const profile = (await readStore<Profile>('profiles')).find(row => row.id === fresh.staffId);
+     if (!profile) throw new Error('The original workspace could not be found.');
+     await openWorkspace(await linkExisting(profile, passphrase), fresh);
+   } catch (failure) { fail(failure); }
+   finally { setPassphrase(''); setBusy(false); }
+ }
+
+ async function openWithDevice(profile:Profile) {
+   setBusy(true);
+   try {
+     const current = await screenUnlock(profile);
+     if (navigator.onLine) {
+       try {
+         const verified = await request<Options>('/field/records/options');
+         if (verified.staffId !== profile.id) throw new Error('Sign in as this workspace owner.');
+       } catch (failure) {
+         // Some phones report a connection even when there is no usable signal.
+         if (!(failure instanceof QueueError) || failure.code !== 'network') throw failure;
+       }
+     }
+     if (vaultRef.current) {
+       if (vaultRef.current.staffId !== profile.id) throw new Error('Choose your own account.');
+       setHidden(false);
+       setError('');
+     } else await openWorkspace(current);
+   } catch (failure) { fail(failure); }
+   finally { setBusy(false); }
+ }
+
+ async function prepareOffline() {
+   if (!vault) return;
+   setBusy(true);
+   try {
+     await enableScreenLock(vault);
+     setProfiles(await offlineProfiles());
+     setNotice('Screen lock is ready for offline use.');
+   } catch (failure) { fail(failure); }
+   finally { setBusy(false); }
+ }
  function change(next:Draft){setConfirmedAt(null);stamp.current++;setDraft(next);setDirty(true);setSaveLabel('Unsaved changes.');setError('');}
  async function saveDraft():Promise<boolean>{const current=vaultRef.current,source=editRef.current;if(!current||!source||saveRef.current||!loaded)return false;if(!dirtyRef.current&&source.version>0){setSaveLabel('Saved on this device.');return true;}saveRef.current=true;setSaving(true);setError('');const capturedStamp=stamp.current;const item:FieldRecord={...source.value,draft:draftRef.current,savedAt:new Date().toISOString(),status:'draft'};
  try{let saved:Stored<FieldRecord>;try{const version=await saveItem(current,'record:'+item.id,item,source.version||null);saved={id:'record:'+item.id,version,value:item};}catch(failure){if(!(failure instanceof Error)||!failure.message.includes('Another tab'))throw failure;const alternative={...item,id:crypto.randomUUID(),conflictOf:item.id};const version=await saveItem(current,'record:'+alternative.id,alternative,null);saved={id:'record:'+alternative.id,version,value:alternative};setNotice('A newer local version exists. Both copies are saved separately; compare them before queuing.');}
@@ -68,9 +129,22 @@ export function FieldWorkspace(){
  }catch(failure){recovery.current.set(current.staffId,{staffId:current.staffId,id:item.id,box:await encrypt(current.key,item,'field-memory-recovery:'+item.id)});setSaveLabel('Save failed. Keep this tab open and retry without clearing app data.');fail(failure);return false;}finally{saveRef.current=false;setSaving(false);}}
  useEffect(()=>{if(!dirty||!vault||!editing||!loaded)return;const timer=setTimeout(()=>void saveDraft(),900);return()=>clearTimeout(timer);},[draft,epoch,dirty,editing?.id,loaded]);
  useEffect(()=>{const warn=(event:BeforeUnloadEvent)=>{if(dirtyRef.current){event.preventDefault();event.returnValue='';}};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[]);
- async function lockWorkspace(signOut=false){const current=vaultRef.current;if(!current)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft()){await pause(current);setHidden(true);throw new Error('Unsaved changes remain in this tab. Keep it open, unlock and retry saving before closing or backing up. Delivery is paused.');}await pause(current);let destination='';if(signOut&&navigator.onLine){const signedIn=await refreshSession();if(signedIn&&signedIn.id!==current.staffId)throw new Error('Another staff account is signed in. Lock this workspace without signing out that account.');destination=await logout();}vaultRef.current=null;setVault(null);setOptions(null);setRecords([]);setJobs([]);setServerStates({});setEditing(null);setDraft(newDraft());setDirty(false);setLoaded(false);setHidden(false);setPassphrase('');const provider=providerLogoutDestination(destination,location.origin);if(provider)window.location.assign(provider);}catch(failure){fail(failure);}finally{setBusy(false);}}
- useEffect(()=>{const channel=new BroadcastChannel('src-field-account');channel.onmessage=event=>{const current=vaultRef.current;if(current&&((event.data.lock&&event.data.staffId===current.staffId)||(event.data.switchTo&&event.data.switchTo!==current.staffId))){setHidden(true);}};const visibility=()=>{if(document.hidden&&vaultRef.current)setHidden(true);};document.addEventListener('visibilitychange',visibility);return()=>{channel.close();document.removeEventListener('visibilitychange',visibility);};},[]);
- async function unhide(){if(!vault)return;setBusy(true);try{const profile=profiles.find(p=>p.id===vault.staffId);if(!profile)throw new Error('Workspace profile unavailable.');await unlock(profile,passphrase);if(navigator.onLine){try{const active=await session();if(active.authenticated&&active.user?.id!==vault.staffId)throw new Error('Another staff account is signed in. Lock this workspace before switching.');}catch(failure){if(failure instanceof Error&&failure.message.includes('Another staff'))throw failure;}}setHidden(false);}catch(failure){fail(failure);}finally{setPassphrase('');setBusy(false);}}
+ async function lockWorkspace(signOut=true){setBackupRecovery('');const current=vaultRef.current;if(!current)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft()){await pause(current);setHidden(true);throw new Error('Unsaved changes remain in this tab. Keep it open, unlock and retry saving before closing or backing up. Delivery is paused.');}await pause(current);let destination='';if(signOut&&navigator.onLine){const signedIn=await refreshSession();if(signedIn&&signedIn.id!==current.staffId)throw new Error('Another staff account is signed in. Lock this workspace without signing out that account.');destination=await logout();}vaultRef.current=null;setVault(null);setOptions(null);setRecords([]);setJobs([]);setServerStates({});setEditing(null);setDraft(newDraft());setDirty(false);setLoaded(false);setHidden(false);setPassphrase('');const provider=providerLogoutDestination(destination,location.origin);if(provider)window.location.assign(provider);}catch(failure){setHidden(true);fail(failure);}finally{setBusy(false);}}
+ useEffect(()=>{const channel=new BroadcastChannel('src-field-account');channel.onmessage=event=>{const current=vaultRef.current;if(current&&((event.data.lock&&event.data.staffId===current.staffId)||(event.data.switchTo&&event.data.switchTo!==current.staffId))){setHidden(true);}};const visibility=()=>{if(document.hidden && vaultRef.current) {
+   setBackupRecovery('');
+   setHidden(true);
+ }};document.addEventListener('visibilitychange',visibility);return()=>{channel.close();document.removeEventListener('visibilitychange',visibility);};},[]);
+ async function unhide() {
+   if (!vault) return;
+   setBusy(true);
+   try {
+     const verified = await request<Options>('/field/records/options');
+     if (verified.staffId !== vault.staffId) throw new Error('Sign in as this workspace owner.');
+     setHidden(false);
+     setError('');
+   } catch (failure) { fail(failure); }
+   finally { setBusy(false); }
+ }
  async function refreshDecisions(){const current=vaultRef.current;if(!current)return;try{const auth=await session();if(!auth.authenticated||auth.user?.id!==current.staffId)throw new Error('Sign in as this workspace owner to refresh staff decisions.');let before:string|null=null;const states:Record<string,{reviewStatus:string;revisionId:string;reason:string|null}>={};for(let page=0;page<100;page++){const result:{entries:{clientId:string;reviewStatus:string;revisionId:string;reason:string|null}[];next:string|null}=await request('/field/records?scope=mine'+(before?'&before='+before:''));for(const entry of result.entries)states[entry.clientId]=entry;before=result.next;if(!before)break;}if(vaultRef.current?.staffId===current.staffId){setServerStates(states);setServerLabel('Staff decisions checked online at '+new Date().toLocaleTimeString()+'. Refresh to see later changes.');}}catch(failure){if(vaultRef.current?.staffId===current.staffId)setServerLabel(messageFor(failure));}}
  async function drive(manual=false){if(queueRef.current||!vaultRef.current||!navigator.onLine)return;queueRef.current=true;setQueueBusy(true);try{await runQueue();await refreshDecisions();if(manual)setNotice('Delivery check finished. Check each entry for its receipt and review status.');}catch(failure){setNotice(messageFor(failure));}finally{const current=vaultRef.current;if(current)await refresh(current);queueRef.current=false;setQueueBusy(false);}}
  useEffect(()=>{if(!vault)return;const start=()=>void drive();window.addEventListener('online',start);const timer=setInterval(start,10000);const progress=new BroadcastChannel('src-field-progress');progress.onmessage=()=>{const current=vaultRef.current;if(current)void refresh(current);};void drive();return()=>{window.removeEventListener('online',start);clearInterval(timer);progress.close();};},[vault?.staffId]);
@@ -109,7 +183,7 @@ export function FieldWorkspace(){
  }
  async function archive(row:Stored<FieldRecord>,archived:boolean){if(!vault||dirty)return;setBusy(true);try{await disableBackground(vault.staffId);if(archived)await blockRecord(vault,row.value.id);await saveItem(vault,row.id,{...row.value,archived,status:'draft'},row.version);await activate(vault,true,background);await refresh(vault);setNotice(archived?'Moved to Trash; this device’s future delivery attempts are paused for the entry. Existing server data is retained.':'Restored as a draft. Review it before queuing again.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function chooseLocal(row:Stored<FieldRecord>){if(!vault||!row.value.conflictOf)return;setBusy(true);try{const original=records.find(item=>item.value.id===row.value.conflictOf);if(!original)throw new Error('The original local version is unavailable. Keep both copies and ask staff.');const backup={...original.value,id:crypto.randomUUID(),archived:true};await saveItem(vault,'record:'+backup.id,backup,null);await saveItem(vault,original.id,{...row.value,id:original.value.id,conflictOf:undefined,status:'draft'},original.version);for(const item of records.filter(item=>item.value.conflictOf===original.value.id&&!item.value.archived))await saveItem(vault,item.id,{...item.value,archived:true},item.version);await refresh(vault);setNotice('Chosen local version saved. The other copies remain in Trash.');}catch(failure){fail(failure);}finally{setBusy(false);}}
- async function backup(){if(!vault)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Encrypted backup prepared. Keep its offline passphrase separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
+ async function backup(){if(!vault)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const code=await backupCode(vault);setBackupRecovery(code);setNotice(code?'Encrypted backup prepared. See Account & backup for recovery details.':'Encrypted backup prepared. Keep the original passphrase or backup code separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  const active=records.filter(row=>!row.value.archived),trash=records.filter(row=>row.value.archived);
  const latestJobs = new Map<string, QueueJob>();
  for (const job of jobs) {
@@ -137,11 +211,11 @@ export function FieldWorkspace(){
  <main className="records" id="main" tabIndex={-1}>
    <div className="field-title">
      <h1 ref={heading} tabIndex={-1}>{({records:'Records',new:editing?.version ? 'Edit field entry' : 'New field entry',queue:'Review & send',review:'Staff review',results:'Reviewed public results'})[view]}</h1>
-     {vault && !hidden && view !== 'results' && <button className="lock" aria-label="Lock and pause delivery" disabled={busy||saving} onClick={()=>void lockWorkspace()}>Lock</button>}
+     {vault && !hidden && view !== 'results' && <button className="lock" aria-label={online?"Sign out and pause delivery":"Lock and pause delivery"} disabled={busy||saving} onClick={()=>void lockWorkspace()}>{online?'Sign out':'Lock'}</button>}
    </div>
    {view !== 'results' && <div className="field-connection">
      <span className="connection"><span className={online ? 'connection-dot' : 'connection-dot is-offline'} aria-hidden="true"/>{online ? 'Connection detected' : 'Offline'}</span>
-     <span role="status">{offlineReady}</span>
+     <span role="status">{offlineReady==='Ready to open offline.' && !profiles.some(p=>p.id===vault?.staffId) ? 'App cached. Enable screen lock to reopen offline.' : offlineReady}</span>
    </div>}
    {!vault && view !== 'records' && <a className="website" href="#/field">Back to Records</a>}
    {vault && !hidden && <nav className="field-navigation" aria-label="Field navigation">
@@ -152,13 +226,30 @@ export function FieldWorkspace(){
    <p ref={status} tabIndex={-1} role={error?'alert':'status'} aria-live="polite">{error||notice}</p>
  {view==='results'?<PublicResults/>:<>
  {!vault?<section className="field-access">
- {profiles.length > 0 && !pending && !showSignIn && <p>Choose your account to open saved entries, even without signal.</p>}
- {!pending && (showSignIn||!profiles.length)&&<SecurityPanel onReady={async value=>{await switchAccount(value.staffId);const channel=new BroadcastChannel('src-field-account');channel.postMessage({switchTo:value.staffId});channel.close();setPending(value);setSelected(value.staffId);setShowSignIn(false);setNotice('');}}/>}
- {profiles.length>0&&!pending&&<label>Stored workspace<select value={selected} onChange={event=>setSelected(event.target.value)}><option value="">Choose your account</option>{profiles.map(profile=><option key={profile.id} value={profile.id}>{profile.label}</option>)}</select></label>}
- {(pending||profiles.length>0)&&<form onSubmit={event=>{event.preventDefault();void unlockSelected();}}><h2>{pending?.displayName??'Unlock offline workspace'}</h2><label>Offline passphrase<input type="password" autoComplete="off" value={passphrase} onChange={event=>setPassphrase(event.target.value)}/></label><p>Use at least 12 characters when creating a workspace. It encrypts your device copy and cannot be reset without losing access to that copy. Keep an encrypted backup and the passphrase separately.</p><button disabled={busy||!isSecureContext}>{pending&&!profiles.some(p=>p.id===pending.staffId)?'Create encrypted workspace':'Unlock workspace'}</button></form>}
- {profiles.length > 0 && !showSignIn && <button disabled={busy} onClick={()=>{setPending(null);setShowSignIn(true);}}>Sign in or refresh staff verification</button>}
- <details><summary>Restore a backup</summary><label>Restore an encrypted workspace backup<input type="file" accept="application/json,.json" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void importVault(file).then(()=>readStore<Profile>('profiles')).then(value=>{setProfiles(value);setNotice('Encrypted backup restored. Unlock it with its original passphrase.');}).catch(fail);}}/></label></details></section>:<>
- {hidden&&<section className="workspace-lock"><h2>Workspace hidden on this shared device</h2><p>Unlock again to show private records. Authorized background retries may continue until you lock or sign out.</p><form onSubmit={event=>{event.preventDefault();void unhide();}}><label>Offline passphrase<input type="password" autoComplete="off" value={passphrase} onChange={event=>setPassphrase(event.target.value)}/></label><button disabled={busy}>Show my workspace</button></form><button disabled={busy} onClick={()=>void lockWorkspace()}>Lock and pause delivery</button></section>}
+ {!pending && online && <SecurityPanel onReady={enterStaffWorkspace}/>}
+ {!online && <p>Offline. Use your device screen lock if you set it up before leaving coverage. Otherwise reconnect to sign in.</p>}
+ {!pending && profiles.map(profile =>
+   <button key={profile.id} disabled={busy} onClick={()=>void openWithDevice(profile)}>
+     Unlock {profile.label} with screen lock
+   </button>)}
+ {pending && <form onSubmit={event=>{event.preventDefault();void restoreExisting();}}>
+   <h2>Recover existing records for {pending.displayName}</h2>
+   <p>This browser has an older encrypted workspace or a restored backup. Enter its original passphrase or backup code once to link it to your staff sign-in.</p>
+   <label>Original passphrase or backup code<input type="password" autoComplete="off" value={passphrase} onChange={event=>setPassphrase(event.target.value)}/></label>
+   <button disabled={busy || !online}>Recover my records</button>
+   <button type="button" disabled={busy} onClick={()=>void logout().then(()=>location.reload()).catch(fail)}>Sign out</button>
+ </form>}
+ <details><summary>Restore a backup</summary><label>Restore an encrypted workspace backup<input type="file" accept="application/json,.json" onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void importVault(file).then(()=>location.reload()).catch(fail);}}/></label></details></section>:<>
+ {hidden && <section className="workspace-lock">
+   <h2>Workspace hidden on this shared device</h2>
+   <p>Your entries are still here. Verify your staff access to continue.</p>
+   {online && <button disabled={busy} onClick={()=>void unhide()}>Continue with staff sign-in</button>}
+   {online && error && <a href="/#/login" target="_blank" rel="noopener">Sign in again in a new tab, then return here</a>}
+   {profiles.filter(profile=>profile.id===vault.staffId).map(profile=>
+     <button key={profile.id} disabled={busy} onClick={()=>void openWithDevice(profile)}>Use screen lock</button>)}
+   {!online && !profiles.some(profile=>profile.id===vault.staffId) && <p>Reconnect to verify your staff account.</p>}
+   <button disabled={busy} onClick={()=>void lockWorkspace()}>{online?'Sign out and pause delivery':'Lock and pause delivery'}</button>
+ </section>}
  <div hidden={hidden}>
  {!loaded?<><p role="alert">Saved records could not be read. This does not mean the workspace is empty. Writes are paused.</p><button onClick={()=>void refresh(vault)}>Retry reading workspace</button></>:<>
  {view === 'records' && <>
@@ -231,10 +322,22 @@ export function FieldWorkspace(){
 </section></>}
  {view==='review'&&options&&<ReviewWorkspace connection={options}/>}
  </>}
- <section className="field-account"><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p><div className="field-actions"><button disabled={busy||saving} onClick={()=>void lockWorkspace(true)}>Sign out {online?'online':'/ lock offline'}</button><button disabled={busy||saving} onClick={()=>void backup()}>Download encrypted backup</button><button disabled={busy||saving} onClick={()=>void lockWorkspace().then(()=>{if(!vaultRef.current)setShowSignIn(true);})}>Renew sign in / MFA</button></div>
+ <section className="field-account"><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
+ {profiles.some(profile=>profile.id===vault.staffId)
+   ? <p>Screen lock is ready for offline use.</p>
+   : <><p>On a personal device, enable screen lock to reopen records after closing the app offline. Anyone who can unlock this device could open these records.</p>
+      <button disabled={busy||saving} onClick={()=>void prepareOffline()}>Enable offline screen lock</button></>}
+ <div className="field-actions">
+   <button disabled={busy||saving} onClick={()=>void lockWorkspace(true)}>Sign out {online?'online':'/ lock offline'}</button>
+   <button disabled={busy||saving} onClick={()=>void backup()}>Download encrypted backup</button>
+ </div>
+ {backupRecovery && <section role="status"><h3>Backup recovery code</h3>
+   <p>Save this code separately from the download. You’ll need it to restore on another device.</p>
+   <code className="recovery-codes">{backupRecovery}</code>
+   <button onClick={()=>setBackupRecovery('')}>Hide recovery code</button></section>}
 </section>
  </div></>}
  </>}
- <details><summary>Install and recover</summary><p><a href="?training=1">Separate fictional text-visit practice</a> uses operator-paired course testers and generated values only. Use this encrypted workspace for operational captures.</p><p>Open the HTTPS address online once. In Android Chrome choose Install app or Add to Home screen, then wait for the app shell to report ready. Sign in, verify MFA and load project references before going offline.</p><p>Save explicitly before closing. If storage fails, keep the tab open and do not clear browser data. Use encrypted backup/restore for device recovery; losing the browser data and its backups loses unsent work. Forgotten offline passphrases cannot unlock an existing copy.</p><p>Offline lock stops local background attempts but cannot immediately revoke an unreachable server session. Online sign-out revokes that session. A new login is always checked before delivery.</p></details>
+ <details><summary>Install and recover</summary><p><a href="?training=1">Separate fictional text-visit practice</a> uses operator-paired course testers and generated values only. Use this encrypted workspace for operational captures.</p><p>Open the HTTPS address online once. In Android Chrome choose Install app or Add to Home screen, then wait for the app shell to report ready. Sign in, verify MFA and load project references before going offline.</p><p>Save explicitly before closing. If storage fails, keep the tab open and do not clear browser data. Use encrypted backup/restore for device recovery; losing the browser data and its backups loses unsent work. Keep the recovery code or original passphrase separate from the backup.</p><p>Offline lock stops local background attempts but cannot immediately revoke an unreachable server session. Online sign-out revokes that session. A new login is always checked before delivery.</p></details>
  </main><footer>SR&amp;C · Private field capture · Approved public evidence</footer></>;
 }

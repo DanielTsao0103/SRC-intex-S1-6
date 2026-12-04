@@ -24,7 +24,8 @@ export function StaffGate({ children }: { children?: ReactNode }) {
     // Replace the login entry so Back returns to the page visited before sign-in.
     if (!checked) return;
     if (loginRoute && user) {
-      window.location.replace(takeStaffDestination());
+      const destination = takeStaffDestination();
+      window.location.replace(window.location.hash === '#/login?return=field' ? '/field/' : destination);
       return;
     }
     // A session check can change the page heading without changing its hash.

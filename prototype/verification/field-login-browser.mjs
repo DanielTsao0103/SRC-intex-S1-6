@@ -1,0 +1,55 @@
+// Local production build with synthetic staff responses. No AWS or actual accounts.
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+const require=createRequire(join(process.env.FIELD_BROWSER_TOOLS??'/private/tmp/field-completion-browser','package.json'));
+const {chromium}=require('playwright-core');
+const express=createRequire(new URL('../../deploy/beanstalk/package.json',import.meta.url))('express');
+const app=express();
+app.use(express.json());
+let authenticated=false;
+const user={id:'17',role:'Admin',displayName:'Synthetic test',username:'SyntheticAdmin'};
+app.get('/api/v1/session',(_,res)=>res.json({authenticated,signInMethod:'cognito-app',...(authenticated?{user,csrfToken:'test'}:{})}));
+app.post('/api/v1/session/challenge',(req,res)=>{
+  if(req.body.step==='password')return res.json({step:'code',flow:'sample',expiresIn:600});
+  authenticated=req.body.step==='code'&&req.body.code==='012345';
+  res.json({step:authenticated?'complete':'password'});
+});
+app.get('/api/v1/field/records/options',(_,res)=>authenticated?res.json({staffId:user.id,displayName:user.displayName,actorId:'41',role:'Admin',targets:[],schema:2}):res.sendStatus(401));
+app.get('/api/v1/field/records',(_,res)=>res.json({entries:[],next:null}));
+app.use(express.static('prototype/dist'));
+const server=app.listen(0,'localhost');await once(server,'listening');
+const origin='http://localhost:'+server.address().port;
+const browser=await chromium.launch({executablePath:process.env.FIELD_CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const context=await browser.newContext({viewport:{width:390,height:844}});
+const page=await context.newPage();page.setDefaultTimeout(9000);
+try {
+  const cdp=await context.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
+  await page.goto(origin+'/field/');
+  await page.getByText('Continue to staff sign-in').click();
+  await page.getByLabel('Username',{exact:true}).fill(user.username);
+  await page.getByLabel('Password',{exact:true}).fill('Synthetic fixture only');
+  await page.getByRole('button',{name:'Log in',exact:true}).click();
+  await page.getByLabel('Six-digit code',{exact:true}).fill('012345');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(origin+'/field/');
+  const newEntry=page.getByRole('button',{name:'New entry',exact:true});
+  await newEntry.waitFor();
+  assert.equal(await page.locator('input[type=password]').count(),0);
+  await page.reload();await newEntry.waitFor();
+  console.log('PASS employee login, MFA return, existing session and automatic workspace');
+  await page.getByText('Enable offline screen lock').click();
+  await page.getByText('Screen lock is ready for offline use.').first().waitFor();
+  await newEntry.click();
+  await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft');
+  await page.getByText('Saved on this device.',{exact:true}).waitFor();
+  await context.setOffline(true);await page.reload();
+  await page.getByRole('button',{name:/with screen lock/}).click();
+  await page.getByRole('link',{name:'Records',exact:true}).click();
+  await page.getByText('Synthetic draft',{exact:false}).first().waitFor();
+  console.log('PASS offline reopen with virtual device verification and saved draft');
+} catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,450));throw e;}
+finally {await browser.close();server.close();}

@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Verified result · December 4 UTC · PR #96.** Local cold Chrome at 500 kbit/s and 400 ms request latency transferred 134,023 bytes for Field (heading at 2.308 s) and 254,293 bytes for signed-out employee login (4.580 s). Six field Lighthouse accessibility snapshots scored 100. A separate synthetic Cognito-app browser test passed MFA return, session reuse and offline draft reload with virtual platform verification. Earlier full browser restart evidence below applies to the passphrase version. Repeat the ten-photo restart test on a real Android device with screen lock before acceptance. Manual accessibility and hosted checks remain open.
+
 **Confirmed decision — Drew, December 2, 2026:** finish all seven checklist areas. DONE requires proven offline capture → reliable delivery → independent staff approval → accurate public results. Drew confirms no Android phone is available and requests preparation of verified-consent publication support. No hardware, owner or independent-tester gate is waived.
 
 **December 3 resumed QA:** all three requested independent AI review rounds completed; parent native-browser/database tests caught and verified further fixes. [Current handoff and final publication receipt](../handoffs/2026-12-03-drew-field-three-round-qa.md). This does not close Android, independent human, owner/hosted or restore gates.

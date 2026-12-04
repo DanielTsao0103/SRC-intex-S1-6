@@ -1,5 +1,11 @@
 # Decision register
 
+## December 4 UTC · Shared employee access to Field
+
+**Confirmed decision (Daniel).** Reuse the admin sign-in and keep first loads under 1 MB. The [original course brief](https://intex.schuetzler.net/projects/intex-f26) requires staff MFA, roles, offline capture and reconnect. It does not specify a separate offline password. This supersedes mandatory passphrase creation in the prior field guide.
+
+**Assistant implementation in PR #96.** New workspaces use a browser key and separate backup recovery code. Existing encrypted data needs its old secret once. Optional device verification allows offline reopening on personal devices. Access depends on browser and device trust. See the [field guide](field-app-guide.md) before testing.
+
 ## December 3, 2026 - Donor inquiries and major gifts
 
 **Confirmed by Daniel.** Keep only Choose your path in the Work With Us hero. Keep the direct link above volunteering and explain the choice before the individual donor form. The setup warning belongs on the donation view. This supersedes the extra hero action in the [earlier layout](handoffs/2026-12-03-zeffy-guest-donations.md#direct-donation-link-below-the-cards).

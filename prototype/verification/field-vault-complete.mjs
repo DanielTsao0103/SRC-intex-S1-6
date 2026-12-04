@@ -21,3 +21,15 @@ await new Promise((resolve,reject)=>{const request=indexedDB.deleteDatabase('src
 console.log('PASS vault: wrong passphrase, account isolation, ciphertext, one-winner CAS, quota rollback, atomic conflicting import and fresh restore.');
 
 const attempts=await Promise.allSettled([v.createVault('9','Concurrent A','Concurrent passphrase A'),v.createVault('9','Concurrent B','Concurrent passphrase B')]);assert.equal(attempts.filter(r=>r.status==='fulfilled').length,1);const winner=attempts.findIndex(r=>r.status==='fulfilled'),winning=attempts[winner].value;await v.saveItem(winning,'record:race',{note:'Preserved winner',photo:new Blob(['evidence'])},null);const raceProfile=(await v.readStore('profiles')).find(p=>p.id==='9');const passes=['Concurrent passphrase A','Concurrent passphrase B'];await assert.rejects(v.unlock(raceProfile,passes[1-winner]));assert.equal((await v.loadItems(await v.unlock(raceProfile,passes[winner]),'record:'))[0].value.note,'Preserved winner');console.log('PASS concurrent first setup: exactly one key wrapper commits and its evidence remains decryptable.');
+
+assert.equal(await v.staffVault('1','Synthetic A'),null);
+await assert.rejects(v.linkExisting(profile,'invalid proof'));
+await v.linkExisting(profile,pass);
+assert.equal((await v.loadItems(await v.staffVault('1','Synthetic A'),'record:'))[0].version,2);
+const fresh=await v.staffVault('11','New staff');
+assert.equal(fresh.key.extractable,false);
+const code=await v.backupCode(fresh),portable=await (await v.exportVault(fresh)).text();
+assert.ok(code.length>=24 && !portable.includes(code));
+await v.saveItem(fresh,'record:test',{note:'saved'},null);
+assert.equal((await v.loadItems(await v.unlock(JSON.parse(portable).profile,code),'record:'))[0].value.note,'saved');
+console.log('PASS old workspace linking, automatic staff access and portable recovery code.');
