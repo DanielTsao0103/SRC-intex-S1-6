@@ -7,7 +7,7 @@ import type { FramedPhoto } from './photoFrame';
 import { FrameSurface, editableTarget } from './FrameSurface';
 import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
-import { elementRules, type ElementLayout } from './elementLayout';
+import { elementRules, washFilter, type ElementLayout } from './elementLayout';
 import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes, type Ref } from 'react';
 import { useDemoState } from '../demo/state';
 import { safeHref, displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
@@ -172,7 +172,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    return observeElements(node, publish);
  }, [editing?.selected, editing?.page, editing?.catalog, doc]);
  const originals=Children.toArray(children),builtins=Object.fromEntries((slots[page]||['hero']).map((slot,i)=>[slot,originals[i]]));
- return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-box-select={editing?.inspect && editing.marquee || undefined} data-overlay={Object.values(section.elements??{}).some(v=>v.copy&&Object.values(v.layout??{}).some(l=>l.anchorX!==undefined||l.anchorY!==undefined))||undefined} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
+ return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-box-select={editing?.inspect && editing.marquee || undefined} data-bleed={Object.values(section.elements??{}).some(v=>Object.values(v.layout??{}).some(l=>l.bleed===1))||undefined} data-overlay={Object.values(section.elements??{}).some(v=>v.copy&&Object.values(v.layout??{}).some(l=>l.anchorX!==undefined||l.anchorY!==undefined))||undefined} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
  onDragOver={editing?.inspect&&editing.dropPhoto?event=>{if(Array.from(event.dataTransfer.types).includes('text/x-src-photo')){event.preventDefault();event.dataTransfer.dropEffect='copy';}}:undefined}
  onDrop={editing?.inspect&&editing.dropPhoto?event=>{const photo=event.dataTransfer.getData('text/x-src-photo');if(!photo)return;event.preventDefault();event.stopPropagation();const r=event.currentTarget.getBoundingClientRect();editing.dropPhoto!(section.id,photo,Math.round(((event.clientX-r.left)/r.width)*1000)/10,Math.round(((event.clientY-r.top)/r.height)*1000)/10);}:undefined}
  onPointerDownCapture={editing?.inspect?event=>{
@@ -204,6 +204,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    else editing.select(section.id);
  } : undefined}>
  <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout):'').join('')}</style>
+ {Object.entries(section.elements||{}).flatMap(([id,v])=>{const f=v.layout?washFilter(`${selector} [data-edit-id="${id}"]`,v.layout):null;return f?[f]:[];}).map(f=><svg key={f.id} width="0" height="0" aria-hidden="true" style={{position:'absolute'}} focusable="false"><filter id={f.id} colorInterpolationFilters="sRGB"><feFlood floodColor={f.color} floodOpacity={f.opacity} result="wash"/><feComposite in="wash" in2="SourceAlpha" operator="in" result="tint"/><feBlend in="tint" in2="SourceGraphic"/></filter></svg>)}
  {editing?.inspect&&<button className="canvas-select" type="button" aria-label={`Select ${section.name}`} onClick={()=>editing.select(section.id)}>{section.name}</button>}
  {section.kind==='builtin'?builtins[section.slot]:<AddedSection section={section}/>}
  <CopiedElements section={section}/>

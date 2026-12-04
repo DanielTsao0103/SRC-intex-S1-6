@@ -32,3 +32,5 @@
 .public-site .cms-overlay > .cms-added-tracker span { font-size: 17px; }
 .public-site .cms-overlay > .cms-added-tracker small { font-size: 12px; opacity: .75; }
 .public-site .cms-overlay > a { display: inline-block; padding: 12px 22px; border-radius: 999px; background: #0f2547; color: #fff; text-decoration: none; font-weight: 600; }
+/* Edge to edge items must not add a sideways scrollbar. */
+.cms-section[data-bleed] { overflow-x: clip; }

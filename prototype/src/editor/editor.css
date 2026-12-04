@@ -285,3 +285,4 @@
 .add-photo-grid .add-photo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .add-to-section > button{display:block;margin-top:10px}.add-to-section > small{display:block;margin-top:8px}
 .add-photo-grid .add-photo span{color:#33445c}
+.element-look{border:0;padding:0;margin:14px 0}.element-look legend{font-weight:650;font-size:13px;margin-bottom:8px}.element-look .position-row{flex-wrap:wrap}

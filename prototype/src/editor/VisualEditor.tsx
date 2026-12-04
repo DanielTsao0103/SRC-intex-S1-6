@@ -18,6 +18,7 @@ import { applyMotion, applyPositions, canCombine, independent, members, moveLaye
 import { MotionInspector } from './MotionInspector';
 import { EditorModeContext } from './editorMode';
 import { ElementInspector } from './ElementInspector';
+import { ElementLook } from './ElementLook';
 import { bounded, effectiveLayout, breakpointFor, type ElementLayout } from './elementLayout';
 import { focusAdminHeading } from '../app/focusAdminHeading';
 import { Layout } from '../app/Layout';
@@ -1440,7 +1441,7 @@ function EditorCanvas() {
                       setOverride(element.id, (({ hidden: _hidden, ...rest }) => rest)(override));
                     } else {
                       setOverride(element.id, { ...override, hidden: true });
-                      setNotice('Removed from the page. Select it in Layers and choose Show this element to bring it back, or press Undo.');
+                      setNotice('Removed from the page. Pick it in the Elements list and choose Show this element to bring it back, or press Undo.');
                     }
                   }}>
                   {override?.hidden ? 'Show this element' : 'Delete this element'}
@@ -1596,6 +1597,10 @@ function EditorCanvas() {
                 change={(value) => setOverride(element.id, value)}
               />
             )}
+          {element?.kind === 'image' && !protectedSource(selected) && (
+            <ElementLook value={selected.elements?.[element.id]} breakpoint={breakpointFor(width)} readOnly={!editable} photo
+              change={value => setOverride(element.id, value)} />
+          )}
           {catalog.filter(item => item.kind === 'image' && item.id !== 'field-image' &&
             (!element || item.id === element.id)).map(item => (
             <ImagePicker key={[pageId, selected.id, item.id, !!element].join('/')}

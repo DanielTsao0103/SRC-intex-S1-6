@@ -3,6 +3,7 @@ import type { ElementSelection } from './PageComposer';
 import type { Breakpoint, ElementValue } from './model';
 import { bounded, effectiveLayout, type ElementLayout } from './elementLayout';
 import { ElementAppearance } from './ElementAppearance';
+import { ElementLook } from './ElementLook';
 
 type Measurement = [keyof ElementLayout, string, number?];
 const box: Measurement[] = [
@@ -67,6 +68,7 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
   return (
     <>
       <ElementAppearance {...{ element, value, breakpoint, readOnly, change, decoration }} />
+      <ElementLook value={value} breakpoint={breakpoint} readOnly={readOnly} photo={element.kind === 'decoration'} change={change} />
       <fieldset className="element-geometry" disabled={readOnly}>
         <legend>
           Size & position <span>{breakpoint}</span>

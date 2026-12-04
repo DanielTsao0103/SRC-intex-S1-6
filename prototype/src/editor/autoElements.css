@@ -1,4 +1,4 @@
 /* Elements found automatically. Hidden ones disappear for visitors and fade in the editor. */
 [data-auto][hidden] { display: none !important; }
-[data-auto][data-auto-hidden] { opacity: .12 !important; pointer-events: none; }
-[data-auto][data-auto-hidden][data-element-selected] { opacity: .4 !important; outline: 2px dashed #8aa4c8; outline-offset: 2px; pointer-events: auto; }
+/* A deleted item is gone from the editor canvas too. Pick it in Layers and choose Show this element, or press Undo. */
+[data-auto][data-auto-hidden] { display: none !important; }

@@ -29,6 +29,13 @@ export interface ElementLayout {
   /** Percent across and down the section. Scales with the section, so a centered item stays centered. */
   anchorX?: number;
   anchorY?: number;
+  /** 1 stretches the item edge to edge across the screen, 0 keeps it inside the page padding. */
+  bleed?: number;
+  /** 0 square, 1 rounded, 2 arch, 3 pill, 4 circle. An explicit corner radius wins. */
+  shape?: number;
+  /** A transparent color laid over a photo: packed RGB, and its strength from 0 to 1. */
+  wash?: number;
+  washOpacity?: number;
 }
 export type ElementLayouts = Partial<Record<Breakpoint, ElementLayout>>;
 export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]> = {
@@ -56,9 +63,13 @@ export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]
   zoom: [100, 300],
   anchorX: [0, 100],
   anchorY: [0, 100],
+  bleed: [0, 1],
+  shape: [0, 4],
+  wash: [0, 0xffffff],
+  washOpacity: [0, 1],
 };
 // Colors are packed RGB integers. Documents contain no raw CSS declarations.
-const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign', 'blockAlign', 'font']);
+const integers = new Set(['shape', 'wash', 'bleed', 'layer', 'color', 'fill', 'weight', 'textAlign', 'blockAlign', 'font']);
 /** Fixed list so documents store a number, never raw CSS. */
 export const fontChoices = [
   { name: 'Site font', css: 'Figtree, sans-serif' },
@@ -103,6 +114,8 @@ export function validElementLayouts(value: unknown, elementId?: string, picture 
       ),
   );
 }
+export const shapeNames = ['Square', 'Rounded', 'Arch', 'Pill', 'Circle'] as const;
+const shapeRadius = ['0', '24px', '999px 999px 0 0', '999px', '50%'];
 /** Independent CSS translate/rotate preserve the site's existing animation transform. */
 export function elementDeclarations(style: ElementLayout): Record<string, string> {
   const result: Record<string, string> = {};
@@ -154,6 +167,19 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
   if (style.paddingY !== undefined) result['padding-block'] = style.paddingY + 'px';
   // Changing a color or moving text must not remove its natural line wrap.
   if (style.width !== undefined) result['max-width'] = 'none';
+  if (style.shape !== undefined && style.radius === undefined)
+    result['border-radius'] = shapeRadius[style.shape] ?? '0';
+  // Photos keep their proportions when resized, instead of stretching.
+  if (style.width !== undefined || style.height !== undefined) result['object-fit'] = 'cover';
+  if (style.bleed === 1 && style.anchorX === undefined && style.anchorY === undefined) {
+    // Break out of the page padding and span the whole screen, square at the edges.
+    result.width = '100vw';
+    result['max-width'] = '100vw';
+    result['margin-inline'] = 'calc(50% - 50vw)';
+    result['border-radius'] = '0';
+    result['box-sizing'] = 'border-box';
+    if (style.height === undefined) result['aspect-ratio'] = '16 / 7';
+  }
   if (style.anchorX !== undefined || style.anchorY !== undefined) {
     // Placed by percentage inside its section, then nudged by any pixel offset.
     result.position = 'absolute';
@@ -162,6 +188,13 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
     result.margin = '0';
     result['max-width'] = '96%';
     result.translate = 'calc(-50% + var(--element-x,0px)) calc(-50% + var(--element-y,0px))';
+    if (style.bleed === 1) {
+      result.width = '100%';
+      result.left = '0';
+      result['max-width'] = '100%';
+      result['border-radius'] = '0';
+      result.translate = 'var(--element-x,0px) calc(-50% + var(--element-y,0px))';
+    }
   }
   return result;
 }
@@ -178,9 +211,23 @@ export function elementRules(selector: string, layouts: ElementLayouts): string 
   const place = aligned
     ? `${selector}:is(a,button){display:flex!important}${selector}:not(a,button,h1,h2,h3,h4,p,li,div){display:block!important}`
     : '';
+  const wash = washFilter(selector, layouts);
   return (
+    (wash ? `${selector}{filter:url(#${wash.id})!important}` : '') +
     place +
     rule(layouts.desktop) +
     `@media(max-width:1024px){${layouts.tablet ? rule(effectiveLayout(layouts, 'tablet')) : ''}}@media(max-width:600px){${layouts.mobile ? rule(effectiveLayout(layouts, 'mobile')) : ''}}`
   );
+}
+
+const washHash = (text: string) => {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+};
+/** A color wash is an SVG filter, so it also tints photos and follows their rounded corners. */
+export function washFilter(selector: string, layouts: ElementLayouts): { id: string; color: string; opacity: number } | null {
+  const style = layouts.desktop;
+  if (style?.wash === undefined || !(style.washOpacity ?? 0.4)) return null;
+  return { id: 'wash-' + washHash(selector), color: hexColor(style.wash), opacity: style.washOpacity ?? 0.4 };
 }

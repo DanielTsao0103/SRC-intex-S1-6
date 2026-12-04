@@ -1499,3 +1499,4 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 **December 4 · Labeled accountability sample.** The update to PR #144 prepares sample finance, report and governance records and one section-wide note. [Database runbook](../ops/database/README.md#labeled-course-accountability-records) · [Work log](ai-work-log.md#2026-12-04t160344z-seth-labeled-accountability).
 
 **December 4 · Labeled Impact accountability data live.** [PR #144](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/144) deployed at `b5f1edc`. All four cards showed data with one section note. Verified the downloads and reconciled totals. [Release evidence](ai-work-log.md#2026-12-04t161914z-seth-labeled-accountability-live).
+- Editor: shape presets, edge-to-edge fit and photo washes added (ivy-editor-shape-fit-wash).
