@@ -3327,3 +3327,10 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 - Shared records: this log, status, decisions and ERD README. Daniel-owned [Trello card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) updated, reloaded and verified in Done.
 - Supersession / limits: replaces the previous complete-diagram positions/routing. Overview/reference remain supporting earlier-layout exports; DOT/DBML/Mermaid are semantic or earlier-layout sources, routed-layout JSON holds exact new geometry. Snapshot freshness unchanged; no course-upload/PO-acceptance claim, fresh DB access, schema/permission change or app deployment.
 - Next / owner: Daniel can use the revised complete PDF/viewer; refresh the catalog after a later migration. No cleanup work remains.
+
+
+## 2026-12-04T06:59:14Z-daniel-wording-release-recovery
+
+**Confirmed decision · Daniel Tsao · Codex · `codex/remove-prototype-release-fix`.** Deploy the wording removal in [PR #135](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/135). All four PR checks passed and it merged as `e813b13`. [Deployment run 47284640431](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47284640431) skipped the AWS upload after a newer app change reached main. The newer [run 47285096244](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47285096244) stopped before deploy because the mobile hero guard directly called a missing `matchMedia` in the existing DOM checks. Live HTML still showed the old title.
+
+**Recovery.** `HeroLogo.tsx` now feature-detects `matchMedia` with optional chaining, as other components do. Browsers with the API keep Ivy’s phone-only animation restriction. No database migration or deployment configuration changes. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time). Codex will check the next release and confirm the live title.
