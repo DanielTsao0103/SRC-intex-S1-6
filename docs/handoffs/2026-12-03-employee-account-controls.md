@@ -52,3 +52,5 @@ Automatic approval review rejected `iam:PutRolePolicy` for `intex-beanstalk-ec2-
 ## Daniel's final direction: current database ERD only
 
 Daniel chose to keep production permissions unchanged and clarified that he only needs an ERD accurate to the existing database. Staff controls remain a draft in PR #129; do not merge or deploy this code under the current direction. No Cognito policy, migration 004 or employee action was applied. All four PR checks passed at b10c66a in run 47278355108; the native browser flow passed on the integrated build. The ERD chat confirmed a read-only live catalog capture with 132 installed tables, 805 columns and 235 foreign keys, excluding the proposed staff archive/event tables. The source, tested migration and policy are retained for a future separately authorized feature task.
+
+**Trello scope sync.** Daniel's employee-controls card was returned to Sprint Backlog with the deferred/no-deployment decision and PR link; the saved description, ownership and list were verified after reload.
