@@ -12,16 +12,19 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 
 ## Change a page without publishing it
 
+On Home, the original title is logo artwork. Editing **Visible title** replaces the artwork with text. **Reset this element** brings back the original logo and its scroll animation. The logo stays still during direct editing so you can select it.
+
 1. Select a title, paragraph, link, photo or decoration. Double-click text to type directly, then choose **Apply**. Escape cancels. Use **Element text** in the inspector for longer changes or touch screens.
 2. Set type size, weight, line height, letter spacing, alignment, colors and padding where available. Check the actual background when the text sits over a photo. The contrast estimate uses solid colors only.
 3. Choose **Save draft** or press Command-S or Ctrl-S. Wait for the saved version before closing the tab. On the hosted website the server keeps the draft after reload. Visitors still see the last published page. **View public page** opens it in another tab when available.
-4. Review each screen size, photo and link. Publish only after approval. A photo used in the original layout can have draft-only permission. Follow the banner to the affected section and choose a reviewed replacement before publishing. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
+4. Review each screen size, photo and link. Publish only after approval. If an original photo has draft-only permission, choose **Review & publish** to compare each suggested replacement. **Replace photos & publish** resets those crops and publishes the page. Cancel or press Escape to keep editing and pick your own photos. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
 
 ## Verify a save or publication
 
 - **Saved privately** shows the saved revision number. Reload the editor to reopen that draft. Visitors keep seeing the last public version. A new page stays off the site until published.
-- **Save & publish** saves the current page and publishes that revision. **Publish** sends an already saved revision. Wait for **Live page verified**, then choose **View public page** to inspect the result. If photos need review, choose approved replacements and review the preview first.
+- **Save & publish** saves and publishes just the current page. **Publish** sends an already saved revision. Wait for **Live page verified**, then choose **View public page** to inspect the result. Other drafts stay private.
+- Visitors opening that page get the published version. Open tabs in the same browser update immediately when supported. Other visible tabs check for changes about every 10 seconds and refresh the content in place. A hidden tab checks when reopened.
 - To verify again, open **Version history** and choose **Check live version**. It reads the published page without changing your draft. A later edit can remain unsaved while you check.
 - **Live status unknown** means the editor could not confirm what visitors see. Choose **Check live version** if offered. If the editor offers **Reload editor** or **Reload settings**, copy any new unsaved work first. Reload to see the server version before deciding whether to publish again.
 - Shared logos and navigation have their own save and publish controls under **Navigation and footer**. Publishing a page leaves those settings alone.
@@ -76,7 +79,7 @@ To edit the homepage example, choose **Home → Our purpose → Animate text** o
 
 ## Select, group and copy
 
-Choose **Box select** (the dashed square) below the canvas and drag across items in one section. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
+With **Select**, drag from an empty spot or a photo across the items you want in one section. The photo stays in place. Click it to edit the photo. On a touch screen or to start on top of text or a button, choose **Box select** (the dashed square) below the canvas first. You can also Shift-click to add or remove items. Escape cancels an active box. Use **Group** to keep the selection together after saving. Select a member to move the group. **Ungroup** keeps the items selected for your next edit. A temporary selection alone is not saved.
 
 | Action | Mac | Windows |
 | --- | --- | --- |

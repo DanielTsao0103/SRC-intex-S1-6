@@ -941,6 +941,8 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 
 /* Home hero logo: a big slot in the hero, and a fixed copy that shrinks into the header logo spot on scroll. */
 .hero-logo-slot { width: min(560px, 82vw); aspect-ratio: 1000 / 433; margin: 0 auto 18px; flex: none; pointer-events: none; }
+.canvas-inspecting .hero-logo-slot { pointer-events: auto; }
+.hero-logo-slot img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .hero-logo-fly { position: fixed; top: 0; left: 0; z-index: 30; display: block; will-change: transform, width, height; }
 .hero-logo-fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .morph-logo-active .site-bar .bar-logo { opacity: 0; pointer-events: none; }

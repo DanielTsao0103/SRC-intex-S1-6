@@ -7,13 +7,37 @@ from argparse import ArgumentParser
 import os
 from urllib.parse import urlsplit
 
-from playwright.sync_api import Browser, Locator, expect, sync_playwright
+from playwright.sync_api import Browser, Locator, Page, expect, sync_playwright
 
 
 def point(item: Locator) -> tuple[float, float]:
     box = item.bounding_box()
     assert box
     return box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+
+
+def check_photo_selection(page: Page, photo: Locator, first: Locator, last: Locator) -> None:
+    """Start on exposed photo space in Select mode, outside the title and buttons."""
+    frame = page.frame_locator('iframe[title="Website preview"]')
+    photo_box, a, b = photo.bounding_box(), first.bounding_box(), last.bounding_box()
+    assert photo_box and a and b
+    start = photo_box['x'] + 15, a['y'] + a['height'] / 4
+    end = b['x'] + b['width'] + 5, b['y'] + b['height'] * 3 / 4
+    original_crop = photo.evaluate('el => getComputedStyle(el).objectPosition')
+    page.mouse.click(*start)
+    expect(page.get_by_label('Elements', exact=True)).to_have_value('field-image')
+    page.mouse.move(*start)
+    page.mouse.down()
+    page.mouse.move(*end, steps=8)
+    expect(frame.locator('.selection-marquee')).to_be_visible()
+    page.mouse.up()
+    expect(frame.locator('[data-selected-member]')).to_have_count(2)
+    for link in (first, last):
+        expect(link).to_have_attribute('data-selected-member', 'true')
+    assert photo.bounding_box() == photo_box
+    expect(photo).to_have_css('object-position', original_crop)
+    expect(page.get_by_role('button', name='Undo', exact=True)).to_be_disabled()
+    print('PASS click to edit a photo and drag to select both foreground links')
 
 
 def verify(browser: Browser, base: str, persist: bool) -> None:
@@ -61,6 +85,8 @@ def verify(browser: Browser, base: str, persist: bool) -> None:
     marquee(cancel=True)
     if button('Box select').get_attribute('aria-pressed') == 'true':
         button('Box select').click()
+    check_photo_selection(page, frame.locator('.hero-landscape'), first, last)
+    button('Section').click()
     marquee()
     page.keyboard.down('Shift')
     page.mouse.click(*point(last))

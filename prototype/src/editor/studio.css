@@ -148,7 +148,7 @@
 /* These selectors belong only to the draft iframe. */
 .canvas-inspecting .hero-wordmark { pointer-events: auto !important; }
 .canvas-inspecting :is(.hero-shade,.feature-shade) { pointer-events: none !important; }
-.canvas-inspecting [data-edit-kind=image] { cursor: pointer; }
+.canvas-inspecting .cms-section [data-edit-kind=image] { cursor: crosshair; }
 .canvas-inspecting .canvas-select { opacity: 0; }
 .canvas-inspecting .canvas-select:focus-visible { opacity: 1; }
 .canvas-text-edit {

@@ -1,21 +1,43 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { EditableElement, PreviewContext, SectionContext } from '../editor/PageComposer';
 
 const base = import.meta.env.BASE_URL;
 const clamp = (n: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
+
+/** Keep the existing title layer and saved overrides when the template uses artwork. */
+export function HeroLogo() {
+  const title = useContext(SectionContext)?.elements?.['hero-wordmark'];
+  const inspect = useContext(PreviewContext)?.inspect;
+  if (title?.text !== undefined) {
+    return <EditableElement id="hero-wordmark" as="div" className="hero-wordmark hero-wordmark-text">
+      Solomon Rise and Care
+    </EditableElement>;
+  }
+  // A fixed overlay would detach from the layer while dragging or playing custom motion.
+  if (inspect || title) {
+    return <EditableElement id="hero-wordmark" as="div" className="hero-logo-slot" data-image-label="Solomon Rise and Care">
+      <img className="hero-logo-word" src={`${base}brand/src-wordmark.png`} alt="Solomon Rise and Care" draggable={false} />
+    </EditableElement>;
+  }
+  return <AnimatedLogo />;
+}
 
 /**
  * The big logo in the home hero. A fixed copy of it follows the scroll: while the hero is on screen it sits in the
  * hero, then it shrinks and glides up into the small header logo spot. The header's own small logo is hidden on the
  * home page (class `morph-logo-active`) so there is only ever one logo on screen.
  */
-export function HeroLogo() {
+function AnimatedLogo() {
   const slot = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLAnchorElement>(null);
   const word = useRef<HTMLImageElement>(null);
   const icon = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    // Preview frames have their own header and scroll position.
+    const document = slot.current!.ownerDocument;
+    const window = document.defaultView!;
     const root = document.documentElement;
     root.classList.add('morph-logo-active');
     let frame = 0;
@@ -37,7 +59,7 @@ export function HeroLogo() {
       el.style.pointerEvents = p > 0.95 ? 'auto' : 'none';
       el.style.visibility = 'visible';
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const schedule = () => { if (!frame) frame = window.requestAnimationFrame(update); };
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -45,7 +67,7 @@ export function HeroLogo() {
     return () => {
       root.classList.remove('morph-logo-active');
       window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule);
-      window.clearTimeout(late); if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(late); if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
 

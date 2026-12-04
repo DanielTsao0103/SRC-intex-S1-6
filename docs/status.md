@@ -1218,3 +1218,11 @@ The [CMS01 verification](ai-work-log.md#2026-12-03t225800z-daniel-editor-picture
 **Verified on AWS.** [CMS01 shipped with #88](handoffs/2026-12-03-live-picture-publication.md). Staff published just the saved header logo. Fresh visitors saw it at 390 and 1280 px, then saw the original after restoration. The private draft matched all 44 original fields. The synthetic photo and animation page remained archived.
 
 The employee sign-in form was reachable and synthetic checks passed on the release package. The account holder still needs to verify a fresh main Admin MFA sign-in. The [live check](ai-work-log.md#2026-12-03t232213z-daniel-live-picture-publication) used an existing Editor session.
+
+## December 3 website editor photo selection
+
+**Verified locally.** In Simple and Advanced mode, dragging across the Home photo selected the two buttons above it. Clicking opened the photo controls. Chromium and WebKit passed, along with all 29 frontend suites. The [work log](ai-work-log.md#2026-12-04t002644z-daniel-editor-photo-selection) records touch coverage and pending release checks.
+
+## December 3 page publishing and visitor refresh
+
+**Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) covers one-click publication and the photo comparison when original images need review. A PostgreSQL-backed browser test verified two successive Home publications, independent visitor updates and unchanged About responses. Daniel approved release of this and the photo-selection fix. See the [work log](ai-work-log.md#2026-12-04t005500z-daniel-editor-page-publishing) for release status.
