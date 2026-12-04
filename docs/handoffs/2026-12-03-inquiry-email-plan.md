@@ -2,6 +2,20 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## Production email activation
+
+**December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.
+
+**Feedback.** The transactional configuration set suppresses bounces and complaints. SES publishes those events through EventBridge to a confirmed SNS subscription. An input transformer passes the event type, time, SES message ID and action instructions without the visitor address or inquiry text. A simulator bounce produced an alert in the monitored inbox. Check the regional SES suppression list when alerted, stop further contact and investigate the underlying issue. Do not retry complaints or hard bounces.
+
+**Website configuration.** The production app remains on `gh-c3cec267cd4cf6fb7c32526003e8f49fefdf94dc-47234992705-1` with [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90). The initial encrypted parameter reference rolled back because the runtime permissions boundary did not cover the read. The website policy and boundary version 3 limit the additions to the website role, sending from the approved no-reply address with the domain and configuration set, and reading one SecureString for invitation signing. Both actions passed IAM simulation. The app checks table permissions on startup. This session did not run any DDL.
+
+**Verified live.** The website accepted the signing reference and `MAIL_DELIVERY_ENABLED=true`. The update completed at 00:57 UTC. After the prior instance rotated out, Beanstalk returned to Ready/Green with no health warnings. Both readiness endpoints returned 200 and ready. The [staff Email page](https://solomonriseandcare.1-06.is404.net/#/admin/email) reported active confirmations. All six inquiry paths passed required, malformed and valid address checks.
+
+One authorized synthetic submission through Other on the [public site](https://solomonriseandcare.1-06.is404.net/#/inquiry) produced a single matching confirmation in the test inbox. SPF and DKIM passed. The application logged 331 ms from outbox creation to SES acceptance. This is one observation, with no guarantee of two-second inbox placement. Both email formats included the private invitation. The form suggested Myself and saved a required goal and timing plus an optional response to the original inquiry. Staff readback confirmed the saved values and accepted status. Reopening showed Details already received. Archiving the test retained its audit history and closed its link. This exercises the 105–106 storage and permissions without separately attesting to the migration ledger. No donor campaign or reviewed AI reply was sent.
+
+**Rollback.** If delivery needs to stop, set `MAIL_DELIVERY_ENABLED=false`, wait for the update and check the staff Email page and website readiness. Preserve the signing material, pending investigation records, database, DNS and feedback monitoring. Before restoring earlier IAM settings, remove the environment’s signing reference, confirm that removal succeeded, and check for intervening policy changes. Version 2 predates the two scoped additions.
+
 ## DNS and sender verification
 
 **Verified December 3.** Daniel asked Codex to use the existing course access instructions and publish the approved email records. All three new SES signing CNAMEs were active after reloading the DNS portal. Cloudflare and Google public DNS each returned the exact AWS targets for all three records. All ten original records, including the website and TLS records, were unchanged. This resolves the earlier DNS sign-in blocker. No login details belong in the repository.
