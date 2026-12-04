@@ -13,3 +13,8 @@
 .footer-social button:hover{background:#ffffff16}
 .story-contact-social .footer-social button{border-color:#9fb5cb;color:#183d5d}
 .story-contact-social .footer-social button:hover{background:#d1e6f9}
+.public-site .social-platform,.public-site .social-platform:hover,.public-site .social-platform:focus-visible{color:#142941}
+.public-site .social-platform h3,.public-site .social-platform:hover h3,.public-site .social-platform:focus-visible h3{color:#142941}
+.public-site .social-platform p,.public-site .social-platform:hover p,.public-site .social-platform:focus-visible p{color:#516078}
+.public-site .social-platform .social-arrow,.public-site .social-platform:hover .social-arrow{color:#142941}
+.social-platform:focus-visible{outline:3px solid #59aeea;outline-offset:2px}
