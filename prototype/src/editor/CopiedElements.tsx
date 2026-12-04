@@ -40,7 +40,7 @@ function Copies({ section, tracker, field, failed = false }: {
         if (value.copy === 'image') {
           const asset = resolve(value.image);
           return asset ? <img key={id} {...props} data-edit-kind="decoration" className="cms-added-photo"
-            src={asset.src} alt={value.text || asset.alt} loading="lazy" /> : null;
+            src={asset.src} alt={value.text || asset.alt} loading="eager" decoding="async" /> : null;
         }
         if (value.copy === 'tracker') {
           const metric = value.metric ?? '';
