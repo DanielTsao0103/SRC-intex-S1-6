@@ -3532,3 +3532,8 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 - Verification: production TypeScript/public/Field build passed. Chromium at 320/390/600/760px confirmed loaded static wordmark, visible small header, hidden floating copy, no morph class or transform change while scrolling, and no page overflow. The 761/1440px desktop checks preserved the morph and its changing scroll transform. Phone-desktop-phone resize passed. 390/320 screenshots visually inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`. Viewport emulation, not physical-device/client acceptance.
 - Status: local implementation checked; PR/main/AWS publication and fresh live verification pending at this entry. [Handoff](handoffs/2026-12-04-mobile-static-hero-logo.md), [status](status.md#mobile-static-home-logo), [decision](decisions.md#mobile-static-home-logo).
 - Trello: matching photo/style card note remains unsynced under the prior approval block. Exact pending update is in the handoff; no retry.
+
+
+## 2026-12-04T17:01:00Z-daniel-mobile-logo-verification
+
+Verified follow-up for [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146): the first frontend CI job found the jsdom environment has no `matchMedia`. Preserved the prior optional API guard in the logo effect. All 31 existing frontend verification suites now pass locally; normal staff-login-enabled public/Field builds were restored. No test expectations were weakened. Earlier six-width real-Chromium checks remain valid for browsers that implement this API. CI rerun and live deployment are pending; [handoff](handoffs/2026-12-04-mobile-static-hero-logo.md) updated.

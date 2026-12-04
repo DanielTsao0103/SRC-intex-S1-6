@@ -6,6 +6,8 @@ The component now includes an in-flow static image in the existing editable logo
 
 Verification: production TypeScript/public/Field build passed; local Chromium 320/390/600/760px passed static big image, loaded asset, normal small header logo, scroll position, hidden animation and no page overflow. 761/1440px retained desktop morph/scroll transforms. Phone-desktop-phone resize passed. Phone screenshots were visually reviewed. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`. These are viewport checks, not physical-device testing.
 
+The first PR check exposed a DOM-test environment without `matchMedia`. Kept the existing optional API guard; all 31 frontend verification suites then passed locally, with the normal staff-login-enabled builds restored. Browser behavior remains as checked above. PR #146 contains the fix; required PR checks and deployment remain pending.
+
 Status at preparation: checked locally; release through the existing PR/main-to-AWS workflow and fresh public-page checks are pending. No schema migration required. Recovery: redeploy a compatible prior application version after checking intervening releases; no rollback performed.
 
 ## Trello — unsynced

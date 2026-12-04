@@ -68,12 +68,12 @@ function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boole
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;
     const root = document.documentElement;
-    const phone = window.matchMedia('(max-width: 760px)');
+    const phone = window.matchMedia?.('(max-width: 760px)');
     let frame = 0;
     const update = () => {
       frame = 0;
       // Recheck on resize as well as startup: phones show the normal header and static hero.
-      if (phone.matches) {
+      if (phone?.matches) {
         root.classList.remove('morph-logo-active');
         if (fly.current) fly.current.style.visibility = 'hidden';
         return;
