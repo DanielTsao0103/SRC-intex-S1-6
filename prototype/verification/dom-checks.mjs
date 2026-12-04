@@ -9,7 +9,6 @@ const root = new URL('../', import.meta.url);
 const asset = readdirSync(new URL('dist/assets', root)).find(name => name.endsWith('.js'));
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://localhost/#/', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window;
-w.matchMedia ??= media => ({ media, matches: false }); // jsdom has no CSS media queries.
 const d = w.document;
 const calls = [];
 w.scrollTo = () => {};

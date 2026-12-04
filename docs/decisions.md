@@ -1250,6 +1250,8 @@ Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. Th
 
 Confirmed Daniel direction to remove “prototype” from the browser title and app copy. The title uses SR&C, and any practice screens retain clear limitations. [Implementation and checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
 
+Daniel authorized deployment to the existing AWS environment. The recovery preserves the newer phone logo behavior and makes its media-query check safe in environments without that API. [Release recovery](ai-work-log.md#2026-12-04t065914z-daniel-wording-release-recovery).
+
 ## ERD second-cleanup presentation - 2026-12-04T06:46:52Z
 
 Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](database/erd-2026-12-03/README.md) keeps every physical table, column and FK from the verified snapshot, organizes tables into eight subject areas, and traces exact relationships on demand. Sharp horizontal/vertical spines avoid table interiors; white breaks distinguish crossings from junctions. This supersedes the earlier full-canvas positions/routing while retaining its source capture and scope. Supporting overview/reference exports retain their previous layout. No schema or production change is authorized by this presentation decision.

@@ -174,7 +174,6 @@ const { JSDOM } = createRequire(import.meta.url)('jsdom');
 const asset = readdirSync('prototype/dist/assets').find(name => name.endsWith('.js'));
 const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/#/admin/content', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window, d = w.document;
-w.matchMedia ??= media => ({ media, matches: false }); // jsdom has no CSS media queries.
 w.scrollTo = () => {}; w.HTMLElement.prototype.scrollIntoView = () => {};
 // Preserve browser-realm objects: validation intentionally rejects custom prototypes.
 w.structuredClone = value => w.JSON.parse(w.JSON.stringify(value));

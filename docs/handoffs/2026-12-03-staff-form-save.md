@@ -13,7 +13,7 @@ Archive inquiry and contact, employee Disable, startup deletion and website page
 - TypeScript passed and all 30 existing frontend verification suites passed again after the final page-delete style adjustment.
 - A fresh disposable PostgreSQL 18 install passed all 13 CRUD tests, including whole-form persistence, invalid-contact validation, invalid-owner rollback, Viewer denial, stale writes, identical retry, changed-payload rejection and explicit unassignment with a note.
 - Chromium at 1280 and 320 CSS pixels saved all five categories, retained every field after simulated HTTP 503, reused the exact request and retry key, confirmed one note and one contact via the API and displayed persisted text after reload. Archive text was red and neither viewport overflowed horizontally. Screenshots and local runner evidence are in `/tmp/staff-form-qa/`. The synthetic-login build's reload is read-only; production MFA is unchanged.
-- No production data, database migration, outgoing email or AWS release. Source branch: `daniel/staff-form-save`, commit `474151d`, [PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118); implementation is pushed and pending review and deployment.
+- [PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118) merged as `c6fa1f6` and is deployed. The authenticated live synthetic timing-test inquiry retained a combined status/owner save after reload, then was restored to New/Unassigned and reloaded again. Archive rendered red; no archive or outgoing email occurred. No schema migration. [Exact release receipt and remaining KPI browser dependency](2026-12-03-admin-professional-review.md#release-receipt).
 
 ## Trello sync pending
 
