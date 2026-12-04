@@ -1331,6 +1331,10 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **December 3 photo register release.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) adds the photo register as 107. Production is verified through 107. The live public credits match the release file. The hosted Admin register displayed all 14 bundled photos and one staff-attested photo, and search found the founders photo. Signed-out register requests returned HTTP 401. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
 
+## December 4 UTC — Startups page layout
+
+**Verified locally.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). Hosted verification pending.
+
 ## December 4 UTC — Field updates and catalog
 
 **Verified result.** The authenticated production list returned only School Fee Support under Education. [Activation history](ai-work-log.md#2026-12-03t202246z-seth-field-sync-activation) records its creation. The offline worker previously waited for every old client to close. The [new update flow](field-app-guide.md#automatic-field-updates) passed Chrome release switching with a draft, photo and queued operation. Live counts and physical Android update acceptance remain pending.

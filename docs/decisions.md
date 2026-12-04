@@ -1132,6 +1132,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Confirmed decision from Seth.** Expand Original submission first. Show Replied and the first recorded date in the inbox and refresh the open detail automatically. The first recorded staff reply advances New to Contacted. A note claims an unassigned open inquiry for its author and advances New to Contacted. Editors can view and edit unassigned inquiries and inquiries assigned to themselves. This supersedes the earlier unassigned-only interpretation. [Implementation and verification](handoffs/2026-12-03-inquiry-forms-workflow.md).
 
+## December 4 UTC — Startups page layout
+
+**Daniel/team refinement for PUB02.** Daniel requested a cleaner public page. Build on [Ivy’s design](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) with a general business class photo in the introduction. Only photos assigned in the startup manager illustrate a specific project. Read pilot numbers from the saved status so reordering never mislabels a project. Keep the potential partnership visibly unconfirmed. The [existing publication rules](#december-4-utc--startup-profiles-and-public-placement) still apply.
+
 ## December 4 UTC — Safe Field updates
 
 **Daniel request.** Update the web and installed Field apps automatically while preserving records. **Assistant implementation.** Separate activation of the verified offline files from reloading the screen. A busy editor, sign-in, recovery or review stays open. The next safe Records screen uses the new version. Preserve the encrypted database and queue identities. Keep archived, training and unmapped projects out of operational choices. Show aggregate diagnostics only to an authorized Admin on manual refresh.

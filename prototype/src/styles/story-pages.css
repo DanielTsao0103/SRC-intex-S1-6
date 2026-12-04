@@ -44,9 +44,3 @@
 .story-arches .story-card p{color:#516078!important;font-size:14px!important;line-height:1.55!important;margin:0!important}
 @media(max-width:1000px){.story-arches .story-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:650px){.story-arches .story-card-grid{grid-template-columns:1fr!important}.story-arches .story-card{border-radius:28px!important;padding:28px 22px!important}}
-
-.startup-directory .story-card-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-.startup-directory .story-card { min-width: 0; overflow-wrap: anywhere; }
-.startup-directory figure { margin: 0 0 1rem; }
-.startup-directory img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: .75rem; }
-.startup-directory figcaption { font-size: .8rem; margin-top: .4rem; }
