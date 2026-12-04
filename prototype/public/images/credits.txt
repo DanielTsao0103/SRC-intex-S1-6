@@ -27,19 +27,54 @@ These images show places in the Solomon Islands. They do not represent SR&C proj
 beneficiaries, partnerships, or endorsement by the photographers. Replaces all generic
 Pexels imagery from the initial local design draft.
 
+Additional SR&C photographs were imported by Ivy on 2026-12-04 from
+"Solomon Rises materials to share with students". Ivy reported the same blanket
+website permission as the earlier SR&C photos. Personal and guardian grants are
+tracked separately in the private review. These additions were resized to 1600 px
+on the long side and compressed as WebP.
+
 Photos supplied by Solomon Rise and Care Association (SR&C):
 
+bathroom-frame.webp
 beach-gathering.webp
+beside-tank.webp
+blue-tank-house.webp
+boardwalk-child.webp
+boys-rocks.webp
 business-class.webp
+child-in-tree.webp
+children-black-sand.webp
+children-blue-tank.webp
+children-boat.webp
+children-sitting.webp
 classroom-visit.webp
 education-kids.webp
 field-officers.webp
 founders.webp
+girls-containers.webp
 group-house.webp
+lagoon-village.webp
+leaders-lobby.webp
+mother-baby.webp
+new-bathroom.webp
+new-tank.webp
 office-team.webp
+old-shelter.webp
+pipe-laying.webp
+pipe-setting.webp
+plain-room.webp
 school-group.webp
+tank-crew-two.webp
+tank-crew.webp
+tank-neighbors.webp
+tank-tower.webp
+team-visit.webp
+village-at-tank.webp
+village-porch.webp
 volunteer-hero.webp
+wash-sink.webp
+washing-buckets.webp
+water-line.webp
 water-tank-workers.webp
-
-SR&C photos added 2026-12-04 (from "Solomon Rises materials to share with students")
-Photo courtesy of SR&C. Same blanket permission as the other SR&C photos in this folder. Resized to 1600 px on the long side, WebP compression.
+woman-flowers.webp
+woman-new-building.webp

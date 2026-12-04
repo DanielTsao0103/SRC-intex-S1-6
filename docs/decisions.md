@@ -1325,3 +1325,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Mobile static Home logo
 
 **Confirmed Daniel correction · December 4 UTC.** On mobile only (existing <=760px breakpoint), show the large hero wordmark in place and keep the small header logo visible, with no transition between them. Preserve the desktop morph. Disabling mobile animation must not remove either mark. [Implementation and verification](handoffs/2026-12-04-mobile-static-hero-logo.md).
+
+
+## Photo-import release repair — December 4 UTC
+
+**Confirmed Daniel authorization.** Repair the shared photo-register blocker and publish the mobile logo correction. Complete source attribution for the 32 existing Git-imported files in the staff API using exact-file metadata, retaining pending rights and prioritizing database overrides/withdrawals. Complete credits and keep the exact inventory/hash tests. No production migration, approval grant or visibility-policy change is needed. [Verification](handoffs/2026-12-04-mobile-static-hero-logo.md#authorized-photo-register-repair).

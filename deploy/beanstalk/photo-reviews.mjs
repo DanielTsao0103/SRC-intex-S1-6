@@ -70,6 +70,51 @@ const original = {
 };
 const unchanged = bundled.filter(p => hashes.get(p.id) === original[p.id]);
 const existing = unchanged.filter(p => p.source !== 'Preview').map(p => p.id);
+
+// This later Git import has no owner-applied database provenance rows yet. Keep its
+// exact-file source visible to staff without inventing a founder or personal grant.
+// Database metadata below takes priority, including an existing withdrawal.
+const materialImportKeys = new Set([
+  "bathroom-frame",
+  "beside-tank",
+  "blue-tank-house",
+  "boardwalk-child",
+  "boys-rocks",
+  "child-in-tree",
+  "children-black-sand",
+  "children-blue-tank",
+  "children-boat",
+  "children-sitting",
+  "girls-containers",
+  "lagoon-village",
+  "leaders-lobby",
+  "mother-baby",
+  "new-bathroom",
+  "new-tank",
+  "old-shelter",
+  "pipe-laying",
+  "pipe-setting",
+  "plain-room",
+  "tank-crew",
+  "tank-crew-two",
+  "tank-neighbors",
+  "tank-tower",
+  "team-visit",
+  "village-at-tank",
+  "village-porch",
+  "wash-sink",
+  "washing-buckets",
+  "water-line",
+  "woman-flowers",
+  "woman-new-building"
+]);
+const materialImports = new Map(unchanged.filter(photo => materialImportKeys.has(photo.id)).map(photo => [photo.id, {
+  filename: photo.id + '.webp', importedBy: 'Ivy', provenance: 'SR&C materials ZIP',
+  gitCommit: "a5a183e175d6b301abd6c30512a6bc2d206a2bb6", sha256: original[photo.id],
+  basis: 'pending', reportedBy: null, reportedOn: null, photographer: null,
+  license: null, sourceUrl: null, practiceRef: null, withdrawnAt: null,
+}]));
+
 const catalog = JSON.stringify(Object.fromEntries(hashes)).replaceAll("'", "''");
 export const eligibleLibrary = `WITH lib AS MATERIALIZED (
     SELECT key AS image_key, value AS digest, ${latestDecision('key')} AS review
@@ -140,7 +185,7 @@ async function records(query, id, practiceEnabled) {
   const withdrawn = await query('SELECT image_key FROM src_course.editor_library_image WHERE withdrawn_at IS NOT NULL');
   return photos.map(photo => {
     const current = saved.get(photo.id);
-    const item = { ...photo, ...provenance.get(photo.id), ...current };
+    const item = { ...photo, ...materialImports.get(photo.id), ...provenance.get(photo.id), ...current };
     if (item.withdrawnAt || withdrawn.rows.some(r => r.image_key === photo.id)) item.decision = 'withdrawn';
     if (hashes.has(photo.id) && (current ? current.digest !== hashes.get(photo.id) : !unchanged.includes(photo))
         && item.decision !== 'withdrawn') {

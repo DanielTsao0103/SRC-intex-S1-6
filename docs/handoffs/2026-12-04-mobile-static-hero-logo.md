@@ -20,3 +20,10 @@ The prior automatic-approval rejection for the matching photo/style card remains
 ## Release blocker
 
 [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146), head `20fe547`, passed frontend workflows, ZIP assembly and packaged-runtime checks in [run 47382424774](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382424774). New main commit `a5a183e` added 32 photos and reproduces its own failed main run `47382275245`: the exact shipped-photo/register comparison at `editor.integration.test.mjs:335` misses those records, and the old expected catalog count at `:410` is 20 while the library returns 52. The parent test also fails. This is independent of the logo changes. No bypass, photo-rights change, test weakening, production write or application deployment was performed. Asked Daniel whether to repair that separate issue; keep the mobile change ready for review until required checks pass.
+
+
+## Authorized photo-register repair
+
+Daniel selected "Repair the blocker and publish." Added read-only provenance for the 32 files already imported by commit `a5a183e175d6b301abd6c30512a6bc2d206a2bb6`, only while their existing pinned hashes match. It supplies the actual import commit, Ivy/source attribution and pending rights metadata; database source records and withdrawal status take priority. No founder or personal grant is created, and no existing photo visibility rule, schema or privilege changes. Complete the credits file list for these additions and update the two stale counts (43 pending source rows, 52 library entries). Preserve exact file/hash/credits comparisons and all role/withdrawal checks.
+
+All 32 files match their existing pinned hashes. All 12 editor/photo-register integration checks passed against disposable local PostgreSQL 16; fixture stopped after testing. Evidence: `output/mobile-static-hero-logo/photo-register-verify-final.log` in the shared local workspace. The prior frontend run passed all 31 suites; final PR PostgreSQL 18/frontend/package checks and AWS/live verification remain pending. No production database or owner migration is needed. This supersedes the unresolved blocker above.
