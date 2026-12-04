@@ -1316,3 +1316,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Labeled accountability sample · 2026-12-04T16:03:44Z
 
 **Confirmed Seth request.** Include one clear “Sample data” note for the public section. Downloaded files include their context for readers who receive them separately. Keep course figures outside the financial ledger and require existing publication review. [Work log](ai-work-log.md#2026-12-04t160344z-seth-labeled-accountability).
+
+
+## Mobile static Home logo
+
+**Confirmed Daniel correction · December 4 UTC.** On mobile only (existing <=760px breakpoint), show the large hero wordmark in place and keep the small header logo visible, with no transition between them. Preserve the desktop morph. Disabling mobile animation must not remove either mark. [Implementation and verification](handoffs/2026-12-04-mobile-static-hero-logo.md).

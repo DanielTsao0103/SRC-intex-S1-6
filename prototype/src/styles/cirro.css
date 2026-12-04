@@ -1014,4 +1014,10 @@ html:has(.public-site) { scroll-padding-top: 100px; }
   .hero-wordmark { animation-delay: 100ms; }
 }
 
-@media (max-width: 760px) { .public-site .hero-logo-slot { display: none; } }
+/* Mobile keeps the full hero wordmark and small header logo independently visible. */
+.hero-logo-slot .hero-logo-static { display: none; }
+@media (max-width: 760px) {
+  .hero-logo-slot .hero-logo-static { display: block; }
+  .hero-logo-fly, .hero-logo-path { display: none; }
+  .morph-logo-active .site-bar .bar-logo { opacity: 1; pointer-events: auto; }
+}

@@ -3520,3 +3520,14 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 - Full-width bands (hero, tinted sections) are drawn with a huge box-shadow and clip-path, so fills and photos could not reach them. They are now tagged as bands: a fill recolors the whole band, a Background photo (approved library) with an optional color wash fills the band edge to edge, and clicking the band's colored strip selects it.
 - Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
 - Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
+
+
+## 2026-12-04T16:56:00Z-daniel-mobile-static-hero-logo
+
+- Requester / owner / AI tool / branch: Daniel Tsao / Daniel / Codex / `daniel/mobile-static-hero-logo`, from refreshed main `de5bc18`.
+- Confirmed correction: MOBILE ONLY. Restore the large Home hero logo that was removed when disabling its animation; keep the little header logo present independently, with no blending/shrinking between them. Preserve the desktop animation.
+- Verified cause: the prior mobile CSS hid `.hero-logo-slot`; the animation component also omitted its in-flow image outside editor inspection and skipped the mobile effect.
+- Implementation: render a static image in the existing editable hero slot, show it only at the existing <=760px mobile breakpoint, suppress the floating animation copy/path there, and preserve the normal header mark. Recheck the breakpoint on resize so desktop-to-phone and phone-to-desktop transitions remain correct. No CMS content, photo crop, assets or desktop layout change.
+- Verification: production TypeScript/public/Field build passed. Chromium at 320/390/600/760px confirmed loaded static wordmark, visible small header, hidden floating copy, no morph class or transform change while scrolling, and no page overflow. The 761/1440px desktop checks preserved the morph and its changing scroll transform. Phone-desktop-phone resize passed. 390/320 screenshots visually inspected. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`. Viewport emulation, not physical-device/client acceptance.
+- Status: local implementation checked; PR/main/AWS publication and fresh live verification pending at this entry. [Handoff](handoffs/2026-12-04-mobile-static-hero-logo.md), [status](status.md#mobile-static-home-logo), [decision](decisions.md#mobile-static-home-logo).
+- Trello: matching photo/style card note remains unsynced under the prior approval block. Exact pending update is in the handoff; no retry.

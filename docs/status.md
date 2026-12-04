@@ -1500,3 +1500,8 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 
 **December 4 · Labeled Impact accountability data live.** [PR #144](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/144) deployed at `b5f1edc`. All four cards showed data with one section note. Verified the downloads and reconciled totals. [Release evidence](ai-work-log.md#2026-12-04t161914z-seth-labeled-accountability-live).
 - Editor: shape presets, edge-to-edge fit and photo washes added (ivy-editor-shape-fit-wash).
+
+
+## Mobile static Home logo
+
+**December 4 UTC · checked locally, release pending.** Daniel clarified that mobile must retain both the large hero wordmark and the small header logo without the morph between them. The static mobile image and breakpoint-resize handling are implemented; TypeScript/public/Field build, six-width scroll checks and phone-desktop-phone resizing passed. Desktop morph remains enabled. [Release handoff](handoffs/2026-12-04-mobile-static-hero-logo.md).

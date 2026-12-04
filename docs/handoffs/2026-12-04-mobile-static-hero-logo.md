@@ -1,0 +1,15 @@
+# Mobile static homepage logo — December 4, 2026
+
+Daniel explicitly corrected the scope to MOBILE ONLY: retain the large hero wordmark and the small header logo, and remove only the transition between them. Desktop animation remains enabled.
+
+The component now includes an in-flow static image in the existing editable logo slot. CSS shows that image at <=760px and hides the floating animation copy/path. The scroll/resize effect checks the current breakpoint before activating the desktop morph, clearing its header-hiding class on mobile. Existing edited logo geometry and desktop animation calculations remain intact. No CMS publication, hero photo crop, asset, database or hosting-configuration changes.
+
+Verification: production TypeScript/public/Field build passed; local Chromium 320/390/600/760px passed static big image, loaded asset, normal small header logo, scroll position, hidden animation and no page overflow. 761/1440px retained desktop morph/scroll transforms. Phone-desktop-phone resize passed. Phone screenshots were visually reviewed. Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`. These are viewport checks, not physical-device testing.
+
+Status at preparation: checked locally; release through the existing PR/main-to-AWS workflow and fresh public-page checks are pending. No schema migration required. Recovery: redeploy a compatible prior application version after checking intervening releases; no rollback performed.
+
+## Trello — unsynced
+
+The prior automatic-approval rejection for the matching photo/style card remains in effect; no retry. Pending note:
+
+> Dan clarified MOBILE ONLY: keep the big Home logo and the little header logo visible without blending them together. Static mobile logo restored and desktop animation preserved. Local build, phone scrolling, six screen widths and resizing passed. Live publication pending.
