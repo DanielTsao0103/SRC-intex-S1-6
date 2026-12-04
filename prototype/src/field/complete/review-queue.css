@@ -1,0 +1,57 @@
+.field-review-queue {
+  display: grid;
+  gap: .75rem;
+  max-inline-size: 45rem;
+  margin-block: 1rem;
+}
+
+.field-review-queue label {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 0;
+}
+
+.field-review-queue > label {
+  max-inline-size: 15rem;
+}
+
+.field-review-queue select {
+  font: inherit;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: .65rem;
+  text-overflow: ellipsis;
+}
+
+.field-review-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .5rem;
+}
+
+.field-review-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.field-review-queue button {
+  min-block-size: 44px;
+}
+
+.field-review-queue button[aria-disabled="true"] {
+  opacity: .6;
+  cursor: default;
+}
+
+.field-review-queue p {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .field-review-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

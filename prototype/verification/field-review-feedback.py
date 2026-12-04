@@ -1,6 +1,6 @@
 """Exercise the connected staff route in Chromium with synthetic, read-only responses."""
 import os
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,8 +17,9 @@ def check_feedback(browser, width):
         {'entryId': str(item), 'revisionId': str(item + 10), 'target': 'Test project',
          'entryType': 'visit', 'date': '2026-12-03', 'pillar': 'EDU', 'delivered': True,
          'reviewStatus': 'pending', 'photoCount': 0}
-        for item in range(6, 1, -1)
+        for item in range(25, 5, -1)
     ]
+    rows[0]['target'] = 'A long synthetic project name ' * 5
     record = {
         'capture': {'entryId': '6', 'revisionId': '16', 'version': 1, 'snapshot': {
             'entryType': 'visit', 'date': '2026-12-03', 'note': 'Synthetic field entry',
@@ -27,8 +28,11 @@ def check_feedback(browser, width):
         }},
         'photos': [], 'grants': [], 'reviews': [], 'history': [], 'conflicts': [],
     }
-    reply = {'entries': rows, 'next': None}
+    reply = {'entries': rows, 'next': '16'}
+    older = {**rows[-1], 'entryId': '5', 'revisionId': '15'}
+    approved = {**older, 'reviewStatus': 'approved'}
     reads = []
+    detail_reads = []
     writes = []
 
     def respond(route):
@@ -38,15 +42,23 @@ def check_feedback(browser, width):
             return
         url = urlsplit(route.request.url)
         path = url.path.removeprefix('/api/v1')
+        queue_reply = reply
         if path == '/field/records':
-            reads.append(url.query)
+            query = parse_qs(url.query)
+            reads.append(query)
             if reply is None:
                 route.abort()
                 return
+            if query.get('before') == ['16']:
+                queue_reply = {'entries': [older], 'next': None}
+            elif query.get('review') != ['pending']:
+                queue_reply = {'entries': [approved], 'next': None}
+        if path == '/field/records/16':
+            detail_reads.append(path)
         data = {
             '/session': {'authenticated': True, 'signInMethod': 'cognito-app', 'user': staff},
             '/field/records/options': {'staffId': staff['id'], 'role': staff['role']},
-            '/field/records': reply,
+            '/field/records': queue_reply,
             '/field/records/16': record,
         }
         route.fulfill(json=data.get(path, {}))
@@ -56,32 +68,70 @@ def check_feedback(browser, width):
     workspace = page.get_by_role('region', name='Connected staff field review')
     status = workspace.get_by_role('status').first
     refresh = workspace.get_by_role('button', name='Refresh database entries')
-    entry = workspace.get_by_role('button', name='Review entry 6', exact=True)
+    picker = workspace.get_by_role('combobox', name='Field entry')
+    filter_status = workspace.get_by_role('combobox', name='Review status')
+    open_entry = workspace.get_by_role('button', name='Open entry', exact=True)
     heading = workspace.get_by_role('heading', name='Entry 6, revision 1')
-    expect(status).to_have_text('Database refreshed. 5 entries loaded.')
-    refresh.press('Enter')
-    expect(status).to_have_text('Database refreshed. 5 entries loaded.')
-    expect(refresh).to_be_focused()
-    assert reads == ['review=pending', 'review=pending']
+    newer = workspace.get_by_role('button', name='Newer entries')
+    older_button = workspace.get_by_role('button', name='Older entries')
+    expect(status).to_have_text('Page 1 · 20 entries loaded.')
+    expect(filter_status).to_have_value('pending')
+    expect(newer).to_be_disabled()
+    expect(picker.get_by_role('option')).to_have_count(20)
+    assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
 
-    entry.click()
+    older_button.click()
+    expect(status).to_have_text('Page 2 · 1 entry loaded.')
+    expect(older_button).to_be_disabled()
+    expect(picker.get_by_role('option')).to_have_count(1)
+    expect(picker).to_have_value('15')
+    assert reads[-1] == {'before': ['16'], 'review': ['pending']}
+    newer.click()
+    expect(status).to_have_text('Page 1 · 20 entries loaded.')
+    expect(picker.get_by_role('option')).to_have_count(20)
+    assert not detail_reads
+
+    filter_status.select_option('all')
+    expect(picker.get_by_role('option', name='5 · 2026-12-03 · Test project · visit · approved')).to_have_count(1)
+    assert reads[-1] == {}
+    filter_status.select_option('pending')
+    expect(status).to_have_text('Page 1 · 20 entries loaded.')
+    refresh.press('Enter')
+    expect(status).to_have_text('Page 1 · 20 entries loaded.')
+    expect(refresh).to_be_focused()
+    assert reads[-1] == {'review': ['pending']}
+
+    picker.select_option('16')
+    assert not detail_reads
+    open_entry.press('Enter')
     expect(heading).to_be_focused()
     expect(heading).to_be_in_viewport()
+    assert len(detail_reads) == 1
     reason = workspace.get_by_role('textbox', name='Decision or correction reason')
     reason.fill('Unsaved synthetic reason')
-    entry.press('Enter')
+    open_entry.click()
     expect(heading).to_be_focused()
     expect(heading).to_be_in_viewport()
     expect(reason).to_have_value('Unsaved synthetic reason')
 
+    older_button.click()
+    expect(status).to_have_text('Page 2 · 1 entry loaded.')
+    expect(heading).to_be_visible()
+    expect(reason).to_have_value('Unsaved synthetic reason')
+    refresh.click()
+    expect(status).to_have_text('Page 1 · 20 entries loaded.')
+    assert reads[-1] == {'review': ['pending']}
+    picker.select_option('16')
     reply = None
     refresh.click()
     expect(status).to_contain_text('Could not load database entries.')
-    expect(entry).to_be_visible()
+    expect(picker).to_have_value('16')
     reply = {'entries': [], 'next': None}
     refresh.click()
-    expect(status).to_have_text('Database refreshed. No matching entries.')
-    expect(entry).to_have_count(0)
+    expect(status).to_have_text('No matching entries.')
+    expect(picker).to_be_disabled()
+    expect(open_entry).to_be_disabled()
+    expect(reason).to_have_value('Unsaved synthetic reason')
     assert not writes, 'Opening and refreshing the queue must remain read-only.'
     page.close()
 

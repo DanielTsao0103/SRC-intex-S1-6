@@ -983,3 +983,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 Field review feedback
 
 **Implementation choice for FLD06.** Show a status near the refresh control while the queue loads and when it succeeds, is empty, or fails. Move focus to the selected entry heading after a successful read so staff can proceed through photos and review controls. Reopening the same revision keeps the unsaved reason. The original review, consent and publication gates still apply. [Verification and release status](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
+
+### December 3 Field review queue organization
+
+**Daniel's request.** Keep Field review manageable as entries accumulate. **Implementation choice for FLD06.** Use labeled native selectors, a separate Open entry action and the server's existing newest-first cursor pages. The default scope follows the staff route. Browsing queue pages leaves the open review and unsaved text in place. Refresh goes to the newest page in the current scope. [Evidence](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)

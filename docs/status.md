@@ -1236,3 +1236,5 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Verified on AWS.** Entry details render below the queue while focus stays on the review button. Refresh can return the same queue without a visible completion message. Staff can scroll below the queue to reach the selected entry on the current release.
 
 **Verified locally.** The patch confirms queue refresh next to the button and brings the chosen entry heading into view and focus. Chromium passed on narrow and wide viewports with synthetic API responses. The patch awaits teammate review and hosted verification. [Work log](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
+
+**Queue organization follow-up.** [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99) now shows a single entry picker with Pending only and All entries views. Newer and Older replace the current group of up to 20 entries. Selecting a different option keeps the current review open until staff choose Open entry. [Work log](ai-work-log.md#2026-12-04t013612z-daniel-field-review-picker)
