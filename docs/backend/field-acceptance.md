@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 3D.** Submission was blocked with the photo description blank. Specific error wording and whether this was the only blocker remain unconfirmed. Draft persistence is covered in 3E. [Test log](../ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
+
 **Daniel’s Android report · Test 3C · December 4 UTC.** Special characters and multilingual text worked. Indentation did not appear as expected. Each pause while typing left Notes unfocused and required another tap to resume. Retest these separately after the remaining tests, including caret position across a pause. [Test log](../ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
 
 **Daniel’s Android report · December 4 UTC.** 3A blank submission passed. In 3B, negative, fractional, alphabetic and valid inputs behaved as expected. The app rejected `999999999999` with “must be a whole number” even though it is an integer. Record this as a message defect. The exact upper bound and the longer scripted value remain unverified. [Test log](../ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
