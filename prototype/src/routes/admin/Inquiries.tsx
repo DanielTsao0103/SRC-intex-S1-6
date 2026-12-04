@@ -297,8 +297,8 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [note, setNote] = useState('');
   const [contact, setContact] = useState<ContactDetails>(emptyContact);
   // Keep separate retry keys so an uncertain note never gets duplicated by an intervening contact save.
-  const retries = useRef<Partial<Record<'notes' | 'contacts', { body: string; key: string }>>>({});
-  function retryKey(kind: 'notes' | 'contacts', value: unknown) {
+  const retries = useRef<Partial<Record<'notes' | 'contacts' | 'form', { body: string; key: string }>>>({});
+  function retryKey(kind: 'notes' | 'contacts' | 'form', value: unknown) {
     const body = JSON.stringify(value);
     const previous = retries.current[kind];
     if (previous?.body === body) return previous.key;
@@ -319,6 +319,8 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   function applyRecord(next: ApiResponse<StaffInquiry>) {
     setRecord(next);
     // A reload may confirm that a write succeeded after its response was lost.
+    // Preserve an uncertain whole-form attempt so a reload can retry its exact payload.
+    if (retries.current.form) return;
     setDraftStatus(value => value === next.data.status ? null : value);
     setDraftOwner(value => value === selectedOwner(next.data) ? null : value);
   }
@@ -341,7 +343,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const responseRecordedAt = item?.responseRecordedAt ?? observedReply;
   const status = draftStatus ?? item?.status ?? 'New';
   const owner = draftOwner ?? (item ? selectedOwner(item) : '');
-  const ownerUnavailable = Boolean(draftOwner && !item?.owners?.some(option => option.id === draftOwner));
+  const ownerUnavailable = Boolean(draftOwner && user?.role === 'Admin' && !item?.owners?.some(option => option.id === draftOwner));
   // Keep pending work in this tab only. A second staff member may archive the
   // record while we are editing, so preserve the text even if edits become read-only.
   const drafts = Object.entries({
@@ -402,16 +404,17 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         setNotice('Inquiry archived. Its submission and history are retained.');
       } else {
         const result = await liveInquiryApi().update(id, change, record.etag);
-        if (change.kind === 'owner' && !result.data.original && user?.role === 'Editor') {
-          setDraftOwner(null);
+        if ((change.kind === 'owner' || change.kind === 'form') && !result.data.original && user?.role === 'Editor') {
+          discardDrafts();
           setRecord(null);
-          setNotice('Owner saved. Return to the inquiry list.');
+          setNotice('Inquiry changes saved. Return to the inquiry list.');
           return;
         }
         applyRecord(result);
+        if (change.kind === 'form') discardDrafts();
         if (change.kind === 'notes') { setNote(''); delete retries.current.notes; }
         if (change.kind === 'contacts') { setContact(emptyContact); delete retries.current.contacts; }
-        setNotice({ status: 'Inquiry status saved.', owner: 'Owner saved.', notes: 'Note added.', response: 'Staff response recorded.',
+        setNotice({ form: 'All inquiry changes saved.', status: 'Inquiry status saved.', owner: 'Owner saved.', notes: 'Note added.', response: 'Staff response recorded.',
           contacts: 'Contact added.', contactState: 'Contact list updated.' }[change.kind]);
       }
     } catch (error) { setFailure(message(error)); }
@@ -518,6 +521,18 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           </a>
         </li>)}</ul>
       </details>}
+      <form id="inquiry-changes" onSubmit={event => {
+        event.preventDefault();
+        if (!canEdit || !unsaved || ownerUnavailable || owner === 'routed' && draftOwner !== null) return;
+        const body = {
+          ...(draftStatus !== null ? { status } : {}),
+          ...(draftOwner !== null ? { ownerStaffId: owner || null } : {}),
+          ...(responded ? { staffResponse: true as const } : {}),
+          ...(note.trim() ? { note: { text: note.trim() } } : {}),
+          ...(Object.values(contact).some(value => value.trim()) ? { contact } : {}),
+        };
+        if (Object.keys(body).length) void save({ kind: 'form', body, key: retryKey('form', body) });
+      }}>
       <Panel title="Status and owner">
         {(!canEdit || user?.role !== 'Admin' || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
         {canEdit && <div className="inquiry-updates">
@@ -531,8 +546,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
               {statuses.map(s => <option key={s}>{s}</option>)}
             </select>
           </Control>
-          <button type="button" disabled={busy || status === item.status} onClick={() => save({ kind: 'status', status })} aria-label="Update status">Update</button>
-          {user?.role === 'Admin' && <><Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
+          {user?.role === 'Admin' && <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
             setDraftOwner(e.target.value === selectedOwner(item) ? null : e.target.value);
           }}>
             <option value="">Unassigned</option>
@@ -541,10 +555,11 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
               <option disabled value={selectedOwner(item)}>{item.owner} (current owner)</option>}
             {item.owners?.map(o => <option key={o.id} value={o.id}>{o.name} · Staff #{o.id}</option>)}
           </select></Control>
-          <button type="button" disabled={busy || ownerUnavailable || owner === selectedOwner(item) || owner === 'routed'}
-            onClick={() => save({ kind: 'owner', ownerStaffId: owner || null })} aria-label="Update owner">Update</button></>}
-          {user?.role === 'Editor' && item.hasOwner === false && <button type="button" disabled={busy}
-            onClick={() => save({ kind: 'owner', ownerStaffId: user.id })}>Claim inquiry</button>}
+          }
+          {user?.role === 'Editor' && item.hasOwner === false && <label className="check-label">
+            <input type="checkbox" disabled={busy} checked={draftOwner === user.id}
+              onChange={e => setDraftOwner(e.target.checked ? user.id : null)} />Assign this inquiry to me when saving
+          </label>}
         </div>}
       </Panel>
       {original && <Panel title="First staff response">
@@ -553,7 +568,6 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
             <p>Recording a reply clears the overdue flag and moves New inquiries to Contacted. This action sends no message.</p>
             <label className="check-label"><input type="checkbox" disabled={busy} checked={responded}
               onChange={e => setResponded(e.target.checked)} />I have already replied to this inquiry outside the website.</label>
-            <button type="button" disabled={busy || !responded} onClick={() => save({ kind: 'response' })}>Record staff response</button>
           </> : <p>No staff response recorded.</p>}
       </Panel>}
       {item.notes && <Panel title="Dated notes">
@@ -563,50 +577,48 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.text}</p>
           <p>{n.actor} · <time dateTime={n.at}>{timestamp(n.at)}</time></p>
         </article>) : <p>No notes yet.</p>}
-        {canEdit && <form onSubmit={e => {
-          e.preventDefault();
-          const body = { text: note.trim() };
-          if (body.text) void save({ kind: 'notes', body, key: retryKey('notes', body) });
-        }}>
-          <Control label="New note"><textarea name="note" autoComplete="off" required maxLength={1500} disabled={busy}
+        {canEdit && <div>
+          <Control label="New note"><textarea name="note" autoComplete="off" maxLength={1500} disabled={busy}
             value={note} onChange={e => setNote(e.target.value)} /></Control>
-          <button disabled={busy || !note.trim()}>Add note</button>
-        </form>}
+        </div>}
       </Panel>}
       {item.contacts && <Panel title="Additional contacts">
         {item.contacts.length ? <ul>{item.contacts.map(person => <li key={person.id} style={{ overflowWrap: 'anywhere' }}>
           {person.name} · {person.email || 'No email'} · {person.phone || 'No phone'}{' '}
           {person.archived && <StatusBadge>Archived</StatusBadge>}
-          {canEdit && user?.role === 'Admin' && <button type="button" disabled={busy}
+          {canEdit && user?.role === 'Admin' && <button type="button" className={person.archived ? "button-secondary" : "button-danger"} disabled={busy}
             onClick={() => save({ kind: 'contactState', id: person.id, archived: !person.archived })}>
             {person.archived ? 'Restore' : 'Archive'} contact <span>{person.name}</span>
           </button>}
         </li>)}</ul> : <p>No additional contacts.</p>}
-        {canEdit && <form onSubmit={e => {
-          e.preventDefault();
-          if (contact.name.trim()) void save({ kind: 'contacts', body: contact, key: retryKey('contacts', contact) });
-        }}>
+        {canEdit && <div>
           {(['name', 'email', 'phone'] as const).map(key => <Control key={key}
             label={`Additional contact ${key}${key === 'name' ? ' (required)' : ' (optional)'}`}>
             <input name={`contact-${key}`} autoComplete="off" type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
-              required={key === 'name'} maxLength={{ name: 200, email: 254, phone: 80 }[key]} disabled={busy}
+              required={key === 'name' && Object.values(contact).some(value => value.trim())} maxLength={{ name: 200, email: 254, phone: 80 }[key]} disabled={busy}
               value={contact[key]} onChange={e => setContact(old => ({ ...old, [key]: e.target.value }))} />
           </Control>)}
-          <button disabled={busy || !contact.name.trim()}>Add contact</button>
-        </form>}
+        </div>}
       </Panel>}
+      </form>
       {canEdit && <AiInquiryPanel id={item.id} />}
       {canEdit && <ReviewedMail key={item.id} inquiry={item.id} />}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
+      {canEdit && <div className="inquiry-save-actions">
+        <p role="status">{busy ? 'Saving or loading inquiry…' : unsaved ? 'Unsaved changes' : 'All changes saved'}</p>
+        <button type="submit" form="inquiry-changes" disabled={busy || !unsaved || ownerUnavailable}>
+          {busy ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>}
       {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
         {confirmArchive ? <>
           <p>{unsaved ? 'Archiving will discard your unsaved changes. Cancel to save them first.'
             : 'Move this inquiry out of the active queue and keep its history?'}</p>
-          <button type="button" disabled={busy} onClick={() => save({ kind: 'archive' })}>
+          <button type="button" className="button-danger" disabled={busy} onClick={() => save({ kind: 'archive' })}>
             {unsaved ? 'Discard changes and archive' : 'Confirm archive'}
           </button>{' '}
-          <button type="button" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button></> :
-          <button type="button" onClick={() => setConfirmArchive(true)}>Archive inquiry</button>}
+          <button type="button" className="button-secondary" disabled={busy} onClick={() => setConfirmArchive(false)}>Cancel</button></> :
+          <button type="button" className="button-danger" disabled={busy} onClick={() => setConfirmArchive(true)}>Archive inquiry</button>}
       </Panel>}
     </>}
   </div>;
