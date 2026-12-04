@@ -20,6 +20,10 @@
 
 **Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
 
+## Employee roles and invitation release
+
+The employee release integrates the remaining features with the deployed [inquiry workflow](handoffs/2026-12-03-inquiry-forms-workflow.md). See the [work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles) for scope and verification.
+
 ## Mobile menu fix deployed · December 3 Mountain time
 
 **Verified live.** [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122) merged at `a989ab2`; [run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) deployed the exact version to intex-web and passed two Ready/Green checks with database and staff ready. Live Chromium/WebKit passed 16 viewport combinations at four scroll positions and 40 public-page checks. The open menu stays above the animated logo and keeps scrollable full-size items on short screens. Daniel's [QA card #76](https://trello.com/c/7wWd6kNf) is synchronized. This supersedes the earlier local-only release hold and Trello block. Physical-phone and screen-reader checks remain open. [Release, monitoring and rollback record](handoffs/2026-12-03-mobile-homepage-qa.md).
@@ -1413,8 +1417,13 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
-**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+**Verified release.** Following [Daniel’s authorization](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release), [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) shipped to AWS. Live Home and Admin showed 977, 450+ and 110. All three previews worked. Publication and restoration used a disposable database. See the [release checks, two timeouts and rollback record](handoffs/2026-12-03-report-impact.md#homepage-numbers-release).
 
-## Employee roles and invitation release
+## White admin sidebar — December 3 Mountain time
 
-The employee release integrates the remaining features with the deployed [inquiry workflow](handoffs/2026-12-03-inquiry-forms-workflow.md). See the [work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles) for scope and verification.
+Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. Local frontend suites and desktop/phone viewport checks passed; PR checks and deployment are pending. [Evidence and release record](handoffs/2026-12-03-white-admin-sidebar.md).
+
+
+## Live RDS ERD - 2026-12-04T06:13:27Z
+
+Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 columns and 235 foreign keys from a fresh read-only TLS catalog capture at 2026-12-04T05:57:13.414287Z. All schemas are included. Complete/vector/readable/editable exports and coverage checks are saved. No database or production permission changed. Unapplied PR 129 staff-control tables and optional 108 are excluded. [Daniel's completed follow-up](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) is verified in Done.

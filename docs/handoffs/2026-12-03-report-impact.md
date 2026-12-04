@@ -2,6 +2,14 @@
 
 Daniel Tsao · December 3, 2026 · [Trello 54](https://trello.com/c/HgSxLqlB) · [Client brief](../sources/2026-12-01/brief.txt)
 
+## Homepage numbers release
+
+**Verified result · December 4 UTC.** Daniel authorized [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126). All four PR checks passed. Main commit [c2383d3](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/c2383d3dfc84b7215c8bdf4a97ea563189b0cb3b) shipped in [run 47277867063](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277867063) as `gh-c2383d3dfc84b7215c8bdf4a97ea563189b0cb3b-47277867063-1` to Elastic Beanstalk `intex-web` in us-west-1. No production migration, grant change, sample import or staff publication. The exact version passed Ready, Green, database and staff setup checks at 06:12:47 and 06:13:00 UTC.
+
+**Live checks.** The [homepage](https://solomonriseandcare.1-06.is404.net/) matched the packaged HTML with inline JS and CSS. During rotation, a browser initially saw the earlier page. Two subsequent batches of six fresh requests each matched the new build. After reload, Chrome showed 977, 450+ and 110 above their matching captions, each dated November 2026. The [Admin editor](#website-numbers-in-admin) showed the same values in Automatic mode. Verified manual previews for the three Home rows and all three corresponding Impact rows. Changed the values in the preview only, checked the month, lower bound and enabled publish action, then canceled. The public website stayed on revision 1. In a disposable PostgreSQL fixture, published and restored both sets of three edits through Admin and verified an open visitor updated without reloading. The dated edits also appeared on Impact.
+
+**Availability and recovery.** The project monitor recorded 1,222 successful requests out of 1,224, with no 502 responses. At 06:05:10 UTC one Home request and one readiness request timed out after eight seconds. Cause unknown. The previous healthy version was `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. Check for subsequent deployments and any new manual publications before recovery. The older client omits manual figures. Preserve the publication history and verify both public and staff pages after recovery.
+
 ## Homepage figures
 
 **Daniel request, December 3 Mountain time.** Put a number above each caption in the Home results section. The screenshot showed empty field counts in all three columns.
@@ -20,7 +28,9 @@ The combined service total stays independent. No dated figure enters the report 
 
 ## Website numbers in Admin
 
-**Local candidate · December 4 UTC.** This replaces the older Manage public totals procedure below when released. Open **Website numbers** in the staff menu, KPI dashboard or Settings. Search by page, number or label. Select **Edit** to see where the number appears and compare the current and proposed values.
+**Live procedure · December 4 UTC.** This replaces the older Manage public totals procedure below. Open [Website numbers](https://solomonriseandcare.1-06.is404.net/#/admin/numbers) in the staff menu, KPI dashboard or Settings. Search by page, number or label. Select **Edit** to see where the number appears and compare the current and proposed values.
+
+To update the currently displayed figures across Home and Impact, use **Impact & accountability**. Find **Children and youth in school through school fees**, **People with safe water and sanitation** or **Local employees**. Choose **Edit**, then **Manual**. Enter the approved value, month and source. For a lower bound like 450+, enter 450 and check **Show as a minimum**. Review the preview and select **Publish change**. Use **Homepage results** for education service counts, basic needs service counts or paid employees at reporting businesses. Those choices change the homepage measure and caption together.
 
 - **Automatic** follows published reports. Home uses field releases and business headcounts. When one of the three columns has no released count, it shows a dated measure from Impact with its own caption. See [Homepage figures](#homepage-figures). The dashboard keeps the underlying KPI separate from the website value.
 - **Manual** uses a separately approved number. Enter the amount and reporting month, select the minimum option for a lower bound, and record the approval reference. Choose **Publish change**. Each visitor sees the reporting month and staff attribution. Select **Automatic** and publish again to follow reports. Staff should correct field records through Field review. Map calculations always follow the released records.
@@ -42,7 +52,7 @@ The database groups all current releases by public province before the 100-detai
 
 **Confirmed by Daniel on December 3.** Deploy on the current RDS schema. This supersedes the earlier installation prerequisite below. No production DDL, grants, sample import or invented field results. Migration 107 and the example import remain optional owner operations. The connected app also supports databases where the owner has installed 107.
 
-**Admin procedure.** In KPI dashboard, expand Manage public totals. Under Website numbers, check the current fields, change the verified facts, enter the source or approval reference and choose Publish website numbers. Reload current values before reapplying an edit after a version conflict. To correct a publication, publish a new verified revision. The gift threshold changes website guidance only. Zeffy manages its own form.
+**Earlier Admin procedure, superseded by [Website numbers in Admin](#website-numbers-in-admin).** In KPI dashboard, expand Manage public totals. Under Website numbers, check the current fields, change the verified facts, enter the source or approval reference and choose Publish website numbers. Reload current values before reapplying an edit after a version conflict. To correct a publication, publish a new verified revision. The gift threshold changes website guidance only. Zeffy manages its own form.
 
 | Source | Where the numbers change | Public behavior |
 | --- | --- | --- |

@@ -3129,6 +3129,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T06:06:48Z-seth-release-employee-roles
+
+- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
+- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
+- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+
 ## 2026-12-04T05:57:59Z-daniel-image-consent-release
 
 **Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
@@ -3151,11 +3157,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
 
-## 2026-12-04T06:06:48Z-seth-release-employee-roles
+## 2026-12-04T06:06:43Z-daniel-white-admin-sidebar
 
-- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
-- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
-- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+**Confirmed request · Daniel Tsao / Codex · daniel/white-admin-sidebar.** Apply only the solid white local sidebar style while retaining the current live navigation options. The application diff is confined to `prototype/src/routes/admin/workspace.css`; navigation, permissions and public pages remain unchanged. [Handoff](handoffs/2026-12-03-white-admin-sidebar.md).
+
+**Verified locally.** All 31 existing verification suites passed. Browser checks confirmed the white desktop rail and the phone menu opening and closing after navigation without horizontal overflow. Production rebuild and release checks are pending. No production data writes or schema changes. Next: complete the PR gates and existing AWS release, then verify the deployed CSS and readiness.
 
 ## 2026-12-04T06:08:31Z-daniel-field-android-8
 
@@ -3176,3 +3182,26 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:10:04Z-daniel-field-android-9
 
 **Daniel’s report · Codex · main.** Test 9 confirmed staff-side arrival. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel asked to consider hiding sent records and defer implementation. [Proposal](decisions.md) keeps receipts available while protecting the newer edits distinguished in SavedRecordCard.tsx. Revisit after testing with Daniel. Documentation only. Checked diff and links. No production data inspected or changed.
+
+
+## 2026-12-04T06:13:27Z - daniel - live-rds-erd
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Branch / commit: documentation-only addition to refreshed main; no application release.
+- Request: regenerate an accurate ERD from the currently installed Amazon RDS database; preserve production permissions and the existing CloudShell home.
+- Classification: Verified result; confirmed read-only task boundary.
+- Result: [live RDS ERD](database/erd-2026-12-03/README.md) captured from intex-db/intex PostgreSQL 18.3 at 2026-12-04T05:57:13.414287Z: 132 tables, 805 columns, 235 FKs (src_course 127/776/232; staff_auth 4/26/3; public 1/3/0).
+- Evidence: read-only repeatable-read PostgreSQL catalog query over hostname-verified TLS; source metadata gzip SHA-256 4d51c209bda5f36cee9f8dca3e0771e7389490c4bcf93f2c5bc1400e7d82c0a4. No record values or credentials are in the artifacts.
+- Files: complete searchable ERD, vector full/overview PDFs, readable 70-page reference, DBML/Mermaid/SVG, relationship register, schema model and verification receipt.
+- Checks: exact SVG coverage of 132 nodes/235 edges; all 805 fields and 235 references covered; FK types/unique targets; PDF names/page bounds; zero table-box overlaps; sample rendered pages; native-browser table selection, focus and zoom. Live application columns match main a989ab2 catalog through 107, excluding unapplied 108.
+- Limits: snapshot at the stated time, not a normalization certification or course-upload/PO-acceptance claim. Conditional trigger/business rules remain in owning SQL.
+- Staff controls: PR 129 tables staff_account_archive/staff_account_event were absent. Daniel stopped migration 004 for this task and selected unchanged production permissions. No owner migration, snapshot, grant, IAM change or employee action was performed; PR remains draft.
+- Backlog: Daniel-owned [live ERD card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) saved, reloaded and verified in Done. Drew's accepted ERD card was not changed.
+- Access: CloudShell credential-provider failure was worked around with the existing managed app login in a protected prompt. The original shell home was not reset. Attempted creation of a second environment was denied; no new environment exists.
+- Next: use the complete PDF/viewer for the current schema; refresh after any later owner-approved migration.
+
+## 2026-12-04T06:13:41Z-daniel-homepage-numbers-live
+
+**Verified result · Daniel Tsao / Codex · daniel/website-kpi-release-record.** Completed the [requested main and AWS release](#2026-12-04t055458z-daniel-homepage-numbers-release). [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) merged as `c2383d3`. [AWS run 47277867063](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277867063) passed all five jobs. Updated the [staff procedure and release receipt](handoffs/2026-12-03-report-impact.md#homepage-numbers-release), [status](status.md#december-4-utc--website-kpi-controls) and [decision](decisions.md#december-4-utc--website-kpi-controls).
+
+**Evidence and limits.** The live homepage and signed-in Admin agreed on 977, 450+ and 110. All six related previews worked. Kept the public figures intact by testing publication and restoration locally. Two requests timed out during rotation. The final build matched the package and passed consecutive Green checks. Daniel can publish future approved changes in Website numbers.
