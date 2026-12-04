@@ -754,7 +754,7 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site:not(.public-home) .journey-hero .pill-dark { background: #fff; color: #012d66 !important; border-color: #fff; }
 .public-site:not(.public-home) .journey-hero :is(p, small, span:not(.needed)):not(.section-kicker) { color: #e3edf9 !important; }
 .public-site:not(.public-home) .journey-hero .needed { color: #7a1f1f !important; }
-.public-site:not(.public-home) .journey-hero .pill-dark span { color: #012d66 !important; }
+.public-site:not(.public-home) .journey-hero .pill-dark span[aria-hidden] { color: #012d66 !important; }
 
 /* Accountability stats are the point of the section: make them the biggest thing on it. */
 .public-site .accountability-grid { margin-top: 120px; gap: 48px; }

@@ -2551,6 +2551,12 @@ Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed respo
 
 **Local verification.** All 29 frontend suites and the isolated Zeffy browser checks passed. A phone screenshot exposed navigation overlap. After spacing adjustments, the six routes passed Chromium prefill, field validation, heading clearance and width checks at 320, 390 and 1280 CSS pixels. The four university filters returned 5, 2, 2 and 1 examples. These were simulated viewports. Daniel requested PR review, merge and AWS verification next. Formal university applications, scoring and milestone payments remain outside this release.
 
+## 2026-12-04T01:22:50Z-daniel-donor-inquiry-clarity
+
+**Confirmed by Daniel Tsao.** On `daniel/zeffy-inquiry-clarity`, Codex removed the extra Work With Us hero action and setup text, moved the optional Zeffy link above the donor form, and added the inquiry requirement for gifts over US$10,000. See [decision](decisions.md#december-3-2026---donor-inquiries-and-major-gifts), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries). Updated public routes, donation components and styles, policy text, journey tests and project instructions.
+
+**Verified locally.** All 29 frontend suites and 22 isolated Chromium cases passed, including first-party axe scans, preselected donor inquiries, mobile layouts, keyboard navigation, new-tab draft preservation and checkout recovery. Tests used simulated provider and submission responses. No payment was made. SR&C owns account setup and follow-up. The external Zeffy frame controls payment amounts.
+
 ## 2026-12-04T01:25:40Z-daniel-inquiry-reply-review
 
 Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent reply. On `daniel/inquiry-reply-review` updated the Beanstalk inquiry, partnership, AI and reviewed mail paths, staff Email and AI controls, and integration and UI checks. See [decision](decisions.md#december-3-inquiry-confirmation-and-staff-reply), [status](status.md), [API](backend/api-contract.md), [handoff](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry) and AGENTS.md.

@@ -141,4 +141,6 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 - Daniel wants university examples framed as problems students can think through. Label all five as examples and invite ideas. Never present them as recruiting, funded or accepting applications. Volunteer and mentor inquiries express interest with no guaranteed placement.
 
+- 2026-12-03 - Daniel wants only Choose your path in the Work With Us hero. Put the optional Zeffy link before the individual donor form and keep the setup warning on checkout. Gifts over US$10,000 require a donor inquiry for major donor or partnership follow-up.
+
 - 2026-12-03 — Daniel clarified that only the inquiry receipt is automatic. Additional details are optional and refresh the triage and reply draft. Approval and Send are separate staff actions, and the reply goes to the original submitter.
