@@ -1516,3 +1516,8 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Explicit release authorization - 2026-12-04T17:20:18Z
 
 Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.
+
+
+## Website trackers live - 2026-12-04T17:47:09Z
+
+**Verified deployed result.** [PR #147](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/147) is live in the superseding `87e2b85` release. All 21 choices were added and checked in the live Website editor: four labeled samples, six historical figures and eleven website facts. All test additions were undone without saving. Existing published numbers and ordinary field totals match the pre-release baseline. Two exact-version Green/database/staff readings passed; Trello progress and final notes were saved and verified. No tracker release work remains. [Receipt and recovery](handoffs/2026-12-04-website-tracker-samples.md).

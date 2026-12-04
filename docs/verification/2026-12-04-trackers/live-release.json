@@ -1,0 +1,124 @@
+{
+  "verifiedAt": "2026-12-04T17:47:09Z",
+  "implementationPr": 147,
+  "implementationMerge": "59965d602a21d0010321d53f7c5771d6f6bcf637",
+  "deployedCommit": "87e2b852aa5e45acb0bf2dc88d5b3e9e84902485",
+  "workflowRun": 47387662256,
+  "version": "gh-87e2b852aa5e45acb0bf2dc88d5b3e9e84902485-47387662256-1",
+  "previousVersion": "gh-ca95c78fb3472ef2bc7018b957ff0102a2a3b2ea-47384632434-1",
+  "healthReadings": [
+    {
+      "at": "2026-12-04T17:42:38.7856492Z",
+      "health": "Green",
+      "database": true,
+      "staff": true
+    },
+    {
+      "at": "2026-12-04T17:42:50.5072418Z",
+      "health": "Green",
+      "database": true,
+      "staff": true
+    }
+  ],
+  "publicSourceReadAt": "2026-12-04T17:44:05.119529+00:00",
+  "resolvedTrackers": {
+    "educationServices": {
+      "amount": 415,
+      "sample": true
+    },
+    "basicNeedsServices": {
+      "amount": 595,
+      "sample": true
+    },
+    "paidEmployees": {
+      "amount": 20,
+      "sample": true
+    },
+    "totalServices": {
+      "amount": 1085,
+      "sample": true
+    },
+    "school_fees": {
+      "amount": 977,
+      "sample": false
+    },
+    "wash_stations": {
+      "amount": 105,
+      "sample": false
+    },
+    "safe_water": {
+      "amount": 450,
+      "sample": false
+    },
+    "food_support": {
+      "amount": 65,
+      "sample": false
+    },
+    "local_employees": {
+      "amount": 110,
+      "sample": false
+    },
+    "microloans": {
+      "amount": 600,
+      "sample": false
+    },
+    "population": {
+      "amount": 840000,
+      "sample": false
+    },
+    "islands": {
+      "amount": 1000,
+      "sample": false
+    },
+    "rural": {
+      "amount": 75,
+      "sample": false
+    },
+    "poverty": {
+      "amount": 61,
+      "sample": false
+    },
+    "grid": {
+      "amount": 17,
+      "sample": false
+    },
+    "internet": {
+      "amount": 29,
+      "sample": false
+    },
+    "entrants": {
+      "amount": 9000,
+      "sample": false
+    },
+    "jobs": {
+      "amount": 2100,
+      "sample": false
+    },
+    "founded": {
+      "amount": 2025,
+      "sample": false
+    },
+    "children": {
+      "amount": 8,
+      "sample": false
+    },
+    "grandchildren": {
+      "amount": 31,
+      "sample": false
+    }
+  },
+  "existingWebsitePublicationUnchanged": true,
+  "ordinaryFieldTotalsUnchanged": true,
+  "liveEditor": {
+    "choicesAddedAndChecked": 21,
+    "sampleChoices": 4,
+    "historicalChoices": 6,
+    "websiteFactChoices": 11,
+    "washBefore": "\u2014",
+    "washAfter": "105",
+    "allTestAdditionsUndone": true,
+    "saveDraftEnabledAtEnd": false,
+    "savedOrPublishedPage": false
+  },
+  "trelloComment": "https://trello.com/c/Wc1jjmpm#comment-6b12fc0f2457244be088afa7"
+}

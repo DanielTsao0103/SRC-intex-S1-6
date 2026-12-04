@@ -1353,3 +1353,8 @@ Daniel confirmed: “Yes, push and deploy it so all the trackers show data on th
 ## Mobile logo live release
 
 **Confirmed Daniel authorization / verified result · December 4 UTC.** PR #146 and run 47384632434 completed the mobile-only logo correction and authorized photo-register repair. Keep the hero wordmark static on mobile and the small header mark independently visible; retain desktop morph. The release is live, with exact-version Green/database/staff checks, five-width live logo/scroll checks, resize verification and exact homepage ZIP comparison. Existing database source/withdrawal metadata takes priority over pending Git import provenance. No production owner migration or permission/approval changes. [Release evidence and rollback](handoffs/2026-12-04-mobile-static-hero-logo.md#verified-live-release).
+
+
+## Tracker sample release verified - 2026-12-04T17:47:09Z
+
+**Confirmed authorization / verified result.** Daniel explicitly approved push and deployment. PR #147 merged and shipped through the newer checked source `87e2b85`, preserving the deployment freshness safeguard and teammate editor changes. Live verification proved all 21 choices have data, samples are labeled, and protected existing figures stay unchanged. The requested fixture uses existing CMS privileges; no operational seeding or owner migration is included. Earlier publication/rollout blockers are resolved. [Release receipt](handoffs/2026-12-04-website-tracker-samples.md), [public evidence](verification/2026-12-04-trackers/live-release.json).
