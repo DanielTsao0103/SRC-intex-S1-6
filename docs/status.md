@@ -1,5 +1,7 @@
 # Project status
 
+**December4 — Drew’s iPhone photo fix prepared.** User screenshot confirms all150,043 bytes uploaded before `photo_metadata_not_allowed`. Real WebKit reproduces encoder-added EXIF; focused frontend cleanup removes forbidden JPEG header metadata before save/hash/queue while preserving decoded pixels, existing compression bounds, server privacy checks and all delivery/admin logic. [Cause, tests, recovery and release state](handoffs/2026-12-04-drew-iphone-photo-metadata.md). Native WebKit/Chromium validator checks and queue/vault regressions pass; full frontend results follow. Not yet merged/deployed or retested on the physical iPhone. Existing immutable rejected snapshots are retained; newly attached photos use the fix after release.
+
 **Demo autofill · December 4 UTC · deployed.** “Autofill the entry” is live for six inquiry and four Field entry types. Field autosaves locally. Submitting or queuing still creates real records. [Release verification](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
 
 **Field bandwidth · December 4 UTC.** The largest live cold transfer including offline setup was 349,225 bytes. Sign-in and public results were readable within 3.406 s. Four private screens using the local release and synthetic data took up to 4.518 s. Physical Android testing with populated records remains open. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
