@@ -2892,6 +2892,10 @@ Seth confirmed the site needs both public attribution and the staff photo regist
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
 
+## 2026-12-04T03:57:31Z-seth-photo-register-production-release
+
+Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
 ## 2026-12-04T03:45:43Z-daniel-ivy-startups-release
 
 **Confirmed scope.** Daniel asked Codex to take Ivy’s [Startups handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) through launch. The [integration](#2026-12-04t032743z-daniel-ivy-startups) passed 41 local backend tests, 29 frontend verification groups and all four [PR checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47259970490). GitHub merged it as `651772c0d5cc98e1e7e1209c73793a9f87c3f180`. This follow-up on `daniel/ivy-startups-release-record` updates the [status](status.md#december-4-utc--src-startups-integration) and [handoff](handoffs/2026-12-03-sr-c-startups.md).
