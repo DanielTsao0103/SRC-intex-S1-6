@@ -214,6 +214,11 @@ export function backdropRules(selector: string, src: string, layouts: ElementLay
     `${selector}[data-band]::before{content:'';position:absolute;inset:-400px -100vmax;z-index:-1;pointer-events:none;${paint}}`
   );
 }
+/** A photo that goes edge to edge must not be cut off by a frame around it that hides overflow. */
+const clearClip = (selector: string) => {
+  const at = selector.lastIndexOf(' [data-edit-id');
+  return at < 0 ? '' : `${selector.slice(0, at)} :has(>${selector.slice(at + 1)}){overflow:visible!important}`;
+};
 const decls = (map: Record<string, string>) => Object.entries(map).map(([k, v]) => `${k}:${v}!important`).join(';');
 export function elementRules(selector: string, layouts: ElementLayouts, image?: string): string {
   const rule = (style: ElementLayout | undefined) =>
@@ -222,7 +227,7 @@ export function elementRules(selector: string, layouts: ElementLayouts, image?: 
         // A band's color and photo already reach the screen edges, so edge to edge never widens its text.
         `${selector}{${decls(elementDeclarations({ ...style, bleed: 0 }))};box-sizing:border-box}` +
         (style.bleed === 1
-          ? `${selector}:not([data-band])>:is(img,picture,video,figure,a,div){width:100%!important;max-width:none!important;border-radius:0!important}${selector}:not([data-band])>:is(img,picture,video){height:100%!important;object-fit:cover!important}` +
+          ? clearClip(selector) + `${selector}:not([data-band])>:is(img,picture,video,figure,a,div){width:100%!important;max-width:none!important;border-radius:0!important}${selector}:not([data-band])>:is(img,picture,video){height:100%!important;object-fit:cover!important}` +
             `${selector}:not([data-band]){${decls(Object.fromEntries(Object.entries(elementDeclarations(style)).filter(([k, v]) => elementDeclarations({ ...style, bleed: 0 })[k] !== v)))}}`
           : '')
       : '';
