@@ -579,6 +579,23 @@ function EditorCanvas() {
     const frame = previewDocument()?.querySelector<HTMLElement>(`[data-section-id="${sectionId}"]`)?.getBoundingClientRect();
     for (const [id, move] of Object.entries(patches)) {
       const start = effectiveLayout(row.elements?.[id]?.layout, bp);
+      if (frame?.width && move.x !== undefined && start.anchorX === undefined && start.blockAlign === undefined && start.textAlign === undefined) {
+        // Dropping something in the middle saves "centered", which holds on every screen size, not a pixel offset.
+        const doc = previewDocument();
+        const node = doc?.querySelector<HTMLElement>(`[data-section-id="${sectionId}"] [data-edit-id="${id}"]`);
+        const parent = node?.parentElement?.getBoundingClientRect();
+        const box = node?.getBoundingClientRect();
+        // Work from the natural position, then add the new offset the way the page will scale it.
+        const natural = box && node ? box.left + box.width / 2 - (parseFloat(getComputedStyle(node).translate) || 0) : 0;
+        const factor = Math.min(1, (doc?.documentElement.clientWidth ?? 1280) / 1280);
+        const middle = natural + move.x * factor;
+        const near = (center: number) => Math.abs(middle - center) < 24;
+        if (box && node && ((parent && near(parent.left + parent.width / 2)) || near(frame.left + frame.width / 2))) {
+          const text = node.matches('h1,h2,h3,h4,h5,h6,p,li,a,button,span,small,figcaption,label');
+          patches[id] = { ...move, x: 0, ...(text ? { textAlign: 1 } : { blockAlign: 1 }) };
+          continue;
+        }
+      }
       if (!frame?.width || !frame.height || (start.anchorX === undefined && start.anchorY === undefined)) continue;
       const next = { ...move };
       if (move.x !== undefined && start.anchorX !== undefined) {

@@ -116,13 +116,16 @@ export function validElementLayouts(value: unknown, elementId?: string, picture 
 }
 export const shapeNames = ['Square', 'Rounded', 'Arch', 'Pill', 'Circle'] as const;
 const shapeRadius = ['0', '24px', '999px 999px 0 0', '999px', '50%'];
+/** Offsets are designed on a 1280 px desktop. Beyond that they stay put; below it they shrink with the window,
+ * so a block moved on the desktop keeps the same place in the layout on a laptop, tablet or phone. */
+const scaled = (px: number) => px === 0 ? '0px' : `${px > 0 ? 'min' : 'max'}(${px}px,${(px / 12.8).toFixed(3)}vw)`;
 /** Independent CSS translate/rotate preserve the site's existing animation transform. */
 export function elementDeclarations(style: ElementLayout): Record<string, string> {
   const result: Record<string, string> = {};
   if (style.x !== undefined || style.y !== undefined) {
     result['--element-x'] = `${style.x ?? 0}px`;
     result['--element-y'] = `${style.y ?? 0}px`;
-    result.translate = 'var(--element-x,0px) var(--element-y,0px)';
+    result.translate = `${scaled(style.x ?? 0)} ${scaled(style.y ?? 0)}`;
   }
   for (const key of ['width', 'height', 'fontSize', 'radius'] as const)
     if (style[key] !== undefined)
@@ -166,7 +169,7 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
   if (style.paddingX !== undefined) result['padding-inline'] = style.paddingX + 'px';
   if (style.paddingY !== undefined) result['padding-block'] = style.paddingY + 'px';
   // Changing a color or moving text must not remove its natural line wrap.
-  if (style.width !== undefined) result['max-width'] = 'none';
+  if (style.width !== undefined) result['max-width'] = '100%';
   if (style.shape !== undefined && style.radius === undefined)
     result['border-radius'] = shapeRadius[style.shape] ?? '0';
   // Photos keep their proportions when resized, instead of stretching.

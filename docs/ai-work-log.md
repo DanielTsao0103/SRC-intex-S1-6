@@ -3608,3 +3608,6 @@ Verified follow-up for [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-
 ## 2026-12-04T17:20:18Z-daniel-tracker-release-authorization
 
 Daniel confirmed: “Yes, push and deploy it so all the trackers show data on the live website.” This supersedes the earlier publication blocker for this exact tested tracker change and its project documentation. Proceed through the normal PR, required checks and AWS release; no unrelated draft, schema or permission change is authorized. Live results will be recorded after verification.
+## ivy-editor-responsive-offsets
+- Moves made in the editor no longer keep fixed pixel distances on smaller windows. Offsets are saved in pixels on the 1280 px desktop but applied as min(px, vw), so they shrink in proportion on laptops, tablets and phones; width is capped at 100% of its container. Dragging an element to the middle now saves real centering (text-align center for text, block centering otherwise) with no pixel offset, so it stays centered at every window size.
+- Verified in the demo editor on About: a 200 px offset applies as 120 px on the tablet frame and 61 px on the mobile frame; a drag to center saved text-align center with zero offset. alignment, direct-manipulation and editor-recovery checks pass. Not verified on the hosted site or real phones.
