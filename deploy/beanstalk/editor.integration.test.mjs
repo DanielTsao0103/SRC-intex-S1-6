@@ -161,22 +161,24 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await publishSite(4, 3)).status, 422);
   const home = initialEditor().home.draft;
   const saveHome = (version = 1) => request('/pages/home/draft', editor, { version, document: home });
-  await t.test('text changes on the original templates stay private until their photos are approved', async () => {
+  await t.test('approved original photos need no replacement and text changes remain private until publish', async () => {
     for (const [id, page] of Object.entries(initialEditor())) {
       page.draft.sections[0].title = 'Private headline';
       const response = await request('/pages/' + id + '/draft', editor, { version: 0, document: page.draft });
       assert.equal(response.status, 200);
       const saved = await response.json();
       assert.deepEqual(saved.revisions.at(-1).document, JSON.parse(JSON.stringify(page.draft)));
-      const blocked = await request('/pages/' + id + '/publish', admin, { version: 1, revision: 1 });
-      assert.equal(blocked.status, 422);
-      assert.equal((await blocked.json()).code, 'unavailable_image');
       assert.equal((await read(page.draft.meta.slug)).page, null);
     }
-    home.sections[0].image = 'beach-gathering';
-    assert.equal((await saveHome()).status, 422, 'A different unapproved photo cannot be introduced');
+    home.header = { layout: { desktop: 'absolute' } };
+    assert.equal((await saveHome()).status, 422, 'Header positions are constrained');
+    home.header = { login: { href: 'invalid' } };
+    assert.equal((await saveHome()).status, 422, 'Header destinations must be valid');
+    home.header = { layout: { desktop: 'row-reverse' }, login: { text: 'Staff', href: '#/login' } };
+    home.sections.find(row => row.slot === 'pillars').elements = {
+      'pillar-basic-needs': { layout: { desktop: { focalX: 20, focalY: 80, zoom: 130 } } },
+    };
   });
-  for (const section of home.sections) if (section.image) section.image = 'shoreline';
   home.sections[0].elements = { 'learn-more-action': { text: '  ' } };
   assert.equal((await saveHome()).status, 422, 'An action must retain its visible label');
   delete home.sections[0].elements;
@@ -196,6 +198,10 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   assert.equal((await request('/pages/home/publish', admin, { version: 2, revision: 2 })).status, 200);
   const publishedHome = (await read('/')).page.document;
   assert.equal(publishedHome.sections.length, home.sections.length);
+  assert.deepEqual(publishedHome.header, home.header);
+  assert.equal(publishedHome.sections[0].image, 'group-house');
+  assert.equal(publishedHome.sections.find(row => row.slot === 'islands').image, 'education-kids');
+  assert.equal(publishedHome.sections.find(row => row.slot === 'pillars').elements['pillar-basic-needs'].layout.desktop.zoom, 130);
   assert.deepEqual(publishedHome.sections[0].elements['field-image'].layout, framed);
 
   await t.test('motion stays private until publication and survives revision recovery', async () => {
@@ -295,9 +301,9 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const story = staticEditorPages().about.draft;
     const save = version => request('/pages/about/draft', editor, { version, document: story });
     const release = (version, revision) => request('/pages/about/publish', admin, { version, revision });
-    story.sections[0].image = 'education-kids';
+    story.sections[0].image = 'unlisted';
     assert.equal((await save(0)).status, 422);
-    story.sections[0].image = 'palm-island';
+    story.sections[0].image = 'education-kids';
     assert.equal((await save(0)).status, 200);
     assert.equal((await read('/about')).page, null);
     assert.equal((await release(1, 1)).status, 200);
@@ -356,7 +362,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const save = version => request('/pages/page-island/draft', editor, { version, document: page });
     const release = (version, revision) => request('/pages/page-island/publish', admin, { version, revision });
     for (const pictures of [{ 'gallery-school': photo.id }, { 'pillar-education': logo.id },
-      { 'pillar-education': 'education-kids' }, { 'pillar-education': 'upload-' + '0'.repeat(32) }]) {
+      { 'pillar-education': 'unlisted' }, { 'pillar-education': 'upload-' + '0'.repeat(32) }]) {
       pillars.pictures = pictures;
       assert.equal((await save(0)).status, 422);
     }

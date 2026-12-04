@@ -54,31 +54,23 @@ def verify(browser: Browser, origin: str) -> None:
     for width in [320, 365, 375, 640, 641, 760, 768, 808, 900, 1024, 1200, 1201, 1440, 390]:
         editor.set_viewport_size({'width': width, 'height': 844})
         # A clipped button can still pass Playwright's click and visibility checks.
-        bounds = button('Review & publish').bounding_box()
+        bounds = button('Publish').bounding_box()
         assert bounds and bounds['x'] + bounds['width'] <= width, (width, bounds)
         assert editor.locator('.editor-toolbar-actions').evaluate(
             'bar => bar.scrollWidth <= bar.clientWidth + 1'), width
-    button('Review & publish').click()
-    dialog = editor.get_by_role('dialog')
-    expect(dialog).to_be_visible()
-    expect(dialog.locator('figure')).to_have_count(4)
-    assert dialog.evaluate('node => node.scrollWidth <= node.clientWidth + 1')
-    editor.keyboard.press('Escape')
-    expect(dialog).not_to_be_visible()
     editor.set_viewport_size({'width': 1440, 'height': 920})
     assert len(writes) == 1
     expect(logo).to_be_visible()
     expect(visitor.locator(hero)).to_have_count(0)
-    print('PASS private save, reload and cancellation before photo replacement')
+    print('PASS private save, reload without replacing photos')
     title.fill('Published homepage')
-    button('Review & publish').click()
-    button('Replace photos & publish').click()
+    button('Save & publish').click()
     expect(notice).to_contain_text('Live page verified')
     expect(same_browser.locator(hero)).to_have_text('Published homepage', timeout=4000)
     expect(visitor.locator(hero)).to_have_text('Published homepage', timeout=16000)
-    expect(visitor.locator('.hero-landscape')).to_have_attribute('data-photo-key', 'island-coast')
+    expect(visitor.locator('.hero-landscape')).to_have_attribute('data-photo-key', 'group-house')
     assert [url.split('/')[-1] for url in writes] == ['draft', 'draft', 'publish']
-    print('PASS explicit replacement, one save and one publication, open visitor update')
+    print('PASS original photo retained, one save and one publication, open visitor update')
     title.fill('Second publication')
     button('Save & publish').click()
     expect(notice).to_contain_text('Live page verified')

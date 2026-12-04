@@ -7,8 +7,8 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, homePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
-  retainsTemplatePhoto, safeIdentifier, validatePage, validateSite, unavailableLinks, withSitePicture } = await import(source + 'model.ts');
+const { blankSection, templatePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
+  safeIdentifier, validatePage, validateSite, unavailableLinks, withSitePicture } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
 const originalRoutes = new Map(Object.values(builtins).map(page => [page.published.meta.slug, page.id]));
@@ -17,8 +17,15 @@ class EditorError extends Error {
   constructor(status, code) { super(code); this.status = status; }
 }
 
+// Site consent covers these shipped files only. A withdrawal always wins,
+// including for approved assets supplied after the initial database seed.
 const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdrawn_at IS NULL
-  AND image_key IN ('island-coast','palm-island','shoreline') ORDER BY image_key`;
+  AND image_key IN ('island-coast','palm-island','shoreline')
+  UNION SELECT asset.key FROM (VALUES ('group-house'),('education-kids'),('water-tank-workers'),
+    ('field-officers'),('volunteer-hero'),('classroom-visit'),('business-class'),('office-team'),
+    ('beach-gathering'),('school-group'),('founders'),('mission-poster')) AS asset(key)
+    WHERE NOT EXISTS (SELECT FROM editor_library_image i WHERE i.image_key=asset.key AND i.withdrawn_at IS NOT NULL)
+  ORDER BY image_key`;
 
 async function availableImages(query) {
   const result = await query(approvedImages);
@@ -37,7 +44,7 @@ async function validateImages(query, document, images) {
   }
 }
 
-async function validate(query, id, document, images, { privateDraft = false } = {}) {
+async function validate(query, id, document, images) {
   if (id === '_website') {
     if (validateSite(document).length) throw new EditorError(422, 'invalid_settings');
     return validateImages(query, document, images);
@@ -49,13 +56,7 @@ async function validate(query, id, document, images, { privateDraft = false } = 
   if ((originalRoutes.has(slug) && originalRoutes.get(slug) !== id) ||
       (id === 'home' && (slug !== '/' || archived)) ||
       (Object.hasOwn(builtins, id) && document.template !== id)) throw new EditorError(422, 'invalid_page');
-  // Only a private draft can retain a shipped template photo in its original
-  // slot. Additional named pictures on that section still require review.
-  const sections = privateDraft ? document.sections.map(section => {
-    const original = builtins[id]?.draft.sections.find(item => item.id === section.id);
-    return retainsTemplatePhoto(section, original) ? { ...section, image: undefined } : section;
-  }) : document.sections;
-  await validateImages(query, { ...document, sections }, images);
+  await validateImages(query, document, images);
   for (const section of document.sections) {
     if (section.kind !== 'builtin') continue;
     const original = builtins[document.template]?.draft.sections.find(item => item.slot === section.slot);
@@ -74,7 +75,7 @@ const aliases = `ARRAY(SELECT address FROM editor_address a WHERE a.content_page
 // These are source constants shared with the editor's validator. Request data
 // and saved documents remain parameters and columns, never SQL fragments.
 const slots = value => "'" + JSON.stringify(value).replaceAll("'", "''") + "'::jsonb";
-const pageSlots = slots(Object.fromEntries(homePictures));
+const pageSlots = slots(templatePictures);
 const siteSlots = slots(Object.fromEntries([...logos.map(key => [key, 'logo']), ...menuPhotos.map(key => [key, 'photo'])]));
 
 // Use one statement snapshot. Navigation needs every eligible address, but only
@@ -92,9 +93,12 @@ const publicPages = `WITH pages AS MATERIALIZED (
     CROSS JOIN LATERAL (
       SELECT section->>'image' AS image, 'photo' AS kind
       UNION ALL
-      SELECT value, CASE WHEN section->>'kind'='builtin' AND (p.doc->>'template'='home'
-        OR (p.doc->>'template'='volunteer' AND section->>'slot'='gallery'))
-        AND (${pageSlots} -> (section->>'slot')) ? key THEN 'photo' END FROM jsonb_each_text(section->'pictures')
+      SELECT value, CASE WHEN section->>'kind'='builtin'
+        AND (${pageSlots} -> (p.doc->>'template') -> (section->>'slot')) ? key THEN 'photo' END
+      FROM jsonb_each_text(
+        (CASE WHEN section->>'kind'='builtin'
+          THEN COALESCE(${pageSlots} -> (p.doc->>'template') -> (section->>'slot'), '{}'::jsonb)
+          ELSE '{}'::jsonb END) || COALESCE(section->'pictures','{}'::jsonb))
     ) ref WHERE nullif(ref.image, '') IS NOT NULL
     UNION ALL
     SELECT p.id, picture.value, CASE WHEN p.id='_website' THEN ${siteSlots} ->> picture.key END, true
@@ -278,7 +282,7 @@ async function writePage(query, req, publish, images) {
   if (!publish && !settings && version === 0) allowedFields.push('copySource');
   if (!Number.isSafeInteger(version) || (publish && version === 0) || Object.keys(req.body).some(key => !allowedFields.includes(key)) || version < 0 || !safeIdentifier(id))
     throw new EditorError(422, 'invalid_page');
-  if (!publish) await validate(query, id, document, images, { privateDraft: true });
+  if (!publish) await validate(query, id, document, images);
   // Serialize menu publication and page availability changes in the same transaction.
   if (publish) await query("SELECT pg_advisory_xact_lock(hashtext('sr-cms-publication'))");
   if (!version && !publish) {

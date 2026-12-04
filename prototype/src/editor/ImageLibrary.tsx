@@ -46,13 +46,14 @@ interface PickerProps {
   value?: string;
   disabled?: boolean;
   defaultOpen?: boolean;
+  original?: string;
   inline?: boolean;
   onChange: (id?: string) => void;
 }
 
-export function ImagePicker({ label, kind, value, disabled, defaultOpen, inline, onChange }: PickerProps) {
+export function ImagePicker({ label, kind, value, original, disabled, defaultOpen, inline, onChange }: PickerProps) {
   const { resolve, items, add } = useMediaLibrary();
-  const current = resolve(value);
+  const current = resolve(value ?? original);
   const [open, setOpen] = useState(!!defaultOpen);
   const id = useId();
   const options = items.filter(item => item.kind === kind);
@@ -66,7 +67,7 @@ export function ImagePicker({ label, kind, value, disabled, defaultOpen, inline,
     <div id={id} hidden={!inline && !open}>
       {add && <Upload key={value ?? 'original'} kind={kind} disabled={disabled} onChange={onChange} add={add} />}
       {!!options.length && <div className="media-grid">
-        {options.map(asset => <button key={asset.id} type="button" aria-pressed={value === asset.id}
+        {options.map(asset => <button key={asset.id} type="button" aria-pressed={(value ?? original) === asset.id}
           disabled={disabled} aria-label={'Use ' + asset.name} title={asset.place + ' · ' + asset.credit}
           onClick={() => onChange(asset.id)}>
           <img src={asset.src} alt="" loading="lazy" className={kind === 'logo' ? 'logo-choice' : undefined} />
@@ -132,7 +133,7 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
   }
   return <fieldset className="picture-upload" disabled={disabled || !!busy}>
     <label className="upload-file">Upload {kind}
-      <input type="file" accept="image/jpeg,image/png,image/webp"
+      <input className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp"
         onChange={e => void choose(e.target.files?.[0])} />
     </label>
     <small>PNG, JPEG or WebP up to 12 MB</small>

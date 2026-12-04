@@ -26,7 +26,7 @@ export interface MotionPath {
 }
 // Omitted inherits the template. Explicit false disables the built-in path.
 export interface ElementMotion { enter?: MotionStep; exit?: MotionStep; path?: MotionPath | false }
-export interface ElementValue { copy?: 'text' | 'link'; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
+export interface ElementValue { hidden?: true; copy?: 'text' | 'link'; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { pictures?: Record<string, string>; brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
@@ -49,17 +49,24 @@ export interface SectionData {
   elements?: Record<string,ElementValue>; responsive?: Partial<Record<Breakpoint,ResponsiveStyle>>;
   hidden: boolean; theme: (typeof themes)[number]; spacing: 'original' | 'compact' | 'roomy';
 }
-// Only unchanged template photos can stay in a private draft. Library images
-// are reviewed separately and can be withdrawn at any time.
-const templateOnlyPhotos = new Set(['group-house', 'education-kids', 'beach-gathering', 'volunteer-hero']);
-
-export function retainsTemplatePhoto(section: SectionData, original?: SectionData): boolean {
-  return section.kind === 'builtin' && original?.id === section.id &&
-    original.slot === section.slot && original.image === section.image &&
-    !!section.image && templateOnlyPhotos.has(section.image);
+export type HeaderKey = 'login' | 'work';
+export type HeaderOrder = 'column' | 'column-reverse' | 'row' | 'row-reverse';
+export type HeaderAction = { text?: string; href?: string; hidden?: true };
+export type PageHeader = Partial<Record<HeaderKey, HeaderAction>> & {
+  layout?: Partial<Record<Breakpoint, HeaderOrder>>;
+};
+function validHeader(header: unknown): boolean {
+  if (!record(header) || !onlyKeys(header, ['login','work','layout'])) return false;
+  const layout = header.layout;
+  if (layout !== undefined && (!record(layout) || !onlyKeys(layout, ['desktop','tablet','mobile']) ||
+      !Object.values(layout).every(v => typeof v === 'string' && ['row','row-reverse','column','column-reverse'].includes(v)))) return false;
+  return [header.login, header.work].every(item => item === undefined ||
+    (record(item) && onlyKeys(item, ['text','href','hidden']) &&
+      (item.text === undefined || (typeof item.text === 'string' && !!item.text.trim() && item.text.length <= 40)) &&
+      (item.href === undefined || safeHref(item.href)) && (item.hidden === undefined || item.hidden === true)));
 }
 
-export interface PageDocument { schema: 1; meta?: PageMeta; template?: string; sections: SectionData[] }
+export interface PageDocument { schema: 1; header?: PageHeader; meta?: PageMeta; template?: string; sections: SectionData[] }
 export interface PageRevision { id: number; document: PageDocument; at: string; actor: string }
 export interface EditorPage { version?: number; linked?: boolean; copySource?: { id: string; version: number }; aliases?: string[]; id: string; custom: boolean; draft: PageDocument; saved: PageDocument; published: PageDocument; revisions: PageRevision[]; past: PageDocument[]; future: PageDocument[]; publishedRevision: number }
 export const pages: { id: PageId; label: string; href: string }[] = [{id:'home',label:'Home',href:'#/'},{id:'donor',label:'Work With Us',href:'#/work-with-us'},{id:'volunteer',label:'Volunteer',href:'#/volunteer'}];
@@ -68,16 +75,18 @@ export const media = [
   {id:'island-coast',name:'Uepi aerial',place:'Solomon Islands',credit:'Yvonne Green / DFAT · CC BY 2.0',alt:'Aerial view of Uepi in the Solomon Islands',context:'Landscape, not an SR&C project.'},
   {id:'shoreline',name:'Nggatokae shoreline',place:'Solomon Islands',credit:'Alex DeCiccio · CC BY-SA 4.0',alt:'Palm trees along the Nggatokae shoreline in the Solomon Islands',context:'Landscape, not an SR&C project.'},
   {id:'palm-island',name:'Marovo Lagoon',place:'Solomon Islands',credit:'Xplore Dive · CC BY 2.0',alt:'A palm tree over Marovo Lagoon in the Solomon Islands',context:'Landscape, not an SR&C project.'},
+  {id:'founders',name:'Founders',place:'',credit:'SR&C',alt:'The founders of Solomon Rise and Care Association',context:''},
+  {id:'mission-poster',name:'Mission video poster',place:'',credit:'SR&C',alt:'SR&C mission video poster',context:''},
   {id:'group-house',name:'Village group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children and adults standing together on a village path in front of a thatched-roof house',context:''},
   {id:'education-kids',name:'Students at school',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green and blue school uniforms gathered with adults outside a school building',context:''},
   {id:'water-tank-workers',name:'Water tank team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A team of workers in orange and yellow work shirts standing beside a large water tank',context:''},
   {id:'field-officers',name:'Field officers',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Two women in blue polo shirts smiling on a covered porch',context:''},
-  {id:'volunteer-hero',name:'Water station team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of local workers and visitors crouched and standing beside a block foundation for a water tank',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
-  {id:'classroom-visit',name:'Classroom',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green uniforms seated at long desks in a classroom while adults help',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
-  {id:'business-class',name:'Small business class',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of women gathered around a table in a small business class',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
-  {id:'office-team',name:'Office team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of men and women posing together in an office',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
-  {id:'beach-gathering',name:'Beach gathering',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children and adults standing together on a beach in front of a large tree',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
-  {id:'school-group',name:'School group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green and blue uniforms posing with adults outside a school',context:'Supplied by SR&C; people, location, date and consent to be confirmed.'},
+  {id:'volunteer-hero',name:'Water station team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of local workers and visitors crouched and standing beside a block foundation for a water tank',context:'Supplied by SR&C.'},
+  {id:'classroom-visit',name:'Classroom',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green uniforms seated at long desks in a classroom while adults help',context:'Supplied by SR&C.'},
+  {id:'business-class',name:'Small business class',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of women gathered around a table in a small business class',context:'Supplied by SR&C.'},
+  {id:'office-team',name:'Office team',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'A group of men and women posing together in an office',context:'Supplied by SR&C.'},
+  {id:'beach-gathering',name:'Beach gathering',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children and adults standing together on a beach in front of a large tree',context:'Supplied by SR&C.'},
+  {id:'school-group',name:'School group',place:'Solomon Islands',credit:'Photo supplied by the SR&C team',alt:'Children in green and blue uniforms posing with adults outside a school',context:'Supplied by SR&C.'},
 ];
 const workPaths = {
   title: 'Three ways to work with SR&C.',
@@ -189,8 +198,9 @@ export function requiresElementLabel(id: string): boolean {
 }
 
 export function validatePage(value: unknown): string[] {
-  if(!record(value)||!onlyKeys(value,['schema','meta','template','sections'])||value.schema!==1||!Array.isArray(value.sections))return ['Choose a valid version 1 page document.'];
+  if(!record(value)||!onlyKeys(value,['schema','meta','template','sections','header'])||value.schema!==1||!Array.isArray(value.sections))return ['Choose a valid version 1 page document.'];
   const errors:string[]=[];
+  if (value.header !== undefined && !validHeader(value.header)) errors.push('Check the header labels, links and arrangement.');
   if(value.meta!==undefined&&(!record(value.meta)||!onlyKeys(value.meta,['label','slug','archived'])||typeof value.meta.label!=='string'||!value.meta.label.trim()||value.meta.label.length>60||typeof value.meta.archived!=='boolean'||typeof value.meta.slug!=='string'||!(value.meta.slug==='/'||safeSlug(value.meta.slug)||/^\/pillars\/[a-z-]+$/.test(value.meta.slug))))errors.push('Page name or address is invalid.');
   if(value.template!==undefined&&(typeof value.template!=='string'||!(value.template==='generic'||Object.hasOwn(builtinSlots,value.template))))errors.push('Unknown page template.');
   if(!value.sections.length||value.sections.length>24)errors.push('Use between 1 and 24 sections.');
@@ -209,9 +219,8 @@ export function validatePage(value: unknown): string[] {
     if(!s.hidden&&s.fields.includes('title')&&(typeof s.title!=='string'||!s.title.trim()))errors.push(`${s.name}: add a heading.`);
     if ((s.image !== undefined || s.fields.includes('image')) && !isPhoto(s.image))
       errors.push(`${s.name}: choose a library image.`);
-    if (s.pictures !== undefined && (s.kind !== 'builtin' ||
-        !(value.template === 'home' || (value.template === 'volunteer' && s.slot === 'gallery')) ||
-        !validPictures(s.pictures, homePictures.get(s.slot) ?? [])))
+    const slots = Object.keys(originalPictures(typeof value.template === 'string' ? value.template : undefined, s as unknown as SectionData));
+    if (s.pictures !== undefined && (s.kind !== 'builtin' || !slots.length || !validPictures(s.pictures, slots)))
       errors.push(`${s.name}: choose a valid section picture.`);
     if(s.href!==undefined&&!safeHref(s.href))errors.push(`${s.name}: invalid link.`);
     if(s.kind==='cta'&&(typeof s.button!=='string'||!s.button.trim()||!safeHref(s.href)))errors.push(`${s.name}: choose a button label and destination.`);
@@ -221,8 +230,10 @@ export function validatePage(value: unknown): string[] {
       if (!record(s.elements) || Object.keys(s.elements).length > 100) {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
-        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy']) ||
-            (v.layout !== undefined && !validElementLayouts(v.layout, id)) ||
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy','hidden']) ||
+            (v.hidden !== undefined && (v.hidden !== true || v.copy !== undefined || typeof v.href !== 'string')) ||
+            (v.layout !== undefined && !validElementLayouts(v.layout, id,
+              slots.includes(id))) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
           errors.push('Invalid element text or layout.');
           continue;
@@ -282,12 +293,26 @@ export function withSitePicture(source: SiteSettings, slot: string, image?: stri
   else delete updated[slot];
   return Object.keys(updated).length ? { ...rest, pictures: updated } : rest;
 }
-export const homePictures = new Map<string, string[]>([
-  ['intro', ['mission-poster']],
-  ['pillars', ['pillar-education', 'pillar-basic-needs', 'pillar-job-creation']],
-  ['accountability', ['accountability-background']],
-  ['gallery', ['gallery-classroom', 'gallery-business', 'gallery-office', 'gallery-school']],
-]);
+// Photos already rendered by the template are references too. This lets
+// withdrawal checks see the original file even when a draft stores only a crop.
+const gallery = { 'gallery-classroom': 'classroom-visit', 'gallery-business': 'business-class',
+  'gallery-office': 'office-team', 'gallery-school': 'school-group' };
+export const templatePictures: Record<string, Record<string, Record<string, string>>> = {
+  home: {
+    intro: { 'mission-poster': 'mission-poster' },
+    pillars: { 'pillar-education': 'education-kids', 'pillar-basic-needs': 'water-tank-workers',
+      'pillar-job-creation': 'field-officers' },
+    accountability: { 'accountability-background': 'island-coast' },
+    gallery,
+  },
+  volunteer: { gallery },
+  about: { hero: { 'founders-photo': 'founders' } },
+};
+
+export function originalPictures(template: string | undefined, section: SectionData) {
+  return section.kind === 'builtin' && template && Object.hasOwn(templatePictures, template)
+    ? templatePictures[template][section.slot] ?? {} : {};
+}
 
 export function isUploadId(id: unknown): id is string {
   return typeof id === 'string' && /^upload-[a-f0-9]{32}$/.test(id);
@@ -305,7 +330,7 @@ function validPictures(value: unknown, slots: string[]): boolean {
 
 export function imageReferences(document: PageDocument | SiteSettings): { id: string; kind: ImageKind }[] {
   if ('sections' in document) return document.sections.flatMap(section =>
-    [...(section.image ? [section.image] : []), ...Object.values(section.pictures ?? {})]
+    [...(section.image ? [section.image] : []), ...Object.values({ ...originalPictures(document.template, section), ...section.pictures })]
       .map(id => ({ id, kind: 'photo' as const })));
   return Object.entries(document.pictures ?? {}).map(([slot, id]) =>
     ({ id, kind: logos.includes(slot) ? 'logo' : 'photo' }));

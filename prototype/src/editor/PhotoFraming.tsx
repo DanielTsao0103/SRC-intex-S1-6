@@ -31,6 +31,9 @@ export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Pro
   const layout = effectiveLayout(value?.layout, breakpoint);
   const current = { x: layout.focalX ?? photo.x, y: layout.focalY ?? photo.y };
   const point = drag ?? current;
+  const zoom = layout.zoom ?? 100;
+  const width = photo.width * 100 / zoom;
+  const height = photo.height * 100 / zoom;
   const reset = () => change({ ...value, layout: { ...value?.layout, [breakpoint]: clearFocus(own) } });
   function set(x: number, y: number) {
     const focalX = bounded('focalX', x);
@@ -50,7 +53,7 @@ export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Pro
       <legend>
         Photo framing <span>{breakpoint}</span>
       </legend>
-      <p>Pick the part to keep in view. The outline shows the visible area.</p>
+      <p><strong>{resolve(photo.id)?.name}</strong> · Adjust this photo without uploading. Drag the point to choose what stays in view.</p>
       <button
         type="button"
         className="focal-picker"
@@ -90,10 +93,10 @@ export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Pro
         <span
           className="focal-crop"
           style={{
-            width: photo.width + '%',
-            height: photo.height + '%',
-            left: ((100 - photo.width) * point.x) / 100 + '%',
-            top: ((100 - photo.height) * point.y) / 100 + '%',
+            width: width + '%',
+            height: height + '%',
+            left: ((100 - width) * point.x) / 100 + '%',
+            top: ((100 - height) * point.y) / 100 + '%',
           }}
         />
         <span className="focal-point" style={{ left: point.x + '%', top: point.y + '%' }} />
@@ -101,6 +104,12 @@ export function PhotoFraming({ photo, value, disabled, breakpoint, change }: Pro
       <span className="visually-hidden" id={description} role="status">
         {current.x}% from the left, {current.y}% from the top
       </span>
+      <label className="editor-field">Zoom {zoom}%
+        <input type="range" min="100" max="300" aria-label="Photo zoom" value={zoom}
+          onChange={event => change({ ...value, layout: { ...value?.layout, [breakpoint]: {
+            ...own, focalX: current.x, focalY: current.y, zoom: Number(event.target.value),
+          } } })} />
+      </label>
       <div className="geometry-grid">
         <MeasurementInput
           label="X (%)"

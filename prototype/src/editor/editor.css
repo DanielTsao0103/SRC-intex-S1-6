@@ -272,3 +272,9 @@
 .position-row button[aria-pressed="true"]{background:#0050b9;color:#fff;border-color:#0050b9}
 .font-row{display:grid;gap:4px;font-size:13px;margin:8px 0}
 @media(max-width:900px){.compare-grid{grid-template-columns:1fr}}
+
+.staff-site .header-controls { display:grid; gap:12px; margin:12px 0; border:0; padding:0; min-inline-size:0; }
+.staff-site .header-controls .editor-media { margin:0; }
+.staff-site .picture-upload label.upload-file { cursor:pointer; text-align:center; padding:10px; background:#e9f2ff; color:#11488c; border:1px solid #9cbadf; border-radius:8px; }
+.staff-site .upload-file:focus-within { outline:2px solid #0050b9; outline-offset:2px; }
+.staff-site .picture-upload .upload-file input[type=file] { width:1px; height:1px; min-height:0; padding:0; border:0; }

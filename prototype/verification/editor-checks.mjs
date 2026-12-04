@@ -80,10 +80,16 @@ async function edit(id, expected, next) {
 }
 await edit('accountability-kicker', 'Results and accountability', 'A synthetic masthead');
 assert.equal(canvas.querySelector('h1').textContent, 'Rising Together, Caring Forever');
-await click(target('faq-about-question').nextElementSibling);
-assert.ok(target('faq-about-answer').closest('details').open);
-await click(target('faq-about-answer'));
-assert.equal(field('Element text').value, target('faq-about-answer').textContent);
+const question = target('faq-about-question');
+await click(question.querySelector('summary [aria-hidden]'));
+assert.equal(question.open, false, 'The icon selects the whole FAQ without opening it');
+assert.equal(field('Element text').value, 'What is SR&C?');
+assert.equal(field('Answer text').value, question.querySelector('p').textContent);
+await set('Answer text', 'A synthetic answer');
+assert.equal(question.querySelector('p').textContent, 'A synthetic answer');
+await edit('social-heading', 'Follow along', 'Follow the work');
+await edit('social-instagram-action', 'Instagram', 'Photo updates');
+assert.equal(canvas.querySelector('.social-demo[open]'), null);
 await edit('donate-action', 'Donate', 'Support a family');
 assert.equal(target('donate-action').getAttribute('href'), '#/work-with-us');
 assert.equal(target('donate-action').querySelector('[aria-hidden="true"]').textContent, '→');
