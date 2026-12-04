@@ -195,3 +195,12 @@ main button { min-height: 44px; }
 #entry-location ol { padding-inline-start: 1.25rem; }
 #entry-location li + li { margin-top: .5rem; }
 .field-entry .entry-issues summary { color: #873913; }
+
+/* The shared employee form sits inside Field's existing access card. */
+.field-access .login-page { padding: 0; }
+.field-access .login-card { border: 0; padding: 0; box-shadow: none; }
+.field-access .login-card form, .field-access .login-field { min-width: 0; grid-template-columns: minmax(0,1fr); }
+.field-access .login-password input:not([type='checkbox']) { padding-right: 5rem; }
+.field-access .login-password .login-show { margin: 0; min-height: 42px; padding: 0 .6rem; border: none; }
+.field-access .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.field-access .login-submit { width: 100%; margin: 0; }

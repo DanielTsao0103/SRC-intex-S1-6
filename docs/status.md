@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
+
 **December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** The existing receipt service is live. The revised subject and automatic draft queue passed local review and delivery tests. Release verification is pending.
 
 **December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.

@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Same employee credentials in both apps
+
+**Confirmed decision (Daniel).** Field staff use the exact admin username, password and authenticator. In hosted in-app Cognito mode the same EmployeeSignIn component now appears directly inside Field. This supersedes the extra navigation step in PR #96. Staff roles and restrictions remain in force. Local fixture accounts are isolated from real users.
+
 ## December 4 UTC · Shared employee access to Field
 
 **Confirmed decision (Daniel).** Reuse the admin sign-in and keep first loads under 1 MB. The [original course brief](https://intex.schuetzler.net/projects/intex-f26) requires staff MFA, roles, offline capture and reconnect. It does not specify a separate offline password. This supersedes mandatory passphrase creation in the prior field guide.

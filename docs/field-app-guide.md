@@ -5,7 +5,7 @@ Current implementation: `codex/field-navigation`. This supersedes the earlier pr
 ## Field users
 
 1. Open the configured **HTTPS** `/field/` address online. Wait for “App cached. Enable screen lock to reopen offline.” Android Chrome’s Install app/Add to Home screen prepares the installed shortcut; first setup requires signal. Physical-device installation is still unverified.
-2. Choose **Continue to staff sign-in**. Use the admin site’s employee account and authenticator. A current verified session opens Records directly. An administrator must link the account and grant field access. Reconnect and verify again if delivery pauses for authentication.
+2. Under **Employee log in**, enter the same username, password and authenticator code you use for admin. Use the deployed site for real accounts. Local test previews use synthetic users only. A current verified session opens Records directly. Active Admin and Editor staff use their verified staff identity. Viewer accounts cannot record entries. Existing disabled or restricted identities remain restricted. Reconnect and verify again if delivery pauses for authentication.
 3. Before leaving coverage on a personal phone, choose **Enable offline screen lock** under Account & backup. Test reopening in airplane mode. Anyone who can unlock the device could open offline records. Without setup you can keep working in the open app, but hiding or closing it can require a connection. Older encrypted workspaces and restored backups need their original passphrase or backup code once.
 4. In Records choose New entry. Choose an actual project/business and its associated pillar. Choose visit, people served, business metrics or story. The recorder comes from authenticated identity. Business reports distinguish paid employee headcount, paid/volunteer minutes, sales, donations and grants; enter explicit zeroes only when supported. Record source and measurement scope. Completed months and confirmed revenue basis are required for approval.
 5. Allow GPS or retry it. The private capture stores coordinates, device accuracy and acquisition time. Unresolved location can be saved but cannot be queued. Never invent coordinates. Public locations are separately cleared provinces.
@@ -49,7 +49,7 @@ Merged teammate PR36 adds an operator-paired text-visit exercise. Open `/field/?
 
 ## December 3 recovery and existing staff MFA
 
-[Latest verification and owner gates](handoffs/2026-12-03-drew-field-three-round-qa.md). The in-app Cognito employee form returns field users to Records after MFA. Password-mode test servers retain their separate fixture enrollment.
+[Latest verification and owner gates](handoffs/2026-12-03-drew-field-three-round-qa.md). Field displays the admin employee form directly and opens Records after MFA. Password-mode test servers retain their separate fixture enrollment.
 
 If staff resolved a delivery conflict, use **Use staff-selected resolution as correction base; retain both**, inspect the selected note/version, and deliberately correct your local draft before queuing. Both original versions remain. For an unaccepted blocked snapshot choose **Check rejected snapshot so I can correct it**; after the server confirms retirement, fix the saved draft and queue again. It uses a new operation and the same entry identity. If already accepted, the original receipt resumes instead.
 

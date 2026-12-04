@@ -12,7 +12,7 @@ let authenticated=false;
 const user={id:'17',role:'Admin',displayName:'Synthetic test',username:'SyntheticAdmin'};
 app.get('/api/v1/session',(_,res)=>res.json({authenticated,signInMethod:'cognito-app',...(authenticated?{user,csrfToken:'test'}:{})}));
 app.post('/api/v1/session/challenge',(req,res)=>{
-  if(req.body.step==='password')return res.json({step:'code',flow:'sample',expiresIn:600});
+  if(req.body.step==='password' && req.body.username===user.username && req.body.password==='Synthetic fixture only')return res.json({step:'code',flow:'sample',expiresIn:600});
   authenticated=req.body.step==='code'&&req.body.code==='012345';
   res.json({step:authenticated?'complete':'password'});
 });
@@ -29,18 +29,33 @@ try {
   await cdp.send('WebAuthn.enable');
   await cdp.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
   await page.goto(origin+'/field/');
-  await page.getByText('Continue to staff sign-in').click();
-  await page.getByLabel('Username',{exact:true}).fill(user.username);
-  await page.getByLabel('Password',{exact:true}).fill('Synthetic fixture only');
-  await page.getByRole('button',{name:'Log in',exact:true}).click();
-  await page.getByLabel('Six-digit code',{exact:true}).fill('012345');
-  await page.keyboard.press('Enter');
+  await page.getByLabel('Username',{exact:true}).waitFor();
+  assert.equal(page.url(),origin+'/field/');
+  for(const width of [320,390]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  async function signIn(){
+    await page.getByLabel('Username',{exact:true}).fill(user.username);
+    await page.getByLabel('Password',{exact:true}).fill('Synthetic fixture only');
+    await page.getByRole('button',{name:'Log in',exact:true}).click();
+    await page.getByLabel('Six-digit code',{exact:true}).fill('012345');
+    await page.keyboard.press('Enter');
+  }
+  await signIn();
   await page.waitForURL(origin+'/field/');
   const newEntry=page.getByRole('button',{name:'New entry',exact:true});
   await newEntry.waitFor();
   assert.equal(await page.locator('input[type=password]').count(),0);
   await page.reload();await newEntry.waitFor();
-  console.log('PASS employee login, MFA return, existing session and automatic workspace');
+  authenticated=false;
+  await page.goto(origin+'/#/login');
+  await signIn();
+  await page.getByRole('heading',{name:'Staff overview'}).waitFor();
+  await page.goto(origin+'/field/');
+  await newEntry.waitFor();
+  assert.equal(await page.locator('input[type=password]').count(),0);
+  console.log('PASS same username, password and MFA on Field and admin, admin session opens Records directly');
   await page.getByText('Enable offline screen lock').click();
   await page.getByText('Screen lock is ready for offline use.').first().waitFor();
   await newEntry.click();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
 const {JSDOM}=require('jsdom'),{build}=require('esbuild');
-const {outputFiles}=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{SecurityPanel}from'./prototype/src/field/complete/SecurityPanel';const root=createRoot(document.getElementById('root'));window.mount=key=>root.render(createElement(SecurityPanel,{key,onReady:async value=>{window.connected=value;}}));`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
+const {outputFiles}=await build({stdin:{contents:`import{createRoot}from'react-dom/client';import{createElement}from'react';import{SecurityPanel}from'./prototype/src/field/complete/SecurityPanel';const root=createRoot(document.getElementById('root'));window.mount=key=>root.render(createElement(SecurityPanel,{key,onReady:async value=>{window.connected=value;}}));`,resolveDir:process.cwd(),loader:'tsx'},bundle:true,loader:{'.png':'dataurl','.css':'empty'},write:false,format:'iife',platform:'browser',define:{'import.meta.env':'{}'},nodePaths:[process.cwd()+'/prototype/node_modules']});
 const dom=new JSDOM('<div id="root"></div>',{url:'https://fixture.invalid/#/admin/field-review',runScripts:'outside-only',pretendToBeVisual:true});
 const w=dom.window,d=w.document;
 w.AbortController=AbortController;w.Headers=Headers;

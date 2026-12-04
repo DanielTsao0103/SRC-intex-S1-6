@@ -52,7 +52,7 @@ test('staff OAuth callback enforces signed TOTP assurance and one-use state befo
   [createHash('sha256').update(oldToken).digest('hex'), account.id]);
 
   const {rows:[person]}=await query("INSERT INTO src_course.person(person_ref,full_name,created_at) VALUES(gen_random_uuid(),'Synthetic MFA field user',now()) RETURNING person_id");
-  const {rows:[domain]}=await query("INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at) VALUES($1,gen_random_uuid(),'mfa-field@example.invalid',now()) RETURNING account_id::text AS id",[person.person_id]);
+  const {rows:[domain]}=await query("INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at) VALUES($1,gen_random_uuid(),'mfa-field-' || gen_random_uuid()::text || '@example.invalid',now()) RETURNING account_id::text AS id",[person.person_id]);
   await query("INSERT INTO src_course.account_access_role(account_id,role_code,granted_at) VALUES($1,'admin',now())",[domain.id]);
   const app = express();
   app.set('trust proxy', 'loopback');
@@ -283,7 +283,10 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     return { User: { Username: command.input.Username, Enabled: true, UserStatus: 'FORCE_CHANGE_PASSWORD',
       Attributes: [{ Name: 'sub', Value: newSubject }] } };
   } } });
-  app.use('/api/v1', createAuthRouter({ query, cognito: config, challenge, inviteStaff }));
+  const fieldDb=createDatabase(runtime);
+  app.use('/api/v1', createAuthRouter({ query, cognito: config, challenge, inviteStaff,
+    registerFeatures:(router,auth)=>registerField(router,auth,fieldDb,{enabled:true,accountMap:{}}) }));
+  const fieldOptions=cookie=>fetch(base+'/api/v1/field/records/options',{headers:{cookie}});
   app.use('/unconfigured', createAuthRouter({ query }));
   const url = base + '/api/v1/session';
   const headers = { 'Content-Type': 'application/json', origin: base };
@@ -321,6 +324,7 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     const session = await read(signed.cookie);
     assert.equal(session.user.role, 'Viewer');
     assert.equal(session.signInMethod, 'cognito-app');
+    assert.equal((await fieldOptions(signed.cookie)).status,403,'A Viewer cannot record field entries');
     const logout = await fetch(url + '/logout', { method: 'POST', headers: { ...headers, cookie: signed.cookie, 'x-csrf-token': session.csrfToken }, body: '{}' });
     assert.deepEqual(await logout.json(), { authenticated: false, signInMethod: 'cognito-app' });
     assert.equal((await read(signed.cookie)).authenticated, false);
@@ -387,6 +391,9 @@ test('in-app Cognito uses one-time challenges and the existing mapped staff sess
     answers.push(['SOFTWARE_TOKEN_MFA', complete, 'session-A']);
     const returned = await answer(again, code);
     assert.equal((await read(returned.cookie)).user.id, invited.id);
+    const options=await fieldOptions(returned.cookie);
+    assert.equal(options.status,200,'Returning employee MFA opens Field using the same admin session');
+    assert.equal((await options.json()).staffId,invited.id);
     login.username = 'DirectViewer';
     overrides = {};
   });
