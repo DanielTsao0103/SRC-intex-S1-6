@@ -3154,6 +3154,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 - **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
 - **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
 - **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+- **Verified production release.** [PR #131](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/131) merged as 9317d3e289fb3ca2d2d36b2482da2006dc9b6481. [GitHub Actions run 47281375620](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47281375620) verified Beanstalk version gh-9eeca6badc817926830bdc0d85e35278d3f0f6f1-47281375620-1, database readiness and staff setup. The public website served the new role label, invitation layout and Viewer receipt screen code. Signed-out inquiry access returned HTTP 401.
 
 ## 2026-12-04T05:57:59Z-daniel-image-consent-release
 
