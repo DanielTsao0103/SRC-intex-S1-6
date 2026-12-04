@@ -3,7 +3,7 @@
 .startup-manager fieldset { min-width: 0; padding: 0; border: 0; }
 .startup-manager .startup-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .startup-manager .startup-row { border-top: 1px solid var(--color-rule); padding-block: 1.1rem; }
-.startup-manager .startup-row :is(div, span) { flex: 1 1 14rem; min-width: 0; }
+.startup-manager .startup-row > :is(div, span) { flex: 1 1 14rem; min-width: 0; }
 .startup-manager .startup-line :is(h2,p) { margin: 0; }
 .startup-manager .startup-row h2 { font-size: 1.15rem; }
 .startup-manager .startup-row p { color: var(--color-muted); margin-top: .25rem; }
@@ -15,3 +15,9 @@
 .startup-manager h3 { margin: 1.65rem 0 .5rem; }
 .startup-manager .picture-upload > img { max-height: 10rem; object-fit: contain; }
 .staff-site .startup-manager .media-grid button { font-size: .85rem; }
+
+.startup-manager .startup-result-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: .5rem 1rem; }
+.startup-manager .startup-result-summary p { margin: 0; color: var(--color-muted); }
+.startup-manager .startup-row > .startup-order-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: .5rem; }
+.staff-site .startup-manager .startup-order-button { background: #f4f7fa; color: #465b71; border-color: #dae2eb; }
+.staff-site .startup-manager .startup-edit-button { font-weight: 650; border-color: #93afd2; }

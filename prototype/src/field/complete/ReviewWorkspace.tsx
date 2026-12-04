@@ -5,6 +5,7 @@ import {SecurityPanel} from './SecurityPanel';
 import {matchProvince,provinces} from './province';
 import areas from './solomonProvinces.json';
 import './review-queue.css';
+import {useDraftWarning} from '../../editor/useDraftWarning';
 const tabs = {pending:'Pending', approved:'Approved', rejected:'Needs correction', published:'Published'} as const;
 type Inbox = keyof typeof tabs;
 const guidance = {
@@ -41,6 +42,8 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
  const listNumber = useRef(0);
  // Keep unfinished work in this workspace only, isolated by revision.
  const [drafts, setDrafts] = useState<Record<string, Record<string, string>>>({});
+ const unsaved = Object.values(drafts).some(fields => Object.values(fields).some(value => value.trim()));
+ useDraftWarning(unsaved, 'Leave and discard unsaved field review changes? Cancel to keep editing.');
  const revision = detail?.capture.revisionId;
  const {reason = '', title = '', summary = '', province: manualProvince, media = '', photoDescription = ''} = revision ? drafts[revision] ?? {} : {};
  const canRelease = options?.role==='Admin' && detail?.reviews.some(review=>review.decision==='approved');
@@ -276,7 +279,9 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
    <button type="button" disabled={busy} onClick={()=>void open(selectedRevision)}>Return to selected version</button>}
   {failedRevision && <button className="review-primary" type="button" disabled={busy} onClick={()=>void open(failedRevision, failedRevision !== selectedRevision)}>Retry entry</button>}
  </div>
- {detail&&<article className="review-detail"><h3 aria-live="polite" ref={detailHeading} tabIndex={-1}>Entry {detail.capture.entryId}, revision {detail.capture.version}</h3><CaptureFacts value={detail.capture.snapshot}/>
+ {detail&&<article className="review-detail"><h3 aria-live="polite" ref={detailHeading} tabIndex={-1}>Entry {detail.capture.entryId}, revision {detail.capture.version}</h3>
+ {selectedEntry?.target && <p><strong>Project or business: </strong>{selectedEntry.target}</p>}
+ <CaptureFacts value={detail.capture.snapshot}/>
  {detail.photos.length > 0 && <h4>Photos</h4>}{detail.photos.map(photo=><div key={photo.id}><p>{photo.alt} · {photo.complete?'Upload complete':`${photo.offset} / ${photo.bytes} bytes received`}</p>{photo.complete&&<button disabled={busy} onClick={()=>setOpenPhotos(old=>old.includes(photo.id)?old.filter(id=>id!==photo.id):[...old,photo.id])}>{openPhotos.includes(photo.id)?'Hide':'Inspect'} photo {photo.id}</button>}{openPhotos.includes(photo.id)&&<img className="photo-preview" src={`/api/v1/field/records/${detail.capture.revisionId}/photos/${photo.id}/bytes`} alt={photo.alt}/>}</div>)}
  <h4>Consent evidence</h4><p>Check each photo and consent grant before deciding. Approval and public release are separate steps. Exact locations stay private.</p>{!detail.grants.length&&<p>No depicted people were declared.</p>}{detail.grants.map(grant=><section key={grant.id}><h5>{grant.subject}</h5><dl><dt>Grant / scope</dt><dd>{grant.date} · {grant.scope}</dd><dt>Consent giver</dt><dd>{grant.giver??'See recorded evidence'}</dd>{grant.minor&&<><dt>Guardian / relationship</dt><dd>{grant.guardian} · {grant.relationship}</dd></>}<dt>Actual policy wording: {grant.policyLabel}</dt><dd>{grant.policyText}</dd><dt>Recorded evidence</dt><dd className="consent-evidence">{grant.evidenceText}</dd><dt>Permitted public uses</dt><dd>{grant.allowsStory?'Story/summary ':''}{grant.allowsMedia?'Photo':''}</dd><dt>Verification</dt><dd>{grant.withdrawnAt?'Withdrawn':grant.decision??'Awaiting independent verification'}</dd></dl>
  {current&&!grant.decision&&!grant.withdrawnAt&&<><button className="review-primary" disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'verified',reason})}>Verify this grant</button><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'rejected',reason})}>Reject this grant</button></>}

@@ -34,6 +34,9 @@ export function AccountManager() {
   const localPasswords = method === 'password';
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [search, setSearch] = useState('');
+  const [adding, setAdding] = useState(() => new URLSearchParams(window.location.hash.split('?')[1]).get('task') === 'add');
+  const [loading, setLoading] = useState(true);
+  const [directoryError, setDirectoryError] = useState('');
   const [accounts, setAccounts] = useState<StaffAccount[]>([]);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [fields, setFields] = useState<FieldErrors>({});
@@ -51,11 +54,13 @@ export function AccountManager() {
     'Leave and discard unsaved staff changes? Cancel to keep editing.');
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setDirectoryError('');
     try { setAccounts(await listAccounts()); }
     catch (error) {
-      setStatus({ kind: 'error', text: authMessage(error) });
+      setDirectoryError(authMessage(error));
       if (error instanceof AuthError && error.status === 401) await refreshSession().catch(() => {});
-    }
+    } finally { setLoading(false); }
   }, []);
   useEffect(() => { refreshSession().catch(() => {}); }, []);
   useEffect(() => { if (user?.role === 'Admin') void load(); }, [user?.role, user?.id, load]);
@@ -144,11 +149,15 @@ export function AccountManager() {
 
   return <section className="account-manager">
     <div className="workspace-heading">
-      <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
-      <button type="button" className="button-secondary" onClick={() => document.getElementById('staff-directory-search')?.focus()}>
-        Find a staff member
-      </button>
+      <h2>Staff directory</h2>
+      {(localPasswords || invitations) && <button type="button" className={adding ? 'button-secondary' : 'pill pill-dark'}
+        style={{ minHeight: 44 }} aria-expanded={adding} aria-controls="staff-add-panel" onClick={() => {
+          setAdding(!adding);
+          requestAnimationFrame(() => document.getElementById(adding ? 'staff-directory-search' : 'staff-username')?.focus());
+        }}>{adding ? 'Close staff form' : localPasswords ? 'Add staff member' : 'Invite staff member'}</button>}
     </div>
+    <div id="staff-add-panel" hidden={!adding}>
+    <h3>{localPasswords ? 'Add staff member' : 'Invite a staff member'}</h3>
     {invitations && <p>Use the employee’s own work email. They’ll receive a temporary password and set up an authenticator on their first sign-in. Every sign-in requires a code.</p>}
     {(localPasswords || invitations) && <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>
@@ -178,6 +187,7 @@ export function AccountManager() {
       </AccountField>}
       <button className="pill pill-dark" type="submit" disabled={busy}>{invitations ? 'Send invitation' : 'Create account'}</button>
     </form>}
+    </div>
     {!localPasswords && <div id="staff-enrollment-help" tabIndex={-1}>
       {!invitations && <p>Ask your identity administrator to invite the employee and link their staff account.
         {method === 'cognito-app' ? ' The employee signs in with the temporary password in their invitation and follows the setup steps here.' :
@@ -194,13 +204,17 @@ export function AccountManager() {
       </details>
     </div>}
     <p className="account-status" role="status" data-kind={status?.kind}>{status?.text}</p>
-    <h2>Staff directory</h2>
+    {loading && <p role="status">Loading staff directory…</p>}
+    {directoryError && <p role="alert">{directoryError}{' '}
+      <button type="button" className="button-secondary" disabled={loading} onClick={() => void load()}>Retry loading staff</button>
+    </p>}
+    {!loading && !directoryError && !accounts.length && <p role="status">No staff accounts are available.</p>}
     {accounts.some(account => account.active && account.identityLinked === false) &&
       <p>For staff marked “Needs identity link”, ask the identity administrator to verify and link their existing account before sign-in.</p>}
     <label className="admin-control directory-search">Search staff
       <input id="staff-directory-search" type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
     </label>
-    <div className="admin-table-scroll" role="region" aria-label="Staff directory" tabIndex={0}>
+    <div className="admin-table-scroll" role="region" aria-label="Staff directory" aria-busy={loading} tabIndex={0}>
     <table className="account-table">
       <caption>Employee accounts</caption>
       <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last log in</th><th scope="col">Actions</th></tr></thead>
@@ -247,6 +261,6 @@ export function AccountManager() {
         </td>
       </tr>)}</tbody>
     </table></div>
-    {term && !matches.length && <p role="status">No staff match your search.</p>}
+    {term && !loading && !directoryError && !matches.length && <p role="status">No staff match your search.</p>}
   </section>;
 }

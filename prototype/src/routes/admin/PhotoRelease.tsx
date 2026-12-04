@@ -88,7 +88,7 @@ export function PhotoRelease({ photo, review, edit, save, busy, demo }: {
         <button type="button" className="button-secondary" onClick={() => save('held')}>Place on hold</button>
       </div>
       {confirming ? <div className="pc-warning"><p>Permanently withdraw this photo from website use? Copies already downloaded must be handled separately.</p>
-        <div className="pc-actions"><button type="button" onClick={() => save('withdrawn')}>Confirm photo withdrawal</button>
+        <div className="pc-actions"><button type="button" className="button-danger" onClick={() => save('withdrawn')}>Confirm photo withdrawal</button>
           <button type="button" className="button-secondary" onClick={() => setConfirming(false)}>Cancel</button></div>
       </div> : <button type="button" className="pc-link pc-danger" onClick={() => setConfirming(true)}>Withdraw photo</button>}
     </>}

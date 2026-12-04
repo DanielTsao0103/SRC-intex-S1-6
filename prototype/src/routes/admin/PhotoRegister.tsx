@@ -65,7 +65,7 @@ export function PhotoRegister({ demo = false }: {demo?: boolean}) {
     setExamples(false);
     select(open ? row : null);
     setMessage(row.name + ' · ' + statusLabels[photoStatus(row)] + (demo ? ' · Demo only' : ' · Saved'));
-    setFilter(''); setSource(''); search('');
+    // Preserve the reviewer’s current shortlist after a decision or upload.
   }
   return <section className="pc" aria-label="Photo library">
     <div className="pc-row pc-toolbar">

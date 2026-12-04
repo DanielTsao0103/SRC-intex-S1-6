@@ -86,7 +86,7 @@ export function ReviewedMail({ inquiry }: { inquiry?: string }) {
             <option value="">{data.subscribers.length ? 'Choose a subscriber' : 'No eligible subscribers'}</option>
             {data.subscribers.map(s => <option key={s.id} value={s.id}>{s.email}</option>)}
           </select></Control>}
-          <button type="button" disabled={busy || !selected || (!inquiry && !subscriber)} onClick={() => perform('preview')}>Preview email</button>
+          <button type="button" className={preview ? 'button-secondary' : undefined} disabled={busy || !selected || (!inquiry && !subscriber)} onClick={() => perform('preview')}>Preview email</button>
         </>}
         {preview && <section className="mail-proof" aria-label="Email preview">
           <div>To <strong>{preview.recipient}</strong></div>
