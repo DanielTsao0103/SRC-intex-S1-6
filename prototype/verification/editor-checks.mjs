@@ -78,7 +78,7 @@ async function edit(id, expected, next) {
   await set('Element text', next);
   assert.ok(target(id).textContent.includes(next), id);
 }
-await edit('hero-wordmark', 'Solomon Rise and Care', 'A synthetic masthead');
+await edit('accountability-kicker', 'Results and accountability', 'A synthetic masthead');
 assert.equal(canvas.querySelector('h1').textContent, 'Rising Together, Caring Forever');
 await click(target('faq-about-question').nextElementSibling);
 assert.ok(target('faq-about-answer').closest('details').open);
