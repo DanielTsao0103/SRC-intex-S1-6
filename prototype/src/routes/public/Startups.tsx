@@ -4,6 +4,7 @@ import { hostedEditor } from '../../editor/hosted';
 import { defaultStartups, photoUrl, type PublicStartup } from '../../data/startups';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import '../../styles/story-pages.css';
+import '../../styles/startups.css';
 
 const originals: PublicStartup[] = defaultStartups.map(item => ({ ...item, id: item.id!, photos: [] }));
 function date(value: string) {
