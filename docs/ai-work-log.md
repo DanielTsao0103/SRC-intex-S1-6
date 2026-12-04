@@ -3477,6 +3477,11 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 - Shared records: [status](status.md#home-hero-framing) and [decision](decisions.md#home-hero-framing). Trello remains unsynced under the earlier automatic-approval rejection recorded in [the photo/style handoff](handoffs/2026-12-04-home-partner-logos.md#trello--unsynced); no retry. Pending card note: "Dan asked to move the Home group photo down so heads are visible. Changed the vertical crop from 100% to 70% and published Home version 14. Live desktop and phone checks passed. No code deployment was needed."
 - Remaining work: requested crop and live publication complete; only the blocked Trello note remains unsynced.
 
+## 2026-12-04t155349z-seth-impact-accountability-cards
+
+**Seth Sherman · Codex · 2026-12-04T15:53:49Z · `codex/impact-accountability-data`.** Seth requested database content for the four Impact accountability cards for course judging. The branch wires the existing cards to read the approved period and pillar figures from the public content view and independently approved annual reports and governance files from the accountability view. Reuses the existing database schema and read role. See [API contract](backend/api-contract.md#public-accountability).
+
+**Verified.** A disposable PostgreSQL 18 database loaded the checked-in schema. The route exercised the real restricted login over HTTP for empty data, draft suppression, publication, permitted file downloads and withdrawal. Production seeding and deployment were not performed. Automatic approval review rejected publication of unlabeled invented finance and governance records. An approved public dataset or a judge-only fixture environment is still needed.
 
 ## 2026-12-04T15:59:10Z-ivy-editor-everything-editable
 
@@ -3488,3 +3493,7 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 - Files: `prototype/src/editor/AutoElements.tsx`, `autoElements.css`, `AddToSection.tsx`, `CopiedElements.tsx`, `PageComposer.tsx`, `VisualEditor.tsx`, `model.ts` (validation shared with the server), `elementLayout.ts`, `copiedElements.css`.
 - Verification performed: `tsc` clean; Playwright against the offline demo editor confirmed auto-tagging on Home and About, text, color, corner radius 0 and fill changes on a previously locked heading and card, adding picture, shape, button, text and tracker, and that an edited heading and added shape and tracker render on the published About page; default public pages show no auto tags. `builder-checks` and `editor-checks` fail at the same "Reset demo" step on untouched main in this environment; `alignment-checks`, `direct-manipulation-checks`, `editor-recovery-checks` and `ai-review-checks` pass. Not verified: the hosted AWS editor and database save, real phone or tablet widths, and a live released figure in a tracker.
 - Open questions / next: confirm in the hosted editor after Daniel's deployment; decide whether to allow uploaded photos for added pictures; Daniel's deployment must run from main for this to be live.
+
+## 2026-12-04t160344z-seth-labeled-accountability
+
+**Seth Sherman · Codex · 2026-12-04T16:03:44Z · `codex/impact-accountability-data`.** Confirmed request to populate the live Impact accountability section with clearly labeled course data. The implementation uses one section note, places context inside downloaded files, and keeps sample files apart from regular approved documents. The owner runbook calls for an independent active administrator reviewer and a separate one-time transaction through private access. See [Database runbook](../ops/database/README.md#labeled-course-accountability-records). Live rollout and readback will be recorded once verified.
