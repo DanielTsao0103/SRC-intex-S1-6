@@ -75,7 +75,7 @@ export function SavedRecordCard({record, options, job, reviewStatus, issues = []
   const earlier = job && record.status === 'draft' && !record.archived;
   const photoBytes = draft.photos.reduce((sum, photo) => sum + photo.blob.size, 0);
 
-  return <li>
+  return <li id={'record-'+record.id} tabIndex={-1}>
     <h2>{target?.name ?? 'Unfinished entry'}</h2>
 
     {feedback}
@@ -97,7 +97,7 @@ export function SavedRecordCard({record, options, job, reviewStatus, issues = []
         <EntryMetrics draft={draft}/>
         <dt>Location</dt><dd>{draft.location.status === 'captured' ? 'Captured' : 'Unresolved'}</dd>
         <dt>Photos stored on this device</dt><dd>{draft.photos.length} · {Math.ceil(photoBytes / 1000)} KB</dd>
-        <dt>Note</dt><dd>{draft.note || 'No note'}</dd>
+        <dt>Note</dt><dd className="field-note">{draft.note || 'No note'}</dd>
         {!earlier && job?.delivery && <><dt>Last delivery receipt</dt><dd>{job.delivery.revisionId}</dd></>}
         <dt>Record ID</dt><dd>{record.id}</dd>
       </dl>

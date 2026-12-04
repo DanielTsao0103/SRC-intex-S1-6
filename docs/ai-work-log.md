@@ -3216,6 +3216,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Evidence and limits.** The live homepage and signed-in Admin agreed on 977, 450+ and 110. All six related previews worked. Kept the public figures intact by testing publication and restoration locally. Two requests timed out during rotation. The final build matched the package and passed consecutive Green checks. Daniel can publish future approved changes in Website numbers.
 
+## 2026-12-04T06:17:21Z-daniel-field-android-polish
+
+**Confirmed decision · Daniel · Codex · codex/field-android-polish.** Apply the five small fixes deferred during Android testing. [Decisions](decisions.md) · [Status](status.md) · [Guide](field-app-guide.md) · [Acceptance](backend/field-acceptance.md).
+
+**Implementation.** Field EntryForm, Workspace, model, SavedRecordCard, ReviewWorkspace and shared Field styles now retain input focus and note whitespace, distinguish the existing 2,147,483,647 count ceiling, confirm explicit saves on Records and group delivered records behind Sent. Optional local queued operation ID guards against an older receipt. No server schema, delivery payload or login change.
+
+**Verified result.** Production build and five Field verification scripts (login browser, queue, update, recovery and native) passed on local fixtures. The recovery test simulated storage failure, confirmed the edit stayed open and freed simulated storage before unlocking because catalog refresh also writes locally. The ten-photo run exercised interrupted delivery and independent staff review. A separate combined browser run with the pending [lock change](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) passed. Scoped Lighthouse used the empty public results state and added a saved-draft snapshot. Staff review scored 98 for heading order, other views 100. No live writes, physical Android rerun or deployment. Team review and Daniel’s phone retest remain open.
+
 ## 2026-12-04T06:21:58Z-daniel-live-ai-triage-audit
 
 **Request and scope.** Daniel asked Codex to verify the connected AWS app against the Briefing and distinguish real model runs from fixtures. Audited on `codex/live-ai-triage-audit` from main `27200ce`. Used the signed-in Admin browser and one existing, explicitly synthetic mentoring inquiry. The test added one provider-backed triage draft, one correction with a QA reason and one internal approval. No new inquiry or email was sent, and no app, configuration, role or database schema changed.

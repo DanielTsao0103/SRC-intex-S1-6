@@ -123,7 +123,7 @@ export function EntryForm({
   onQueue,
   saving,
   saveLabel,
-  confirmedAt,
+  busy,
   reviewStatus,
 }: {
   draft: Draft;
@@ -134,7 +134,7 @@ export function EntryForm({
   onQueue: () => Promise<void>;
   saving: boolean;
   saveLabel: string;
-  confirmedAt: number | null;
+  busy: boolean;
   reviewStatus?: string;
 }) {
   const [finding, setFinding] = useState(false),
@@ -240,7 +240,8 @@ export function EntryForm({
         onSave();
       }}
     >
-      <fieldset disabled={saving || processing}>
+      {/* Autosave must leave the focused control and its selection intact. */}
+      <fieldset disabled={busy || processing}>
         <legend>Visit or result</legend>
         <p>Complete the starred fields to send. You can save a draft at any time.</p>
         <button type="button" className="location-shortcut"
@@ -575,10 +576,8 @@ export function EntryForm({
         )}
         <div role="status" aria-atomic="true">
           {saveLabel === 'Saved on this device.' ? (
-            <p className="field-feedback success" key={confirmedAt}>
-              <strong>{saveLabel}</strong>
-              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'} This draft stays on this device.
-              {confirmedAt && <a className="saved-draft-link" href="#/field">Back to Records</a>}
+            <p className="field-feedback success">
+              <strong>{saveLabel}</strong> Saved automatically. This draft stays on this device.
             </p>
           ) : (
             <p>{saveLabel}</p>
