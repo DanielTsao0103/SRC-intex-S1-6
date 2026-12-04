@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** The existing receipt service is live. The revised subject and automatic draft queue passed local review and delivery tests. Release verification is pending.
+
 **December 3 · [Donor inquiry update](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries).** The release candidate leaves only Choose your path in the hero, offers direct giving above the donor form and directs gifts over US$10,000 to a donor inquiry. SR&C still needs to finish Zeffy setup.
 
 **December 3 · [Student challenges and volunteer interest](decisions.md#december-3-2026---university-ideas-and-volunteer-interest).** Five fictional problems invite student ideas through the inquiry form. Volunteer interest carries no placement guarantee. On AWS before the copy change, all six inquiry types saved once and matched the staff inbox. All six test records were archived and verified after reload. The revised public pages still need deployment verification. [Trello](https://trello.com/c/4g1jyU2p)

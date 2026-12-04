@@ -95,7 +95,7 @@ export function ReviewedMail({ inquiry }: { inquiry?: string }) {
           <small>The private preference token is hidden in this preview.</small>
           {data.mode === 'off' ? <p>Sending is off. You can still copy the approved draft above.</p> :
             <button type="button" disabled={busy} onClick={() => perform('queue')}>
-              {data.mode === 'capture' ? 'Queue local capture' : 'Queue email to ' + preview.recipient}</button>}
+              {data.mode === 'capture' ? 'Queue local capture' : 'Send email to ' + preview.recipient}</button>}
         </section>}
       </>}
       <p role="status">{notice}</p>

@@ -51,7 +51,7 @@ test('automatic triage is transactional, recoverable, fenced and budgeted withou
   }
   const history=async id=>(await (await request('GET',`/inquiries/${id}/ai`,staff.Editor)).json()).data;
   const current=async id=>(await (await request('GET',`/inquiries/${id}/ai/triage`,staff.Editor)).json()).data;
-  const worker=(options={})=>createAiIntake(db,{provider,enabled:true,...options});
+  const worker=(options={})=>createAiIntake(db,{provider,enabled:true,draftReplies:false,...options});
   const budget=()=>db.transaction(query=>readAiBudget(query));
   const fastForward=async(ref,field)=>db.query(`UPDATE src_course.ai_run SET output_text=jsonb_set(output_text::jsonb,$2::text[],to_jsonb((clock_timestamp()-interval '1 second')::text))::text WHERE run_ref=$1`,[ref,['automation',field]]);
 

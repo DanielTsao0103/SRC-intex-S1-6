@@ -980,6 +980,10 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 **Implementation choice.** Keep the existing database revision and public readback as the source of truth. The hosted client revalidates the active public route using its ETag. A shared navigation or media change can affect several routes. Rebuild application assets on code releases only. No separate CDN distribution or per-edit deployment is needed for this website. Conditional reads still reach the server. Offer a before-and-after comparison for eligible template photos and require confirmation before replacing them.
 
+## December 3 inquiry confirmation and staff reply
+
+**Confirmed decision from Daniel.** Automatically acknowledge receipt and invite optional details. Triage both forms and prepare one current reply for staff to check in Email. Require separate approval, preview and Send to the original address. New answers supersede a pending approval. Preserve the privacy boundary and leave unverified details for staff. See the [workflow and release plan](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).
+
 ## December 3 Field review feedback
 
 **Implementation choice for FLD06.** Show a status near the refresh control while the queue loads and when it succeeds, is empty, or fails. Move focus to the selected entry heading after a successful read so staff can proceed through photos and review controls. Reopening the same revision keeps the unsaved reason. The original review, consent and publication gates still apply. [Verification and release status](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)

@@ -2,6 +2,18 @@
 
 December 3, 2026 · Daniel Tsao · CRM03 and CRM04
 
+## Two emails for an inquiry
+
+**Confirmed decision, December 3.** Daniel requested an immediate confirmation and a separate staff reply. This supersedes the earlier manual-only drafting plan. CRM03 and CRM04 are tracked on [Daniel’s card](https://trello.com/c/W1tKrfkz).
+
+1. The fixed subject is “Inquiry confirmation | SR&C received your inquiry”. The private form is optional. The receipt goes straight to the mail worker without waiting for the model.
+2. The background worker triages the inquiry and prepares a reply. When the one-time form is saved, the worker repeats both steps with the combined information. The earlier draft stays in history. Any earlier approval or preview becomes invalid. Saving details sends no additional receipt.
+3. In **Email → Inquiry replies**, an Admin or Editor compares the message and answers with the triage and draft. Resolve bracketed questions, save corrections with a reason and approve. Preview the final text and recipient, then click **Send reply**. Only this action queues the follow-up. Check delivery history in the inquiry.
+
+**Implementation and limits.** The model receives fixed choices and locally derived signals. Raw messages, open-ended answers and contact details remain on the server. Staff must check for questions the signals missed and supply verified facts. Each successful pass uses two requests within the existing shared allowance, plus any retries. If generation fails, review the inquiry history and use manual drafting. No historical mail is backfilled. Permissions, opt-outs, the original address and current source are checked again before sending. An already accepted message cannot be recalled.
+
+**Release plan.** Use the checked-in Beanstalk pipeline and existing mail, triage and partnership configuration. No DDL or new AWS resources. Verify the new receipt with a consented test, check the updated draft after a follow-up, and leave Send to staff. If drafting fails, pause automatic triage and use manual review. If outbound delivery is unsafe, disable mail before rollback and reconcile queued items before resuming. Avoid dispatching any obsolete approvals with an older worker.
+
 ## Production email activation
 
 **December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.
