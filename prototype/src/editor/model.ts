@@ -26,7 +26,7 @@ export interface MotionPath {
 }
 // Omitted inherits the template. Explicit false disables the built-in path.
 export interface ElementMotion { enter?: MotionStep; exit?: MotionStep; path?: MotionPath | false }
-export interface ElementValue { hidden?: true; copy?: 'text' | 'link'; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
+export interface ElementValue { hidden?: true; copy?: 'text' | 'link' | 'image' | 'box' | 'tracker'; image?: string; metric?: string; text?: string; href?: string; layout?: ElementLayouts; motion?: ElementMotion }
 export interface PageMeta { label: string; slug: string; archived: boolean }
 export interface SiteSettings { pictures?: Record<string, string>; brand: string; tagline: string; footer: string; actionLabel: string; actionHref: string; navigation: {label:string;href:string}[]; footerLinks: {label:string;href:string}[] }
 export interface SiteEditorState {
@@ -37,6 +37,8 @@ export interface SiteEditorState {
   deletedPages: { page: EditorPage; deletedAt: string }[];
 }
 export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['SR&C Startups','#/startups'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
+/** Live figures a tracker can show: staff-released highlights and the published website numbers. */
+export const trackerMetrics = ['educationServices','basicNeedsServices','paidEmployees','totalServices','school_fees','wash_stations','safe_water','food_support','local_employees','microloans','population','islands','rural','poverty','grid','internet','entrants','jobs','founded','children','grandchildren'] as const;
 export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta' | 'split' | 'cards' | 'faq' | 'quote';
 /** Kinds an editor can add. Each one stores its words as ordinary titles, body text and element text. */
 export const addableKinds = ['text', 'photo', 'split', 'cards', 'faq', 'quote', 'cta'] as const;
@@ -230,8 +232,10 @@ export function validatePage(value: unknown): string[] {
       if (!record(s.elements) || Object.keys(s.elements).length > 100) {
         errors.push('Invalid element collection.');
       } else for (const [id,v] of Object.entries(s.elements)) {
-        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy','hidden']) ||
-            (v.hidden !== undefined && (v.hidden !== true || v.copy !== undefined || typeof v.href !== 'string')) ||
+        if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy','hidden','image','metric']) ||
+            (v.hidden !== undefined && (v.hidden !== true || v.copy !== undefined || (typeof v.href !== 'string' && !id.startsWith('auto-')))) ||
+            (v.metric !== undefined && (v.copy !== 'tracker' || !(trackerMetrics as readonly string[]).includes(v.metric as string))) ||
+            (v.image !== undefined && (v.copy !== 'image' || !media.some(item => item.id === v.image))) ||
             (v.layout !== undefined && !validElementLayouts(v.layout, id,
               slots.includes(id))) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {
@@ -239,8 +243,12 @@ export function validatePage(value: unknown): string[] {
           continue;
         }
         if (v.copy !== undefined || id.startsWith('copy-')) {
-          const validKind = v.copy === 'link' ? safeHref(v.href) : v.copy === 'text' && v.href === undefined;
-          if (!/^copy-[a-z0-9-]+$/.test(id) || !validKind || typeof v.text !== 'string' || !v.text.trim())
+          const validKind = v.copy === 'link' ? safeHref(v.href)
+            : v.copy === 'image' ? v.href === undefined && typeof v.image === 'string'
+            : v.copy === 'tracker' ? v.href === undefined && typeof v.metric === 'string'
+            : (v.copy === 'text' || v.copy === 'box') && v.href === undefined;
+          const needsText = v.copy !== 'box';
+          if (!/^copy-[a-z0-9-]+$/.test(id) || !validKind || typeof v.text !== 'string' || (needsText && !v.text.trim()))
             errors.push(`${s.name}: give each copy a label and each copied link a destination.`);
         }
         if (v.motion !== undefined && !validElementMotion(v.motion))

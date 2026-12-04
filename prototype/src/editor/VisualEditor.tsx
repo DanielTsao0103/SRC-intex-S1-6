@@ -23,7 +23,7 @@ import { focusAdminHeading } from '../app/focusAdminHeading';
 import { Layout } from '../app/Layout';
 import { useEffect, useRef, useState } from 'react';
 import { HeaderInspector, MoveLink } from './HeaderInspector';
-import type { HeaderKey, PageHeader, EditorPage } from './model';
+import { media, type HeaderKey, type PageHeader, type EditorPage } from './model';
 import { useDemoState, getDemoState, updateDemo } from '../demo/state';
 import { RenderEditorPage } from './registry';
 import { PageTools, ResponsiveControls, BackupTools } from './BuilderTools';
@@ -65,6 +65,7 @@ import { replacePhoto } from './photoFrame';
 import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from './ImageLibrary';
 import { PhotoReview } from './PhotoReview';
 import { CanvasText, textLimit, type InlineText } from './CanvasText';
+import { AddToSection } from './AddToSection';
 import { EditorIcon } from './EditorIcon';
 import { LayerList, layerName } from './LayerList';
 import './editor.css';
@@ -1282,7 +1283,11 @@ function EditorCanvas() {
               </select>
             </label>
           )}
-          {!element && Object.entries(selected.elements ?? {}).map(([id, item]) => item.hidden &&
+          {!element && editable && inspect && !inline && !selected.hidden && !protectedSource(selected) && (
+            <AddToSection section={selected} disabled={!editable} update={update} notify={setNotice}
+              select={(id, kind) => chooseItems(selected.id, [{ id, text: '', kind }])} />
+          )}
+          {!element && Object.entries(selected.elements ?? {}).map(([id, item]) => item.hidden && !id.startsWith('auto-') &&
             <button key={id} className="button-secondary" disabled={!editable}
               onClick={() => { const next = { ...item }; delete next.hidden; setOverride(id, next); }}>
               Restore {item.text ?? id.replaceAll('-', ' ')}
@@ -1421,13 +1426,31 @@ function EditorCanvas() {
                   arrange={arrangeElements}
                 />
               </details>}
+              {override?.copy === 'image' && (
+                <label className="editor-field">
+                  Picture
+                  <select value={override.image} disabled={!editable}
+                    onChange={event => setOverride(element.id, { ...override, image: event.target.value,
+                      text: media.find(item => item.id === event.target.value)?.alt ?? override.text })}>
+                    {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </select>
+                </label>
+              )}
+              {element.id.startsWith('auto-') && !protectedSource(selected) && (
+                <button className="button-secondary" disabled={!editable}
+                  onClick={() => setOverride(element.id, override?.hidden
+                    ? (({ hidden: _hidden, ...rest }) => rest)(override)
+                    : { ...override, hidden: true })}>
+                  {override?.hidden ? 'Show this element' : 'Hide this element'}
+                </button>
+              )}
               <button
                 className="button-secondary"
                 disabled={!editable || !selected.elements?.[element.id]}
                 onClick={() => {
                   const value = selected.elements?.[element.id];
                   setOverride(element.id, value?.copy
-                    ? { copy: value.copy, text: value.text, ...(value.href ? { href: value.href } : {}) }
+                    ? { copy: value.copy, text: value.text, ...(value.metric ? { metric: value.metric } : {}), ...(value.image ? { image: value.image } : {}), ...(value.href ? { href: value.href } : {}) }
                     : undefined);
                   setElement(null);
                 }}

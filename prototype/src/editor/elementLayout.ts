@@ -128,7 +128,11 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
     result.translate ??= 'var(--element-x,0px) var(--element-y,0px)';
   }
   if (style.color !== undefined) result.color = hexColor(style.color);
-  if (style.fill !== undefined) result['background-color'] = hexColor(style.fill);
+  if (style.fill !== undefined) {
+    result['background-color'] = hexColor(style.fill);
+    // A solid fill must replace the original gradient or photo wash to be visible.
+    result['background-image'] = 'none';
+  }
   if (style.weight !== undefined) result['font-weight'] = String(style.weight);
   if (style.tracking !== undefined) result['letter-spacing'] = style.tracking + 'px';
   if (style.lineHeight !== undefined) result['line-height'] = String(style.lineHeight);

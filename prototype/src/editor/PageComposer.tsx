@@ -12,6 +12,7 @@ import { Children, Fragment, isValidElement, createContext, createElement, useCo
 import { useDemoState } from '../demo/state';
 import { safeHref, displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
+import { AutoElements } from './AutoElements';
 
 export interface ElementSelection { id:string; text:string; parents?:string[]; control?:boolean; screenReaderOnly?:boolean; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; detail?: string; photoKey?: string; photo?: FramedPhoto }
 export interface EditingPreview {
@@ -203,5 +204,6 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  {editing?.inspect&&<button className="canvas-select" type="button" aria-label={`Select ${section.name}`} onClick={()=>editing.select(section.id)}>{section.name}</button>}
  {section.kind==='builtin'?builtins[section.slot]:<AddedSection section={section}/>}
  <CopiedElements section={section}/>
+ <AutoElements section={section} inspect={!!editing?.inspect}/>
  </div></SectionContext.Provider>;})}{transform.overlay}{editing&&<FrameSurface editing={editing} transform={transform} marquee={marquee}/>}</>;
 }
