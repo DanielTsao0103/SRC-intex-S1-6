@@ -2910,6 +2910,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
 
+## 2026-12-04T03:30:38Z-daniel-website-kpi-controls
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested automatic and manual website figures plus a walkthrough and simpler staff experience. The [implementation decision](decisions.md#december-4-utc--website-kpi-controls) and [requirements](prototype/requirements-inventory.md#f-admin-crm-cms-and-consent) keep the KPI and the dated public statement distinct. Changes span the Beanstalk numbers router and integration test, prototype data and layout, Home and Impact templates, admin routes and styles, and the browser publication check.
+
+**Verified locally.** [Procedure and test evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) · [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted acceptance. Automatic approval review blocked access to the private [candidate Trello card](https://trello.com/c/HgSxLqlB). Verify ownership before posting this pending update.
+
+> Dec 3. I tested the new Website numbers page locally. Staff can find a number, preview a change and switch back to automatic updates. The same total appeared on the dashboard and Home. I checked all ten admin screens on desktop and phone sizes. Next we need team review and a check on the hosted site.
+
 ## 2026-12-04T03:41:31Z-seth-photo-register-release-approval
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
@@ -3030,6 +3038,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
 
+## 2026-12-04T05:13:53Z-daniel-homepage-figures
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel’s screenshot showed three captions without numbers. He requested a number above each one. The [implementation choice](decisions.md#december-4-utc--website-kpi-controls) extends the local KPI controls in `0ef901a`. Home, Cirro styles, the shared site numbers module, CMS import, Admin dashboard and Website numbers preview now pair each available value with the correct measure. [PUB03 evidence](prototype/requirements-inventory.md) and AGENTS.md capture the correction.
+
+**Verified locally.** The [handoff and browser regression](handoffs/2026-12-03-report-impact.md#homepage-figures) cover four viewport widths, two PostgreSQL fixtures, manual publication and restoration, a simulated zero and the import check. [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted checks. No shared data or deployment changed.
+
 ## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
 
 **Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
@@ -3101,6 +3115,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
 
+## 2026-12-04T05:54:58Z-daniel-homepage-numbers-release
+
+**Confirmed decision · Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel requested merging the [homepage figures and Admin controls](handoffs/2026-12-03-report-impact.md#homepage-figures) into main, deploying to AWS and verifying the three numbers and editing flow. Merged current main locally, preserving Startups, Brand and logo, shared headers and the photo register. Updated the optional impact migration reference to 108. No migration or sample import is part of this release.
+
+**Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
+
 ## 2026-12-04T05:55:30Z-daniel-employee-account-controls
 
 **Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel asked to finish the missing staff controls with simple UI, red Delete, smaller Disable, editable employee usernames/passwords and visible 2FA status. He excluded MFA rollout and authorized coordination with the separate RDS ERD chat for the additive owner migration. [Employee account controls](handoffs/2026-12-03-employee-account-controls.md) records the implementation, exact owner steps, generated/scoped provider policy, verification and rollback. Updated [current status](status.md#december-3--employee-account-controls), [decision](decisions.md#december-3--simple-employee-administration), API contract and project lessons. [Trello](https://trello.com/c/Hw6HX5b3) was created in In progress, assigned to Daniel, and the saved progress/remaining work was verified after reload.
@@ -3108,3 +3128,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified locally.** Existing frontend suites/builds, fresh PostgreSQL checks and native Chromium workflows cover email/2FA status, rename persistence and canonical provider lookup, temporary-password outcomes, Admin/Viewer checks, confirmation, phone layout and deletion retaining inquiry/audit references. The handoff records test-environment failures and their corrections, including test isolation and preserving SELECT-only identity mapping privileges. No real employee password or account was changed.
 
 **Pending release.** Owner migration 004 and exact scoped provider permission precede deployment; PR/CI, release and authenticated hosted read-only checks remain with Daniel/Codex. User enrollment and MFA rollout are outside scope. No Product Owner acceptance is claimed.
+
+## 2026-12-04T05:59:24Z-daniel-field-android-4
+
+**Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:01:30Z-daniel-field-android-5
+
+**Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.

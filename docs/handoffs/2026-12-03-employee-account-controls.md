@@ -44,3 +44,7 @@ Production installation, exact scoped IAM permission, PR review/CI, application 
 After the owner readback and scoped runtime permission, merge the reviewed PR, monitor the normal Beanstalk workflow and record the actual deployed version and prior version. Check database/staff readiness and the Admin directory's emails, 2FA labels, Edit dialog and red Delete controls without changing a real employee. Exercise writes only with specifically approved disposable accounts. Never reset a real employee's password to test this release.
 
 An application rollback retains the additive tables and immutable history. Keep deleted employees disabled. Older application versions do not understand archive markers and must not be used to enable a deleted account. Prefer a reviewed forward fix when a whole-version rollback would affect other releases.
+
+## Production permission approval
+
+Automatic approval review rejected `iam:PutRolePolicy` for `intex-beanstalk-ec2-role` because trusted user approval did not explicitly identify the recipient role, three actions and exact production pool. No policy was applied. The proposed `IntexStaffAccountControls` policy is checked in for review: AdminGetUser, AdminSetUserPassword and AdminUserGlobalSignOut, only on `arn:aws:cognito-idp:us-west-1:754947719325:userpool/us-west-1_L92INwxUv`. User approval for that exact change is required before retrying; do not work around the rejection. This does not authorize any employee enrollment or real password reset.
