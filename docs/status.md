@@ -1337,7 +1337,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Verified live.** [PR 116](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/116) follows [PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) and combines the refreshed Startups layout with the existing editor, photo and stage behavior. [Local checks and limits](ai-work-log.md#2026-12-04t042025z-daniel-startups-layout). [Release and rollback](ai-work-log.md#2026-12-04t043845z-daniel-startups-layout-release). The [public page](https://solomonriseandcare.1-06.is404.net/#/startups) passed six viewport checks and scored 100 in the Lighthouse accessibility audit.
 
-**December 4 UTC correction.** Daniel requested a return to Ivy’s layout after reviewing PR 116. The [restoration](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration) fixes the mobile title overlap and tightens the space before the first listing. Verified locally, release pending.
+**December 4 UTC correction.** Daniel requested a return to Ivy’s layout after reviewing PR 116. The [restoration](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration) fixes the mobile title overlap and tightens the space before the first listing. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) after [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) with [seven viewport checks and rollback details](ai-work-log.md#2026-12-04t050610z-daniel-startups-restoration-release).
 
 ## December 4 UTC — Field updates and catalog
 
