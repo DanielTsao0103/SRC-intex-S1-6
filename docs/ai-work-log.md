@@ -3365,6 +3365,7 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Confirmed request · Daniel Tsao · Codex · `codex/solomon-rise-and-care-tab-title`.** Set the website browser tab title to “Solomon Rise and Care”. Both the initial `prototype/index.html` title and the route effect in `prototype/src/app/App.tsx` now use the exact requested name, so navigation cannot replace it with a page heading. This supersedes the earlier `Page name | SR&C` browser-title choice; the displayed page headings remain available. Updated the existing title assertions in `prototype/verification/dom-checks.mjs`. [Status](status.md#website-tab-title) · [Decision](decisions.md#website-tab-title--december-4-utc).
 
 **Verified locally.** TypeScript and both production builds passed. The existing DOM suite passed initial load, 20 routes, 34 internal destinations and form/focus checks with its required demo flags; the normal production build was restored afterward. Running that demo suite against the first normal build stopped at the absent demo-reset button; rerunning with the documented flags passed. No live deployment was performed. Next: team review and an authorized release, followed by a live title check. Trello remains unsynced under the previously recorded approval restriction; pending wording: “Changed the initial and navigation browser title to Solomon Rise and Care. Production builds and route checks passed. Awaiting review/release and live verification.”
+
 ## 2026-12-04T07:20:38Z-daniel-demo-autofill-live
 
 **Verified result · Daniel · Codex · codex/demo-entry-autofill → main.** Published the [requested form buttons](#2026-12-04t065922z-daniel-demo-entry-autofill) after all 31 local suites, the connected inquiry and Field browser regressions, and four CI checks passed. [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) merged as [aa68ac2](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/aa68ac2a63d069f60a88acef7317c893d12bb43d). [Status](status.md) · [Decision](decisions.md).
@@ -3373,6 +3374,11 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 
 **Rollback.** Previous version `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1`. Check for intervening releases before restoring it and repeat health and form checks if rollback is needed. No release work remains. Daniel can use the sample values for the demo and leave Submit inquiry and Save and queue untouched.
 
+## 2026-12-04t072449z-daniel-home-partner-logos
+
+**Confirmed request · Daniel Tsao · Codex · `codex/home-organization-logos`.** Use accurate logos for the organizations on Home. Current main lists the Church and Orchard Charities. Added the complete Church symbol as a default, retained published editor overrides, adjusted portrait sizing and original colors, and removed visible repeated marks in phone/reduced-motion/editor layouts. Orchard remains text pending verified artwork. [Source provenance, checks and pending Trello note](handoffs/2026-12-04-home-partner-logos.md).
+
+**Verified locally.** Production build and 31 existing suites passed; final Chromium desktop/phone/reduced-motion checks passed. No live changes. The source file is unchanged from its documented mirror, attributed there to Church Newsroom. Publication rights are not established by source verification. Automatic approval review blocked the Trello update after Daniel ownership was verified; the exact pending note is saved in the handoff. Next: Daniel supplies Orchard artwork and approves any Trello posting; team reviews the local code before release.
 
 ## 2026-12-04T07:26:36Z-daniel-impact-map-samples
 
@@ -3390,7 +3396,6 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 
 Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not merged or deployed. All 31 local frontend suites passed. Daniel’s Trello ownership and saved progress comment were verified after reload; automatic approval review blocked the move to In progress, citing missing explicit workflow-state authorization. The card remains in Sprint Backlog pending Daniel’s approval. Refreshed main `f737e6e` and retained both concurrent work-log entries; no application conflict. [Handoff](handoffs/2026-12-04-impact-map-samples.md).
 
-
 ## 2026-12-04T08:04:57Z-daniel-impact-map-live
 
 - Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; documentation-only `daniel/impact-map-release-record` refreshed from merged main.
@@ -3400,11 +3405,33 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 - Files: [handoff and rollback](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decisions](decisions.md). Earlier pending release and movement statements are superseded by this receipt.
 - Recovery: prior application `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1`. Check newer versions before restoring. Preserve CMS revisions and operational records. Local viewport tests do not establish physical-phone/client acceptance. No release work remains for the requested sample map.
 
+## 2026-12-04T08:23:18Z-daniel-orchard-text-only
+
+**Confirmed correction · Daniel Tsao · Codex · `codex/home-organization-logos`.** Orchard Charities has no official logo. Its existing plain name is the intended final presentation; no artwork upload is needed. Supersedes the missing-Orchard-artwork dependency in the preceding Home logo entry. Updated source metadata, handoff, status, decisions and AGENTS lessons. The pending Trello note now reflects this clarification and the previously completed checks; no external posting was attempted.
+
+**Verification and release boundary.** JSON parsed and diff checked; this correction changes documentation/metadata only, so the prior application checks apply and no new browser run is needed. Implementation remains local at `a7b04ab`, without a push, merge or deployment. [Handoff](handoffs/2026-12-04-home-partner-logos.md). Next: team review and separately authorized release; Trello posting still awaits approval.
+
+## 2026-12-04T08:31:54Z-daniel-supplied-church-wordmark
+
+**Confirmed selection · Daniel Tsao · Codex · `codex/home-organization-logos`.** Use the attached Church logo. Replaced the earlier bundled Christus symbol with Daniel’s exact 1280 × 508 wordmark PNG, kept original bytes/colors/transparency, and adjusted the ribbon to show the complete horizontal mark on white. Staff image overrides remain first priority. Orchard stays text as previously confirmed. Updated component, shared/ribbon styles, asset/provenance, AGENTS lessons, [handoff](handoffs/2026-12-04-home-partner-logos.md), status and decisions.
+
+**Verified locally.** Production frontend/Field build passed; Chromium 1440/390/320px, reduced motion and editor CSS mode passed image decoding, containment, no filtering, duplicate hiding, no sideways overflow and no page errors. Inspected the phone screenshot. Original and bundled file hashes match. Prior 31 suites were not repeated for this asset/style change. Running preview: `http://127.0.0.1:5286/#/`. No external posting, production content change or deployment; Trello remains unsynced under the earlier approval block. Next: Daniel reviews the local preview; separately authorized team release remains pending.
+
+## 2026-12-04T08:35:47Z-daniel-transparent-white-church-wordmark
+
+**Confirmed correction · Daniel Tsao · Codex · `codex/home-organization-logos`.** Display the selected Church wordmark as white text on transparent, without a card in the animated ribbon. Applied a scoped CSS color filter preserving the supplied PNG alpha channel and proportions, and removed the container background. The final selector overrides the shared image filter reset; staff-selected replacements retain their existing presentation. Updated ribbon CSS, asset provenance, AGENTS lessons, handoff, current status and decisions.
+
+**Verified locally.** Original RGBA file has alpha range 0–255 and was not edited. Production frontend/Field build passed. Chromium 1440/390/320px and desktop reduced motion passed the white filter, transparent background, complete image containment, existing animation/duplicate rules, no page errors and no overflow. Desktop screenshot inspected; existing visitor preview was inspected during the check. [Handoff and evidence](handoffs/2026-12-04-home-partner-logos.md). No external posting or deployment. Trello remains unsynced under the earlier block; next is local user review and separately authorized release.
+
+## 2026-12-04T08:42:05Z-daniel-partner-logo-size-balance
+
+**Confirmed request · Daniel Tsao · Codex · `codex/home-organization-logos`.** Match the two marks more closely, keeping the Church larger. Updated only ribbon CSS: Orchard text 15px → 26px desktop / 24px phone with 200px slot; Church slot 260px desktop / 246px phone, preserving white transparent artwork and aspect ratio. Updated AGENTS lessons, status, decisions and [handoff](handoffs/2026-12-04-home-partner-logos.md).
+
+**Verified locally.** Production frontend/Field build passed. Chromium 1440/390/320px and desktop reduced motion passed text size, Church image box larger than Orchard text, original image decode/containment, transparent white rendering, duplicate/motion rules and no errors/overflow. Desktop and phone screenshots inspected; evidence in `output/home-organization-logo-balance/` outside the repo. No full suite rerun for this CSS adjustment. Local preview updates at port 5286; no push, merge or deployment. Trello remains unsynced under the earlier approval block. Next: Daniel’s local review, then separately authorized release.
 
 ## 2026-12-04-daniel-tab-title-release-preparation
 
 **Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.
-
 
 ## 2026-12-04-daniel-website-title-async-follow-up
 

@@ -1477,7 +1477,10 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 
 **Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.
 
-
 ## Compact work queues
 
 **December 4 UTC · verified locally.** Staff overview uses one compact queue strip and aligned phone rows. The five-item layout includes field review; Viewer fills the width with its four permitted inquiry queues. Build and synthetic Chromium responsive/interaction checks passed. Review/release remain pending; Trello is unsynced after automatic approval review rejected private-board access. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
+
+## Home partner artwork — December 4
+
+**Local implementation.** The Church now uses Daniel’s supplied wordmark as its default, replacing the earlier Christus symbol, with existing staff logo overrides preserved. Daniel’s clarified presentation uses white lettering with PNG transparency directly on the navy ribbon, with horizontal proportions retained; phone/reduced-motion/editor layouts show each organization once. The two marks are closer in size: Orchard uses 26px desktop / 24px phone text and the Church remains larger. Daniel confirmed Orchard Charities has no official logo; its plain name is the intended final presentation and no artwork is outstanding. Replacement production build and desktop/phone/reduced-motion checks passed; the earlier 31 suites were not rerun for this asset/style replacement. Not pushed, merged or deployed; Trello is unsynced after automatic approval review rejected the status note. [Details and exact pending update](handoffs/2026-12-04-home-partner-logos.md).

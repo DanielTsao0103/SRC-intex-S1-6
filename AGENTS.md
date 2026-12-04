@@ -167,3 +167,11 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel wants ERD connectors drawn as straight horizontal/vertical segments with sharp 90-degree bends. Preserve every real relationship and route around table interiors when cleaning up diagram lines.
 
 - 2026-12-04 — Daniel dislikes four large inquiry cards followed by a full-width field-review card. Keep work queues compact and consistently grouped, including field review; preserve responsive layout and labeled refresh controls.
+
+- 2026-12-04 - Daniel confirmed Orchard Charities has no official logo. Show its plain written name beside the Church symbol; do not treat an Orchard logo upload as unfinished work.
+
+- 2026-12-04 - Daniel selected the supplied Church wordmark instead of the Christus symbol for the Home partners ribbon. Use `church-wordmark.png`, preserving the supplied artwork and its proportions.
+
+- 2026-12-04 - Daniel clarified the supplied Church wordmark must appear as white text on a transparent background directly in the animated navy ribbon, without a white card. Preserve its alpha channel and wordmark shape.
+
+- 2026-12-04 - Daniel wants the two partner marks closer in size, with the Church wordmark larger than the text-only Orchard Charities mark.
