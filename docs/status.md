@@ -1289,13 +1289,13 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 3, 2026 — Public impact
 
-**Verified locally on `daniel/report-impact`.** The map and totals refreshed in Chrome after publication. Twelve fictional examples populated ten locations in the preview. [Owner installation and hosted verification](handoffs/2026-12-03-report-impact.md) remain open.
+**Verified locally on `daniel/report-impact`.** The map and totals refreshed in Chrome after publication. Twelve fictional examples populated ten locations in the preview. Owner installation of example data is optional.
 
-**Accountability follow-up.** Local commit `88b9bc0` restores Ivy’s five dated cards and dashboard design with PostgreSQL filters. [Chrome and database checks](handoffs/2026-12-03-report-impact.md#accountability-layout) passed. GitHub and Trello remain unsynced. AWS is unchanged.
+**Accountability follow-up.** Local commit `88b9bc0` restores Ivy’s five dated cards and dashboard design with PostgreSQL filters. [Chrome and database checks](handoffs/2026-12-03-report-impact.md#accountability-layout) passed. The [release evidence](handoffs/2026-12-03-report-impact.md#verified-aws-release) supersedes the local release status. Trello remains unsynced.
 
 ## December 3, 2026 — Shared website numbers
 
-**Verified locally.** [Publication and dashboard checks](handoffs/2026-12-03-report-impact.md#current-rds-release) passed with the current schema. A separate visitor saw a saved number without reloading. Daniel chose the existing RDS schema for deployment. GitHub and hosted results will be recorded separately.
+**Verified locally.** [Publication and dashboard checks](handoffs/2026-12-03-report-impact.md#current-rds-release) passed with the current schema. A separate visitor saw a saved number without reloading. Daniel chose the existing RDS schema for deployment. [PR #109](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/109) merged as [`e9960bf`](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/e9960bfa8a3368ddba7e9f902435b070d74f06c2). [Live verification and rollback](handoffs/2026-12-03-report-impact.md#verified-aws-release) cover the existing schema, public counts and automatic refresh.
 
 ## December 3 — Lowbandwidth Field deployment
 
