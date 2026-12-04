@@ -74,7 +74,7 @@ try {
         $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
-    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs', 'site-numbers.mjs')) {
+    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs', 'site-numbers.mjs', 'startups.mjs')) {
         $file = Join-Path $PSScriptRoot $feature
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $feature)
     }
