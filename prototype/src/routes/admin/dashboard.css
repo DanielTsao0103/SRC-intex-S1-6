@@ -19,13 +19,13 @@
 .kpi-totals, .kpi-visuals, .kpi-donations { grid-column: 1 / -1; }
 .kpi-totals, .kpi-visuals { display: grid; gap: 16px; }
 .kpi-totals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.kpi-totals a, .kpi-panel {
+.kpi-totals .kpi-total, .kpi-panel {
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: clamp(16px, 2cqi, 26px);
   background: white;
 }
-.kpi-totals a {
+.kpi-totals .kpi-total {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
@@ -37,28 +37,28 @@
   background: #f1f6ff;
   transition: border-color .15s;
 }
-.kpi-totals a:first-child { background: #15395f; color: #fff; border-color: #15395f; }
-.kpi-totals a:nth-child(3) { color: #075f59; background: #eaf8f5; border-color: #cde8e4; }
-.kpi-totals a:last-child { color: #933f19; background: #fff4ea; border-color: #f3dbc6; }
-.kpi-totals a:hover { border-color: currentColor; }
-.kpi-totals a:hover span, .kpi-status a:hover span, .kpi-mix a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kpi-totals .kpi-total:first-child { background: #15395f; color: #fff; border-color: #15395f; }
+.kpi-totals .kpi-total:nth-child(3) { color: #075f59; background: #eaf8f5; border-color: #cde8e4; }
+.kpi-totals .kpi-total:last-child { color: #933f19; background: #fff4ea; border-color: #f3dbc6; }
+.kpi-totals a.kpi-total:hover { border-color: currentColor; }
+.kpi-totals a.kpi-total:hover span, .kpi-status a.kpi-status-row:hover span, .kpi-mix a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .kpi-totals svg { grid-column: 2; grid-row: 1; width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .kpi-totals strong { grid-column: 1 / -1; font-size: clamp(2rem, 4cqi, 3rem); line-height: 1.12; letter-spacing: -.04em; font-weight: 600; }
 .kpi-visuals { grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr); }
 .kpi-panel { display: grid; align-content: start; gap: 14px; }
 .staff-site .kpi-panel h2 { font-size: 1.25rem; letter-spacing: -.025em; }
 .kpi-status { grid-template-rows: auto 1fr auto; }
-.kpi-status nav { display: grid; align-items: stretch; gap: 3px; }
-.kpi-status a {
+.kpi-status .kpi-status-list { display: grid; align-items: stretch; gap: 3px; }
+.kpi-status .kpi-status-row {
   display: grid; grid-template-columns: 1fr auto 3.7rem; align-content: center; align-items: baseline;
   min-height: 48px; gap: 7px 10px; font-size: .93rem; line-height: 1.25;
 }
 .kpi-status strong, .kpi-status small { text-align: right; }
 .kpi-status small { font-size: .85rem; color: #485e75; }
-.kpi-status a > i { grid-column: 1 / -1; border-radius: 8px; height: 10px; background: #ecf1f7; }
+.kpi-status .kpi-status-row > i { grid-column: 1 / -1; border-radius: 8px; height: 10px; background: #ecf1f7; }
 .kpi-status i i { display: block; height: 100%; border-radius: inherit; background: var(--blue); }
-.kpi-status a:nth-child(4) i i { background: var(--teal); }
-.kpi-status a:last-child i i { background: #71849b; }
+.kpi-status .kpi-status-row:nth-child(4) i i { background: var(--teal); }
+.kpi-status .kpi-status-row:last-child i i { background: #71849b; }
 .kpi-mix { grid-template-rows: auto 1fr auto; }
 .kpi-donut {
   width: 146px; aspect-ratio: 1; place-self: center; display: grid; place-items: center;
@@ -96,7 +96,7 @@
   .kpi-visuals, .kpi-receipts { grid-template-columns: minmax(0, 1fr); }
   .kpi-mix { grid-template-columns: auto 1fr; align-items: center; gap: 16px 28px; }
   .kpi-mix h2 { grid-column: 1 / -1; }
-  .kpi-totals a { padding: 14px; font-size: .875rem; }
+  .kpi-totals .kpi-total { padding: 14px; font-size: .875rem; }
   .kpi-totals svg { width: 17px; }
   .kpi-snapshot .inquiry-summary-controls { justify-content: space-between; }
 }
@@ -111,49 +111,51 @@
 }
 @container dashboard (max-width: 460px) {
   .kpi-mix { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .kpi-totals a { display: flex; flex-wrap: wrap; align-content: space-between; gap: 6px; padding: 12px; }
-  .kpi-totals a span { flex: 1; }
-  .kpi-totals a strong { width: 100%; }
+  .kpi-totals .kpi-total { display: flex; flex-wrap: wrap; align-content: space-between; gap: 6px; padding: 12px; }
+  .kpi-totals .kpi-total span { flex: 1; }
+  .kpi-totals .kpi-total strong { width: 100%; }
   .kpi-totals svg { order: -1; }
   .kpi-snapshot .kpi-panel h2 { font-size: 1.1rem; }
-  .kpi-status a { gap: 7px 4px; grid-template-columns: 1fr auto 3rem; }
+  .kpi-status .kpi-status-row { gap: 7px 4px; grid-template-columns: 1fr auto 3rem; }
 }
 @container dashboard (max-width: 340px) {
   .kpi-totals svg { display: none; }
 }
 
-.kpi-financials, .kpi-assumptions .kpi-inputs {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
-}
-.kpi-financials > div {
-  display: grid; grid-template-rows: auto 1fr auto; gap: 8px;
-  padding: clamp(12px, 1.5cqi, 20px); border-radius: 12px; background: #f1f6ff;
-}
-.kpi-financials > div:nth-child(2) { background: #eaf8f5; }
-.kpi-financials > div:nth-child(3) { background: #fff4ea; }
+
+.kpi-sample-notice, .kpi-data-status { grid-column: 1 / -1; }
+.staff-site .kpi-snapshot .kpi-sample-notice { padding: 12px 16px; border-radius: 10px; background: #eaf3ff; color: #174b84; font-weight: 600; }
+.kpi-funding-layout { display: grid; grid-template-columns: minmax(0, 2.7fr) minmax(180px, 1fr); gap: 24px; align-items: start; }
+.kpi-funding-history { min-width: 0; }
+.staff-site .kpi-funding-history figcaption { font-size: 1rem; font-weight: 600; color: #152c49; }
+.kpi-funding-values { display: flex; align-items: start; flex-wrap: wrap; gap: 14px 32px; padding-block: 16px 6px; }
+.kpi-funding-values > div { display: grid; gap: 6px; }
+.kpi-funding-values span { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #475f78; }
+.kpi-funding-values strong { font-size: clamp(1.4rem, 3cqi, 2rem); letter-spacing: -.035em; line-height: 1.2; }
+.kpi-funding-values > p { margin-left: auto; }
+.kpi-funding-line-chart { width: 100%; display: block; overflow: visible; margin-block: 8px; }
+.kpi-funding-line-chart path { vector-effect: non-scaling-stroke; }
+.kpi-funding-months { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 4px; }
+.staff-site .admin-shell .kpi-funding-months button { min-height: 44px; min-width: 0; padding: 6px 2px; background: white; color: #254465; border-color: #c1d0e3; }
+.staff-site .admin-shell .kpi-funding-months button[aria-pressed="true"] { background: #15395f; color: white; border-color: #15395f; }
+.staff-site .kpi-snapshot .kpi-funding-reading { margin-block: 12px; }
+.kpi-financials { display: grid; gap: 12px; }
+.kpi-financials > div { display: grid; gap: 12px; padding: 20px; border-radius: 12px; background: #fff4ea; }
 .kpi-financials > div:last-child { color: white; background: #15395f; }
 .staff-site .kpi-financials dt { font-weight: 600; color: inherit; font-size: .95rem; }
-.kpi-financials dd:first-of-type { font-size: clamp(1.25rem, 2.2cqi, 2rem); letter-spacing: -.03em; font-weight: 600; line-height: 1.15; }
-.kpi-financials dd + dd { font-size: .81rem; color: #475f78; line-height: 1.35; }
+.kpi-financials dd:first-of-type { font-size: clamp(1.6rem, 3cqi, 2.5rem); letter-spacing: -.035em; font-weight: 600; line-height: 1.15; }
+.kpi-financials dd + dd { font-size: .81rem; color: #475f78; line-height: 1.45; }
 .kpi-financials > div:last-child dd + dd { color: #dbebfc; }
-.kpi-receipts li.kpi-projected i i { background: repeating-linear-gradient(135deg, #087970 0 4px, #b7e3d9 4px 7px); }
-.kpi-assumptions { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
-.kpi-assumptions > div:first-child { display: flex; align-items: center; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
-.staff-site .kpi-assumptions h3 { margin: 0; }
-.staff-site .admin-shell .kpi-assumptions button { min-height: 44px; font-size: .875rem; }
-.kpi-assumptions .kpi-inputs { align-items: start; margin-block: 6px; }
-.kpi-inputs label { font-size: .875rem; font-weight: 600; line-height: 1.35; }
-.staff-site .admin-shell .kpi-inputs input { padding: 10px; min-height: 44px; color: #152c49; font-weight: 400; }
-.kpi-inputs input::placeholder { color: #586b80; opacity: 1; }
-.kpi-inputs small { color: #94381a; }
-@container dashboard (max-width: 870px) {
-  .kpi-financials, .kpi-assumptions .kpi-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container dashboard (max-width: 790px) {
+  .kpi-funding-layout { grid-template-columns: minmax(0,1fr); gap: 16px; }
+  .kpi-financials { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@container dashboard (max-width: 540px) {
-  .kpi-assumptions .kpi-inputs { grid-template-columns: minmax(0, 1fr); }
-  .kpi-financials { gap: 8px; }
-  .kpi-financials dd:first-of-type { font-size: 1.12rem; }
+@container dashboard (max-width: 340px) {
+  .kpi-financials { grid-template-columns: minmax(0,1fr); }
+  .kpi-funding-values { gap: 16px; }
+  .kpi-funding-values > p { width: 100%; }
 }
-@container dashboard (max-width: 315px) {
-  .kpi-financials { grid-template-columns: minmax(0, 1fr); }
-}
+
+.kpi-funding-line-chart .kpi-projection-line { stroke: #087970; }
+.kpi-funding-values .kpi-key-forecast { border-color: #087970; }
+.kpi-funding-line-chart .kpi-axis-text { font-size: 12px; }

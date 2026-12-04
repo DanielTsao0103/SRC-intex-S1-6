@@ -16,7 +16,7 @@ import { checkStaffSetup, createDatabase } from './database.mjs';
 import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
-import { registerMeasurementTickers } from './measurement-tickers.mjs';
+import { initializeKpiSamples, registerMeasurementTickers } from './measurement-tickers.mjs';
 import { registerStartups } from './startups.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
@@ -125,6 +125,7 @@ if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   await initializeNumbers(database);
+  await initializeKpiSamples(database);
   const mail = await readyMail(database.query, configuredMail());
   const auth = createAuthRouter({ query: database.query, cognito,
     inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,

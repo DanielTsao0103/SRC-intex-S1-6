@@ -10,7 +10,7 @@ import { createAuthRouter } from './fixture-login.mjs';
 import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
 import { inquiryCsvCell, registerInquiries } from './inquiries.mjs';
 import { registerEditor } from './editor.mjs';
-import { registerMeasurementTickers } from './measurement-tickers.mjs';
+import { initializeKpiSamples, registerMeasurementTickers } from './measurement-tickers.mjs';
 import { blankSection } from '../../prototype/src/editor/model.ts';
 
 test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', async (t) => {
@@ -1049,4 +1049,57 @@ test('public tickers allow only selected verified gifts and an immutable delayed
     SELECT to_char(reporting_month, 'YYYY-MM') AS month, lower_bound AS "lowerBound"
     FROM src_course.public_ticker_inquiry_month WHERE reporting_month='2026-09-01'`);
   assert.deepEqual(row, result.inquiries);
+});
+
+
+test('private KPI sample charts read persistent database figures without changing operational totals', async t => {
+  const {db,request}=await inquiryFixture(t);
+  const headers={};
+  for (const role of ['Admin','Editor','Viewer']) {
+    const username='Kpi'+role+randomBytes(4).toString('hex'),password=randomBytes(24).toString('hex');
+    assert.equal((await createAccount(db.query,{username,password,role})).ok,true);
+    const response=await request('POST','/session/login',{}, {username,password});
+    assert.equal(response.status,200);
+    headers[role]={cookie:response.headers.get('set-cookie').split(';')[0]};
+  }
+  const endpoint='/metrics/kpi-sample';
+  assert.equal((await request('GET',endpoint)).status,401);
+  assert.equal((await request('GET',endpoint,headers.Editor)).status,403);
+  assert.equal((await request('GET',endpoint,headers.Viewer)).status,403);
+  assert.equal((await request('GET',endpoint,headers.Admin)).status,503);
+  const operational=async()=> (await db.query(`SELECT
+    (SELECT count(*)::int FROM src_course.inquiry) AS inquiries,
+    (SELECT count(*)::int FROM src_course.donation) AS donations,
+    (SELECT count(*)::int FROM src_course.expenditure_record) AS spending`)).rows[0];
+  const before=await operational();
+  await initializeKpiSamples(db);
+  await initializeKpiSamples(db);
+  const response=await request('GET',endpoint,headers.Admin);
+  assert.equal(response.status,200,await response.clone().text());
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const snapshot=(await response.json()).data;
+  assert.equal(snapshot.sample,true);
+  assert.ok(Number.isFinite(Date.parse(snapshot.asOf)));
+  assert.equal(snapshot.monthly.length,6);
+  assert.equal(snapshot.monthly.at(-1).grossAmount,'12800');
+  assert.equal(snapshot.monthly.at(-1).projectedAmount,'13500');
+  assert.equal(Object.values(snapshot.inquirySummary.byStatus).reduce((a,b)=>a+b,0),150);
+  assert.equal(Number(snapshot.planning[0].monthlyCosts)-Number(snapshot.planning[0].reliableIncome),7000);
+  assert.equal(Number(snapshot.planning[0].unrestrictedCash)/7000,6);
+  assert.deepEqual(await operational(),before,'sample storage creates no inquiries, donations or expenses');
+  const {rows:[stored]}=await db.query(`SELECT p.content_page_id AS id,count(r.*)::int AS versions,
+    count(pub.*)::int AS publications FROM src_course.content_page p
+    JOIN src_course.content_revision r USING(content_page_id)
+    LEFT JOIN src_course.publication pub USING(content_revision_id)
+    WHERE p.slug='@staff/kpi-sample-v1' AND p.editor_key IS NULL GROUP BY p.content_page_id`);
+  assert.equal(stored.versions,1);
+  assert.equal(stored.publications,0,'the sample document is private and unpublished');
+  const changed={...snapshot,planning:[{...snapshot.planning[0],unrestrictedCash:'21000.00'}]};
+  await db.query(`INSERT INTO src_course.content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+    SELECT content_page_id,2,title,$2,author_account_id,now() FROM src_course.content_revision
+    WHERE content_page_id=$1 AND version_no=1`,[stored.id,JSON.stringify(changed)]);
+  await initializeKpiSamples(db);
+  const fresh=(await (await request('GET',endpoint,headers.Admin)).json()).data;
+  assert.equal(fresh.planning[0].unrestrictedCash,'21000.00','a new API read uses the stored figure, not a hardcoded response');
+  assert.equal(fresh.monthly[0].grossAmount,snapshot.monthly[0].grossAmount);
 });
