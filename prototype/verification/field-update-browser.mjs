@@ -1,0 +1,93 @@
+// Run from the repository root after a connected build. All requests stay on localhost.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {once} from 'node:events';
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+const require = createRequire(join(process.env.FIELD_BROWSER_TOOLS ?? '/private/tmp/field-completion-browser','package.json'));
+const {chromium} = require('playwright-core');
+const express = createRequire(new URL('../../deploy/beanstalk/package.json',import.meta.url))('express');
+const app = express();
+const original = readFileSync('prototype/dist/field/index.html','utf8');
+const worker = readFileSync('prototype/dist/field/sw.js','utf8');
+const photo = Buffer.from(readFileSync('deploy/beanstalk/fixtures/field-photo.base64','utf8'),'base64');
+let version = 1;
+const html = () => original.replace('<head>', '<head><meta name="fixture-release" content="'+version+'">');
+app.get(['/field/','/field/index.html'],(_,res)=>res.set('Cache-Control','no-store').type('html').send(html()));
+app.get('/field/sw.js',(_,res)=>{
+  const digest = createHash('sha256').update(html()).digest('base64');
+  res.set('Cache-Control','no-store').type('js').send(worker.replace(/const INTEGRITY = "[^"]+";/,'const INTEGRITY = "sha256-'+digest+'";'));
+});
+const user={id:'12',role:'Editor',displayName:'Synthetic test',username:'Synthetic'};
+app.get('/api/v1/session',(_,res)=>res.json({authenticated:true,signInMethod:'cognito-app',user,csrfToken:'fixture'}));
+app.get('/api/v1/field/records/options',(_,res)=>res.json({staffId:user.id,displayName:user.displayName,actorId:'41',role:user.role,
+  targets:[{kind:'project',id:'12',name:'Test garden',pillar:'EDU'}],schema:2}));
+app.get('/api/v1/field/records',(_,res)=>res.json({entries:[],next:null}));
+const operations = new Set();
+app.use(express.json());
+app.post('/api/v1/field/records/sync',(req,res)=>{
+  operations.add(req.body.operationId);
+  res.status(503).json({code:'unavailable'});
+});
+app.use(express.static('prototype/dist'));
+const server=app.listen(0,'127.0.0.1');await once(server,'listening');
+const browser=await chromium.launch({executablePath:process.env.FIELD_CHROME_PATH??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+try {
+  const context=await browser.newContext({viewport:{width:390,height:844},permissions:['geolocation'],geolocation:{latitude:-9,longitude:159,accuracy:10}});
+  const page=await context.newPage();
+  page.setDefaultTimeout(15000);
+  const button=name=>page.getByRole('button',{name,exact:true});
+  const records=()=>page.getByRole('link',{name:'Records',exact:true}).click();
+  const note=page.getByRole('textbox',{name:/^Note /});
+  const release=()=>page.locator('meta[name=fixture-release]').getAttribute('content');
+  const newVisit=async text=>{
+    await button('New entry').click();
+    await page.locator('#entry-project').selectOption('project:12');
+    await page.getByText(/Location captured · device accuracy/).waitFor();
+    await note.fill(text);
+  };
+  await page.goto('http://127.0.0.1:'+server.address().port+'/field/');
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await newVisit('Synthetic queued visit');
+  await context.setOffline(true);
+  await button('Save and queue').click();
+  await page.getByText('Queued offline.',{exact:true}).waitFor();
+  await records();
+  await newVisit('Synthetic private draft');
+  await button('Enter a new name').click();
+  const projectName=page.getByLabel('Project name',{exact:true});
+  await projectName.fill('   ');
+  await page.locator('#entry-pillar').selectOption('BASIC');
+  assert.equal(await button('Save and queue').isDisabled(),true);
+  assert.deepEqual(await page.locator('#entry-pillar option').allTextContents(),
+    ['Choose a pillar','Education','Basic human needs','Job creation']);
+  await projectName.fill('Synthetic water project');
+  await page.getByLabel('Add photos',{exact:true}).setInputFiles({name:'sample.jpg',mimeType:'image/jpeg',buffer:photo});
+  await page.getByLabel('Photo 1 description',{exact:true}).fill('Synthetic image');
+  version=2;
+  await context.setOffline(false);
+  await page.getByText(/Field update downloaded/).waitFor();
+  await note.fill('Changed after update');
+  await button('Save to edit later').click();
+  await page.getByText(/Save confirmed at/).waitFor();
+  assert.equal(await release(),'1');
+  await records();
+  await page.waitForFunction(()=>document.querySelector('meta[name=fixture-release]')?.content==='2');
+  await page.getByRole('heading',{name:'Saved entries (2)'}).waitFor();
+  const draft=page.locator('li').filter({hasText:'Changed after update'});
+  await draft.getByRole('button',{name:'Open saved entry'}).click();
+  assert.equal(await note.inputValue(),'Changed after update');
+  assert.equal(await projectName.inputValue(),'Synthetic water project');
+  assert.equal(await page.locator('#entry-pillar').inputValue(),'BASIC');
+  assert.equal(await page.getByLabel('Photo 1 description',{exact:true}).inputValue(),'Synthetic image');
+  await page.locator('img.photo-preview').first().evaluate(image=>image.decode());
+  await records();
+  await page.getByRole('link',{name:'Review & send',exact:true}).click();
+  await page.getByText('Synthetic queued visit',{exact:false}).first().waitFor();
+  assert.equal(operations.size,1);
+  await context.setOffline(true);
+  await page.reload();
+  assert.equal(await release(),'2');
+  console.log('PASS Chrome automatic upgrade, editor deferral, saved photo, draft, queued operation and offline updated shell');
+} finally {await browser.close();server.close();}

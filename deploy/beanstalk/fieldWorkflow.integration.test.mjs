@@ -53,6 +53,15 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     await call('POST','/field/security/verify',headers,{code:verified.recoveryCodes[0]},403);
   }
   const options=await (await call('GET','/field/records/options',owner)).json();assert.ok(options.targets.some(row=>row.id===project.id));
+  const summary='/field/records/options?catalog=summary';
+  assert.equal((await (await call('GET',summary,owner)).json()).catalog,undefined);
+  const before=(await (await call('GET',summary,reviewer)).json()).catalog;
+  assert.ok(before.project.eligible>=1 && before.business.eligible>=1);
+  await db.query("INSERT INTO src_course.project(project_ref,name,description,status) VALUES($1,'Unassigned test','Test only','active')",[randomUUID()]);
+  const after=(await (await call('GET',summary,reviewer)).json()).catalog;
+  assert.equal(after.project.unassigned,before.project.unassigned+1);
+  assert.equal(after.project.eligible,before.project.eligible);
+  assert.deepEqual(after.business,before.business);
   const records=[];const types=['visit','people_served','business_metrics','story'];
   function body(i,type=types[i%4]){return {clientId:randomUUID(),operationId:randomUUID(),baseRevisionId:null,entryType:type,targetKind:type==='business_metrics'?'business':'project',targetId:type==='business_metrics'?business.id:project.id,pillar:type==='business_metrics'?'JOB':'EDU',date:'2026-11-30',location:{latitude:-9.4,longitude:159.9,accuracy:12,capturedAt:'2026-11-30T01:00:00.000Z'},note:'Synthetic observation '+i,
     metrics:type==='visit'?{minutes:45}:type==='people_served'?{count:i+1,source:'Synthetic nonoverlapping event '+i}:type==='business_metrics'?{employees:i+1,paidMinutes:480,volunteerMinutes:60,revenue:'100.00',donations:'0',grants:'0',currency:'SBD',month:'2026-11',basis:'cash_collections',source:'Synthetic month-end ledger '+i}:{},
@@ -207,6 +216,23 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.equal(all.serviceInstances, 116);
   assert.equal((await programFigures()).totalServices, '116');
 
+  // Names submitted from independent offline phones resolve inside the capture transaction.
+  const named = (name,pillar='BASIC') => ({...body(0,'visit'), targetId:'new', targetName:name, pillar});
+  const post = async (input,status=200) => (await call('POST','/field/records/sync',owner,input,status)).json();
+  for (const name of ['', '   ', 'x'.repeat(121), 5, 'Bad\nname']) await post(named(name),422);
+  await post({...named('Wrong combination'),targetId:project.id},422);
+  const label='Synthetic water '+suffix;
+  const one=named(label),two=named('  Synthetic   WATER '+suffix+' ');
+  const [firstNamed,secondNamed]=await Promise.all([post(one),post(two)]);
+  assert.equal(firstNamed.snapshot.targetId,secondNamed.snapshot.targetId);
+  assert.deepEqual(await post(one),firstNamed);
+  assert.equal(firstNamed.reviewStatus,'pending');
+  await post(named(label,'JOB'),422);
+  const typedBusiness=await post({...body(0,'business_metrics'),targetId:'new',targetName:'Synthetic shop '+suffix});
+  const refreshed=(await (await call('GET','/field/records/options',owner)).json()).targets;
+  assert.equal(refreshed.filter(row=>row.kind==='project' && row.name.toLowerCase()===label.toLowerCase()).length,1);
+  assert.ok(refreshed.some(row=>row.kind==='business' && row.id===typedBusiness.snapshot.targetId && row.pillar==='JOB'));
+  assert.equal((await programFigures()).totalServices,'116');
   await db.query("UPDATE src_course.field_mfa_proof SET expires_at=verified_at+interval '1 millisecond' WHERE account_id=$1",[accountMap[users.Owner.id]]);await call('GET','/field/records/options',owner,undefined,403);await call('GET','/field/bootstrap',owner,undefined,403);
 
 });

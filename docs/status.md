@@ -1330,3 +1330,9 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
 **December 3 photo register release.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) adds the photo register as 107. Production is verified through 107. The live public credits match the release file. The hosted Admin register displayed all 14 bundled photos and one staff-attested photo, and search found the founders photo. Signed-out register requests returned HTTP 401. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
+## December 4 UTC — Field updates and catalog
+
+**Verified result.** The authenticated production list returned only School Fee Support under Education. [Activation history](ai-work-log.md#2026-12-03t202246z-seth-field-sync-activation) records its creation. The offline worker previously waited for every old client to close. The [new update flow](field-app-guide.md#automatic-field-updates) passed Chrome release switching with a draft, photo and queued operation. Live counts and physical Android update acceptance remain pending.
+
+**Typed names.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) also retains the dropdown and adds offline project or business names with all three pillars. [Guide](field-app-guide.md#field-users). Clean PostgreSQL and browser checks passed locally. No production sample insertion.

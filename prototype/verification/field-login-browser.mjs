@@ -176,6 +176,7 @@ try {
   assert.equal(uploads,0);
   await page.setViewportSize({width:320,height:700});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.mouse.move(0,0); // Sample resting colors, outside the button hover area.
   const buttons=await page.locator('.entry-save-actions button').evaluateAll(nodes=>nodes.map(n=>[n.textContent.trim(),getComputedStyle(n).backgroundColor]));
   assert.deepEqual(buttons,[['Save and queue','rgb(23, 75, 150)'],['Save to edit later','rgb(255, 255, 255)']]);
   await context.setOffline(true);
