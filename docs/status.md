@@ -2,7 +2,7 @@
 
 ## December 4 UTC · Website editor controls
 
-**Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. Release evidence follows separately.
+**Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. [Released to intex-web](ai-work-log.md#2026-12-04t032754z-daniel-editor-controls-release) via PR #111. Public checks passed in Chromium and WebKit at desktop and phone widths. Staff edits were tested with a disposable database.
 
 **December 4 UTC · Field Settings deployed.** PR #107 is live on intex-web. Three fresh Field loads included Settings and matched the offline worker integrity check. This supersedes the pending review note below. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
 
