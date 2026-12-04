@@ -4,6 +4,12 @@
 
 **Daniel/team idea.** Keep occasional account actions out of daily navigation. **Assistant implementation.** Replace duplicate sign-out buttons with one connection-aware action in Settings. Keep recovery controls available when locked and manual delivery checks in the queue. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
 
+## December 3 donor receipt requests
+
+**Confirmed by Daniel.** Collect structured donor reports through inquiry follow-up, use AI for triage, apply U.S. guidance first and refer other jurisdictions to staff. Leave the issuer unverified. Daniel authorized a public PR, merge after checks and AWS release after independent QA.
+
+**Implementation choice.** [Private gift reports](handoffs/2026-12-03-donor-receipt-intake.md) use existing answer rows. Limit raw answers to Admin inquiry detail. Ask for an address only for postal delivery. Preserve separate payment verification, approval and receipt issuance.
+
 ## December 4 UTC · Field merge
 
 **Confirmed decision.** Daniel authorized merging the reviewed Field changes to main. This supersedes pending merge notes for #96. Keep normal AWS release checks in place. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).

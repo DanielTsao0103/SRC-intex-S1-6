@@ -12,7 +12,7 @@ import { DonorPageVisible, giving, givingPath } from '../../config/donations';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
-export interface InquiryReceipt { type: InquiryType; source: string; individual: boolean; reference?: string }
+export interface InquiryReceipt { type: InquiryType; source: string; individual: boolean; reported?: boolean; reference?: string }
 
 /** An inquiry and a gift are independent. Never navigate away from an unfinished message. */
 function DonorGivingOption({ completed = false }: { completed?: boolean }) {
@@ -39,7 +39,7 @@ function isReference(value: unknown): value is string {
 }
 type InquiryData = Omit<InquirySubmission, 'type' | 'source'> & { type: InquiryType | '' };
 function isType(value: string): value is InquiryType { return inquiryTypes.some(type => type === value); }
-// Hosted intake accepts one giving option until SR&C supplies approved ranges.
+// Start with a conversation. Reporting a past gift is always explicit.
 function initialRange(type: string): string {
   return liveInquiries && ['donor', 'funder'].includes(type) ? 'discuss' : '';
 }
@@ -146,7 +146,7 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
   return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
-    {data.type === 'donor' && data.individual && !sending && <DonorGivingOption />}
+    {data.type === 'donor' && data.individual && data.range !== 'receipt' && !sending && <DonorGivingOption />}
     {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
@@ -164,15 +164,17 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
         <CheckboxGroup id="pillars" label="Pillars of interest" options={pillars.map(p => p.name)} values={data.pillars} onChange={value => update('pillars', value)} error={errors.pillars} />
         <CheckboxGroup id="support" label="Type of support" options={supportTypes} values={data.support} onChange={value => update('support', value)} error={errors.support} />
         {['donor', 'funder'].includes(data.type) &&
-          <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} automatic={liveInquiries} error={errors.range}>
-            <select id="range" disabled={liveInquiries} required={!liveInquiries} value={data.range}
+          <Field id="range" label={liveInquiries ? 'Giving preference' : 'Giving range'} error={errors.range}>
+            <select id="range" required value={data.range}
               aria-invalid={Boolean(errors.range)} aria-describedby={described('range')}
               onChange={event => update('range', event.target.value)}>
               {!liveInquiries && <option value="">Choose a range or discuss first</option>}
               <option value="discuss">{liveInquiries ? 'Discuss giving with SR&C' : 'I’d like to discuss this first'}</option>
+              {liveInquiries && <option value="receipt">I already gave and need help with a receipt</option>}
               {!liveInquiries && ['Range 1', 'Range 2', 'Range 3', 'Range 4'].map(range =>
                 <option key={range} value={range}>{range} (to be defined by SR&C)</option>)}
             </select>
+            {liveInquiries && <p>Already gave? Use the private link in your confirmation email to share gift details for review. Keep addresses, payment information and tax IDs out of your message.</p>}
           </Field>}
         {data.type === 'university' && textInput('university', 'University and program')}
         <Field id="message" label="Message" error={errors.message}>
@@ -198,9 +200,10 @@ export function InquiryDone({ receipt }: { receipt: InquiryReceipt | null }) {
   const savedReference = window.history.state?.inquiryReference;
   // Back and Forward must show only the reference attached to this history entry.
   const reference = isReference(savedReference) ? savedReference : null;
-  const individualDonor = receipt?.type === 'donor' && receipt.individual;
+  const individualDonor = receipt?.type === 'donor' && receipt.individual && !receipt.reported;
   if (liveInquiries) return <><h1 tabIndex={-1}>{reference ? 'Inquiry received' : 'Inquiry confirmation'}</h1>
     {reference ? <p>SR&amp;C received your inquiry. Your reference is <strong>{reference}</strong>.</p> : <p>No confirmation is available in this tab. <a href="#/contact">Contact SR&amp;C</a> before resending an inquiry.</p>}
+    {reference && <p>The private link in your confirmation email lets you add details or request a receipt review for a past gift. This confirmation is not a donation receipt.</p>}
     {reference && individualDonor && receipt.reference === reference && <DonorGivingOption completed />}
     <a className="cta-link" href="#/work-with-us">Back to Work With Us</a></>;
   return <><h1 tabIndex={-1}>Demo: your inquiry was NOT sent or saved.</h1><StaffDemoNotice />{receipt ? <dl><dt>Type</dt><dd>{typeLabels[receipt.type]}</dd><dt>Source page</dt><dd>{receipt.source}</dd></dl> : <p>No demo confirmation is available. Start a new demo inquiry to preview this state.</p>}

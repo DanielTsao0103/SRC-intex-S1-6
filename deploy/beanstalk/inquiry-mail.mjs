@@ -21,12 +21,15 @@ const nextSteps = {
   other: ['Partnerships', 'What would you like to do together, and what would help you get started?'],
 };
 
-export function confirmation(type, reference = '', name = '') {
+export function confirmation(type, reference = '', name = '', receiptRequested = false) {
   const [topic, invite] = nextSteps[type] ?? nextSteps.other;
+  const help = receiptRequested
+    ? 'To request a receipt review, use the private form to tell us about one past gift. Have the date and confirmation reference handy.'
+    : invite + ' If you already gave, you can also request a receipt review here.';
   const personal = /^[\p{L}\p{M}][\p{L}\p{M} ’'-]{0,35}$/u.test(name);
   return {
     subject: 'Inquiry confirmation | SR&C received your inquiry',
-    topic, heading: 'Would you like to add information?', invite: `This form is optional. ${invite}`, reference,
+    topic, heading: 'Would you like to add information?', invite: `This form is optional. ${help} This email confirms only your inquiry. It is not a donation receipt or a promise of tax deductibility. Never email card, bank or tax ID numbers.`, reference,
     greeting: personal ? 'We received your inquiry, ' + name + '.' : 'We received your inquiry.',
     intro: `Thank you for contacting Solomon Rise and Care Association about ${topics[type] ?? topics.other}. Our team will review your message and follow up by email. You don’t need to do anything else.`,
     footer: 'This private link expires in 7 days. Replies to this email aren’t monitored.',
@@ -118,13 +121,13 @@ export async function readyMail(query, config) {
 
 export async function queueInquiryMail(query, config, id) {
   const { rows: [row] } = await query(`
-    SELECT i.inquiry_ref, r.inquiry_type_code, r.submitted_email, r.submitted_name, a.login_email, b.login_email AS backup
+    SELECT i.inquiry_ref, r.inquiry_type_code, r.submitted_email, r.submitted_name, r.giving_range, a.login_email, b.login_email AS backup
     FROM src_course.inquiry i JOIN src_course.inquiry_revision r USING (inquiry_id)
     LEFT JOIN src_course.account a ON a.account_id=i.owner_account_id AND a.disabled_at IS NULL
     LEFT JOIN src_course.inquiry_calendar c ON c.singleton
     LEFT JOIN src_course.account b ON b.account_id=c.backup_account_id AND b.disabled_at IS NULL
     WHERE i.inquiry_id=$1 AND r.version_no=1 AND r.contact_consent_at IS NOT NULL`, [id]);
-  const copy = confirmation(row.inquiry_type_code, row.inquiry_ref, row.submitted_name);
+  const copy = confirmation(row.inquiry_type_code, row.inquiry_ref, row.submitted_name, row.giving_range === 'receipt');
   const recipient = [row.login_email, row.backup].find(address) ?? config.staffEmail;
   const key = invitationKey(secretToken(config.secret, row.inquiry_ref));
   const alert = `New ${row.inquiry_type_code.replace('_', '/')} inquiry ${row.inquiry_ref} is ready for review.\n\n${config.origin}/#/admin/inquiries/${row.inquiry_ref}`;
