@@ -9,7 +9,7 @@ export interface Options {staffId:string;actorId:string;role:'Admin'|'Editor';di
 export interface PersonGrant {id:string;name:string;giver:string;date:string;scope:string;minor:boolean;guardian:string;relationship:string;guardianConsent:boolean;consented:boolean;policyLabel:string;policyText:string;evidenceText:string;allowsStory:boolean;allowsMedia:boolean}
 export type EntryType='visit'|'people_served'|'business_metrics'|'story';
 export interface Draft {target:string;targetName?:string;entryType:EntryType;date:string;note:string;location:CapturedLocation;photos:LocalPhoto[];photoAlts:Record<string,string>;people:PersonGrant[];noPeople:boolean;minutes:string;count:string;employees:string;paidMinutes:string;volunteerMinutes:string;revenue:string;donations:string;grants:string;currency:string;month:string;basis:string;source:string}
-export interface FieldRecord {id:string;clientId:string;draft:Draft;savedAt:string;status:'draft'|'queued';baseRevisionId:string|null;conflictOf?:string;archived?:boolean}
+export interface FieldRecord {id:string;clientId:string;draft:Draft;savedAt:string;status:'draft'|'queued';queuedOperationId?:string;baseRevisionId:string|null;conflictOf?:string;archived?:boolean}
 export interface CapturePayload {clientId:string;operationId:string;baseRevisionId:string|null;entryType:EntryType;targetKind:'project'|'business';targetId:string;targetName?:string;pillar:string;date:string;location:{latitude:number;longitude:number;accuracy:number;capturedAt:string};note:string;metrics:Record<string,string|number|null>;people:PersonGrant[];noPeople:boolean;photos:{id:string;bytes:number;width:number;height:number;sha256:string;alt:string}[]}
 export interface CaptureReceipt {clientId:string;operationId:string;entryId:string;revisionId:string;state:string;reviewStatus:string;photos:{clientId:string;mediaId:string}[];conflictId?:string;version:number}
 export interface QueueJob {id:string;queuedAt:string;staffId:string;recordId:string;signature:string;payload:CapturePayload;files:{id:string;blob:Blob}[];state:'queued'|'syncing'|'failed'|'blocked'|'conflict'|'delivered'|'resolved'|'cancelled';attempts:number;nextAt:number;error?:string;failureStatus?:number;resolution?:{revisionId:string;choose:string;note:string};receipt?:CaptureReceipt;delivery?:{revisionId:string;state:string;deliveredAt:string};progress:Record<string,number>}
@@ -52,12 +52,15 @@ export function draftProblems(d: Draft, options: Options) {
   else if (d.date > today) add('date', 'Date cannot be in the future in Solomon Islands time.');
 
   function whole(field: string, value: string, label: string) {
-    if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) > 2147483647)
+    if (!/^\d+$/.test(value))
       add(field, label + ' needs a whole number of zero or more.');
+    else if (field === 'minutes' && Number(value) > 1440)
+      add(field, 'Visit duration cannot exceed 1,440 minutes.');
+    else if (Number(value) > 2147483647)
+      add(field, label + ' cannot exceed 2,147,483,647.');
   }
   if (d.entryType === 'visit' && d.minutes.trim()) {
     whole('minutes', d.minutes, 'Visit duration');
-    if (Number(d.minutes) > 1440) add('minutes', 'Visit duration cannot exceed 1,440 minutes.');
   }
   if (d.entryType === 'people_served') whole('count', d.count, 'People served');
   if (d.entryType === 'business_metrics') {
@@ -118,3 +121,15 @@ export function draftIssues(d: Draft, options: Options): string[] {
   return draftProblems(d, options).map(problem => problem.message);
 }
 export function metrics(d:Draft):CapturePayload['metrics']{return d.entryType==='visit'?{minutes:d.minutes.trim()?Number(d.minutes):null}:d.entryType==='people_served'?{count:Number(d.count),source:d.source}:d.entryType==='business_metrics'?{employees:Number(d.employees),paidMinutes:Number(d.paidMinutes),volunteerMinutes:Number(d.volunteerMinutes),revenue:d.revenue,donations:d.donations,grants:d.grants,currency:d.currency,month:d.month,basis:d.basis,source:d.source}:{};}
+
+// Group the saved version, not just its last send. A later local edit stays visible.
+export function recordGroup(record: FieldRecord, job: QueueJob | undefined, reviewStatus: string | undefined, hasConflict: boolean) {
+  if (record.conflictOf || hasConflict || reviewStatus === 'rejected' ||
+      job?.state === 'failed' || job?.state === 'blocked' || job?.state === 'conflict') return 'attention';
+  if (record.status === 'draft') return 'drafts';
+  if (job?.state === 'queued' || job?.state === 'syncing') return 'waiting';
+  if (job?.state === 'delivered' && job.delivery?.state === 'delivered' &&
+      job.receipt?.clientId === record.clientId && job.receipt.revisionId === job.delivery.revisionId &&
+      (!record.queuedOperationId || record.queuedOperationId === job.id)) return 'sent';
+  return 'attention';
+}

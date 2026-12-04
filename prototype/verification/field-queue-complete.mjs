@@ -72,3 +72,17 @@ for(const change of [
   {entryType:'story',note:'Example',metrics:{}},{noPeople:false,people:[]}
 ])assert.throws(()=>validateCapture({...visit,...change}),error=>error.status===422);
 console.log('PASS incomplete entries blocked in queue and server validation, optional visit note and photo omitted.');
+
+const {recordGroup}=await moduleFor('prototype/src/field/complete/model.ts');
+const sentRecord={...record,status:'queued',queuedOperationId:'op'};
+const confirmed={id:'op',state:'delivered',receipt:{clientId:record.clientId,revisionId:'1'},delivery:{state:'delivered',revisionId:'1'}};
+assert.equal(recordGroup(sentRecord,confirmed,'pending',false),'sent');
+assert.equal(recordGroup({...sentRecord,queuedOperationId:undefined},confirmed,'approved',false),'sent','Previously saved receipts remain available');
+assert.equal(recordGroup({...sentRecord,status:'draft'},confirmed,'approved',false),'drafts');
+assert.equal(recordGroup(sentRecord,confirmed,'rejected',false),'attention');
+assert.equal(recordGroup(sentRecord,confirmed,'pending',true),'attention');
+assert.equal(recordGroup({...sentRecord,conflictOf:'another'},confirmed,'pending',false),'attention');
+for(const changed of [{id:'earlier'},{receipt:undefined},{delivery:undefined},{delivery:{state:'delivered',revisionId:'2'}},{state:'failed'},{state:'blocked'},{state:'conflict'}])
+  assert.equal(recordGroup(sentRecord,{...confirmed,...changed},'pending',false),'attention');
+for(const state of ['queued','syncing'])assert.equal(recordGroup(sentRecord,{...confirmed,state},undefined,false),'waiting');
+console.log('PASS only confirmed current deliveries collapse. Draft changes, failures, conflicts and rejected entries stay visible.');

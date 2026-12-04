@@ -10,7 +10,7 @@ import { createAuthRouter } from './fixture-login.mjs';
 import { actorId, checkStaffSetup, createDatabase } from './database.mjs';
 import { inquiryCsvCell, registerInquiries } from './inquiries.mjs';
 import { registerEditor } from './editor.mjs';
-import { registerMeasurementTickers } from './measurement-tickers.mjs';
+import { initializeKpiSamples, registerMeasurementTickers } from './measurement-tickers.mjs';
 import { blankSection } from '../../prototype/src/editor/model.ts';
 
 test('a feature API uses restricted PostgreSQL CRUD with staff roles and CSRF', async (t) => {
@@ -334,8 +334,10 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.equal((await detail.json()).data.original.message, payload.message);
   const etag = detail.headers.get('etag');
   const viewer = (await (await request('GET', path, users.Viewer)).json()).data;
-  assert.equal(viewer.name, 'Restricted');
-  assert.equal(viewer.original, undefined);
+  assert.deepEqual(viewer, { id: receipt.id, name: payload.name, received: receipt.receivedAt,
+    confirmationStatus: null, responseRecordedAt: null });
+  const viewerList = await request('GET', '/inquiries?q=' + encodeURIComponent(payload.name), users.Viewer);
+  assert.deepEqual((await viewerList.json()).data.items, [viewer]);
   const list = await request('GET', '/inquiries?q=Synthetic&status=New&pillar=Education&type=university', users.Editor);
   assert.equal(list.status, 200, await list.clone().text());
   assert.ok((await list.json()).data.items.some(item => item.id === receipt.id));
@@ -401,7 +403,9 @@ test('Work With Us persists consented intake, audited status and archive through
     const change = await request('PATCH', refs[0], { ...users.Editor, 'if-match': current.headers.get('etag') }, { status });
     assert.equal(change.status, 200);
     assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 2, [status]: 1 });
-    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    const limited = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Viewer);
+    assert.equal((await limited.json()).data.items.length, 3, 'Viewer inbox does not expose private status through filtering');
+    const filtered = await request('GET', '/inquiries?status=' + encodeURIComponent(status), users.Admin);
     assert.deepEqual((await filtered.json()).data.items.map(row => '/inquiries/' + row.id), [refs[0]]);
   }
   for (const ref of refs) {
@@ -417,6 +421,48 @@ test('Work With Us persists consented intake, audited status and archive through
   assert.deepEqual((await summary(users.Viewer)).byStatus, { ...empty, New: 1 }, 'Business inquiries count in All new');
   const businessDetail = await request('GET', '/inquiries/' + businessRef, users.Editor);
   assert.equal((await businessDetail.json()).data.original.source, '#/businesses');
+  await t.test('one form saves all follow-up fields atomically and retries without duplicate append records', async () => {
+    const created = await request('POST', '/inquiries', { 'idempotency-key': randomBytes(20).toString('hex') },
+      { ...payload, name: 'Combined form fixture' });
+    assert.equal(created.status, 201);
+    const path = '/inquiries/' + (await created.json()).data.id;
+    const initial = await request('GET', path, users.Admin);
+    const version = initial.headers.get('etag');
+    const before = (await initial.json()).data;
+    const changes = { status: 'In conversation', ownerStaffId: staff.Admin.id, staffResponse: true,
+      note: { text: 'One reviewed follow-up' }, contact: { name: 'Fictional contact', email: 'combined@example.invalid', phone: '' } };
+    const headers = { ...users.Admin, 'if-match': version, 'idempotency-key': randomBytes(20).toString('hex') };
+    assert.equal((await request('PATCH', path, { ...headers, ...users.Viewer }, { changes })).status, 403);
+    assert.equal((await request('PATCH', path, headers, { changes: { ...changes, contact: { name: '' } } })).status, 422);
+    // Reject a syntactically valid owner after an earlier status change; no partial save may remain.
+    assert.equal((await request('PATCH', path, headers, { changes: { status: 'Closed', ownerStaffId: staff.Viewer.id } })).status, 422);
+    const unchanged = await request('GET', path, users.Admin);
+    assert.equal(unchanged.headers.get('etag'), version);
+    assert.deepEqual((await unchanged.json()).data, before);
+    const saved = await request('PATCH', path, headers, { changes });
+    assert.equal(saved.status, 200, await saved.clone().text());
+    const after = (await saved.json()).data;
+    assert.equal(after.status, 'In conversation');
+    assert.equal(after.ownerStaffId, staff.Admin.id);
+    assert.ok(after.responseRecordedAt);
+    assert.equal(after.notes.length, 1);
+    assert.equal(after.contacts.length, 1);
+    const retry = await request('PATCH', path, headers, { changes });
+    assert.equal(retry.status, 200);
+    assert.equal(retry.headers.get('etag'), saved.headers.get('etag'));
+    assert.deepEqual((await retry.json()).data, after);
+    assert.equal((await request('PATCH', path, { ...headers, 'idempotency-key': randomBytes(20).toString('hex') }, { changes })).status, 412);
+    assert.equal((await request('PATCH', path, headers, { changes: { status: 'Closed' } })).status, 409);
+    const fresh = (await (await request('GET', path, users.Admin)).json()).data;
+    assert.deepEqual(fresh, after);
+    const returned = await request('PATCH', path, { ...users.Admin, 'if-match': saved.headers.get('etag'),
+      'idempotency-key': randomBytes(20).toString('hex') },
+      { changes: { ownerStaffId: null, note: { text: 'Return to intake with context' } } });
+    assert.equal(returned.status, 200);
+    assert.equal((await returned.json()).data.ownerStaffId, null, 'explicit unassignment wins over automatic note claiming');
+    assert.equal((await request('DELETE', path, { ...users.Admin, 'if-match': returned.headers.get('etag') })).status, 204);
+  });
+
   await t.test('staff follow-up survives separate sessions, retries, contact restoration and archive', async () => {
     await checkFollowUp({ request, db, users, staff, ref: businessRef, original: payload.message });
   });
@@ -498,16 +544,17 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   };
   const contacted = await write('Editor', 'PATCH', '', { status: 'Contacted' });
   assert.equal(contacted.overdue, true, 'a status change does not record a response');
-  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 422);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Viewer.id }, 403);
   await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id, status: 'Closed' }, 422);
-  const assigned = await write('Admin', 'PATCH', '', { ownerStaffId: staff.Editor.id });
+  const assigned = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Editor.id });
   assert.equal(assigned.owner, staff.Editor.username);
   assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
   const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
   assert.ok((await list.json()).data.items.some(item => item.id === ref));
-  assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
-  const transferred = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
-  assert.equal(transferred.original, undefined, 'the transfer response masks inquiry detail');
+  await write('Editor', 'PATCH', '', { ownerStaffId: null }, 403);
+  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id }, 403);
+  assert.equal((await write('Admin', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Admin.id });
   assert.equal((await request('GET', path, users.Editor)).status, 404);
   const hidden = await request('GET', '/inquiries?q=' + ref, users.Editor);
   assert.deepEqual((await hidden.json()).data.items, []);
@@ -551,7 +598,8 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   await write('Admin', 'PATCH', link, { archived: false });
   assert.deepEqual((await read('Editor')).contacts, [person]);
   const viewer = await read('Viewer');
-  for (const field of ['contacts','notes','owners','history','ownerStaffId','original','responseRecordedAt']) assert.equal(viewer[field], undefined);
+  assert.deepEqual(Object.keys(viewer).sort(), ['confirmationStatus', 'id', 'name', 'received', 'responseRecordedAt']);
+  assert.equal(viewer.responseRecordedAt, null);
   const overdue = async () => (await (await request('GET', '/inquiries?overdue=true&q=' + ref, users.Editor)).json()).data.items;
   assert.equal((await overdue()).length, 1);
   await write('Viewer', 'PATCH', '', { staffResponse: true }, 403);
@@ -563,6 +611,7 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   assert.equal(response.overdue, false);
   assert.ok(Number.isFinite(Date.parse(response.responseRecordedAt)));
   assert.equal((await read('Admin')).responseRecordedAt, response.responseRecordedAt);
+  assert.equal((await read('Viewer')).responseRecordedAt, response.responseRecordedAt);
   assert.equal((await overdue()).length, 0);
   const replied = await request('GET', '/inquiries?q=' + ref, users.Editor);
   assert.equal((await replied.json()).data.items[0].responseRecordedAt, response.responseRecordedAt);
@@ -1000,4 +1049,57 @@ test('public tickers allow only selected verified gifts and an immutable delayed
     SELECT to_char(reporting_month, 'YYYY-MM') AS month, lower_bound AS "lowerBound"
     FROM src_course.public_ticker_inquiry_month WHERE reporting_month='2026-09-01'`);
   assert.deepEqual(row, result.inquiries);
+});
+
+
+test('private KPI sample charts read persistent database figures without changing operational totals', async t => {
+  const {db,request}=await inquiryFixture(t);
+  const headers={};
+  for (const role of ['Admin','Editor','Viewer']) {
+    const username='Kpi'+role+randomBytes(4).toString('hex'),password=randomBytes(24).toString('hex');
+    assert.equal((await createAccount(db.query,{username,password,role})).ok,true);
+    const response=await request('POST','/session/login',{}, {username,password});
+    assert.equal(response.status,200);
+    headers[role]={cookie:response.headers.get('set-cookie').split(';')[0]};
+  }
+  const endpoint='/metrics/kpi-sample';
+  assert.equal((await request('GET',endpoint)).status,401);
+  assert.equal((await request('GET',endpoint,headers.Editor)).status,403);
+  assert.equal((await request('GET',endpoint,headers.Viewer)).status,403);
+  assert.equal((await request('GET',endpoint,headers.Admin)).status,503);
+  const operational=async()=> (await db.query(`SELECT
+    (SELECT count(*)::int FROM src_course.inquiry) AS inquiries,
+    (SELECT count(*)::int FROM src_course.donation) AS donations,
+    (SELECT count(*)::int FROM src_course.expenditure_record) AS spending`)).rows[0];
+  const before=await operational();
+  await initializeKpiSamples(db);
+  await initializeKpiSamples(db);
+  const response=await request('GET',endpoint,headers.Admin);
+  assert.equal(response.status,200,await response.clone().text());
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  const snapshot=(await response.json()).data;
+  assert.equal(snapshot.sample,true);
+  assert.ok(Number.isFinite(Date.parse(snapshot.asOf)));
+  assert.equal(snapshot.monthly.length,6);
+  assert.equal(snapshot.monthly.at(-1).grossAmount,'12800');
+  assert.equal(snapshot.monthly.at(-1).projectedAmount,'13500');
+  assert.equal(Object.values(snapshot.inquirySummary.byStatus).reduce((a,b)=>a+b,0),150);
+  assert.equal(Number(snapshot.planning[0].monthlyCosts)-Number(snapshot.planning[0].reliableIncome),7000);
+  assert.equal(Number(snapshot.planning[0].unrestrictedCash)/7000,6);
+  assert.deepEqual(await operational(),before,'sample storage creates no inquiries, donations or expenses');
+  const {rows:[stored]}=await db.query(`SELECT p.content_page_id AS id,count(r.*)::int AS versions,
+    count(pub.*)::int AS publications FROM src_course.content_page p
+    JOIN src_course.content_revision r USING(content_page_id)
+    LEFT JOIN src_course.publication pub USING(content_revision_id)
+    WHERE p.slug='@staff/kpi-sample-v1' AND p.editor_key IS NULL GROUP BY p.content_page_id`);
+  assert.equal(stored.versions,1);
+  assert.equal(stored.publications,0,'the sample document is private and unpublished');
+  const changed={...snapshot,planning:[{...snapshot.planning[0],unrestrictedCash:'21000.00'}]};
+  await db.query(`INSERT INTO src_course.content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+    SELECT content_page_id,2,title,$2,author_account_id,now() FROM src_course.content_revision
+    WHERE content_page_id=$1 AND version_no=1`,[stored.id,JSON.stringify(changed)]);
+  await initializeKpiSamples(db);
+  const fresh=(await (await request('GET',endpoint,headers.Admin)).json()).data;
+  assert.equal(fresh.planning[0].unrestrictedCash,'21000.00','a new API read uses the stored figure, not a hardcoded response');
+  assert.equal(fresh.monthly[0].grossAmount,snapshot.monthly[0].grossAmount);
 });

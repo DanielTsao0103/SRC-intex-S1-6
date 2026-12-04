@@ -1,8 +1,26 @@
 # Decision register
 
+**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill). [Released after checks](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
+
+**Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
+
+**Confirmed decision · Daniel · December 4 UTC.** Release the five tested Field fixes in [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) through the existing main-to-AWS workflow. The separate [five-minute lock proposal](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains open and this release preserves the current lock behavior. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live).
+
+**Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
+
+## December 3 Mountain time · Live inquiry triage acceptance
+
+**Verified result.** The deployed staff app reports a configured provider with automatic processing enabled. Stored provider-backed initial and follow-up runs supersede the earlier activation blockers as runtime evidence. **Open interpretation.** The Briefing asks for a suggested owner. The implementation maps the category to a queue and leaves the named assignee to staff. Daniel and the team still need to decide whether to accept queue routing. The earlier direction to review accuracy, privacy terms, account ownership and budget remains open. [Audit and source](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
+
+**Daniel/team idea · deferred, not approved for implementation.** Reduce clutter in Records after sending. **Assistant proposal.** Keep drafts, queued or sending entries, failures, conflicts and newer local edits visible. Only when staff delivery is confirmed for the current version, move it to a collapsed **Sent (count)** section with a receipt and details. Show a clear confirmation with a link to the sent entry. Resurface entries needing corrections when staff feedback arrives. Preserve history and offline access. Delivery is separate from approval. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
+
 **Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+## Employee roles and invitation release
+
+**Confirmed direction from Seth.** Ship the employee roles, invitation layout and password controls using the existing website styles. Preserve stored role IDs and access outside inquiries. Editors can claim an unassigned inquiry through the existing note workflow or the Claim inquiry action. Admin controls reassignment. Staff-Viewer can see submitter name, receipt date and confirmation status, and reply status and date. [Work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles).
 
 ## Mobile menu release completed · December 4 UTC
 
@@ -17,6 +35,10 @@
 ## December 3 Mountain time · Mobile QA without deployment
 
 **Confirmed direction from Daniel.** QA and fix the mobile public site, especially the animated Home logo overlapping the dropdown; his correction excludes deployment. **Implementation choice:** raise the open menu's stacking context, retain closed-menu animation, and keep short-screen menu items scrollable without shrinking. Browser checks passed locally; review and release are separate. [Evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+## December 4 UTC · Image consent release
+
+**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release). [Deployment and verification](ai-work-log.md#2026-12-04t062638z-daniel-image-consent-live) completed with the synthetic upload on hold.
 
 ## December 4 UTC · Website photo reuse
 
@@ -1168,6 +1190,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Daniel/team idea.** Daniel suggested typing the project name and choosing Education, Basic human needs or Job creation. **Assistant implementation.** Keep the original dropdown and add a named project or business path. Create a missing active project or business on authenticated sync only. The UI discloses shared creation. Keep existing identities distinct and reject uncertain matches. No public release or assumed business metrics.
 
+
+## December 3 — Staff form save hierarchy
+
+**Confirmed decision, Daniel; CRM01/CRM02/CRM04.** Use one blue Save changes button at the bottom of the inquiry form. Save all pending fields together and use red outlined destructive actions across related staff screens. Keep archive confirmation, separate AI approval/sending, ownership rules and audit history. **Implementation choice.** Extend PATCH additively with a `changes` object, a whole-form idempotency receipt and atomic rollback. Explicit owner/status choices win over implicit note claiming. No schema migration. [Evidence and release limits](handoffs/2026-12-03-staff-form-save.md).
 ## December 3 Field review inbox
 
 **Confirmed decision from Daniel, FLD06.** Replace the Pending only / All entries filter with Pending, Approved, Needs correction and Published. Keep [immediate selection](#december-3-direct-field-review-selection). After a confirmed decision show the entry number and destination, reload the filtered queue and open the next entry. **Implementation choice.** Keep the required reason, independent review, consent verification and separate Admin release. Published follows the live release even when another version is under review. See [verification](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox).
@@ -1188,6 +1214,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
 
+
+## December 3 — Database-backed KPI demonstration
+
+**Confirmed decision, Daniel; ADM02 and team financial dashboard.** Show dummy KPI data from the database. Actual/projected funding share a line chart; net burn is a dollar total; runway uses months. Remove editable estimate inputs. This supersedes the manual scenario inputs on the KPI page. **Implementation choice.** Use one explicitly fictional, private and unpublished PostgreSQL CMS document, read by an Admin-only endpoint and seeded once at startup. Preserve real operational and public totals. No migration or grant change. [Data, calculations, tests and release limits](handoffs/2026-12-03-kpi-sample-charts.md).
 ## December 4 UTC — Website KPI controls
 
 **Daniel request · CMS01, PUB03 and PUB04.** Staff need automatic public numbers, manual changes and simpler admin navigation. **Implementation choice for review.** Store dated staff figures in versioned website content and show the underlying KPI separately in Admin. Selecting Automatic follows the current released data again. Preserve report calculations, withdrawal rules and private planning inputs. [Procedure and evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
@@ -1199,3 +1229,48 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## December 3 — Simple employee administration
 
 **Confirmed by Daniel.** Add work email and actual 2FA enrollment status to Employee accounts. Let an Admin edit employee usernames and set temporary passwords. Make Disable secondary and Delete red, requiring disable first while preserving past logs and interactions. Daniel explicitly excluded MFA rollout/enrollment during implementation. Passwords remain private; employee-selected passwords follow an administrator-set temporary password. The current website login name resolves to the existing immutable Cognito identity rather than replacing that employee. Implementation, migration, tests and release limits: [Employee account controls](handoffs/2026-12-03-employee-account-controls.md).
+
+**Verified result.** [Website numbers](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) replaces the old Manage public totals workflow for these figures. [Release verification](handoffs/2026-12-03-report-impact.md#homepage-numbers-release) supersedes the local-only status.
+
+## White admin sidebar — December 3 Mountain time
+
+**Confirmed decision from Daniel.** Transfer only the solid white sidebar presentation from the older local workspace. Keep all current live menu labels, destinations, grouping and role visibility. Other local admin improvements are outside this release. [Implementation and verification](handoffs/2026-12-03-white-admin-sidebar.md).
+
+
+## Current-schema ERD scope - 2026-12-04T06:13:27Z
+
+Confirmed Daniel direction: produce an accurate diagram of the installed RDS schema and keep production permissions unchanged. Migration 004 is stopped for this ERD task; proposed PR 129 tables are excluded. The [live RDS ERD](database/erd-2026-12-03/README.md) is a verified catalog snapshot, not authorization for DDL, IAM changes, deployment or employee actions.
+
+
+## December 3 — Professional admin usability refinement
+
+**Confirmed scope, Daniel.** Merge/deploy the staff forms and sample KPI charts, then use AI professional-role subagents to grade and refine the admin app. **Implementation choices.** Put one main Save at the end of editable fields; keep navigation, Copy/Preview and Sign-out secondary; use red for destructive photo confirmation. Preserve working drafts and active searches across normal tasks, lead Employees with its directory and hide unavailable role tools. Preserve authorization, audit, consent and explicit approval/send/publication rules. [Page scorecard and verification limits](handoffs/2026-12-03-admin-professional-review.md).
+## ERD connector style - 2026-12-04T06:34:20Z
+
+Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. The verified [live RDS ERD](database/erd-2026-12-03/README.md) preserves the installed schema and exact key mapping while using obstacle-aware orthogonal routes. This is a presentation decision with no schema or production changes.
+
+
+## Web app wording — December 3 Mountain time
+
+Confirmed Daniel direction to remove “prototype” from the browser title and app copy. The title uses SR&C, and any practice screens retain clear limitations. [Implementation and checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
+
+Daniel authorized deployment to the existing AWS environment. The recovery preserves the newer phone logo behavior and makes its media-query check safe in environments without that API. [Release recovery](ai-work-log.md#2026-12-04t065914z-daniel-wording-release-recovery).
+
+**Verified result.** The wording and compatibility fix shipped together to AWS. [Release verification](ai-work-log.md#2026-12-04t071357z-daniel-wording-live).
+
+## ERD second-cleanup presentation - 2026-12-04T06:46:52Z
+
+Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](database/erd-2026-12-03/README.md) keeps every physical table, column and FK from the verified snapshot, organizes tables into eight subject areas, and traces exact relationships on demand. Sharp horizontal/vertical spines avoid table interiors; white breaks distinguish crossings from junctions. This supersedes the earlier full-canvas positions/routing while retaining its source capture and scope. Supporting overview/reference exports retain their previous layout. No schema or production change is authorized by this presentation decision.
+
+
+## Website tab title — December 4 UTC
+
+**Confirmed Daniel direction.** Use the exact browser title “Solomon Rise and Care” on initial load and throughout website navigation. This supersedes the earlier page-heading/SR&C browser-title convention. [Implementation and verification](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
+## Impact map demonstration - 2026-12-04T07:26:36Z
+
+**Confirmed Daniel direction.** Add dummy map data stored in PostgreSQL to demonstrate concentrations of activity. This supersedes the earlier report-release exclusion of a sample import for this specific map fixture. **Implementation choice:** use one independently published CMS policy through existing restricted runtime privileges; request it only on the Impact map and label every report as fictional. Keep operational field, business, finance and verified public figures separate. Retire the fixture after any historical public province release, including withdrawal. [Handoff](handoffs/2026-12-04-impact-map-samples.md). No owner DDL or permission change is required.
+
+
+## Impact map release and card approval - 2026-12-04T08:04:57Z
+
+**Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.

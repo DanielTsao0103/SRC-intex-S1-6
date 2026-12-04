@@ -155,7 +155,17 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 - Daniel confirmed sitewide reuse of the existing SR&C website photos. Preserve the selected file and crop at publication. Keep withdrawal checks and permissions for new uploads. For direct editing, select the entire FAQ row or action without triggering its visitor behavior, constrain header drags and make cross-page moves explicit.
 
+- 2026-12-03 — Daniel wants one blue Save changes button at the bottom of an inquiry form, saving every pending field together. Archive actions must be red and visually secondary. Apply this hierarchy to related staff forms.
 - 2026-12-03 — Daniel rejected the Startups redesign in PR #116 and asked to refine the previous page. Start from Ivy’s PR #114, preserve its layout and copy, and compare the original and revised page at phone and desktop widths before release.
 - 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.
 
 - 2026-12-03 — Daniel requested simple employee administration: a smaller secondary Disable action, red Delete after disabling with history retained, username editing, private temporary-password changes, work emails and actual authenticator enrollment status. He excluded MFA rollout/enrollment from this task. Preserve immutable staff/provider IDs, retained interactions, Admin-only controls and touch targets. Native dialog inputs need explicit focus after showModal; React autoFocus may run while the dialog is still hidden.
+
+
+- 2026-12-03 — Daniel wants database-backed dummy KPI figures for demonstration: actual/projected funding as a line chart, net burn as dollars, runway in months, and no manually entered estimate fields. Clearly label samples and keep them separate from operational receipts, inquiries and public impact.
+- 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.
+
+- 2026-12-03 — Daniel selected only the solid white sidebar from the older local admin workspace. Preserve the current live navigation options and permissions; do not transfer the older workspace tools or other improvements with this style change.
+
+- 2026-12-03 — Daniel requested professional-role subagent reviews and per-page grades throughout admin refinement. Preserve draft text and active searches while simplifying the daily path; place the primary Save at the end of its editable form before optional tools. Keep navigation/Copy/Preview secondary and verify destructive styles against more-specific component CSS.
+- 2026-12-03 - Daniel wants ERD connectors drawn as straight horizontal/vertical segments with sharp 90-degree bends. Preserve every real relationship and route around table interiors when cleaning up diagram lines.

@@ -21,7 +21,7 @@ const profiles = {
     title: 'Your university project',
     questions: [
       field('team', 'Who would take part?', '12 students and an adviser'),
-      field('deliverable', 'What would the team produce?', 'A guide or prototype'),
+      field('deliverable', 'What would the team produce?', 'A guide or sample design'),
       field('academicDeadline', 'What deadlines should we plan around?', 'Term dates or final review'),
     ],
   },

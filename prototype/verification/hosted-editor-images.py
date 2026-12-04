@@ -36,7 +36,7 @@ def upload(page: Page, kind: str) -> str:
     picker.get_by_label('Credit or owner', exact=True).fill('SR&C' if logo else PHOTO_CREDIT)
     if not logo:
         picker.get_by_label('Location', exact=True).fill('Solomon Islands')
-    submit = picker.get_by_role('button', name='Upload and use', exact=True)
+    submit = picker.get_by_role('button', name='Upload and use' if logo else 'Send for review', exact=True)
     expect(submit).to_be_disabled()
     picker.get_by_role('checkbox').check()
     with page.expect_response('**/api/v1/pages/images') as reply:
@@ -79,6 +79,20 @@ def check(browser: Browser, origin: str) -> None:
     editor_url = page.url
     hero.click(position={'x': 20, 'y': 170})
     photo_id = upload(page, 'photo')
+    expect(button('Use QA Uepi')).to_have_count(0)
+    page.get_by_role('link', name='Image consent', exact=True).first.click()
+    page.locator('.pc-card').filter(has_text='QA Uepi').click()
+    page.get_by_label('Who can be identified?').select_option('none')
+    page.get_by_label('License or owner release reference').fill(PHOTO_CREDIT)
+    page.get_by_label('I checked the full photo').check()
+    page.get_by_label('I checked everyone').check()
+    expect(page.locator('.pc-dialog aside img')).to_have_js_property('complete', True)
+    button('Approve photo').click()
+    expect(page.locator('.pc-dialog')).to_have_count(0)
+    page.goto(editor_url)
+    decoded(hero, 'images/group-house.webp')
+    hero.click(position={'x': 20, 'y': 170})
+    button('Use QA Uepi').click()
     decoded(hero, '/api/v1/pages/images/' + photo_id)
     expect(hero).to_have_attribute('alt', PHOTO_ALT)
 

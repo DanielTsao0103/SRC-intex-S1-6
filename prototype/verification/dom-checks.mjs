@@ -32,7 +32,7 @@ async function set(id, value) {
 // Wait for the first React effect under concurrent suite load; keep the title contract below.
 for (let attempt = 0; attempt < 40 && !d.title; attempt++) await settle();
 assert.equal(d.activeElement, d.body, 'initial load preserves natural tab entry');
-assert.ok(d.title.includes(d.querySelector('h1').textContent));
+assert.equal(d.title, 'Solomon Rise and Care');
 assert.equal(d.querySelector('.logo').getAttribute('aria-label'), null);
 await click(button('Reset demo'));
 assert.equal(d.activeElement, d.querySelector('h1'), 'reset focuses heading');
@@ -45,9 +45,9 @@ const routes = ['/', '/about', '/work-with-us', '/volunteer', '/pillars/educatio
 for (const path of routes) {
   await route(path);
   assert.equal(d.querySelectorAll('h1').length, 1, path);
-  assert.ok(text().includes(path === '/admin' ? 'Inquiries, field reviews and website edits use practice data.' : 'Prototype — use test details only. Reset demo clears sample content and keeps accounts.'), path);
+  assert.ok(text().includes(path === '/admin' ? 'Inquiries, field reviews and website edits use practice data.' : 'Use test details only. Reset demo clears sample content and keeps accounts.'), path);
   assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
-  assert.ok(d.title.includes(d.querySelector('h1').textContent), `title: ${path}`);
+  assert.equal(d.title, 'Solomon Rise and Care', `title: ${path}`);
   for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));
   for (const element of ['header', 'nav', 'main', 'footer']) assert.ok(d.querySelector(element));
   for (const el of d.querySelectorAll('input:not([type="hidden"]),select,textarea')) assert.ok(el.labels.length, el.id);
@@ -120,8 +120,8 @@ assert.equal(d.activeElement.className, 'error-summary', 'repeated submit focuse
 console.log('PASS: type stays editable, organization individual toggle, university/funder conditions.');
 await route('/work-with-us');
 await click([...d.querySelectorAll('a')].find(el => el.hash === '#/inquiry?type=donor'));
-await click(button('Fill with sample data'));
-assert.ok(button('Fill with sample data').classList.contains('button-secondary'));
+await click(button('Autofill the entry'));
+assert.ok(button('Autofill the entry').classList.contains('button-secondary'));
 assert.equal(d.getElementById('email').value, 'demo.person@example.com');
 assert.equal(d.getElementById('newsletter').checked, false);
 await click(button('Preview demo confirmation'));
@@ -145,7 +145,7 @@ assert.deepEqual(calls.filter(args => !(typeof args[0] === 'string' && (args[0] 
 console.log('PASS: fake sample, invalid email, explicit consent gate, optional newsletter, done receipt, zero fetch/XHR calls in DOM simulation.');
 w.history.back(); await settle(); await settle();
 assert.ok(d.querySelector('form')); assert.equal(d.getElementById('name').value, '');
-await click(button('Fill with sample data')); await click(button('Reset demo'));
+await click(button('Autofill the entry')); await click(button('Reset demo'));
 assert.equal(w.location.hash, '#/inquiry');
 for (const id of ['type', 'name', 'email', 'message']) assert.equal(d.getElementById(id).value, '');
 assert.ok(!d.querySelector('.error-summary')); assert.equal(d.getElementById('consent').checked, false);

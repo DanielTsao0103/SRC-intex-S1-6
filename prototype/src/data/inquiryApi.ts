@@ -10,7 +10,12 @@ export const secureInquiries = () => window.location.protocol === 'https:';
 export const liveInquiryApi = () => createInquiryApi(createApiClient({ origin: window.location.origin, csrfToken: currentCsrfToken }));
 
 export interface ContactDetails { name: string; email: string; phone: string }
+export interface InquiryFormChanges {
+  status?: InquiryStatus; ownerStaffId?: string | null; staffResponse?: true;
+  note?: { text: string }; contact?: ContactDetails;
+}
 export type InquiryChange =
+  | { kind: 'form'; body: InquiryFormChanges; key: string }
   | { kind: 'status'; status: InquiryStatus }
   | { kind: 'response' }
   | { kind: 'owner'; ownerStaffId: string | null }
@@ -28,6 +33,8 @@ export interface StaffInquiry extends RelatedInquiry {
   messages?: { kind: string; status: string }[];
   related?: { total: number; items: RelatedInquiry[] };
   responseRecordedAt?: string | null;
+  limited?: boolean;
+  confirmationStatus?: string | null;
   owners?: { id: string; name: string }[]; ownerStaffId?: string | null; hasOwner?: boolean;
   notes?: { number: number; actor: string; at: string; text: string }[];
   contacts?: (ContactDetails & { id: string; archived: boolean })[];
@@ -39,6 +46,16 @@ function isInquiryReference(value: unknown): value is RelatedInquiry {
     typeof value.received === 'string' && Number.isFinite(Date.parse(value.received));
 }
 function decodeItem(value: unknown): StaffInquiry {
+  if (isRecord(value) && Object.hasOwn(value, 'confirmationStatus') && !Object.hasOwn(value, 'type')) {
+    const { id, name, received, confirmationStatus, responseRecordedAt } = value;
+    if (typeof id !== 'string' || typeof name !== 'string' || typeof received !== 'string' || !Number.isFinite(Date.parse(received)) ||
+        !(confirmationStatus === null || typeof confirmationStatus === 'string') ||
+        !(responseRecordedAt === null || (typeof responseRecordedAt === 'string' && Number.isFinite(Date.parse(responseRecordedAt))))) {
+      throw new Error('Invalid inquiry summary.');
+    }
+    return { id, name, received, confirmationStatus, responseRecordedAt, limited: true,
+      type: 'other', status: 'New', archived: false, owner: '', overdue: false, pillars: [] };
+  }
   if (!isRecord(value) || !isInquiryReference(value) || typeof value.name !== 'string' || typeof value.owner !== 'string' ||
       typeof value.overdue !== 'boolean' || !Array.isArray(value.pillars) ||
       !value.pillars.every(pillar => typeof pillar === 'string')) throw new Error('Invalid inquiry record.');
@@ -121,6 +138,9 @@ export function createInquiryApi(client: ApiClient) {
     update(id: string, change: InquiryChange, etag: string) {
       const path = `/api/v1/inquiries/${id}`;
       const shared = { etag, decode: decodeItem };
+      if (change.kind === 'form') {
+        return client.request({ ...shared, path, method: 'PATCH', body: { changes: change.body }, idempotencyKey: change.key });
+      }
       if (change.kind === 'contacts' || change.kind === 'notes') {
         return client.request({ ...shared, path: `${path}/${change.kind}`, method: 'POST',
           body: change.body, idempotencyKey: change.key });

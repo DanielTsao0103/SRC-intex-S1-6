@@ -83,7 +83,7 @@ export function VisualEditor() {
       <>
         <Title>Website editor</Title>
         <p>
-          Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a>
+          Private website drafts are available to Admin and Staff-Editor. <a href="#/">View the public website</a>
         </p>
       </>
     );
@@ -1692,7 +1692,7 @@ function EditorCanvas() {
           <p className="editor-hint editor-session-note">
             {hostedEditor
               ? 'Save draft keeps changes private. Publish updates the live page.'
-              : 'Session-only prototype. Reload or Reset erases edits. Publishing changes this local preview, not GitHub or the live website.'}
+              : 'Edits stay in this session. Reload or Reset erases edits. Publishing changes this local preview, not GitHub or the live website.'}
           </p>
           </>}
         </aside>

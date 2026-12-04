@@ -303,6 +303,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - Daniel request, December 3 Mountain time · [Website numbers in Admin](../handoffs/2026-12-03-report-impact.md#website-numbers-in-admin). Choose automatic KPI updates or a dated, sourced public figure for each headline. Preserve the calculated KPI, field evidence and private financial data. Local implementation verified with synthetic data.
   - Daniel/team refinement, December 3. Edit whole FAQ and social controls, constrain header placement, move links explicitly between drafts and preserve the selected photo when cropping or publishing. [Decision and local checks](../ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
 - CONS01 | W·P0 | PRD §5 | Each media/story record links each depicted person's consent: giver, date, scope. Children need guardian consent. Withdrawal unpublishes and removes access, including cached and object-storage copies.
+  - Daniel/team clarification, Dec 3. [Website photo review](../handoffs/2026-12-04-photo-screening.md) records each adult’s consent and each child’s assent plus guardian permission. Fictional examples cannot authorize use. External cache and distributed copy removal remain operational checks.
 - ROLE-01 | W/AP | PRD §6 | Proposed matrix (Admin / Editor / Viewer):
   - View dashboard: Y / Y / read-only, restricted fields.
   - Create assigned field entries: Y / Y / N.
@@ -351,6 +352,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 ## H. AI and university board
 
 - AI01 | W | PRD §5 | Triage suggests type, pillar, likely value, spam flag, owner and rationale. Staff can override; overrides are logged.
+  - December 3 Mountain time verification: real automatic and staff-triggered AWS runs, saved correction history and internal approval. Suggestions name a queue only. AIA-05 has a historical 30-case run on prompt v1. Current v3 and likely-value accuracy remain unverified. [Audit](../ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
 - AI02 | W | PRD §5 | Editable first-reply draft with an explicit approve/send action.
 - AI03 | W | PRD §5 | Donor-update draft from approved entries for a selected period, linking every figure to its source. Deferrals must be recorded. §3 calls this the "AI newsletter workflow".
 - AIA-01 | W/AP | PRD §5 | Human approval before any AI output leaves SR&C.

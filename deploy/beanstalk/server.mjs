@@ -9,14 +9,17 @@ import { mountCognitoStaffRoutes, readStaffAuthConfig } from './cognito-staff.mj
 import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
 import { createStaffAccountControls, createStaffIdentityDirectory } from './staff-accounts.mjs';
+
+import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { initializeNumbers } from './site-numbers.mjs';
+import { initializeImpactSamples } from './impact-samples.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerAi } from './ai.mjs';
-import { registerMeasurementTickers } from './measurement-tickers.mjs';
+import { initializeKpiSamples, registerMeasurementTickers } from './measurement-tickers.mjs';
 import { registerStartups } from './startups.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
 
@@ -125,6 +128,8 @@ if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
   await initializeNumbers(database);
+  await initializeKpiSamples(database);
+  await initializeImpactSamples(database);
   const mail = await readyMail(database.query, configuredMail());
   const staffAccounts = cognito?.inApp ? createStaffAccountControls({ database, config: cognito,
     directory: createStaffIdentityDirectory({ config: cognito }) }) : null;
@@ -156,6 +161,7 @@ if (database) {
 app.use('/api', (_req, res) => res.status(404).json({ status: 'not_found' }));
 registerWebsiteEntry(app, readFileSync(new URL('./dist/index.html', import.meta.url)));
 registerFieldAssets(app, fileURLToPath(new URL('./dist/field/assets/', import.meta.url)));
+protectBundledPhotos(app, database);
 app.use(compressedBuildFiles(fileURLToPath(new URL('./dist/', import.meta.url))));
 app.use(express.static(fileURLToPath(new URL('./dist/', import.meta.url))));
 

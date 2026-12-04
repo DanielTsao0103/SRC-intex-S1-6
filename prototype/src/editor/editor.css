@@ -38,7 +38,7 @@
 .admin-editor-invitation p { font-size:14px; color:#c4d1e4; }
 .admin-editor-invitation .eyebrow { font-size:10px; letter-spacing:.12em; margin-bottom:22px; }
 .admin-editor-invitation .cta-link { font-size:13px; background:#fff; color:#183352; padding:10px 16px; border-radius:7px; text-decoration:none; }
-.admin-mini-preview { display:flex; flex-direction:column; justify-content:space-between; gap:28px; padding:24px; min-height:235px; border:5px solid #ffffff2b; border-radius:14px; background:linear-gradient(#173c6255,#173c6277),url('../../public/images/island-coast.webp') center/cover; transform:rotate(-3deg) translateY(12px); box-shadow:0 12px 30px #0003; }
+.admin-mini-preview { display:flex; flex-direction:column; justify-content:space-between; gap:28px; padding:24px; min-height:235px; border:5px solid #ffffff2b; border-radius:14px; background:linear-gradient(#173c6255,#173c6277),#30698d; transform:rotate(-3deg) translateY(12px); box-shadow:0 12px 30px #0003; }
 .admin-mini-preview > span { font-size:18px; font-weight:700; }
 .admin-mini-preview strong { font-size:30px; letter-spacing:-.04em; line-height:1.1; }
 .admin-mini-preview i { font-style:normal; font-size:10px; }

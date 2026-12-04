@@ -2906,6 +2906,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 **Limits and recovery.** Editing, moving a link between two pages, publishing each draft and withdrawing a pillar file used disposable PostgreSQL and synthetic content. The deployed Home draft was left private. Physical phones and a new staff publication on production were outside this check. If rollback is needed, inspect revisions using new header or crop fields before restoring the previous healthy version `gh-217a7db4ff66484b18567e28d8ee0d65b6b7a66f-47257109084-1`. Earlier validators may reject newer document fields. Keep revisions and withdrawal records intact.
 
+## 2026-12-04T03:28:57Z-daniel-photo-screening
+
+**Daniel / Codex · daniel/admin-photo-screening · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel requested one upload, screening and consent workflow for groups with examples on every photo. [Decision](decisions.md) and [requirement](prototype/requirements-inventory.md) distinguish the reported blanket permission from individual releases. The team must confirm local safeguarding and legal requirements.
+
+**Implementation.** Local commit `3e95681` integrates the [source register](handoffs/2026-12-03-website-photo-register.md) with the gallery, PhotoRelease, shared photoConsent rules, private Beanstalk revisions, editor publication checks and Field evidence. Examples are view-only and isolated to prevent accidental approval. See the [API](backend/api-contract.md) and [walkthrough, tests and pending card text](handoffs/2026-12-04-photo-screening.md).
+
+**Verified result.** PostgreSQL 16, 38 backend checks, 30 frontend suites, 20 example previews, two-guardian save and reload, mobile layout, publication and source withdrawal passed locally. [Status](status.md) remains local and unsynced. Daniel and the team own review, deployment, hosted verification and external cache removal. Automatic approval review blocked the Trello save.
+
 ## 2026-12-04T03:30:29Z-seth-public-photo-credits-and-admin-register
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
@@ -2972,6 +2980,16 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** The [release handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release) records the exact Beanstalk and rollback versions, two healthy AWS checks, three matching public responses, anonymous access denial and live Admin readback for Original submission and reply dates. Updated [status](status.md#december-3--staff-inquiry-workflow) and the [decision](decisions.md#december-3--staff-inquiry-workflow). Note and reply mutations and Editor access were covered by clean-runner fixtures. No production record was modified during the live check. No release blocker remains.
 
+
+## 2026-12-04T04:41:30Z-daniel-staff-form-save
+
+**Daniel Tsao · OpenAI Codex · daniel/staff-form-save.** Confirmed request: replace field-by-field inquiry updates with one bottom blue Save changes button, make Archive red and apply the pattern to related pages. Based on fresh origin/main `04f330e`; other local checkouts were read only and not changed.
+
+**Implemented locally.** Inquiry UI/API and transactional endpoint, shared destructive styles, related employee/startup/page actions and primary donation save. Added full-form PostgreSQL regression and loopback browser check; updated existing inquiry browser selectors. [Decision](decisions.md#december-3--staff-form-save-hierarchy), [API contract](backend/api-contract.md#december-3-staff-inquiry-form-save), [current status](status.md) and [handoff](handoffs/2026-12-03-staff-form-save.md).
+
+**Verified.** TypeScript, all 30 frontend suites on the final patch, 13 PostgreSQL tests on a fresh temporary database including atomic rollback/idempotency and explicit unassignment, and Chromium at 1280/320 pixels including HTTP 503 recovery and persisted fields. The final frontend rerun passed all 30 suites. Reusing the already populated disposable database first caused expected fixture-baseline failures; reinstalling only that disposable database restored a clean 13/13 pass. No real data or live writes.
+
+**Review handoff.** Commit `474151d` is pushed in [PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118). The GitHub connector returned 403 for PR creation; the configured GitHub CLI created it successfully. **Remaining.** Implementation pending review/deployment; no AWS or migration change. Automatic approval review rejected reading the private Trello card because trusted request scope did not explicitly include it; no board mutation. Exact pending update and ownership recheck are in the handoff. Daniel/team owns review and hosted acceptance.
 ## 2026-12-04T04:33:00Z-daniel-field-inbox
 
 **Confirmed decision.** Daniel asked Codex on `codex/field-review-inbox` to make both decisions visibly effective, organize work into four tabs and advance without a manual refresh. The old controls silently disabled on an empty reason, placed feedback below the article and refreshed only the detail. [Decision](decisions.md#december-3-field-review-inbox) · [Status](status.md#december-3-field-review-inbox).
@@ -3075,6 +3093,16 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
 
 
+
+## 2026-12-04T05:48:00Z-daniel-kpi-sample-charts
+
+**Daniel Tsao · OpenAI Codex · daniel/kpi-sample-charts.** Confirmed request: dummy database figures for populated KPI charts, actual/projected funding as a line chart, dollar net burn, runway in months and removal of estimate-entry fields. Started from fresh main `a989ab2`; the prior staff-save branch and PR remain separate.
+
+**Implemented locally.** Private unpublished PostgreSQL sample document, idempotent startup initializer, protected sample endpoint, populated sample inquiry charts without operational drill links, responsive funding line chart with keyboard/table access, and derived burn/runway without manual inputs. Updated KPI and inquiry browser checks and added a persistent-source PostgreSQL regression. [Status](status.md), [decision](decisions.md#december-3--database-backed-kpi-demonstration), [contract](backend/api-contract.md#december-3-kpi-demonstration-snapshot) and [handoff](handoffs/2026-12-03-kpi-sample-charts.md).
+
+**Verified results.** TypeScript, 31 frontend suites on the final patch, all 13 CRUD checks on a fresh disposable PostgreSQL 18 database, and Chromium at 1440/390/320 CSS pixels. The database test changed a saved amount and read it back through the API, verified repeated initialization preserved it and checked that sample storage changed no operational financial/inquiry counts or publications. Final responsive frontend/browser rerun passed. No schema migration, production data access, outgoing message or AWS operation.
+
+**Review handoff.** Commit `5101510` is pushed in [PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125). **Remaining.** Review and deployment plus hosted/human acceptance. The earlier private-card approval block still prevents Trello sync; no retry or mutation, exact pending update in the handoff. Daniel/team owns review and live acceptance.
 ## 2026-12-04T05:45:15Z-daniel-field-android-3ab
 
 **Daniel’s test report · Codex · main.** Daniel confirmed 3A passed and all 3B cases behaved as expected except the misleading whole-number message for `999999999999`. The value was rejected. No independent reproduction or maximum confirmed. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
@@ -3129,6 +3157,19 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Pending release.** Owner migration 004 and exact scoped provider permission precede deployment; PR/CI, release and authenticated hosted read-only checks remain with Daniel/Codex. User enrollment and MFA rollout are outside scope. No Product Owner acceptance is claimed.
 
+## 2026-12-04T06:06:48Z-seth-release-employee-roles
+
+- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
+- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
+- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+- **Verified production release.** [PR #131](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/131) merged as 9317d3e289fb3ca2d2d36b2482da2006dc9b6481. [GitHub Actions run 47281375620](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47281375620) verified Beanstalk version gh-9eeca6badc817926830bdc0d85e35278d3f0f6f1-47281375620-1, database readiness and staff setup. The public website served the new role label, invitation layout and Viewer receipt screen code. Signed-out inquiry access returned HTTP 401.
+
+## 2026-12-04T05:57:59Z-daniel-image-consent-release
+
+**Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
+
+**Verified result before release.** Reapplied the gallery, private revision storage and publication checks on top of the merged register and current Startups code. Retained public credit checks and added a pending-upload rejection to Startups. The existing 107 migration is unchanged. Local PostgreSQL passed all 42 feature checks. The pre-release environment was Ready and Green on `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. None of the 14 published page responses or the Startups feed referenced a staff photo upload. GitHub checks, AWS rollout and authenticated readback follow separately.
+
 ## 2026-12-04T05:59:24Z-daniel-field-android-4
 
 **Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
@@ -3143,3 +3184,238 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Confirmed direction from Daniel · Codex · daniel/employee-account-controls.** Daniel declined the exact proposed Cognito runtime permission change and clarified he needs an ERD accurate to the existing database. Keep production permissions unchanged. PR #129 remains an undeployed draft; no owner migration or employee changes occurred. All four [CI jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47278355108) passed at b10c66a, and the final integrated native browser test passed. [Final scope](handoffs/2026-12-03-employee-account-controls.md#daniels-final-direction-current-database-erd-only). The authorized ERD coordination was explicitly told not to apply 004 and to exclude unapplied tables. The live diagram's 132 table nodes, 805 field definitions and 235 FK edges were independently compared with the captured RDS metadata and matched exactly. This supersedes the pending-approval assumption; no further IAM retry or staff release is authorized by this task.
 
 **Trello scope sync.** Daniel's employee-controls card was returned to Sprint Backlog with the deferred/no-deployment decision and PR link; the saved description, ownership and list were verified after reload.
+
+## 2026-12-04T06:05:07Z-daniel-field-android-6
+
+**Daniel’s report · Codex · main.** Android Test 6 passed. One completed test entry queued offline without affecting other drafts. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun or delivery claim. **Assistant proposal.** Daniel to compare the pending count and entry after closing and reopening offline, without queueing again. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:09Z-daniel-field-android-7
+
+**Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:43Z-daniel-white-admin-sidebar
+
+**Confirmed request · Daniel Tsao / Codex · daniel/white-admin-sidebar.** Apply only the solid white local sidebar style while retaining the current live navigation options. The application diff is confined to `prototype/src/routes/admin/workspace.css`; navigation, permissions and public pages remain unchanged. [Handoff](handoffs/2026-12-03-white-admin-sidebar.md).
+
+**Verified locally.** All 31 existing verification suites passed. Browser checks confirmed the white desktop rail and the phone menu opening and closing after navigation without horizontal overflow. Production rebuild and release checks are pending. No production data writes or schema changes. Next: complete the PR gates and existing AWS release, then verify the deployed CSS and readiness.
+
+## 2026-12-04T06:08:31Z-daniel-field-android-8
+
+**Daniel’s report · Codex · main.** Android Test 8 automatic delivery passed as reported. All offline-queued entries sent on reconnect. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to compare each submitted version with Staff review for duplicates, completeness and absence of draft-only entries. No production records inspected or changed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:00:00Z-ivy-logo-fill
+
+**Confirmed request.** Ivy asked, on branch `ivy/mobile-header-space`, for white inside the hibiscus letters instead of see-through on every page, then for the white footer logo with no background. Claude (Sonnet 5.5, Claude Code) made the change.
+
+**Finding.** The live header logo is an uploaded copy of the solid-icon file whose SR&C letters are cut out, so the page behind the header showed through. The hero logo (`brand/src-logo.png`) already has white letters. The footer upload is the plain flower with the wordmark, so it has no letter cut-outs.
+
+**Change.** `prototype/src/components/filledLogo.ts` fills enclosed cut-outs larger than 0.15% of the image with white at runtime, caching the result; `Layout.tsx` uses it for the header and footer logos, so it also covers later uploads. `sitePictures.css` renders the footer logo all white (`brightness(0) invert(1)`) at 220 px with no box. No database or uploaded file changed.
+
+**Verified locally.** TypeScript and `npm run verify` passed before the footer style; build and TypeScript passed after it. The fill was rendered on the solid-icon and full-logo files over navy in a test browser. Not yet checked on the live site, which needs a deploy.
+
+**Next.** Push to main to deploy, then check the header on a gradient section and the footer on the live site.
+
+## 2026-12-04T06:10:04Z-daniel-field-android-9
+
+**Daniel’s report · Codex · main.** Test 9 confirmed staff-side arrival. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel asked to consider hiding sent records and defer implementation. [Proposal](decisions.md) keeps receipts available while protecting the newer edits distinguished in SavedRecordCard.tsx. Revisit after testing with Daniel. Documentation only. Checked diff and links. No production data inspected or changed.
+
+
+## 2026-12-04T06:13:27Z - daniel - live-rds-erd
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Branch / commit: documentation-only addition to refreshed main; no application release.
+- Request: regenerate an accurate ERD from the currently installed Amazon RDS database; preserve production permissions and the existing CloudShell home.
+- Classification: Verified result; confirmed read-only task boundary.
+- Result: [live RDS ERD](database/erd-2026-12-03/README.md) captured from intex-db/intex PostgreSQL 18.3 at 2026-12-04T05:57:13.414287Z: 132 tables, 805 columns, 235 FKs (src_course 127/776/232; staff_auth 4/26/3; public 1/3/0).
+- Evidence: read-only repeatable-read PostgreSQL catalog query over hostname-verified TLS; source metadata gzip SHA-256 4d51c209bda5f36cee9f8dca3e0771e7389490c4bcf93f2c5bc1400e7d82c0a4. No record values or credentials are in the artifacts.
+- Files: complete searchable ERD, vector full/overview PDFs, readable 70-page reference, DBML/Mermaid/SVG, relationship register, schema model and verification receipt.
+- Checks: exact SVG coverage of 132 nodes/235 edges; all 805 fields and 235 references covered; FK types/unique targets; PDF names/page bounds; zero table-box overlaps; sample rendered pages; native-browser table selection, focus and zoom. Live application columns match main a989ab2 catalog through 107, excluding unapplied 108.
+- Limits: snapshot at the stated time, not a normalization certification or course-upload/PO-acceptance claim. Conditional trigger/business rules remain in owning SQL.
+- Staff controls: PR 129 tables staff_account_archive/staff_account_event were absent. Daniel stopped migration 004 for this task and selected unchanged production permissions. No owner migration, snapshot, grant, IAM change or employee action was performed; PR remains draft.
+- Backlog: Daniel-owned [live ERD card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) saved, reloaded and verified in Done. Drew's accepted ERD card was not changed.
+- Access: CloudShell credential-provider failure was worked around with the existing managed app login in a protected prompt. The original shell home was not reset. Attempted creation of a second environment was denied; no new environment exists.
+- Next: use the complete PDF/viewer for the current schema; refresh after any later owner-approved migration.
+
+## 2026-12-04T06:13:41Z-daniel-homepage-numbers-live
+
+**Verified result · Daniel Tsao / Codex · daniel/website-kpi-release-record.** Completed the [requested main and AWS release](#2026-12-04t055458z-daniel-homepage-numbers-release). [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) merged as `c2383d3`. [AWS run 47277867063](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277867063) passed all five jobs. Updated the [staff procedure and release receipt](handoffs/2026-12-03-report-impact.md#homepage-numbers-release), [status](status.md#december-4-utc--website-kpi-controls) and [decision](decisions.md#december-4-utc--website-kpi-controls).
+
+**Evidence and limits.** The live homepage and signed-in Admin agreed on 977, 450+ and 110. All six related previews worked. Kept the public figures intact by testing publication and restoration locally. Two requests timed out during rotation. The final build matched the package and passed consecutive Green checks. Daniel can publish future approved changes in Website numbers.
+
+## 2026-12-04T06:17:21Z-daniel-field-android-polish
+
+**Confirmed decision · Daniel · Codex · codex/field-android-polish.** Apply the five small fixes deferred during Android testing. [Decisions](decisions.md) · [Status](status.md) · [Guide](field-app-guide.md) · [Acceptance](backend/field-acceptance.md).
+
+**Implementation.** Field EntryForm, Workspace, model, SavedRecordCard, ReviewWorkspace and shared Field styles now retain input focus and note whitespace, distinguish the existing 2,147,483,647 count ceiling, confirm explicit saves on Records and group delivered records behind Sent. Optional local queued operation ID guards against an older receipt. No server schema, delivery payload or login change.
+
+**Verified result.** Production build and five Field verification scripts (login browser, queue, update, recovery and native) passed on local fixtures. The recovery test simulated storage failure, confirmed the edit stayed open and freed simulated storage before unlocking because catalog refresh also writes locally. The ten-photo run exercised interrupted delivery and independent staff review. A separate combined browser run with the pending [lock change](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) passed. Scoped Lighthouse used the empty public results state and added a saved-draft snapshot. Staff review scored 98 for heading order, other views 100. No live writes, physical Android rerun or deployment. Team review and Daniel’s phone retest remain open.
+
+## 2026-12-04T06:21:58Z-daniel-live-ai-triage-audit
+
+**Request and scope.** Daniel asked Codex to verify the connected AWS app against the Briefing and distinguish real model runs from fixtures. Audited on `codex/live-ai-triage-audit` from main `27200ce`. Used the signed-in Admin browser and one existing, explicitly synthetic mentoring inquiry. The test added one provider-backed triage draft, one correction with a QA reason and one internal approval. No new inquiry or email was sent, and no app, configuration, role or database schema changed.
+
+**Verified live.** AWS readiness returned HTTP 200. The authenticated AI history reported configured and automatic processing enabled. It showed two completed automatic Claude Haiku 5.5 triage runs through OpenRouter/Google for the original inquiry and the follow-up. The latter recorded USD 0.0002304. The staff-triggered run recorded USD 0.0002352 and returned Volunteer/Mentor, Education, medium fit, spam unchecked, a rationale and the volunteers queue. Changed fit to unknown to exercise the override. Reload showed the saved field and the correction reason. Approved only the synthetic triage, then read back the current approved result and `requiresReview: false`. A separate automatic reply draft was ready with unanswered questions blocking approval. The earlier reply run on that inquiry was marked `source_changed` after the extra form. A fresh public intake and a positive spam classification were outside this live test.
+
+**Original Briefing and open acceptance.** [Briefing](sources/2026-12-01/brief.txt#L77) asks for type, pillar, likely value, spam, an owner suggestion, logged overrides, 30 realistic cases, monthly cost and outage behavior. [Provider code](../deploy/beanstalk/ai-provider.mjs) sends fixed selections and boolean signals, excludes raw beneficiary/contact data and photos, and requests structured zero-retention routing. The [service](../deploy/beanstalk/ai.mjs) maps categories to queues and stores old/new override values, actor, timestamp and reason. Staff assign an actual owner. Manual review is available and [automatic work](../deploy/beanstalk/ai-intake.mjs) retries with a limit. The [existing 30-case report](verification/ai-private-signals-2026-12-03.json) scored 21/30 full matches on type, pillar, spam and queue under prompt v1. It did not score likely value, suggest a person or measure production override rates. Current prompt v3 has no verified 30-case report in the reviewed sources. Individual request costs and a request cap do not establish monthly spend.
+
+**Other verification and next ownership.** Four backend AI unit checks and two frontend AI interaction checks passed locally with fixtures. The [most recent successful release run inspected](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47279070588) passed the PostgreSQL and deployment jobs. No provider outage was induced. Drew/team owns a current 30-case live-provider evaluation with predefined labels including likely value and positive spam cases, plus cost/override reporting. Daniel/team owns accepting queue routing or specifying named-owner suggestions. Updated [status](status.md), [decisions](decisions.md#december-3-mountain-time--live-inquiry-triage-acceptance) and the [requirements inventory](prototype/requirements-inventory.md#h-ai-and-university-board).
+
+## 2026-12-04T06:26:38Z-daniel-image-consent-live
+
+**Daniel / Codex · daniel/consent-release-receipt · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized GitHub publication, AWS release and a live database save check. [PR 127](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/127) merged as `8d4037e`. [AWS run 47279617277](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47279617277) deployed the containing revision `e85b520` to intex-web. No new migration. Stable health, database and staff checks passed. See [status](status.md#image-consent-review-and-uploads), [decision](decisions.md#december-4-utc--image-consent-release) and [live verification](handoffs/2026-12-04-photo-screening.md#live-verification).
+
+**Verified result.** The authenticated gallery loaded 26 existing photos. An Admin uploaded a synthetic pixel and saved a held review with two fictional children and two independent guardian responses. After a full reload and refresh, search by the second guardian’s reference returned exactly one match. Both responses, evidence, notes and version 1 came back from the private PostgreSQL read path. The test remains on hold and unpublished. No existing consent changed. Confirmation used the connected application. Direct SQL verification was confined to disposable PostgreSQL. SR&C retains responsibility for actual releases, safeguarding review and distribution outside the site.
+
+## 2026-12-04T06:30:00Z-ivy-logo-transparent-swap
+
+**Confirmed request.** Ivy sent a version of the hibiscus logo on a white page and asked for the outer white to be removed with the white SR&C letters kept, then used in place of the current one. Claude (Sonnet 5.5, Claude Code) made the change on `ivy/mobile-header-space`.
+
+**Change.** `prototype/public/brand/src-logo.png` is replaced by her artwork with the outside background made transparent, trimmed, 512 px square and reduced to 26 KB (was 83 KB). It is the hero logo icon and the default header symbol. The uploaded header and footer logos in the database are unchanged and still go through the white fill from [the earlier entry](#2026-12-04t060000z-ivy-logo-fill).
+
+**Verified locally.** The result was rendered over navy and over light blue and showed no white fringe. Build run before commit. Not yet checked on the live site.
+
+**Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.
+
+## 2026-12-04T06:50:00Z-ivy-footer-white-logo-file
+
+**Confirmed request.** Ivy supplied the all-white Solomon Rise and Care logo on black, said the footer rendering was bad, and asked for the black removed and that exact artwork used.
+
+**Change.** `prototype/public/brand/src-footer-logo-white.png` is her artwork with the black turned into transparency (900 px wide, 67 KB). `Layout.tsx` now always shows this file in the footer instead of the uploaded footer logo, and `sitePictures.css` no longer applies the white filter. This supersedes the footer filter in [the earlier entry](#2026-12-04t060000z-ivy-logo-fill); the header fill is unchanged. The footer logo slot in Site settings no longer changes the footer.
+
+**Verified locally.** Built site rendered at 1280 px: the logo sits on the navy with no box and no black. Not yet checked on the live site.
+
+## 2026-12-04T06:27:29Z-daniel-white-sidebar-live
+
+**Verified release · Daniel Tsao / Codex · daniel/white-sidebar-release-record.** [PR #130](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/130) merged as `e85b520`; [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47279617277) passed all five jobs and deployed `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1`. Exact-version Ready/Green, database and staff readiness passed twice at 06:25:32/06:25:44 UTC. The post-rotation Red/Yellow readings cleared. [Status](status.md#white-admin-sidebar--december-3-mountain-time) · [Handoff, checks and rollback](handoffs/2026-12-03-white-admin-sidebar.md).
+
+The application change remains 20 CSS lines. Current-main menu source and role checks are unchanged. Live signed-in Chrome loaded the rail rules and all 11 current destinations; its actual narrow viewport had no horizontal overflow, and the menu opened and closed after navigation. Desktop geometry was verified locally; the attempted Chrome viewport override did not apply. No physical-device or full accessibility certification. No production data writes or migration. Automatic approval review rejected the QA-card comment as outside this sidebar-only request; exact pending wording is local and Trello remains unsynced. No website release work remains; posting the QA note requires explicit approval.
+
+
+## 2026-12-04T06:34:00Z-daniel-admin-professional-review
+
+**Daniel Tsao · OpenAI Codex and three explicitly requested AI role reviewers · daniel/admin-professional-refinement.** Request: merge/deploy staff forms and KPI samples, verify live, then inspect every admin page as working professionals, grade pages and fix inconvenience/layout/action hierarchy. PR118 merged `c6fa1f6`; PR125 merged `3737687`. Isolated release worktree preserved concurrent staff-security, photo, website-number and brand changes.
+
+**Implemented and tested.** [Full scorecard, concrete changes and evidence](handoffs/2026-12-03-admin-professional-review.md), [status](status.md) and [decision](decisions.md). Draft-loss safeguards, preserved search/filter/status fields, directory-first Employees, inquiry Save proximity, role-aware donor tools and secondary/destructive button hierarchy. TypeScript/all31 frontend suites and scoped 1440/390/320px browser regression passed; actual disposable PostgreSQL inquiry/startup/editor tasks passed. Field review UI used synthetic API replies because the fixture's configured MFA was unavailable; no production security workaround. Scores are subjective AI reviews, not human acceptance. No reviewer email/real-publication/access changes.
+
+**Remaining at entry creation.** Combined AWS rollout/live checks and refinement review/release follow below. Trello remains unsynced under the earlier private-card approval rejection; exact pending note in the handoff. Daniel/team retains human/device acceptance.
+## 2026-12-04T06:34:20Z - daniel - erd-right-angle-connectors
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Request: clean up the ERD lines with straight segments and sharp 90-degree cuts.
+- Classification: confirmed presentation preference; verified diagram-only result.
+- Changed: [live RDS ERD](database/erd-2026-12-03/README.md) full PDF, SVG, fixed-position DOT, searchable viewer, overview and readable reference now use orthogonal connectors. Original table positions and all 132 tables, 805 fields and 235 FK relationships are retained.
+- Source: the existing verified RDS catalog captured at 2026-12-04T05:57:13.414287Z; no fresh database access or schema changes.
+- Method: obstacle-aware horizontal/vertical routing after Graphviz's fixed-layout orthogonal renderer failed; exact key endpoints, composite-key register and cardinality marks are preserved.
+- Checks: all 235 connector spines contain only axis-aligned segments; zero connector/table-interior intersections; 132 SVG table nodes; all table names in the full PDF; rendered PDF/overview and browser focus inspected.
+- Shared records: this log, status, decisions, AGENTS correction and Daniel-owned Trello card tKwvE2Ai (saved, reloaded and verified in Done).
+- Limits: line crossings are not junctions; database capture time and prior scope exclusions are unchanged. No deployment, permissions, migration or record values changed.
+- Next: use the revised PDF/viewer; no diagram work remains for this request.
+
+## 2026-12-04T06:39:07Z-daniel-field-android-live
+
+**Confirmed decision · Daniel · Codex · codex/field-android-polish → main.** Deploy the [five Android follow-ups](#2026-12-04t061721z-daniel-field-android-polish) via the existing release workflow. [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) merged as [9eeca6b](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/9eeca6badc817926830bdc0d85e35278d3f0f6f1). The Field editor, validation, review styles and Records changes ship together. [PR #128](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains separate to keep lock behavior unchanged. [Status](status.md) · [Decisions](decisions.md) · [Guide](field-app-guide.md).
+
+**Verified result.** [Run 47281375620](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47281375620) passed frontend, database, packaging and packaged startup checks. AWS Elastic Beanstalk `intex-web` in `us-west-1` deployed `gh-9eeca6badc817926830bdc0d85e35278d3f0f6f1-47281375620-1`. No Field migration. The workflow confirmed Green health, database readiness and staff setup twice consecutively. After rotation, three fresh [Field](https://solomonriseandcare.1-06.is404.net/field/) and service worker pairs matched the release ZIP byte for byte (434,636 and 25,825 bytes). The worker referenced the HTML digest and the readiness endpoint returned ready.
+
+**Rollback and limits.** The preceding Beanstalk version was `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1`. For a regression check intervening releases before restoring a compatible version, then repeat readiness and Field checks. No production submissions or physical Android rerun. Daniel owns the phone retest, including focus after autosave and offline delivery.
+
+
+## 2026-12-04T06:46:00Z-daniel-remove-prototype-wording
+
+**Confirmed request · Daniel Tsao · Codex · `codex/remove-prototype-copy`.** Remove “prototype” from the web app and browser title. The public and staff pages use `Page name | SR&C` after rendering, with `SR&C` in the initial HTML. Updated app copy in public forms, practice field and staff routes, and the website editor. Practice limits and retention notices still describe what each screen does. The standalone field titles already use SR&C Field. The repository path in the editor's developer setup command is a literal path.
+
+**Verified locally.** Production build and the route/title, staff and field DOM checks passed. Title expectations in `prototype/verification/dom-checks.mjs` check the complete rendered title. Source diff checked for remaining labels and changed behavior. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time). Next owner: team review, then verify the title on the next authorized AWS release.
+
+## 2026-12-04T06:46:05Z-daniel-field-size-check
+
+**Verified result · Daniel · Codex · main.** Daniel asked whether deployed Field meets the size and slow-3G requirements. [Measurements and screenshots](handoffs/field-size-2026-12-04/README.md) compare the original course limits with six live Chrome cold loads and four local screens served from the release ZIP with synthetic responses. Live connections received at most 349,225 bytes including installation. Readable content took up to 3.406 s live and 4.518 s on the local private screens. Counting worker downloads avoids understating first-use cost. No application, requirement, deployment or production data changes. Daniel owns remaining populated Android and real-network checks. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decisions](decisions.md).
+
+
+## 2026-12-04T06:46:52Z-daniel-erd-second-qa
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex. Documentation-only commit from refreshed main; staff-controls branch remains separate.
+- Request: another QA round and cleaner ERD relationship lines. Classification: confirmed presentation request; verified artifact-only result.
+- Changed: [complete ERD](database/erd-2026-12-03/README.md) now aligns all tables in eight subject areas, uses sharp orthogonal routes and crossing halos, labels exact R IDs, and supports single-relationship tracing with composite columns and cardinalities. Full SVG, one-page vector PDF, offline viewer and new 6000px PNG use the new layout.
+- Rationale: gutters keep connectors outside table interiors; exact relationship tracing resolves dense account/audit hubs without dropping real relationships or repeating tables. Crossings are not junctions.
+- Evidence: same read-only RDS catalog capture at 2026-12-04T05:57:13.414287Z. Independently matched all 805 column names/types/nullability/positions and all 235 ordered FK column pairs. All 132 unchanged table artworks retained.
+- Checks: zero overlapping tables, diagonal spine segments, connector/table-interior intersections or R-label/table overlaps; all 132 names in one-page vector PDF; rendered PDF inspected; desktop 1440px and mobile 390/320px viewer checks passed for search, keyboard, composite relationship detail, zoom/reset and exports with no page errors. QA receipts and reproducible layout/scripts accompany the ERD.
+- Shared records: this log, status, decisions and ERD README. Daniel-owned [Trello card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) updated, reloaded and verified in Done.
+- Supersession / limits: replaces the previous complete-diagram positions/routing. Overview/reference remain supporting earlier-layout exports; DOT/DBML/Mermaid are semantic or earlier-layout sources, routed-layout JSON holds exact new geometry. Snapshot freshness unchanged; no course-upload/PO-acceptance claim, fresh DB access, schema/permission change or app deployment.
+- Next / owner: Daniel can use the revised complete PDF/viewer; refresh the catalog after a later migration. No cleanup work remains.
+
+
+## 2026-12-04T06:59:14Z-daniel-wording-release-recovery
+
+**Confirmed decision · Daniel Tsao · Codex · `codex/remove-prototype-release-fix`.** Deploy the wording removal in [PR #135](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/135). All four PR checks passed and it merged as `e813b13`. [Deployment run 47284640431](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47284640431) skipped the AWS upload after a newer app change reached main. The newer [run 47285096244](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47285096244) stopped before deploy because the mobile hero guard directly called a missing `matchMedia` in the existing DOM checks. Live HTML still showed the old title.
+
+**Recovery.** `HeroLogo.tsx` now feature-detects `matchMedia` with optional chaining, as other components do. Browsers with the API keep Ivy’s phone-only animation restriction. No database migration or deployment configuration changes. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time). Codex will check the next release and confirm the live title.
+
+
+## 2026-12-04T06:59:22Z-daniel-demo-entry-autofill
+
+**Confirmed decision · Daniel · Codex · codex/demo-entry-autofill.** Add “Autofill the entry” at the top of inquiry and Field entry forms for the demo. Daniel authorized publishing after checks. Keep the rest of the flow intact. [Status](status.md) · [Decisions](decisions.md).
+
+**Verified result · local.** `Inquiry.tsx` and Field’s `complete/EntryForm.tsx` fill synthetic examples using the existing state and draft handlers. The sample email cannot receive a receipt. Normal submission and queue actions still create real records. In the connected build with local fixtures, Chrome passed all six inquiry types at 320 and 1280 px and all four Field types at 320 px. Tested keyboard activation, preserved edits, linked project, explicit consent, blocked queue without GPS, device autosave and draft reopen. No submissions or uploads. Updated the related browser and DOM checks in `prototype/verification`. The [existing main failure](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47285096244) was fixed independently in [PR #136](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/136). Removed the temporary test workarounds when refreshing main.
+
+**Next · Codex.** Verify [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) and AWS release, then record version, readiness and rollback. No migration or permission changes. No physical phone test or live data entry.
+
+## 2026-12-04T07:05:14Z-daniel-admin-release-receipt
+
+**Verified result · Daniel / Codex · daniel/admin-professional-release-record.** Staff form PR118, sample KPI PR125 and professional refinement PR134 are merged. All are deployed in containing `a28eb51`, AWS version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`; the release passed all five jobs, exact-version health/database/staff twice, and independent Ready/Green reads. [Release receipt, rollback, subjective 17-page scorecard and evidence](handoffs/2026-12-03-admin-professional-review.md). Live synthetic status/owner save, full reload and restoration passed.
+
+**Remaining dependency.** NordVPN blocks the KPI sample API as a tracker in connected Chrome. Browser control was handed to Daniel to review that warning; no bypass occurred. Live chart values/month/table and final refinement spot checks await returned control. The new live KPI surface has no manual estimate inputs. Local chart/database/UI checks passed; this does not substitute for the blocked live check. Trello remains unsynced under the prior automatic-approval rejection. Updated staff/KPI handoffs and status; this is a context-only release record.
+
+
+## 2026-12-04T07:13:57Z-daniel-wording-live
+
+**Verified release · Daniel Tsao · Codex · main.** Daniel requested deploying the removal of “prototype” from the web app and browser title. [Wording PR #135](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/135) merged as `e813b13`. After a newer mobile hero change superseded its package and failed the frontend checks, [recovery PR #136](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/136) added an optional media-query call and kept the intended phone behavior. All 31 local frontend suites and the four recovery PR jobs passed. The checked and squash-merged trees matched at `83b122f8c16723748320bf001fd59149868aae4c`.
+
+**Deployment and verification.** [Run 47286361328](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47286361328) deployed `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1` to Elastic Beanstalk `intex-web` in `us-west-1`. Its final environment, database and staff setup probes passed twice. The live health endpoints returned 200. After rotation, three fresh Home and Field responses each matched the release ZIP byte for byte. The browser rendered “Rising Together, Caring Forever | SR&C” on Home and “Staff overview | SR&C” in staff. No production migration or data changes, and no live enrollment or enrollment-bandwidth test was performed. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time).
+
+**Rollback.** The recorded previous environment version is `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. No rollback was used. Recheck any intervening deployment before considering rollback. No follow-up remains for the wording release.
+
+
+## 2026-12-04t071851z-daniel-website-tab-title
+
+**Confirmed request · Daniel Tsao · Codex · `codex/solomon-rise-and-care-tab-title`.** Set the website browser tab title to “Solomon Rise and Care”. Both the initial `prototype/index.html` title and the route effect in `prototype/src/app/App.tsx` now use the exact requested name, so navigation cannot replace it with a page heading. This supersedes the earlier `Page name | SR&C` browser-title choice; the displayed page headings remain available. Updated the existing title assertions in `prototype/verification/dom-checks.mjs`. [Status](status.md#website-tab-title) · [Decision](decisions.md#website-tab-title--december-4-utc).
+
+**Verified locally.** TypeScript and both production builds passed. The existing DOM suite passed initial load, 20 routes, 34 internal destinations and form/focus checks with its required demo flags; the normal production build was restored afterward. Running that demo suite against the first normal build stopped at the absent demo-reset button; rerunning with the documented flags passed. No live deployment was performed. Next: team review and an authorized release, followed by a live title check. Trello remains unsynced under the previously recorded approval restriction; pending wording: “Changed the initial and navigation browser title to Solomon Rise and Care. Production builds and route checks passed. Awaiting review/release and live verification.”
+## 2026-12-04T07:20:38Z-daniel-demo-autofill-live
+
+**Verified result · Daniel · Codex · codex/demo-entry-autofill → main.** Published the [requested form buttons](#2026-12-04t065922z-daniel-demo-entry-autofill) after all 31 local suites, the connected inquiry and Field browser regressions, and four CI checks passed. [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) merged as [aa68ac2](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/aa68ac2a63d069f60a88acef7317c893d12bb43d). [Status](status.md) · [Decision](decisions.md).
+
+**Release.** [Run 47287234410](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47287234410) deployed `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1` to Elastic Beanstalk `intex-web`, us-west-1. Two consecutive Green checks passed with database and staff setup ready. The live readiness endpoint returned ready. Public HTML, Field HTML and Field service worker matched the tested ZIP byte for byte. Live Chrome opened the donor form from Work With Us and filled all six distinct examples without checking consent or posting. Signed-out Field still required login. The four private Field flows were tested locally against that packaged build with synthetic staff responses. No live records created, physical phone run or database migration.
+
+**Rollback.** Previous version `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1`. Check for intervening releases before restoring it and repeat health and form checks if rollback is needed. No release work remains. Daniel can use the sample values for the demo and leave Submit inquiry and Save and queue untouched.
+
+
+## 2026-12-04T07:26:36Z-daniel-impact-map-samples
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; branch `daniel/impact-map-samples` from refreshed `origin/main` `52d5127`.
+- Request: put dummy data in the database so the empty Impact map demonstrates concentrations of change.
+- Classification: confirmed sample-data request; verified local implementation and tests; no verified real outcomes.
+- Changes: dedicated idempotent published CMS fixture, map-only read path, sample retirement after any real publication, relative bubble sizing, package allowlist and database integration assertions. [Handoff](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decision](decisions.md).
+- Rationale: existing restricted CMS storage avoids a separate owner migration and keeps fictional observations out of operational records and normal public totals. Existing optional owner examples remain compatible.
+- Evidence: live read returned zero reports; disposable restricted PostgreSQL workflow passed with optional Impact tables present and absent. Chromium used actual local database APIs at 1440/390/320 pixels; all counts, bubble variation, filters, keyboard reset, details and overflow/error checks passed. TypeScript, all 31 frontend verification suites and hosted builds passed. No production data write or physical phone check.
+- Remaining: review/release, hosted map/readiness verification and saved Trello update. Current local progress must not be reported as deployed. Daniel/Codex owns follow-through.
+- Follows up: [December 3 report release](handoffs/2026-12-03-report-impact.md); the present request authorizes the distinct map sample import previously excluded.
+
+
+### 2026-12-04T07:51:22Z-daniel-impact-map-review-handoff
+
+Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not merged or deployed. All 31 local frontend suites passed. Daniel’s Trello ownership and saved progress comment were verified after reload; automatic approval review blocked the move to In progress, citing missing explicit workflow-state authorization. The card remains in Sprint Backlog pending Daniel’s approval. Refreshed main `f737e6e` and retained both concurrent work-log entries; no application conflict. [Handoff](handoffs/2026-12-04-impact-map-samples.md).
+
+
+## 2026-12-04T08:04:57Z-daniel-impact-map-live
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; documentation-only `daniel/impact-map-release-record` refreshed from merged main.
+- Verified release: PR #139 passed four checks and merged as `9327f60`. [Run 47292909918](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47292909918) passed five jobs and deployed `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1` to `intex-web`, us-west-1. Exact-version Green, database and staff readiness passed twice at 08:01:39/08:01:51 UTC.
+- Live checks: SQL-backed public API and Chrome agree on 15 sample reports, 10 locations, 1,085 services and 20 example employees. Western education returned 110 services. Keyboard Honiara selection showed 3/420/1/12 and reset restored 15/1085/10/20. Sample labels are visible, radii differ, ordinary totals remain without samples and readiness is ready. No direct production SQL, migration, grant, real field or finance write.
+- Confirmed approval / saved result: Daniel answered Yes to moving his card to In progress; applied and verified after the earlier rejection. Saved live-release comment verified after full reload. No blocked Trello update remains for this task.
+- Files: [handoff and rollback](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decisions](decisions.md). Earlier pending release and movement statements are superseded by this receipt.
+- Recovery: prior application `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1`. Check newer versions before restoring. Preserve CMS revisions and operational records. Local viewport tests do not establish physical-phone/client acceptance. No release work remains for the requested sample map.
+
+
+## 2026-12-04-daniel-tab-title-release-preparation
+
+**Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.

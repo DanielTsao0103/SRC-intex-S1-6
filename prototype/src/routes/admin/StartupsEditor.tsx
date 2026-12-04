@@ -3,6 +3,7 @@ import { AuthError, requestJson } from '../../data/authApi';
 import { photoUrl, stages, type Stage, type Startup } from '../../data/startups';
 import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from '../../editor/ImageLibrary';
 import type { ImageMetadata } from '../../editor/model';
+import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Title } from './shared';
 import './startups.css';
 
@@ -33,8 +34,7 @@ export function StartupsEditor() {
     setEditing(undefined);
     setWorkspace(undefined);
     setReload(value => value + 1);
-    setFilter('all');
-    setQuery('');
+    // Keep the manager's current shortlist while the saved records reload.
   }
   const [moving, setMoving] = useState(false);
   async function updateList(action: { id: string | null; move: number } | { initialize: true }) {
@@ -60,19 +60,23 @@ export function StartupsEditor() {
       : <ImageLibraryProvider workspace={workspace}>
         {editing ? <StartupForm initial={editing} onSaved={refresh} cancel={() => setEditing(undefined)} /> : <>
           <div className="startup-line">
-            <p>{companies.length} startups · {companies.filter(item => item.running).length} running · {companies.filter(item => item.published).length} public</p>
+            <p>{companies.length} startups{rows.length > companies.length && <> · {rows.length - companies.length} planning entries</>} · {companies.filter(item => item.running).length} running · {companies.filter(item => item.published).length} public</p>
             <button type="button" disabled={moving} onClick={() => { setNotice(''); setEditing({ ...empty, version: workspace.version }); }}>Add startup</button>
           </div>
           {workspace.version === 0 && <p>The website is using the original text from slide 7. <button type="button"
             disabled={moving} className="button-secondary" onClick={() => void updateList({ initialize: true })}>Publish original entries</button></p>}
           {rows.length > 0 && <div className="startup-fields">
             <label>Search startups<input type="search" value={query} placeholder="Name or location" onChange={e => setQuery(e.target.value)} /></label>
-            <label>Show<select value={filter} onChange={e => setFilter(e.target.value)}>
+            <label>Show<select aria-label="Show startups" value={filter} onChange={e => setFilter(e.target.value)}>
               <option value="all">All startups</option><option value="running">Currently running</option>
               <option value="in-progress">In progress</option><option value="established">Established</option>
               <option value="working">What we are working on</option><option value="possible">Possible pilots</option>
               <option value="private">Private</option>
             </select></label>
+          </div>}
+          {!!rows.length && <div className="startup-result-summary">
+            <p role="status">{results.length} of {rows.length} entries</p>
+            {(query.trim() || filter !== 'all') && <button type="button" className="button-secondary" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</button>}
           </div>}
           {!rows.length && <p>Add a startup to track its progress, jobs and photos.</p>}
           {!!rows.length && !results.length && <p>No matching startups.</p>}
@@ -80,14 +84,14 @@ export function StartupsEditor() {
             {item.photos[0] && <img src={photoUrl(item.photos[0], true)} loading="lazy" alt="" />}
             <div><h2>{item.name}</h2><p>{[item.location, stages[item.stage], item.running ? 'Running' : item.status,
               item.jobs === null ? '' : item.jobs + (item.jobs === 1 ? ' job' : ' jobs'), item.published ? 'Public' : 'Private'].filter(Boolean).join(' · ')}</p></div>
-            {[-1, 1].map(move => {
+            {rows.filter(row => row.stage === item.stage).length > 1 && <div className="startup-order-actions" role="group" aria-label={'Reorder ' + item.name}>{[-1, 1].map(move => {
               const group = rows.filter(row => row.stage === item.stage);
               const direction = move === -1 ? 'up' : 'down';
-              return group.length > 1 && <button key={move} type="button" className="button-secondary"
+              return group.length > 1 && <button key={move} type="button" className="button-secondary startup-order-button"
                 disabled={moving || !group[group.indexOf(item) + move]} aria-label={'Move ' + item.name + ' ' + direction}
                 onClick={() => void updateList({ id: item.id, move })}>Move {direction}</button>;
-            })}
-            <button type="button" disabled={moving} className="button-secondary" aria-label={'Edit ' + item.name}
+            })}</div>}
+            <button type="button" disabled={moving} className="button-secondary startup-edit-button" aria-label={'Edit ' + item.name}
               onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
           </article>)}
         </>}
@@ -105,6 +109,11 @@ function StartupForm({ initial, onSaved, cancel }: {
   const { resolve, uploading } = useMediaLibrary();
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, []);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  useDraftWarning(dirty, 'Leave and discard unsaved startup changes? Cancel to keep editing.');
+  const cancelEditing = () => {
+    if (!dirty || window.confirm('Discard unsaved startup changes? Cancel to keep editing.')) cancel();
+  };
   const change = (patch: Partial<Startup>) => { setDraft(old => ({ ...old, ...patch })); setError(''); };
   const needsEvidence = draft.published && (draft.jobs !== null || draft.employees !== null);
   const today = new Date().toISOString().slice(0, 10);
@@ -134,7 +143,7 @@ function StartupForm({ initial, onSaved, cancel }: {
       <div className="startup-fields">
         <label>Startup name<input required maxLength={120} value={draft.name} onChange={e => change({ name: e.target.value })} /></label>
         <label>Public location<input maxLength={120} value={draft.location} onChange={e => change({ location: e.target.value })} /></label>
-        <label>Website section<select value={draft.stage} onChange={e => change({ stage: e.target.value as Stage, status: '' })}>
+        <label>Website section<select aria-label="Website section" value={draft.stage} onChange={e => change({ stage: e.target.value as Stage })}>
           {Object.entries(stages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
         <label>Partner (optional)<input maxLength={100} value={draft.partner} onChange={e => change({ partner: e.target.value })} /></label>
@@ -142,7 +151,7 @@ function StartupForm({ initial, onSaved, cancel }: {
         <label>Start date<input type="date" max={today} value={draft.startedOn} onChange={e => change({ startedOn: e.target.value })} /></label>
       </div>
       <label className="startup-check"><input type="checkbox" checked={draft.running} onChange={e => change({ running: e.target.checked })} />Currently running</label>
-      <label>Description<textarea required maxLength={1500} rows={4} value={draft.description} onChange={e => change({ description: e.target.value })} /></label>
+      <label>Description<textarea aria-label="Description" required maxLength={1500} rows={4} value={draft.description} onChange={e => change({ description: e.target.value })} /></label>
       <label>Progress toward covering operating costs<textarea rows={2} maxLength={600} value={draft.progress}
         onChange={e => change({ progress: e.target.value })} /></label>
       <h3>Employment</h3>
@@ -177,12 +186,12 @@ function StartupForm({ initial, onSaved, cancel }: {
       {error && <p role="alert">{error}</p>}
       <div className="admin-actions">
         <button type="submit" disabled={uploading || confirmDelete}>{draft.published ? 'Save and publish' : initial.published ? 'Save and unpublish' : 'Save privately'}</button>
-        <button type="button" className="button-secondary" disabled={uploading} onClick={cancel}>Cancel</button>
-        {initial.id && !confirmDelete && <button type="button" className="button-secondary" disabled={uploading} onClick={() => setConfirmDelete(true)}>Delete startup</button>}
+        <button type="button" className="button-secondary" disabled={uploading} onClick={cancelEditing}>Cancel</button>
+        {initial.id && !confirmDelete && <button type="button" className="button-danger" disabled={uploading} onClick={() => setConfirmDelete(true)}>Delete startup</button>}
       </div>
       {confirmDelete && <div role="alert">
         <p>Remove {initial.name} from the staff list and website? The database will keep its history.</p>
-        <div className="admin-actions"><button type="button" disabled={uploading} onClick={() => void save(true)}>Confirm deletion</button>
+        <div className="admin-actions"><button type="button" className="button-danger" disabled={uploading} onClick={() => void save(true)}>Confirm deletion</button>
           <button type="button" className="button-secondary" onClick={() => setConfirmDelete(false)}>Keep startup</button></div>
       </div>}
     </fieldset>

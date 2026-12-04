@@ -136,10 +136,10 @@ def check_recovery(page: Page, base: str) -> None:
     other = next(value for value in choices if value != current)
     owner.select_option(other)
     page.route('**/api/v1/inquiries/*', lambda route: route.fulfill(status=412), times=1)
-    page.get_by_role('button', name='Update status').click()
+    page.get_by_role('button', name='Save changes').click()
     with page.expect_response(lambda response: '/api/v1/inquiries/' in response.url):
         page.get_by_role('button', name='Reload inquiry').click()
-    expect(page.get_by_role('button', name='Update status')).to_be_enabled()
+    expect(page.get_by_role('button', name='Save changes')).to_be_enabled()
     expect(status).to_have_value('Contacted')
     expect(owner).to_have_value(other)
 

@@ -1,10 +1,52 @@
 import { registerNumbers } from './site-numbers.mjs';
 import { actorId } from './database.mjs';
 
+// This private, unpublished document is a removable chart fixture, never a ledger entry.
+const sampleSlug = '@staff/kpi-sample-v1';
+
+/** Seed the staff demonstration once using existing CMS storage and runtime grants. */
+export async function initializeKpiSamples(database) {
+  await database.transaction(async query => {
+    const { rows: [page] } = await query(`INSERT INTO src_course.content_page(slug,page_kind,created_at)
+      VALUES ($1,'policy',now()) ON CONFLICT (slug) DO NOTHING RETURNING content_page_id`, [sampleSlug]);
+    if (!page) return; // Preserve the stored fixture on every subsequent startup.
+    const { rows: [author] } = await query(`WITH person AS (
+      INSERT INTO src_course.person(person_ref,full_name,created_at)
+      VALUES ('system:kpi-sample','KPI sample data',now()) RETURNING person_id
+    ) INSERT INTO src_course.account(person_id,auth_subject,login_email,created_at,disabled_at)
+      SELECT person_id,'system:kpi-sample','kpi-sample@system.invalid',now(),now() FROM person RETURNING account_id`);
+    await query(`INSERT INTO src_course.content_revision(content_page_id,version_no,title,body,author_account_id,created_at)
+      SELECT $1,1,'Fictional staff KPI demonstration',jsonb_build_object(
+        'sample',true,'asOf',statement_timestamp(),
+        'inquirySummary',jsonb_build_object('giving',24,'volunteers',12,'overdue',9,
+          'byStatus',jsonb_build_object('New',42,'Contacted',38,'In conversation',31,'Partner/Donor',24,'Closed',15)),
+        'monthly',(SELECT jsonb_agg(jsonb_build_object('currency','USD',
+          'month',to_char(date_trunc('month',statement_timestamp() AT TIME ZONE 'Pacific/Guadalcanal')
+            - (6-n) * interval '1 month','YYYY-MM'),
+          'grossAmount',actual::text,'projectedAmount',projected::text) ORDER BY n)
+          FROM (VALUES (1,7200,8000),(2,8600,8500),(3,7900,9200),(4,10400,10000),(5,11200,11800),(6,12800,13500))
+            AS sample(n,actual,projected)),
+        'planning',jsonb_build_array(jsonb_build_object('currency','USD',
+          'projectedFunding','13500.00','monthlyCosts','16800.00',
+          'reliableIncome','9800.00','unrestrictedCash','42000.00'))
+      )::text,$2,now()`, [page.content_page_id,author.account_id]);
+    // No publication: this sample cannot become public impact or financial evidence.
+  });
+}
+
 const validReference = value => typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= 128;
 
 export function registerMeasurementTickers(router, { requireStaff, fail, wrap }, database) {
   registerNumbers(router, { requireStaff, fail, wrap }, database);
+  router.get('/metrics/kpi-sample', requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
+    const { rows: [snapshot] } = await database.query(`SELECT r.body::jsonb AS data
+      FROM src_course.content_page p JOIN LATERAL (
+        SELECT body FROM src_course.content_revision WHERE content_page_id=p.content_page_id
+        ORDER BY version_no DESC LIMIT 1
+      ) r ON true WHERE p.slug=$1 AND p.editor_key IS NULL AND p.page_kind='policy' AND p.archived_at IS NULL`, [sampleSlug]);
+    if (!snapshot) return fail(res, 503, 'kpi_sample_unavailable');
+    res.set('Cache-Control','no-store').json({ data: snapshot.data });
+  }));
   router.get('/metrics/tickers', requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
     // Both aggregates come from the same statement snapshot. Keep numeric amounts exact.
     const { rows: [data] } = await database.query(`

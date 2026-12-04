@@ -1,4 +1,5 @@
 import { publicHistory } from './site-numbers.mjs';
+import { withImpactSamples } from './impact-samples.mjs';
 import { randomUUID } from 'node:crypto';
 import { CaptureError, digest, inspectJpeg, insist, isId, isUuid, validateCapture } from './fieldPayload.mjs';
 
@@ -152,6 +153,32 @@ export function registerFieldWorkflow(router,auth,database,context) {
   const who=(query,req,write=false)=>actor(query,req.session.user,accountMap,write,req.session.mfaVerified===true);
   const feature=fn=>handle(async(req,res)=>{if(!context.enabled)return auth.fail(res,503,'field_connection_disabled');try {await fn(req,res);}catch(error){if(error instanceof CaptureError) return auth.fail(res,error.status,error.code,error.details);throw error;}});
   const transaction=async(req,work)=>database.transaction(async query=>{await txStart(query);return work(query,await who(query,req,true));});
+  // Preserve field account mapping and MFA. The photo register never grants field access.
+  router.get('/field/consent-photos',gate,feature(async(req,res)=>{
+    insist(req.session.user.role==='Admin','forbidden',403);
+    await who(database.query,req);
+    const { rows } = await database.query(`SELECT DISTINCT ON (m.media_asset_id)
+      m.media_asset_id::text AS media, f.field_revision_id::text AS revision, m.alt_text AS alt,
+      m.uploaded_at AS "uploadedAt", t.complete,
+      CASE WHEN m.withdrawn_at IS NOT NULL OR EXISTS (
+        SELECT FROM src_course.media_consent mc JOIN src_course.consent c USING(consent_id)
+        WHERE mc.media_asset_id=m.media_asset_id AND c.withdrawn_at IS NOT NULL
+      ) THEN 'withdrawn' WHEN EXISTS (
+        SELECT FROM src_course.media_consent mc JOIN src_course.field_consent_decision d USING(consent_id)
+        WHERE mc.media_asset_id=m.media_asset_id AND d.decision='rejected'
+      ) OR q.decision='rejected' OR EXISTS (
+        SELECT FROM src_course.media_consent mc JOIN src_course.field_consent_submission s USING(consent_id)
+        WHERE mc.media_asset_id=m.media_asset_id AND NOT s.allows_media
+      ) THEN 'held' WHEN t.complete AND q.decision='approved' THEN 'approved' ELSE 'pending' END AS decision
+      FROM src_course.field_media f JOIN src_course.media_asset m USING(media_asset_id)
+      JOIN src_course.field_photo_transfer t USING(media_asset_id)
+      JOIN src_course.field_revision r USING(field_revision_id) JOIN src_course.field_entry e USING(field_entry_id)
+      LEFT JOIN src_course.field_review q USING(field_revision_id)
+      WHERE e.entry_ref LIKE 'field-v2:%' ORDER BY m.media_asset_id DESC, f.field_revision_id DESC`);
+    res.json({photos:rows.map(({media,...p})=>({...p,id:'field-'+media,source:'Field',name:p.alt,
+      place:'',credit:'Field report '+p.revision,version:0,src:p.complete && p.decision!=='withdrawn'
+        ? '/api/v1/field/records/'+p.revision+'/photos/'+media+'/bytes' : ''}))});
+  }));
   router.get('/field/records/options',gate,feature(async(req,res)=>{
     const actorId=await who(database.query,req);
     const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL AND p.project_ref<>$1
@@ -434,6 +461,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
     insist(pillars === null || (pillars.length <= 3 && pillars.every(key => ['EDU','BASIC','JOB'].includes(key))), 'invalid_filter');
     insist(province === null || ['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(province), 'invalid_filter');
     insist(req.query.preview === undefined || req.query.preview === '1', 'invalid_filter');
+    insist(req.query.sample === undefined || (req.query.sample === 'impact-map' && req.query.preview === '1'), 'invalid_filter');
     const filters = [pillars, province];
     const showBusinesses = type === null || type === 'business_metrics';
     const result = await database.transaction(async query => {
@@ -441,7 +469,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
       // Group before paging the details so an older province remains on the map.
       const { rows: [summary] } = await query(`
         WITH reports AS (
-          SELECT * FROM ${await impactSource(query)}
+          SELECT * FROM ${req.query.sample === 'impact-map' ? withImpactSamples(await impactSource(query)) : await impactSource(query)}
           WHERE ($1::text[] IS NULL OR pillar_code=ANY($1)) AND ($2::text IS NULL OR province_code=$2)
             AND (NOT sample OR $3) AND ($4::text IS NULL OR entry_type=$4)
         ), provinces AS (

@@ -1,0 +1,21 @@
+{
+  "source": {
+    "captured_at": "2026-12-04T05:57:13.414287+00:00",
+    "database": "intex",
+    "server_version": "18.3",
+    "read_only": "on",
+    "tls": true,
+    "rds_instance": "intex-db",
+    "region": "us-west-1"
+  },
+  "tables": 132,
+  "columns": 805,
+  "foreign_keys": 235,
+  "schema_counts": {
+    "public": 1,
+    "src_course": 127,
+    "staff_auth": 4
+  },
+  "application_catalog_through_107_columns_match": true,
+  "staff_controls_004_applied": false
+}

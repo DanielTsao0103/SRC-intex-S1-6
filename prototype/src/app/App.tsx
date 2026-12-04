@@ -38,7 +38,7 @@ export function App() {
   useEffect(() => {
     if (publication.loading) return;
     const heading = document.querySelector<HTMLHeadingElement>('main h1');
-    document.title = `${heading?.textContent || 'Page'} | SR&C prototype`;
+    document.title = 'Solomon Rise and Care';
     // Compare actual transitions so StrictMode's initial effect replay also leaves focus alone.
     const previous = previousView.current;
     // An in-place retry replaces the focused button without changing the URL.

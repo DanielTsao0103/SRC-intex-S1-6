@@ -64,7 +64,8 @@ function AnimatedLogo({ inspect, selected }: { inspect: boolean; selected: boole
   }, [host, inspect, selected]);
 
   useEffect(() => {
-    if (!host || inspect) return;
+    // Phones keep the small header logo and skip the shrinking animation.
+    if (!host || inspect || host.ownerDocument.defaultView?.matchMedia?.('(max-width: 760px)').matches) return;
     // Preview frames have their own header and scroll position.
     const document = slot.current!.ownerDocument;
     const window = document.defaultView!;

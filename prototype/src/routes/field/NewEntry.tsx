@@ -57,7 +57,7 @@ export function NewEntry() {
       submitted.current = true;
       queueFieldEntry({ projectOrBusiness: draft.project, pillar: draft.pillar, entryType: draft.entryType, date: draft.date, location: null, locationStatus: 'unresolved', metrics,
         currency: draft.entryType === 'business metrics' ? draft.currency : null, reportingPeriod: draft.entryType === 'business metrics' ? draft.reportingPeriod : null,
-        photos: [], consents: draft.entryType === 'story' ? draft.consents.map(person => ({ person: person.person.trim(), consent: person.consent, minor: person.minor, guardianConsent: person.guardianConsent, giver: 'Not captured in prototype', date: draft.date, scope: 'Simulated story consent only; no real permission collected' })) : [],
+        photos: [], consents: draft.entryType === 'story' ? draft.consents.map(person => ({ person: person.person.trim(), consent: person.consent, minor: person.minor, guardianConsent: person.guardianConsent, giver: 'Not collected during practice', date: draft.date, scope: 'Simulated story consent only; no real permission collected' })) : [],
         note: draft.note.trim(), recordedBy: fieldOfficer });
       navigate('/field');
     }}>
@@ -79,7 +79,7 @@ export function NewEntry() {
         {draft.entryType === 'story' && <p>No metric inputs for a story.</p>}
       </fieldset>
       <fieldset><legend>Photos and consent</legend>
-        <Field id="field-photos" label="Photos" required={false}><input id="field-photos" name="photos" type="file" disabled aria-describedby="field-photos-help" /><p id="field-photos-help">Photo upload is not in this prototype</p></Field>
+        <Field id="field-photos" label="Photos" required={false}><input id="field-photos" name="photos" type="file" disabled aria-describedby="field-photos-help" /><p id="field-photos-help">Photo upload is unavailable in practice mode.</p></Field>
         {draft.entryType !== 'story' ? <p>Per-person consent names and checkboxes appear for stories. Photos cannot be added here; production requires consent for every person shown.</p> : <><p>Every person in the fictional story needs a name and consent. No real consent is collected.</p>{draft.consents.map((person, index) => <fieldset key={person.id}><legend>Person {index + 1}</legend>
           <Field id={`person-${person.id}`} label="Fictional consent name" error={errors[`person-${person.id}`]}><input id={`person-${person.id}`} name={`person-${person.id}`} required autoComplete="off" maxLength={100} value={person.person} {...invalid(`person-${person.id}`)} onChange={event => updatePerson(person.id, { person: event.target.value })} /></Field>
           <label className="check-label"><input id={`consent-${person.id}`} name={`consent-${person.id}`} type="checkbox" required checked={person.consent} {...invalid(`consent-${person.id}`)} onChange={event => updatePerson(person.id, { consent: event.target.checked })} />Consent for this person’s story (required, simulated)</label>

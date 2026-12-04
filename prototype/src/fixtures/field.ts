@@ -3,7 +3,7 @@ import type { FieldEntry, FieldEntryData } from './admin';
 export const fieldProjects = ['Fictional project A', 'Fictional project B', 'Fictional business C'] as const;
 export const fieldTypes = ['visit', 'people served', 'business metrics', 'story'] as const;
 export const fieldOfficer = 'Demo Field Officer';
-export const unresolvedLocation = 'Location unresolved — the prototype never reads your real location; staff will resolve it';
+export const unresolvedLocation = 'Location unresolved. Practice mode never reads your real location. Staff will resolve it.';
 export interface ConsentInput { id: string; person: string; consent: boolean; minor: boolean; guardianConsent: boolean }
 export interface FieldDraft {
   project: string; pillar: string; entryType: FieldEntryData['entryType']; date: string;

@@ -94,13 +94,14 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
   const [approved, setApproved] = useState(false);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [queued, setQueued] = useState(false);
   const logo = kind === 'logo';
   const generation = useRef(0);
   useEffect(() => () => { generation.current++; }, []);
   async function choose(file?: File) {
     if (!file) return;
     const token = ++generation.current;
-    setError(''); setData(''); setApproved(false); setPermissionRef(''); setAlt(''); setCredit(''); setPlace('');
+    setQueued(false); setError(''); setData(''); setApproved(false); setPermissionRef(''); setAlt(''); setCredit(''); setPlace('');
     setName(file.name.replace(/\.[^.]+$/, '').slice(0, 100));
     setBusy('Preparing image…');
     try {
@@ -121,6 +122,10 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
         kind, name, alt, credit, place: logo ? 'Organization artwork' : place, approved, noPeople: approved, data,
         ...(permissionRef.trim() && !logo ? { permissionRef: permissionRef.trim() } : {}),
       });
+      if (!logo) {
+        if (generation.current === token) { setQueued(true); setData(''); }
+        return;
+      }
       add(item);
       // Switching sections mid-upload must never change the newly selected picture.
       if (generation.current === token) onChange(item.id);
@@ -141,7 +146,7 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
     <small>PNG, JPEG or WebP up to 12 MB</small>
     {data && <>
       <img src={data} alt="Upload preview" />
-      <small>Preview only. Choose Upload and use to add this {kind} to the draft.</small>
+      <small>{logo ? 'Preview only. Upload and use to add this logo to the draft.' : 'An admin must review this photo before you can use it.'}</small>
       <label>Image name<input value={name} maxLength={100} onChange={e => setName(e.target.value)} /></label>
       <label>Alt text<input value={alt} maxLength={240} placeholder={logo ? 'Organization name' : 'Describe the scene'}
         onChange={e => setAlt(e.target.value)} /></label>
@@ -156,10 +161,12 @@ function Upload({ kind, disabled, add, onChange }: Pick<PickerProps, 'kind' | 'd
       {!logo && <small>Uploads record your confirmation for admins. Photos of identifiable people need separate consent review.</small>}
       <button type="button" className="button-secondary" onClick={() => void upload()}
         disabled={!approved || !name.trim() || !alt.trim() || !credit.trim() || (!logo && !place.trim())}>
-        Upload and use
+        {logo ? 'Upload and use' : 'Send for review'}
       </button>
-      <small>Uploads stay in the staff library. Publish to show this {kind} on the website.</small>
+      {logo && <small>Publish to show this logo on the website.</small>}
     </>}
+    {!logo && <small>For photos of people, ask an admin to upload them in <a href="#/admin/consent">Image consent</a>.</small>}
+    {queued && <p role="status">Photo sent to Image consent. Reload the editor after approval.</p>}
     {busy && <p role="status">{busy}</p>}
     {error && <p role="alert">{error}</p>}
   </fieldset>;

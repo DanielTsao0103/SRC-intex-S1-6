@@ -48,6 +48,23 @@ function commandFor(kind, body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const keys = Object.keys(body);
   const validText = (value, max) => typeof value === 'string' && value.length <= max && !value.includes('\0');
+  // A form save validates every field before applying any changes in one transaction.
+  if (kind === 'update' && keys.length === 1 && Object.hasOwn(body, 'changes')) {
+    const changes = body.changes;
+    if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return null;
+    const commands = [];
+    for (const [field, value] of Object.entries(changes)) {
+      const command = field === 'note' ? commandFor('note', value) :
+        field === 'contact' ? commandFor('contact', value) :
+        ['status', 'ownerStaffId', 'staffResponse'].includes(field) ? commandFor('update', { [field]: value }) : null;
+      if (!command) return null;
+      commands.push(command);
+    }
+    // Explicit owner/status choices take precedence over a note's automatic claim.
+    const order = { note: 0, contact: 1, assign: 2, status: 3, response: 4 };
+    commands.sort((a, b) => order[a.kind] - order[b.kind]);
+    return commands.length ? { kind: 'form', commands } : null;
+  }
   if (kind === 'update' && keys.length === 1) {
     if (body.staffResponse === true) return { kind: 'response' };
     if (statuses.has(body.status)) return { kind: 'status', status: statuses.get(body.status) };
@@ -78,6 +95,7 @@ async function applyCommand(query, current, user, command) {
   let owner = current.owner_account_id;
   let assignee;
   if (command.kind === 'assign') {
+    if (user.role === 'Editor' && command.id !== user.id) return { error: 403 };
     if (command.id !== null) {
       const { rows } = await query(`
         SELECT id, username, trim(display_name) AS "displayName" FROM staff_auth.staff_account
@@ -157,6 +175,8 @@ const readRows = `
          EXISTS (SELECT FROM src_course.audit_event e WHERE e.object_type='inquiry'
             AND e.action='partnership_details' AND e.object_ref=q.inquiry_ref) AS has_partnership,
          q.owner_account_id, staff_owner.id AS owner_staff_id, response.recorded_at,
+         (SELECT status FROM src_course.email_outbox WHERE inquiry_id=q.inquiry_id
+           AND kind='acknowledgment' ORDER BY email_outbox_id DESC LIMIT 1) AS confirmation_status,
          coalesce((SELECT src_course.inquiry_reply_deadline(q.created_at, timezone, holidays) < now()
                    FROM src_course.inquiry_calendar WHERE singleton), false)
          AND response.recorded_at IS NULL AS overdue,
@@ -174,17 +194,16 @@ const readRows = `
   LEFT JOIN staff_auth.staff_account staff_owner ON owner_account.auth_subject='staff_auth:' || staff_owner.id::text`;
 
 function item(row, user, detail) {
-  const viewer = user.role !== 'Admin' && user.role !== 'Editor';
+  if (user.role === 'Viewer') return { id: row.inquiry_ref, name: row.submitted_name,
+    received: row.created_at, confirmationStatus: row.confirmation_status, responseRecordedAt: row.recorded_at };
   const type = fromCode(types, row.inquiry_type_code);
-  const result = { id: row.inquiry_ref, type, name: viewer ? 'Restricted' : row.submitted_name,
+  const result = { id: row.inquiry_ref, type, name: row.submitted_name,
     pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
     owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
     archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
-  if (!viewer) {
-    result.responseRecordedAt = row.recorded_at;
-    if (row.has_partnership) result.hasPartnership = true;
-  }
-  if (!detail || viewer) return result;
+  result.responseRecordedAt = row.recorded_at;
+  if (row.has_partnership) result.hasPartnership = true;
+  if (!detail) return result;
   return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
     phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
     country: [...places].find(([, [country, region]]) => country === row.country_code && region === row.region)?.[0] ?? row.country_code,
@@ -221,8 +240,9 @@ function inboxParams(params, user, { exporting = false } = {}) {
   if (q.length > 100 || owner.length > 100 || (type && type !== 'donor-funder' && !types.has(type)) ||
       (status && !statuses.has(status)) || (pillar && !pillars.has(pillar))) return null;
   const typeCodes = type === 'donor-funder' ? ['donor', 'funder'] : type ? [types.get(type)] : null;
+  if (user.role === 'Viewer') return [archived === 'true', cursor, null, null, null, q, true, false, '', 51, null];
   return [archived === 'true', cursor, typeCodes, statuses.get(status) ?? null, pillars.get(pillar) ?? null,
-    q, user.role !== 'Viewer', overdue === 'true', owner, exporting ? exportLimit + 1 : 51, inquiryEditorSubject(user)];
+    q, true, overdue === 'true', owner, exporting ? exportLimit + 1 : 51, inquiryEditorSubject(user)];
 }
 
 /** Quote every field. Spreadsheet applications can evaluate a quoted formula too. */
@@ -451,7 +471,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const user = req.session.user;
     const params = inboxParams(req.query, user);
     if (!params) return fail(res, 422, 'validation');
-    const { rows } = await db.query(`SELECT ${inboxColumns}, submitted_name ${filteredInquiries}`, params);
+    const { rows } = await db.query(`SELECT ${inboxColumns}, submitted_name, confirmation_status ${filteredInquiries}`, params);
     res.json({ data: { items: rows.slice(0, 50).map(row => item(row, user, false)),
       nextCursor: rows.length > 50 ? rows[49].inquiry_id : null } });
   }));
@@ -496,7 +516,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const command = commandFor(kind, req.body);
     if (!command) return fail(res, 422, 'validation');
     if (kind === 'contactState') command.contactId = req.params.contactId;
-    const append = kind === 'note' || kind === 'contact';
+    const append = kind === 'note' || kind === 'contact' || command.kind === 'form';
     const key = req.get('idempotency-key') ?? '';
     if (append && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
     const user = req.session.user;
@@ -517,19 +537,26 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         }
       }
       if (etag(current) !== version) return { error: 412 };
-      const outcome = await applyCommand(query, current, user, command);
-      if (outcome.error) return outcome;
+      // Re-read within the lock so later commands preserve the status and owner
+      // saved by earlier commands. Roll back the whole form on a rejected owner.
+      await query('SAVEPOINT inquiry_form');
+      let latest = current;
+      for (const entry of command.kind === 'form' ? command.commands : [command]) {
+        const outcome = await applyCommand(query, latest, user, entry);
+        if (outcome.error) {
+          await query('ROLLBACK TO SAVEPOINT inquiry_form');
+          return outcome;
+        }
+        latest = (await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id])).rows[0];
+      }
+      await query('RELEASE SAVEPOINT inquiry_form');
       if (append) await query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
         VALUES ('inquiry-follow-up',$1,$2,'{}')`, [requestKey, fingerprint]);
       const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
       if (kind === 'archive') return { row, data: null };
-      if (user.role === 'Editor' && row.owner_account_id !== null && row.owner_staff_id !== user.id) {
-        // The Editor can transfer an inquiry they can edit. Only the new owner can read it afterward.
-        return { row, data: item(row, { role: 'Viewer' }, false) };
-      }
       return { row, data: await detailItem(query, row, user) };
     });
-    if (result.error) return fail(res, result.error, ({ 404: 'not_found', 409: 'conflict', 412: 'stale_version', 422: 'validation' })[result.error]);
+    if (result.error) return fail(res, result.error, ({ 403: 'forbidden', 404: 'not_found', 409: 'conflict', 412: 'stale_version', 422: 'validation' })[result.error]);
     res.set('ETag', etag(result.row));
     if (kind === 'archive') return res.sendStatus(204);
     res.json({ data: result.data });

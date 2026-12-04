@@ -1,0 +1,24 @@
+{
+  "tables": 132,
+  "columns": 805,
+  "foreign_keys": 235,
+  "exact_raw_fk_pairs": true,
+  "table_artwork_unchanged": true,
+  "table_overlaps": 0,
+  "diagonal_segments": 0,
+  "connector_table_intersections": 0,
+  "label_table_intersections": 0,
+  "source_capture": {
+    "captured_at": "2026-12-04T05:57:13.414287+00:00",
+    "database": "intex",
+    "server_version": "18.3",
+    "read_only": "on",
+    "tls": true,
+    "rds_instance": "intex-db",
+    "region": "us-west-1"
+  },
+  "canvas": [
+    6624,
+    5184
+  ]
+}
