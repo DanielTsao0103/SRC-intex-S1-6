@@ -3554,3 +3554,12 @@ CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deploym
 ## 2026-12-04T17:01:00Z-daniel-mobile-logo-verification
 
 Verified follow-up for [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146): the first frontend CI job found the jsdom environment has no `matchMedia`. Preserved the prior optional API guard in the logo effect. All 31 existing frontend verification suites now pass locally; normal staff-login-enabled public/Field builds were restored. No test expectations were weakened. Earlier six-width real-Chromium checks remain valid for browsers that implement this API. CI rerun and live deployment are pending; [handoff](handoffs/2026-12-04-mobile-static-hero-logo.md) updated.
+
+
+## 2026-12-04T17:04:28Z-daniel-mobile-logo-release-blocker
+
+- Daniel / Codex / `daniel/mobile-static-hero-logo`: [PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146), head `20fe547`, preserves concurrent teammate changes through main `a5a183e`. Merge append conflicts retained both records; no application conflict.
+- Verified: [run 47382424774](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382424774) passed frontend workflows (all 31 suites), ZIP assembly and packaged runtime. The mobile logo fix remains verified locally at six widths with scroll and breakpoint resizing.
+- Release blocker: concurrent main commit `a5a183e` added 32 SR&C photo assets/library entries without matching website-photo-register records or updated catalog-count checks. Its own main run `47382275245` failed; PR #146 reproduces database-job failures at `editor.integration.test.mjs:335` (exact shipped-file coverage) and `:410` (52 items vs old 20). The parent editor integration test also fails. No logo file participates in those failures.
+- Scope: did not alter photo rights, register metadata, schema, test assertions or production data to force a release. Asked Daniel whether to repair the separate blocker or retain the prepared mobile PR. Deployment is not complete; current live application has not received this logo fix.
+- Shared records: [status](status.md#mobile-static-home-logo) and [handoff](handoffs/2026-12-04-mobile-static-hero-logo.md). Trello remains unsynced under the prior block. Next: resolve the photo release issue, rerun the required database check, merge and verify mobile and desktop on the live site.

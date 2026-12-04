@@ -14,4 +14,9 @@ Status at preparation: checked locally; release through the existing PR/main-to-
 
 The prior automatic-approval rejection for the matching photo/style card remains in effect; no retry. Pending note:
 
-> Dan clarified MOBILE ONLY: keep the big Home logo and the little header logo visible without blending them together. Static mobile logo restored and desktop animation preserved. Local build, phone scrolling, six screen widths and resizing passed. Live publication pending.
+> Dan clarified MOBILE ONLY: keep the big Home logo and the little header logo visible without blending them together. Static mobile logo restored and desktop animation preserved. Local build, phone scrolling, six screen widths and resizing passed. PR #146 frontend, ZIP and runtime checks passed; publishing is blocked by the separate photo-library/register failure on main. Not live yet.
+
+
+## Release blocker
+
+[PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146), head `20fe547`, passed frontend workflows, ZIP assembly and packaged-runtime checks in [run 47382424774](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382424774). New main commit `a5a183e` added 32 photos and reproduces its own failed main run `47382275245`: the exact shipped-photo/register comparison at `editor.integration.test.mjs:335` misses those records, and the old expected catalog count at `:410` is 20 while the library returns 52. The parent test also fails. This is independent of the logo changes. No bypass, photo-rights change, test weakening, production write or application deployment was performed. Asked Daniel whether to repair that separate issue; keep the mobile change ready for review until required checks pass.
