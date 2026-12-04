@@ -10,6 +10,7 @@ import pg from 'pg';
 import { createAuthRouter } from './auth.mjs';
 import { createDatabase } from './database.mjs';
 import { registerEditor } from './editor.mjs';
+import { initializeNumbers, registerNumbers } from './site-numbers.mjs';
 import { registerField } from './field.mjs';
 import { registerInquiries } from './inquiries.mjs';
 import { registerFieldAssets, registerWebsiteEntry } from './website-entry.mjs';
@@ -25,11 +26,13 @@ const dist = join(import.meta.dirname, 'dist');
 const entry = readFileSync(join(dist, 'index.html'));
 const pool = new pg.Pool(config);
 const db = createDatabase(pool);
+await initializeNumbers(db);
 
 // Use the packaged routers together, without changing the production RDS connection rules.
 const app = express();
 app.use('/api/v1', createAuthRouter({ query: db.query, registerFeatures(router, guards) {
   registerEditor(router, guards, db, { allowLocalHttp: true });
+  registerNumbers(router, guards, db);
   registerField(router, guards, db);
   registerInquiries(router, guards, db, { allowLocalHttp: true });
 } }));
@@ -49,6 +52,9 @@ async function exercise(origin) {
   await request('/api/v1/session/login', 409, { method: 'POST', headers: { origin } });
   const html = await (await request('/', 200)).arrayBuffer();
   assert.ok(entry.equals(Buffer.from(html)), 'Expected the extracted website');
+  const numbers = await (await request('/api/v1/public/site-numbers', 200)).json();
+  assert.equal(numbers.data.version, 1);
+  assert.equal(numbers.data.values.entrants, 9000);
   const publication = await (await request('/api/v1/public/pages?slug=%2F', 200)).json();
   assert.ok('page' in publication && Array.isArray(publication.destinations), 'Missing publication data');
 

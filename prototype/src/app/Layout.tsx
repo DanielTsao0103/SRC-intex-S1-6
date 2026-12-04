@@ -39,7 +39,7 @@ interface LayoutProps {
 
 export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
   const publicPage = !/^\/(admin|field|login)(\/|$)/.test(path);
-  const { data: numbers } = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000, hostedEditor && publicPage);
+  const { data: numbers, failed: numbersFailed } = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000, hostedEditor && publicPage, true);
   const facts = numbers && validNumbers(numbers.values) ? numbers.values : originalNumbers;
   const state = useDemoState();
   const canvas = useContext(PreviewContext);
@@ -199,6 +199,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
       {!preview && path === '/login' && <CookieNotice />}
     </main>
     <footer>
+      {publicPage && numbersFailed && <p role="status">Website facts could not refresh. {numbers ? 'Showing the last published values.' : 'Showing the original website figures.'}</p>}
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
         {footerLogo ? <img className="site-footer-mark" src={footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}
       </a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (

@@ -8,9 +8,28 @@ Home, Impact, Education, Basic Needs, Job Creation and Businesses read current f
 
 The database groups all current releases by public province before the 100-detail limit. The map uses approximate label positions. Only the province and reviewed public material leave the server. Every released people-served report adds its count once. Repeat help may count again. Business headcounts use each business's latest released month. Visible pages refresh every 30 seconds and when the visitor returns.
 
-## Installation order
+## Current RDS release
 
-1. The database owner reviews [migration 107](../../ops/database/migrations/107_public_impact.sql) and follows the [owner procedure](../../ops/database/README.md) for the private database. Verify the recovery snapshot and migration ledger first. Apply the generated installer and runtime grants before merging the app. Run the catalog and grant checks. The new tables and view are read-only for the runtime.
+**Confirmed by Daniel on December 3.** Deploy on the current RDS schema. This supersedes the earlier installation prerequisite below. No production DDL, grants, sample import or invented field results. Migration 107 and the example import remain optional owner operations. The connected app also supports databases where the owner has installed 107.
+
+**Admin procedure.** In KPI dashboard, expand Manage public totals. Under Website numbers, check the current fields, change the verified facts, enter the source or approval reference and choose Publish website numbers. Reload current values before reapplying an edit after a version conflict. To correct a publication, publish a new verified revision. The gift threshold changes website guidance only. Zeffy manages its own form.
+
+| Source | Where the numbers change | Public behavior |
+| --- | --- | --- |
+| Existing PostgreSQL content tables | Admin publication at `@policy/website-numbers` | 27 fields for country statistics, employment context, founding and family facts, planned pilot length, volunteer ages, phones, postal box and donor guidance. Open pages poll every 30 seconds and refresh when visible. |
+| Approved dated evidence | November 2026 SR&C measures retained in the published policy on the existing schema, or owner-managed program history after 107 | The five headline cards show six measures with the original month and source. Ordinary settings edits cannot change those figures. |
+| Field and business records | Review and explicitly publish, supersede or withdraw a report | Public counts, province bubbles, bars and details use current releases. Service totals count repeat help. Latest business headcounts use their reporting month. No release gives an empty state. |
+| Finance and inquiries | Existing verified ledger and staff publication controls | The staff KPI snapshot is independent of public site settings. |
+
+**Scope.** Screen order, form constraints, media timing, curriculum and legal names, citation years, historical events and login instructions retain their actual meanings. Editor-authored custom prose remains owned by its published page. Archived content stays archived. Layout-only previews remain labeled. The original site copy is the fallback for editorial facts on initial load. After a successful read, failed refreshes retain the last good facts and display a warning. Operational results have no fallback to fictional counts.
+
+**Technical handoff.** The server imports existing website facts once in a transaction under the restricted app role. A unique policy slug prevents two rolling servers from duplicating the record. The import author is a disabled attribution record with no login, credentials or assigned permissions. Later publications use the authenticated Admin, source and version number. The page editor cannot replace this record or publish unrelated drafts through it. Read through `safe_public_content`. Reverting the app leaves the published content and all revisions intact.
+
+**Local verification.** 31 PostgreSQL tests and 29 frontend suites passed before the last Field integration. After integrating PR #105, the hosted build and Field integration tests passed against the pre-107 schema, including approval, corrections, withdrawal, separate observation dates and public photo descriptions. The [browser test](../../prototype/verification/site-numbers-browser.py) used separate staff fixture and hosted visitor builds over one disposable pre-107 database. An Admin published 9,123 annual job entrants, the open Home tab refreshed without navigation, Work With Us and Job Creation matched, then the test restored 9,000. No production test edit.
+
+## Optional owner installation order
+
+1. The database owner reviews [migration 107](../../ops/database/migrations/107_public_impact.sql) and follows the [owner procedure](../../ops/database/README.md) for the private database. Verify the recovery snapshot and migration ledger first. Apply the generated installer and runtime grants before enabling the optional examples. Run the catalog and grant checks. The new tables and view are read-only for the runtime.
 2. To populate the empty preview, run [impact-examples.sql](../../ops/database/impact-examples.sql) in the same authorized operator session. This separate, transactional import generates counts once for 12 fictional reports. Repeating it preserves the original values. It creates zero staff, field review, donor or financial records. Only requests with `preview=1` can show examples. The first public field release with a province retires the examples across all pages, including after a withdrawal.
 3. After review and deployment, check readiness and compare `/api/v1/public/field/results?preview=1` with `/api/v1/public/field/program-figures?preview=1` and the query below. Confirm the sample label on a signed-out phone and desktop. Use a designated test environment to exercise a new report through independent review, release and withdrawal.
 4. For rollback, restore the previous app version. The additive migration can stay installed. The owner can disable examples by removing only rows 1–12 from `src_course.public_impact_example` after checking the rows. Preserve the migration ledger, history and operational releases.
@@ -35,7 +54,7 @@ Importing twice yielded 12 examples in 10 locations, 430 services and 11 employe
 
 **Verified locally.** Built Ivy’s commit separately and compared the two rendered pages. The connected build passed type checking, both PostgreSQL field workflow tests and the public recovery browser checks. Chrome at 320, 390 and 1440 CSS pixels showed all five cards and four steps without horizontal page overflow. The 12 examples matched all four dashboard totals. Checked keyboard province filtering and reset, program combinations, business and empty results, and report selection. A separate database returned 112 published test reports and 126 services in two provinces. The table showed 100 reports and filtering Malaita returned the older report with nine services. These were viewport simulations.
 
-## Pending
+## Prior local handoff before the current RDS decision
 
 The live public endpoint returned zero reports at the start. The AWS connection confirmed private RDS availability. The owner SQL session, production migration, sample import, app deployment and hosted comparison remain pending.
 

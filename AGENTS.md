@@ -146,3 +146,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel clarified that only the inquiry receipt is automatic. Additional details are optional and refresh the triage and reply draft. Approval and Send are separate staff actions, and the reply goes to the original submitter.
 
 - 2026-12-03 — Daniel wants Ivy’s December 2 Accountability design preserved when connecting the page to reports. Use her commit `4fd5ed2` for the layout, keep the dated cards above the four funding steps and compare the connected dashboard with her original.
+
+- 2026-12-03 — Daniel authorized the report dashboard and live website numbers release against the current RDS schema. Keep figures shared across pages and verify that an already open visitor tab changes after publication. This deployment excludes an owner migration and sample import.

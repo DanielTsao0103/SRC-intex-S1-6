@@ -1288,3 +1288,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 **Verified locally on `daniel/report-impact`.** The map and totals refreshed in Chrome after publication. Twelve fictional examples populated ten locations in the preview. [Owner installation and hosted verification](handoffs/2026-12-03-report-impact.md) remain open.
 
 **Accountability follow-up.** Local commit `88b9bc0` restores Ivy’s five dated cards and dashboard design with PostgreSQL filters. [Chrome and database checks](handoffs/2026-12-03-report-impact.md#accountability-layout) passed. GitHub and Trello remain unsynced. AWS is unchanged.
+
+## December 3, 2026 — Shared website numbers
+
+**Verified locally.** [Publication and dashboard checks](handoffs/2026-12-03-report-impact.md#current-rds-release) passed with the current schema. A separate visitor saw a saved number without reloading. Daniel chose the existing RDS schema for deployment. GitHub and hosted results will be recorded separately.
