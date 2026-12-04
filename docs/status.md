@@ -1476,3 +1476,8 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Impact map samples verified live - 2026-12-04T08:04:57Z
 
 **Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.
+
+
+## Compact work queues
+
+**December 4 UTC · verified locally.** Staff overview uses one compact queue strip and aligned phone rows. The five-item layout includes field review; Viewer fills the width with its four permitted inquiry queues. Build and synthetic Chromium responsive/interaction checks passed. Review/release remain pending; Trello is unsynced after automatic approval review rejected private-board access. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
