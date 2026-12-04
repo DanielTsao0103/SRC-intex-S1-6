@@ -21,12 +21,13 @@
 /* Phones show the partner logos in place instead of a constant drift. */
 @media(max-width:700px){.collaborator-section:not([data-editing]) .collaborator-track{animation:none;width:100%}.collaborator-section:not([data-editing]) .collaborator-group{flex-wrap:wrap;justify-content:center;gap:20px;width:100%;padding:0}.collaborator-section:not([data-editing]) .collaborator-group[aria-hidden]{display:none}.collaborator-section:not([data-editing]) .collaborator-window{mask-image:none}}
 
-/* Preserve the supplied wordmark proportions and original colors. */
+/* Preserve the supplied wordmark proportions. */
 .collaborator-church img{width:auto;max-width:100%;height:96px}
 /* Ribbon copies are unnecessary when motion is disabled or editing. */
 .collaborator-section[data-editing] [data-ribbon-repeat]{display:none}
 @media(max-width:700px),(prefers-reduced-motion:reduce){.collaborator-logo[data-ribbon-repeat]{display:none}}
 
-/* The supplied dark wordmark stays readable on a white background. */
-.public-site .collaborator-church[data-default-logo]{background:#fff;border-radius:10px}
+/* White lettering retains the supplied PNG alpha channel directly on the ribbon. */
+.public-site .collaborator-church[data-default-logo]{background:transparent;border-radius:0}
+.public-site .collaborator-church[data-site-picture][data-default-logo] img{filter:brightness(0) invert(1)}
 @media(max-width:700px){.collaborator-church{width:226px;flex-basis:226px}.collaborator-orchard{width:150px;flex-basis:150px}}

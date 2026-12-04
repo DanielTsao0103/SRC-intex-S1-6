@@ -18,7 +18,7 @@
       "name": "The Church of Jesus Christ of Latter-day Saints",
       "source": "Daniel supplied the exact image in this chat on December 4, 2026.",
       "original_filename": "codex-clipboard-bfbd9093-eba1-400a-922d-1dc874da34f6.png",
-      "description": "1280 \u00d7 508 RGBA PNG wordmark; copied byte-for-byte. Original dark lettering and transparency retained, displayed on a white background without image filters.",
+      "description": "1280 \u00d7 508 RGBA PNG wordmark; copied byte-for-byte. CSS renders white lettering with brightness(0) invert(1), preserves the original alpha channel, and uses no background box as Daniel requested.",
       "selected": "2026-12-04T08:31:54Z",
       "sha256": "774b923347983b7ad7666247a465aaa0e0d519d69f3a538286b92ad69b37b695",
       "supersedes": "The previously bundled 2020 Christus symbol in commit a7b04ab.",

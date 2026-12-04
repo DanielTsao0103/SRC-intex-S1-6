@@ -1267,3 +1267,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Supplied Church wordmark — December 4
 
 **Confirmed Daniel selection.** Replace the earlier Christus symbol with the exact wordmark image supplied in chat. Preserve the PNG bytes, dark lettering, transparency and aspect ratio; display on white for legibility. Orchard remains plain text. Staff image replacements and existing responsive motion behavior remain available. [Handoff and checks](handoffs/2026-12-04-home-partner-logos.md). Local only.
+
+
+## White Church wordmark with transparency — December 4
+
+**Confirmed Daniel correction.** The selected Church wordmark must be white text with a transparent background in the animated ribbon. Supersedes the earlier dark-on-white presentation. Preserve the supplied PNG bytes/alpha and render white through scoped CSS; remove its background box. Preserve existing desktop animation and phone/reduced-motion behavior. [Handoff and verification](handoffs/2026-12-04-home-partner-logos.md).
