@@ -4,7 +4,7 @@ import { CaptureError, digest, inspectJpeg, insist, isId, isUuid, validateCaptur
 const txStart = query => query('SET LOCAL search_path=src_course,pg_catalog');
 const lock = (query,key) => query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[key]);
 const latestReleasedHeadcounts = `
-  SELECT DISTINCT ON (b.business_id) b.business_id, v.employee_headcount
+  SELECT DISTINCT ON (b.business_id) b.business_id, b.report_month, v.employee_headcount
   FROM src_course.business_report b
   JOIN src_course.report_revision v USING (business_report_id)
   JOIN src_course.report_review q USING (report_revision_id)
@@ -286,15 +286,19 @@ export function registerFieldWorkflow(router,auth,database,context) {
   router.post('/field/records/:revision/release',writeGate,feature(async(req,res)=>{
     insist(req.session.user.role==='Admin','forbidden',403);
     insist(isId(req.params.revision)&&req.body&&typeof req.body.title==='string'&&req.body.title.trim()&&req.body.title.length<=100&&typeof req.body.summary==='string'&&req.body.summary.length<=300&&['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(req.body.province)&&(req.body.mediaId===null||isId(req.body.mediaId)),'invalid_release');
+    const photoDescription=req.body.photoDescription===undefined
+      ? (req.body.summary.trim()||req.body.title.trim())
+      : req.body.photoDescription;
+    insist(req.body.mediaId===null||(typeof photoDescription==='string'&&photoDescription.trim()&&photoDescription.length<=300),'invalid_release');
     const result=await transaction(req,async(query,actorId)=>{
       const entry=await entryFor(query,req.params.revision,actorId,true);insist(!(await activeConflicts(query,entry.id)).length,'unresolved_conflict',409);
       const {rows:[latest]}=await query(`SELECT r.field_revision_id::text AS id FROM src_course.field_revision r JOIN src_course.field_review q USING(field_revision_id) WHERE r.field_entry_id=$1 AND q.decision='approved' ORDER BY r.version_no DESC LIMIT 1`,[entry.id]);insist(latest?.id===req.params.revision,'approved_revision_required',409);
       const capture=await snapshot(query,req.params.revision);
-      const key=req.body.operationId??randomUUID();insist(isUuid(key),'invalid_operation');const fingerprint=digest(JSON.stringify({actorId,title:req.body.title,summary:req.body.summary,province:req.body.province,mediaId:req.body.mediaId}));const prior=await receipt(query,'field-release:'+req.params.revision,key);if(prior){insist(prior.fingerprint===fingerprint,'operation_reused',409);return prior.result;}
+      const key=req.body.operationId??randomUUID();insist(isUuid(key),'invalid_operation');const fingerprint=digest(JSON.stringify({actorId,title:req.body.title,summary:req.body.summary,province:req.body.province,mediaId:req.body.mediaId,...(req.body.photoDescription===undefined?{}:{photoDescription})}));const prior=await receipt(query,'field-release:'+req.params.revision,key);if(prior){insist(prior.fingerprint===fingerprint,'operation_reused',409);return prior.result;}
       const {rows:[version]}=await query('SELECT coalesce(max(version_no),0)+1 AS n FROM src_course.field_public_release WHERE field_revision_id=$1',[req.params.revision]);
       const releaseId=randomUUID();
       await query(`INSERT INTO src_course.field_public_release(release_ref,field_revision_id,version_no,actor_account_id,province_code,public_title,public_summary,media_asset_id,photo_description,report_revision_id)
-        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[releaseId,req.params.revision,version.n,actorId,req.body.province,req.body.title,req.body.summary,req.body.mediaId,req.body.mediaId?req.body.summary||req.body.title:null,capture.reportId]);
+        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[releaseId,req.params.revision,version.n,actorId,req.body.province,req.body.title,req.body.summary,req.body.mediaId,req.body.mediaId?photoDescription.trim():null,capture.reportId]);
       await keep(query,'field-release:'+req.params.revision,key,{releaseId},fingerprint);await audit(query,actorId,'field.public.released',req.params.revision);return {releaseId};
     });res.json(result);
   }));
@@ -317,7 +321,8 @@ export function registerFieldWorkflow(router,auth,database,context) {
     insist(!Object.keys(req.query).length, 'invalid_filter');
     const { rows: [data] } = await database.query(`
       WITH services AS (
-        SELECT c.pillar_code, sum(r.people_served_count)::text AS total
+        SELECT c.pillar_code, sum(r.people_served_count)::text AS total,
+          max(r.occurred_on) FILTER (WHERE r.people_served_count IS NOT NULL)::text AS as_of
         FROM src_course.current_field_releases c
         JOIN src_course.field_entry e USING (field_entry_id)
         JOIN src_course.field_revision r USING (field_revision_id)
@@ -327,14 +332,17 @@ export function registerFieldWorkflow(router,auth,database,context) {
       ), jobs AS (${latestReleasedHeadcounts})
       SELECT (SELECT total FROM services WHERE pillar_code='EDU') AS "educationServices",
         (SELECT total FROM services WHERE pillar_code='BASIC') AS "basicNeedsServices",
-        (SELECT sum(employee_headcount)::text FROM jobs) AS "paidEmployees"`, ['JOB', null]);
+        (SELECT sum(employee_headcount)::text FROM jobs) AS "paidEmployees",
+        (SELECT as_of FROM services WHERE pillar_code='EDU') AS "educationServicesAsOf",
+        (SELECT as_of FROM services WHERE pillar_code='BASIC') AS "basicNeedsServicesAsOf",
+        (SELECT max(report_month)::text FROM jobs WHERE employee_headcount IS NOT NULL) AS "paidEmployeesAsOf"`, ['JOB', null]);
     res.set('Cache-Control', 'no-store').json({ data });
   }));
   router.get('/public/field/results',feature(async(req,res)=>{
     const pillar=req.query.pillar??null,province=req.query.province??null;insist(pillar===null||['EDU','BASIC','JOB'].includes(pillar),'invalid_filter');insist(province===null||['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(province),'invalid_filter');const filters=[pillar,province];
     const result=await database.transaction(async query=>{
       await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-      const {rows:releases}=await query(`SELECT c.release_ref::text AS id,c.public_title AS title,c.public_summary AS summary,c.province_code AS province,c.pillar_code AS pillar,c.occurred_on::text AS date,c.released_at AS "releasedAt",c.media_asset_id::text AS "mediaId",c.field_revision_id::text AS "revisionId",e.entry_type AS "entryType",r.people_served_count AS count,c.report_revision_id::text AS "reportId"
+      const {rows:releases}=await query(`SELECT c.release_ref::text AS id,c.public_title AS title,c.public_summary AS summary,c.province_code AS province,c.pillar_code AS pillar,c.occurred_on::text AS date,c.released_at AS "releasedAt",c.media_asset_id::text AS "mediaId",CASE WHEN c.media_asset_id IS NOT NULL THEN c.photo_description END AS "photoDescription",c.field_revision_id::text AS "revisionId",e.entry_type AS "entryType",r.people_served_count AS count,c.report_revision_id::text AS "reportId"
         FROM src_course.current_field_releases c JOIN src_course.field_entry e USING(field_entry_id) JOIN src_course.field_revision r USING(field_revision_id)
         WHERE e.entry_ref LIKE 'field-v2:%' AND c.province_code IS NOT NULL AND ($1::text IS NULL OR c.pillar_code=$1) AND ($2::text IS NULL OR c.province_code=$2) ORDER BY c.released_at DESC LIMIT 100`,filters);
       const {rows:business}=await query(`SELECT b.business_id::text AS "businessId",b.name,r.report_month::text AS month,v.currency_code AS currency,v.sales_amount::text AS revenue,v.employee_headcount AS employees,v.paid_minutes AS "paidMinutes",v.volunteer_minutes AS "volunteerMinutes",v.revenue_basis AS basis,v.field_revision_id::text AS "revisionId",c.pillar_code AS pillar,c.province_code AS province
@@ -343,10 +351,10 @@ export function registerFieldWorkflow(router,auth,database,context) {
         ORDER BY r.report_month DESC,v.version_no DESC LIMIT 100`,filters);
       // Deduplicate business-month facts, then choose the latest month per business for paid headcount.
       const monthly=[...new Map(business.map(row=>[row.businessId+':'+row.month,row]).reverse()).values()];
-      const {rows:[totals]}=await query(`SELECT coalesce(sum(r.people_served_count) FILTER(WHERE e.entry_type='people_served'),0)::text AS instances,count(r.people_served_count) FILTER(WHERE e.entry_type='people_served')>0 AS "hasServiceObservations",max(c.occurred_on)::text AS asof FROM src_course.current_field_releases c JOIN src_course.field_entry e USING(field_entry_id) JOIN src_course.field_revision r USING(field_revision_id) WHERE e.entry_ref LIKE 'field-v2:%' AND ($1::text IS NULL OR c.pillar_code=$1) AND ($2::text IS NULL OR c.province_code=$2)`,filters);
-      const {rows:[headcount]}=await query(`WITH latest AS (${latestReleasedHeadcounts}) SELECT coalesce(sum(employee_headcount),0)::text AS employees FROM latest`,filters);
+      const {rows:[totals]}=await query(`SELECT coalesce(sum(r.people_served_count) FILTER(WHERE e.entry_type='people_served'),0)::text AS instances,count(r.people_served_count) FILTER(WHERE e.entry_type='people_served')>0 AS "hasServiceObservations",max(c.occurred_on)::text AS asof,max(c.occurred_on) FILTER(WHERE e.entry_type='people_served' AND r.people_served_count IS NOT NULL)::text AS "serviceAsOf" FROM src_course.current_field_releases c JOIN src_course.field_entry e USING(field_entry_id) JOIN src_course.field_revision r USING(field_revision_id) WHERE e.entry_ref LIKE 'field-v2:%' AND ($1::text IS NULL OR c.pillar_code=$1) AND ($2::text IS NULL OR c.province_code=$2)`,filters);
+      const {rows:[headcount]}=await query(`WITH latest AS (${latestReleasedHeadcounts}) SELECT coalesce(sum(employee_headcount),0)::text AS employees,max(report_month)::text AS "employeeMonth" FROM latest`,filters);
       const exact=value=>Number.isSafeInteger(Number(value))?Number(value):value;const counts=exact(totals.instances);
-      return {asOf:totals.asof||null,serviceInstances:counts,hasServiceObservations:totals.hasServiceObservations,serviceDefinition:'Service instances, not unique people. Repeat service may count again.',paidEmployees:exact(headcount.employees),employeeDefinition:'Latest released approved month-end paid employee snapshot per business within this view; months are not added.',monthly,entries:releases.map(({count,reportId,...row})=>row),truncated:releases.length===100||business.length===100};
+      return {asOf:totals.asof||null,serviceAsOf:totals.serviceAsOf,employeeMonth:headcount.employeeMonth,serviceInstances:counts,hasServiceObservations:totals.hasServiceObservations,serviceDefinition:'Service instances, not unique people. Repeat service may count again.',paidEmployees:exact(headcount.employees),employeeDefinition:'Latest released approved month-end paid employee snapshot per business within this view; months are not added.',monthly,entries:releases.map(({count,reportId,...row})=>row),truncated:releases.length===100||business.length===100};
     });
     res.set('Cache-Control','no-store').json(result);
   }));

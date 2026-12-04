@@ -26,7 +26,7 @@ def check_feedback(browser, width):
             'location': {'latitude': 0, 'longitude': 0, 'accuracy': 10, 'capturedAt': '2026-12-03'},
             'metrics': {'minutes': 2},
         }},
-        'photos': [], 'grants': [], 'reviews': [], 'history': [], 'conflicts': [],
+        'photos': [{'id': '42', 'alt': 'Synthetic wide field photo', 'bytes': 120, 'offset': 120, 'complete': True}], 'grants': [], 'reviews': [], 'history': [], 'conflicts': [],
     }
     reply = {'entries': rows, 'next': '16'}
     older = {**rows[-1], 'entryId': '5', 'revisionId': '15'}
@@ -56,6 +56,12 @@ def check_feedback(browser, width):
                 queue_reply = {'entries': [older], 'next': None}
             elif query.get('review') != ['pending']:
                 queue_reply = {'entries': [approved], 'next': None}
+        if path == '/field/records/16/photos/42/bytes':
+            route.fulfill(content_type='image/svg+xml', body=(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360">'
+                '<rect width="1280" height="360" fill="navy"/></svg>'
+            ))
+            return
         revision = path.split('/')[-1]
         if path.startswith('/field/records/') and revision.isdigit():
             detail_reads.append(path)
@@ -120,6 +126,14 @@ def check_feedback(browser, width):
     expect(heading).to_be_visible()
     expect(picker).to_be_focused()
     expect(heading).to_be_in_viewport()
+    workspace.get_by_role('button', name='Inspect photo 42').press('Enter')
+    preview = workspace.get_by_role('img', name='Synthetic wide field photo')
+    expect(preview).to_be_visible()
+    preview.evaluate('(image) => image.decode()')
+    assert preview.evaluate('(image) => image.naturalWidth === 1280')
+    assert preview.evaluate('(image) => image.getBoundingClientRect().right <= image.closest("section").getBoundingClientRect().right')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
     reason = workspace.get_by_role('textbox', name='Decision or correction reason')
     reason.fill('Unsaved synthetic reason')
     previous = workspace.get_by_role('button', name='Previous', exact=True)
@@ -172,7 +186,7 @@ def check_feedback(browser, width):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(channel=os.environ.get('CHROMIUM_CHANNEL'))
-    for width in (390, 1280):
+    for width in (320, 390, 1280):
         check_feedback(browser, width)
     browser.close()
-print('PASS connected Field review at 390 and 1280 CSS pixels')
+print('PASS connected Field review with decoded previews at 320, 390 and 1280 CSS pixels')

@@ -38,11 +38,33 @@ try{
  await page.waitForFunction(()=>document.body.textContent.includes('Saved on this device.'));await page.evaluate(()=>location.hash='/field/queue');await flow.snapshot({name:'Delivery queue'});
  await page.evaluate(()=>location.hash='/field/review');await page.waitForSelector('[aria-label="Connected staff field review"]');await new Promise(resolve=>setTimeout(resolve,500));await flow.snapshot({name:'Connected staff review'});
  const result=await flow.createFlowResult();await writeFile(join(output,'accessibility.json'),JSON.stringify(result,null,2));const scores=result.steps.map(step=>({name:step.name,score:step.lhr.categories.accessibility.score*100,failures:Object.entries(step.lhr.audits).filter(([,a])=>a.score!==null&&a.score<1&&a.details?.items?.length).map(([id,a])=>({id,items:a.details.items}))}));
- await page.setViewport({width:320,height:568,deviceScaleFactor:1});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 px horizontal overflow');await page.screenshot({path:join(output,'public-320.png'),fullPage:true});
+ await page.setViewport({width:320,height:568,deviceScaleFactor:1});
+ const keyboardPage=await browser.newPage();
+ await keyboardPage.setViewport({width:320,height:568,deviceScaleFactor:1});
+ await keyboardPage.goto(fixture.origin+'/field/',{waitUntil:'domcontentloaded'});
+ await keyboardPage.waitForSelector('a.skip');
+ await keyboardPage.bringToFront();
+ await keyboardPage.keyboard.press('Tab');
+ assert.equal(await keyboardPage.evaluate(()=>document.activeElement.textContent.trim()),'Skip to main content');
+ await keyboardPage.keyboard.press('Enter');
+ assert.equal(await keyboardPage.evaluate(()=>document.activeElement.id),'main');
+ await keyboardPage.close();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'320 px horizontal overflow');await page.screenshot({path:join(output,'public-320.png'),fullPage:true});
 
  const cookies=await page.browserContext().cookies();
+ async function staffMethod(intercepted,sessionCookies){
+   if(new URL(intercepted.url()).pathname!=='/api/v1/session')return intercepted.continue();
+   const response=await fetch(intercepted.url(),{headers:{...intercepted.headers(),cookie:sessionCookies.map(cookie=>cookie.name+'='+cookie.value).join('; ')}});
+   const body=await response.json();
+   return intercepted.respond({status:response.status,contentType:'application/json',
+     body:JSON.stringify({...body,signInMethod:'cognito-app'})});
+ }
  for(const route of ['/login?return=field','/impact','/admin/field-review','/pillars/education','/pillars/basic-needs','/pillars/job-creation']){
-  const isolated=await browser.createBrowserContext(),screen=await isolated.newPage();if(!route.startsWith('/login'))await screen.setCookie(...cookies);await screen.setViewport({width:390,height:844,deviceScaleFactor:1});const connection=await screen.createCDPSession();await connection.send('Network.enable');await connection.send('Network.setCacheDisabled',{cacheDisabled:true});await connection.send('Network.emulateNetworkConditions',{offline:false,latency:400,downloadThroughput:500000/8,uploadThroughput:500000/8,connectionType:'cellular3g'});let encoded=0;connection.on('Network.loadingFinished',event=>encoded+=event.encodedDataLength);const began=Date.now();await screen.goto(fixture.origin+'/index.html#'+route,{waitUntil:'domcontentloaded'});await screen.waitForSelector('h1');const readableMs=Date.now()-began;await screen.waitForNetworkIdle({idleTime:500,timeout:45000});const heading=await screen.$eval('h1',node=>node.textContent);loads.push({screen:route,heading,profile:'500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU',readableMs,encodedPageBytes:encoded});await isolated.close();
+  const isolated=await browser.createBrowserContext(),screen=await isolated.newPage();if(!route.startsWith('/login'))await screen.setCookie(...cookies);if(route.startsWith('/admin/')||route.startsWith('/login')){await screen.setRequestInterception(true);screen.on('request',request=>staffMethod(request,route.startsWith('/admin/')?cookies:[]));}await screen.setViewport({width:390,height:844,deviceScaleFactor:1});const connection=await screen.createCDPSession();await connection.send('Network.enable');await connection.send('Network.setCacheDisabled',{cacheDisabled:true});await connection.send('Network.emulateNetworkConditions',{offline:false,latency:400,downloadThroughput:500000/8,uploadThroughput:500000/8,connectionType:'cellular3g'});let encoded=0;connection.on('Network.loadingFinished',event=>encoded+=event.encodedDataLength);const began=Date.now();await screen.goto(fixture.origin+'/index.html#'+route,{waitUntil:'domcontentloaded'});await screen.waitForSelector(route.startsWith('/login')?'input[autocomplete="username"]':'h1');const readableMs=Date.now()-began;await screen.waitForNetworkIdle({idleTime:500,timeout:45000});const heading=await screen.$eval('h1',node=>node.textContent);if(route==='/admin/field-review')assert.equal(heading,'Field review','Time the actual authorized review screen');loads.push({screen:route,heading,profile:'500 kbit/s down/up, 400 ms request latency, cold isolated browser cache, synthetic session, desktop CPU',readableMs,encodedPageBytes:encoded});await isolated.close();
  }
  await writeFile(join(output,'quality-result.json'),JSON.stringify({browser:await browser.version(),loads,scores,scope:'Local desktop Chrome; no physical Android, production TLS/network, manual WCAG or deployed proof.'},null,2));console.log(JSON.stringify({loads,scores},null,2));for(const load of loads){assert.ok(load.encodedPageBytes<1000000,`${load.screen}: first-load bytes ${load.encodedPageBytes}`);assert.ok(load.readableMs<=5000,`${load.screen}: readable time ${load.readableMs}`);}for(const score of scores)assert.ok(score.score>=90,`${score.name}: accessibility ${score.score}`);
+}catch(error){
+ const tabs=await browser.pages();
+ await writeFile(join(output,'quality-failure.txt'),await tabs.at(-1)?.evaluate(()=>document.body.innerText)??'No browser page');
+ throw error;
 }finally{await browser.close();await fixture.close();}

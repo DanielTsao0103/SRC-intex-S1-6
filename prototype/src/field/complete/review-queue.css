@@ -1,3 +1,13 @@
+.field-review-workspace {
+  overflow-wrap: anywhere;
+}
+
+.field-review-workspace .photo-preview {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
 .field-review-queue {
   display: grid;
   gap: .75rem;
