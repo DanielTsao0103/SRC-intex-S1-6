@@ -1230,3 +1230,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ## Current-schema ERD scope - 2026-12-04T06:13:27Z
 
 Confirmed Daniel direction: produce an accurate diagram of the installed RDS schema and keep production permissions unchanged. Migration 004 is stopped for this ERD task; proposed PR 129 tables are excluded. The [live RDS ERD](database/erd-2026-12-03/README.md) is a verified catalog snapshot, not authorization for DDL, IAM changes, deployment or employee actions.
+
+
+## December 3 — Professional admin usability refinement
+
+**Confirmed scope, Daniel.** Merge/deploy the staff forms and sample KPI charts, then use AI professional-role subagents to grade and refine the admin app. **Implementation choices.** Put one main Save at the end of editable fields; keep navigation, Copy/Preview and Sign-out secondary; use red for destructive photo confirmation. Preserve working drafts and active searches across normal tasks, lead Employees with its directory and hide unavailable role tools. Preserve authorization, audit, consent and explicit approval/send/publication rules. [Page scorecard and verification limits](handoffs/2026-12-03-admin-professional-review.md).

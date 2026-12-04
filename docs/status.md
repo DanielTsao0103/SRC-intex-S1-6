@@ -1,8 +1,5 @@
 # Project status
 
-**December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
-
-## Mobile menu release authorized
 **Field Android follow-up · December 4 UTC · pending review.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. Android confirmation and deployment remain open. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
 **December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
@@ -16,7 +13,6 @@
 
 **Field Android · Test 6 passed.** Daniel confirmed one entry queued offline while the other drafts stayed unchanged. Delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
 
-**December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
 **Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
 
 **Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
@@ -1439,3 +1435,8 @@ Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 colu
 
 
 **December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
+
+
+## Admin professional review — December 3 Mountain time
+
+PR118 and PR125 are merged. Three AI professional-role reviewers graded all admin pages and verified focused refinements locally: protected drafts, retained searches, directory-first staff management, closer inquiry Save and clearer action hierarchy. All31 frontend suites and desktop/phone checks passed. [Scorecard, evidence and live release record](handoffs/2026-12-03-admin-professional-review.md). AWS and final live status are recorded in that handoff; human/device acceptance remains separate.

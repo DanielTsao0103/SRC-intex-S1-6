@@ -233,7 +233,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       <Control label="Filter by type"><select value={type} onChange={e => setFields({ ...fields, type: e.target.value })}><option value="">All types</option><option value="donor-funder">Donor and funder</option>{inquiryTypes.map(t => <option key={t} value={t}>{typeLabels[t]}</option>)}</select></Control>
       <Control label="Filter by status"><select value={status} onChange={e => setFields({ ...fields, status: e.target.value })}><option value="">All statuses</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
       <Control label="Filter by pillar"><select value={pillar} onChange={e => setFields({ ...fields, pillar: e.target.value })}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
-      <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
+      <Control label="Filter by owner"><input type="search" placeholder="Staff name" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
     </div></details>}
     {failure && !next && <p role="alert">{failure} <button type="button" ref={retry} onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
     <div className="inbox-summary">
