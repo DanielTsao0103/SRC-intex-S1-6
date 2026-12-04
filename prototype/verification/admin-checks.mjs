@@ -23,7 +23,7 @@ async function set(el,value){assert.ok(el);const proto=el.tagName==='SELECT'?w.H
 const panel=(title)=>[...d.querySelectorAll('.admin-panel')].find(p=>p.querySelector('h2')?.textContent===title);
 await settle();
 const routes=['/admin','/admin/home','/admin/inquiries','/admin/inquiries/INQ-B','/admin/field-review','/admin/content','/admin/consent','/admin/email','/admin/employees','/admin/dashboard','/admin/settings','/admin/missing'];
-for(const path of routes){await route(path);assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelectorAll('nav[aria-label="Admin navigation"] a').length,9);for(const c of d.querySelectorAll('input,select,textarea'))assert.ok(c.labels.length);for(const table of d.querySelectorAll('table')){assert.ok(table.caption);assert.ok(table.querySelector('th[scope="col"]'));}assert.ok(text().includes('Illustration only — not access control.'));}
+for(const path of routes){await route(path);assert.equal(d.querySelectorAll('h1').length,1);assert.equal(d.querySelectorAll('nav[aria-label="Admin navigation"] a').length,10);for(const c of d.querySelectorAll('input,select,textarea'))assert.ok(c.labels.length);for(const table of d.querySelectorAll('table')){assert.ok(table.caption);assert.ok(table.querySelector('th[scope="col"]'));}assert.ok(text().includes('Illustration only — not access control.'));}
 assert.ok(text().includes('Page not found'));assert.equal(d.querySelectorAll('input[type="password"]').length,0);
 await route('/admin');await click(button('Enter staff demo'));assert.equal(w.location.hash,'#/admin/home');
 console.log('PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.');
