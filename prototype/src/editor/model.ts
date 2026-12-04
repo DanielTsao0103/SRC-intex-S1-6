@@ -235,7 +235,7 @@ export function validatePage(value: unknown): string[] {
         if (!safeIdentifier(id) || !record(v) || !onlyKeys(v,['text','href','layout','motion','copy','hidden','image','metric']) ||
             (v.hidden !== undefined && (v.hidden !== true || v.copy !== undefined || (typeof v.href !== 'string' && !id.startsWith('auto-')))) ||
             (v.metric !== undefined && (v.copy !== 'tracker' || !(trackerMetrics as readonly string[]).includes(v.metric as string))) ||
-            (v.image !== undefined && (v.copy !== 'image' || !media.some(item => item.id === v.image))) ||
+            (v.image !== undefined && ((v.copy !== 'image' && !(v.copy === undefined && id.startsWith('auto-x-'))) || !media.some(item => item.id === v.image))) ||
             (v.layout !== undefined && !validElementLayouts(v.layout, id,
               slots.includes(id))) ||
             (v.text !== undefined && (typeof v.text !== 'string' || v.text.length > 1200))) {

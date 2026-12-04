@@ -158,6 +158,8 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
  const editing=preview&&(preview.page===page||preview.document.template===page)?preview:null;
  const doc=editing?.document||override?.document||state.editor[page]?.published;if(!doc)return null;
  const pageId=editing?.page||override?.page||page;
+ const {resolve:resolveMedia}=useMediaLibrary();
+ const bgSrc=(_id:string,v:{image?:string;copy?:string})=>v.image&&!v.copy?resolveMedia(v.image)?.src:undefined;
  const nodes=useRef(new Map<string,HTMLDivElement>());
  useElementMotion(doc, nodes.current, !!editing?.inspect);
  // A photo opens the credited library. It has no independent drag or resize handles.
@@ -192,7 +194,11 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
      if (target.closest('a')) event.preventDefault();
      return;
    }
-   const element = editableTarget(target);
+   // Clicking the colored strip beside a full-width band selects the band itself.
+   const element = editableTarget(target) ?? Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[data-band]')).find(band => {
+     const box = band.getBoundingClientRect();
+     return event.clientY >= box.top && event.clientY <= box.bottom;
+   }) ?? null;
    event.preventDefault();
    event.stopPropagation();
    if (marquee.consumeClick() || transform.consumeClick()) return;
@@ -203,8 +209,8 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    if (element && editing.selectElement) (editing.activateElement ?? editing.selectElement)(section.id, readElement(element));
    else editing.select(section.id);
  } : undefined}>
- <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout):'').join('')}</style>
- {Object.entries(section.elements||{}).flatMap(([id,v])=>{const f=v.layout?washFilter(`${selector} [data-edit-id="${id}"]`,v.layout):null;return f?[f]:[];}).map(f=><svg key={f.id} width="0" height="0" aria-hidden="true" style={{position:'absolute'}} focusable="false"><filter id={f.id} colorInterpolationFilters="sRGB"><feFlood floodColor={f.color} floodOpacity={f.opacity} result="wash"/><feComposite in="wash" in2="SourceAlpha" operator="in" result="tint"/><feBlend in="tint" in2="SourceGraphic"/></filter></svg>)}
+ <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout,bgSrc(id,v)):(bgSrc(id,v)?elementRules(`${selector} [data-edit-id="${id}"]`,{},bgSrc(id,v)):'')).join('')}</style>
+ {Object.entries(section.elements||{}).flatMap(([id,v])=>{const f=v.layout&&!bgSrc(id,v)?washFilter(`${selector} [data-edit-id="${id}"]`,v.layout):null;return f?[f]:[];}).map(f=><svg key={f.id} width="0" height="0" aria-hidden="true" style={{position:'absolute'}} focusable="false"><filter id={f.id} colorInterpolationFilters="sRGB"><feFlood floodColor={f.color} floodOpacity={f.opacity} result="wash"/><feComposite in="wash" in2="SourceAlpha" operator="in" result="tint"/><feBlend in="tint" in2="SourceGraphic"/></filter></svg>)}
  {editing?.inspect&&<button className="canvas-select" type="button" aria-label={`Select ${section.name}`} onClick={()=>editing.select(section.id)}>{section.name}</button>}
  {section.kind==='builtin'?builtins[section.slot]:<AddedSection section={section}/>}
  <CopiedElements section={section}/>

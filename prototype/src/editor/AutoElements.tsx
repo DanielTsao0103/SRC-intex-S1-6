@@ -107,6 +107,9 @@ export function tagElements(root: HTMLElement, overrides: SectionData['elements'
     }
     const id = unique('auto-x-' + hash(tag + String(el.className).split(' ')[0] + path.join('.')));
     el.dataset.editId = id; el.dataset.editKind = 'decoration'; el.dataset.auto = 'box';
+    // Full-width bands are drawn with a huge box-shadow, so they need their own fill and photo handling.
+    const look = getComputedStyle(el);
+    if (look.clipPath.startsWith('inset(') && look.boxShadow !== 'none') el.dataset.band = '1';
     label(el, String(el.className).split(' ')[0].replace(/[-_]+/g, ' ') || 'Box');
     boxes++;
   }

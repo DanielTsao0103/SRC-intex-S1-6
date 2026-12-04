@@ -68,7 +68,7 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
   return (
     <>
       <ElementAppearance {...{ element, value, breakpoint, readOnly, change, decoration }} />
-      <ElementLook value={value} breakpoint={breakpoint} readOnly={readOnly} photo={element.kind === 'decoration'} change={change} />
+      <ElementLook value={value} breakpoint={breakpoint} readOnly={readOnly} photo={element.kind === 'decoration'} backdrop={element.id.startsWith('auto-x-')} change={change} />
       <fieldset className="element-geometry" disabled={readOnly}>
         <legend>
           Size & position <span>{breakpoint}</span>

@@ -198,10 +198,23 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
   }
   return result;
 }
-export function elementRules(selector: string, layouts: ElementLayouts): string {
+/** Backgrounds for a box: a photo under an optional color wash. Bands paint it on a pseudo-element that spans the screen. */
+export function backdropRules(selector: string, src: string, layouts: ElementLayouts): string {
+  const style = layouts.desktop;
+  const wash = style?.wash !== undefined ? hexColor(style.wash) : undefined;
+  const alpha = Math.round((style?.washOpacity ?? 0.4) * 255).toString(16).padStart(2, '0');
+  const layer = (wash ? `linear-gradient(${wash}${alpha},${wash}${alpha}),` : '') + `url("${src}")`;
+  const paint = `background-image:${layer}!important;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important`;
+  return (
+    `${selector}:not([data-band]){${paint}}` +
+    `${selector}[data-band]{box-shadow:none!important;position:relative!important;isolation:isolate}` +
+    `${selector}[data-band]::before{content:'';position:absolute;inset:-400px -100vmax;z-index:-1;pointer-events:none;${paint}}`
+  );
+}
+export function elementRules(selector: string, layouts: ElementLayouts, image?: string): string {
   const rule = (style: ElementLayout | undefined) =>
     style && Object.keys(style).length
-      ? `${selector}{${Object.entries(elementDeclarations(style))
+      ? `${selector}[data-band]{${style.fill !== undefined ? `box-shadow:0 0 0 100vmax ${hexColor(style.fill)}!important;` : ''}}${selector}{${Object.entries(elementDeclarations(style))
           .map(([k, v]) => `${k}:${v}!important`)
           .join(';')};box-sizing:border-box}`
       : '';
@@ -211,8 +224,9 @@ export function elementRules(selector: string, layouts: ElementLayouts): string 
   const place = aligned
     ? `${selector}:is(a,button){display:flex!important}${selector}:not(a,button,h1,h2,h3,h4,p,li,div){display:block!important}`
     : '';
-  const wash = washFilter(selector, layouts);
+  const wash = image ? null : washFilter(selector, layouts);
   return (
+    (image ? backdropRules(selector, image, layouts) : '') +
     (wash ? `${selector}{filter:url(#${wash.id})!important}` : '') +
     place +
     rule(layouts.desktop) +

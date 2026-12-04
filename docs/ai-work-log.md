@@ -3515,3 +3515,7 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 ## ivy-editor-shape-fit-wash
 - Added Shape presets (Square, Rounded, Arch, Pill, Circle, Original), Fit (In the page / Edge to edge) and a transparent color wash for photos to the website editor. Available for any element, and for hand-registered photos next to the framing panel. Photos use object-fit cover so they no longer stretch. Deleted auto elements now fully disappear in the editor.
 - Verified in the demo editor on About: arch card to Square and back, hero photo edge to edge (full viewport width) with a navy wash. Not verified on the hosted editor or real devices.
+
+## ivy-editor-edge-to-edge-bands
+- Full-width bands (hero, tinted sections) are drawn with a huge box-shadow and clip-path, so fills and photos could not reach them. They are now tagged as bands: a fill recolors the whole band, a Background photo (approved library) with an optional color wash fills the band edge to edge, and clicking the band's colored strip selects it.
+- Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.

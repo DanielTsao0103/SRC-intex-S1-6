@@ -1,11 +1,11 @@
 import { brandPalette } from './editorMode';
 import { MeasurementInput } from './MeasurementInput';
 import { effectiveLayout, hexColor, shapeNames, type ElementLayout } from './elementLayout';
-import type { Breakpoint, ElementValue } from './model';
+import { media, type Breakpoint, type ElementValue } from './model';
 
 /** The three look controls people asked for by name: shape, edge-to-edge, and a color wash over a photo. */
-export function ElementLook({ value, breakpoint, readOnly, photo, change }: {
-  value?: ElementValue; breakpoint: Breakpoint; readOnly: boolean; photo: boolean;
+export function ElementLook({ value, breakpoint, readOnly, photo, backdrop, change }: {
+  value?: ElementValue; breakpoint: Breakpoint; readOnly: boolean; photo: boolean; backdrop?: boolean;
   change: (next: ElementValue) => void;
 }) {
   const own = value?.layout?.[breakpoint] ?? {};
@@ -38,6 +38,18 @@ export function ElementLook({ value, breakpoint, readOnly, photo, change }: {
         <button type="button" aria-pressed={layout.bleed !== 1} onClick={() => set({ bleed: 0 })}>In the page</button>
         <button type="button" aria-pressed={layout.bleed === 1} onClick={() => set({ bleed: 1 })}>Edge to edge</button>
       </div>
+      {backdrop && (
+        <label className="backdrop-photo">
+          <span>Background photo</span>
+          <select value={value?.image ?? ''} onChange={event => {
+            const next = { ...value }; if (event.target.value) next.image = event.target.value; else delete next.image;
+            change(next);
+          }}>
+            <option value="">None (use the color)</option>
+            {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>
+      )}
       {photo && (
         <>
           <div className="paint-row">
