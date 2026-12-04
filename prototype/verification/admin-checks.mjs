@@ -20,7 +20,7 @@ const labeled=(label)=>[...d.querySelectorAll('input,select,textarea')].find(e=>
 async function route(path){w.location.hash=path;await settle();assert.equal(d.activeElement,d.querySelector('h1'),'route focus '+path);}
 async function click(el){assert.ok(el);assert.ok(!el.disabled,el.textContent+' disabled');el.click();await settle();}
 async function set(el,value){assert.ok(el);const proto=el.tagName==='SELECT'?w.HTMLSelectElement.prototype:el.tagName==='TEXTAREA'?w.HTMLTextAreaElement.prototype:w.HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,'value').set.call(el,value);el.dispatchEvent(new w.Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));await settle();}
-const panel=(title)=>[...d.querySelectorAll('.admin-panel')].find(p=>p.querySelector('h2')?.textContent===title);
+const panel=(title)=>[...d.querySelectorAll('.admin-panel')].find(p=>(p.querySelector('h2 a')?.getAttribute('aria-label') ?? p.querySelector('h2')?.textContent)===title);
 await settle();
 const routes=['/admin','/admin/home','/admin/inquiries','/admin/inquiries/INQ-B','/admin/field-review','/admin/content','/admin/consent','/admin/email','/admin/employees','/admin/dashboard','/admin/settings','/admin/missing'];
 for(const path of routes){await route(path);assert.equal(d.querySelectorAll('h1').length,1);const nav = d.querySelector('nav[aria-label="Admin navigation"]');
@@ -32,7 +32,7 @@ await route('/admin');await click(button('Enter staff demo'));assert.equal(w.loc
 console.log('PASS routes/sidebar, semantic tables and controls, 404, route heading focus, entry button.');
 const count=label=>panel(label).querySelector('.admin-count').textContent;
 assert.equal(count('New donor / funder inquiries'),'2 demo data');assert.equal(count('Overdue inquiries'),'2 demo data');
-await click([...d.querySelectorAll('a')].find(a=>a.textContent==='New donor / funder inquiries'));assert.equal(d.querySelectorAll('tbody tr').length,2);
+await click([...d.querySelectorAll('a')].find(a=>a.getAttribute('aria-label')==='New donor / funder inquiries'));assert.equal(d.querySelectorAll('tbody tr').length,2);
 await route('/admin/inquiries/INQ-B');assert.ok(text().includes('Repeat contact:'));assert.ok(text().includes('Overdue'));
 const originalSubmission=d.querySelector('details.inquiry-original');
 assert.ok(originalSubmission.open);
