@@ -3634,3 +3634,4 @@ Daniel confirmed: “Yes, push and deploy it so all the trackers show data on th
 - Shared records: [handoff and rollback](handoffs/2026-12-04-website-tracker-samples.md), [status](status.md), [decision](decisions.md), [compact public evidence](verification/2026-12-04-trackers/live-release.json). Exact older app version is in the handoff; no rollback performed.
 - Trello: Daniel ownership verified on Wc1jjmpm; progress and final completion comments saved and reloaded. Existing accepted list preserved. Current task board update is synced.
 - Remaining: requested tracker release complete. Older editor tabs need one refresh; physical-device/client acceptance is separate.
+- Edge to edge on a box now also stretches the photo or media inside it to the full window width (before, only the empty box widened and the photo stayed inside the page margins). Verified on About: the story landscape photo spans 0 to 1280 at a 1280 window.

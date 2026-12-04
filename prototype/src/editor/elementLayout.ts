@@ -222,7 +222,8 @@ export function elementRules(selector: string, layouts: ElementLayouts, image?: 
         // A band's color and photo already reach the screen edges, so edge to edge never widens its text.
         `${selector}{${decls(elementDeclarations({ ...style, bleed: 0 }))};box-sizing:border-box}` +
         (style.bleed === 1
-          ? `${selector}:not([data-band]){${decls(Object.fromEntries(Object.entries(elementDeclarations(style)).filter(([k, v]) => elementDeclarations({ ...style, bleed: 0 })[k] !== v)))}}`
+          ? `${selector}:not([data-band])>:is(img,picture,video,figure,a,div){width:100%!important;max-width:none!important;border-radius:0!important}${selector}:not([data-band])>:is(img,picture,video){height:100%!important;object-fit:cover!important}` +
+            `${selector}:not([data-band]){${decls(Object.fromEntries(Object.entries(elementDeclarations(style)).filter(([k, v]) => elementDeclarations({ ...style, bleed: 0 })[k] !== v)))}}`
           : '')
       : '';
   // Merge inherited values before serialization so changing only x never resets y.
