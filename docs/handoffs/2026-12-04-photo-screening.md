@@ -25,3 +25,7 @@
 Automatic approval review blocked the shared card edit for lack of explicit posting permission. The saved card is unchanged.
 
 > Dec 3 update — The database owner confirmed the 14 source records are installed. Locally, Image consent now handles uploads, photo review and permission for each person. Each child needs their own assent and guardian permission. All 20 website images have fictional examples for the presentation. These examples cannot approve a photo. Local tests passed for saving, publishing and withdrawal. Still open — Team review, release and a check on the hosted site.
+
+## Packaged release check
+
+The [first CI package](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277776741) hit the four-second PostgreSQL statement timeout for the public homepage on the disposable runner. Keep the same timeout and all authorization checks. Reuse the image and page decisions within that statement and disable JIT only in editor transactions, consistent with inquiry attribution. All 42 local backend checks passed after the change. The release requires a successful new package run.

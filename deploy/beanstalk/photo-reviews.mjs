@@ -39,10 +39,10 @@ const original = {
 const unchanged = bundled.filter(p => hashes.get(p.id) === original[p.id]);
 const existing = unchanged.filter(p => p.source !== 'Preview').map(p => p.id);
 const catalog = JSON.stringify(Object.fromEntries(hashes)).replaceAll("'", "''");
-export const eligibleLibrary = `SELECT image_key FROM (
+export const eligibleLibrary = `WITH lib AS MATERIALIZED (
     SELECT key AS image_key, value AS digest, ${latestDecision('key')} AS review
     FROM jsonb_each_text('${catalog}'::jsonb)
-  ) lib LEFT JOIN src_course.editor_library_image e USING (image_key)
+  ) SELECT image_key FROM lib LEFT JOIN src_course.editor_library_image e USING (image_key)
   LEFT JOIN src_course.website_photo_source s USING (image_key)
   WHERE e.withdrawn_at IS NULL AND s.withdrawn_at IS NULL AND (
     (review IS NULL AND image_key = ANY(ARRAY[${existing.map(id => "'"+id+"'").join(',')}]::text[])

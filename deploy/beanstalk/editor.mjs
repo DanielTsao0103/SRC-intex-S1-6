@@ -108,10 +108,10 @@ const publicPages = `WITH pages AS MATERIALIZED (
     JOIN content_revision file ON file.content_page_id=asset.content_page_id AND file.version_no=1
     WHERE ref.image ~ '^upload-[0-9a-f]{32}$' AND asset.editor_key IS NULL AND asset.archived_at IS NULL
       AND ((CASE WHEN asset.slug LIKE '@editor-image/%' THEN file.title::jsonb->>'kind' END)='logo' OR ${cleared(latestDecision('ref.image'))})
-  ), available AS (
+  ), available AS MATERIALIZED (
     SELECT image, title::jsonb->>'kind' AS kind FROM used_uploads
     UNION ALL SELECT image_key, 'photo' FROM (${approvedImages}) library
-  ), eligible AS (
+  ), eligible AS MATERIALIZED (
     SELECT *, doc #>> '{meta,slug}' AS slug,
       archived_at IS NULL AND body IS NOT NULL AND NOT (doc @> '{"meta":{"archived":true}}')
       AND NOT EXISTS (
@@ -349,11 +349,18 @@ async function confirmDraft(db, req, saved) {
     throw new Error('Draft readback did not match the submitted document');
 }
 
+// The publication query expands navigation, photo permissions and field evidence.
+// As in inquiry attribution, skip JIT compilation for these short transactions.
+async function prepareEditorRead(query) {
+  await query('SET LOCAL search_path = pg_catalog, src_course');
+  await query('SET LOCAL jit = off');
+}
+
 /** Verify both surfaces from one independent, committed snapshot before acknowledging the change. */
 async function confirmPicture(db, _req, saved) {
   await db.transaction(async query => {
     await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-    await query('SET LOCAL search_path = pg_catalog, src_course');
+    await prepareEditorRead(query);
     const { site } = await publicPage(query, null);
     const [row] = await drafts(query, '_website');
     if (row?.version !== saved.version || row.publishedRevision !== saved.publishedRevision ||
@@ -374,7 +381,7 @@ export function registerEditor(router, { requireStaff, fail, wrap }, db, { allow
     try {
       const result = await db.transaction(async query => {
         if (req.method === 'GET') await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
-        await query('SET LOCAL search_path = pg_catalog, src_course');
+        await prepareEditorRead(query);
         return action(query, req, needsImages ? await availableImages(query) : undefined);
       });
       if (afterCommit) await afterCommit(db, req, result);
