@@ -46,6 +46,18 @@ function initialRange(type: string): string {
 function freshData(type: string): InquiryData {
   return { type: isType(type) ? type : '', name: '', email: '', phone: '', individual: !['university', 'business', 'funder'].includes(type), organization: '', country: '', pillars: [], support: [], range: initialRange(type), university: '', message: '', newsletter: false, consent: false };
 }
+const demoEmail = liveInquiries ? 'demo.person@example.invalid' : 'demo.person@example.com';
+const inquiryExamples = {
+  donor: { pillar: 'Education', support: 'funding', message: 'How can I donate toward school supplies?' },
+  funder: { pillar: 'Basic human needs', support: 'funding', message: 'Could we discuss a grant for clean water projects and the reporting requirements?' },
+  university: { pillar: 'Basic human needs', support: 'student projects', message: 'Could our engineering students research water filters and test a design next semester?' },
+  business: { pillar: 'Job creation', support: 'expertise', message: 'Our business would like to offer interview practice. How can we get involved?' },
+  'volunteer/mentor': { pillar: 'Education', support: 'mentoring', message: 'I can volunteer as a reading tutor online on Saturday mornings. How do I apply?' },
+  other: { pillar: 'Education', support: 'in-kind', message: 'Who can answer questions about sending books for a school library?' },
+};
+function fillChoice(current: string[], previous: string | undefined, example: string) {
+  return !current.length || (current.length === 1 && current[0] === previous) ? [example] : current;
+}
 function validate(data: InquiryData): FormErrors {
   const sample = liveInquiries ? '' : 'sample ';
   const errors: FormErrors = {};
@@ -96,9 +108,23 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
     setAttempt(0);
   }
   function fillSample(): void {
-    const sample = freshData(data.type || 'donor');
-    setData({ ...sample, name: 'Demo Person (fictional)', email: 'demo.person@example.com', organization: 'Example Organization — sample coordinator', country: 'Solomon Islands', pillars: ['Education'], support: ['expertise'], range: ['donor', 'funder'].includes(sample.type) ? 'Range 1' : '', university: sample.type === 'university' ? 'Example University — fictional demo program' : '', message: 'Fictional demonstration inquiry. Please do not contact anyone.', consent: false });
-    setAttempt(0); setNotice('Sample data filled. Check the contact-consent box yourself to continue.');
+    const type = data.type || 'donor';
+    const example = inquiryExamples[type];
+    const previous = Object.values(inquiryExamples).find(item => data.message === '[Demo] ' + item.message);
+    setData({
+      ...data, type,
+      name: data.name || 'Demo Person (fictional)',
+      email: data.email || demoEmail,
+      organization: data.individual ? '' : data.organization || 'Demo organization — coordinator',
+      country: data.country || 'Solomon Islands',
+      pillars: fillChoice(data.pillars, previous?.pillar, example.pillar),
+      support: fillChoice(data.support, previous?.support, example.support),
+      range: data.range || (['donor', 'funder'].includes(type) ? 'discuss' : ''),
+      university: type === 'university' ? data.university || 'Demo University — Engineering' : '',
+      message: !data.message || previous ? '[Demo] ' + example.message : data.message,
+    });
+    setAttempt(0);
+    setNotice('Demo details filled. Review before submitting.');
   }
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -146,8 +172,10 @@ export function Inquiry({ initialType, source, onSubmit }: { initialType: string
   }
   if (liveInquiries && !secureInquiries()) return <><h1 tabIndex={-1}>Send an inquiry</h1><p>Online submissions require a secure connection. Please try again once the secure site is available.</p><a href="#/contact">Contact details</a></>;
   return <><h1 tabIndex={-1}>{liveInquiries ? 'Send an inquiry' : 'Demo inquiry'}</h1>
+    <button className="button-secondary" type="button" disabled={sending || retry?.uncertain} onClick={fillSample}>Autofill the entry</button>
+    {notice && <p role="status">{liveInquiries && data.email === demoEmail ? 'Demo details filled. Replace the sample email to receive a confirmation.' : notice}</p>}
     {data.type === 'donor' && data.individual && data.range !== 'receipt' && !sending && <DonorGivingOption />}
-    {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p><button className="button-secondary" type="button" onClick={fillSample}>Fill with sample data</button><p role="status">{notice}</p></>}
+    {liveInquiries ? <p>Enter an email address you check regularly so SR&amp;C can follow up on your inquiry. Please leave out payment details or sensitive personal information.</p> : <><StaffDemoNotice /><p>Use fictional information only. All fields marked required must be completed. Nothing is sent or saved.</p></>}
     <ErrorSummary errors={errors} attempt={attempt} />
     <form className="inquiry-form" noValidate autoComplete="off" onSubmit={submit}>
       <fieldset className="inquiry-answers" disabled={sending} aria-label="Inquiry details">

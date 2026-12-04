@@ -3336,6 +3336,14 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Recovery.** `HeroLogo.tsx` now feature-detects `matchMedia` with optional chaining, as other components do. Browsers with the API keep Ivy’s phone-only animation restriction. No database migration or deployment configuration changes. [Status](status.md#prototype-wording) · [Decision](decisions.md#web-app-wording--december-3-mountain-time). Codex will check the next release and confirm the live title.
 
 
+## 2026-12-04T06:59:22Z-daniel-demo-entry-autofill
+
+**Confirmed decision · Daniel · Codex · codex/demo-entry-autofill.** Add “Autofill the entry” at the top of inquiry and Field entry forms for the demo. Daniel authorized publishing after checks. Keep the rest of the flow intact. [Status](status.md) · [Decisions](decisions.md).
+
+**Verified result · local.** `Inquiry.tsx` and Field’s `complete/EntryForm.tsx` fill synthetic examples using the existing state and draft handlers. The sample email cannot receive a receipt. Normal submission and queue actions still create real records. In the connected build with local fixtures, Chrome passed all six inquiry types at 320 and 1280 px and all four Field types at 320 px. Tested keyboard activation, preserved edits, linked project, explicit consent, blocked queue without GPS, device autosave and draft reopen. No submissions or uploads. Updated the related browser and DOM checks in `prototype/verification`. The [existing main failure](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47285096244) was fixed independently in [PR #136](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/136). Removed the temporary test workarounds when refreshing main.
+
+**Next · Codex.** Verify [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) and AWS release, then record version, readiness and rollback. No migration or permission changes. No physical phone test or live data entry.
+
 ## 2026-12-04T07:05:14Z-daniel-admin-release-receipt
 
 **Verified result · Daniel / Codex · daniel/admin-professional-release-record.** Staff form PR118, sample KPI PR125 and professional refinement PR134 are merged. All are deployed in containing `a28eb51`, AWS version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`; the release passed all five jobs, exact-version health/database/staff twice, and independent Ready/Green reads. [Release receipt, rollback, subjective 17-page scorecard and evidence](handoffs/2026-12-03-admin-professional-review.md). Live synthetic status/owner save, full reload and restoration passed.

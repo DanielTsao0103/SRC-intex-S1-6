@@ -28,7 +28,7 @@ await settle();
 try {
   assert.equal(d.getElementById('type').value, 'donor');
   assert.ok(d.querySelector('#range option[value="discuss"]'));
-  await click(button('Fill with sample data'));
+  await click(button('Autofill the entry'));
   assert.equal(d.getElementById('consent').checked, false, 'Sample fill must not grant consent');
   await set('range', 'discuss');
   await click(d.getElementById('consent'));

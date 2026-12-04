@@ -80,6 +80,15 @@ def check(page: Page, build: Path) -> None:
         return posts[-1]
 
     page.route('**/*', serve)
+    page.goto(FORM)
+    autofill = page.get_by_role('button', name='Autofill the entry', exact=True)
+    page.locator('#name').fill('Keep this name')
+    autofill.press('Enter')
+    expect(page.locator('#name')).to_have_value('Keep this name')
+    expect(page.locator('#email')).to_have_value('demo.person@example.invalid')
+    expect(page.locator('#consent')).not_to_be_checked()
+    assert not posts
+    page.reload()
     fill(page, 'First test message')
     first = submit()
     page.locator('footer a.footer-logo').press('Enter')
