@@ -352,6 +352,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 ## H. AI and university board
 
 - AI01 | W | PRD §5 | Triage suggests type, pillar, likely value, spam flag, owner and rationale. Staff can override; overrides are logged.
+  - December 3 Mountain time verification: real automatic and staff-triggered AWS runs, saved correction history and internal approval. Suggestions name a queue only. AIA-05 has a historical 30-case run on prompt v1. Current v3 and likely-value accuracy remain unverified. [Audit](../ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
 - AI02 | W | PRD §5 | Editable first-reply draft with an explicit approve/send action.
 - AI03 | W | PRD §5 | Donor-update draft from approved entries for a selected period, linking every figure to its source. Deferrals must be recorded. §3 calls this the "AI newsletter workflow".
 - AIA-01 | W/AP | PRD §5 | Human approval before any AI output leaves SR&C.

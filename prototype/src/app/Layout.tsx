@@ -56,7 +56,6 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
   const headerLogo = resolve(settings.pictures?.['header-logo']);
   const footerLogo = resolve(settings.pictures?.['footer-logo']);
   const headerLogoSrc = useFilledLogo(headerLogo?.src);
-  const footerLogoSrc = useFilledLogo(footerLogo?.src);
   const isPublic = !/^\/(admin|field)(\/|$)/.test(path);
   const liveInquiryPage = liveInquiries && (/^\/inquiry(\/|$)/.test(path) || ['/work-with-us', '/privacy'].includes(path));
   // External resources and inquiry forms are destinations, not editable page records.
@@ -217,7 +216,7 @@ export function Layout({ path, onReset, children, preview=false, pageHeader, hid
     <footer>
       {publicPage && numbersFailed && <p role="status">Website facts could not refresh. {numbers ? 'Showing the last published values.' : 'Showing the original website figures.'}</p>}
       <div className="footer-top"><div className="footer-about"><a className="footer-logo" href="#/" data-site-picture="footer-logo" aria-label={footerLogo ? `${settings.brand} home` : undefined}>
-        {footerLogo ? <img className="site-footer-mark" src={footerLogoSrc ?? footerLogo.src} alt={footerLogo.alt} loading="lazy" /> : settings.brand}
+        <img className="site-footer-mark" src={`${import.meta.env.BASE_URL}brand/src-footer-logo-white.png`} alt={footerLogo?.alt ?? `${settings.brand} logo`} width="900" height="388" loading="lazy" />
       </a><p>Solomon Rise and Care Association</p><p style={{whiteSpace:'pre-line'}}>{settings.footer}</p><SocialLinks/></div><div className="footer-navigation"><div><h2>Explore</h2><nav aria-label="Explore">{mainLinks.map(({href, label}, index) => href === '#/our-work' ? <button key={`${href}-${index}`} type="button" className="footer-work-button" aria-haspopup="dialog" onClick={event => openWork(event.currentTarget)}>{label}</button> : <a key={`${href}-${index}`} href={href}>{label}</a>)}</nav></div><div><h2>Stay informed</h2><nav aria-label="Footer navigation">{bottomLinks.map(({href, label}, index) => (
         path === '/inquiry' && href === '#/privacy'
           ? <InquiryPrivacyLink key={index} label={label} />
