@@ -1,5 +1,7 @@
 # Decision register
 
+**Confirmed decision · December 4 UTC.** Daniel requested finishing the Field test sequence before changing the People served validation message. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
 ## Mobile menu release authorization
 
 **Confirmed by Daniel.** Update the matching Trello card, then merge and deploy the mobile fix. This supersedes the earlier QA-only restriction for PR #122. Preserve the existing deployment gates and verify the hosted menu after release. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).

@@ -3060,3 +3060,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
 
+
+## 2026-12-04T05:45:15Z-daniel-field-android-3ab
+
+**Daniel’s test report · Codex · main.** Daniel confirmed 3A passed and all 3B cases behaved as expected except the misleading whole-number message for `999999999999`. The value was rejected. No independent reproduction or maximum confirmed. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel will continue with 3C. Defer wording changes until testing finishes, then check the actual count limit before choosing the message. Documentation only, no app change. Verified the diff and links.

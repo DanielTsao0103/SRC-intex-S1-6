@@ -1,5 +1,7 @@
 # Project status
 
+**Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
 ## Mobile menu release authorized
 
 Daniel authorized merge/deployment of PR #122 after the local QA pass. His website QA Trello card #76 is now updated and its existing status preserved. PR checks on current main and live release verification are next. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
