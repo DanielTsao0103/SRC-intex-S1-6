@@ -1145,3 +1145,7 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ### Typed Field names
 
 **Daniel/team idea.** Daniel suggested typing the project name and choosing Education, Basic human needs or Job creation. **Assistant implementation.** Keep the original dropdown and add a named project or business path. Create a missing active project or business on authenticated sync only. The UI discloses shared creation. Keep existing identities distinct and reject uncertain matches. No public release or assumed business metrics.
+
+## December 4 UTC — Restore the Startups layout
+
+**Confirmed correction from Daniel for PUB02.** This supersedes the [photo-led layout](#december-4-utc--startups-page-layout). Use [Ivy’s PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) as the visual baseline. Keep her copy, page order, numbered blue pilot cards, updates, arches and closing link. Refine spacing, readable text and phone fit. Staff can still assign project photos and move listings. See [verification](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration).

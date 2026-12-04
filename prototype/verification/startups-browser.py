@@ -38,9 +38,13 @@ def verify(browser: Browser, origin: str) -> None:
     expect(button('Edit Synthetic garden')).to_be_visible()
     visitor.goto(origin + '/#/startups')
     expect(visitor.locator('main h1')).to_be_visible()
-    expect(visitor.locator('.startups-intro img')).to_have_attribute('src', './images/business-class.webp')
-    expect(visitor.locator('.venture-possible')).to_contain_text('Possible pilot · not confirmed')
-    expect(visitor.locator('.pilot-art')).to_have_count(2)
+    # The sticky navigation must leave the original page title fully visible.
+    assert visitor.locator('main h1').evaluate(
+        "el => el.getBoundingClientRect().top >= document.querySelector('.site-bar').getBoundingClientRect().bottom"
+    )
+    expect(visitor.locator('.story-feature.startup-directory')).to_contain_text('Possible pilot · not confirmed')
+    expect(visitor.locator('[data-pilot="01"]')).to_contain_text('Café and shave ice shop')
+    expect(visitor.locator('[data-pilot="02"]')).to_contain_text('Farming and gardens')
     expect(visitor.locator('main')).not_to_contain_text('Synthetic garden')
     button('Edit Synthetic garden').click()
     expect(staff.get_by_label('Number of jobs')).to_have_value('3')
@@ -67,7 +71,7 @@ def verify(browser: Browser, origin: str) -> None:
     expect(button('Edit Synthetic garden')).to_be_visible()
     expect(directory).to_contain_text('Established', timeout=30000)
     expect(directory).to_contain_text('Currently running')
-    expect(directory.locator('.pilot-art')).to_have_count(0)
+    expect(directory.locator('[data-pilot]')).to_have_count(0)
     expect(directory.locator('img')).to_have_count(2)
     assert visitor.evaluate('document.documentElement.scrollWidth <= innerWidth')
     expect(visitor.get_by_role('region', name='In progress')).not_to_contain_text('Synthetic garden')
