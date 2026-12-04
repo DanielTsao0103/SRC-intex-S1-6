@@ -3404,3 +3404,8 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 ## 2026-12-04-daniel-tab-title-release-preparation
 
 **Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.
+
+
+## 2026-12-04-daniel-website-title-async-follow-up
+
+**Verified finding and corrective implementation · Daniel / Codex · codex/consistent-website-title.** During Daniel-authorized live verification of PR138, Home and About rendered the requested title, but Login reset it to “Employee log in | SR&C” after its asynchronous session check. Removed route-specific title overrides from Login, StaffGate and Partnership; App owns the website title consistently. Focus behavior is preserved. The standalone Field product and private editor iframe retain their separate document titles. The first browser check observed the title too early; the final check must wait for content and verify title stability after the session check and route navigation. Next: full frontend and PR checks, merge/deploy, final live verification.
