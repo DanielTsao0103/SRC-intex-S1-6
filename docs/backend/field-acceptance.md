@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 5 passed.** After a phone restart in airplane mode, Field reopened and the saved records, photos, GPS and notes were intact without reported loss or duplication. This updates the Android restart gap below. Storage pressure and delivery remain separate checks. [Test log](../ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
+
 **Daniel’s Android report · Test 4 passed.** Three offline entries saved for later with distinct notes reopened individually without duplication or overwriting. This check did not establish delivery or persistence across a phone restart. [Test log](../ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
 
 **Daniel’s Android report · 3E passed.** Daniel confirmed the incomplete draft saved and reopened as expected, including the photo, note and entered fields. This does not settle the earlier indentation and focus issues. [Test log](../ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).

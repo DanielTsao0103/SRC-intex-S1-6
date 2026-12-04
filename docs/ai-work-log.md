@@ -3124,3 +3124,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T05:59:24Z-daniel-field-android-4
 
 **Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:01:30Z-daniel-field-android-5
+
+**Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
