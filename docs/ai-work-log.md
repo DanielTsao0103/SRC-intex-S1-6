@@ -2612,3 +2612,7 @@ The [merge run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47
 Daniel requested immediate confirmation. Codex investigated two slow main checks on `daniel/inquiry-mail-latency` after [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). Changed only the last eligibility transaction in `deploy/beanstalk/inquiry-mail.mjs` to skip query compilation. [Decision](decisions.md#december-3-confirmation-timing), [status](status.md) and [timing evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
 
 **Verified locally.** Restricted PostgreSQL CRUD, all six inquiry paths and 15 AI tests passed. The fixture lacks JIT. Codex will compare the hosted checks and verify the live release. No change to test limits, permissions, approved text or schema.
+
+## 2026-12-04T02:05:42Z-daniel-inquiry-intake-timing
+
+**Verified investigation.** On `daniel/inquiry-mail-latency` Codex measured 1,898–1,983 ms on the [first hosted experiment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248251239). Restored the original mail policy read. In `inquiries.mjs` apply the setting before the full editor publication lookup. In `crud.integration.test.mjs` log intake and capture timings separately. Recheck all six against Daniel’s unchanged two-second target. [Decision](decisions.md#december-3-confirmation-timing) and [handoff](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).

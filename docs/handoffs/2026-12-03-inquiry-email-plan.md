@@ -26,7 +26,9 @@ The original draft appeared in Email, with approval blocked for missing facts. N
 
 The two-second target covers handoff for a new valid inquiry. Inbox delivery also depends on the recipient’s provider. The production measurement above is one result. In a [passing PostgreSQL 18 job](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247122332), the six local capture times ranged from 1,245 to 1,439 ms. Two main jobs including [the first recovery release attempt](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247539474/attempts/1) exceeded the deadline.
 
-**Implementation choice.** Disable PostgreSQL just-in-time compilation only within the single-message eligibility transaction. Keep the full mail policy, consent, source and recipient checks and the same test deadline. Local PostgreSQL 16 has no compiler, so use the hosted test to evaluate the change. No schema migration or change to the database server. Revert the transaction setting independently if needed.
+**Investigation.** Disabling compilation on the final mail read alone left [hosted capture times](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248251239) at 1,898 to 1,983 ms. Removed that change. The intake path checks the published source page against the editor’s full media and visibility query before committing the inquiry.
+
+**Implementation choice.** Disable PostgreSQL just-in-time compilation in the new inquiry transaction before that lookup. Keep the full mail policy, consent, source and recipient checks and the same test deadline. Report both intake and capture times. Local PostgreSQL 16 has no compiler, so use the hosted test to evaluate the change. No schema migration or change to the database server. Revert the transaction setting independently if needed.
 
 ## Production email activation
 

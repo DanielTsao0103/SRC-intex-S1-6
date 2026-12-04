@@ -1002,4 +1002,4 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 ## December 3 confirmation timing
 
-**Implementation choice.** Keep the two-second capture assertion and all mail checks. Test a transaction-local PostgreSQL optimization for the final single-message policy read. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
+**Implementation choice.** Keep the two-second capture assertion and all mail checks. The final mail read experiment left little timing margin. Move the transaction-local PostgreSQL optimization to the intake source-page check. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).

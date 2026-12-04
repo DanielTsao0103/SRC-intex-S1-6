@@ -168,9 +168,6 @@ async function claim(transaction) {
 // The last read runs after the claim commits. The provider never holds a pool connection.
 async function eligibleContent(transaction, config, row) {
   return transaction(async query => {
-    // The shared policy expands donor evidence views even for a single receipt.
-    // Avoid query compilation overhead for this one-row check without changing the pooled session.
-    await query('SET LOCAL jit = off');
     const { rows: [source] } = await query(`SELECT i.inquiry_ref, ai.output_text,ai.purpose,c.message_body,l.app_origin
       FROM src_course.mail_policy o LEFT JOIN src_course.inquiry i USING(inquiry_id)
       LEFT JOIN src_course.inquiry_revision r ON r.inquiry_id=i.inquiry_id AND r.version_no=1

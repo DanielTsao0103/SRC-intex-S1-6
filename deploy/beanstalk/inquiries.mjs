@@ -386,6 +386,9 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         ON CONFLICT (bucket,period_start) DO UPDATE SET hits=src_course.intake_window.hits+1
         WHERE src_course.intake_window.hits < 20 RETURNING hits`, [bucket]);
       if (!rate.rowCount) return { limited: true };
+      // Attribution expands the editor’s full publication and media eligibility query.
+      // Keep all visibility checks but avoid compiling that plan for a single submission.
+      await query('SET LOCAL jit = off');
       // Mentorship is a separate public route outside the page editor.
       const source = payload.source === '#/mentorship' || (payload.source.startsWith('#/') &&
         await isPublishedDestination(query, payload.source.slice(1))) ? payload.source : 'Direct entry';
