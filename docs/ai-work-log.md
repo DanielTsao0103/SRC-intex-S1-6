@@ -2822,6 +2822,12 @@ The merged build passed local synthetic Chrome Settings, keyboard, reflow and of
 
 **Verified result.** The [AWS workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47254001759) and [live browser checks](handoffs/2026-12-03-report-impact.md#verified-aws-release) passed. The [status](status.md#december-3-2026--shared-website-numbers) and [PUB03/PUB04 evidence](prototype/requirements-inventory.md) record the release. Staff own reviewed report publication. Daniel’s Trello update is still unsynced.
 
+## 2026-12-04T03:05:17Z-daniel-field-catalog-refresh
+
+**Daniel · Codex · codex/field-catalog-refresh.** Daniel reported a single project and pillar during Android offline testing. The online unlock paths fetched options without applying them. Workspace now retains verified choices, refreshes on reconnect and offers a Settings action. EntryForm explains single choices. [Decision](decisions.md#december-4-utc--field-project-list-freshness) · [Status](status.md#december-4-utc--field-dropdown-refresh) · [Guide](field-app-guide.md#project-list-refresh-local-candidate).
+
+**Verified result.** Local production build and [Chrome fixture](../prototype/verification/field-login-browser.mjs) passed on synthetic data, including expansion from one to three targets, manual refresh, draft selection retained after offline reload, multi-pillar choices and delivery. No production writes, migration or deployment. Daniel and the Field owner should confirm the actual catalog count and Android behavior after review. This side conversation keeps the changes local.
+
 ## 2026-12-04T03:06:27Z-daniel-editor-controls
 
 **Daniel / Codex · daniel/editor-consistent-controls · CMS01 · [Trello 74](https://trello.com/c/Wc1jjmpm).** Daniel requested movable header buttons, cross-page placement, editable button labels and destinations, intact FAQ rows, social controls and cropping the actual photos already displayed. Daniel confirmed that SR&C cleared the existing team photos for website reuse and authorized a code release after checks. The unrelated color comment was background conversation. No change to the public palette.

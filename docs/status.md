@@ -1304,3 +1304,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 3 — Lowbandwidth Field deployment
 
 **Verified result.** [Field](https://solomonriseandcare.1-06.is404.net/field/) shipped with PR #105 in [AWS release 47253114303](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47253114303). Two fresh Chrome sessions reopened the signed-out screen offline. [Verification and remaining device checks](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc).
+
+## December 4 UTC — Field dropdown refresh
+
+**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh-local-candidate) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.

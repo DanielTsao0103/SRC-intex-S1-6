@@ -16,12 +16,13 @@ app.post('/api/v1/session/challenge',(req,res)=>{
   authenticated=req.body.step==='code'&&req.body.code==='012345';
   res.json({step:authenticated?'complete':'password'});
 });
+let targetLimit=1;
 app.get('/api/v1/field/records/options',(_,res)=>authenticated?res.json({staffId:user.id,displayName:user.displayName,actorId:'41',role:'Admin',targets:[
   {kind:'project',id:'12',name:'Test garden',pillar:'EDU'},
   {kind:'project',id:'12',name:'Test garden',pillar:'JOB'},
   {kind:'project',id:'21',name:'Test garden',pillar:'BASIC'},
   {kind:'business',id:'12',name:'Test garden',pillar:'JOB'}
-],schema:2}):res.sendStatus(401));
+].slice(0,targetLimit),schema:2}):res.sendStatus(401));
 app.get('/api/v1/field/records',(_,res)=>res.json({entries:[],next:null}));
 const synced=[];
 app.post('/api/v1/field/records/sync',(req,res)=>{
@@ -107,6 +108,40 @@ try {
   const target=page.getByRole('combobox',{name:'Project or business',exact:true});
   await target.waitFor();
   await page.getByText(/Location captured · device accuracy/).waitFor();
+  assert.equal(await target.locator('option').count(),2);
+  await target.selectOption('project:12');
+  await page.getByText('Only one pillar is assigned to this project.').waitFor();
+  await context.setOffline(true);
+  targetLimit=4;
+  await context.setOffline(false);
+  await page.waitForFunction(()=>document.querySelector('#entry-project')?.options.length===4);
+  assert.equal(await target.inputValue(),'project:12');
+  assert.equal(await page.locator('#entry-pillar').inputValue(),'EDU');
+  await settings.click();
+  const refreshList=panel.getByRole('button',{name:'Refresh projects and businesses'});
+  targetLimit=1;
+  await refreshList.click();
+  await page.waitForFunction(()=>document.querySelector('#entry-project')?.options.length===2);
+  targetLimit=4;
+  await refreshList.click();
+  await page.waitForFunction(()=>document.querySelector('#entry-project')?.options.length===4);
+  await settings.click();
+  await page.getByRole('button',{name:'Save to edit later'}).click();
+  await page.getByText(/Save confirmed at/).waitFor();
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('button',{name:/with screen lock/}).click();
+  await page.getByRole("link",{name:"Records",exact:true}).click();
+  await page.getByRole('button',{name:'Open saved entry'}).click();
+  await target.waitFor();
+  assert.equal(await target.locator('option').count(),4);
+  assert.equal(await target.inputValue(),'project:12');
+  await context.setOffline(false);
+  await page.getByRole('link',{name:'Records',exact:true}).click();
+  await page.getByRole('button',{name:'Move to Trash'}).click();
+  await newEntry.click();
+  await page.getByText(/Location captured · device accuracy/).waitFor();
+  console.log('PASS one cached project expands on reconnect, refresh preserves selection and offline reopen retains all choices');
   // Leave the entry untouched through the autosave delay, then check Records.
   await page.waitForTimeout(1500);
   await page.getByRole('heading',{name:'New field entry',exact:true}).waitFor();
