@@ -75,3 +75,13 @@
   color: #10376b;
   background: #dce9ff;
 }
+
+/* Footer logo: the all-white version of the artwork, straight on the navy with no box. */
+.public-site .site-footer-mark {
+  width: 220px;
+  height: auto;
+  aspect-ratio: 1000 / 473;
+  padding: 0;
+  background: none;
+  filter: brightness(0) invert(1);
+}

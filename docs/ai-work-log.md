@@ -3156,3 +3156,19 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Confirmed request · Daniel Tsao / Codex · daniel/white-admin-sidebar.** Apply only the solid white local sidebar style while retaining the current live navigation options. The application diff is confined to `prototype/src/routes/admin/workspace.css`; navigation, permissions and public pages remain unchanged. [Handoff](handoffs/2026-12-03-white-admin-sidebar.md).
 
 **Verified locally.** All 31 existing verification suites passed. Browser checks confirmed the white desktop rail and the phone menu opening and closing after navigation without horizontal overflow. Production rebuild and release checks are pending. No production data writes or schema changes. Next: complete the PR gates and existing AWS release, then verify the deployed CSS and readiness.
+
+## 2026-12-04T06:08:31Z-daniel-field-android-8
+
+**Daniel’s report · Codex · main.** Android Test 8 automatic delivery passed as reported. All offline-queued entries sent on reconnect. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to compare each submitted version with Staff review for duplicates, completeness and absence of draft-only entries. No production records inspected or changed by Codex. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:00:00Z-ivy-logo-fill
+
+**Confirmed request.** Ivy asked, on branch `ivy/mobile-header-space`, for white inside the hibiscus letters instead of see-through on every page, then for the white footer logo with no background. Claude (Sonnet 5.5, Claude Code) made the change.
+
+**Finding.** The live header logo is an uploaded copy of the solid-icon file whose SR&C letters are cut out, so the page behind the header showed through. The hero logo (`brand/src-logo.png`) already has white letters. The footer upload is the plain flower with the wordmark, so it has no letter cut-outs.
+
+**Change.** `prototype/src/components/filledLogo.ts` fills enclosed cut-outs larger than 0.15% of the image with white at runtime, caching the result; `Layout.tsx` uses it for the header and footer logos, so it also covers later uploads. `sitePictures.css` renders the footer logo all white (`brightness(0) invert(1)`) at 220 px with no box. No database or uploaded file changed.
+
+**Verified locally.** TypeScript and `npm run verify` passed before the footer style; build and TypeScript passed after it. The fill was rendered on the solid-icon and full-logo files over navy in a test browser. Not yet checked on the live site, which needs a deploy.
+
+**Next.** Push to main to deploy, then check the header on a gradient section and the footer on the live site.
