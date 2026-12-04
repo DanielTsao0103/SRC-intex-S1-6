@@ -967,3 +967,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 **Daniel's request, CMS01.** Save and publish the current page easily, then refresh open copies of that page. Daniel approved releasing this with the photo-selection change to Elastic Beanstalk.
 
 **Implementation choice.** Keep the existing database revision and public readback as the source of truth. The hosted client revalidates the active public route using its ETag. A shared navigation or media change can affect several routes. Rebuild application assets on code releases only. No separate CDN distribution or per-edit deployment is needed for this website. Conditional reads still reach the server. Offer a before-and-after comparison for eligible template photos and require confirmation before replacing them.
+
+## December 3 Field review feedback
+
+**Implementation choice for FLD06.** Show a status near the refresh control while the queue loads and when it succeeds, is empty, or fails. Move focus to the selected entry heading after a successful read so staff can proceed through photos and review controls. Reopening the same revision keeps the unsaved reason. The original review, consent and publication gates still apply. [Verification and release status](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)

@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {CapturePayload,CaptureReceipt,Options} from './model';
 import {messageFor,mutation,request} from './queue';
 import {SecurityPanel} from './SecurityPanel';
@@ -7,14 +7,74 @@ interface Detail{entry:{id:string;owner:string;author:string;type:string};captur
 function CaptureFacts({value}:{value:CapturePayload}){const labels:Record<string,string>={minutes:'Visit minutes',count:'Service instances',source:'Source / non-overlap scope',employees:'Paid employees at month end',paidMinutes:'Paid minutes',volunteerMinutes:'Volunteer minutes',revenue:'Sales',donations:'Donations',grants:'Grants',currency:'Currency',month:'Reporting month',basis:'Revenue basis'};return <dl><dt>Type / date</dt><dd>{value.entryType.replaceAll('_',' ')} · {value.date}</dd><dt>Note / story</dt><dd>{value.note||'None'}</dd><dt>Private GPS and accuracy</dt><dd>{value.location.latitude}, {value.location.longitude} · ±{value.location.accuracy} m · {new Date(value.location.capturedAt).toLocaleString()}</dd>{Object.entries(value.metrics).map(([key,item])=><div key={key}><dt>{labels[key]??key}</dt><dd>{item??'Not supplied'}</dd></div>)}</dl>;}
 export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Options;pendingOnly?:boolean}){
  const [options,setOptions]=useState<Options|null>(connection??null),[entries,setEntries]=useState<Summary[]>([]),[next,setNext]=useState<string|null>(null),[detail,setDetail]=useState<Detail|null>(null),[comparisons,setComparisons]=useState<Record<string,Detail>>({}),[reason,setReason]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[title,setTitle]=useState(''),[summary,setSummary]=useState(''),[province,setProvince]=useState(''),[media,setMedia]=useState(''),[openPhotos,setOpenPhotos]=useState<string[]>([]);
- async function list(more=false){setBusy(true);setNotice('');try{const result=await request<{entries:Summary[];next:string|null}>('/field/records?'+new URLSearchParams({...more&&next?{before:next}:{},...pendingOnly?{review:'pending'}:{}}));setEntries(old=>more?[...old,...result.entries]:result.entries);setNext(result.next);}catch(error){setNotice(messageFor(error));}finally{setBusy(false);}}
- async function open(id:string){setBusy(true);setNotice('');try{setDetail(await request<Detail>('/field/records/'+id));setOpenPhotos([]);setReason('');setTitle('');setSummary('');setProvince('');setMedia('');setComparisons({});}catch(error){setNotice(messageFor(error));}finally{setBusy(false);}}
+ const [queueStatus, setQueueStatus] = useState('');
+ const detailHeading = useRef<HTMLHeadingElement>(null);
+ const focusDetail = useRef(false);
+
+ async function list(more = false) {
+  setBusy(true);
+  setNotice('');
+  setQueueStatus(more ? 'Loading older entries…' : 'Refreshing database entries…');
+  try {
+   const result = await request<{entries: Summary[]; next: string | null}>('/field/records?' + new URLSearchParams({
+    ...more && next ? {before: next} : {},
+    ...pendingOnly ? {review: 'pending'} : {},
+   }));
+   setEntries(old => more ? [...old, ...result.entries] : result.entries);
+   setNext(result.next);
+   const count = result.entries.length;
+   if (more) {
+    setQueueStatus(count ? `${count} older ${count === 1 ? 'entry' : 'entries'} loaded.` : 'No more entries.');
+   } else {
+    setQueueStatus(`Database refreshed. ${count ? `${count} ${count === 1 ? 'entry' : 'entries'} loaded.` : 'No matching entries.'}`);
+   }
+  } catch (error) {
+   setQueueStatus(`Could not load database entries. ${messageFor(error)}`);
+  } finally {
+   setBusy(false);
+  }
+ }
+
+ async function open(id: string, fromHistory = false) {
+  const setStatus = fromHistory ? setNotice : setQueueStatus;
+  setBusy(true);
+  setNotice('');
+  setQueueStatus('');
+  setStatus('Opening entry…');
+  try {
+   const loaded = await request<Detail>('/field/records/' + id);
+   if (loaded.capture.revisionId !== detail?.capture.revisionId) {
+    setOpenPhotos([]);
+    setReason('');
+    setTitle('');
+    setSummary('');
+    setProvince('');
+    setMedia('');
+    setComparisons({});
+   }
+   focusDetail.current = true;
+   setDetail(loaded);
+   setStatus('');
+  } catch (error) {
+   setStatus(`Could not open entry. ${messageFor(error)}`);
+  } finally {
+   setBusy(false);
+  }
+ }
+
+ useEffect(() => {
+  if (!focusDetail.current || !detailHeading.current) return;
+  focusDetail.current = false;
+  detailHeading.current.focus({preventScroll: true});
+  detailHeading.current.scrollIntoView({block: 'center', behavior: 'instant'});
+ }, [detail]);
  async function action(path:string,body:unknown){if(!options)return;setBusy(true);setNotice('');try{const result=await mutation<{revisionId?:string}>(path,body,options.staffId);if(detail)setDetail(await request<Detail>('/field/records/'+(result.revisionId??detail.capture.revisionId)));setNotice('Saved on the server. Refresh the list or public results to inspect the current state.');}catch(error){setNotice(messageFor(error));}finally{setBusy(false);}}
  useEffect(()=>{if(options)void list();},[options?.staffId,pendingOnly]);
  if(!options)return <SecurityPanel onReady={async value=>setOptions(value)}/>;
- return <section aria-label="Connected staff field review"><h2>Staff field review</h2><p>Delivery, consent verification, approval and public release are separate decisions. Read each source, photo and consent grant before acting. Private locations never become public coordinates.</p><button disabled={busy} onClick={()=>void list()}>Refresh database entries</button>
+ return <section aria-label="Connected staff field review"><h2>Staff field review</h2><p>Delivery, consent verification, approval and public release are separate decisions. Read each source, photo and consent grant before acting. Private locations never become public coordinates.</p><button aria-disabled={busy} onClick={()=>{if(!busy)void list();}}>Refresh database entries</button>
+ <p role="status">{queueStatus}</p>
  <ul className="saved-records">{entries.map(entry=><li key={entry.revisionId}><h3>{entry.target} · {entry.date}</h3><p>{entry.entryType.replaceAll('_',' ')} · {entry.pillar} · {entry.delivered?'Delivered':'Upload incomplete'} · Review: {entry.reviewStatus} · {entry.photoCount} photos</p><button disabled={busy} onClick={()=>void open(entry.revisionId)}>Review entry {entry.entryId}</button></li>)}</ul>{next&&<button disabled={busy} onClick={()=>void list(true)}>Load older entries</button>}
- {detail&&<article className="review-detail"><h3>Entry {detail.capture.entryId}, revision {detail.capture.version}</h3><CaptureFacts value={detail.capture.snapshot}/>
+ {detail&&<article className="review-detail"><h3 ref={detailHeading} tabIndex={-1}>Entry {detail.capture.entryId}, revision {detail.capture.version}</h3><CaptureFacts value={detail.capture.snapshot}/>
  <h4>Photos</h4>{detail.photos.map(photo=><div key={photo.id}><p>{photo.alt} · {photo.complete?'Upload complete':`${photo.offset} / ${photo.bytes} bytes received`}</p>{photo.complete&&<button disabled={busy} onClick={()=>setOpenPhotos(old=>old.includes(photo.id)?old.filter(id=>id!==photo.id):[...old,photo.id])}>{openPhotos.includes(photo.id)?'Hide':'Inspect'} photo {photo.id}</button>}{openPhotos.includes(photo.id)&&<img className="photo-preview" src={`/api/v1/field/records/${detail.capture.revisionId}/photos/${photo.id}/bytes`} alt={photo.alt}/>}</div>)}
  <h4>Consent evidence</h4>{!detail.grants.length&&<p>No depicted people were declared.</p>}{detail.grants.map(grant=><section key={grant.id}><h5>{grant.subject}</h5><dl><dt>Grant / scope</dt><dd>{grant.date} · {grant.scope}</dd><dt>Consent giver</dt><dd>{grant.giver??'See recorded evidence'}</dd>{grant.minor&&<><dt>Guardian / relationship</dt><dd>{grant.guardian} · {grant.relationship}</dd></>}<dt>Actual policy wording: {grant.policyLabel}</dt><dd>{grant.policyText}</dd><dt>Recorded evidence</dt><dd className="consent-evidence">{grant.evidenceText}</dd><dt>Permitted public uses</dt><dd>{grant.allowsStory?'Story/summary ':''}{grant.allowsMedia?'Photo':''}</dd><dt>Verification</dt><dd>{grant.withdrawnAt?'Withdrawn':grant.decision??'Awaiting independent verification'}</dd></dl>
  {!grant.decision&&!grant.withdrawnAt&&<><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'verified',reason})}>Verify this grant</button><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'rejected',reason})}>Reject this grant</button></>}
@@ -24,7 +84,7 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
  {!detail.conflicts.length&&!detail.reviews.length&&<div><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/review`,{decision:'approved',reason})}>Approve entry</button><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/review`,{decision:'rejected',reason})}>Reject entry for correction</button></div>}
  {detail.reviews.map(review=><p key={review.at}>{review.decision} by {review.actor} · {new Date(review.at).toLocaleString()} · {review.reason}</p>)}
  {options.role==='Admin'&&detail.reviews.some(review=>review.decision==='approved')&&<fieldset disabled={busy}><legend>Explicit public release</legend><p>Use only approved, consent-cleared wording. Choose a coarse province; the private GPS is never copied. Employee snapshots and currencies retain their defined meanings.</p><label>Public title<input maxLength={100} value={title} onChange={event=>setTitle(event.target.value)}/></label><label>Public summary<textarea maxLength={300} value={summary} onChange={event=>setSummary(event.target.value)}/></label><label>Public province<select value={province} onChange={event=>setProvince(event.target.value)}><option value="">Choose province</option>{[['SB-GU','Guadalcanal'],['SB-CT','Honiara'],['SB-ML','Malaita'],['SB-WE','Western'],['SB-CE','Central'],['SB-IS','Isabel'],['SB-CH','Choiseul'],['SB-MK','Makira-Ulawa'],['SB-TE','Temotu'],['SB-RB','Rennell and Bellona']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label>Public photo (optional)<select value={media} onChange={event=>setMedia(event.target.value)}><option value="">No photo</option>{detail.photos.filter(photo=>photo.complete).map(photo=><option key={photo.id} value={photo.id}>{photo.alt}</option>)}</select></label><button disabled={!title.trim()||!province} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/release`,{title,summary,province,mediaId:media||null,operationId:crypto.randomUUID()})}>Release this approved revision publicly</button><button disabled={!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/withdraw`,{reason,operationId:crypto.randomUUID()})}>Withdraw this public release</button></fieldset>}
- <details><summary>Preserved revision history</summary><ul>{detail.history.map(row=><li key={row.id}><button disabled={busy} onClick={()=>void open(row.id)}>Open version {row.version} · {new Date(row.at).toLocaleString()}</button></li>)}</ul></details>
+ <details><summary>Preserved revision history</summary><ul>{detail.history.map(row=><li key={row.id}><button disabled={busy} onClick={()=>void open(row.id, true)}>Open version {row.version} · {new Date(row.at).toLocaleString()}</button></li>)}</ul></details>
  </article>}
  <p role="status" aria-live="polite">{notice}</p>
  </section>;
