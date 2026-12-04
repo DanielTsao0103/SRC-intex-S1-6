@@ -1,3 +1,4 @@
+import { initializeNumbers } from './site-numbers.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createHash, randomBytes } from 'node:crypto';
@@ -868,6 +869,29 @@ test('public tickers allow only selected verified gifts and an immutable delayed
     const logged = await response.json();
     sessions[role] = { cookie: response.headers.get('set-cookie').split(';')[0], 'x-csrf-token': logged.csrfToken };
   }
+
+  // Two rolling instances cannot duplicate the import or reset a later publication.
+  await Promise.all([initializeNumbers(db), initializeNumbers(db)]);
+  const readNumbers = async () => {
+    const response = await request('GET', '/public/site-numbers');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    return (await response.json()).data;
+  };
+  const baseline = await readNumbers();
+  assert.equal(baseline.values.entrants, 9000);
+  const update = { ...baseline, values: { ...baseline.values, entrants: 9100 }, source:'Synthetic QA' };
+  const publishNumbers = (headers, body = update) => request('POST','/metrics/tickers/site-numbers',headers,body);
+  assert.equal((await publishNumbers({})).status, 401);
+  assert.equal((await publishNumbers(sessions.Viewer)).status, 403);
+  assert.equal((await publishNumbers({cookie:sessions.Admin.cookie})).status, 403);
+  for (const change of [{poverty:101}, {jobs:1.5}, {volunteerMin:27}, {paidEmployees:999}, {jobs:null}]) {
+    assert.equal((await publishNumbers(sessions.Admin,{...update,values:{...update.values,...change}})).status,422);
+  }
+  const saved = await Promise.all([publishNumbers(sessions.Admin), publishNumbers(sessions.Admin)]);
+  assert.deepEqual(saved.map(response => response.status).sort(), [200,409]);
+  await initializeNumbers(db);
+  assert.deepEqual(await readNumbers(), { version:baseline.version+1, values:update.values });
 
   const readPublic = async () => {
     const response = await request('GET', '/public/tickers');

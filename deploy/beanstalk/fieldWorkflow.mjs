@@ -1,8 +1,25 @@
+import { publicHistory } from './site-numbers.mjs';
 import { randomUUID } from 'node:crypto';
 import { CaptureError, digest, inspectJpeg, insist, isId, isUuid, validateCapture } from './fieldPayload.mjs';
 
 const txStart = query => query('SET LOCAL search_path=src_course,pg_catalog');
 const lock = (query,key) => query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[key]);
+// Existing installations can read real approvals throughout an independent owner migration.
+// Both branches use the same province, release, withdrawal and consent rules.
+async function impactSource(query) {
+  const { rows: [schema] } = await query("SELECT to_regclass('src_course.public_impact_report') IS NOT NULL AS installed");
+  if (schema.installed) return 'src_course.public_impact_report';
+  return `(SELECT c.release_ref::text AS id, c.public_title AS title, c.public_summary AS summary,
+    c.province_code, c.pillar_code, c.occurred_on, c.released_at, c.media_asset_id,
+    c.field_revision_id, e.entry_type,
+    CASE WHEN e.entry_type='people_served' THEN r.people_served_count END AS service_count,
+    NULL::integer AS example_employees, false AS sample
+    FROM src_course.current_field_releases c
+    JOIN src_course.field_entry e USING (field_entry_id)
+    JOIN src_course.field_revision r USING (field_revision_id)
+    WHERE e.entry_ref LIKE 'field-v2:%' AND c.province_code IS NOT NULL) AS approved`;
+}
+
 const latestReleasedHeadcounts = `
   SELECT DISTINCT ON (b.business_id) b.business_id, v.employee_headcount
   FROM src_course.business_report b
@@ -315,10 +332,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
   }));
   router.get('/public/field/history', feature(async (req, res) => {
     insist(!Object.keys(req.query).length, 'invalid_filter');
-    const { rows } = await database.query(`
-      SELECT DISTINCT ON (metric) metric, amount, lower_bound AS "lowerBound",
-        to_char(period_month,'YYYY-MM') AS month, source_label AS source
-      FROM src_course.public_program_history ORDER BY metric, period_month DESC`);
+    const rows = await publicHistory(database.query);
     res.set('Cache-Control', 'no-store').json({ data: rows });
   }));
 
@@ -331,7 +345,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
         sum(service_count)::text AS "totalServices",
         coalesce((SELECT sum(employee_headcount) FROM jobs), sum(example_employees))::text AS "paidEmployees",
         max(occurred_on)::text AS "asOf", coalesce(bool_or(sample),false) AS sample
-      FROM src_course.public_impact_report WHERE NOT sample OR $3`, [['JOB'], null, req.query.preview === '1']);
+      FROM ${await impactSource(database.query)} WHERE NOT sample OR $3`, [['JOB'], null, req.query.preview === '1']);
     res.set('Cache-Control', 'no-store').json({ data });
   }));
 
@@ -351,7 +365,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
       // Group before paging the details so an older province remains on the map.
       const { rows: [summary] } = await query(`
         WITH reports AS (
-          SELECT * FROM src_course.public_impact_report
+          SELECT * FROM ${await impactSource(query)}
           WHERE ($1::text[] IS NULL OR pillar_code=ANY($1)) AND ($2::text IS NULL OR province_code=$2)
             AND (NOT sample OR $3) AND ($4::text IS NULL OR entry_type=$4)
         ), provinces AS (

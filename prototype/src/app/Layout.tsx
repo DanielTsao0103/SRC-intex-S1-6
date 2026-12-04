@@ -1,3 +1,6 @@
+import { SiteNumbersContext, localPhone } from '../data/SiteNumbersContext';
+import { originalNumbers, validNumbers, type NumberPublication } from '../data/siteNumbers';
+import { useTickerSnapshot } from '../data/measurementTickers';
 import { DonorPageVisible } from '../config/donations';
 import { SocialLinks } from '../components/SocialPresence';
 import { CookieNotice } from '../components/CookieNotice';
@@ -35,6 +38,9 @@ interface LayoutProps {
 }
 
 export function Layout({ path, onReset, children, preview=false, hiddenPages=[], publishedTemplate, publishedSite, destinations }: LayoutProps) {
+  const publicPage = !/^\/(admin|field|login)(\/|$)/.test(path);
+  const { data: numbers } = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000, hostedEditor && publicPage);
+  const facts = numbers && validNumbers(numbers.values) ? numbers.values : originalNumbers;
   const state = useDemoState();
   const canvas = useContext(PreviewContext);
   const settings = preview ? state.site.draft : publishedSite ?? state.site.published;
@@ -132,7 +138,7 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
   const layout = stylePath === '/' ? 'public-home'
     : ['/work-with-us', '/volunteer'].includes(stylePath) ? 'public-journey' : 'public-inner';
   const pageClass = stylePath === '/' ? 'home' : stylePath.replace(/^\/+/, '').replace(/[^a-z0-9]+/gi, '-');
-  return <div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${layout} page-${pageClass}`}>
+  return <SiteNumbersContext.Provider value={facts}><div onClickCapture={preview?event=>{if((event.target as HTMLElement).closest('a'))event.preventDefault();}:undefined} className={`public-site ${layout} page-${pageClass}`}>
     <a className="skip-link" href="#main" onClick={(event) => {
       event.preventDefault(); document.getElementById('main')?.focus();
     }}>Skip to main content</a>
@@ -200,9 +206,9 @@ export function Layout({ path, onReset, children, preview=false, hiddenPages=[],
           ? <InquiryPrivacyLink key={index} label={label} />
           : <a key={index} href={href} aria-current={path === href.slice(1).split('?')[0] ? 'page' : undefined}>{label}</a>
       ))}</nav><a className="staff-link" href="#/admin" aria-current={path === '/admin' ? 'page' : undefined}>{import.meta.env.VITE_REQUIRE_STAFF_LOGIN === 'false' ? 'Staff sign-in' : 'Staff sign-in'}</a></div></div></div>
-      <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · +677 715 0132 · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
+      <div className="footer-bottom"><p>{settings.tagline}</p><p>Unit F, ACE Compound, Kukum Highway, Honiara, Solomon Islands · {localPhone(facts.phone)} · solomonriseandcare@gmail.com</p><p>Contact: Corey Lindley · <a href="mailto:lindleycb@gmail.com">lindleycb@gmail.com</a></p></div>
       <p className="photo-credit">Solomon Islands photography: Yvonne Green / DFAT, Xplore Dive, Alex DeCiccio and Irene Scott / AusAID. Archival place and education photos, not SR&C projects. International service photos: Eddie Harrison and Brian A. Goyak / U.S. Navy; not SR&C projects. <a href={`${import.meta.env.BASE_URL}images/credits.txt`}>Photo credits</a></p>
     </footer>
     {!preview && path !== '/login' && <CookieNotice />}
-  </div>;
+  </div></SiteNumbersContext.Provider>;
 }
