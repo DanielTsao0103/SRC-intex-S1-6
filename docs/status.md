@@ -1413,7 +1413,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
-**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+**Verified release.** Following [Daniel’s authorization](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release), [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) shipped to AWS. Live Home and Admin showed 977, 450+ and 110. All three previews worked. Publication and restoration used a disposable database. See the [release checks, two timeouts and rollback record](handoffs/2026-12-03-report-impact.md#homepage-numbers-release).
 
 ## White admin sidebar — December 3 Mountain time
 

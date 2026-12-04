@@ -1202,6 +1202,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.
 
+**Verified result.** [Website numbers](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) replaces the old Manage public totals workflow for these figures. [Release verification](handoffs/2026-12-03-report-impact.md#homepage-numbers-release) supersedes the local-only status.
+
 ## White admin sidebar — December 3 Mountain time
 
 **Confirmed decision from Daniel.** Transfer only the solid white sidebar presentation from the older local workspace. Keep all current live menu labels, destinations, grouping and role visibility. Other local admin improvements are outside this release. [Implementation and verification](handoffs/2026-12-03-white-admin-sidebar.md).
