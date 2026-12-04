@@ -3129,6 +3129,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T06:06:48Z-seth-release-employee-roles
+
+- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
+- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
+- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+
 ## 2026-12-04T05:57:59Z-daniel-image-consent-release
 
 **Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
@@ -3207,3 +3213,13 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Implementation.** Field EntryForm, Workspace, model, SavedRecordCard, ReviewWorkspace and shared Field styles now retain input focus and note whitespace, distinguish the existing 2,147,483,647 count ceiling, confirm explicit saves on Records and group delivered records behind Sent. Optional local queued operation ID guards against an older receipt. No server schema, delivery payload or login change.
 
 **Verified result.** Production build and five Field verification scripts (login browser, queue, update, recovery and native) passed on local fixtures. The recovery test simulated storage failure, confirmed the edit stayed open and freed simulated storage before unlocking because catalog refresh also writes locally. The ten-photo run exercised interrupted delivery and independent staff review. A separate combined browser run with the pending [lock change](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) passed. Scoped Lighthouse used the empty public results state and added a saved-draft snapshot. Staff review scored 98 for heading order, other views 100. No live writes, physical Android rerun or deployment. Team review and Daniel’s phone retest remain open.
+
+## 2026-12-04T06:30:00Z-ivy-logo-transparent-swap
+
+**Confirmed request.** Ivy sent a version of the hibiscus logo on a white page and asked for the outer white to be removed with the white SR&C letters kept, then used in place of the current one. Claude (Sonnet 5.5, Claude Code) made the change on `ivy/mobile-header-space`.
+
+**Change.** `prototype/public/brand/src-logo.png` is replaced by her artwork with the outside background made transparent, trimmed, 512 px square and reduced to 26 KB (was 83 KB). It is the hero logo icon and the default header symbol. The uploaded header and footer logos in the database are unchanged and still go through the white fill from [the earlier entry](#2026-12-04t060000z-ivy-logo-fill).
+
+**Verified locally.** The result was rendered over navy and over light blue and showed no white fringe. Build run before commit. Not yet checked on the live site.
+
+**Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.

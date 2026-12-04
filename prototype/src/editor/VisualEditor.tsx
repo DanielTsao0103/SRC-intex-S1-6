@@ -83,7 +83,7 @@ export function VisualEditor() {
       <>
         <Title>Website editor</Title>
         <p>
-          Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a>
+          Private website drafts are available to Admin and Staff-Editor. <a href="#/">View the public website</a>
         </p>
       </>
     );

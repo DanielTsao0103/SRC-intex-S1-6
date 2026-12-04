@@ -147,6 +147,16 @@
 .staff-workspace-shell .account-form-field :is(input, select) { width: 100%; }
 .staff-workspace-shell .account-form-field small { color: #435b73; }
 .staff-workspace-shell .account-form { align-items: start; }
+.staff-workspace-shell .account-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; row-gap: 1rem; }
+.staff-workspace-shell .account-form-actions { grid-column: 1 / -1; display: flex; gap: .75rem; padding-top: .25rem; }
+.staff-workspace-shell .account-form .login-password input { padding-inline-end: 4.75rem; }
+.staff-role-reference .permission-mark { font-weight: 700; }
+.staff-role-reference .permission-allowed { color: #17653a; }
+.staff-role-reference .permission-denied { color: #a12d32; }
+@media (max-width: 650px) {
+  .staff-workspace-shell .account-form { grid-template-columns: minmax(0, 1fr); }
+  .staff-workspace-shell .account-form-actions > button { width: 100%; }
+}
 .staff-workspace-shell .kpi-planning-inputs dd small { display: block; }
 @media (max-width: 600px) {
   .staff-site:has(.staff-workspace-shell) > main:not(:has(.admin-editor-shell)) { padding-inline: .5rem; }
