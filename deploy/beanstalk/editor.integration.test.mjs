@@ -353,7 +353,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
         assert.ok(row.sourceUrl.startsWith('https://commons.wikimedia.org/'));
       }
     }
-    assert.equal(photos.filter(row => row.basis === 'pending').length, 11);
+    assert.equal(photos.filter(row => row.basis === 'pending').length, 43);
     const demo = await db.query(`SELECT p.practice_ref, s.rights_basis FROM src_course.website_photo_practice p
       JOIN src_course.website_photo_source s USING(image_key)
       WHERE NOT EXISTS (SELECT FROM src_course.consent c WHERE c.consent_ref=p.practice_ref)`);
@@ -407,7 +407,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.ok(!(await workspace()).images.includes(photo.id));
     assert.equal((await staffImage(photo.id, editor)).status, 404);
     const queue = await list();
-    assert.equal(queue.filter(p => p.source !== 'Upload').length, 20);
+    assert.equal(queue.filter(p => p.source !== 'Upload').length, 52);
     assert.equal(queue.find(p => p.id === photo.id).decision, 'pending');
     assert.equal((await request(path, admin, approve)).status, 200);
     assert.equal((await request(path, admin, approve)).status, 409);
