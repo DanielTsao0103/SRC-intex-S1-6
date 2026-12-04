@@ -83,6 +83,39 @@ export function captureLocation(signal?: AbortSignal, onRetry?: () => void): Pro
   });
 }
 
+/** Canvas encoders can add EXIF even after pixels are re-encoded (notably WebKit).
+ * Strip only the header metadata forbidden by the server; keep color profiles,
+ * dimensions and the entire compressed scan unchanged. Run before hashing/queuing.
+ */
+export async function stripPhotoMetadata(blob: Blob): Promise<Blob> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const invalid = () => new Error('Photo compression produced an unreadable JPEG. Please retry.');
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 ||
+      bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) throw invalid();
+  const parts: Blob[] = [blob.slice(0, 2)];
+  let offset = 2, changed = false;
+  while (offset < bytes.length - 2) {
+    const start = offset;
+    if (bytes[offset] !== 0xff) throw invalid();
+    while (offset < bytes.length && bytes[offset] === 0xff) offset++;
+    const marker = bytes[offset++];
+    if (marker === undefined || marker === 0 || marker === 0xd8 || marker === 0xd9 ||
+        (marker >= 0xd0 && marker <= 0xd7) || offset + 2 > bytes.length) throw invalid();
+    const length = bytes[offset] * 256 + bytes[offset + 1];
+    const end = offset + length;
+    if (length < 2 || end > bytes.length - 2) throw invalid();
+    if (marker === 0xda) {
+      // Never interpret marker-like bytes in entropy data as header segments.
+      parts.push(blob.slice(start));
+      return changed ? new Blob(parts, { type: 'image/jpeg' }) : blob;
+    }
+    if (marker === 0xe1 || marker === 0xed || marker === 0xfe) changed = true;
+    else parts.push(blob.slice(start, end));
+    offset = end;
+  }
+  throw invalid();
+}
+
 /** Re-encode pixels instead of retaining the original file or its embedded metadata. */
 export async function compressPhoto(file: File): Promise<LocalPhoto> {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('Choose a JPEG, PNG or WebP photo.');
@@ -100,8 +133,10 @@ export async function compressPhoto(file: File): Promise<LocalPhoto> {
       canvas.height = Math.max(1, Math.round(image.height * scale));
       context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Photo compression failed. Please retry.')), 'image/jpeg', .75));
-      if (blob.type === 'image/jpeg' && blob.size > 0 && blob.size <= MAX_PHOTO_BYTES) {
+      const encoded = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Photo compression failed. Please retry.')), 'image/jpeg', .75));
+      if (encoded.type !== 'image/jpeg' || !encoded.size) continue;
+      const blob = await stripPhotoMetadata(encoded);
+      if (blob.size <= MAX_PHOTO_BYTES) {
         return { id: crypto.randomUUID(), blob, width: canvas.width, height: canvas.height, originalBytes: file.size };
       }
     }

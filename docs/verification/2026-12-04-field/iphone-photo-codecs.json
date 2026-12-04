@@ -1,0 +1,53 @@
+{
+  "scope": "Generated images, real desktop codecs and production JPEG validator; not physical iPhone or live upload acceptance",
+  "results": [
+    {
+      "browser": "WebKit",
+      "version": "27.2",
+      "noisy": false,
+      "inputBytes": 20007,
+      "rawValidation": "photo_metadata_not_allowed",
+      "outputBytes": 19564,
+      "width": 900,
+      "height": 1200,
+      "metadataRemovedPixelsUnchanged": true,
+      "productionJpegValidator": "PASS"
+    },
+    {
+      "browser": "WebKit",
+      "version": "27.2",
+      "noisy": true,
+      "inputBytes": 3307537,
+      "rawValidation": "photo_metadata_not_allowed",
+      "outputBytes": 166926,
+      "width": 540,
+      "height": 405,
+      "metadataRemovedPixelsUnchanged": true,
+      "productionJpegValidator": "PASS"
+    },
+    {
+      "browser": "Chromium",
+      "version": "158.0.8127.108",
+      "noisy": false,
+      "inputBytes": 7935,
+      "rawValidation": "accepted",
+      "outputBytes": 7773,
+      "width": 900,
+      "height": 1200,
+      "metadataRemovedPixelsUnchanged": true,
+      "productionJpegValidator": "PASS"
+    },
+    {
+      "browser": "Chromium",
+      "version": "158.0.8127.108",
+      "noisy": true,
+      "inputBytes": 2278838,
+      "rawValidation": "invalid_jpeg",
+      "outputBytes": 159689,
+      "width": 720,
+      "height": 540,
+      "metadataRemovedPixelsUnchanged": true,
+      "productionJpegValidator": "PASS"
+    }
+  ]
+}

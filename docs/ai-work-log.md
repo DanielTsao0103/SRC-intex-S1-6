@@ -3512,6 +3512,19 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 **Verified production release · Seth Sherman · Codex · 2026-12-04T16:19:14Z.** [PR #144](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/144) merged at `b5f1edca530a9b7eb8c015bfc1e9ab47a1eec10a`. Elastic Beanstalk `intex-web` reported Ready and Green on `gh-b5f1edca530a9b7eb8c015bfc1e9ab47a1eec10a-47372992073-1`. [Workflow](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47372992073).
 
 The encrypted snapshot `intex-before-labeled-accountability-20261204` was available before the labeled seed was committed in a hostname-verified private `intex_app` session. No schema or ledger edits. Verified SBD 480,000 received and SBD 444,000 spent across three pillars. Verified four cards and exactly one “Sample data” note in the live browser section, three labeled file attachments with HTTP 200, and a ready public health endpoint. The [seed runbook](../ops/database/README.md#labeled-course-accountability-records) describes how to retire finance and files together. Temporary transfer and test resources were removed.
+
+## 2026-12-04T16:46:16Z-drew-iphone-photo-metadata
+
+**Requester/owner:** Drew Ferguson; **tool:** Codex; **branch:** `codex/field-iphone-photo`, fresh main971d4c2. **Confirmed request:** fix iPhone field-photo processing/delivery without breaking existing logic; Android worked in Drew's December3 test. User supplies live `/field/` and screenshot150,043 bytes fully confirmed + `photo_metadata_not_allowed`. **Verified diagnosis:** native generated WebKit canvas JPEG contains EXIF and the production validator rejects it with the same error; equivalent Chrome encoder passes. Compression already happened.
+
+**Assistant implementation:** focused header-metadata sanitization in capture.ts before Blob save/hash/queue; strip APP1/APP13/COM, preserve scan/color-profile/dimensions and existing compression/API behavior. Server/privacy/consent/auth/queue/schema/admin remain unchanged. Tests update artificial encoder output to structural JPEG and cover malformed segments/entropy/color preservation. [Handoff](handoffs/2026-12-04-drew-iphone-photo-metadata.md), [native receipt](verification/2026-12-04-field/iphone-photo-codecs.json), [status](status.md), [decision](decisions.md). Real WebKit/Chromium portrait/noise compressions now pass unchanged production validator, decoded dimensions agree, and full decoded pixel hashes are identical before/after stripping. Focused capture, queue and vault suites pass; full frontend/shipping results follow. Primary API context sources linked in handoff; root cause comes from user screenshot and reproduction, not an inferred HEIC failure.
+
+No real private image/live write, production data correction, AWS/owner/config change, main merge or deployment in preparation. Existing blocked snapshots retained, not silently rewritten; fresh fictional attachment after release is the bounded recovery test. Actual iPhone camera/library/reopen/reconnect/Admin readback still required. Documentation accompanies implementation review, not context-only fast path. Next: finish checks/publish focused PR; record review/release separately under the earlier AWS pause.
+
+Verification/publication follow-up: all31 frontend suites, connected shipping build/actual release assembly and3 release-page tests pass. Updated old test fixtures/assertions to structural JPEG bytes; initial sandbox loopback denial required the approved local-test run. Implementation efb4b95 is in [PR145](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/145). Integrated newer mainde5bc18 without changing its editor fix or losing any main log bytes; exact main log is retained as a prefix. Current source CI results follow. No main merge/deployment.
+
+CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deployment skipped for the PR. Preserved the later main27b235a section-blue editor swatch. This dated record is inserted before existing undated editor-tail sections so subsequent teammate append-only notes do not conflict. Removing this task block exactly recovers the latest main work log, byte-for-byte. Application release evidence follows here.
+
 ## ivy-editor-shape-fit-wash
 - Added Shape presets (Square, Rounded, Arch, Pill, Circle, Original), Fit (In the page / Edge to edge) and a transparent color wash for photos to the website editor. Available for any element, and for hand-registered photos next to the framing panel. Photos use object-fit cover so they no longer stretch. Deleted auto elements now fully disappear in the editor.
 - Verified in the demo editor on About: arch card to Square and back, hero photo edge to edge (full viewport width) with a navy wash. Not verified on the hosted editor or real devices.
@@ -3521,6 +3534,10 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 - Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
 - Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
 - Added the site's section blue (#D3E3F7) to the editor color swatches so recolored bands can match the existing ones.
+
+## ivy-editor-all-sr-c-photos
+- Added the remaining 32 photos from "Solomon Rises materials to share with students" to the editor image library (credit "Photo courtesy of SR&C", resized WebP in prototype/public/images). Their hashes were added to the blanket-permission list in deploy/beanstalk/photo-reviews.mjs, the same way as the earlier SR&C photos, per Ivy's statement that all of these are approved. Nine photos already in the library were skipped.
+- Verified in the demo editor: 47 photos in the Add picker, none broken. Not verified against the real database or hosted editor.
 
 
 ## 2026-12-04T16:56:00Z-daniel-mobile-static-hero-logo

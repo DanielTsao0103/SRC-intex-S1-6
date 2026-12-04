@@ -1317,6 +1317,10 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 
 **Confirmed Seth request.** Include one clear “Sample data” note for the public section. Downloaded files include their context for readers who receive them separately. Keep course figures outside the financial ledger and require existing publication review. [Work log](ai-work-log.md#2026-12-04t160344z-seth-labeled-accountability).
 
+## December4 — iPhone metadata cleanup before field-photo queueing
+
+**Confirmed request — Drew:** fix failing iPhone photo delivery without disrupting existing logic. **Verified result:** screenshot150,043/150,043 uploaded bytes + `photo_metadata_not_allowed`; real WebKit encoder reproduces EXIF rejected by the existing server, while Chrome's comparable output passes. **Implementation choice:** strip the three already-forbidden metadata segment types from newly encoded client JPEGs before save/hash/queue; preserve compressed scan/color data,250KB/1280px bounds, immutable deliveries, server privacy enforcement and Admin review. No schema/dependency/queue change or extra conversion service. Existing rejected snapshots remain unchanged and need separate recovery/new test attachment after release. [Evidence/runbook](handoffs/2026-12-04-drew-iphone-photo-metadata.md). Local code preparation does not resume the earlier paused AWS actions or establish physical-iPhone/live acceptance.
+
 
 ## Mobile static Home logo
 
