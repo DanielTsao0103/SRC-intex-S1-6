@@ -75,7 +75,7 @@ export function AddToSection({ sections, current, disabled, add }: {
           <select value={metric} disabled={disabled} onChange={event => setMetric(event.target.value)}>
             {trackerMetrics.map(key => <option key={key} value={key}>{metricName(key)}</option>)}
           </select>
-          <small>The number updates by itself when SR&amp;C releases new field figures. Nothing is typed in by hand.</small>
+          <small>Updates automatically from published website figures and reports. Empty figures show clearly labeled sample data.</small>
         </label>
       )}
       {kind !== 'image' && kind !== 'tracker' && (

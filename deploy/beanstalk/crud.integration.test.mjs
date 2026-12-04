@@ -1,4 +1,5 @@
 import { initializeNumbers } from './site-numbers.mjs';
+import { trackerSampleAmounts } from '../../prototype/src/data/siteNumbers.ts';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createHash, randomBytes } from 'node:crypto';
@@ -947,6 +948,27 @@ test('public tickers allow only selected verified gifts and an immutable delayed
     assert.equal(response.headers.get('cache-control'), 'no-store');
     return (await response.json()).data;
   };
+  const trackerResponse = await request('GET', '/public/tracker-data');
+  assert.equal(trackerResponse.status, 200);
+  assert.equal(trackerResponse.headers.get('cache-control'), 'no-store');
+  const trackerData = (await trackerResponse.json()).data;
+  assert.deepEqual(trackerData.samples, trackerSampleAmounts);
+  assert.ok(Array.isArray(trackerData.history));
+  const trackerSlug = '@policy/website-tracker-samples-v1';
+  assert.equal((await db.query(`SELECT count(*)::int AS n FROM src_course.content_revision
+    JOIN src_course.content_page USING(content_page_id) WHERE slug=$1`, [trackerSlug])).rows[0].n, 1);
+  await initializeNumbers(db);
+  assert.deepEqual((await (await request('GET', '/public/tracker-data')).json()).data, trackerData);
+  // Withdrawal is sticky across starts, and removes every fixture from the public read.
+  const { rows: [fixture] } = await db.query(`SELECT p.content_page_id, r.content_revision_id,
+    r.author_account_id FROM src_course.content_page p JOIN src_course.content_revision r USING(content_page_id)
+    WHERE p.slug=$1`, [trackerSlug]);
+  await db.query(`INSERT INTO src_course.publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+    VALUES ($1,2,'withdraw',$2,clock_timestamp())`, [fixture.content_revision_id, fixture.author_account_id]);
+  await initializeNumbers(db);
+  assert.deepEqual((await (await request('GET', '/public/tracker-data')).json()).data.samples, {});
+  await db.query(`INSERT INTO src_course.publication(content_revision_id,event_no,action,actor_account_id,occurred_at)
+    VALUES ($1,3,'publish',$2,clock_timestamp())`, [fixture.content_revision_id, fixture.author_account_id]);
   const baseline = await readNumbers();
   assert.equal(baseline.values.entrants, 9000);
   const update = { ...baseline, values: { ...baseline.values, entrants: 9100 }, source:'Synthetic QA' };
