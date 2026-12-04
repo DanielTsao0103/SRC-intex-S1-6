@@ -59,7 +59,6 @@ export function Partnership({ token }: { token: string }) {
   useEffect(() => {
     if (state === 'loading') return;
     heading.current?.focus({ preventScroll: true });
-    document.title = (heading.current?.textContent ?? 'Partnership details') + ' | SR&C';
     window.scrollTo(0, 0);
   }, [state, step]);
 
