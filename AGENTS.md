@@ -138,3 +138,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 - Daniel found that starting a selection box on a background photo could grab the picture. Test the regular Select tool on exposed photo space as well as Box select. A click should still open photo controls.
 
 - 2026-12-03 - Daniel wants a single action to save and publish the current page and refresh visitors. Verify with a visitor already on the page in an independent browser context. Keep photo approval explicit and unrelated drafts private.
+
+- 2026-12-03 - Daniel wants university examples framed as problems students can think through. Label all five as examples and invite ideas. Never present them as recruiting, funded or accepting applications. Volunteer and mentor inquiries express interest with no guaranteed placement.

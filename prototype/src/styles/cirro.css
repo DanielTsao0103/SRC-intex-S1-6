@@ -841,22 +841,23 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .story-card .sample-badge, .story-card .sample-badge + * { }
 .story-card .sample-badge { justify-self: start; width: fit-content; align-self: start; }
 
+/* Keep the navy hero under the floating bar, with its title below the 112px fade. */
+.public-site.page-university-project-board main { padding-top: 96px; }
+.public-site:is(.page-inquiry, .page-inquiry-done) main { padding-top: 112px; }
+.public-site:is(.page-volunteer, .page-work-with-us) .journey-hero { padding-top: 120px; }
+
 /* University project board (sample) */
 .uboard-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 26px; }
 .uboard-filters button { border: 1px solid #b9c8dc; background: #fff; color: #012d66; border-radius: 100px; padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .uboard-filters button.on { background: #012d66; color: #fff; border-color: #012d66; }
 .uboard-filters button:focus-visible { outline: 3px solid #0050b9; outline-offset: 2px; }
-.uboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.uboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; }
 .uboard-card { background: #fff; border: 1px solid #d5e0ee; border-radius: 22px; padding: 24px; display: grid; gap: 10px; align-content: start; }
 .uboard-card h3 { margin: 0; font-size: 21px; line-height: 1.2; color: #012d66; }
 .uboard-card p { margin: 0; color: #516278; font-size: 15px; line-height: 1.45; }
-.uboard-card dl { margin: 6px 0 0; display: grid; gap: 6px; font-size: 14px; }
-.uboard-card dl div { display: flex; gap: 10px; } .uboard-card dt { font-weight: 700; min-width: 52px; color: #012d66; } .uboard-card dd { margin: 0; color: #516278; }
 .uboard-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .uboard-pillar { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #3b69a5; }
-.uboard-status { font-size: 12px; font-weight: 800; border-radius: 100px; padding: 4px 12px; background: #e3f4e6; color: #1f6b34; }
-.status-in-review .uboard-status { background: #fdf0d2; color: #7a5200; }
-.status-closed .uboard-status { background: #e8ebf0; color: #4a5768; }
+.uboard-example { font-size: 12px; font-weight: 700; border-radius: 100px; padding: 4px 12px; background: #e4eefc; color: #012d66; }
 
 /* A delayed, transparent parent would swallow a short authored entrance.
    Keep the other hero link's original timing when the group no longer moves. */
