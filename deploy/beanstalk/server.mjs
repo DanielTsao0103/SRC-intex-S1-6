@@ -12,6 +12,7 @@ import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
 import { initializeNumbers } from './site-numbers.mjs';
+import { initializeImpactSamples } from './impact-samples.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
@@ -126,6 +127,7 @@ app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-stor
 if (database) {
   await initializeNumbers(database);
   await initializeKpiSamples(database);
+  await initializeImpactSamples(database);
   const mail = await readyMail(database.query, configuredMail());
   const auth = createAuthRouter({ query: database.query, cognito,
     inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,

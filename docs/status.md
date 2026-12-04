@@ -1460,3 +1460,11 @@ Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-
 ## Admin refinement release — 2026-12-04T07:05:14Z
 
 PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. All five release jobs and two stable health/database/staff checks passed. Live combined inquiry status/owner persistence and restoration passed. NordVPN blocks the KPI sample API in the connected Chrome profile; Daniel has browser control to review its warning, and live chart/refinement spot checks remain pending. [Receipt, all 17 page grades and limits](handoffs/2026-12-03-admin-professional-review.md). No security bypass, outgoing email or migration. Trello remains unsynced.
+
+
+## Impact map sample database - 2026-12-04T07:26:36Z
+
+**Confirmed Daniel request / verified local implementation.** The map has a separate database-backed fixture of 15 fictional reports across 10 locations, with varied concentration bubbles and visible sample labels. PostgreSQL checks passed with and without optional Impact tables; connected Chromium checks passed at 1440/390/320 pixels. Real publication permanently retires samples, and normal public totals remain separate. All 31 frontend verification suites passed. Review, release and live verification remain pending. [Implementation, evidence and recovery](handoffs/2026-12-04-impact-map-samples.md).
+
+
+Impact map samples are pushed for review in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not deployed. The matching Daniel-owned Trello card has a saved progress note; its move to In progress was blocked by automatic approval review and awaits explicit approval.
