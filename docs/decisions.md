@@ -957,3 +957,9 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 website editor photo selection
 
 **Daniel's request, CMS01.** Keep photos stationary when selecting layers above them. The [local implementation](../prototype/EDITOR-GUIDE.md#select-group-and-copy) uses the existing drag threshold to distinguish selecting items from clicking a photo. A touch swipe scrolls until the editor chooses Box select.
+
+## December 3 publishing the active page
+
+**Daniel's request, CMS01.** Save and publish the current page easily, then refresh open copies of that page. Daniel approved releasing this with the photo-selection change to Elastic Beanstalk.
+
+**Implementation choice.** Keep the existing database revision and public readback as the source of truth. The hosted client revalidates the active public route using its ETag. A shared navigation or media change can affect several routes. Rebuild application assets on code releases only. No separate CDN distribution or per-edit deployment is needed for this website. Conditional reads still reach the server. Offer a before-and-after comparison for eligible template photos and require confirmation before replacing them.

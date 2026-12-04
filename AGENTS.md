@@ -136,3 +136,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel clarified that the team already has course DNS access. For approved DNS work, consult the published staff login entry in [the work log](docs/ai-work-log.md) before asking for a manual sign-in. Keep login details out of project files.
 
 - 2026-12-03 - Daniel found that starting a selection box on a background photo could grab the picture. Test the regular Select tool on exposed photo space as well as Box select. A click should still open photo controls.
+
+- 2026-12-03 - Daniel wants a single action to save and publish the current page and refresh visitors. Verify with a visitor already on the page in an independent browser context. Keep photo approval explicit and unrelated drafts private.
