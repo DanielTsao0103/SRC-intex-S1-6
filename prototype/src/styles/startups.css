@@ -1,180 +1,22 @@
-/* Keep the original title, numbered pilots, update cards and paired arches. */
-.public-site.page-startups main {
-  padding-top: clamp(112px, 9.5vw, 144px);
-}
-.public-site.page-startups .story-page .story-lead {
-  position: relative;
-  max-width: none;
-  padding: 0;
-  margin: 0;
-}
-.page-startups .story-lead h1 { margin-bottom: 18px; }
-.page-startups .story-deck p { margin: 0; text-wrap: pretty; }
-.public-site.page-startups .story-block.startup-directory {
-  margin-block: clamp(38px, 4.5vw, 64px);
-}
-.public-site.page-startups .story-block.startup-directory > h2 {
-  margin-bottom: clamp(20px, 2vw, 28px);
-  font-size: clamp(28px, 3.3vw, 44px);
-}
-
-/* Reserve real space for the shapes, including when the editor changes the copy. */
-@media (min-width: 1050px) {
-  .public-site.page-startups .story-page .story-lead {
-    padding-right: 26%;
-    min-height: 166px;
-  }
-  .page-startups .story-lead::before, .page-startups .story-lead::after,
-  .story-feature.startup-directory::before, .story-feature.startup-directory::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    pointer-events: none;
-    border-radius: 999px 999px 0 0;
-  }
-  .page-startups .story-lead::before {
-    right: 0;
-    width: 12%;
-    height: 166px;
-    background: linear-gradient(#1a6bd6, #0b3a82);
-  }
-  .page-startups .story-lead::after {
-    right: 11%;
-    width: 9%;
-    height: 110px;
-    background: #f2b705;
-  }
-  .story-feature.startup-directory { padding-right: 42%; min-height: 270px; }
-  .story-feature.startup-directory::before {
-    right: 23%;
-    width: 13%;
-    height: 43%;
-    background: #f2b705;
-  }
-  .story-feature.startup-directory::after {
-    right: 6%;
-    width: 20%;
-    height: 78%;
-    background: linear-gradient(#1a6bd6, #0b3a82);
-  }
-}
-
-.startup-directory .story-card-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: fit-content;
-  max-width: 100%;
-  margin: auto 0 0;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #e2edfc;
-  color: #004094;
-  font-size: 13px;
-  line-height: 1.45;
-  font-weight: 600;
-}
-.startup-directory .story-card-status::before {
-  content: '';
-  flex: 0 0 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #1a6bd6;
-}
-.startup-directory[aria-label="In progress"] .story-card-grid { gap: 22px; }
-.startup-directory[aria-label="In progress"] .story-card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(22px, 2.4vw, 32px);
-  border: 0;
-  border-radius: 26px;
-  background: linear-gradient(160deg, #0b3a82, #1558b8);
-  gap: 16px;
-}
-.startup-directory[aria-label="In progress"] .story-card:nth-child(even) {
-  background: linear-gradient(160deg, #142741, #2a5aa0);
-}
-.startup-directory .story-card[data-pilot]::before {
-  content: attr(data-pilot);
-  font-size: clamp(42px, 4vw, 56px);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -.05em;
-  color: #ffcd37;
-}
-.startup-directory[aria-label="In progress"] .story-card::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  right: -65px;
-  top: -70px;
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: #ffffff12;
-  pointer-events: none;
-}
-.startup-directory[aria-label="In progress"] .story-card h3 {
-  font-size: clamp(24px, 2.2vw, 29px);
-  line-height: 1.15;
-  color: #fff;
-}
-.startup-directory[aria-label="In progress"] .story-card p:not(.story-card-status) {
-  color: #edf4ff;
-  font-size: 16px;
-  line-height: 1.55;
-}
-.startup-directory[aria-label="In progress"] .story-card .story-card-status {
-  background: #ffffff1f;
-  color: #fff;
-}
-.startup-directory[aria-label="In progress"] .story-card-status::before { background: #ffcd37; }
-
-.public-site.page-startups .story-tint-blue.startup-directory { padding-block: clamp(36px, 4vw, 56px); }
-.story-tint-blue.startup-directory .story-card-grid { padding-top: 12px; gap: 28px 22px; }
-.story-tint-blue.startup-directory .story-card {
-  position: relative;
-  padding: 32px 24px 24px;
-  gap: 14px;
-  border: 0;
-  border-radius: 22px;
-  background: #fff;
-  box-shadow: 0 8px 24px #1a4a8d0d;
-}
-.story-tint-blue.startup-directory .story-card::before {
-  content: '';
-  position: absolute;
-  top: -8px;
-  left: 24px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #1a6bd6;
-  box-shadow: 0 0 0 6px #d3e3f7;
-}
-.story-feature.startup-directory {
-  position: relative;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  padding-block: clamp(26px, 3.4vw, 48px);
-  padding-left: clamp(24px, 3.4vw, 48px);
-  margin-block: 36px 28px;
-}
-.story-feature.startup-directory p:has(> strong:only-child) {
-  width: fit-content;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: #fff;
-  color: #142741;
-  font-size: 14px;
-  margin-bottom: 16px;
-}
-.story-feature.startup-directory .story-card-status { background: #f4f8ff; }
-.page-startups .story-action-row .pill { text-align: center; }
-@media (max-width: 650px) {
-  .page-startups .story-lead h1 { margin-bottom: 14px; }
-  .startup-directory[aria-label="In progress"] .story-card-grid { gap: 16px; }
-  .startup-directory[aria-label="In progress"] .story-card { gap: 12px; border-radius: 22px; }
-  .page-startups .story-action-row .pill { padding-inline: 16px; gap: 10px; }
-}
+/* SR&C Startups page: matches the About page, with white arch cards, thin borders and the site's own blues. */
+.story-page:has(.startup-directory) .story-lead{position:relative}
+.story-page:has(.startup-directory) .story-lead::after{content:'';position:absolute;right:-70px;top:30px;width:140px;height:150px;border-radius:999px 999px 0 0;background:#fff;box-shadow:0 0 0 12px #fff,0 0 0 14px #cfe0f7,0 0 0 28px #fff,0 0 0 30px #cfe0f7,0 0 0 44px #fff,0 0 0 46px #cfe0f7}
+.startup-directory .story-card-status{display:inline-flex;align-items:center;gap:8px;width:fit-content;margin:10px 0 0;padding:6px 14px;border:1px solid #cfe0f7;border-radius:999px;background:#fff;color:#0050b9;font-size:12px;font-weight:600}
+.startup-directory .story-card-status::before{content:'';width:8px;height:8px;border-radius:50%;background:#0050b9}
+.startup-directory[aria-label="In progress"] .story-card-grid{counter-reset:pilot;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.startup-directory[aria-label="In progress"] .story-card{counter-increment:pilot;display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 36px 32px;background:#fff;border:1px solid #dde5f0;border-radius:999px 999px 20px 20px;transition:transform .2s ease,box-shadow .2s ease}
+.startup-directory[aria-label="In progress"] .story-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #1a4a8d1a}
+.startup-directory[aria-label="In progress"] .story-card::before{content:counter(pilot);display:grid;place-items:center;width:44px;height:44px;margin-bottom:14px;border:1.5px solid #0050b9;border-radius:50%;color:#0050b9;font-size:17px;font-weight:600}
+.startup-directory[aria-label="In progress"] .story-card h3{font-size:24px;margin:0 0 10px}
+.startup-directory[aria-label="In progress"] .story-card p{font-size:15px;line-height:1.6;margin:0 0 10px;max-width:42ch}
+.startup-directory[aria-label="In progress"] .story-card .story-card-status{margin-top:auto}
+.story-tint-blue.startup-directory .story-card{position:relative;padding-top:64px;transition:transform .2s ease}
+.story-tint-blue.startup-directory .story-card:hover{transform:translateY(-3px)}
+.story-tint-blue.startup-directory .story-card::before{content:'';position:absolute;top:26px;left:26px;width:22px;height:28px;border:2px solid #0050b9;border-radius:999px 999px 4px 4px}
+.story-feature.startup-directory{position:relative;overflow:hidden}
+.story-feature.startup-directory>*{position:relative;z-index:1;max-width:540px}
+.story-feature.startup-directory::after{content:'';position:absolute;right:110px;bottom:-30px;width:170px;height:200px;border-radius:999px 999px 0 0;background:#fff;box-shadow:0 0 0 14px #e4eefc,0 0 0 16px #b9cfee,0 0 0 30px #e4eefc,0 0 0 32px #b9cfee,0 0 0 46px #e4eefc,0 0 0 48px #b9cfee}
+.story-feature.startup-directory p:has(>strong){display:inline-block;width:fit-content;padding:6px 14px;border:1px solid #b9cfee;border-radius:999px;background:#fff;font-size:13px;margin:0 0 16px}
+@media(max-width:1150px){.story-page:has(.startup-directory) .story-lead::after{display:none}}
+@media(max-width:800px){.startup-directory[aria-label="In progress"] .story-card-grid{grid-template-columns:1fr}.startup-directory[aria-label="In progress"] .story-card{border-radius:28px;padding:32px 24px}.story-feature.startup-directory::after{display:none}}
+@media(prefers-reduced-motion:reduce){.startup-directory .story-card{transition:none}.startup-directory .story-card:hover{transform:none}}
