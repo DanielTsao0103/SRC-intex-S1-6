@@ -1,0 +1,27 @@
+{
+  "recorded_utc": "2026-12-04T17:05:53Z",
+  "pr": "https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/145",
+  "merged_commit": "333ed20bf34ef8fdba7daf4d69e551c7f079b442",
+  "pr_ci": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47381617368",
+  "merged_ci": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382100660",
+  "all_four_source_checks": "PASS",
+  "aws_upload_and_verification": "SKIPPED by superseded-source freshness guard",
+  "superseding_main": "a5a183e175d6b301abd6c30512a6bc2d206a2bb6",
+  "blocked_workflow": "https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47382275245",
+  "blocker": "Separate editor-library permission inventory and photo-register-count tests fail",
+  "public_health": {
+    "live": 200,
+    "ready": 200
+  },
+  "public_field": {
+    "http": 200,
+    "decoded_bytes": 436312,
+    "sha256": "d5eb5d6f887c63ef722c147b39cb5b267c087be516a73649026a7b1ffc8d0549",
+    "metadata_fix_signature": false
+  },
+  "deployment_state": "NOT LIVE",
+  "physical_iphone_retest": "pending release",
+  "old_blocked_snapshot": "retained unchanged",
+  "rollback": "not performed; no fix artifact deployed",
+  "next_owner": "photo-library change owner/release operator resolves required checks and runs normal deployment; Drew retests fresh capture/admin"
+}
