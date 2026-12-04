@@ -22,6 +22,12 @@ The original draft appeared in Email, with approval blocked for missing facts. N
 
 **Implementation choice.** On exhausted generation, retain the failure and add a separate local template for the current inputs, using triage when available. A reviewer must replace all bracketed prompts and verify every answer. On startup recover unhandled failures from the two-form workflow only. No resending, approval or historical outreach. A closed queue refreshes while visible and an open editor keeps its edits. No additional AWS configuration or migration. For rollback to `046badb`, check failed runs in inquiry history manually. Staff retain responsibility for QA and Send.
 
+## Receipt timing check
+
+The two-second target covers handoff for a new valid inquiry. Inbox delivery also depends on the recipient’s provider. The production measurement above is one result. In a [passing PostgreSQL 18 job](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247122332), the six local capture times ranged from 1,245 to 1,439 ms. Two main jobs including [the first recovery release attempt](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247539474/attempts/1) exceeded the deadline.
+
+**Implementation choice.** Disable PostgreSQL just-in-time compilation only within the single-message eligibility transaction. Keep the full mail policy, consent, source and recipient checks and the same test deadline. Local PostgreSQL 16 has no compiler, so use the hosted test to evaluate the change. No schema migration or change to the database server. Revert the transaction setting independently if needed.
+
 ## Production email activation
 
 **December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.
