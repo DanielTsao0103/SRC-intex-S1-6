@@ -109,12 +109,19 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   assert.equal(history.find(row => row.metric === 'safe_water').lowerBound, true);
   assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, asOf: null, sample: false,
     educationServicesAsOf: null, basicNeedsServicesAsOf: null, paidEmployeesAsOf: null });
+  const inbox=async status=>(await (await call('GET','/field/records?review='+status,reviewer)).json()).entries.map(row=>row.revisionId);
+  await call('GET','/field/records?review=invalid',reviewer,undefined,422);
   for(const row of records){
     const id=row.capture.revisionId;
     await call('POST','/field/records/'+id+'/review',owner,{decision:'approved',reason:'Synthetic'},403);
     await call('POST','/field/records/'+id+'/review',reviewer,{decision:'approved',reason:'Synthetic'},422);
     for(const consent of row.capture.consents)await call('POST','/field/records/'+id+'/consents/'+consent.consentId+'/verify',reviewer,{decision:'verified',reason:'Synthetic independent evidence verification'});
     await call('POST','/field/records/'+id+'/review',reviewer,{decision:'approved',reason:'Synthetic independent approval'});
+    if(row===records[0]){
+      assert.ok(!(await inbox('pending')).includes(id));
+      assert.ok((await inbox('approved')).includes(id));
+      assert.ok(!(await inbox('published')).includes(id));
+    }
     const publicCopy={title:'Synthetic public entry',summary:'Explicitly approved synthetic information.',
       province:'SB-GU',mediaId:row.capture.photos[0].mediaId,photoDescription:'Public description of a synthetic color swatch.'};
     if(row===records[0])for(const invalid of [[],42,'   ','x'.repeat(301)]){
@@ -159,12 +166,19 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const changed=await deliver(change);assert.equal((await (await call('GET','/public/field/results')).json()).serviceInstances,18);
   await call('POST','/field/records/'+changed.revisionId+'/review',reviewer,{decision:'rejected',reason:'Synthetic rejection'});
   assert.equal((await (await call('GET','/public/field/results')).json()).serviceInstances,18);
+  assert.ok((await inbox('rejected')).includes(changed.revisionId));
+  assert.ok(!(await inbox('pending')).includes(changed.revisionId));
+  assert.ok((await inbox('published')).includes(records[5].capture.revisionId));
+  assert.ok(!(await inbox('approved')).includes(records[5].capture.revisionId));
   // A newly approved correction is still private until the administrator releases it.
   const approvedBody={...change,operationId:randomUUID(),baseRevisionId:changed.revisionId};
   const approved=await deliver(approvedBody);
   for(const grant of approved.consents)await call('POST','/field/records/'+approved.revisionId+'/consents/'+grant.consentId+'/verify',reviewer,{decision:'verified',reason:'Synthetic independent proof'});
   await call('POST','/field/records/'+approved.revisionId+'/review',reviewer,{decision:'approved',reason:'Approved correction still awaiting explicit release'});
   assert.equal((await (await call('GET','/public/field/results')).json()).serviceInstances,18,'Earlier public version survives approval without release');
+  assert.ok(!(await inbox('rejected')).includes(changed.revisionId));
+  assert.ok((await inbox('approved')).includes(approved.revisionId));
+  assert.ok((await inbox('published')).includes(records[5].capture.revisionId));
   // Two offline copies preserve both revisions, attachments and a durable choice.
   const first=await deliver({...records[0].body,operationId:randomUUID(),baseRevisionId:records[0].capture.revisionId,note:'Phone A'});
   const second=await deliver({...records[0].body,operationId:randomUUID(),baseRevisionId:records[0].capture.revisionId,note:'Phone B'});assert.equal(second.state,'conflict');

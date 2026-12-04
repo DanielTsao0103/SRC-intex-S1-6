@@ -270,14 +270,26 @@ export function registerFieldWorkflow(router,auth,database,context) {
   }));
   router.get('/field/records',gate,feature(async(req,res)=>{
     const actorId=await who(database.query,req);const before=req.query.before??'9223372036854775807';insist(typeof before==='string'&&/^[1-9][0-9]{0,18}$/.test(before),'invalid_cursor');
+    const review=req.query.review??'all';
+    insist(['all','pending','approved','rejected','published'].includes(review),'invalid_filter');
+    // A published version can remain live while its replacement awaits review.
+    const revisions=review==='published'
+      ? 'JOIN src_course.current_field_releases live ON live.field_entry_id=e.field_entry_id JOIN src_course.field_revision r ON r.field_revision_id=live.field_revision_id'
+      : 'JOIN LATERAL(SELECT * FROM src_course.field_revision v WHERE v.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true';
     const {rows}=await database.query(`SELECT e.field_entry_id::text AS "entryId",e.client_uuid AS "clientId",e.entry_type AS "entryType",e.recorded_by::text AS "ownerId",r.created_by::text AS "authorId",r.field_revision_id::text AS "revisionId",r.version_no AS version,r.occurred_on::text AS date,e.pillar_code AS pillar,coalesce(p.name,b.name) AS target,
       coalesce(q.decision,'pending') AS "reviewStatus",q.reviewed_at AS "reviewedAt",q.reason,
       EXISTS(SELECT 1 FROM src_course.request_receipt a WHERE a.scope='field-delivered' AND a.request_key=r.field_revision_id::text) AS delivered,
       (SELECT count(*)::int FROM src_course.field_media f WHERE f.field_revision_id=r.field_revision_id) AS "photoCount"
-      FROM src_course.field_entry e JOIN LATERAL(SELECT * FROM src_course.field_revision v WHERE v.field_entry_id=e.field_entry_id ORDER BY version_no DESC LIMIT 1)r ON true
-      LEFT JOIN src_course.project p USING(project_id) LEFT JOIN src_course.business b USING(business_id) LEFT JOIN src_course.field_review q USING(field_revision_id)
-      WHERE e.entry_ref LIKE 'field-v2:%' AND r.field_revision_id<$1::bigint AND ($2::boolean=false OR e.recorded_by=$3) AND (NOT $4::boolean OR q.field_revision_id IS NULL) ORDER BY r.field_revision_id DESC LIMIT 20`,[before,req.query.scope==='mine',actorId,req.query.review==='pending']);
-    res.json({entries:rows,next:rows.length===20?rows.at(-1).revisionId:null});
+      FROM src_course.field_entry e ${revisions}
+      LEFT JOIN src_course.project p ON p.project_id=e.project_id LEFT JOIN src_course.business b ON b.business_id=e.business_id
+      LEFT JOIN src_course.field_review q ON q.field_revision_id=r.field_revision_id
+      WHERE e.entry_ref LIKE 'field-v2:%' AND r.field_revision_id<$1::bigint AND ($2::boolean=false OR e.recorded_by=$3)
+        AND ($4::text IN ('all','published') OR ($4='pending' AND q.field_revision_id IS NULL)
+          OR ($4='rejected' AND q.decision='rejected')
+          OR ($4='approved' AND q.decision='approved' AND NOT EXISTS(
+            SELECT 1 FROM src_course.current_field_releases live WHERE live.field_revision_id=r.field_revision_id)))
+      ORDER BY r.field_revision_id DESC LIMIT 21`,[before,req.query.scope==='mine',actorId,review]);
+    res.json({entries:rows.slice(0,20),next:rows.length>20?rows[19].revisionId:null});
   }));
   router.get('/field/records/:revision',gate,feature(async(req,res)=>{
     insist(isId(req.params.revision),'not_found',404);await who(database.query,req);const entry=await entryFor(database.query,req.params.revision);

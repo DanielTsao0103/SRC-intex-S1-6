@@ -1138,6 +1138,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Daniel/team refinement for PUB02.** Daniel requested a cleaner public page. Build on [Ivy’s design](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) with a general business class photo in the introduction. Only photos assigned in the startup manager illustrate a specific project. Read pilot numbers from the saved status so reordering never mislabels a project. Keep the potential partnership visibly unconfirmed. The [existing publication rules](#december-4-utc--startup-profiles-and-public-placement) still apply.
 
+## December 4 UTC — Restore the Startups layout
+
+**Confirmed correction from Daniel for PUB02.** This supersedes the [photo-led layout](#december-4-utc--startups-page-layout). Use [Ivy’s PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) as the visual baseline. Keep her copy, page order, numbered blue pilot cards, updates, arches and closing link. Refine spacing, readable text and phone fit. Staff can still assign project photos and move listings. See [verification](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration).
+
 ## December 4 UTC — Safe Field updates
 
 **Daniel request.** Update the web and installed Field apps automatically while preserving records. **Assistant implementation.** Separate activation of the verified offline files from reloading the screen. A busy editor, sign-in, recovery or review stays open. The next safe Records screen uses the new version. Preserve the encrypted database and queue identities. Keep archived, training and unmapped projects out of operational choices. Show aggregate diagnostics only to an authorized Admin on manual refresh.
@@ -1146,6 +1150,10 @@ Daniel requested independent controls for a startup’s stage and operating stat
 
 **Daniel/team idea.** Daniel suggested typing the project name and choosing Education, Basic human needs or Job creation. **Assistant implementation.** Keep the original dropdown and add a named project or business path. Create a missing active project or business on authenticated sync only. The UI discloses shared creation. Keep existing identities distinct and reject uncertain matches. No public release or assumed business metrics.
 
-## December 4 UTC — Restore the Startups layout
+## December 3 Field review inbox
 
-**Confirmed correction from Daniel for PUB02.** This supersedes the [photo-led layout](#december-4-utc--startups-page-layout). Use [Ivy’s PR 114](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/114) as the visual baseline. Keep her copy, page order, numbered blue pilot cards, updates, arches and closing link. Refine spacing, readable text and phone fit. Staff can still assign project photos and move listings. See [verification](ai-work-log.md#2026-12-04t045046z-daniel-startups-restoration).
+**Confirmed decision from Daniel, FLD06.** Replace the Pending only / All entries filter with Pending, Approved, Needs correction and Published. Keep [immediate selection](#december-3-direct-field-review-selection). After a confirmed decision show the entry number and destination, reload the filtered queue and open the next entry. **Implementation choice.** Keep the required reason, independent review, consent verification and separate Admin release. Published follows the live release even when another version is under review. See [verification](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox).
+
+## December 3 Field release controls
+
+**Confirmed clarification.** Daniel meant the release button overlapped the text box. Preserve its wording and place actions below the inputs. **Implementation choice.** Separately, suggest an editable public province from the saved GPS fix. Never publish automatically or send private GPS to a geocoder. [Map and limitations](field-app-guide.md#gps-suggestions-for-public-release).
