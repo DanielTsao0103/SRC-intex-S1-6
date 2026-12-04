@@ -32,7 +32,7 @@ async function set(id, value) {
 // Wait for the first React effect under concurrent suite load; keep the title contract below.
 for (let attempt = 0; attempt < 40 && !d.title; attempt++) await settle();
 assert.equal(d.activeElement, d.body, 'initial load preserves natural tab entry');
-assert.ok(d.title.includes(d.querySelector('h1').textContent));
+assert.equal(d.title, 'Solomon Rise and Care');
 assert.equal(d.querySelector('.logo').getAttribute('aria-label'), null);
 await click(button('Reset demo'));
 assert.equal(d.activeElement, d.querySelector('h1'), 'reset focuses heading');
@@ -47,7 +47,7 @@ for (const path of routes) {
   assert.equal(d.querySelectorAll('h1').length, 1, path);
   assert.ok(text().includes(path === '/admin' ? 'Inquiries, field reviews and website edits use practice data.' : 'Use test details only. Reset demo clears sample content and keeps accounts.'), path);
   assert.equal(d.activeElement, d.querySelector('h1'), `h1 focus: ${path}`);
-  assert.equal(d.title, `${d.querySelector('h1').textContent} | SR&C`, `title: ${path}`);
+  assert.equal(d.title, 'Solomon Rise and Care', `title: ${path}`);
   for (const link of d.querySelectorAll('a[href^="#/"]')) destinations.add(link.hash.slice(1));
   for (const element of ['header', 'nav', 'main', 'footer']) assert.ok(d.querySelector(element));
   for (const el of d.querySelectorAll('input:not([type="hidden"]),select,textarea')) assert.ok(el.labels.length, el.id);

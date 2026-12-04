@@ -3359,6 +3359,12 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 
 **Rollback.** The recorded previous environment version is `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. No rollback was used. Recheck any intervening deployment before considering rollback. No follow-up remains for the wording release.
 
+
+## 2026-12-04t071851z-daniel-website-tab-title
+
+**Confirmed request · Daniel Tsao · Codex · `codex/solomon-rise-and-care-tab-title`.** Set the website browser tab title to “Solomon Rise and Care”. Both the initial `prototype/index.html` title and the route effect in `prototype/src/app/App.tsx` now use the exact requested name, so navigation cannot replace it with a page heading. This supersedes the earlier `Page name | SR&C` browser-title choice; the displayed page headings remain available. Updated the existing title assertions in `prototype/verification/dom-checks.mjs`. [Status](status.md#website-tab-title) · [Decision](decisions.md#website-tab-title--december-4-utc).
+
+**Verified locally.** TypeScript and both production builds passed. The existing DOM suite passed initial load, 20 routes, 34 internal destinations and form/focus checks with its required demo flags; the normal production build was restored afterward. Running that demo suite against the first normal build stopped at the absent demo-reset button; rerunning with the documented flags passed. No live deployment was performed. Next: team review and an authorized release, followed by a live title check. Trello remains unsynced under the previously recorded approval restriction; pending wording: “Changed the initial and navigation browser title to Solomon Rise and Care. Production builds and route checks passed. Awaiting review/release and live verification.”
 ## 2026-12-04T07:20:38Z-daniel-demo-autofill-live
 
 **Verified result · Daniel · Codex · codex/demo-entry-autofill → main.** Published the [requested form buttons](#2026-12-04t065922z-daniel-demo-entry-autofill) after all 31 local suites, the connected inquiry and Field browser regressions, and four CI checks passed. [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) merged as [aa68ac2](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/aa68ac2a63d069f60a88acef7317c893d12bb43d). [Status](status.md) · [Decision](decisions.md).
@@ -3393,3 +3399,8 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 - Confirmed approval / saved result: Daniel answered Yes to moving his card to In progress; applied and verified after the earlier rejection. Saved live-release comment verified after full reload. No blocked Trello update remains for this task.
 - Files: [handoff and rollback](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decisions](decisions.md). Earlier pending release and movement statements are superseded by this receipt.
 - Recovery: prior application `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1`. Check newer versions before restoring. Preserve CMS revisions and operational records. Local viewport tests do not establish physical-phone/client acceptance. No release work remains for the requested sample map.
+
+
+## 2026-12-04-daniel-tab-title-release-preparation
+
+**Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.

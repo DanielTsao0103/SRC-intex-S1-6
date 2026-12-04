@@ -1259,6 +1259,9 @@ Daniel authorized deployment to the existing AWS environment. The recovery prese
 Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](database/erd-2026-12-03/README.md) keeps every physical table, column and FK from the verified snapshot, organizes tables into eight subject areas, and traces exact relationships on demand. Sharp horizontal/vertical spines avoid table interiors; white breaks distinguish crossings from junctions. This supersedes the earlier full-canvas positions/routing while retaining its source capture and scope. Supporting overview/reference exports retain their previous layout. No schema or production change is authorized by this presentation decision.
 
 
+## Website tab title — December 4 UTC
+
+**Confirmed Daniel direction.** Use the exact browser title “Solomon Rise and Care” on initial load and throughout website navigation. This supersedes the earlier page-heading/SR&C browser-title convention. [Implementation and verification](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
 ## Impact map demonstration - 2026-12-04T07:26:36Z
 
 **Confirmed Daniel direction.** Add dummy map data stored in PostgreSQL to demonstrate concentrations of activity. This supersedes the earlier report-release exclusion of a sample import for this specific map fixture. **Implementation choice:** use one independently published CMS policy through existing restricted runtime privileges; request it only on the Impact map and label every report as fictional. Keep operational field, business, finance and verified public figures separate. Retire the fixture after any historical public province release, including withdrawal. [Handoff](handoffs/2026-12-04-impact-map-samples.md). No owner DDL or permission change is required.

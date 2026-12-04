@@ -1462,6 +1462,9 @@ Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-
 PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. All five release jobs and two stable health/database/staff checks passed. Live combined inquiry status/owner persistence and restoration passed. NordVPN blocks the KPI sample API in the connected Chrome profile; Daniel has browser control to review its warning, and live chart/refinement spot checks remain pending. [Receipt, all 17 page grades and limits](handoffs/2026-12-03-admin-professional-review.md). No security bypass, outgoing email or migration. Trello remains unsynced.
 
 
+## Website tab title
+
+**December 4 UTC · locally verified.** The website uses “Solomon Rise and Care” as its initial and rendered browser title. Production builds and existing navigation checks passed. Review/release and live verification remain pending; Trello is unsynced. [Work log](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
 ## Impact map sample database - 2026-12-04T07:26:36Z
 
 **Confirmed Daniel request / verified local implementation.** The map has a separate database-backed fixture of 15 fictional reports across 10 locations, with varied concentration bubbles and visible sample labels. PostgreSQL checks passed with and without optional Impact tables; connected Chromium checks passed at 1440/390/320 pixels. Real publication permanently retires samples, and normal public totals remain separate. All 31 frontend verification suites passed. Review, release and live verification remain pending. [Implementation, evidence and recovery](handoffs/2026-12-04-impact-map-samples.md).
