@@ -2906,6 +2906,14 @@ Seth requested reconciliation of draft [PR 85](https://github.com/DanielTsao0103
 
 **Limits and recovery.** Editing, moving a link between two pages, publishing each draft and withdrawing a pillar file used disposable PostgreSQL and synthetic content. The deployed Home draft was left private. Physical phones and a new staff publication on production were outside this check. If rollback is needed, inspect revisions using new header or crop fields before restoring the previous healthy version `gh-217a7db4ff66484b18567e28d8ee0d65b6b7a66f-47257109084-1`. Earlier validators may reject newer document fields. Keep revisions and withdrawal records intact.
 
+## 2026-12-04T03:28:57Z-daniel-photo-screening
+
+**Daniel / Codex · daniel/admin-photo-screening · CONS01 · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel requested one upload, screening and consent workflow for groups with examples on every photo. [Decision](decisions.md) and [requirement](prototype/requirements-inventory.md) distinguish the reported blanket permission from individual releases. The team must confirm local safeguarding and legal requirements.
+
+**Implementation.** Local commit `3e95681` integrates the [source register](handoffs/2026-12-03-website-photo-register.md) with the gallery, PhotoRelease, shared photoConsent rules, private Beanstalk revisions, editor publication checks and Field evidence. Examples are view-only and isolated to prevent accidental approval. See the [API](backend/api-contract.md) and [walkthrough, tests and pending card text](handoffs/2026-12-04-photo-screening.md).
+
+**Verified result.** PostgreSQL 16, 38 backend checks, 30 frontend suites, 20 example previews, two-guardian save and reload, mobile layout, publication and source withdrawal passed locally. [Status](status.md) remains local and unsynced. Daniel and the team own review, deployment, hosted verification and external cache removal. Automatic approval review blocked the Trello save.
+
 ## 2026-12-04T03:30:29Z-seth-public-photo-credits-and-admin-register
 
 Seth confirmed the site needs both public attribution and the staff photo register. This pass lists the 11 team-supplied files individually under SR&C attribution, preserves the three licensed attribution blocks, and checks the public list against the register fixture. The Admin route and permission records remain protected. Production migration 107 and the imported rows were verified separately. [Draft PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85).
@@ -3121,6 +3129,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T05:57:59Z-daniel-image-consent-release
+
+**Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).
+
+**Verified result before release.** Reapplied the gallery, private revision storage and publication checks on top of the merged register and current Startups code. Retained public credit checks and added a pending-upload rejection to Startups. The existing 107 migration is unchanged. Local PostgreSQL passed all 42 feature checks. The pre-release environment was Ready and Green on `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. None of the 14 published page responses or the Startups feed referenced a staff photo upload. GitHub checks, AWS rollout and authenticated readback follow separately.
+
 ## 2026-12-04T05:59:24Z-daniel-field-android-4
 
 **Daniel’s report · Codex · main.** Android Test 4 passed. All three saved offline drafts remained distinct and retained their own notes. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to recheck all three after a full offline restart before testing delivery. Documentation only. Checked diff and links.
@@ -3128,6 +3142,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:01:30Z-daniel-field-android-5
 
 **Daniel’s report · Codex · main.** Android Test 5 passed after restarting the phone offline. Saved records remained intact. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun. **Assistant proposal.** Daniel to verify one synthetic entry queues offline while other drafts remain separate. No delivery verified. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:05:07Z-daniel-field-android-6
+
+**Daniel’s report · Codex · main.** Android Test 6 passed. One completed test entry queued offline without affecting other drafts. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun or delivery claim. **Assistant proposal.** Daniel to compare the pending count and entry after closing and reopening offline, without queueing again. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:09Z-daniel-field-android-7
+
+**Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
 
 ## 2026-12-04T06:06:48Z-seth-release-employee-roles
 

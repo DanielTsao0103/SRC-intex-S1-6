@@ -6,6 +6,7 @@ import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
 import { staffRoleLabel, staffRoles, type StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
+import { PhotoRegister } from './PhotoRegister';
 import { MediaConsent } from './MediaConsent';
 import { mailMode } from '../../data/partnership';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -23,14 +24,14 @@ function DemoConsent() {
   const headings = useRef(new Map<string, HTMLHeadingElement>());
   const [focusId, setFocusId] = useState<string | null>(null);
   useLayoutEffect(() => { if (focusId) headings.current.get(focusId)?.focus(); }, [focusId, notice, confirmId]);
-  return <><Title>Image consent</Title><p>SIMULATED consent records. These fictional records are separate from the credited public landscape and archival service-photo library. No real beneficiary consent records are stored. Removing cached or stored media requires production services.</p><p role="status">{notice}</p>
+  return <><Title>Image consent</Title>{state.role === 'Admin' && <PhotoRegister demo />}<details><summary>Other practice grants</summary><p>SIMULATED consent records. These fictional records are separate from the credited public landscape and archival service-photo library. No real beneficiary consent records are stored. Removing cached or stored media requires production services.</p><p role="status">{notice}</p>
     {state.consents.map(record => <Panel key={record.id} title={record.item} headingRef={node => { if (node) headings.current.set(record.id, node); else headings.current.delete(record.id); }}><dl><dt>Person label</dt><dd>{record.person}</dd><dt>Consent giver / date</dt><dd>{record.giver} / {record.date}</dd><dt>Scope</dt><dd>{record.scope}</dd><dt>Minor / guardian consent</dt><dd>{record.minor ? 'Yes' : 'No'} / {record.guardianConsent ? 'Yes' : 'No'}</dd><dt>Status</dt><dd>{record.status}</dd></dl>
       {record.minor && !record.guardianConsent && <StatusBadge>cannot be published: minor missing guardian consent</StatusBadge>}
       {record.status === 'Withdrawn' ? <p>hidden from public pages (demo). A later content restore never re-shows withdrawn media.</p> : state.role !== 'Viewer' && (confirmId === record.id ? <div className="admin-actions"><p>Withdraw consent for this demo item?</p><button onClick={() => {
         updateDemo(old => ({ ...old, consents: old.consents.map(c => c.id === record.id ? { ...c, status: 'Withdrawn', consent: false, history: [...c.history, historyLine('Consent withdrawn; demo item hidden')] } : c) })); setConfirmId(null); setFocusId(record.id); setNotice(`${record.item}: consent withdrawn, hidden from public pages (demo).`);
       }}>Confirm withdrawal (demo)</button><button className="button-secondary" onClick={() => { setConfirmId(null); setFocusId(record.id); setNotice(`${record.item}: withdrawal cancelled.`); }}>Cancel withdrawal</button></div> : <button className="button-secondary" onClick={() => { setConfirmId(record.id); setFocusId(record.id); setNotice(`${record.item}: confirm or cancel withdrawal below.`); }}>Withdraw consent (demo)</button>)}
       <History items={record.history} />
-    </Panel>)}
+    </Panel>)}</details>
   </>;
 }
 export function Employees() {
