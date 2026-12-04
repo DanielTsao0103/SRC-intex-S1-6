@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field Settings deployed.** PR #107 is live on intex-web. Three fresh Field loads included Settings and matched the offline worker integrity check. This supersedes the pending review note below. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
+
 **December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
 
 **December 3 Mountain time · [Donor receipt intake](handoffs/2026-12-03-donor-receipt-intake.md).** Local PostgreSQL, frontend and independent QA passed. The private form saves one unverified gift report and refreshes triage. U.S. prompts support review. Other jurisdictions and legal issuer status require finance review. No migration or automatic tax receipt. [Work log](ai-work-log.md#2026-12-04t022820z-daniel-donor-receipt-intake).

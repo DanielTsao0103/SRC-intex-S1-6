@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Release Field Settings
+
+**Confirmed decision.** Daniel authorized releasing #107 through the existing main workflow. Account, backup and offline preferences now sit under Settings. The previous review hold is closed. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
+
 ## December 4 UTC · Field Settings
 
 **Daniel/team idea.** Keep occasional account actions out of daily navigation. **Assistant implementation.** Replace duplicate sign-out buttons with one connection-aware action in Settings. Keep recovery controls available when locked and manual delivery checks in the queue. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
