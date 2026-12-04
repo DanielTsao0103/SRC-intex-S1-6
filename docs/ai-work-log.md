@@ -2999,6 +2999,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Live check.** The signed-in Pending queue opened its first entry and switched directly to entry 6. Approved, Needs correction and Published returned their empty states. No production decisions or publications. The release form and write paths were tested with synthetic data. No deployment blocker remains.
 
+## 2026-12-04T05:04:20Z-daniel-review-buttons
+
+**Confirmed request.** Daniel asked Codex on `codex/field-review-button-hierarchy` to distinguish the main path in blue from secondary actions on Field review. ReviewWorkspace.tsx and review-queue.css now reserve solid blue for primary steps and use gray for secondary controls. The selected tab uses a lighter fill and underline. Previous and Next share a row on narrow phones. [Decision](decisions.md#december-4-utc--field-review-button-colors) · [Status](status.md#december-4-utc--field-review-button-colors).
+
+**Verified locally.** TypeScript, both connected builds and field-review-feedback.py passed. Synthetic desktop Chrome checks at 320, 390, 768 and 1280 CSS pixels verified button colors, minimum 44 px target heights and no horizontal overflow on Pending and Published. No production writes, database changes or physical-device testing. Team review and deployment remain pending.
+
 ## 2026-12-04T05:06:10Z-daniel-startups-restoration-release
 
 **Verified release.** Daniel asked Codex to [restore Ivy’s layout](#2026-12-04t045046z-daniel-startups-restoration) and refine the spacing. [PR 119](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/119) merged as `58158a1` after all four [checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269671509) passed. [Run 47270041172](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47270041172) deployed `gh-58158a1186365e51011eb43c12c294bda0bce5ab-47270041172-1` to Elastic Beanstalk intex-web in us-west-1. Two consecutive checks returned green with database and staff readiness. The branch `daniel/startups-restoration-release` records this result in the [status](status.md#december-4-utc--startups-page-layout) and closes the [layout decision](decisions.md#december-4-utc--restore-the-startups-layout).

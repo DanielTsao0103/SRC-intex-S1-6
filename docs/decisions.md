@@ -1159,3 +1159,7 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Confirmed clarification.** Daniel meant the release button overlapped the text box. Preserve its wording and place actions below the inputs. **Implementation choice.** Separately, suggest an editable public province from the saved GPS fix. Never publish automatically or send private GPS to a geocoder. [Map and limitations](field-app-guide.md#gps-suggestions-for-public-release).
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review inbox](#december-3-field-review-inbox) and [release controls](#december-3-field-release-controls). [AWS verification](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live) records read-only production checks. Publishing an entry still requires explicit Admin action.
+
+## December 4 UTC — Field review button colors
+
+**Daniel/team decision.** Daniel requested blue for the main path and gray for secondary actions. Use the staff primary blue for verification, approval, public release and retry. Keep navigation, inspection, rejection and withdrawal neutral. The active tab has a pale blue fill and underline. The decision rules and explicit public release remain unchanged.

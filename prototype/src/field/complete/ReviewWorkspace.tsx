@@ -250,7 +250,7 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
     </select>
    </label>
   </div>
-  {entries.length > 1 && <div className="field-review-navigation">
+  {entries.length > 1 && <div className="field-review-navigation review-stepper">
    <button type="button" aria-disabled={busy || index <= 0} onClick={()=>{
     if (!busy && index > 0) void open(entries[index - 1].revisionId,false,false,true);
    }}>Previous</button>
@@ -274,12 +274,12 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
   <p role="status">{opening ? 'Loading entry…' : queueStatus}</p>
   {detail && selectedEntry && revision !== selectedRevision &&
    <button type="button" disabled={busy} onClick={()=>void open(selectedRevision)}>Return to selected version</button>}
-  {failedRevision && <button type="button" disabled={busy} onClick={()=>void open(failedRevision, failedRevision !== selectedRevision)}>Retry entry</button>}
+  {failedRevision && <button className="review-primary" type="button" disabled={busy} onClick={()=>void open(failedRevision, failedRevision !== selectedRevision)}>Retry entry</button>}
  </div>
  {detail&&<article className="review-detail"><h3 aria-live="polite" ref={detailHeading} tabIndex={-1}>Entry {detail.capture.entryId}, revision {detail.capture.version}</h3><CaptureFacts value={detail.capture.snapshot}/>
  {detail.photos.length > 0 && <h4>Photos</h4>}{detail.photos.map(photo=><div key={photo.id}><p>{photo.alt} · {photo.complete?'Upload complete':`${photo.offset} / ${photo.bytes} bytes received`}</p>{photo.complete&&<button disabled={busy} onClick={()=>setOpenPhotos(old=>old.includes(photo.id)?old.filter(id=>id!==photo.id):[...old,photo.id])}>{openPhotos.includes(photo.id)?'Hide':'Inspect'} photo {photo.id}</button>}{openPhotos.includes(photo.id)&&<img className="photo-preview" src={`/api/v1/field/records/${detail.capture.revisionId}/photos/${photo.id}/bytes`} alt={photo.alt}/>}</div>)}
  <h4>Consent evidence</h4><p>Check each photo and consent grant before deciding. Approval and public release are separate steps. Exact locations stay private.</p>{!detail.grants.length&&<p>No depicted people were declared.</p>}{detail.grants.map(grant=><section key={grant.id}><h5>{grant.subject}</h5><dl><dt>Grant / scope</dt><dd>{grant.date} · {grant.scope}</dd><dt>Consent giver</dt><dd>{grant.giver??'See recorded evidence'}</dd>{grant.minor&&<><dt>Guardian / relationship</dt><dd>{grant.guardian} · {grant.relationship}</dd></>}<dt>Actual policy wording: {grant.policyLabel}</dt><dd>{grant.policyText}</dd><dt>Recorded evidence</dt><dd className="consent-evidence">{grant.evidenceText}</dd><dt>Permitted public uses</dt><dd>{grant.allowsStory?'Story/summary ':''}{grant.allowsMedia?'Photo':''}</dd><dt>Verification</dt><dd>{grant.withdrawnAt?'Withdrawn':grant.decision??'Awaiting independent verification'}</dd></dl>
- {current&&!grant.decision&&!grant.withdrawnAt&&<><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'verified',reason})}>Verify this grant</button><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'rejected',reason})}>Reject this grant</button></>}
+ {current&&!grant.decision&&!grant.withdrawnAt&&<><button className="review-primary" disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'verified',reason})}>Verify this grant</button><button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/consents/${grant.id}/verify`,{decision:'rejected',reason})}>Reject this grant</button></>}
  {current&&options.role==='Admin'&&!grant.withdrawnAt&&<button disabled={busy||!reason.trim()} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/withdraw`,{consentId:grant.id,reason,operationId:crypto.randomUUID()})}>Withdraw this consent and public access</button>}</section>)}
  {current && (!detail.reviews.length || options.role==='Admin' && (tab==='published' || detail.grants.length>0)) &&
  <div className="review-reason">
@@ -293,7 +293,7 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
   {blocked ? <p className="review-warning">{blocked}</p> : <>
    {missingConsent && <p className="review-warning">Verify all consent evidence above before approval, or reject for correction.</p>}
    <div className="review-actions">
-    <button disabled={busy||missingConsent} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/review`,{decision:'approved',reason:reason.trim()})}>Approve entry</button>
+    <button className="review-primary" disabled={busy||missingConsent} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/review`,{decision:'approved',reason:reason.trim()})}>Approve entry</button>
     <button disabled={busy} onClick={()=>void action(`/field/records/${detail.capture.revisionId}/review`,{decision:'rejected',reason:reason.trim()})}>Reject entry for correction</button>
    </div>
   </>}
@@ -324,7 +324,7 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
     !province && 'choose a province', !title.trim() && 'enter a title', media && !photoDescription.trim() && 'describe the photo'
   ].filter(Boolean).join(' and ')}.</p>}
   <div className="release-actions">
-  <button disabled={!title.trim()||!province||(Boolean(media)&&!photoDescription.trim())}
+  <button className="review-primary" disabled={!title.trim()||!province||(Boolean(media)&&!photoDescription.trim())}
    onClick={()=>void action(`/field/records/${detail.capture.revisionId}/release`,{title,summary,province,mediaId:media||null,photoDescription:media?photoDescription:null,operationId:crypto.randomUUID()})}>
    Release this approved revision publicly
   </button>
