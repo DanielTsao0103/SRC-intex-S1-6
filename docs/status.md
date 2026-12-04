@@ -1,5 +1,9 @@
 # Project status
 
+**Field Android · Test 7 passed.** Daniel confirmed the pending queue survived closing and reopening offline. Reconnect delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).
+
+**Field Android · Test 6 passed.** Daniel confirmed one entry queued offline while the other drafts stayed unchanged. Delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
+
 **Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
 
 **Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
@@ -1342,6 +1346,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — SR&C Startups integration
 
 [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) and [Admin](https://solomonriseandcare.1-06.is404.net/#/admin/startups). Codex published the original six entries through Daniel’s Admin session. Reload and anonymous readback confirmed version 1. See the [release and rollback](ai-work-log.md#2026-12-04t034543z-daniel-ivy-startups-release) and [staff workflow](handoffs/2026-12-03-sr-c-startups.md).
+
+## Image consent review and uploads
+
+**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
 
 ## Website photo source tracking under review
 

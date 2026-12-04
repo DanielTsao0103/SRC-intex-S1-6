@@ -8,6 +8,8 @@ import pg from 'pg';
 import { createAccount } from './auth.mjs';
 import { createAuthRouter } from './fixture-login.mjs';
 import { createDatabase } from './database.mjs';
+import { newSubject, emptyReview } from '../../prototype/src/editor/photoConsent.ts';
+import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
 import { consentFixture } from './consent.fixture.mjs';
 import { staticEditorPages } from '../../prototype/src/editor/registryData.ts';
@@ -32,6 +34,8 @@ test('editor persists private drafts, explicitly publishes and preserves public 
   const app = express();
   app.use('/api/v1', createAuthRouter({ query: db.query, secureCookie: false,
     registerFeatures: (router, auth) => registerEditor(router, auth, db, { allowLocalHttp: true }) }));
+  protectBundledPhotos(app, db);
+  app.use(express.static(new URL('../../prototype/public', import.meta.url).pathname));
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -328,15 +332,15 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const bundledPhotos = readdirSync(directory)
       .filter(name => name.endsWith('.webp') && name !== 'mission-poster.webp')
       .sort();
-    assert.deepEqual(photos.map(row => row.name).sort(), bundledPhotos);
+    assert.deepEqual(photos.map(row => row.filename).sort(), bundledPhotos);
     const credits = readFileSync(new URL('credits.txt', directory), 'utf8');
     const creditHeading = 'Photos supplied by Solomon Rise and Care Association (SR&C):';
     assert.ok(credits.includes(creditHeading));
     const teamCredits = credits.split(creditHeading)[1].trim().split(/\s+/).sort();
-    assert.deepEqual(teamCredits, photos.filter(row => row.importedBy === 'Ivy').map(row => row.name).sort());
+    assert.deepEqual(teamCredits, photos.filter(row => row.importedBy === 'Ivy').map(row => row.filename).sort());
     assert.doesNotMatch(credits, /do not publish beyond this prototype/i);
     for (const row of photos) {
-      assert.equal(row.sha256, createHash('sha256').update(readFileSync(new URL(row.name, directory))).digest('hex'));
+      assert.equal(row.sha256, createHash('sha256').update(readFileSync(new URL(row.filename, directory))).digest('hex'));
       assert.equal(row.practiceRef, null);
       if (row.importedBy === 'Ivy') {
         // The public CI fixture deliberately has no private owner import.
@@ -369,7 +373,7 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     const checkImage = async (response, type, expected) => {
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('content-type'), type);
-      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.match(response.headers.get('cache-control'), /\bno-store\b/);
       assert.deepEqual(Buffer.from(await response.arrayBuffer()), expected);
     };
     assert.equal((await upload({}, viewer)).status, 403);
@@ -389,6 +393,59 @@ test('editor persists private drafts, explicitly publishes and preserves public 
       place: 'Organization artwork', data: 'data:image/png;base64,' + png.toString('base64') }, admin);
     assert.equal(logoResponse.status, 201);
     const logo = await logoResponse.json();
+    const photos = '/consents/photos';
+    const path = photos + '/' + photo.id;
+    const list = async () => (await (await request(photos, admin)).json()).photos;
+    const review = { ...emptyReview(), roster: 'none', rights: 'Test license', checked: true, safe: true };
+    const approve = { version: 0, decision: 'approved', review };
+    assert.equal((await request(photos, viewer)).status, 403);
+    assert.equal((await request(photos, editor)).status, 403);
+    assert.equal((await request(path, editor, approve)).status, 403);
+    assert.equal((await request(path, { cookie: admin.cookie }, approve)).status, 403);
+    assert.equal((await request(path + '/preview', editor)).status, 403);
+    await checkImage(await request(path + '/preview', admin), 'image/webp', webp);
+    assert.ok(!(await workspace()).images.includes(photo.id));
+    assert.equal((await staffImage(photo.id, editor)).status, 404);
+    const queue = await list();
+    assert.equal(queue.filter(p => p.source !== 'Upload').length, 20);
+    assert.equal(queue.find(p => p.id === photo.id).decision, 'pending');
+    assert.equal((await request(path, admin, approve)).status, 200);
+    assert.equal((await request(path, admin, approve)).status, 409);
+    const { approved: _, noPeople: __, ...intake } = input;
+    assert.equal((await request(photos, editor, intake)).status, 403);
+    const uploadedGroup = await request(photos, admin, intake);
+    assert.equal(uploadedGroup.status, 201);
+    const group = await uploadedGroup.json();
+    const groupPath = photos + '/' + group.id;
+    const adult = { ...newSubject(), label: 'A', age: 'adult', answer: 'yes', date: '2020-05-05',
+      scope: 'Public website', evidence: 'private-reference-01' };
+    const minor = { ...adult, label: 'B', age: 'minor', guardian: 'G1', relationship: 'Parent',
+      permission: 'yes', guardianEvidence: 'private-reference-02', guardianDate: '2020-05-06' };
+    const groupReview = { ...review, roster: 'people', subjects: [adult, minor, { ...minor, label: 'C' }] };
+    const saveGroup = (decision, version, data) => request(groupPath, admin, {decision, version, review: data});
+    for (const patch of [{ answer:'pending' }, { permission:'no' }, { guardian:'' }, { guardianDate:'' },
+      { guardianEvidence:'' }, { date:'2020-02-30' }, { label:'A' }, { relationship:'' }, { age:'unknown' }]) {
+      const copy = structuredClone(groupReview);
+      Object.assign(copy.subjects[2], patch);
+      assert.equal((await saveGroup('approved', 0, copy)).status, 422);
+    }
+    assert.equal((await saveGroup('approved',0,{...groupReview,expires:'2020-01-01'})).status,422);
+    assert.equal((await saveGroup('approved',0,{...groupReview,example:true})).status,422);
+    assert.equal((await saveGroup('pending',0,groupReview)).status,200);
+    assert.deepEqual((await list()).find(p=>p.id===group.id).review,groupReview);
+    assert.equal((await saveGroup('approved',1,groupReview)).status,200);
+    assert.ok((await workspace()).images.includes(group.id));
+    await checkImage(await request(groupPath+'/preview',admin), 'image/webp', webp);
+    assert.equal((await request(photos+'/'+logo.id+'/preview',admin)).status,404);
+    assert.equal((await fetch(origin+'/images/group-house.webp')).status,200);
+    assert.ok(!JSON.stringify(await workspace()).includes('private-reference'));
+    assert.equal((await saveGroup('withdrawn',2,{...groupReview, notes:'Requested removal'})).status,200);
+    assert.equal((await saveGroup('approved',3,groupReview)).status,409);
+    assert.equal((await request(groupPath+'/preview',admin)).status,404);
+    assert.equal((await request(photos+'/social-demo-x',admin,{...approve,decision:'held',
+      review:{...review,notes:'Check source'}})).status,200);
+    assert.equal((await fetch(origin+'/images/social-demo-x.jpg')).status,404);
+    assert.equal((await request(photos+'/social-demo-x/preview',admin)).status,200);
     const listed = await workspace();
     assert.deepEqual(listed.uploads, [logo, photo]);
     const register = await photoList();
@@ -426,6 +483,10 @@ test('editor persists private drafts, explicitly publishes and preserves public 
     assert.ok(!JSON.stringify(await read('/island')).includes('RELEASE-TEST-7'));
     await checkImage(await visitorImage(photo.id), 'image/webp', webp);
     assert.deepEqual((await read('/island')).uploads, [photo]);
+    assert.equal((await request(path,admin,{version:1,decision:'held',review:{...review,notes:'Check source'}})).status,200);
+    assert.equal((await visitorImage(photo.id)).status,404);
+    assert.equal((await read('/island')).page,null);
+    assert.equal((await request(path,admin,{...approve,version:2})).status,200);
     assert.deepEqual((await read('/about')).uploads, []);
     pillars.hidden = true;
     assert.equal((await save(2)).status, 200);

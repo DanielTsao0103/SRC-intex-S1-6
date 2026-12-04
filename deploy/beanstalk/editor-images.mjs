@@ -73,9 +73,11 @@ function validPng(bytes) {
   return false;
 }
 
-export async function storeImage(query, input, user) {
+export async function storeImage(query, input, user, intake = false) {
   if (!input || Object.keys(input).some(key => !fields.has(key)) ||
-      !['logo', 'photo'].includes(input.kind) || input.approved !== true || input.noPeople !== true ||
+      !['logo', 'photo'].includes(input.kind) ||
+      (intake ? input.kind !== 'photo' || 'approved' in input || 'noPeople' in input
+        : input.approved !== true || input.noPeople !== true) ||
       typeof input.data !== 'string') return null;
   const format = /^data:image\/(webp|png);base64,/.exec(input.data);
   if (!format) return null;
@@ -102,14 +104,28 @@ export async function storeImage(query, input, user) {
     INSERT INTO content_page(slug, page_kind, created_at) VALUES ($1, 'page', now()) RETURNING content_page_id
   ) INSERT INTO content_revision(content_page_id, version_no, title, body, author_account_id, created_at)
     SELECT content_page_id, 1, $2, $3, $4, now() FROM image`,
-  [prefix + metadata.id, JSON.stringify(metadata), JSON.stringify({ approved: true, noPeople: true, encoded, sha256,
+  [prefix + metadata.id, JSON.stringify(metadata), JSON.stringify({ approved: !intake, noPeople: input.noPeople === true, encoded, sha256,
     permissionRef: permissionRef.trim() || null }), actor]);
   return metadata;
 }
 
+// Private revisions have no editor key, address or publication. Only the decision,
+// expiry and file digest go into the small header used for public availability checks.
+export function latestDecision(key) {
+  return `(SELECT cr.title::jsonb FROM src_course.content_page cp
+    JOIN src_course.content_revision cr USING(content_page_id)
+    WHERE cp.slug='@photo-review/' || (${key}) AND cp.editor_key IS NULL
+    ORDER BY cr.version_no DESC LIMIT 1)`;
+}
+export function cleared(header) {
+  return `(${header}->>'decision'='approved' AND
+    (nullif(${header}->>'expires','') IS NULL OR ${header}->>'expires' >= to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD')))`;
+}
+
 const activeImage = `FROM content_page asset JOIN content_revision file USING(content_page_id)
   WHERE asset.editor_key IS NULL AND asset.archived_at IS NULL AND file.version_no=1
-    AND asset.slug ~ '^@editor-image/upload-[0-9a-f]{32}$'`;
+    AND asset.slug ~ '^@editor-image/upload-[0-9a-f]{32}$'
+    AND ((CASE WHEN asset.slug LIKE '@editor-image/%' THEN file.title::jsonb->>'kind' END)='logo' OR ${cleared(latestDecision("substr(asset.slug,15)"))})`;
 
 export async function uploadMetadata(query, ids) {
   if (ids?.length === 0) return [];
