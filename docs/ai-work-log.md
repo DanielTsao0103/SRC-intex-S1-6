@@ -2551,6 +2551,12 @@ Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed respo
 
 **Local verification.** All 29 frontend suites and the isolated Zeffy browser checks passed. A phone screenshot exposed navigation overlap. After spacing adjustments, the six routes passed Chromium prefill, field validation, heading clearance and width checks at 320, 390 and 1280 CSS pixels. The four university filters returned 5, 2, 2 and 1 examples. These were simulated viewports. Daniel requested PR review, merge and AWS verification next. Formal university applications, scoring and milestone payments remain outside this release.
 
+## 2026-12-04T01:22:50Z-daniel-donor-inquiry-clarity
+
+**Confirmed by Daniel Tsao.** On `daniel/zeffy-inquiry-clarity`, Codex removed the extra Work With Us hero action and setup text, moved the optional Zeffy link above the donor form, and added the inquiry requirement for gifts over US$10,000. See [decision](decisions.md#december-3-2026---donor-inquiries-and-major-gifts), [status](status.md) and [handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries). Updated public routes, donation components and styles, policy text, journey tests and project instructions.
+
+**Verified locally.** All 29 frontend suites and 22 isolated Chromium cases passed, including first-party axe scans, preselected donor inquiries, mobile layouts, keyboard navigation, new-tab draft preservation and checkout recovery. Tests used simulated provider and submission responses. No payment was made. SR&C owns account setup and follow-up. The external Zeffy frame controls payment amounts.
+
 ## 2026-12-04T01:23:23Z-daniel-field-review-feedback
 
 Daniel asked Codex to debug Refresh database entries and Review entry in the live staff workspace. **Verified result:** the existing AWS session showed the selected entry below the queue. Repeating the clicks left focus on the review button and gave no connected-queue completion message. The existing source fetches the queue and selected revision, but never sets a success notice for these reads or moves focus on selection. This browser investigation was read-only.
