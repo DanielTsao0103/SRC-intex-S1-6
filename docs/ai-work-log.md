@@ -3129,6 +3129,12 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified preflight.** The public APIs returned ready, three empty field counts and November 2026 program figures of 977, 450+ and 110. [Decision](decisions.md#december-4-utc--website-kpi-controls) · [Status](status.md#december-4-utc--website-kpi-controls). Codex will check the release and live display. Keep production figures intact during testing.
 
+## 2026-12-04T06:06:48Z-seth-release-employee-roles
+
+- **Requester and branch:** Seth authorized merge and production deployment. Codex reconciled e822030 with current main on codex/release-employee-roles.
+- **Confirmed scope:** Use Admin, Staff-Editor and Staff-Viewer labels, password visibility controls, the responsive invitation form and labeled permission marks. Preserve role IDs and access outside inquiries. Staff-Viewers receive only name, receipt date, acknowledgment status and reply date. Preserve Editor self-claim by note from PR #113 and reserve reassignment for Admin.
+- **Evidence:** [Decisions](decisions.md#employee-roles-and-invitation-release) and [proposed permissions](INTEX_Team_1-06_PRD.html#quality). Updated the restricted-runtime inquiry tests. The release uses existing runtime grants and requires no database migration.
+
 ## 2026-12-04T05:57:59Z-daniel-image-consent-release
 
 **Confirmed decision · Daniel / Codex · daniel/release-image-consent · [Trello 80](https://trello.com/c/HA0djRDu).** Daniel authorized publishing the [Image consent feature](handoffs/2026-12-04-photo-screening.md) to GitHub and deploying it to AWS. Verify a private synthetic save and fresh read through the connected Admin page. Keep existing grants intact. [Status](status.md) · [Decision](decisions.md) · [CONS01](prototype/requirements-inventory.md).

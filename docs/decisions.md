@@ -6,6 +6,10 @@
 
 **Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
 
+## Employee roles and invitation release
+
+**Confirmed direction from Seth.** Ship the employee roles, invitation layout and password controls using the existing website styles. Preserve stored role IDs and access outside inquiries. Editors can claim an unassigned inquiry through the existing note workflow or the Claim inquiry action. Admin controls reassignment. Staff-Viewer can see submitter name, receipt date and confirmation status, and reply status and date. [Work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles).
+
 ## Mobile menu release completed · December 4 UTC
 
 **Verified result.** Daniel authorized the release after the QA-only hold. PR #122 is merged and its AWS release passed. Live Chromium/WebKit checks confirmed the dropdown clears the body-portaled logo and retains scrollable full-size items. Trello synchronization is verified; the prior block is resolved. No requirement, database or infrastructure change. [Release evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
