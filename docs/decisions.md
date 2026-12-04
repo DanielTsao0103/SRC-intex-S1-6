@@ -1083,3 +1083,15 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 direct Field review selection
 
 **Confirmed decision from Daniel, FLD06.** Selecting an entry opens it immediately. This supersedes the [separate Open entry action](#december-3-field-review-queue-organization) and the [focus change on every selection](#december-3-field-review-feedback). **Implementation choice.** Show the first result automatically, keep focus on the picker for keyboard browsing, and offer Previous and Next within the page. Keep unfinished text in memory by revision while this workspace stays mounted. Review decisions and public release still require explicit actions. [Evidence](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) · Daniel approved [deployment after preview](ai-work-log.md#2026-12-04t023900z-daniel-field-review-release).
+
+## December 3, 2026 — Report-driven impact
+
+**Daniel request, PUB03/PUB04.** Back the map and current results with released field reports. **Implementation choice for review.** Keep six November facts dated in PostgreSQL. Count each service observation once, including repeat help, and use the latest reported month per business for employment. Use labeled examples only until the first public province release. Keep fictional rows out of operational reports and review history. See the [release handoff](handoffs/2026-12-03-report-impact.md).
+
+## December 3, 2026 — Accountability layout
+
+**Confirmed by Daniel.** Restore [Ivy’s December 2 design](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/4fd5ed278d49e036259567c7fae3c1ebd8ea1a36). This supersedes the map-first layout of `cdb7edb` and retains the report calculations. **Implementation choice.** The [connected dashboard](handoffs/2026-12-03-report-impact.md#accountability-layout) filters by available program and report type. Fictional project statuses stay out of public results.
+
+## December 3, 2026 — Current RDS release
+
+**Daniel confirmed** deployment against existing RDS. This supersedes migration 107 as a prerequisite for report-driven impact. **Implementation choice.** Use a versioned PostgreSQL policy for verified editorial facts. Keep reviewed services, monthly employees, dated historical evidence and ledger amounts separate. [Field sources and rollout](handoffs/2026-12-03-report-impact.md#current-rds-release).

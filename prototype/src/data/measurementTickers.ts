@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { requestJson } from './authApi';
 
-export function useTickerSnapshot<T>(path: string, interval: number, enabled = true) {
+export function useTickerSnapshot<T>(path: string, interval: number, enabled = true, retainLast = false) {
   const [data, setData] = useState<T | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -21,7 +21,7 @@ export function useTickerSnapshot<T>(path: string, interval: number, enabled = t
         }
       } catch {
         if (!controller.signal.aborted) {
-          setData(null);
+          if (!retainLast) setData(null);
           setFailed(true);
         }
       } finally {
@@ -37,7 +37,7 @@ export function useTickerSnapshot<T>(path: string, interval: number, enabled = t
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [path, interval, enabled, attempt]);
+  }, [path, interval, enabled, attempt, retainLast]);
 
   function retry() {
     setFailed(false);

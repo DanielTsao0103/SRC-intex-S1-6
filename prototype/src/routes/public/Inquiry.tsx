@@ -1,3 +1,4 @@
+import { useGiftLimit } from '../../data/SiteNumbersContext';
 import type { InquiryCreated, InquirySubmission } from '../../data/inquiries';
 import { liveInquiries, liveInquiryApi, secureInquiries } from '../../data/inquiryApi';
 import { isInquiryEmail } from '../../data/partnershipFields';
@@ -7,7 +8,7 @@ import { useContext, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import { Field, CheckboxGroup, type FormErrors } from '../../components/FormControls';
 import { ErrorSummary } from '../../components/ErrorSummary';
-import { directGiftLimit, DonorPageVisible, giving, givingPath } from '../../config/donations';
+import { DonorPageVisible, giving, givingPath } from '../../config/donations';
 import { InquiryPrivacyLink } from '../../components/InquiryPrivacyLink';
 import { inquiryTypes, pillars, supportTypes, typeLabels, type InquiryType } from '../../fixtures/public';
 
@@ -15,6 +16,7 @@ export interface InquiryReceipt { type: InquiryType; source: string; individual:
 
 /** An inquiry and a gift are independent. Never navigate away from an unfinished message. */
 function DonorGivingOption({ completed = false }: { completed?: boolean }) {
+  const directGiftLimit = useGiftLimit();
   const visible = useContext(DonorPageVisible);
   if (!visible || !giving) return null;
   return <aside className="donor-giving-option" aria-label="Optional donation">

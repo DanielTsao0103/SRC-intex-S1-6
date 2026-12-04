@@ -2,18 +2,39 @@ import {useEffect,useState,useId} from 'react';
 import geo from '../../content/solomonMap.json';
 import './public-results.css';
 import {messageFor,request} from './queue';
-interface PublicData {asOf:string|null;serviceAsOf?:string|null;employeeMonth?:string|null;serviceInstances:number|string;hasServiceObservations?:boolean;serviceDefinition:string;paidEmployees:number|string;employeeDefinition:string;monthly:{businessId:string;name:string;month:string;currency:string;revenue:string;employees:number;paidMinutes:number;volunteerMinutes:number;basis:string;pillar:string;province:string}[];entries:{id:string;title:string;summary:string;province:string;pillar:string;date:string;mediaId:string|null;photoDescription?:string|null;entryType:string}[];truncated:boolean}
-const provinces:Record<string,{name:string;x:number;y:number}>={'SB-CH':{name:'Choiseul',x:72,y:102},'SB-WE':{name:'Western',x:124,y:199},'SB-IS':{name:'Isabel',x:263,y:188},'SB-CE':{name:'Central',x:297,y:246},'SB-GU':{name:'Guadalcanal',x:310,y:285},'SB-CT':{name:'Honiara',x:285,y:266},'SB-ML':{name:'Malaita',x:333,y:250},'SB-MK':{name:'Makira-Ulawa',x:403,y:327},'SB-RB':{name:'Rennell and Bellona',x:300,y:390},'SB-TE':{name:'Temotu',x:648,y:348}};
-export function PublicResults({pillar}:{pillar?:string}){
- const mapId=useId();
- const [province,setProvince]=useState(''),[photos,setPhotos]=useState<string[]>([]);
+interface ProvinceTotal { province: string; reports: number; services: string | null; programs: string[] }
+export interface PublicData {
+ sample: boolean;
+ provinces: ProvinceTotal[];
+ reportCount: number;
+ hasEmployeeObservations: boolean;
+ asOf:string|null;serviceAsOf?:string|null;employeeMonth?:string|null;serviceInstances:number|string;hasServiceObservations?:boolean;serviceDefinition:string;paidEmployees:number|string;employeeDefinition:string;monthly:{businessId:string;name:string;month:string;currency:string;revenue:string;employees:number;paidMinutes:number;volunteerMinutes:number;basis:string;pillar:string;province:string}[];entries:{id:string;title:string;summary:string;province:string;pillar:string;date:string;mediaId:string|null;photoDescription?:string|null;entryType:string}[];truncated:boolean}
+export const pillarNames: Record<string, string> = { EDU: 'Education', BASIC: 'Basic needs', JOB: 'Job creation' };
+// Generalized label anchors on the bundled map. Coordinates from field devices stay private.
+export const provinces: Record<string, { name: string; x: number; y: number; labelX: number; labelY: number }> = {
+ 'SB-CH': { name: 'Choiseul', x: 72, y: 102, labelX: 103, labelY: 93 },
+ 'SB-WE': { name: 'Western', x: 124, y: 199, labelX: 94, labelY: 215 },
+ 'SB-IS': { name: 'Isabel', x: 263, y: 188, labelX: 285, labelY: 162 },
+ 'SB-CE': { name: 'Central', x: 297, y: 246, labelX: 268, labelY: 232 },
+ 'SB-GU': { name: 'Guadalcanal', x: 310, y: 285, labelX: 293, labelY: 326 },
+ 'SB-CT': { name: 'Honiara', x: 285, y: 266, labelX: 254, labelY: 275 },
+ 'SB-ML': { name: 'Malaita', x: 333, y: 250, labelX: 372, labelY: 237 },
+ 'SB-MK': { name: 'Makira-Ulawa', x: 403, y: 327, labelX: 430, labelY: 312 },
+ 'SB-RB': { name: 'Rennell and Bellona', x: 300, y: 390, labelX: 332, labelY: 410 },
+ 'SB-TE': { name: 'Temotu', x: 648, y: 348, labelX: 673, labelY: 334 }
+};
+export function usePublicResults(pillar: string, province: string, entryType = '', enabled = true) {
  const [data,setData]=useState<PublicData|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0);
  useEffect(() => {
+  setData(null);
+  setError('');
+  if (!enabled) return;
   let active = true;
   let loading = false;
-  const query = new URLSearchParams();
+  const query = new URLSearchParams({ preview: '1' });
   if (pillar) query.set('pillar', pillar);
   if (province) query.set('province', province);
+  if (entryType) query.set('entryType', entryType);
   const path = '/public/field/results' + (query.size ? '?' + query : '');
   async function refresh() {
    if (loading) return;
@@ -33,37 +54,94 @@ export function PublicResults({pillar}:{pillar?:string}){
     loading = false;
    }
   }
-  setError('');
-  setData(null);
   void refresh();
   function refreshVisible() {
    if (!document.hidden) void refresh();
   }
-  const timer = pillar === 'EDU' ? window.setInterval(refreshVisible, 30_000) : undefined;
+  const timer = window.setInterval(refreshVisible, 30_000);
   document.addEventListener('visibilitychange', refreshVisible);
   return () => {
    active = false;
    window.clearInterval(timer);
    document.removeEventListener('visibilitychange', refreshVisible);
   };
- }, [attempt, pillar, province]);
+ }, [attempt, pillar, province, entryType, enabled]);
+ return { data, error, retry: () => setAttempt(value => value + 1) };
+}
+
+export function PublicResults({pillar = ''}:{pillar?:string}){
+ const mapId=useId();
+ const [province,setProvince]=useState(''),[photos,setPhotos]=useState<string[]>([]);
+ const { data, error, retry } = usePublicResults(pillar, province);
  const monthly=data?.monthly.filter(row=>(!pillar||row.pillar===pillar)&&(!province||row.province===province))??[];
  const entries=data?.entries.filter(entry=>(!pillar||entry.pillar===pillar)&&(!province||entry.province===province))??[];
- return <section className="field-public-results" aria-label="Reviewed field results"><h2>Reviewed field results</h2><p>Only explicitly released, approved observations appear here.{pillar !== 'EDU' && <> Historical SR&amp;C headline figures are reported separately.</>}</p>
- <label>Filter by public province<select value={province} onChange={event=>setProvince(event.target.value)}><option value="">All provinces</option>{Object.entries(provinces).map(([code,value])=><option key={code} value={code}>{value.name}</option>)}</select></label>
- {error?<><p role="status">{error}</p><button onClick={()=>setAttempt(value=>value+1)}>Retry loading results</button></>:!data?<p role="status">Loading current public results…</p>:<>
- <p>Data as of {data.asOf??'no released observations yet'}.</p>
- {pillar === 'EDU' && (data.hasServiceObservations
-  ? <dl><dt>Recorded education service instances</dt><dd>{data.hasServiceObservations ? data.serviceInstances : 'No released service counts yet.'}{data.serviceAsOf && <> · As of <time dateTime={data.serviceAsOf}>{data.serviceAsOf}</time></>}</dd><dt>Meaning</dt><dd>{data.serviceDefinition}</dd></dl>
-  : <p>No released education service counts yet.</p>)}
- {!pillar&&<dl><dt>Recorded service instances</dt><dd>{data.hasServiceObservations ? data.serviceInstances : 'No released service counts yet.'}{data.serviceAsOf && <> · As of <time dateTime={data.serviceAsOf}>{data.serviceAsOf}</time></>}</dd><dt>Meaning</dt><dd>{data.serviceDefinition}</dd><dt>Paid employee snapshot</dt><dd>{data.employeeMonth || Number(data.paidEmployees) > 0 ? data.paidEmployees : 'No released paid employee counts yet.'}{data.employeeMonth && <> · Latest reporting month <time dateTime={data.employeeMonth.slice(0,7)}>{data.employeeMonth.slice(0,7)}</time></>}</dd><dt>Meaning</dt><dd>{data.employeeDefinition}</dd></dl>}
- {data.truncated&&<p>The observation and monthly tables show at most the latest 100 records. Headline measures use all eligible released observations with the definitions above.</p>}
-
- <figure><svg viewBox={`0 0 ${geo.width} ${geo.height}`} role="img" aria-labelledby={`${mapId}-title ${mapId}-desc`}><title id={`${mapId}-title`}>Province overview of released field results</title><desc id={`${mapId}-desc`}>Approximate province markers only. Use the province filter and text results for names and observations. Markers are never captured GPS.</desc><path d={geo.path} fill="currentColor" opacity=".2"/>{Object.entries(provinces).filter(([code])=>entries.some(entry=>entry.province===code)).map(([code,value])=><g key={code}><circle cx={value.x} cy={value.y} r="9" fill="currentColor"/><text x={value.x+13} y={value.y+5} fontSize="16">{value.name}</text></g>)}</svg><figcaption>Schematic province label anchors; these are neither boundary centroids nor observation locations. Observation coordinates are private. The text list below is the equivalent accessible view.</figcaption></figure>
- <p>Locations below are province-level public clearances. Precise field GPS and private names are withheld.</p>
+ const areas = data?.provinces ?? [];
+ function chooseProvince(code: string) {
+   setProvince(current => current === code ? '' : code);
+   document.getElementById(mapId)?.focus({ preventScroll: true });
+ }
+ const serviceLabel = pillar === 'EDU' ? 'Recorded education service instances' : 'Times people received help';
+ return <section className="field-public-results" aria-label="Reviewed field results">
+ {pillar && <h2>{pillarNames[pillar]} reports</h2>}
+ {data?.sample ? <p className="impact-sample">Sample data · These reports, locations and counts are fictional.</p>
+   : data && data.entries.length > 0 && <p>Staff reviewed and published these reports.</p>}
+ <label>Filter by public province<select id={mapId} value={province} onChange={event=>setProvince(event.target.value)}><option value="">All provinces</option>{Object.entries(provinces).map(([code,value])=><option key={code} value={code}>{value.name}</option>)}</select></label>
+ {error?<><p role="status">{error}</p><button onClick={retry}>Retry loading results</button></>:!data?<p role="status">Loading current public results…</p>:<>
+ {data.asOf && <p className="story-caption">As of {data.asOf}</p>}
+ <dl className="impact-numbers" aria-live="polite">
+   {data.hasServiceObservations && <div><dt>{serviceLabel}</dt><dd>{BigInt(data.serviceInstances).toLocaleString('en')}</dd></div>}
+   {data.hasEmployeeObservations && <div><dt>Paid employees</dt><dd>{BigInt(data.paidEmployees).toLocaleString('en')}</dd></div>}
+   <div><dt>Reports</dt><dd>{data.reportCount ?? entries.length}</dd></div>
+   <div><dt>Locations</dt><dd>{areas.length}</dd></div>
+ </dl>
+ {data.hasServiceObservations && <p>{data.serviceDefinition} {data.serviceAsOf && <>As of {data.serviceAsOf}.</>}</p>}
+ {pillar === 'EDU' && !data.hasServiceObservations && <p>No released education service counts yet.</p>}
+ {data.hasEmployeeObservations && <p>{data.employeeDefinition} {data.employeeMonth && <>Latest reporting month {data.employeeMonth.slice(0,7)}.</>}</p>}
+ {data.truncated && <p>Details show up to 100 recent reports and 100 business records. Totals include all published reports in this view.</p>}
+ {areas.length > 0 && <div className="impact-geography">
+   <figure>
+     <svg viewBox="0 45 795 405" role="group" aria-labelledby={`${mapId}-title ${mapId}-desc`}>
+       <title id={`${mapId}-title`}>Province overview of field reports</title>
+       <desc id={`${mapId}-desc`}>Approximate locations. Select a province in the list to see its reports.</desc>
+       <path d={geo.path} fill="#8eb9af"/>
+       {areas.map(area => {
+         const place = provinces[area.province];
+         if (!place) return null;
+         const radius = Math.min(20, 8 + Math.sqrt(Number(area.services ?? 0)));
+         return <g key={area.province} role="button" tabIndex={0} aria-pressed={province === area.province}
+           aria-label={`${place.name}, ${area.reports} reports`} onClick={() => chooseProvince(area.province)}
+           onKeyDown={event => {
+             if (event.key === 'Enter' || event.key === ' ') {
+               event.preventDefault();
+               chooseProvince(area.province);
+             }
+           }}>
+           <circle cx={place.x} cy={place.y} r={radius} fill="#155eae" stroke="white" strokeWidth="2"/>
+           <text x={place.labelX} y={place.labelY} textAnchor={place.labelX < place.x ? 'end' : 'start'}>{place.name}</text>
+           <title>{place.name} · {area.reports} reports</title>
+         </g>;
+       })}
+     </svg>
+     <figcaption>Select a location to filter reports. Larger dots show more services.</figcaption>
+   </figure>
+   <table><caption>Reports by location</caption>
+     <thead><tr><th scope="col">Location</th><th scope="col">Reports</th><th scope="col">Services</th></tr></thead>
+     <tbody>{areas.map(area => <tr key={area.province}>
+       <th scope="row"><button type="button" onClick={() => chooseProvince(area.province)}>
+         {provinces[area.province]?.name ?? area.province}{province && ' · Show all'}
+       </button></th>
+       <td>{area.reports}</td><td>{area.services === null ? '—' : BigInt(area.services).toLocaleString('en')}</td>
+     </tr>)}</tbody>
+   </table>
+ </div>}
  {!entries.length&&<p>No released observations in this view.</p>}
- <ul className="saved-records">{entries.map(entry=><li key={entry.id}><h3>{entry.title}</h3><p>{entry.date} · {entry.pillar} · {provinces[entry.province]?.name??entry.province}</p><p>{entry.summary}</p>{entry.mediaId&&<><button onClick={()=>setPhotos(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id])}>{photos.includes(entry.id)?'Hide photo':'Load consent-cleared photo'}</button>{photos.includes(entry.id)&&<img loading="lazy" className="photo-preview" src={'/api/v1/public/field/photos/'+entry.id} alt={entry.photoDescription||entry.summary||entry.title}/>}</>}</li>)}</ul>
- {monthly.length>0&&<table><caption>Approved and released business-month observations. Currencies and revenue bases stay separate.</caption><thead><tr><th scope="col">Business</th><th scope="col">Month</th><th scope="col">Paid employees</th><th scope="col">Paid / volunteer minutes</th><th scope="col">Sales</th><th scope="col">Basis</th></tr></thead><tbody>{monthly.map(row=><tr key={row.businessId+row.month}><th scope="row">{row.name}</th><td>{row.month.slice(0,7)}</td><td>{row.employees}</td><td>{row.paidMinutes} / {row.volunteerMinutes}</td><td>{row.currency} {row.revenue}</td><td>{row.basis==='cash_collections'?'Cash collections':'Recognized sales'}</td></tr>)}</tbody></table>}
+ <ul className="saved-records">{entries.map(entry=><li key={entry.id}><h3>{entry.title}</h3><p>{entry.date} · {pillarNames[entry.pillar]} · {provinces[entry.province]?.name??entry.province}</p>{entry.summary && <p>{entry.summary}</p>}{entry.mediaId&&<><button onClick={()=>setPhotos(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id])}>{photos.includes(entry.id)?'Hide photo':'Load consent-cleared photo'}</button>{photos.includes(entry.id)&&<img loading="lazy" className="photo-preview" src={'/api/v1/public/field/photos/'+entry.id} alt={entry.photoDescription||entry.summary||entry.title}/>}</>}</li>)}</ul>
+ <MonthlyReports monthly={monthly} />
  </>}
  </section>;
+}
+
+export function MonthlyReports({ monthly }: { monthly: PublicData['monthly'] }) {
+ if (!monthly.length) return null;
+ return <table><caption>Approved and released business-month observations. Currencies and revenue bases stay separate.</caption><thead><tr><th scope="col">Business</th><th scope="col">Month</th><th scope="col">Paid employees</th><th scope="col">Paid / volunteer minutes</th><th scope="col">Sales</th><th scope="col">Basis</th></tr></thead><tbody>{monthly.map(row=><tr key={row.businessId+row.month}><th scope="row">{row.name}</th><td>{row.month.slice(0,7)}</td><td>{row.employees}</td><td>{row.paidMinutes} / {row.volunteerMinutes}</td><td>{row.currency} {row.revenue}</td><td>{row.basis==='cash_collections'?'Cash collections':'Recognized sales'}</td></tr>)}</tbody></table>;
 }

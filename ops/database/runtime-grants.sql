@@ -1,4 +1,4 @@
--- Effective application privileges at migration 106. Run as the migration owner.
+-- Effective application privileges at migration 107. Run as the migration owner.
 BEGIN;
 SET LOCAL search_path=pg_catalog;
 DO $guard$

@@ -5959,6 +5959,114 @@
       "default_value": "true"
     },
     {
+      "table_name": "public_impact_example",
+      "column_name": "example_id",
+      "position": 1,
+      "data_type": "smallint",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "pillar_code",
+      "position": 2,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "province_code",
+      "position": 3,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "title",
+      "position": 4,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "occurred_on",
+      "position": 5,
+      "data_type": "date",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "service_count",
+      "position": 6,
+      "data_type": "integer",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_impact_example",
+      "column_name": "employee_count",
+      "position": 7,
+      "data_type": "integer",
+      "nullable": true,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_program_history",
+      "column_name": "metric",
+      "position": 1,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_program_history",
+      "column_name": "period_month",
+      "position": 2,
+      "data_type": "date",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_program_history",
+      "column_name": "amount",
+      "position": 3,
+      "data_type": "integer",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_program_history",
+      "column_name": "lower_bound",
+      "position": 4,
+      "data_type": "boolean",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
+      "table_name": "public_program_history",
+      "column_name": "source_label",
+      "position": 5,
+      "data_type": "text",
+      "nullable": false,
+      "identity_kind": "",
+      "default_value": null
+    },
+    {
       "table_name": "public_ticker_gift",
       "column_name": "donation_id",
       "position": 1,
@@ -13428,6 +13536,143 @@
       "definition": "PRIMARY KEY (issuer, subject)"
     },
     {
+      "constraint_name": "public_impact_example_check",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "service_count",
+        "employee_count"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((num_nonnulls(service_count, employee_count) = 1))"
+    },
+    {
+      "constraint_name": "public_impact_example_check1",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "employee_count",
+        "pillar_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((employee_count IS NULL) OR (pillar_code = 'JOB'::text)))"
+    },
+    {
+      "constraint_name": "public_impact_example_employee_count_check",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "employee_count"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((employee_count >= 0))"
+    },
+    {
+      "constraint_name": "public_impact_example_pillar_code_fkey",
+      "kind": "f",
+      "table_name": "public_impact_example",
+      "columns": [
+        "pillar_code"
+      ],
+      "target_table": "pillar",
+      "target_columns": [
+        "pillar_code"
+      ],
+      "definition": "FOREIGN KEY (pillar_code) REFERENCES pillar(pillar_code)"
+    },
+    {
+      "constraint_name": "public_impact_example_pkey",
+      "kind": "p",
+      "table_name": "public_impact_example",
+      "columns": [
+        "example_id"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (example_id)"
+    },
+    {
+      "constraint_name": "public_impact_example_province_code_check",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "province_code"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((province_code = ANY (ARRAY['SB-RB'::text, 'SB-MK'::text, 'SB-TE'::text, 'SB-ML'::text, 'SB-CT'::text, 'SB-GU'::text, 'SB-CE'::text, 'SB-WE'::text, 'SB-IS'::text, 'SB-CH'::text])))"
+    },
+    {
+      "constraint_name": "public_impact_example_service_count_check",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "service_count"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((service_count >= 0))"
+    },
+    {
+      "constraint_name": "public_impact_example_title_check",
+      "kind": "c",
+      "table_name": "public_impact_example",
+      "columns": [
+        "title"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 100)))"
+    },
+    {
+      "constraint_name": "public_program_history_amount_check",
+      "kind": "c",
+      "table_name": "public_program_history",
+      "columns": [
+        "amount"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((amount >= 0))"
+    },
+    {
+      "constraint_name": "public_program_history_period_month_check",
+      "kind": "c",
+      "table_name": "public_program_history",
+      "columns": [
+        "period_month"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((EXTRACT(day FROM period_month) = (1)::numeric))"
+    },
+    {
+      "constraint_name": "public_program_history_pkey",
+      "kind": "p",
+      "table_name": "public_program_history",
+      "columns": [
+        "metric",
+        "period_month"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "PRIMARY KEY (metric, period_month)"
+    },
+    {
+      "constraint_name": "public_program_history_source_label_check",
+      "kind": "c",
+      "table_name": "public_program_history",
+      "columns": [
+        "source_label"
+      ],
+      "target_table": null,
+      "target_columns": null,
+      "definition": "CHECK ((btrim(source_label) <> ''::text))"
+    },
+    {
       "constraint_name": "public_ticker_gift_changed_by_fkey",
       "kind": "f",
       "table_name": "public_ticker_gift",
@@ -14555,6 +14800,7 @@
     "project_cash_spending",
     "public_accountability_documents",
     "public_business_profiles",
+    "public_impact_report",
     "released_accountability",
     "reviewed_gift_revisions",
     "reviewed_mail_content",

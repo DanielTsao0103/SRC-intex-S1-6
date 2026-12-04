@@ -1,3 +1,4 @@
+import { useSiteNumbers } from '../../data/SiteNumbersContext';
 import { useContext, useRef, useState } from 'react';
 import { EditableElement, EditableText, PreviewContext } from '../../editor/PageComposer';
 import { DeferredPhoto } from '../../components/DeferredPhoto';
@@ -63,6 +64,7 @@ function OverviewPlayer() {
 
 /** Treat the text and video as two movable layers. Text inside remains editable. */
 export function MissionOverview() {
+  const facts = useSiteNumbers();
   return (
     <section className="intro-section section-space">
       <div className="mission-pair">
@@ -72,7 +74,7 @@ export function MissionOverview() {
             <h2><EditableText field="title">Uplifting families in the Solomon Islands.</EditableText></h2>
             <p><EditableText field="body">Solomon Rise and Care Association bridges the gap between need and opportunity, so families can live with dignity, faith and self-reliance. We keep children in school, provide clean water, repair homes and create jobs for local people.</EditableText></p>
             <EditableElement id="intro-about-action" as="a" className="text-link" href="#/about">Get to know SR&amp;C <span aria-hidden="true">↗</span></EditableElement>
-            <small className="content-note">Founded in 2025 · Based in Honiara, Solomon Islands</small>
+            <small className="content-note">Founded in {facts.founded} · Based in Honiara, Solomon Islands</small>
           </Reveal>
         </EditableElement>
         <EditableElement id="mission-video" as="div" kind="decoration" className="mission-video" role="group" aria-label="Mission video">

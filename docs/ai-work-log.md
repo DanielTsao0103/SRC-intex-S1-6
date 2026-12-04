@@ -2674,6 +2674,12 @@ Daniel Tsao requested a reviewed second email. Codex verified [PR #100](https://
 
 **Verified result.** Build, diff check, field-queue-complete and field-login-browser passed. Chrome with synthetic responses checked the two button colors and 320px layout, incomplete draft restriction, no upload for local save, offline queue reload, exactly one submission of the latest edit after reconnection and immediate online delivery. Native photo and recovery scripts updated, full device runs pending. Review and release remain with the team. No migration or deployment.
 
+## 2026-12-04T01:54:46Z-daniel-report-impact
+
+**Daniel Tsao · Codex · `daniel/report-impact`.** Daniel requested about 12 randomized example reports and database-backed totals and map updates. Commit `cdb7edb` adds migration 107, an operator import, public field queries and checks, and connected public results. [Decision](decisions.md#december-3-2026--report-driven-impact) and [API contract](backend/api-contract.md) preserve the client brief's publication gate and distinguish historical measures from repeat services.
+
+**Verified locally.** [Handoff and status](handoffs/2026-12-03-report-impact.md) record the PostgreSQL upgrade, clean install, 37 backend checks, frontend suite, Chrome map update and full-history grouping. The private AWS database needs its owner session. Daniel owns review and hosted verification. The Trello move is unsynced.
+
 ## 2026-12-04T01:57:11Z-daniel-field-review-main
 
 Daniel authorized Codex to merge the picker and refresh fixes. Reconciled concurrent work-log entries on `codex/field-review-feedback`. The final [PR validation](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47246141041) passed all four checks. Squash-merged [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99) into main at `66f13e01b5d79d20e9c23dc078a1e7d8639cabb3` and verified that the checked and merged trees matched. Updated [status](status.md#december-3-connected-field-review-feedback) and retained the [picker decision](decisions.md#december-3-field-review-queue-organization).
@@ -2726,6 +2732,12 @@ A fresh staff tab in an existing signed-in browser switched to Pending only, ope
 
 **Release pending.** At this check intex-web readiness returned ready and /field/ still included Offline passphrase and lacked Save and queue. Last recorded version remains [17a7fe4](#2026-12-04t021325z-daniel-field-review-live). No rollback performed. University page owner to reconcile copy and tests, then release owner to verify AWS version, shared sign-in and queue controls. No live credentials tested in this check.
 
+## 2026-12-04T02:17:13Z-daniel-ivy-accountability
+
+**Daniel Tsao · Codex · `daniel/report-impact`.** Daniel asked to find Ivy’s earlier Accountability work in GitHub and restore her design. [Decision](decisions.md#december-3-2026--accountability-layout) and AGENTS.md record the correction. Local `88b9bc0` restores the layout from `4fd5ed2` in Pages, ReportDashboard and cirro.css. PublicResults shares the refresh logic. The field workflow and integration tests support [program and report type filters](backend/api-contract.md) because release records have no project status.
+
+**Verified locally.** Compared the rendered original, built the connected site and checked PostgreSQL, mobile and desktop layouts, filters and grouped results beyond 100 rows. [Evidence for PUB03/PUB04](handoffs/2026-12-03-report-impact.md#accountability-layout) and [status](status.md#december-3-2026--public-impact). Daniel owns review and hosted comparison after the database owner install. GitHub and Trello remain unsynced. No deployment.
+
 ## 2026-12-04T02:17:14Z-daniel-university-inquiry-check
 
 Daniel Tsao requested live inquiry confirmations. Codex on `daniel/university-inquiry-check` reconciled `prototype/verification/journey-checks.mjs` with the team’s updated university source in `044bffc`. The stale wording assertion blocked the [current release](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47249905147). [Decision](decisions.md#december-3-university-inquiry-check), [status](status.md) and [verification](handoffs/2026-12-03-inquiry-email-plan.md#hosted-timing-comparison).
@@ -2773,6 +2785,12 @@ Daniel asked Codex to remove the extra Open entry step for new admins. On `codex
 ## 2026-12-04T02:33:49Z-daniel-live-inquiry-replies
 
 **Verified result.** Daniel Tsao requested immediate confirmation plus a separate staff-reviewed reply. Codex on `daniel/inquiry-reply-receipt` verified [PR #104](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/104) and [AWS release 56bf4dd](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47250799981). Updated [status](status.md) and [release evidence, limitations and rollback](handoffs/2026-12-03-inquiry-email-plan.md#final-live-inquiry-check) under the [existing decision](decisions.md#december-3-inquiry-confirmation-and-staff-reply). No schema change. Ready/Green and six validation paths passed. One receipt per live test with 290 and 343 ms to SES acceptance. Verified a recovered staff template and a separate current AI reply based on both forms. Staff must verify the suggested contact method. Neither reply was sent. Saved the [Trello evidence](https://trello.com/c/W1tKrfkz). Both test records remain for Daniel because automatic approval review blocked archiving the earlier record.
+
+## 2026-12-04T02:37:26Z-daniel-website-numbers
+
+**Daniel Tsao · Codex · `daniel/report-impact`.** Daniel requested live website number updates, QA, GitHub publication and AWS deployment. He chose the current RDS schema. [Decision](decisions.md#december-3-2026--current-rds-release) supersedes the earlier owner prerequisite. Code in `6e6c4b4` and `f87883b` connects shared facts and Admin publication to the content tables, reconciles PR #105 dates and cleared photo descriptions, and retains Ivy’s design. See [API](backend/api-contract.md), [status](status.md) and [release notes](handoffs/2026-12-03-report-impact.md#current-rds-release).
+
+**Verified locally.** 31 database checks, 29 frontend suites, a separate browser publication and restoration, and the merged Field workflow on the prior schema. Daniel owns deployment verification. The 12 sample reports remain local. No production migration or grants requested.
 
 ## 2026-12-04T02:39:00Z-daniel-field-review-release
 
