@@ -145,7 +145,7 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
       r.inquiry_type_code,p.participant_type,p.goal,p.timing,p.details,p.contact_role,
       CASE WHEN p.use_original_organization THEN first.submitted_organization ELSE p.organization_name END AS affiliation,
       (SELECT json_agg(json_build_object('label',question_label,'answer',answer) ORDER BY question_code)
-        FROM src_course.inquiry_partnership_answer WHERE inquiry_id=q.inquiry_id) AS answers,
+        FROM src_course.inquiry_partnership_answer WHERE inquiry_id=q.inquiry_id AND question_code NOT LIKE 'gift%') AS answers,
       (SELECT t.output_text FROM src_course.ai_run t WHERE t.inquiry_revision_id=r.inquiry_revision_id
          AND t.purpose='triage' AND t.status IN ('approved','draft') AND pg_input_is_valid(t.output_text,'jsonb')
          AND t.output_text::jsonb->>'state'='ready' AND coalesce(t.output_text::jsonb->>'withDetails','false')=(p.inquiry_id IS NOT NULL)::text

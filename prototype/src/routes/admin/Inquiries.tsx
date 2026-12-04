@@ -1,3 +1,4 @@
+import { giftFields, giftReview } from '../../data/partnershipFields';
 import { participantLabels } from '../../data/partnership';
 import { ReviewedMail } from './ReviewedMail';
 import { AiInquiryPanel } from './AiReview';
@@ -363,6 +364,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const original = item?.original;
   const canReadContact = user?.role === 'Admin' || user?.role === 'Editor';
   const canEdit = item && !item.archived && canReadContact;
+  const gift = user?.role === 'Admin' ? item?.partnership?.gift : null;
   const related = original && canReadContact ? item?.related : undefined;
   const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
   return <div className="live-inquiry">
@@ -382,6 +384,17 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
             message.status === 'accepted' ? 'Accepted by email provider' : message.status === 'unknown' ? 'Check delivery before retrying' : message.status}
         </span>)}
       </p> : null}
+      {original && canReadContact && (item.partnership?.reportedGift || original.range === 'receipt') &&
+        <Panel title="Gift review required">
+          <p><strong>Unverified. No receipt issued by this form.</strong> The legal issuer and tax status still need confirmation.</p>
+          {gift ? <>
+            <ul>{giftReview(gift).map(note => <li key={note}>{note}</li>)}</ul>
+            <dl className="admin-details">
+              {giftFields(gift).filter(field => gift[field.code]).map(field =>
+                <div key={field.code}><dt>{field.label}</dt><dd>{gift[field.code]}</dd></div>)}
+            </dl>
+          </> : <p>{item.partnership?.reportedGift ? 'An administrator can review the private gift report.' : 'No gift report was submitted. Check the inquiry before following up.'}</p>}
+        </Panel>}
       {original && canReadContact && item.partnership && <Panel title="Partnership details">
         <p>Received {timestamp(item.partnership.submittedAt)}</p>
         <dl className="admin-details">
@@ -449,7 +462,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       {original ? <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">
         {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
           'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
-          'Giving preference': original.range === 'discuss' ? 'Discuss giving with SR&C' : original.range, 'University and program': original.university, Message: original.message,
+          'Giving preference': original.range === 'discuss' ? 'Discuss giving with SR&C' : original.range === 'receipt' ? 'Review a past gift' : original.range, 'University and program': original.university, Message: original.message,
           'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
           <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
       </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}

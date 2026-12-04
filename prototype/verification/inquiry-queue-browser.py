@@ -11,7 +11,7 @@ from playwright.sync_api import Page, Route, expect, sync_playwright
 
 
 def check_giving(page: Page, base: str) -> None:
-    """The only hosted giving option requires no interaction. Contact still requires consent."""
+    """Giving defaults to discussion and offers past-gift review. Contact still requires consent."""
     page.goto(base + '/#/inquiry?type=donor')
     for kind in ('donor', 'other', 'funder'):
         page.locator('#type').select_option(kind)
@@ -19,7 +19,8 @@ def check_giving(page: Page, base: str) -> None:
             expect(page.locator('#range')).to_have_count(0)
         else:
             expect(page.locator('#range')).to_have_value('discuss')
-            expect(page.locator('#range')).to_be_disabled()
+            page.locator('#range').select_option('receipt')
+            expect(page.locator('#range')).to_have_value('receipt')
     page.get_by_role('button', name='Submit inquiry').click()
     expect(page.locator('#consent-error')).to_be_visible()
     expect(page.locator('#range-error')).to_have_count(0)

@@ -1,0 +1,31 @@
+# Donor receipt requests
+
+December 3 Mountain time, December 4 UTC. Daniel Tsao and Codex. [Inquiry card](https://trello.com/c/W1tKrfkz) · [Inquiry email workflow](2026-12-03-inquiry-email-plan.md) · [Tax record plan](../database/donation-tax-records.md)
+
+## Confirmed scope
+
+Daniel requested deterministic donor intake through inquiries and their private email follow-up, with AI triage. Prioritize U.S. federal documentation, refer other jurisdictions for review and leave the issuer unverified. This is a team addition. No receiving entity, sponsor, charity registration, exemption, tax benefit or payment integration has been verified through this work.
+
+## What gets saved
+
+Donors and funders can choose a discussion or a past gift on the original inquiry. The inquiry stores the preference, contact and consent. The seven-day link in all six inquiry confirmations offers a single optional follow-up. Choose the past-gift path to report one gift. A different gift needs a separate inquiry. Use the original inquiry reference when requesting a correction. The confirmation only acknowledges contact.
+
+Each visible answer has a stable code in the [shared questions and validation](../../prototype/src/data/partnershipFields.ts). The API saves the original currency and exact decimal text, or a description and transfer location for property. It also records the legal donor separately from the contact, tax jurisdiction, delivery preference, conditional postal address, date, recipient, channel, available reference, intermediary, restrictions, benefits, reversals and earlier receipt information. No donor-entered property valuation, government identification, payment credentials or uploads are requested. Do not put private information in free text.
+
+The existing PostgreSQL inquiry, revision and partnership records link each report to the original contact. Migrations 105 and 106 already support single-use, append-only responses. A transaction writes the report, answer rows, inquiry version, audit entry and enabled triage job. Replays return completion only. No DDL, role change, donation, financial total, tax acknowledgment or outbound reply is created by the report. An email confirmation or model failure cannot establish receipt of a gift.
+
+## Staff review
+
+Open **Inquiries** and select the submission. Editors can see that review is needed. Only Admin inquiry detail returns the private gift answers. No raw gift values enter the reply queue or model input. The model receives indicators of a receipt request and submitted report alongside ordinary intake signals. Staff still review and approve a draft before a separate Send action. Never copy private answers into general notes, exports or AI messages.
+
+1. Compare the report with independent provider or physical evidence. Match the provider, receiving account and transaction, donor of record, recipient, dates, gross gift, currency, fees, returns and any earlier receipt. Resolve duplicates and changes with the original issuer. Preserve original precision. Escalate amounts that cannot fit the ledger and keep physical property and time out of its monetary amount.
+2. Finance must confirm the recipient’s authority, recognition and effective dates, any fiscal sponsor and control of funds. Review foreign destinations, earmarking and donor-advised fund grants. Do not issue a second personal acknowledgment to an adviser. [IRS Publication 526](https://www.irs.gov/publications/p526) explains qualified recipients and foreign programs. [Solomon Islands Inland Revenue](https://www.ird.gov.sb/tax-information/) identifies separate local registration and tax obligations.
+3. For a U.S. contribution of $250 or more, check contemporaneous acknowledgment requirements and timing. Confirm the organization, date, cash amount or property description, plus whether benefits were provided. Staff determine any good-faith benefit value and applicable exceptions. For payments over $75 that include a benefit, check disclosure at solicitation or receipt. A later form alone cannot satisfy that timing. See [IRS acknowledgment guidance](https://www.irs.gov/charities-non-profits/charitable-organizations/charitable-contributions-written-acknowledgments) and [IRS Publication 526](https://www.irs.gov/publications/p526).
+4. Review noncash substantiation, possible [Form 8283](https://www.irs.gov/forms-pubs/about-form-8283), appraisals, vehicles, securities, other special property and disposition duties separately. Do not assign deductible value to volunteer time. Verify foreign exchange, other countries’ rules and state-specific duties with qualified advisers. The prompts flag cases for review and never decide eligibility.
+5. The finance owner must verify issuer details, evidence, wording, retention and corrections before issuing anything. The separate verified donation and acknowledgment workflows remain outside this intake. Keep [unverified setup fields](../database/donation-tax-setup.example.json) empty until supported.
+
+## Verification and release
+
+Local checks used synthetic inputs, captured mail and a simulated AI provider. PostgreSQL 16 with the restricted application role passed 12 CRUD and 17 AI and intake checks. They covered all six confirmations, one-time persistence, conditional validation, concurrent submissions, role scope, reply redaction, fresh triage, unchanged donation count and no second email. Independent agents exercised 144 valid and 3,004 invalid router cases with a simulated transaction. Local Chromium checks covered 320–1366 px, the six ordinary paths, monetary, property and mixed gifts, international delivery, field errors and role visibility with mocked APIs. The frontend suite passed all 29 scripts. No physical-device, live gift, real email delivery, external model quality or legal certification is implied.
+
+Deploy through the existing main workflow to intex-web. Check the exact version, database readiness, staff setup and public receipt option. For rollback after intake, keep the gift filters in partnership, AI and mail queries. Disable the new submission path in a forward fix if necessary. Older builds returned general answers to Editors, so restoring them unchanged risks exposing private fields. Keep the database and review history intact.
