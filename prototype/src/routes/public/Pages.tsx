@@ -9,6 +9,7 @@ import { pictureProps, useSectionPictures, pictureCredit } from '../../component
 import { Landscape } from '../../components/Landscape';
 import { pillars } from '../../fixtures/public';
 import { UniversityBoard } from '../../components/UniversityBoard';
+import { Startups } from './Startups';
 import { ImpactDashboard } from '../../components/ImpactDashboard';
 import { ReportDashboard } from '../../components/ReportDashboard';
 import { useTickerSnapshot } from '../../data/measurementTickers';
@@ -172,6 +173,7 @@ export function StaticPage({ path }: { path: string }) {
       ['Share your thinking', 'Tell us about your university, your team and the problem you’d like to explore. You can also suggest a different problem.', 'share'],
     ]}/>
     <div className="story-action-row"><EditableElement id="university-inquiry-action" as="a" className="pill pill-dark" href="#/inquiry?type=university">Start a university inquiry <span aria-hidden="true">↗</span></EditableElement><EditableElement id="university-donor-action" as="a" className="text-link" href="#/work-with-us">Back to Work With Us <span aria-hidden="true">→</span></EditableElement></div></article>;
+  if (path === '/startups') return <Startups />;
   if (path === '/businesses') return <article className="story-page"><Lead id="businesses-heading" kicker="Our businesses" title="A job first, then a business."><EditableElement id="businesses-intro" as="p">SR&amp;C is starting small businesses that it owns and staffs with community members. Employees learn to hold a job here before they run a business of their own.</EditableElement></Lead><section className="story-feature"><EditableElement id="businesses-why" as="h2">Why we are doing this</EditableElement><p>SR&amp;C made microloans to members who had taken the Church’s Starting and Growing a Business class. Most of those businesses did not succeed. Most borrowers had never held a job, and business money often went to family needs. Our new model puts a job first.</p></section>
     {liveResults('JOB')}<ProgramHistory metrics={['microloans']} />
     <section className="story-block"><EditableElement id="businesses-pilots" as="h2">The pilots</EditableElement><div className="story-card-grid story-card-grid-wide">{[['Café and shave ice shop',`Pilot 1 · ${facts.pilotMonths} months · planned`,'Led by the SR&C women’s team. The team is looking for a location outside the hotels, such as Pematina Plaza or the port. Rent quotes and a forecast are in progress.'],['Farming and gardens',`Pilot 2 · ${facts.pilotMonths} months · planned`,'Raising chickens, pigs and crops to sell in local markets. Poultry demand is high: one supplier imports all the day-old chicks.'],['HER Project, with World Vision','Possible pilot · not confirmed','Women make and sell reusable sanitary pads, paired with menstrual health education for girls in Makira Province.']].map(([name,status,copy])=><article className="story-card" key={name}><h3>{name}</h3><p>{copy}</p><p className="story-card-status">{status}</p></article>)}</div></section>
