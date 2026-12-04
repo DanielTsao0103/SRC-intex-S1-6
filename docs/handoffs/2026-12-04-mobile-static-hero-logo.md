@@ -14,7 +14,7 @@ Status at preparation: checked locally; release through the existing PR/main-to-
 
 The prior automatic-approval rejection for the matching photo/style card remains in effect; no retry. Pending note:
 
-> Dan clarified MOBILE ONLY: keep the big Home logo and the little header logo visible without blending them together. Static mobile logo restored and desktop animation preserved. Local build, phone scrolling, six screen widths and resizing passed. PR #146 frontend, ZIP and runtime checks passed; publishing is blocked by the separate photo-library/register failure on main. Not live yet.
+> Dan clarified MOBILE ONLY: keep the big Home logo and little header logo visible without blending them. PR #146 is merged and live on AWS. All five release jobs, final Green/database/staff health checks and live phone/desktop logo checks passed. The photo-register blocker is repaired without granting approvals or changing production data. Desktop morph is preserved.
 
 
 ## Release blocker
@@ -32,3 +32,18 @@ All 32 files match their existing pinned hashes. All 12 editor/photo-register in
 ## Concurrent owner migration retained
 
 While the compatible API repair was being verified, the teammate landed `9fca095`, adding migration 109 for the same 32 pending metadata rows and fixing the same catalog counts. Preserved that forward migration and generated installer unchanged. The API supplementation remains compatible with the existing live schema; database rows take priority once the owner applies 109. The local 12/12 test exercised the earlier schema without 109; final CI exercises the current installer with 109. No production migration is required to release the mobile fix, and none was applied in this task. Both credits inventories contained the same 46 WebP filenames; kept the sorted complete list and source-attribution paragraph.
+
+
+## Verified live release
+
+[PR #146](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/146) merged as `ca95c78fb3472ef2bc7018b957ff0102a2a3b2ea`; [run 47384632434](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47384632434) passed all five jobs. Deployed `gh-ca95c78fb3472ef2bc7018b957ff0102a2a3b2ea-47384632434-1` to existing `intex-web`, `us-west-1`. The checked PR head and final merged tree match at `81261b8e49436b72127cbe7170eb3c71757781ba`. Connector merge permission was unavailable; the existing authorized CLI login performed the exact-head merge.
+
+Exact-version Ready/Green with database and staff readiness passed twice at 17:32:22 and 17:32:34 UTC, after temporary Red recovery. Live fresh Chromium 320/390/760px passed loaded static wordmark, normal small header logo, no morph/floating copy or scroll transform, and no page overflow; 761/1440px preserved the desktop morph. Phone-desktop-phone resizing passed; 390px screenshot visually reviewed. The first browser attempt during rotation met an old instance and was repeated successfully after application rollout.
+
+The public homepage exactly matches the release ZIP: SHA-256 `2aa817baa004b537f5dcd2836422778578fa9f2b272aaa32d627aec55d5ef38c`. The prior hero crop remains X 49.93% / Y 70%. HTTP sampling from 17:13:21.796 through 17:33:21.795 UTC recorded 1,800 requests across Home, readiness and public page data, with zero failures/502s. These samples cover the preceding queued photo release and this rollout, not continuous uptime.
+
+No owner migration, production data, permission, photo-approval or hosting-configuration changes. Migration 109 remains a separate owner application; the compatible API provenance path works with the prior schema, and database metadata takes precedence afterward. No authenticated production photo-register readback or physical-device/client acceptance is claimed. The 320px published screenshot also shows CMS-positioned hero action buttons clipped; this task did not edit action geometry, and that remains a separate follow-up.
+
+Evidence: `/Users/danieltsao/Documents/ChatGPT/Intex/output/mobile-static-hero-logo/`, especially `release-receipt.json`, `live/checks.json`, `live/top-390.png`, `live/file-comparison.json`, `photo-register-verify-final.log`, `deploy-job.log` and `http-monitor.jsonl`. Temporary browser, preview server, disposable database and monitor are stopped.
+
+Previous version: `gh-9fca095a8d7b836c4c14ff2322473bf145a74e36-47383965581-1`. Check intervening releases and compatibility before redeploying an earlier version, then repeat health and logo checks. No rollback was performed. Requested mobile correction, blocker repair and live publication are complete; Trello remains unsynced under the existing approval block.

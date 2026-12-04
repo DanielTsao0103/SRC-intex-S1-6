@@ -1506,8 +1506,7 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 
 ## Mobile static Home logo
 
-**December 4 UTC · PR #146 checked; final release checks pending.** Daniel clarified that mobile must retain both the large hero wordmark and the small header logo without the morph between them. Static mobile image and breakpoint-resize handling passed TypeScript/public/Field builds, all 31 frontend suites, six-width scroll checks and phone-desktop-phone resizing. PR frontend, ZIP and packaged runtime jobs passed. Desktop morph remains enabled. Daniel authorized repairing the separate photo release blocker. Exact-file read-only Git provenance and complete credits now pass all 12 local PostgreSQL editor/register checks; existing database overrides, pending rights and withdrawals remain intact. CI rerun and live deployment are pending. [Release handoff](handoffs/2026-12-04-mobile-static-hero-logo.md).
-
+**December 4 UTC · deployed and verified.** PR #146 merged as `ca95c78`; all five release jobs passed, including two exact-version Green/database/staff checks. Mobile retains the big static hero wordmark and the small header logo, with no blending. Live 320/390/760px scroll checks passed; 761/1440px retain desktop morph, and phone-desktop-phone resizing passed. The live homepage matches the checked ZIP; the photo crop remains 49.93%/70%. The authorized photo-register repair passed all 12 local editor/database checks and current CI. No production migration, rights approval or hosting configuration change. 1,800 public samples recorded no failures. Logo release complete; Trello remains unsynced. [Evidence, limits and recovery](handoffs/2026-12-04-mobile-static-hero-logo.md#verified-live-release).
 
 ## Website tracker sample data - 2026-12-04T17:16:52Z
 

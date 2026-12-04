@@ -1348,3 +1348,8 @@ Daniel confirmed: “Yes, push and deploy it so all the trackers show data on th
 ## December4 — Explicitly authorized iPhone fix is deployed
 
 **Confirmed request — Drew:** deploy the focused fix. **Verified result:** the teammate's9fca095 registration/test correction cleared the release gate; run47383965581 passed all required tests plus actual AWS upload/version/Ready/Green/database/staff verification. Fresh Field HTML and worker match the checked ZIP, including metadata sanitization. This supersedes the17:05 blocked/not-live conclusion, without rewriting its evidence. Preserve earlier mixed-worker/Yellow/Red observations and final two Green checks. [Version, checks, rollback and retest](handoffs/2026-12-04-drew-iphone-photo-metadata.md#deployed-release--december4172320-utc). No owner DDL/manual secret/permission/configuration change. Existing rejected snapshot unchanged; actual fresh-photo iPhone/Admin acceptance remains pending.
+
+
+## Mobile logo live release
+
+**Confirmed Daniel authorization / verified result · December 4 UTC.** PR #146 and run 47384632434 completed the mobile-only logo correction and authorized photo-register repair. Keep the hero wordmark static on mobile and the small header mark independently visible; retain desktop morph. The release is live, with exact-version Green/database/staff checks, five-width live logo/scroll checks, resize verification and exact homepage ZIP comparison. Existing database source/withdrawal metadata takes priority over pending Git import provenance. No production owner migration or permission/approval changes. [Release evidence and rollback](handoffs/2026-12-04-mobile-static-hero-logo.md#verified-live-release).
