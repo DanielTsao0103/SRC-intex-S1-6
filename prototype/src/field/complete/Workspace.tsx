@@ -118,14 +118,52 @@ export function FieldWorkspace(){
    finally { setPassphrase(''); setBusy(false); }
  }
 
+ const catalogRequest = useRef(0);
+ const [catalogMessage, setCatalogMessage] = useState('');
+ async function updateCatalog(current: Vault, fresh: Options, requestId: number) {
+   if (fresh.staffId !== current.staffId || fresh.schema !== 2 || !Array.isArray(fresh.targets))
+     throw new Error('Could not verify this workspace’s project list.');
+   const active = () => vaultRef.current === current && requestId === catalogRequest.current;
+   if (!active()) return;
+   const old = (await loadItems<Options>(current, 'reference')).find(row => row.id === 'reference');
+   if (!active()) return;
+   await saveItem(current, 'reference', fresh, old?.version ?? null);
+   if (active()) setOptions(fresh);
+ }
+ async function refreshCatalog(current: Vault) {
+   const id = ++catalogRequest.current;
+   setCatalogMessage('Refreshing projects and businesses…');
+   try {
+     const fresh = await request<Options>('/field/records/options');
+     await updateCatalog(current, fresh, id);
+     if (vaultRef.current === current && id === catalogRequest.current)
+       setCatalogMessage('Project and business list updated for offline use.');
+   } catch {
+     if (vaultRef.current === current && id === catalogRequest.current)
+       setCatalogMessage('Could not refresh. Your saved list is still available. Check your connection and staff sign-in.');
+   }
+ }
+ useEffect(() => {
+   setCatalogMessage('');
+   if (!vault || hidden) return;
+   const reconnect = () => void refreshCatalog(vault);
+   window.addEventListener('online', reconnect);
+   return () => {
+     catalogRequest.current++;
+     window.removeEventListener('online', reconnect);
+   };
+ }, [vault, hidden]);
+
  async function openWithDevice(profile:Profile) {
    setBusy(true);
    try {
      const current = await screenUnlock(profile);
+     let fresh: Options | undefined;
      if (navigator.onLine) {
        try {
          const verified = await request<Options>('/field/records/options');
          if (verified.staffId !== profile.id) throw new Error('Sign in as this workspace owner.');
+         fresh = verified;
        } catch (failure) {
          // Some phones report a connection even when there is no usable signal.
          if (!(failure instanceof QueueError) || failure.code !== 'network') throw failure;
@@ -133,9 +171,10 @@ export function FieldWorkspace(){
      }
      if (vaultRef.current) {
        if (vaultRef.current.staffId !== profile.id) throw new Error('Choose your own account.');
+       if (fresh) await updateCatalog(vaultRef.current, fresh, ++catalogRequest.current);
        setHidden(false);
        setError('');
-     } else await openWorkspace(current);
+     } else await openWorkspace(current, fresh);
    } catch (failure) { fail(failure); }
    finally { setBusy(false); }
  }
@@ -216,6 +255,8 @@ export function FieldWorkspace(){
    try {
      const verified = await request<Options>('/field/records/options');
      if (verified.staffId !== vault.staffId) throw new Error('Sign in as this workspace owner.');
+     await updateCatalog(vault, verified, ++catalogRequest.current);
+     if (vaultRef.current !== vault) return;
      setHidden(false);
      setError('');
    } catch (failure) { fail(failure); }
@@ -346,6 +387,8 @@ export function FieldWorkspace(){
    </div>
    {vault && !hidden && view !== 'results' && <section id="field-settings" className="field-account" aria-label="Settings" hidden={!settingsOpen}
    onKeyDown={event=>{if(event.key==='Escape'){setSettingsOpen(false);settingsButton.current?.focus();}}}><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
+ <button type="button" disabled={!online||busy} onClick={()=>void refreshCatalog(vault)}>Refresh projects and businesses</button>
+ <p role="status">{catalogMessage || (!online ? 'Using the project list saved on this device.' : '')}</p>
  <button disabled={busy||saving||photoProcessing} onClick={()=>void lockWorkspace()}>{online?'Sign out and pause delivery':'Lock and pause delivery'}</button>
  <p>Drafts stay on this device. Delivery pauses until you reopen your workspace.</p>
  <h3>Offline access</h3>

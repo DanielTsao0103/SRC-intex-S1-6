@@ -75,12 +75,14 @@ function ProjectFields({
           ))}
         </select>
       </label>
+      {projects.size === 1 && <p>Only one project or business is on this device’s list. To check for more, go online and choose Settings → Refresh projects and businesses.</p>}
+      {choices.length === 1 && !unavailable && <p>Only one pillar is assigned to this {kind}.</p>}
       {unavailable && (
         <p role="alert">This assignment has changed. Choose a current project and pillar before sending.</p>
       )}
       {!projects.size && (
         <p>
-          No projects or businesses are available. Connect and refresh your staff sign-in to update the list.
+          No projects or businesses are available. Go online and choose Settings → Refresh projects and businesses.
         </p>
       )}
     </>
