@@ -83,7 +83,7 @@ export function ReviewWorkspace({connection,pendingOnly=false}:{connection?:Opti
  async function action(path:string,body:unknown){if(!options)return;setBusy(true);setNotice('');try{const result=await mutation<{revisionId?:string}>(path,body,options.staffId);if(detail)setDetail(await request<Detail>('/field/records/'+(result.revisionId??detail.capture.revisionId)));setNotice('Saved on the server. Refresh the list or public results to inspect the current state.');}catch(error){setNotice(messageFor(error));}finally{setBusy(false);}}
  useEffect(()=>{if(options)void list([null], pendingOnly);},[options?.staffId,pendingOnly]);
  if(!options)return <SecurityPanel onReady={async value=>setOptions(value)}/>;
- return <section aria-label="Connected staff field review"><h2>Staff field review</h2><p>Delivery, consent verification, approval and public release are separate decisions. Read each source, photo and consent grant before acting. Private locations never become public coordinates.</p>
+ return <section className="field-review-workspace" aria-label="Connected staff field review"><h2>Staff field review</h2><p>Delivery, consent verification, approval and public release are separate decisions. Read each source, photo and consent grant before acting. Private locations never become public coordinates.</p>
  <div className="field-review-queue">
   <label>Review status
    <select value={pending ? 'pending' : 'all'} disabled={busy} onChange={event=>void list([null], event.target.value === 'pending')}>

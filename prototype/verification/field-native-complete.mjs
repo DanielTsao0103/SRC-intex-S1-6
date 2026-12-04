@@ -107,7 +107,9 @@ try{
  for(const id of expectedIds)assert.ok(revisionsByEntry.get(id),'Main admin page is missing capture '+id);
  await picker.selectOption(revisionsByEntry.get(expectedIds[0]));
  await review.getByRole('button',{name:'Open entry',exact:true}).click();
- await review.getByRole('button',{name:/^Inspect photo /}).first().click();await review.locator('img.photo-preview').waitFor();await waitUntil(()=>review.locator('img.photo-preview').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)));await page.screenshot({path:join(output,'main-admin-evidence-390.png'),fullPage:true});
+ await review.getByRole('button',{name:/^Inspect photo /}).first().click();await review.locator('img.photo-preview').waitFor();await waitUntil(()=>review.locator('img.photo-preview').evaluateAll(images=>images.every(img=>img.complete&&img.naturalWidth>0)));
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'A decoded review photo fits the phone viewport');
+ await page.screenshot({path:join(output,'main-admin-evidence-390.png'),fullPage:true});
  assert.deepEqual(errors,[]);await writeFile(join(output,'native-result.json'),JSON.stringify({scope:'desktop Chrome, synthetic data and admin provider label, virtual authenticator offline browser close and reopen; physical Android remains pending',version,counts,droppedMetadata:fixture.faults.droppedMetadata,droppedChunk:fixture.faults.droppedChunks,offlinePhotoReopen:10,encryptedAtRest:true,staleShellResponses:fixture.faults.staleShellResponses,mainAdminExactEntries:10,independentStaffPhotoInspection:true,screenshots:['offline-queue-390.png','delivered-queue-390.png','offline-records-390.png','delivered-records-390.png']},null,2));
  } finally {await reviewer.close();}
  console.log('PASS native browser capture/IDB/offline/reopen/resume proof.');
