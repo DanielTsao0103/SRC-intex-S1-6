@@ -40,6 +40,9 @@ try{
  assert.equal(await page.getByRole('button',{name:'Download encrypted backup',exact:true}).isDisabled(),true);
  await page.getByRole('link',{name:'Records',exact:true}).click();
  await page.getByText('Wait for the photo to finish processing before leaving this entry.').waitFor();
+ await page.evaluate(()=>location.hash='/field/results');
+ await page.waitForURL('**/#/field/new');
+ assert.equal(await note.isVisible(),true,'Changing the hash also preserves the active photo entry');
  await page.evaluate(()=>window.finishPhoto());
  await page.getByLabel('Photo 1 description',{exact:true}).waitFor();
  await page.getByText('Saved on this device.',{exact:true}).waitFor();
@@ -48,12 +51,13 @@ try{
  await page.getByRole('button',{name:'Sign out and pause delivery',exact:true}).click();await page.getByRole('heading',{name:'Workspace hidden on this shared device'}).waitFor();await page.getByText('Unsaved changes remain in this tab. Keep it open, unlock and retry saving before closing or backing up. Delivery is paused.',{exact:true}).waitFor();
  const warned=await page.evaluate(()=>{const e=new Event('beforeunload',{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented;});assert.equal(warned,true,'Unsaved close guard survives failed lock');
  await page.getByRole('button',{name:'Continue with staff sign-in',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:/^Note \(optional\)/}).inputValue(),'Synthetic newest unsaved edit');await page.evaluate(()=>window.syntheticQuota=false);await page.getByRole('button',{name:'Save to edit later',exact:true}).click();await page.getByText('Saved on this device.',{exact:true}).waitFor();await page.getByRole('button',{name:'Download encrypted backup',exact:true}).click();await page.getByText('Encrypted backup prepared. See Account & backup for recovery details.',{exact:true}).waitFor();assert.equal(downloads,1);
- await page.reload();await page.getByRole('button',{name:'Use existing staff sign in',exact:true}).click();await page.locator('li').filter({hasText:'Synthetic newest unsaved edit'}).getByRole('button',{name:'Open saved entry',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:/^Note \(optional\)/}).inputValue(),'Synthetic newest unsaved edit');
+ await page.reload();await page.getByRole('button',{name:'Use existing staff sign in',exact:true}).click();await page.getByRole('link',{name:'Records',exact:true}).click();await page.locator('li').filter({hasText:'Synthetic newest unsaved edit'}).getByRole('button',{name:'Open saved entry',exact:true}).click();assert.equal(await page.getByRole('textbox',{name:/^Note \(optional\)/}).inputValue(),'Synthetic newest unsaved edit');
  const sessionPath='**/api/v1/session';
  await page.route(sessionPath,route=>route.abort());
  await page.getByRole('button',{name:'Sign out online',exact:true}).click();
  await page.getByText(/Workspace locked. Online sign-out could not be confirmed/).waitFor();
  assert.equal(await note.count(),0,'Offline network interruption during sign-out hides the private draft');
+ await page.getByRole('button',{name:'Sign in to Field',exact:true}).waitFor();
  await page.unroute(sessionPath);
  await page.reload();
  await page.getByRole('button',{name:'Use existing staff sign in',exact:true}).click();

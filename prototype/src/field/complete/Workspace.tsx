@@ -50,17 +50,26 @@ export function FieldWorkspace(){
  const heading=useRef<HTMLHeadingElement>(null),status=useRef<HTMLParagraphElement>(null),saveRef=useRef(false),editRef=useRef(editing),draftRef=useRef(draft),dirtyRef=useRef(dirty),vaultRef=useRef(vault),stamp=useRef(0),queueRef=useRef(false),initial=useRef(true);
  const [serverStates,setServerStates]=useState<Record<string,{reviewStatus:string;revisionId:string;reason:string|null}>>({}),[serverLabel,setServerLabel]=useState('Current staff decisions have not been checked online.');
  const [photoProcessing,setPhotoProcessing]=useState(false);
+ const [offerStaffSignIn,setOfferStaffSignIn]=useState(true);
  const processingPhoto=useRef(false);
+ const photoNavigationMessage='Wait for the photo to finish processing before leaving this entry.';
  function photoActivity(processing:boolean){processingPhoto.current=processing;setPhotoProcessing(processing);}
  function protectPhotoNavigation(event:React.MouseEvent<HTMLAnchorElement>){
-   if(processingPhoto.current){event.preventDefault();fail(new Error('Wait for the photo to finish processing before leaving this entry.'));}
+   if(processingPhoto.current){event.preventDefault();fail(new Error(photoNavigationMessage));}
  }
  const [backupFile,setBackupFile]=useState<File|null>(null),[backupPassphrase,setBackupPassphrase]=useState('');
  const recovery=useRef(new Map<string,{staffId:string;id:string;box:{iv:string;cipher:string}}>());
  editRef.current=editing;draftRef.current=draft;dirtyRef.current=dirty;vaultRef.current=vault;
  const navigate=(next:View)=>{location.hash=next==='records'?'/field':'/field/'+next;};
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
- useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>setView(viewForHash());window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
+ useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>{
+   if(processingPhoto.current&&viewForHash()!=='new'){
+     history.replaceState(null,'','#/field/new');
+     fail(new Error(photoNavigationMessage));
+     return;
+   }
+   setView(viewForHash());
+ };window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change);},[]);
  useEffect(()=>{document.title=`${view==='new'?'New entry':view==='queue'?'Delivery queue':view==='review'?'Staff review':view==='results'?'Reviewed results':'Records'} | SR&C Field`;if(initial.current){initial.current=false;return;}heading.current?.focus();},[view]);
  // A long sign-in form can leave the newly unlocked workspace scrolled past New entry.
  useEffect(() => {
@@ -139,7 +148,7 @@ export function FieldWorkspace(){
    finally { setBusy(false); }
  }
  function change(entryId: string, next: Draft, automaticLocation = false) {
-   if(!vaultRef.current||editRef.current?.value.id!==entryId||viewForHash()!=='new')return;
+   if(!vaultRef.current||editRef.current?.value.id!==entryId||(viewForHash()!=='new'&&!processingPhoto.current))return;
    setDraft(next);
    // Keep initial GPS in memory until the user edits or explicitly saves this entry.
    if (automaticLocation && !dirtyRef.current && !saveRef.current && editRef.current?.version === 0) return;
@@ -187,6 +196,7 @@ export function FieldWorkspace(){
      }
      vaultRef.current=null;setVault(null);setOptions(null);setRecords([]);setJobs([]);setServerStates({});
      setEditing(null);setDraft(newDraft());setDirty(false);setLoaded(false);setHidden(false);setPassphrase('');
+     if(remoteError||!signOut||!navigator.onLine)setOfferStaffSignIn(false);
      if(remoteError)fail(new Error(remoteError));
      const provider=providerLogoutDestination(destination,location.origin);
      if(provider)window.location.assign(provider);
@@ -315,7 +325,7 @@ export function FieldWorkspace(){
      document.getElementById('main')?.focus();
    }}>Skip to main content</a>
    <header>
-     <a className="brand" href="#/field">SR&amp;C <span>Field notes</span></a>
+     <a className="brand" href="#/field" onClick={protectPhotoNavigation}>SR&amp;C <span>Field notes</span></a>
      <nav className="workspace-links" aria-label="Workspace shortcuts">
        <a href="#/field/review" onClick={protectPhotoNavigation} aria-current={view === 'review' ? 'page' : undefined}>Staff review</a>
        <a href="#/field/results" onClick={protectPhotoNavigation} aria-current={view === 'results' ? 'page' : undefined}>Public results</a>
@@ -340,7 +350,8 @@ export function FieldWorkspace(){
    <p ref={status} tabIndex={-1} role={error?'alert':'status'} aria-live="polite">{error||notice}</p>
  {view==='results'?<PublicResults/>:<>
  {!vault?<section className="field-access">
- {!pending && online && <SecurityPanel onReady={enterStaffWorkspace}/>}
+ {!pending && online && (offerStaffSignIn ? <SecurityPanel onReady={enterStaffWorkspace}/>
+   : <button type="button" onClick={()=>setOfferStaffSignIn(true)}>Sign in to Field</button>)}
  {!online && <p>Offline. Use your device screen lock if you set it up before leaving coverage. Otherwise reconnect to sign in.</p>}
  {!pending && profiles.map(profile =>
    <button key={profile.id} disabled={busy} onClick={()=>void openWithDevice(profile)}>
