@@ -2891,3 +2891,13 @@ Seth confirmed the site needs both public attribution and the staff photo regist
 ## 2026-12-04T03:41:31Z-seth-photo-register-release-approval
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
+
+## 2026-12-04T03:45:43Z-daniel-ivy-startups-release
+
+**Confirmed scope.** Daniel asked Codex to take Ivy’s [Startups handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) through launch. The [integration](#2026-12-04t032743z-daniel-ivy-startups) passed 41 local backend tests, 29 frontend verification groups and all four [PR checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47259970490). GitHub merged it as `651772c0d5cc98e1e7e1209c73793a9f87c3f180`. This follow-up on `daniel/ivy-startups-release-record` updates the [status](status.md#december-4-utc--src-startups-integration) and [handoff](handoffs/2026-12-03-sr-c-startups.md).
+
+**Verified release.** [Run 47260296129](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47260296129) deployed `gh-651772c0d5cc98e1e7e1209c73793a9f87c3f180-47260296129-1` to intex-web in us-west-1. Two consecutive Green checks passed with database and staff readiness. Fresh signed-out Chrome at 390 and 1366 CSS pixels verified navigation, both planned pilots, the possible HER Project label, page width and the business inquiry link.
+
+**Verified publication.** After confirming version zero and the original list, Codex used Daniel’s signed-in Admin session to publish Ivy’s entries once. Reload preserved all six. The anonymous API returned version 1 with two in-progress pilots, three work updates and one possible pilot, without staff source or visibility fields. A fresh [public page](https://solomonriseandcare.1-06.is404.net/#/startups) showed the saved entries and kept HER unconfirmed. Neither pilot was marked running. Stage changes, photo edits and deletion used synthetic local data only. No physical phone test.
+
+**Recovery and follow-up.** Restore the prior healthy Beanstalk version `gh-97eae5d38d3e699b5ba8b0f843c5813afeb7834e-47257661958-1` if needed. Preserve the CMS revisions. No migration or permission change. Ivy or Corey can review the work updates and provide a cleared team photo. The new Trello card remains unsynced.

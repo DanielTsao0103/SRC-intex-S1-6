@@ -1315,7 +1315,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 4 UTC — SR&C Startups integration
 
-[PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Local API and Chrome checks passed. [Handoff and remaining checks](handoffs/2026-12-03-sr-c-startups.md). Hosted release and live first publication require separate verification.
+[PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) and [Admin](https://solomonriseandcare.1-06.is404.net/#/admin/startups). Codex published the original six entries through Daniel’s Admin session. Reload and anonymous readback confirmed version 1. See the [release and rollback](ai-work-log.md#2026-12-04t034543z-daniel-ivy-startups-release) and [staff workflow](handoffs/2026-12-03-sr-c-startups.md).
 
 ## Website photo source tracking under review
 
