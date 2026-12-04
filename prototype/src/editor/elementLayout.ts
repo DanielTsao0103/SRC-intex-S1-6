@@ -211,12 +211,16 @@ export function backdropRules(selector: string, src: string, layouts: ElementLay
     `${selector}[data-band]::before{content:'';position:absolute;inset:-400px -100vmax;z-index:-1;pointer-events:none;${paint}}`
   );
 }
+const decls = (map: Record<string, string>) => Object.entries(map).map(([k, v]) => `${k}:${v}!important`).join(';');
 export function elementRules(selector: string, layouts: ElementLayouts, image?: string): string {
   const rule = (style: ElementLayout | undefined) =>
     style && Object.keys(style).length
-      ? `${selector}[data-band]{${style.fill !== undefined ? `box-shadow:0 0 0 100vmax ${hexColor(style.fill)}!important;` : ''}}${selector}{${Object.entries(elementDeclarations(style))
-          .map(([k, v]) => `${k}:${v}!important`)
-          .join(';')};box-sizing:border-box}`
+      ? `${selector}[data-band]{${style.fill !== undefined ? `box-shadow:0 0 0 100vmax ${hexColor(style.fill)}!important;` : ''}}` +
+        // A band's color and photo already reach the screen edges, so edge to edge never widens its text.
+        `${selector}{${decls(elementDeclarations({ ...style, bleed: 0 }))};box-sizing:border-box}` +
+        (style.bleed === 1
+          ? `${selector}:not([data-band]){${decls(Object.fromEntries(Object.entries(elementDeclarations(style)).filter(([k, v]) => elementDeclarations({ ...style, bleed: 0 })[k] !== v)))}}`
+          : '')
       : '';
   // Merge inherited values before serialization so changing only x never resets y.
   // Auto margins ignore inline boxes, so aligned links and labels become block-level.
