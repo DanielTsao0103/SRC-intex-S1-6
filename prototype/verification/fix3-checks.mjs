@@ -11,6 +11,7 @@ async function check(timezone, instant, expectedDate, uuidAvailable) {
   process.env.TZ = timezone;
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'http://192.168.1.10/#/', runScripts: 'outside-only', pretendToBeVisual: true });
   const w = dom.window, d = w.document;
+  w.matchMedia ??= media => ({ media, matches: false }); // jsdom has no CSS media queries.
   const DateBase = w.Date;
   w.Date = class extends DateBase {
     constructor(...args) { super(...(args.length ? args : [instant])); }

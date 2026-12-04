@@ -7,6 +7,7 @@ const { JSDOM } = createRequire(import.meta.url)('jsdom');
 const asset = readdirSync('prototype/dist/assets').find(name => name.endsWith('.js'));
 const dom = new JSDOM('<div id="root"></div>', { url: 'http://localhost/#/inquiry?type=donor', runScripts: 'outside-only', pretendToBeVisual: true });
 const w = dom.window, d = w.document;
+w.matchMedia ??= media => ({ media, matches: false }); // jsdom has no CSS media queries.
 w.scrollTo = () => {};
 w.HTMLElement.prototype.scrollIntoView = () => {};
 w.fetch = () => { throw Error('Unexpected network request'); };
@@ -28,7 +29,7 @@ await settle();
 try {
   assert.equal(d.getElementById('type').value, 'donor');
   assert.ok(d.querySelector('#range option[value="discuss"]'));
-  await click(button('Fill with sample data'));
+  await click(button('Autofill the entry'));
   assert.equal(d.getElementById('consent').checked, false, 'Sample fill must not grant consent');
   await set('range', 'discuss');
   await click(d.getElementById('consent'));

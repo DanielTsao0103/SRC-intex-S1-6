@@ -115,6 +115,11 @@ try {
   await projectName.fill('Test garden');
   await match(12).click();
   await page.getByText('Only one pillar is assigned to this project.').waitFor();
+  await page.getByRole('button',{name:'Autofill the entry',exact:true}).click();
+  assert.equal(await projectName.inputValue(),'Test garden');
+  assert.equal(await page.locator('#entry-minutes').inputValue(),'45');
+  assert.match(await page.locator('#entry-note').inputValue(),/^\[Demo\]/);
+  assert.equal(uploads,0);
   await context.setOffline(true);
   targetLimit=4;
   await context.setOffline(false);

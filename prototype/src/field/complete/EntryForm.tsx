@@ -1,7 +1,57 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CaptureFields } from '../CaptureFields';
 import { captureLocation, compressPhoto, MAX_PHOTOS } from '../capture';
-import { pillarNames, matchingTargets, draftProblems, newPerson, type Draft, type Options, type Target } from './model';
+import { pillarNames, matchingTargets, draftProblems, newDraft, newPerson, type Draft, type Options, type Target } from './model';
+
+const demoNotes = {
+  visit: '[Demo] Walked through the site and discussed materials for the next visit.',
+  people_served: '[Demo] Group learning session.',
+  business_metrics: '[Demo] Practice monthly business report.',
+  story: '[Demo] A learner described how they practice reading with a friend after class.',
+};
+const demoSources = {
+  people_served: '[Demo] Class register for this session, counting each service once.',
+  business_metrics: '[Demo] Monthly timesheet and cashbook for this workshop only.',
+};
+
+function fillDemoEntry(draft: Draft): Draft {
+  const next = { ...draft, date: draft.date || newDraft().date };
+  const [kind, id, pillar] = draft.target.split(':');
+  const business = draft.entryType === 'business_metrics' || kind === 'business';
+  const demoProject = draft.targetName === 'Demo learning project';
+  if (id === 'new' && (!draft.targetName?.trim() || (business && demoProject))) {
+    const defaultPillar = business ? 'JOB' : 'EDU';
+    next.target = (business ? 'business:new:' : 'project:new:') + (demoProject ? defaultPillar : pillar || defaultPillar);
+    next.targetName = business ? 'Demo workshop' : 'Demo learning project';
+  }
+  if (!next.note || Object.values(demoNotes).includes(next.note)) next.note = demoNotes[draft.entryType];
+  if ((draft.entryType === 'people_served' || draft.entryType === 'business_metrics') &&
+      (!next.source || Object.values(demoSources).includes(next.source))) {
+    next.source = demoSources[draft.entryType];
+  }
+  switch (draft.entryType) {
+    case 'visit':
+      next.minutes ||= '45';
+      break;
+    case 'people_served':
+      next.count ||= '12';
+      break;
+    case 'business_metrics': {
+      const previousMonth = new Date();
+      previousMonth.setUTCDate(0);
+      next.month ||= previousMonth.toISOString().slice(0, 7);
+      next.employees ||= '3';
+      next.paidMinutes ||= '14400';
+      next.volunteerMinutes ||= '360';
+      next.revenue ||= '3200';
+      next.donations ||= '0';
+      next.grants ||= '0';
+      next.basis ||= 'cash_collections';
+      break;
+    }
+  }
+  return next;
+}
 
 function ProjectFields({ draft, options, onChange }: {
   draft: Draft;
@@ -243,6 +293,7 @@ export function EntryForm({
       {/* Autosave must leave the focused control and its selection intact. */}
       <fieldset disabled={busy || processing}>
         <legend>Visit or result</legend>
+        <button type="button" onClick={() => onChange(fillDemoEntry(draft))}>Autofill the entry</button>
         <p>Complete the starred fields to send. You can save a draft at any time.</p>
         <button type="button" className="location-shortcut"
           onClick={() => document.getElementById('entry-location')?.focus()}>

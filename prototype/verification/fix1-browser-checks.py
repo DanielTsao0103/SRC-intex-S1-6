@@ -64,7 +64,7 @@ def main() -> None:
             expect(individual).to_be_focused()
             page.get_by_role("button", name="Preview demo confirmation").click()
             expect(page.locator(".error-summary")).to_be_focused()
-            sample = page.get_by_role("button", name="Fill with sample data")
+            sample = page.get_by_role("button", name="Autofill the entry")
             submit = page.get_by_role("button", name="Preview demo confirmation")
             assert sample.evaluate("el => getComputedStyle(el).backgroundColor") != submit.evaluate("el => getComputedStyle(el).backgroundColor")
             print("PASS D1/D3/D4/D6/DESIGN NOTE: submit-only error focus, heading reset/route focus without ring, notice cleared, quiet sample action")

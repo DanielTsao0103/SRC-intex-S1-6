@@ -1,5 +1,7 @@
 # Project status
 
+**Demo autofill · December 4 UTC · in review.** “Autofill the entry” fills six inquiry types and four Field entry types. Chrome checks confirmed that nothing was sent and Field kept its normal device draft. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+
 **Field bandwidth · December 4 UTC.** The largest live cold transfer including offline setup was 349,225 bytes. Sign-in and public results were readable within 3.406 s. Four private screens using the local release and synthetic data took up to 4.518 s. Physical Android testing with populated records remains open. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 
 **Field Android follow-up · December 4 UTC · deployed.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. AWS release `9eeca6b` passed live checks. Daniel’s physical Android retest remains open. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live). [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).

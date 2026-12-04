@@ -1,5 +1,7 @@
 # Decision register
 
+**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+
 **Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 
 **Confirmed decision · Daniel · December 4 UTC.** Release the five tested Field fixes in [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) through the existing main-to-AWS workflow. The separate [five-minute lock proposal](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains open and this release preserves the current lock behavior. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live).

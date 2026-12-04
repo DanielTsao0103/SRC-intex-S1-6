@@ -3327,3 +3327,11 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 - Shared records: this log, status, decisions and ERD README. Daniel-owned [Trello card](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) updated, reloaded and verified in Done.
 - Supersession / limits: replaces the previous complete-diagram positions/routing. Overview/reference remain supporting earlier-layout exports; DOT/DBML/Mermaid are semantic or earlier-layout sources, routed-layout JSON holds exact new geometry. Snapshot freshness unchanged; no course-upload/PO-acceptance claim, fresh DB access, schema/permission change or app deployment.
 - Next / owner: Daniel can use the revised complete PDF/viewer; refresh the catalog after a later migration. No cleanup work remains.
+
+## 2026-12-04T06:59:22Z-daniel-demo-entry-autofill
+
+**Confirmed decision · Daniel · Codex · codex/demo-entry-autofill.** Add “Autofill the entry” at the top of inquiry and Field entry forms for the demo. Daniel authorized publishing after checks. Keep the rest of the flow intact. [Status](status.md) · [Decisions](decisions.md).
+
+**Verified result · local.** `Inquiry.tsx` and Field’s `complete/EntryForm.tsx` fill synthetic examples using the existing state and draft handlers. The sample email cannot receive a receipt. Normal submission and queue actions still create real records. In the connected build with local fixtures, Chrome passed all six inquiry types at 320 and 1280 px and all four Field types at 320 px. Tested keyboard activation, preserved edits, linked project, explicit consent, blocked queue without GPS, device autosave and draft reopen. No submissions or uploads. Updated the related browser and DOM checks in `prototype/verification`. The [existing main failure](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47285096244) came from jsdom lacking matchMedia. Test fixtures supply that browser API without changing homepage code.
+
+**Next · Codex.** Verify CI and the AWS release, then record version, readiness and rollback. No migration or permission changes. No physical phone test or live data entry.
