@@ -3205,3 +3205,13 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified result · Daniel Tsao / Codex · daniel/website-kpi-release-record.** Completed the [requested main and AWS release](#2026-12-04t055458z-daniel-homepage-numbers-release). [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) merged as `c2383d3`. [AWS run 47277867063](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277867063) passed all five jobs. Updated the [staff procedure and release receipt](handoffs/2026-12-03-report-impact.md#homepage-numbers-release), [status](status.md#december-4-utc--website-kpi-controls) and [decision](decisions.md#december-4-utc--website-kpi-controls).
 
 **Evidence and limits.** The live homepage and signed-in Admin agreed on 977, 450+ and 110. All six related previews worked. Kept the public figures intact by testing publication and restoration locally. Two requests timed out during rotation. The final build matched the package and passed consecutive Green checks. Daniel can publish future approved changes in Website numbers.
+
+## 2026-12-04T06:30:00Z-ivy-logo-transparent-swap
+
+**Confirmed request.** Ivy sent a version of the hibiscus logo on a white page and asked for the outer white to be removed with the white SR&C letters kept, then used in place of the current one. Claude (Sonnet 5.5, Claude Code) made the change on `ivy/mobile-header-space`.
+
+**Change.** `prototype/public/brand/src-logo.png` is replaced by her artwork with the outside background made transparent, trimmed, 512 px square and reduced to 26 KB (was 83 KB). It is the hero logo icon and the default header symbol. The uploaded header and footer logos in the database are unchanged and still go through the white fill from [the earlier entry](#2026-12-04t060000z-ivy-logo-fill).
+
+**Verified locally.** The result was rendered over navy and over light blue and showed no white fringe. Build run before commit. Not yet checked on the live site.
+
+**Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.
