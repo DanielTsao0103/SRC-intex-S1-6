@@ -3534,3 +3534,7 @@ CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deploym
 - Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
 - Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
 - Added the site's section blue (#D3E3F7) to the editor color swatches so recolored bands can match the existing ones.
+
+## ivy-editor-all-sr-c-photos
+- Added the remaining 32 photos from "Solomon Rises materials to share with students" to the editor image library (credit "Photo courtesy of SR&C", resized WebP in prototype/public/images). Their hashes were added to the blanket-permission list in deploy/beanstalk/photo-reviews.mjs, the same way as the earlier SR&C photos, per Ivy's statement that all of these are approved. Nine photos already in the library were skipped.
+- Verified in the demo editor: 47 photos in the Add picker, none broken. Not verified against the real database or hosted editor.
