@@ -4,7 +4,7 @@
 
 **December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
 
-**December 3 Mountain time · [Donor receipt intake](handoffs/2026-12-03-donor-receipt-intake.md).** Local PostgreSQL, frontend and independent QA passed. The private form saves one unverified gift report and refreshes triage. U.S. prompts support review. Other jurisdictions and legal issuer status require finance review. No migration or automatic tax receipt. [Work log](ai-work-log.md#2026-12-04t022820z-daniel-donor-receipt-intake).
+**December 3 Mountain time · [Donor receipt intake](handoffs/2026-12-03-donor-receipt-intake.md).** [PR #108](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/108) deployed to AWS at `0c4b2f2`. All six live form paths passed at 390 and 1366 px. Private submission, email and AI checks used synthetic fixtures. The private form saves one unverified gift report and refreshes triage. U.S. prompts support review. Other jurisdictions and legal issuer status require finance review. No migration or automatic tax receipt. [Work log](ai-work-log.md#2026-12-04t024925z-daniel-donor-receipt-release).
 
 **December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
 
