@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 Mountain time · Mobile QA without deployment
+
+**Confirmed direction from Daniel.** QA and fix the mobile public site, especially the animated Home logo overlapping the dropdown; his correction excludes deployment. **Implementation choice:** raise the open menu's stacking context, retain closed-menu animation, and keep short-screen menu items scrollable without shrinking. Browser checks passed locally; review and release are separate. [Evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 4 UTC · Website photo reuse
 
 **Confirmed decision.** Daniel confirmed SR&C consent for sitewide reuse of the existing supplied website photos. This supersedes draft-only treatment of those photos and the automatic landscape replacement option. New uploads retain their approval rules. A withdrawn file stays unavailable. Header controls belong to the edited page and a move between pages edits two drafts, each with its own publication. [Evidence](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).

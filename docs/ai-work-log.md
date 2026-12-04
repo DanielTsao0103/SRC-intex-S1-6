@@ -3006,3 +3006,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Live checks.** Chrome at 320, 390, 768, 900, 1050, 1366 and 1440 CSS pixels showed a clear title below the navigation and no horizontal overflow. The published API returned six records at version 1. Both numbered pilots, three updates and the unconfirmed HER Project appeared. Keyboard activation of the closing link opened the business inquiry form. No inquiry was sent. Mobile Lighthouse scored 100 for accessibility with 676 KiB transferred. Physical phone, screen reader and slow 3G testing remain unverified.
 
 **Rollback.** No migration or production content change. If a rollback is needed, Daniel should check for later deployments before redeploying the previous version `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` and repeating the readiness and visitor checks.
+
+
+## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
+
+**Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
+
+**Verified result.** The body-portaled logo at layer 40 covered the dropdown inside header layer 20. The fix raises only the open header, uses its measured menu height and prevents shrinking menu items. The unchanged live site fails the behavioral regression on a covered Accountability link. The revised local site passed all 29 frontend suites and production builds, 16 Chromium/WebKit viewport combinations at four scroll positions, and 40 public-route/browser/width checks. No production writes. [QA, sources, commands and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Affected files and current documents.** `prototype/src/styles/cirro.css`, `prototype/verification/mobile-navigation.py`, this log, [status](status.md), [decisions](decisions.md), AGENTS lessons and the linked handoff. Evidence came from current source and read-only published AWS content. Physical phones, screen readers, full WCAG and slow-3G testing remain outside this pass. No original requirement changed.
+
+**Remaining work/owner.** Daniel/team review the PR before a separately authorized release. A merge would trigger AWS deployment, so no merge or deployment was performed. Automatic approval review blocked the private Trello board as unrelated to this QA request; ownership and save could not be verified. The exact pending update is saved in the handoff and remains unsynced.

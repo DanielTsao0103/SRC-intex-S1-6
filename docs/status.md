@@ -1,5 +1,9 @@
 # Project status
 
+## December 3 Mountain time · Mobile homepage navigation
+
+**Verified locally; release pending.** The animated Home logo covered the dropdown. The review branch raises the open menu above it and preserves scrollable full-size items on short screens. Both Chromium and WebKit passed eight viewports and four scroll positions; ten public routes passed at 320/390 px in both engines. All 29 frontend suites passed. Daniel excluded deployment. Trello access was rejected by automatic approval review and its pending update is unsynced. [QA and exact writeback](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 4 UTC · Website editor controls
 
 **Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. [Released to intex-web](ai-work-log.md#2026-12-04t032754z-daniel-editor-controls-release) via PR #111. Public checks passed in Chromium and WebKit at desktop and phone widths. Staff edits were tested with a disposable database.

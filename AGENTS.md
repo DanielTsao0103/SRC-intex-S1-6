@@ -52,6 +52,8 @@ This fast path does not approve new requirements or implementation, or cover app
 
 ## Corrections & Lessons Learned
 
+- 2026-12-03 - A body-portaled animated logo can paint above a dropdown even when that dropdown has a high local z-index. Test the open menu against the actual portal, cookie notice and short viewports; keep menu links from shrinking inside its scroll container.
+
 - 2026-11-30 — Daniel confirmed the public name is **SR&C** (Solomon Rise and Care Association). Use this name in UI, project prose and future context. Keep existing repository URLs and technical path names stable.
 - 2026-11-30 — All website photography must depict verified locations in the Solomon Islands; generic tropical scenery is not sufficient. Record photographer, location, source and license.
 - 2026-11-30 — This local redesign should closely reproduce Cirro’s existing layout, typography, palette and motion first. Later color changes are deferred. Inspect its actual DOM/CSS and published source instead of loosely interpreting screenshots. Do not push this work yet.
