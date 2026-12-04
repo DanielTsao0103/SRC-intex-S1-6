@@ -37,7 +37,7 @@ export function useSelectionTools({ section, selected, protectedContent, enabled
   const [clipboard, setClipboard] = useState<Clipboard>();
   const ids = selected.map(item => item.id);
   const grouped = !!section.groups?.some(group => group.length === ids.length && group.every(id => ids.includes(id)));
-  const canRemove = ids.length > 0 && ids.every(id => section.elements?.[id]?.copy);
+  const canRemove = ids.length > 0 && ids.every(id => section.elements?.[id]?.copy || id.startsWith('auto-'));
   const items = protectedContent ? [] : selected.map(item => duplicateValue(section, item));
   const canCopy = items.length > 0 && items.every(item => !!item);
   const style = appearance(section.elements?.[ids[0]]);
@@ -90,11 +90,14 @@ export function useSelectionTools({ section, selected, protectedContent, enabled
   function removeCopies() {
     if (!enabled || !canRemove || protectedContent) return;
     const elements = { ...section.elements };
-    ids.forEach(id => delete elements[id]);
+    ids.forEach(id => {
+      if (elements[id]?.copy) delete elements[id];
+      else elements[id] = { ...elements[id], hidden: true };
+    });
     const groups = withoutMembers(section.groups, ids);
     update({ elements: Object.keys(elements).length ? elements : undefined, groups: groups.length ? groups : undefined });
     choose([]);
-    notify('Removed copies. Undo restores them.');
+    notify('Removed. Undo restores it.');
   }
 
   useEffect(() => {
@@ -151,7 +154,7 @@ export function useSelectionTools({ section, selected, protectedContent, enabled
           {canCopy && <button type="button" onClick={() => paste(source)}>Duplicate selection</button>}
           {canPaste && <button type="button" onClick={() => paste(clipboard!)}>Paste</button>}
           {canApply && <button type="button" onClick={pasteStyle}>Paste style & motion</button>}
-          {removable && <button type="button" onClick={removeCopies}>Remove copies</button>}
+          {removable && <button type="button" onClick={removeCopies}>Delete selection</button>}
         </div>
         <p className="editor-hint">Text and links paste at the end of the section. Use Ctrl or ⌘ with C, V or D. Add Shift to V to paste style and motion only.</p>
       </details>}

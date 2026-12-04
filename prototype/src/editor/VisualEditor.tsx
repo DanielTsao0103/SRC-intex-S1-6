@@ -574,8 +574,40 @@ function EditorCanvas() {
     }
     // A first drag can begin in a different section before React has
     // committed its selection. Write to the original pointer target.
+    // Items placed by percentage keep their meaning on every screen: a drag becomes a percent of the section.
+    const frame = previewDocument()?.querySelector<HTMLElement>(`[data-section-id="${sectionId}"]`)?.getBoundingClientRect();
+    for (const [id, move] of Object.entries(patches)) {
+      const start = effectiveLayout(row.elements?.[id]?.layout, bp);
+      if (!frame?.width || !frame.height || (start.anchorX === undefined && start.anchorY === undefined)) continue;
+      const next = { ...move };
+      if (move.x !== undefined && start.anchorX !== undefined) {
+        next.anchorX = bounded('anchorX', start.anchorX + ((move.x - (start.x ?? 0)) / frame.width) * 100);
+        next.x = start.x ?? 0;
+      }
+      if (move.y !== undefined && start.anchorY !== undefined) {
+        next.anchorY = bounded('anchorY', start.anchorY + ((move.y - (start.y ?? 0)) / frame.height) * 100);
+        next.y = start.y ?? 0;
+      }
+      patches[id] = next;
+    }
     update({ elements: applyPositions(row, bp, patches) }, sectionId);
     setNotice('Position and size updated in draft. Undo is available.');
+  }
+  /** Adds an item on top of any unprotected section, positioned by percentage so it scales with the screen. */
+  function addPlaced(sectionId: string, value: ElementValue, at = { x: 50, y: 50 }) {
+    const row = page.draft.sections.find(item => item.id === sectionId);
+    if (!editable || !row || protectedSource(row)) return;
+    if (Object.keys(row.elements ?? {}).length >= 100) { setNotice('This section is full. Try a different section.'); return; }
+    const id = 'copy-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    const layout = { desktop: { anchorX: bounded('anchorX', at.x), anchorY: bounded('anchorY', at.y), ...(value.copy === 'image' ? { width: 420 } : {}) } };
+    update({ elements: { ...row.elements, [id]: { ...value, layout } } }, sectionId);
+    if (sectionId !== selected.id) { setSelectedId(sectionId); setElement(null); }
+    else requestAnimationFrame(() => chooseItems(sectionId, [{ id, text: '', kind: value.copy === 'image' ? 'decoration' : 'text' }]));
+    setNotice('Added on top of the section and centered on it. Drag it anywhere, it keeps its place when the window gets smaller. Undo removes it.');
+  }
+  function dropPhoto(sectionId: string, photoId: string, x: number, y: number) {
+    const photo = media.find(item => item.id === photoId);
+    if (photo) addPlaced(sectionId, { copy: 'image', image: photo.id, text: photo.alt }, { x, y });
   }
   const history = (direction: 'undo' | 'redo') => {
     if (!editable || inline) return;
@@ -1182,6 +1214,7 @@ function EditorCanvas() {
                   changeHeader({ ...value, layout: { ...value?.layout, [breakpointFor(width)]: order } });
                 } },
                 toggleElement,
+                dropPhoto,
                 selectElement: (id, item) => selectMany(id, [item], false, !item.screenReaderOnly),
                 editText,
               }}
@@ -1283,9 +1316,9 @@ function EditorCanvas() {
               </select>
             </label>
           )}
-          {!element && editable && inspect && !inline && !selected.hidden && !protectedSource(selected) && (
-            <AddToSection section={selected} disabled={!editable} update={update} notify={setNotice}
-              select={(id, kind) => chooseItems(selected.id, [{ id, text: '', kind }])} />
+          {editable && inspect && !inline && (
+            <AddToSection sections={page.draft.sections.filter(row => !protectedSource(row) && !row.hidden).map(row => ({ id: row.id, name: row.name }))}
+              current={selected.id} disabled={!editable} add={addPlaced} />
           )}
           {!element && Object.entries(selected.elements ?? {}).map(([id, item]) => item.hidden && !id.startsWith('auto-') &&
             <button key={id} className="button-secondary" disabled={!editable}
@@ -1394,6 +1427,25 @@ function EditorCanvas() {
                 {selectionIds.length === 1 && !!element.href && <MoveLink key={element.id} targets={targets}
                   disabled={!editable} move={moveButton} text={element.text} href={element.href} />}
               </>}
+              {(element.id.startsWith('auto-') || !!override?.copy) && !protectedSource(selected) && (
+                <button type="button" className={override?.hidden ? 'button-secondary' : 'button-danger'} disabled={!editable}
+                  onClick={() => {
+                    if (override?.copy) {
+                      const elements = { ...selected.elements };
+                      delete elements[element.id];
+                      update({ elements: Object.keys(elements).length ? elements : undefined });
+                      setElement(null);
+                      setNotice('Deleted. Undo brings it back.');
+                    } else if (override?.hidden) {
+                      setOverride(element.id, (({ hidden: _hidden, ...rest }) => rest)(override));
+                    } else {
+                      setOverride(element.id, { ...override, hidden: true });
+                      setNotice('Removed from the page. Select it in Layers and choose Show this element to bring it back, or press Undo.');
+                    }
+                  }}>
+                  {override?.hidden ? 'Show this element' : 'Delete this element'}
+                </button>
+              )}
               <ElementInspector
                 key={[pageId, selected.id, element.id, breakpointFor(width)].join('/')}
                 element={element}
@@ -1435,14 +1487,6 @@ function EditorCanvas() {
                     {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
                   </select>
                 </label>
-              )}
-              {element.id.startsWith('auto-') && !protectedSource(selected) && (
-                <button className="button-secondary" disabled={!editable}
-                  onClick={() => setOverride(element.id, override?.hidden
-                    ? (({ hidden: _hidden, ...rest }) => rest)(override)
-                    : { ...override, hidden: true })}>
-                  {override?.hidden ? 'Show this element' : 'Hide this element'}
-                </button>
               )}
               <button
                 className="button-secondary"

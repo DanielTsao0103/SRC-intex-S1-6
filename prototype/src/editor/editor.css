@@ -278,3 +278,10 @@
 .staff-site .picture-upload label.upload-file { cursor:pointer; text-align:center; padding:10px; background:#e9f2ff; color:#11488c; border:1px solid #9cbadf; border-radius:8px; }
 .staff-site .upload-file:focus-within { outline:2px solid #0050b9; outline-offset:2px; }
 .staff-site .picture-upload .upload-file input[type=file] { width:1px; height:1px; min-height:0; padding:0; border:0; }
+.add-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:210px;overflow:auto;margin:8px 0}
+.add-photo-grid .add-photo{display:grid;gap:3px;padding:3px;border:2px solid transparent;border-radius:8px;background:#f4f8fd;cursor:grab;min-height:0;font-size:10px;text-align:center}
+.add-photo-grid .add-photo[aria-selected="true"]{border-color:#0150b9}
+.add-photo-grid .add-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;display:block}
+.add-photo-grid .add-photo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.add-to-section > button{display:block;margin-top:10px}.add-to-section > small{display:block;margin-top:8px}
+.add-photo-grid .add-photo span{color:#33445c}

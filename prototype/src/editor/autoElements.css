@@ -1,3 +1,4 @@
 /* Elements found automatically. Hidden ones disappear for visitors and fade in the editor. */
 [data-auto][hidden] { display: none !important; }
-[data-auto][data-auto-hidden] { opacity: .35 !important; outline: 2px dashed #8aa4c8; outline-offset: 2px; }
+[data-auto][data-auto-hidden] { opacity: .12 !important; pointer-events: none; }
+[data-auto][data-auto-hidden][data-element-selected] { opacity: .4 !important; outline: 2px dashed #8aa4c8; outline-offset: 2px; pointer-events: auto; }

@@ -1,47 +1,75 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { numberFields, historicalLabels, programLabels } from '../data/siteNumbers';
-import { media, safeHref, trackerMetrics, type ElementValue, type SectionData } from './model';
+import { media, safeHref, trackerMetrics, type ElementValue } from './model';
 
 type Kind = 'text' | 'link' | 'image' | 'box' | 'tracker';
 const names: Record<Kind, string> = { text: 'Text', link: 'Button', image: 'Picture', box: 'Shape', tracker: 'Data tracker' };
 const metricName = (key: string): string => (historicalLabels as Record<string, string>)[key] ?? (programLabels as Record<string, string>)[key]
   ?? (numberFields as unknown as Record<string, readonly [string]>)[key]?.[0] ?? key;
+const src = (id: string) => (import.meta.env?.BASE_URL ?? '/') + 'images/' + id + '.webp';
 
-/** Adds a new item to any existing section. It lands at the end of the section, where it can be dragged anywhere. */
-export function AddToSection({ section, disabled, update, notify, select }: {
-  section: SectionData; disabled: boolean;
-  update: (patch: Partial<SectionData>) => void; notify: (message: string) => void;
-  select: (id: string, kind: 'text' | 'decoration') => void;
+/**
+ * Adds an item on top of any section on the page. Pictures can also be dragged straight onto the page.
+ * Items are placed by percentage of the section, so they keep their place at every window size.
+ */
+export function AddToSection({ sections, current, disabled, add }: {
+  sections: { id: string; name: string }[]; current: string; disabled: boolean;
+  add: (sectionId: string, value: ElementValue) => void;
 }) {
-  const [kind, setKind] = useState<Kind>('text');
+  const [kind, setKind] = useState<Kind>('image');
+  const [target, setTarget] = useState(current);
   const [text, setText] = useState('');
   const [href, setHref] = useState('#/contact');
   const [photo, setPhoto] = useState(media.find(item => item.id === 'group-house')?.id ?? media[0].id);
   const [metric, setMetric] = useState<string>('wash_stations');
-  const full = Object.keys(section.elements ?? {}).length >= 100;
-  function add() {
-    const id = 'copy-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
-    const value: ElementValue =
+  // Following the selected section is the natural default, and the menu can still override it.
+  useEffect(() => { if (sections.some(item => item.id === current)) setTarget(current); }, [current, sections]);
+  const where = sections.some(item => item.id === target) ? target : sections[0]?.id;
+  function submit() {
+    if (!where) return;
+    if (kind === 'link' && !safeHref(href)) return;
+    add(where,
       kind === 'text' ? { copy: 'text', text: text.trim() || 'New text. Double-click to edit.' }
       : kind === 'link' ? { copy: 'link', text: text.trim() || 'New button', href }
       : kind === 'image' ? { copy: 'image', image: photo, text: media.find(item => item.id === photo)?.alt ?? 'Photo' }
       : kind === 'tracker' ? { copy: 'tracker', metric, text: text.trim() || metricName(metric) }
-      : { copy: 'box', text: text.trim() };
-    if (kind === 'link' && !safeHref(href)) { notify('Use a page address starting with #/ or a full https:// link.'); return; }
-    update({ elements: { ...section.elements, [id]: value } });
+      : { copy: 'box', text: text.trim() });
     setText('');
-    notify(`${names[kind]} added at the end of this section. Drag it where you want it, then use Appearance to restyle it. Undo removes it.`);
-    requestAnimationFrame(() => select(id, kind === 'image' ? 'decoration' : 'text'));
   }
   return (
-    <details className="builder-details add-to-section">
-      <summary>Add to this section</summary>
+    <details className="builder-details add-to-section" open>
+      <summary>Add to the page</summary>
+      <label className="editor-field">Put it on
+        <select value={where} disabled={disabled} onChange={event => setTarget(event.target.value)}>
+          {sections.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+      </label>
       <div className="arrange-buttons" role="group" aria-label="What to add">
         {(Object.keys(names) as Kind[]).map(item => (
           <button key={item} type="button" aria-pressed={kind === item} disabled={disabled}
             className={kind === item ? '' : 'button-secondary'} onClick={() => setKind(item)}>{names[item]}</button>
         ))}
       </div>
+      {kind === 'image' && (
+        <>
+          <p className="editor-hint">Drag a photo onto the page, or pick one and press Add. It lands where you drop it.</p>
+          <div className="add-photo-grid" role="listbox" aria-label="SR&C photos">
+            {media.map(item => (
+              <button key={item.id} type="button" role="option" aria-selected={photo === item.id} disabled={disabled}
+                className="add-photo" draggable={!disabled} title={item.name}
+                onClick={() => setPhoto(item.id)}
+                onDragStart={event => {
+                  event.dataTransfer.setData('text/x-src-photo', item.id);
+                  event.dataTransfer.effectAllowed = 'copy';
+                  setPhoto(item.id);
+                }}>
+                <img src={src(item.id)} alt="" draggable={false} />
+                <span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {kind === 'tracker' && (
         <label className="editor-field">Live figure
           <select value={metric} disabled={disabled} onChange={event => setMetric(event.target.value)}>
@@ -61,16 +89,8 @@ export function AddToSection({ section, disabled, update, notify, select }: {
           <input value={href} disabled={disabled} onChange={event => setHref(event.target.value)} />
         </label>
       )}
-      {kind === 'image' && (
-        <label className="editor-field">SR&amp;C photo
-          <select value={photo} disabled={disabled} onChange={event => setPhoto(event.target.value)}>
-            {media.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
-          </select>
-          <small>Only the approved photo library. Upload new photos from Image library.</small>
-        </label>
-      )}
-      <button type="button" disabled={disabled || full} onClick={add}>Add {kind === 'tracker' ? 'tracker' : names[kind].toLowerCase()}</button>
-      {kind === 'box' && <small>A colored shape. Pick its fill, corner radius and size below after adding.</small>}
+      <button type="button" disabled={disabled || !where} onClick={submit}>Add {kind === 'tracker' ? 'tracker' : names[kind].toLowerCase()}</button>
+      <small>Approved SR&amp;C photos only. Placed by percentage, so it stays put when the window gets smaller.</small>
     </details>
   );
 }

@@ -11,6 +11,10 @@ const box: Measurement[] = [
   ['width', 'Width'],
   ['height', 'Height'],
 ];
+const placed: Measurement[] = [
+  ['anchorX', 'Across section (%)'],
+  ['anchorY', 'Down section (%)'],
+];
 const spacing: Measurement[] = [
   ['paddingX', 'Side padding'],
   ['paddingY', 'Vertical padding'],
@@ -68,6 +72,7 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
           Size & position <span>{breakpoint}</span>
         </legend>
         <div className="geometry-grid">
+          {(layout.anchorX !== undefined || layout.anchorY !== undefined) && placed.map(measure)}
           {box.map(measure)}
           {spacing.map(measure)}
         </div>
@@ -90,6 +95,12 @@ export function ElementInspector({ element, value, breakpoint, readOnly, change 
             </button>
           ))}
         </div>
+        {(layout.anchorX !== undefined || layout.anchorY !== undefined) && (
+          <button type="button" className="button-secondary" disabled={readOnly}
+            onClick={() => update({ ...own, anchorX: 50 })}>
+            Center across the section
+          </button>
+        )}
         <button
           className="button-secondary"
           disabled={readOnly || !Object.keys(own).length}

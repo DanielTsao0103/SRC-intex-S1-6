@@ -3497,3 +3497,12 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 ## 2026-12-04t160344z-seth-labeled-accountability
 
 **Seth Sherman · Codex · 2026-12-04T16:03:44Z · `codex/impact-accountability-data`.** Confirmed request to populate the live Impact accountability section with clearly labeled course data. The implementation uses one section note, places context inside downloaded files, and keeps sample files apart from regular approved documents. The owner runbook calls for an independent active administrator reviewer and a separate one-time transaction through private access. See [Database runbook](../ops/database/README.md#labeled-course-accountability-records). Live rollout and readback will be recorded once verified.
+
+
+## 2026-12-04T16:14:55Z-ivy-editor-placed-items-and-delete
+
+- Requester / owner / AI tool: Ivy / Ivy / Claude; pushed to main on her standing "push when ready".
+- Request: drag photos onto the page, choose which section receives an added item, keep items centered at every window size, use the brand sheet colors, and delete sections that cannot currently be removed (Historical program figures).
+- Implemented (follows [ivy-editor-everything-editable](#ivy-editor-everything-editable)): added items are placed on top of a chosen section by percentage (`anchorX`/`anchorY`), so they scale with the section and a centered item stays centered; dragging converts to percent. Approved photos can be dragged from the Add panel onto any section. Swatches now match the brand sheet (#0150B9, #F5C816, #0F2547, white, plus site tints). "Delete this element" hides any auto-detected element (works in the live data box) and removes added items; Delete key does the same.
+- Limits: elements that were already on the page keep pixel offsets when dragged, so for those use Position Left/Center/Right to keep them centered on every screen. Dragging a photo file from the computer is not supported; only approved library photos (consent check is server side).
+- Verification: tsc clean; offline demo editor: real mouse drag of a library photo onto a section, anchor stayed at the same percent across desktop, tablet and mobile previews, centered button stayed centered, delete hid the element in editor and preview. Not verified on the hosted editor or real devices.

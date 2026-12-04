@@ -13,9 +13,11 @@ export function CopiedElements({ section }: { section: SectionData }) {
   const numbers = useSiteNumbers() as unknown as Record<string, number | undefined>;
   const copies = Object.entries(section.elements ?? {}).filter(([, value]) => value.copy);
   if (!copies.length) return null;
-  return (
-    <div className="cms-copies">
-      {copies.map(([id, value]) => {
+  const placed = (value: { layout?: Record<string, { anchorX?: number; anchorY?: number }> }) =>
+    Object.values(value.layout ?? {}).some(layout => layout.anchorX !== undefined || layout.anchorY !== undefined);
+  const flow = copies.filter(([, value]) => !placed(value));
+  const overlay = copies.filter(([, value]) => placed(value));
+  const render = (list: typeof copies) => list.map(([id, value]) => {
         const props = { 'data-edit-id': id, 'data-edit-kind': 'text' };
         if (value.copy === 'image') {
           const asset = resolve(value.image);
@@ -36,7 +38,11 @@ export function CopiedElements({ section }: { section: SectionData }) {
         return value.copy === 'link'
           ? <a key={id} {...props} href={value.href}>{value.text}</a>
           : <p key={id} {...props}>{value.text}</p>;
-      })}
-    </div>
+  });
+  return (
+    <>
+      {flow.length > 0 && <div className="cms-copies">{render(flow)}</div>}
+      {overlay.length > 0 && <div className="cms-overlay">{render(overlay)}</div>}
+    </>
   );
 }

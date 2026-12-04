@@ -6,11 +6,12 @@ export const useAdvanced = (): boolean => useContext(EditorModeContext).advanced
 
 /** The site's own colors, so editors can change things without typing codes. */
 export const brandPalette = [
-  { name: 'Navy', value: 0x0a1c33 },
-  { name: 'Blue', value: 0x0050b9 },
+  { name: 'SR&C Blue', value: 0x0150b9 },
+  { name: 'Sun Yellow', value: 0xf5c816 },
+  { name: 'Deep Navy', value: 0x0f2547 },
+  { name: 'White', value: 0xffffff },
   { name: 'Light blue', value: 0x59aeea },
   { name: 'Pale blue', value: 0xe4f0ff },
   { name: 'Sand', value: 0xfbf0dd },
-  { name: 'White', value: 0xffffff },
   { name: 'Black', value: 0x000000 },
 ] as const;

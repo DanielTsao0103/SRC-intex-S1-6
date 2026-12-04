@@ -19,6 +19,7 @@ export interface EditingPreview {
   headerTools?: import('./HeaderActions').HeaderTools;
   activateElement?: (section: string, item: ElementSelection) => void;
   marquee?: boolean;
+  dropPhoto?: (sectionId: string, photoId: string, x: number, y: number) => void;
   selectionIds?: string[];
   selectMany?: (section: string, items: ElementSelection[], additive: boolean) => void;
   toggleElement?: (section: string, element: ElementSelection) => void;
@@ -171,7 +172,9 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
    return observeElements(node, publish);
  }, [editing?.selected, editing?.page, editing?.catalog, doc]);
  const originals=Children.toArray(children),builtins=Object.fromEntries((slots[page]||['hero']).map((slot,i)=>[slot,originals[i]]));
- return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-box-select={editing?.inspect && editing.marquee || undefined} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
+ return <>{doc.sections.filter(s=>!s.hidden).map(section=>{const selector=`[data-page-id="${pageId}"][data-section-id="${section.id}"]`;const style=section.responsive;const staticPage=!['home','donor','volunteer','generic'].includes(doc.template||page);return <SectionContext.Provider key={section.id} value={displayedSection(section)}><div ref={node=>{if(node)nodes.current.set(section.id,node);else nodes.current.delete(section.id);}} className={`cms-section cms-tone-${section.theme} cms-space-${section.spacing}`} data-page-id={pageId} data-section-id={section.id} data-box-select={editing?.inspect && editing.marquee || undefined} data-overlay={Object.values(section.elements??{}).some(v=>v.copy&&Object.values(v.layout??{}).some(l=>l.anchorX!==undefined||l.anchorY!==undefined))||undefined} data-selected={editing?.inspect&&editing.selected===section.id?true:undefined}
+ onDragOver={editing?.inspect&&editing.dropPhoto?event=>{if(Array.from(event.dataTransfer.types).includes('text/x-src-photo')){event.preventDefault();event.dataTransfer.dropEffect='copy';}}:undefined}
+ onDrop={editing?.inspect&&editing.dropPhoto?event=>{const photo=event.dataTransfer.getData('text/x-src-photo');if(!photo)return;event.preventDefault();event.stopPropagation();const r=event.currentTarget.getBoundingClientRect();editing.dropPhoto!(section.id,photo,Math.round(((event.clientX-r.left)/r.width)*1000)/10,Math.round(((event.clientY-r.top)/r.height)*1000)/10);}:undefined}
  onPointerDownCapture={editing?.inspect?event=>{
    // Touch swipes scroll the page. A tap selects, and a dedicated handle moves.
    if (marquee.start(event, event.target as Element) || event.shiftKey || event.pointerType === 'touch') return;

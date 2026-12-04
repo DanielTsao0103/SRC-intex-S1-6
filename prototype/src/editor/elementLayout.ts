@@ -26,6 +26,9 @@ export interface ElementLayout {
   focalX?: number;
   focalY?: number;
   zoom?: number;
+  /** Percent across and down the section. Scales with the section, so a centered item stays centered. */
+  anchorX?: number;
+  anchorY?: number;
 }
 export type ElementLayouts = Partial<Record<Breakpoint, ElementLayout>>;
 export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]> = {
@@ -51,6 +54,8 @@ export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]
   focalX: [0, 100],
   focalY: [0, 100],
   zoom: [100, 300],
+  anchorX: [0, 100],
+  anchorY: [0, 100],
 };
 // Colors are packed RGB integers. Documents contain no raw CSS declarations.
 const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign', 'blockAlign', 'font']);
@@ -149,6 +154,15 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
   if (style.paddingY !== undefined) result['padding-block'] = style.paddingY + 'px';
   // Changing a color or moving text must not remove its natural line wrap.
   if (style.width !== undefined) result['max-width'] = 'none';
+  if (style.anchorX !== undefined || style.anchorY !== undefined) {
+    // Placed by percentage inside its section, then nudged by any pixel offset.
+    result.position = 'absolute';
+    result.left = (style.anchorX ?? 50) + '%';
+    result.top = (style.anchorY ?? 50) + '%';
+    result.margin = '0';
+    result['max-width'] = '96%';
+    result.translate = 'calc(-50% + var(--element-x,0px)) calc(-50% + var(--element-y,0px))';
+  }
   return result;
 }
 export function elementRules(selector: string, layouts: ElementLayouts): string {
