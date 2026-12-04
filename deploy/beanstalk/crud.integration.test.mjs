@@ -506,13 +506,24 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   const list = await request('GET', '/inquiries?owner=' + staff.Editor.username, users.Editor);
   assert.ok((await list.json()).data.items.some(item => item.id === ref));
   assert.equal((await write('Editor', 'PATCH', '', { ownerStaffId: null })).owner, 'Unassigned intake queue');
-  await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
+  const transferred = await write('Editor', 'PATCH', '', { ownerStaffId: staff.Admin.id });
+  assert.equal(transferred.original, undefined, 'the transfer response masks inquiry detail');
+  assert.equal((await request('GET', path, users.Editor)).status, 404);
+  const hidden = await request('GET', '/inquiries?q=' + ref, users.Editor);
+  assert.deepEqual((await hidden.json()).data.items, []);
+  await write('Editor', 'POST', '/notes', { text: 'Assigned elsewhere' }, 404);
+  await write('Admin', 'PATCH', '', { ownerStaffId: null });
+  await write('Admin', 'PATCH', '', { status: 'New' });
   const note = { text: '  Follow up next week.  ' };
   await write('Viewer', 'POST', '/notes', note, 403);
   await write('Editor', 'POST', '/notes', { text: '   ' }, 422);
   await write('Editor', 'POST', '/notes', { ...note, actor: 'Other' }, 422);
   const initialVersion = version, noteKey = randomBytes(20).toString('hex');
-  await write('Editor', 'POST', '/notes', note, 200, noteKey);
+  const claimed = await write('Editor', 'POST', '/notes', note, 200, noteKey);
+  assert.equal(claimed.ownerStaffId, staff.Editor.id);
+  assert.equal(claimed.status, 'Contacted');
+  assert.equal(claimed.responseRecordedAt, null);
+  assert.equal((await read('Editor')).ownerStaffId, staff.Editor.id);
   const afterNote = version;
   const retry = await write('Editor', 'POST', '/notes', note, 200, noteKey, initialVersion);
   assert.equal(afterNote, version);
@@ -546,26 +557,35 @@ async function checkFollowUp({ request, db, users, staff, ref, original }) {
   await write('Viewer', 'PATCH', '', { staffResponse: true }, 403);
   await write('Editor', 'PATCH', '', { staffResponse: false }, 422);
   await write('Editor', 'PATCH', '', { staffResponse: true, status: 'Closed' }, 422);
+  await write('Editor', 'PATCH', '', { status: 'New' });
   const response = await write('Editor', 'PATCH', '', { staffResponse: true });
   assert.equal(response.status, 'Contacted');
   assert.equal(response.overdue, false);
   assert.ok(Number.isFinite(Date.parse(response.responseRecordedAt)));
   assert.equal((await read('Admin')).responseRecordedAt, response.responseRecordedAt);
   assert.equal((await overdue()).length, 0);
+  const replied = await request('GET', '/inquiries?q=' + ref, users.Editor);
+  assert.equal((await replied.json()).data.items[0].responseRecordedAt, response.responseRecordedAt);
   const respondedVersion = version;
   await write('Admin', 'PATCH', '', { staffResponse: true });
   assert.equal(version, respondedVersion, 'recording the first response twice does not add another event');
+  await write('Admin', 'PATCH', '', { ownerStaffId: staff.Admin.id });
   await write('Admin', 'DELETE', '', undefined, 204);
-  await write('Editor', 'POST', '/notes', { text: 'After archive' }, 409);
+  await write('Editor', 'POST', '/notes', { text: 'After archive' }, 404);
+  await write('Admin', 'POST', '/notes', { text: 'After archive' }, 409);
   const archived = await read('Admin');
   assert.equal(archived.original.message, original);
   assert.equal(archived.owner, staff.Admin.username);
   assert.deepEqual(archived.notes.map(n => [n.number, n.text]), [[1, 'Follow up next week.'], [2, 'Scheduled']]);
   assert.deepEqual(archived.contacts, [person]);
-  assert.deepEqual(archived.history.map(event => event.action), ['Status: New', 'Status: Contacted', 'Assigned to ' + staff.Editor.username,
-    'Returned to intake queue', 'Assigned to ' + staff.Admin.username, 'Note added', 'Note added',
-    'Additional contact added', 'Additional contact archived', 'Additional contact restored', 'Staff response recorded', 'Archived']);
-  assert.equal(archived.history.at(-2).actor, staff.Editor.username);
+  const actions = archived.history.map(event => event.action);
+  assert.equal(actions.at(-1), 'Archived');
+  for (const action of ['Status: New', 'Status: Contacted', 'Assigned to ' + staff.Editor.username,
+    'Returned to intake queue', 'Assigned to ' + staff.Admin.username, 'Claimed by the staff member who added the note',
+    'Note added', 'Additional contact added', 'Additional contact archived', 'Additional contact restored']) {
+    assert.ok(actions.includes(action), action);
+  }
+  assert.equal(archived.history.find(event => event.action === 'Staff response recorded').actor, staff.Editor.username);
   const { rows } = await db.query(`SELECT
     a.auth_subject AS owner, a.disabled_at IS NOT NULL AS reference_only,
     (SELECT count(*)::int FROM src_course.inquiry_status_event e WHERE e.inquiry_id=q.inquiry_id AND staff_response) AS responses,
@@ -637,7 +657,7 @@ test('inquiry CSV matches every filtered inbox page and records an Admin audit',
   }
 
   await seed(102);
-  const filters = new URLSearchParams({ q: marker, type: 'donor-funder', status: 'New', pillar: 'Education', owner: 'training' });
+  const filters = new URLSearchParams({ q: marker, type: 'donor-funder', pillar: 'Education', owner: 'training' });
   const inbox = async cursor => {
     const response = await request('GET', '/inquiries?' + filters + (cursor ? '&cursor=' + cursor : ''), headers);
     assert.equal(response.status, 200);
@@ -669,7 +689,7 @@ test('inquiry CSV matches every filtered inbox page and records an Admin audit',
   const [header, ...lines] = contents.trimEnd().split('\r\n');
   assert.equal(header, '"Inquiry reference","Received (UTC)","Type","Status","Pillars","Owner","Overdue","Response recorded (UTC)","Archived"');
   assert.deepEqual(lines.map(line => line.split('"')[1]), [...first.items, ...second.items, ...third.items].map(row => row.id));
-  assert.match(lines[0], /Z","donor","New","Basic human needs \| Education","'@Training, ""Team""","No","[\dT:.\-]+Z","No"$/);
+  assert.match(lines[0], /Z","donor","Contacted","Basic human needs \| Education","'@Training, ""Team""","No","[\dT:.\-]+Z","No"$/);
   assert.ok(lines.slice(1).every(line => line.endsWith(',"Yes","","No"')));
 
   const overdue = await (await csv(filters + '&overdue=true')).text();

@@ -29,3 +29,7 @@ Private/public responses are no-store. Public endpoints require enabled service 
 Retry the same saved operation after renewing the same account’s session/MFA. Never invent a new client UUID to hide an error. Foreground/manual retry works without Background Sync; browser force-stop may suspend background delivery. Lock removes auxiliary background material while retaining passphrase-encrypted snapshots. [User/recovery guide](../field-app-guide.md).
 
 The existing teammate training service is separate. `FIELD_TRAINING_ENABLED` alone permits only its paired, generated text visit/review and never enables any version2 or public endpoint above. Operational mapping takes priority, requires MFA and excludes the reserved training project. `/field/?training=1` has no real GPS/camera form.
+
+### Typed targets
+
+The existing write-gated sync accepts a numeric targetId as before. Alternatively send targetId equal to the string new, a targetName (1–120 characters, no control characters), targetKind and one pillar code EDU, BASIC or JOB. The existing capture transaction checks replay before resolving a name, locks the normalized kind and name, and returns a numeric ID in the accepted snapshot. One unique same-kind match must already have the selected pillar. Ambiguous, archived, training or incompatible names cannot create another record or change assignments. New names create a staff project (active) or business (ownership unknown) and a pillar link in that transaction. The normal review and public release gates still apply.

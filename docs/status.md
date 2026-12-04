@@ -1190,6 +1190,10 @@ The [Work With Us release handoff](handoffs/2026-12-02-work-with-us-crud.md) rec
 
 **Field count, verified locally.** The [Staff overview](handoffs/2026-12-03-field-queue-filter.md#staff-overview-count) counts all pending visits visible to linked staff, even when the list reaches its 100-row limit. A missing link or failed load no longer resembles an empty queue. Hosted verification remains open.
 
+## December 3 — Staff inquiry workflow
+
+**Verified locally, submitted for review.** [Inquiry workflow refinement](handoffs/2026-12-03-inquiry-forms-workflow.md) brings the original submission to the top, shows whether and when staff replied, and scopes Editors to the intake queue and their own assignments. Passed 25 disposable PostgreSQL tests, TypeScript and focused frontend checks. GitHub checks and team review follow in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113). Release and hosted staff acceptance remain pending.
+
 ## Inquiry source fix under review
 
 **Verified locally.** [Published-page attribution](handoffs/2026-12-03-inquiry-sources.md) now retains About and a new outreach page in the original inquiry. An old receipt still replays after the publication state changes. No previous records were changed. Hosted verification remains open.
@@ -1330,3 +1334,5 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 4 UTC — Field updates and catalog
 
 **Verified result.** The authenticated production list returned only School Fee Support under Education. [Activation history](ai-work-log.md#2026-12-03t202246z-seth-field-sync-activation) records its creation. The offline worker previously waited for every old client to close. The [new update flow](field-app-guide.md#automatic-field-updates) passed Chrome release switching with a draft, photo and queued operation. Live counts and physical Android update acceptance remain pending.
+
+**Typed names.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) also retains the dropdown and adds offline project or business names with all three pillars. [Guide](field-app-guide.md#field-users). Clean PostgreSQL and browser checks passed locally. No production sample insertion.

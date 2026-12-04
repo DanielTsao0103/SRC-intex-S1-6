@@ -198,8 +198,12 @@ async function recordStaffReply(query, row) {
   await query('SELECT inquiry_id FROM src_course.inquiry WHERE inquiry_id=$1 FOR UPDATE', [row.inquiry_id]);
   await query(`INSERT INTO src_course.inquiry_status_event
     (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
-    SELECT inquiry_id,event_no+1,to_status,$2,clock_timestamp(),true FROM src_course.inquiry_status_event
-    WHERE inquiry_id=$1 ORDER BY event_no DESC LIMIT 1`, [row.inquiry_id,row.reviewed_by]);
+    SELECT e.inquiry_id,e.event_no+1,
+      CASE WHEN e.to_status='new' AND NOT EXISTS (
+        SELECT 1 FROM src_course.inquiry_status_event prior WHERE prior.inquiry_id=e.inquiry_id AND prior.staff_response
+      ) THEN 'contacted' ELSE e.to_status END,
+      $2,clock_timestamp(),true FROM src_course.inquiry_status_event e
+    WHERE e.inquiry_id=$1 ORDER BY e.event_no DESC LIMIT 1`, [row.inquiry_id,row.reviewed_by]);
   await query('UPDATE src_course.inquiry SET row_version=row_version+1 WHERE inquiry_id=$1', [row.inquiry_id]);
 }
 

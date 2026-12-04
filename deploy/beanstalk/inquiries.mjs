@@ -3,7 +3,7 @@ import { registerReviewedMail } from './reviewed-mail.mjs';
 import { recordContactConsent, registerPreferences } from './mail-preferences.mjs';
 import { queueInquiryMail, startInquiryMail } from './inquiry-mail.mjs';
 import { isInquiryEmail, partnershipDetail, registerPartnership } from './partnership.mjs';
-import { actorId } from './database.mjs';
+import { actorId, inquiryEditorScope, inquiryEditorSubject } from './database.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 
 const types = new Map(['donor', 'funder', 'university', 'business', 'volunteer/mentor', 'other'].map(type =>
@@ -101,13 +101,16 @@ async function applyCommand(query, current, user, command) {
   const people = assignee && assignee.id !== user.id ? [user, assignee].sort((a,b) => a.id.localeCompare(b.id)) : [user];
   for (const person of people) identities.set(person.id, await actorId(query, person));
   const actor = identities.get(user.id);
+  const statusEvent = (status, staffResponse = false) => query(`
+    INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
+    SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),$4 FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
+  [id, status, actor, staffResponse]);
   switch (command.kind) {
     case 'response':
+      await statusEvent(current.status === 'new' ? 'contacted' : current.status, true);
+      break;
     case 'status':
-      // A manual response keeps the current status. Moving an inquiry to Contacted alone never clears the deadline.
-      await query(`INSERT INTO src_course.inquiry_status_event (inquiry_id,event_no,to_status,actor_account_id,changed_at,staff_response)
-        SELECT $1,coalesce(max(event_no),0)+1,$2,$3,now(),$4 FROM src_course.inquiry_status_event WHERE inquiry_id=$1`,
-      [id, command.status ?? current.status, actor, command.kind === 'response']);
+      await statusEvent(command.status);
       break;
     case 'assign':
       owner = assignee ? identities.get(assignee.id) : null;
@@ -118,6 +121,11 @@ async function applyCommand(query, current, user, command) {
         SELECT $1,coalesce(max(note_no),0)+1,$2,$3,now() FROM src_course.inquiry_note WHERE inquiry_id=$1`,
       [id, actor, command.text]);
       await audit(actor, 'add_note', 'Note added');
+      if (owner === null && current.status !== 'closed') {
+        owner = actor;
+        await audit(actor, 'assign', 'Claimed by the staff member who added the note');
+        if (current.status === 'new') await statusEvent('contacted');
+      }
       break;
     case 'contact':
       await query(`WITH person AS (
@@ -172,7 +180,10 @@ function item(row, user, detail) {
     pillars: row.pillars.map(code => fromCode(pillars, code)), received: row.created_at,
     owner: row.owner_name ?? 'Unassigned intake queue', status: fromCode(statuses, row.status),
     archived: Boolean(row.archived_at), overdue: row.overdue && !row.archived_at };
-  if (!viewer && row.has_partnership) result.hasPartnership = true;
+  if (!viewer) {
+    result.responseRecordedAt = row.recorded_at;
+    if (row.has_partnership) result.hasPartnership = true;
+  }
   if (!detail || viewer) return result;
   return { ...result, original: { type, name: row.submitted_name, email: row.submitted_email,
     phone: row.submitted_phone ?? '', organization: row.submitted_organization ?? '', individual: !row.submitted_organization,
@@ -190,6 +201,7 @@ const inboxColumns = 'inquiry_id, inquiry_ref, has_partnership, created_at, arch
 // The export never fetches submitter details from the database into the CSV process.
 const filteredInquiries = `FROM (${readRows}
     WHERE (q.archived_at IS NOT NULL)=$1 AND ($2::bigint IS NULL OR q.inquiry_id < $2)
+      AND ${inquiryEditorScope('q', '$11')}
   ) records
     WHERE ($3::text[] IS NULL OR inquiry_type_code = ANY($3))
       AND ($4::text IS NULL OR status=$4)
@@ -210,7 +222,7 @@ function inboxParams(params, user, { exporting = false } = {}) {
       (status && !statuses.has(status)) || (pillar && !pillars.has(pillar))) return null;
   const typeCodes = type === 'donor-funder' ? ['donor', 'funder'] : type ? [types.get(type)] : null;
   return [archived === 'true', cursor, typeCodes, statuses.get(status) ?? null, pillars.get(pillar) ?? null,
-    q, user.role !== 'Viewer', overdue === 'true', owner, exporting ? exportLimit + 1 : 51];
+    q, user.role !== 'Viewer', overdue === 'true', owner, exporting ? exportLimit + 1 : 51, inquiryEditorSubject(user)];
 }
 
 /** Quote every field. Spreadsheet applications can evaluate a quoted formula too. */
@@ -239,13 +251,14 @@ async function auditExport(query, user, action, summary) {
 
 // Only the saved submitter link establishes a relationship. Include nearby records
 // on both sides so staff can navigate long histories without downloading them all.
-async function relatedInquiries(query, inquiryId) {
+async function relatedInquiries(query, inquiryId, user) {
   const { rows } = await query(`
     WITH siblings AS (
       SELECT inquiry_id, inquiry_ref, created_at, archived_at, count(*) OVER ()::int - 1 AS total,
              row_number() OVER (ORDER BY created_at, inquiry_id) AS position
-      FROM src_course.inquiry
+      FROM src_course.inquiry sibling
       WHERE submitter_person_id = (SELECT submitter_person_id FROM src_course.inquiry WHERE inquiry_id=$1)
+        AND ${inquiryEditorScope('sibling', '$2')}
     )
     SELECT q.inquiry_ref, q.created_at, q.archived_at, q.total, r.inquiry_type_code,
            coalesce((SELECT to_status FROM src_course.inquiry_status_event
@@ -255,7 +268,7 @@ async function relatedInquiries(query, inquiryId) {
       AND abs(q.position - current_record.position) BETWEEN 1 AND 3
     JOIN LATERAL (SELECT inquiry_type_code FROM src_course.inquiry_revision
                   WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1) r ON true
-    ORDER BY q.position DESC`, [inquiryId]);
+    ORDER BY q.position DESC`, [inquiryId, inquiryEditorSubject(user)]);
   return { total: rows[0]?.total ?? 0, items: rows.map(row => ({
     id: row.inquiry_ref, type: fromCode(types, row.inquiry_type_code), received: row.created_at,
     status: fromCode(statuses, row.status), archived: Boolean(row.archived_at),
@@ -265,7 +278,7 @@ async function relatedInquiries(query, inquiryId) {
 async function detailItem(query, row, user) {
   const result = item(row, user, true);
   if (!result.original) return result;
-  const related = await relatedInquiries(query, row.inquiry_id);
+  const related = await relatedInquiries(query, row.inquiry_id, user);
   const { rows } = await query(`
     SELECT person.full_name AS actor, history.at, history.status, history.action
     FROM (
@@ -296,7 +309,7 @@ async function detailItem(query, row, user) {
     WHERE inquiry_id=$1 AND kind IN ('acknowledgment','staff_notification') ORDER BY email_outbox_id`, [row.inquiry_id]);
   const partnership = row.has_partnership ? await partnershipDetail(query, row.inquiry_id, user.role === 'Admin') : null;
   return { ...result, related, notes, contacts, owners, partnership, messages, ownerStaffId: row.owner_staff_id,
-    hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
+    hasOwner: row.owner_account_id !== null,
     history: rows.map(entry => ({ actor: entry.actor ?? (entry.action === 'Partnership details received' ? 'Submitter' : 'Staff'), at: entry.at,
       action: entry.action ?? `Status: ${fromCode(statuses, entry.status)}` })) };
 }
@@ -330,14 +343,14 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
   const staff = requireStaff();
 
   // Count the entire active inbox using the same latest revision and reply deadline as its filters.
-  router.get('/inquiry-summary', tls, staff, wrap(async (_req, res) => {
+  router.get('/inquiry-summary', tls, staff, wrap(async (req, res) => {
     const { rows } = await db.query(`
       SELECT status, count(*)::int AS total,
              count(*) FILTER (WHERE status='new' AND inquiry_type_code='volunteer_mentor')::int AS volunteers,
              count(*) FILTER (WHERE status='new' AND inquiry_type_code IN ('donor','funder'))::int AS giving,
              count(*) FILTER (WHERE overdue)::int AS overdue
-      FROM (${readRows} WHERE q.archived_at IS NULL) active
-      GROUP BY status`);
+      FROM (${readRows} WHERE q.archived_at IS NULL AND ${inquiryEditorScope('q', '$1')}) active
+      GROUP BY status`, [inquiryEditorSubject(req.session.user)]);
     // Include empty queues and use exactly the status labels accepted by the inbox filters.
     const byStatus = Object.fromEntries([...statuses.keys()].map(label => [label, 0]));
     const data = { volunteers: 0, giving: 0, overdue: 0, byStatus };
@@ -469,7 +482,8 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const result = await inquiryTransaction(async query => {
       // Keep the detail, contacts and notes on the same snapshot as the version returned to the browser.
       await query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
-      const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
+      const { rows: [row] } = await query(readRows + ` WHERE q.inquiry_ref=$1 AND ${inquiryEditorScope('q', '$2')}`,
+        [req.params.id, inquiryEditorSubject(req.session.user)]);
       if (row) return { row, data: await detailItem(query, row, req.session.user) };
     });
     if (!result) return fail(res, 404, 'not_found');
@@ -487,7 +501,8 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     if (append && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
     const user = req.session.user;
     const result = await inquiryTransaction(async query => {
-      const { rows: [current] } = await query(readRows + ' WHERE q.inquiry_ref=$1 FOR UPDATE OF q', [req.params.id]);
+      const { rows: [current] } = await query(readRows + ` WHERE q.inquiry_ref=$1 AND ${inquiryEditorScope('q', '$2')} FOR UPDATE OF q`,
+        [req.params.id, inquiryEditorSubject(user)]);
       if (!current) return { error: 404 };
       if (current.archived_at) return { error: 409 };
       // A lost reply can be retried with the original version. Store no note or contact text in receipts.
@@ -507,7 +522,12 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
       if (append) await query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
         VALUES ('inquiry-follow-up',$1,$2,'{}')`, [requestKey, fingerprint]);
       const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);
-      return { row, data: kind === 'archive' ? null : await detailItem(query, row, user) };
+      if (kind === 'archive') return { row, data: null };
+      if (user.role === 'Editor' && row.owner_account_id !== null && row.owner_staff_id !== user.id) {
+        // The Editor can transfer an inquiry they can edit. Only the new owner can read it afterward.
+        return { row, data: item(row, { role: 'Viewer' }, false) };
+      }
+      return { row, data: await detailItem(query, row, user) };
     });
     if (result.error) return fail(res, result.error, ({ 404: 'not_found', 409: 'conflict', 412: 'stale_version', 422: 'validation' })[result.error]);
     res.set('ETag', etag(result.row));

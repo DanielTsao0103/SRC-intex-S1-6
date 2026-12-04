@@ -2892,14 +2892,6 @@ Seth confirmed the site needs both public attribution and the staff photo regist
 
 Seth authorized finishing the public credits and Admin register release in [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). Reconciled the current Startups merge and kept both work logs. The verified production photo migration and optional Impact migration are unchanged from the prior reviewed draft. Release remains subject to the latest checks and hosted verification.
 
-## 2026-12-04T03:57:31Z-seth-photo-register-production-release
-
-Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
-
-## 2026-12-04T04:03:26Z-seth-photo-register-hosted-acceptance
-
-After Seth signed in, Codex verified the production Admin UI on `codex/photo-register-release-receipt`. The register listed 15 photos with 11 founder-approved, three licensed and one staff-attested. Zero were marked Needs review or Withdrawn. Search returned the expected founder approval for `founders.webp`. This check used existing production records and made no writes. Hosted acceptance is complete. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
-
 ## 2026-12-04T03:45:43Z-daniel-ivy-startups-release
 
 **Confirmed scope.** Daniel asked Codex to take Ivy’s [Startups handoff](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) through launch. The [integration](#2026-12-04t032743z-daniel-ivy-startups) passed 41 local backend tests, 29 frontend verification groups and all four [PR checks](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47259970490). GitHub merged it as `651772c0d5cc98e1e7e1209c73793a9f87c3f180`. This follow-up on `daniel/ivy-startups-release-record` updates the [status](status.md#december-4-utc--src-startups-integration) and [handoff](handoffs/2026-12-03-sr-c-startups.md).
@@ -2910,8 +2902,28 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Recovery and follow-up.** Restore the prior healthy Beanstalk version `gh-97eae5d38d3e699b5ba8b0f843c5813afeb7834e-47257661958-1` if needed. Preserve the CMS revisions. No migration or permission change. Ivy or Corey can review the work updates and provide a cleared team photo. The new Trello card remains unsynced.
 
+## 2026-12-04T03:57:31Z-seth-photo-register-production-release
+
+Codex merged and deployed Seth's approved [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85). The merged tree matched the tested PR head, all five [deployment jobs](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47261487689) passed, and Beanstalk reported Green. The live homepage and readiness returned HTTP 200, the public credits matched the release file, and the register returned HTTP 401 while signed out. The production database was already verified through photo migration 107. The application deployment ran no migrations. Seth's staff login is needed for the remaining hosted Admin screen check. The context-only branch is `codex/photo-register-release-receipt`. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
+## 2026-12-04T03:59:26Z-seth-inquiry-forms-workflow
+
+**Request and confirmed decision.** Seth asked Codex to refine and publish the inquiry workflow on `codex/inquiry-forms` for review into main. The follow-up confirms Editor access to unassigned work and the Editor’s own assignments. The [decision](decisions.md#december-3--staff-inquiry-workflow) and [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md) link the original CRM scope and the inbox and reply cards.
+
+**Implementation and verification.** Updated the staff inquiry views, inquiry API and database-backed access checks, reviewed mail, AI review paths, tests, the [API contract](backend/api-contract.md), [current status](status.md#december-3--staff-inquiry-workflow) and [requirements evidence](prototype/requirements-inventory.md). The first actual staff reply clears overdue and advances New to Contacted. Note-driven claims preserve an independent reply record and prevent multiple Editors from taking the same inquiry. Locally passed 25 PostgreSQL tests, TypeScript, the website build, staff component and request checks, and simulated hosted reply refresh. Windows filesystem restrictions blocked the full frontend suite.
+
+**Release boundary and follow-up.** Seth authorized pushing the branch, opening a PR and verifying its GitHub checks. Teammate review and hosted acceptance remain open. [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113) carries this writeback with the implementation.
+
+## 2026-12-04T04:03:26Z-seth-photo-register-hosted-acceptance
+
+After Seth signed in, Codex verified the production Admin UI on `codex/photo-register-release-receipt`. The register listed 15 photos with 11 founder-approved, three licensed and one staff-attested. Zero were marked Needs review or Withdrawn. Search returned the expected founder approval for `founders.webp`. This check used existing production records and made no writes. Hosted acceptance is complete. [Production release receipt](handoffs/2026-12-03-website-photo-register.md#production-application-release).
+
 ## 2026-12-04T04:17:20Z-daniel-safe-field-updates
 
 **Daniel · Codex · codex/field-safe-updates.** Daniel requested automatic browser and Android updates, preservation of saved data, investigation of the one-project list and deployment. The authenticated options response returned one EDU project, consistent with [Seth’s activation](#2026-12-03t202246z-seth-field-sync-activation). The service joins unarchived records with pillar assignments and excludes training. No extra operational names or mappings were supplied. No data changes or migrations.
 
 **Implementation and verified result.** The Field worker, useFieldUpdate hook and Workspace separate cache activation from safe reload. The [Field API](backend/field-records-api.md) provides Admin-only counts on request. [Chrome upgrade test](../prototype/verification/field-update-browser.mjs) passed delayed reload during editing, image decoding, draft and queued operation retention and offline reopen. Shell checks passed mixed releases and both scope paths. A previously used synthetic database had existing public results. The full Field integration test passed on clean local PostgreSQL including Admin counts and ten photos. [Status](status.md#december-4-utc--field-updates-and-catalog) · [Decision](decisions.md#december-4-utc--safe-field-updates) · [Guide](field-app-guide.md#automatic-field-updates). Daniel and Field owner to confirm Android behavior and additional approved assignments.
+
+## 2026-12-04T04:21:04Z-daniel-named-field-projects
+
+**Daniel · Codex · codex/field-safe-updates.** Daniel suggested entry by name and pillar. Added a choice beside the saved list in EntryForm, support in model, cards and encrypted queue, and transactional matching and creation in fieldPayload and fieldWorkflow. [Decision](decisions.md#typed-field-names) · [Status](status.md#december-4-utc--field-updates-and-catalog) · [API](backend/field-records-api.md#typed-targets). Verified all three pillars with an empty synthetic list, Chrome upgrade with typed draft and photo, and disposable PostgreSQL concurrency, replay, validation, conflict and business cases. Adjusted the browser color test to move off the hovered button before checking its resting color. Physical Android acceptance remains with Daniel.

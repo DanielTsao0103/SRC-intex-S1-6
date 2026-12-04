@@ -30,6 +30,7 @@
   color: #465770; font-weight: 400; font-size: .8125rem; margin-top: .15rem;
 }
 .live-inbox .inquiry-compact { display: none; }
+.live-inbox .inquiry-replied time { display: block; }
 .live-inbox .inquiry-name, .staff-site .live-inquiry h1 {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   overflow: hidden; overflow-wrap: anywhere; max-width: 100%;
