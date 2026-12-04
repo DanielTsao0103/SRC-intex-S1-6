@@ -32,7 +32,7 @@
 
 ## December 4 UTC · Image consent release
 
-**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release). [Deployment and verification](ai-work-log.md#2026-12-04t062638z-daniel-image-consent-live) completed with the synthetic upload on hold.
 
 ## December 4 UTC · Website photo reuse
 

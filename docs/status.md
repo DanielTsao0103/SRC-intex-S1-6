@@ -1362,7 +1362,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## Image consent review and uploads
 
-**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+**Image consent · Live and verified.** [PR 127](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/127) is deployed. The Admin gallery, group example, private upload, held review, fresh read and guardian reference search passed on AWS. The test remains private. [Release log](ai-work-log.md#2026-12-04t062638z-daniel-image-consent-live) · [live verification](handoffs/2026-12-04-photo-screening.md#live-verification).
 
 ## Website photo source tracking under review
 
