@@ -1,5 +1,7 @@
 # Decision register
 
+**Daniel/team idea.** Wait five minutes away before requesting another unlock. **Assistant implementation.** Limit this to phones configured for offline screen lock. Keep immediate protection for other devices, explicit locks and account changes. No idle timeout while the app remains visible. [Evidence](ai-work-log.md#2026-12-04t055826z-daniel-field-five-minute-lock).
+
 **Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).

@@ -72,6 +72,14 @@ try {
   assert.ok(await newEntry.evaluate(node=>node.getBoundingClientRect().bottom<=innerHeight),'New entry is visible after sign-in on a small phone');
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.locator('input[type=password]').count(),0);
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.getByRole('heading',{name:'Workspace hidden on this shared device'}).waitFor();
+  console.log('PASS immediate privacy lock without personal offline setup');
   await page.reload();await newEntry.waitFor();
   authenticated=false;
   await page.goto(origin+'/#/login');
@@ -134,7 +142,7 @@ try {
   await page.getByText(/Save confirmed at/).waitFor();
   await context.setOffline(true);
   await page.reload();
-  await page.getByRole('button',{name:/with screen lock/}).click();
+  await settings.waitFor(); // A quick offline reload in this same unlocked tab keeps access.
   await page.getByRole("link",{name:"Records",exact:true}).click();
   await page.getByRole('button',{name:'Open saved entry'}).click();
   await target.waitFor();
@@ -199,7 +207,7 @@ try {
   assert.equal(uploads,0);
   assert.ok(await page.getByRole('button',{name:'Check delivery now'}).isDisabled());
   await page.reload();
-  await page.getByRole('button',{name:/with screen lock/}).click();
+  await settings.waitFor(); // A quick offline reload in this same unlocked tab keeps access.
   await page.getByRole('link',{name:'Records',exact:true}).click();
   await page.getByText('Synthetic draft',{exact:false}).first().waitFor();
   await page.getByRole('link',{name:'Review & send',exact:true}).click();
@@ -243,5 +251,47 @@ try {
   assert.equal(synced[1].metrics.count,7);
   console.log('PASS earlier submitted count stays separate from newer local edits');
   console.log('PASS blue primary and white secondary at 320px, online save and queue sends immediately');
+  await context.setOffline(true);
+  const locked=page.getByRole('heading',{name:'Workspace hidden on this shared device'});
+  const simulateAbsence=ms=>page.evaluate(duration=>{
+    const original=Date.now, start=original();
+    Date.now=()=>start;
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now=()=>start+duration;
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now=original;
+  },ms);
+  await simulateAbsence(299999);
+  await settings.waitFor();
+  await simulateAbsence(300000);
+  await locked.waitFor();
+  await page.getByRole('button',{name:'Use screen lock',exact:true}).click();
+  await settings.waitFor();
+  const fresh=await context.newPage();
+  await fresh.goto(origin+'/field/');
+  await fresh.getByRole('button',{name:/with screen lock/}).waitFor({timeout:5000});
+  await fresh.close();
+  // Model a suspended tab that reloads before its background timer gets to run.
+  await page.evaluate(()=>{
+    const start=Date.now();
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+    Date.now=()=>start+300001;
+  });
+  await page.reload();
+  await page.getByRole('button',{name:/with screen lock/}).click();
+  await settings.waitFor();
+  console.log('PASS reload after suspended five-minute absence requires device verification');
+  await context.setOffline(false);
+  await context.setOffline(true);
+  await settings.click();
+  await panel.getByRole('button',{name:'Lock and pause delivery'}).click();
+  await page.getByRole('button',{name:/with screen lock/}).waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:/with screen lock/}).waitFor();
+  assert.equal(await settings.count(),0);
+  console.log('PASS quick offline reload, simulated 4:59 return and 5:00 lock, new tab and explicit lock after reload');
 } catch(e){console.error(page.url(),(await page.locator('body').innerText()).slice(0,450));throw e;}
 finally {await browser.close();server.close();}
