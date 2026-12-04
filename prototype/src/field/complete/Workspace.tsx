@@ -37,6 +37,8 @@ export function FieldWorkspace(){
  const [recentRecord, setRecentRecord] = useState<string | null>(null);
  const [repeatedJob, setRepeatedJob] = useState<string | null>(null);
  const [confirmedAt, setConfirmedAt] = useState<number | null>(null);
+ const [settingsOpen,setSettingsOpen]=useState(false);
+ const settingsButton=useRef<HTMLButtonElement>(null);
  const [backupRecovery, setBackupRecovery] = useState('');
  const [view,setView]=useState<View>(viewForHash),[profiles,setProfiles]=useState<Profile[]>([]),[vault,setVault]=useState<Vault|null>(null),[options,setOptions]=useState<Options|null>(null),[pending,setPending]=useState<Options|null>(null),[passphrase,setPassphrase]=useState(''),[records,setRecords]=useState<Stored<FieldRecord>[]>([]),[jobs,setJobs]=useState<QueueJob[]>([]),[editing,setEditing]=useState<Stored<FieldRecord>|null>(null),[draft,setDraft]=useState<Draft>(newDraft),[dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[saveLabel,setSaveLabel]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[queueBusy,setQueueBusy]=useState(false),[offlineReady,setOfflineReady]=useState('Preparing for offline use…'),[hidden,setHidden]=useState(false),[background,setBackground]=useState(true),[online,setOnline]=useState(navigator.onLine),[epoch,setEpoch]=useState(0);
  useEffect(() => {
@@ -62,6 +64,7 @@ export function FieldWorkspace(){
  editRef.current=editing;draftRef.current=draft;dirtyRef.current=dirty;vaultRef.current=vault;
  const navigate=(next:View)=>{location.hash=next==='records'?'/field':'/field/'+next;};
  function fail(value:unknown){setError(messageFor(value));setNotice('');}
+ useEffect(()=>{setSettingsOpen(false);setBackupRecovery('');},[view,hidden,vault?.staffId]);
  useEffect(()=>{offlineProfiles().then(setProfiles).catch(fail);const change=()=>{
    if(processingPhoto.current&&viewForHash()!=='new'){
      history.replaceState(null,'','#/field/new');
@@ -290,7 +293,7 @@ export function FieldWorkspace(){
  }
  async function archive(row:Stored<FieldRecord>,archived:boolean){if(!vault||dirty)return;setBusy(true);try{await disableBackground(vault.staffId);if(archived)await blockRecord(vault,row.value.id);await saveItem(vault,row.id,{...row.value,archived,status:'draft'},row.version);await activate(vault);await refresh(vault);setNotice(archived?'Moved to Trash; this device’s future delivery attempts are paused for the entry. Existing server data is retained.':'Restored as a draft. Review it before queuing again.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function chooseLocal(row:Stored<FieldRecord>){if(!vault||!row.value.conflictOf)return;setBusy(true);try{const original=records.find(item=>item.value.id===row.value.conflictOf);if(!original)throw new Error('The original local version is unavailable. Keep both copies and ask staff.');const backup={...original.value,id:crypto.randomUUID(),archived:true};await saveItem(vault,'record:'+backup.id,backup,null);await saveItem(vault,original.id,{...row.value,id:original.value.id,conflictOf:undefined,status:'draft'},original.version);for(const item of records.filter(item=>item.value.conflictOf===original.value.id&&!item.value.archived))await saveItem(vault,item.id,{...item.value,archived:true},item.version);await refresh(vault);setNotice('Chosen local version saved. The other copies remain in Trash.');}catch(failure){fail(failure);}finally{setBusy(false);}}
- async function backup(){if(!vault||processingPhoto.current)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const code=await backupCode(vault);setBackupRecovery(code);setNotice(code?'Encrypted backup prepared. See Account & backup for recovery details.':'Encrypted backup prepared. Keep the original passphrase or backup code separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
+ async function backup(){if(!vault||processingPhoto.current)return;setBusy(true);try{if(dirtyRef.current&&!await saveDraft())throw new Error('Backup stopped: the newest edits are not saved. Keep this tab open and retry saving.');await jobsFor(vault);const blob=await exportVault(vault),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='src-field-encrypted-'+vault.staffId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);const code=await backupCode(vault);setBackupRecovery(code);setNotice(code?'Encrypted backup prepared. See Settings for your recovery code.':'Encrypted backup prepared. Keep the original passphrase or backup code separately.');}catch(failure){fail(failure);}finally{setBusy(false);}}
  async function restoreBackup(){
    if(!backupFile||busy)return;
    setBusy(true);setError('');
@@ -335,11 +338,36 @@ export function FieldWorkspace(){
  <main className="records" id="main" tabIndex={-1}>
    <div className="field-title">
      <h1 ref={heading} tabIndex={-1}>{({records:'Records',new:editing?.version ? 'Edit field entry' : 'New field entry',queue:'Review & send',review:'Staff review',results:'Reviewed public results'})[view]}</h1>
-     {vault && !hidden && view !== 'results' && <button className="lock" aria-label={online?"Sign out and pause delivery":"Lock and pause delivery"} disabled={busy||saving||photoProcessing} onClick={()=>void lockWorkspace()}>{online?'Sign out':'Lock'}</button>}
+     {vault && !hidden && view !== 'results' && <button type="button" className="settings-toggle" ref={settingsButton}
+       aria-expanded={settingsOpen} aria-controls="field-settings" onClick={()=>setSettingsOpen(open=>!open)}
+       onKeyDown={event=>{if(event.key==='Escape')setSettingsOpen(false);}}>
+       Settings <span aria-hidden="true">{settingsOpen?'▴':'▾'}</span>
+     </button>}
    </div>
+   {vault && !hidden && view !== 'results' && <section id="field-settings" className="field-account" aria-label="Settings" hidden={!settingsOpen}
+   onKeyDown={event=>{if(event.key==='Escape'){setSettingsOpen(false);settingsButton.current?.focus();}}}><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
+ <button disabled={busy||saving||photoProcessing} onClick={()=>void lockWorkspace()}>{online?'Sign out and pause delivery':'Lock and pause delivery'}</button>
+ <p>Drafts stay on this device. Delivery pauses until you reopen your workspace.</p>
+ <h3>Offline access</h3>
+ {profiles.some(profile=>profile.id===vault.staffId)
+   ? <p>Screen lock is ready for offline use.</p>
+   : <><p>To reopen offline, set this up on a personal phone. Anyone who can unlock it can open these records.</p>
+      <button disabled={busy||saving||photoProcessing} onClick={()=>void prepareOffline()}>Enable offline screen lock</button></>}
+ <h3>Backup</h3>
+   <button disabled={busy||saving||photoProcessing} onClick={()=>void backup()}>Download encrypted backup</button>
+ {backupRecovery && <section role="status"><h3>Backup recovery code</h3>
+   <p>Save this code separately from the download. You’ll need it to restore on another device.</p>
+   <code className="recovery-codes">{backupRecovery}</code>
+   <button onClick={()=>setBackupRecovery('')}>Hide recovery code</button></section>}
+ {loaded && <details>
+     <summary>Background delivery settings</summary>
+     <label className="check"><input type="checkbox" checked={background} onChange={event=>{const enabled=event.target.checked;setBackground(enabled);void setBackgroundPreference(vault.staffId,enabled).catch(failure=>{setBackground(!enabled);fail(failure);});}}/>Retry in the background while signed in, if supported</label>
+     <p>Some browsers pause uploads when closed. Reopen this app to resume. Locking or signing out pauses delivery and keeps your drafts.</p>
+   </details>}
+</section>}
    {view !== 'results' && <div className="field-connection">
      <span className="connection"><span className={online ? 'connection-dot' : 'connection-dot is-offline'} aria-hidden="true"/>{online ? 'Connection detected' : 'Offline'}</span>
-     <span role="status">{offlineReady==='Ready to open offline.' && !profiles.some(p=>p.id===vault?.staffId) ? 'App cached. Enable screen lock to reopen offline.' : offlineReady}</span>
+     <span role="status">{offlineReady==='Ready to open offline.' && !profiles.some(p=>p.id===vault?.staffId) ? (vault && !hidden ? 'App cached. Set up offline access in Settings.' : 'App cached. Enable screen lock to reopen offline.') : offlineReady}</span>
    </div>}
    {!vault && view !== 'records' && <a className="website" href="#/field">Back to Records</a>}
    {vault && !hidden && <nav className="field-navigation" aria-label="Field navigation">
@@ -370,7 +398,7 @@ export function FieldWorkspace(){
  </form></details></section>:<>
  {hidden && <section className="workspace-lock">
    <h2>Workspace hidden on this shared device</h2>
-   <p>Your entries are still here. Verify your staff access to continue.</p>
+   <p>Your entries are still here. Delivery is paused. Verify your staff access to continue.</p>
    {online && <button disabled={busy} onClick={()=>void unhide()}>Continue with staff sign-in</button>}
    {online && error && <a href="/#/login" target="_blank" rel="noopener">Sign in again in a new tab, then return here</a>}
    {profiles.filter(profile=>profile.id===vault.staffId).map(profile=>
@@ -455,28 +483,11 @@ export function FieldWorkspace(){
    <button disabled={!online||queueBusy||busy||dirty} onClick={()=>void drive(true)}>Check delivery now</button>
    <button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button>
    <p role="status">{serverLabel}</p>
-   <details>
-     <summary>Background delivery settings</summary>
-     <label className="check"><input type="checkbox" checked={background} onChange={event=>{const enabled=event.target.checked;setBackground(enabled);void setBackgroundPreference(vault.staffId,enabled).catch(failure=>{setBackground(!enabled);fail(failure);});}}/>Retry in the background while signed in, if supported</label>
-     <p>Some browsers pause uploads when closed. Reopen this app to resume. Locking or signing out pauses delivery and keeps your drafts.</p>
-   </details>
+
  </section></>}
  {view==='review'&&options&&<ReviewWorkspace connection={options}/>}
  </>}
- <section className="field-account"><h2>Account &amp; backup</h2><p>Workspace: {vault.label}. Private GPS, photos and consent evidence stay permission-protected.</p>
- {profiles.some(profile=>profile.id===vault.staffId)
-   ? <p>Screen lock is ready for offline use.</p>
-   : <><p>To reopen offline, set this up on a personal phone. Anyone who can unlock it can open these records.</p>
-      <button disabled={busy||saving||photoProcessing} onClick={()=>void prepareOffline()}>Enable offline screen lock</button></>}
- <div className="field-actions">
-   <button disabled={busy||saving||photoProcessing} onClick={()=>void lockWorkspace(true)}>Sign out {online?'online':'/ lock offline'}</button>
-   <button disabled={busy||saving||photoProcessing} onClick={()=>void backup()}>Download encrypted backup</button>
- </div>
- {backupRecovery && <section role="status"><h3>Backup recovery code</h3>
-   <p>Save this code separately from the download. You’ll need it to restore on another device.</p>
-   <code className="recovery-codes">{backupRecovery}</code>
-   <button onClick={()=>setBackupRecovery('')}>Hide recovery code</button></section>}
-</section>
+
  </div></>}
  </>}
  <details><summary>Install and recover</summary><p><a href="?training=1">Separate fictional text-visit practice</a> uses operator-paired course testers and generated values only. Use this encrypted workspace for operational captures.</p><p>Open the HTTPS address online once. In Android Chrome choose Install app or Add to Home screen, then wait for the app shell to report ready. Sign in, verify MFA and load project references before going offline.</p><p>Save explicitly before closing. If storage fails, keep the tab open and do not clear browser data. Use encrypted backup/restore for device recovery; losing the browser data and its backups loses unsent work. Keep the recovery code or original passphrase separate from the backup.</p><p>Offline lock stops local background attempts but cannot immediately revoke an unreachable server session. Online sign-out revokes that session. A new login is always checked before delivery.</p></details>

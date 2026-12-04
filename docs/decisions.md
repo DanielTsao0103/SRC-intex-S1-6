@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Field Settings
+
+**Daniel/team idea.** Keep occasional account actions out of daily navigation. **Assistant implementation.** Replace duplicate sign-out buttons with one connection-aware action in Settings. Keep recovery controls available when locked and manual delivery checks in the queue. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
 ## December 4 UTC · Field merge
 
 **Confirmed decision.** Daniel authorized merging the reviewed Field changes to main. This supersedes pending merge notes for #96. Keep normal AWS release checks in place. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
@@ -1065,3 +1069,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 **Original client requirements.** The supplied project brief and the [authoritative PRD](INTEX_Team_1-06_PRD.html#requirements) require durable offline capture, resumed photo delivery, retained conflicts, independent review, dated public results and withdrawable consent.
 
 **Implementation for review.** Keep a late GPS or image result attached to its original editor. Interrupting online sign-out after the queue has paused still locks the local view. Idle delivery checks stop before network authentication when there is no pending work, and background delivery honors the saved account preference. A portable backup is checked against its original secret before the local profile or records are installed. Staff clear a separate public photo description. The current observation date and latest included reporting month accompany their corresponding public measures. A missing measurement gets an empty state. Historical figures retain their existing values and historical labels. [QA and release limits](handoffs/2026-12-03-daniel-field-requirements-qa.md).
+
+## December 3 direct Field review selection
+
+**Confirmed decision from Daniel, FLD06.** Selecting an entry opens it immediately. This supersedes the [separate Open entry action](#december-3-field-review-queue-organization) and the [focus change on every selection](#december-3-field-review-feedback). **Implementation choice.** Show the first result automatically, keep focus on the picker for keyboard browsing, and offer Previous and Next within the page. Keep unfinished text in memory by revision while this workspace stays mounted. Review decisions and public release still require explicit actions. [Evidence](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review)

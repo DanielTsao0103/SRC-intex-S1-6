@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
 **December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
 
 **December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
@@ -1259,6 +1261,8 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The [toolbar fix](ai-work-log.md#2026-12-04t021254z-daniel-editor-toolbar-release) passed 14 widths locally in two browser engines and the full Review & publish button fit the live 808 px window. Staff still need to review two Home photos before publishing the private draft.
 
+**Live persistence verified.** [Two successive heading changes](ai-work-log.md#2026-12-04t022330z-daniel-editor-live-persistence) reached an open signed-out tab without a reload and survived fresh browser visits, reloads and navigation away and back. The test page is archived again. Home stayed private at v1. At 390 px the generic page heading and missing-page notice partly overlap the header.
+
 ## December 3 connected Field review feedback
 
 **Reproduced on the prior AWS release.** Entry details rendered below the queue while focus stayed on the review button. Refresh could return the same queue without a visible completion message.
@@ -1274,3 +1278,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 3 field requirements and failure-path QA
 
 **Implementation for review.** The [field QA handoff](handoffs/2026-12-03-daniel-field-requirements-qa.md) traces Daniel’s supplied brief through the new capture and sign-in baseline. The branch addresses stale capture callbacks, idle requests, background retry preferences, invalid backups, interrupted sign-out, cleared image descriptions and dates on approved public figures. See the [implementation decision](decisions.md#december-3-field-reliability-and-public-evidence) and [acceptance gates](backend/field-acceptance.md). The Field entry met the local slow-3G target, while four connected public or staff screens exceeded five seconds in a repeat run. Android, an independent SR&C staff walkthrough, manual accessibility and production acceptance remain open.
+
+## December 3 direct Field review selection
+
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. Review and AWS release are pending.
