@@ -81,8 +81,11 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const count=await db.query('SELECT count(*)::int AS n FROM src_course.field_entry WHERE client_uuid=ANY($1::uuid[])',[records.map(row=>row.body.clientId)]);assert.equal(count.rows[0].n,10);
   const revisions=await db.query('SELECT count(*)::int AS n FROM src_course.field_revision WHERE client_operation_uuid=ANY($1::uuid[])',[records.map(row=>row.body.operationId)]);assert.equal(revisions.rows[0].n,10);
   const pending=await (await call('GET','/public/field/results')).json();assert.equal(pending.serviceInstances,0);assert.equal(pending.hasServiceObservations,false);
-  const programFigures = async () => (await (await call('GET', '/public/field/program-figures')).json()).data;
-  assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null });
+  const programFigures = async () => (await (await call('GET', '/public/field/program-figures?preview=1')).json()).data;
+  assert.deepEqual(pending.provinces, []);
+  const history = (await (await call('GET', '/public/field/history')).json()).data;
+  assert.equal(history.find(row => row.metric === 'safe_water').lowerBound, true);
+  assert.deepEqual(await programFigures(), { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, asOf: null, sample: false });
   for(const row of records){
     const id=row.capture.revisionId;
     await call('POST','/field/records/'+id+'/review',owner,{decision:'approved',reason:'Synthetic'},403);
@@ -93,7 +96,10 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
     assert.ok((await call('GET','/public/field/photos/'+row.release)).headers.get('cache-control').includes('no-store'));
   }
   let results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,18);assert.equal(results.paidEmployees,7,'Latest business-month snapshot, not 3+7');assert.equal(results.entries.length,10);assert.ok(!JSON.stringify(results).includes('159.9'),'Private GPS never public');assert.ok(!JSON.stringify(results).includes('Synthetic subject'),'Private names never public');
-  assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7' });
+  assert.deepEqual(await programFigures(), { educationServices: '18', basicNeedsServices: null, paidEmployees: '7', totalServices: '18', asOf: '2026-11-30', sample: false });
+  assert.deepEqual(results.provinces, [{ province: 'SB-GU', reports: 10, services: '18' }]);
+  assert.equal(results.reportCount, 10);
+  assert.equal(results.sample, false);
   await call('GET', '/public/field/program-figures?pillar=EDU', {}, undefined, 422);
   const education=await (await call('GET','/public/field/results?pillar=EDU')).json();assert.equal(education.paidEmployees,0);assert.equal(education.monthly.length,0);assert.equal(education.serviceInstances,18);assert.equal(education.hasServiceObservations,true);assert.ok(education.entries.every(row=>row.pillar==='EDU'));
   const jobs=await (await call('GET','/public/field/results?pillar=JOB&province=SB-GU')).json();assert.equal(jobs.paidEmployees,7);assert.equal(jobs.serviceInstances,0);assert.equal(jobs.hasServiceObservations,false);assert.ok(jobs.monthly.length>0&&jobs.monthly.every(row=>row.pillar==='JOB'&&row.province==='SB-GU'));
@@ -135,7 +141,8 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   await call('POST','/field/records/'+records[1].capture.revisionId+'/withdraw',reviewer,{consentId:records[1].capture.consents[0].consentId,reason:'Synthetic withdrawal'});
   await call('GET','/public/field/photos/'+records[1].release,{},undefined,404);
   results=await (await call('GET','/public/field/results')).json();assert.equal(results.serviceInstances,16);
-  assert.deepEqual(await programFigures(), { educationServices: '16', basicNeedsServices: null, paidEmployees: '7' });
+  assert.equal(results.provinces[0].services, '16');
+  assert.deepEqual(await programFigures(), { educationServices: '16', basicNeedsServices: null, paidEmployees: '7', totalServices: '16', asOf: '2026-11-30', sample: false });
   await assert.rejects(db.query('UPDATE src_course.consent SET withdrawn_at=NULL WHERE consent_id=$1',[records[1].capture.consents[0].consentId]),{code:'23514'});
   // A full multilingual consent roster exceeds the old 64 KB parser but fits the bounded contract.
   const large=body(30,'story');large.photos=[];large.people=Array.from({length:20},(_,i)=>({...large.people[0],id:randomUUID(),name:'Synthetic roster '+i,policyText:'文'.repeat(4000),evidenceText:'文'.repeat(4000)}));
@@ -149,6 +156,25 @@ test('ten four-type photo entries: MFA, durable resume, independent consent/revi
   const restarted=app().listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>restarted.close(resolve)));await once(restarted,'listening');origin='http://127.0.0.1:'+restarted.address().port;
   assert.deepEqual(await (await call('POST','/field/records/sync',owner,records[2].body)).json(),records[2].capture);
   const restored=await (await call('GET','/field/records/'+records[2].capture.revisionId,reviewer)).json();assert.equal(restored.reviews[0].decision,'approved');
+  // The oldest province must stay visible after its last detail scrolls off the first page.
+  for (let i = 0; i <= 100; i++) {
+    const input = { ...body(i, 'people_served'), people: [], photos: [], noPeople: true };
+    input.metrics.count = i === 0 ? 0 : 1;
+    const { revisionId } = await deliver(input);
+    const path = '/field/records/' + revisionId;
+    await call('POST', path + '/review', reviewer, { decision: 'approved', reason: 'Synthetic coverage' });
+    await call('POST', path + '/release', reviewer, {
+      title: 'Synthetic report', summary: '', province: i === 0 ? 'SB-ML' : 'SB-GU', mediaId: null
+    });
+  }
+  const all = await (await call('GET', '/public/field/results?preview=1')).json();
+  assert.equal(all.truncated, true);
+  assert.equal(all.entries.length, 100);
+  assert.ok(all.entries.every(entry => entry.province === 'SB-GU'));
+  assert.deepEqual(all.provinces.find(row => row.province === 'SB-ML'), { province: 'SB-ML', reports: 1, services: '0' });
+  assert.equal(all.serviceInstances, 116);
+  assert.equal((await programFigures()).totalServices, '116');
+
   await db.query("UPDATE src_course.field_mfa_proof SET expires_at=verified_at+interval '1 millisecond' WHERE account_id=$1",[accountMap[users.Owner.id]]);await call('GET','/field/records/options',owner,undefined,403);await call('GET','/field/bootstrap',owner,undefined,403);
 
 });

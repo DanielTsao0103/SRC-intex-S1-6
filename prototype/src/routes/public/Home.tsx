@@ -28,8 +28,10 @@ const programFigures = [
   { key: 'basicNeedsServices', label: 'Recorded basic-needs service instances', empty: 'No released basic-needs service counts yet.' },
   { key: 'paidEmployees', label: 'Paid employees at reporting businesses', empty: 'No released paid employee counts yet.' },
 ] as const;
-type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null>;
-const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null };
+type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null> & {
+  totalServices: string | null; sample: boolean; asOf: string | null;
+};
+const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, sample: false, asOf: null };
 const questions = (live: boolean) => [
   ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
@@ -92,7 +94,7 @@ function PillarGrid() {
 function AccountabilitySection() {
   const pictureFor = useSectionPictures();
   const picture = pictureFor('accountability-background');
-  const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures', 60_000, hostedEditor);
+  const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures?preview=1', 30_000, hostedEditor);
   const data = hostedEditor ? snapshot : emptyProgramFigures;
   return <section className="accountability-section" aria-label="Program results">
     <DeferredPhoto {...pictureProps('accountability-background', 'Accountability background', picture, 'island-coast')}
@@ -101,9 +103,11 @@ function AccountabilitySection() {
     <Reveal>
       <EditableElement id="accountability-kicker" as="p" className="section-kicker">Results and accountability</EditableElement>
       <EditableElement id="accountability-heading" as="h2">Good intentions.<br /><em>Clear evidence.</em></EditableElement>
-      <EditableElement id="accountability-overview" as="p">These figures come from reviewed and released field records.</EditableElement>
+      <EditableElement id="accountability-overview" as="p">Explore education, basic needs and employment across the Solomon Islands.</EditableElement>
       <EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement>
     </Reveal>
+    {data?.sample && <p className="impact-sample">Sample data · Fictional reports and counts for demonstration</p>}
+    {data?.totalServices != null && <p className="impact-total"><strong>{BigInt(data.totalServices).toLocaleString('en')}</strong> times people received help across all programs</p>}
     {failed ? <div className="accountability-grid">
       <p role="status">Program results are unavailable.</p>
       <button type="button" className="pill pill-white" onClick={retry}>Retry loading program results</button>
@@ -117,7 +121,7 @@ function AccountabilitySection() {
           </dd>
         </div>;
       })}</dl>}
-    {data && <p className="content-note">Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
+    {data && <p className="content-note">{data.asOf && <>As of {data.asOf}. </>}Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
     <p className="content-note"><a href="#/impact">See the impact map</a></p>
     {picture && <p className="content-note">{pictureCredit(picture)}</p>}
   </section>;
