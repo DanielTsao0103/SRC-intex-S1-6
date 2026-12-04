@@ -1095,3 +1095,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3, 2026 — Current RDS release
 
 **Daniel confirmed** deployment against existing RDS. This supersedes migration 107 as a prerequisite for report-driven impact. **Implementation choice.** Use a versioned PostgreSQL policy for verified editorial facts. Keep reviewed services, monthly employees, dated historical evidence and ledger amounts separate. [Field sources and rollout](handoffs/2026-12-03-report-impact.md#current-rds-release).
+
+## December 3 — Field release authorization
+
+**Confirmed decision.** Daniel authorized deploying the tested Field fixes with Settings and immediate review selection retained. [Release evidence](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) supersedes the draft hold. Physical Android acceptance remains open.

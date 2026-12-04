@@ -1296,3 +1296,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 3, 2026 — Shared website numbers
 
 **Verified locally.** [Publication and dashboard checks](handoffs/2026-12-03-report-impact.md#current-rds-release) passed with the current schema. A separate visitor saw a saved number without reloading. Daniel chose the existing RDS schema for deployment. GitHub and hosted results will be recorded separately.
+
+## December 3 — Lowbandwidth Field deployment
+
+**Verified result.** [Field](https://solomonriseandcare.1-06.is404.net/field/) shipped with PR #105 in [AWS release 47253114303](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47253114303). Two fresh Chrome sessions reopened the signed-out screen offline. [Verification and remaining device checks](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc).

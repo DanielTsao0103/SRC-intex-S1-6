@@ -29,3 +29,5 @@ No entire category is marked finally accepted. Local code/test completion, pushe
 ## December 3 requirement and failure-path reassessment
 
 Daniel supplied the original brief for a complete field-scope reassessment. The [latest handoff](../handoffs/2026-12-03-daniel-field-requirements-qa.md) records the FLD01–07, PUB03–04 and CONS01 results, three independent AI reviews, and the comparison with the merged sign-in and simpler capture baseline. The candidate includes the loss-sensitive fixes and uses existing migrations. Physical Android, approved operational consent, manual accessibility, independent staff acceptance and a production restore remain separate gates.
+
+**Verified result, December 4 UTC.** [PR #105 deployment and offline reload](../handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) passed on hosted desktop Chrome. The ten-photo test used a local synthetic database. Physical Android remains unverified.
