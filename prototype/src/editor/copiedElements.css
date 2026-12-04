@@ -35,3 +35,8 @@
 /* Edge to edge items must not add a sideways scrollbar. */
 .cms-section[data-bleed] { overflow-x: visible; }
 html:has(.cms-section[data-bleed]), body:has(.cms-section[data-bleed]) { overflow-x: clip; }
+/* On phones, items placed on top of a section stack under it instead of landing on the text. */
+@media (max-width: 760px) {
+  html body .public-site .cms-section[data-overlay] .cms-overlay { position: static !important; inset: auto !important; display: grid !important; justify-items: center; gap: 16px; padding: 16px; overflow: visible !important; }
+  html body .public-site .cms-section[data-overlay] .cms-overlay > * { position: static !important; left: auto !important; top: auto !important; right: auto !important; bottom: auto !important; translate: none !important; transform: none !important; width: min(100%, 420px) !important; max-width: 100% !important; }
+}
