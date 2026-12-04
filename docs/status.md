@@ -1464,7 +1464,9 @@ PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb51
 
 ## Website tab title
 
-**December 4 UTC · locally verified.** The website uses “Solomon Rise and Care” as its initial and rendered browser title. Production builds and existing navigation checks passed. Review/release and live verification remain pending; Trello is unsynced. [Work log](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
+**December 4 UTC - verified live.** Home, About, Login, signed-out Admin and Partnership keep the exact title Solomon Rise and Care after asynchronous checks. PR138/140 deployed as `gh-9ab608411a1e499e788539ffdf99ff21fef54bb1-47298389597-1`. All five release jobs, two Green/database/staff probes and three exact artifact comparisons passed. No title-release follow-up remains; release documentation is in review and Trello is unsynced. [Record](ai-work-log.md#2026-12-04t084415z-daniel-tab-title-live).
+
+
 ## Impact map sample database - 2026-12-04T07:26:36Z
 
 **Confirmed Daniel request / verified local implementation.** The map has a separate database-backed fixture of 15 fictional reports across 10 locations, with varied concentration bubbles and visible sample labels. PostgreSQL checks passed with and without optional Impact tables; connected Chromium checks passed at 1440/390/320 pixels. Real publication permanently retires samples, and normal public totals remain separate. All 31 frontend verification suites passed. Review, release and live verification remain pending. [Implementation, evidence and recovery](handoffs/2026-12-04-impact-map-samples.md).
