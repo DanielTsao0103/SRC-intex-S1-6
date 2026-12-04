@@ -1,4 +1,5 @@
 import { updateDemo, getDemoState } from '../demo/state';
+import { canEditWebsiteDraft } from './editorAccess';
 import { blankSection, media, safeIdentifier, safeSlug, validateSite, unavailableLinks, type SiteSettings, type SectionData, sameDocument, validatePage, type PageDocument, type PageId } from './model';
 
 /** Built-in page renderers stay attached to their original template. */
@@ -9,10 +10,10 @@ function validIdentity(id:string,document:PageDocument):boolean {
 
 /** Mutations stay in the existing resettable demo store, never browser storage. */
 export function changePage(id: PageId, change: (doc: PageDocument)=>PageDocument): void {
-  updateDemo(old=>{if(old.role==='Viewer'||!Object.hasOwn(old.editor,id))return old;const page=old.editor[id];const draft=change(page.draft);if(sameDocument(draft,page.draft))return old;return {...old,editor:{...old.editor,[id]:{...page,draft,past:[...page.past,page.draft].slice(-60),future:[]}}};});
+  updateDemo(old=>{if(!canEditWebsiteDraft(old.role)||!Object.hasOwn(old.editor,id))return old;const page=old.editor[id];const draft=change(page.draft);if(sameDocument(draft,page.draft))return old;return {...old,editor:{...old.editor,[id]:{...page,draft,past:[...page.past,page.draft].slice(-60),future:[]}}};});
 }
 export function travelPage(id: PageId,direction:'undo'|'redo'): void {
-  updateDemo(old=>{if(old.role==='Viewer'||!Object.hasOwn(old.editor,id)||!['undo','redo'].includes(direction))return old;const page=old.editor[id],list=direction==='undo'?page.past:page.future;const doc=list.at(-1);if(!doc)return old;return {...old,editor:{...old.editor,[id]:{...page,draft:doc,past:direction==='undo'?page.past.slice(0,-1):[...page.past,page.draft],future:direction==='undo'?[...page.future,page.draft]:page.future.slice(0,-1)}}};});
+  updateDemo(old=>{if(!canEditWebsiteDraft(old.role)||!Object.hasOwn(old.editor,id)||!['undo','redo'].includes(direction))return old;const page=old.editor[id],list=direction==='undo'?page.past:page.future;const doc=list.at(-1);if(!doc)return old;return {...old,editor:{...old.editor,[id]:{...page,draft:doc,past:direction==='undo'?page.past.slice(0,-1):[...page.past,page.draft],future:direction==='undo'?[...page.future,page.draft]:page.future.slice(0,-1)}}};});
 }
 export function savePage(id: PageId): void {
   updateDemo(old => {
@@ -54,7 +55,7 @@ export function publishPage(id: PageId): void {
 
 /** Creating and renaming a page only affects its draft until explicit publication. */
 export function createPage(label:string,slug:string,source?:PageId,hosted=false): string | null {
-  const old=getDemoState(); if(old.role==='Viewer'||Object.keys(old.editor).length>=40||(source!==undefined&&!Object.hasOwn(old.editor,source)))return null;
+  const old=getDemoState(); if(!canEditWebsiteDraft(old.role)||Object.keys(old.editor).length>=40||(source!==undefined&&!Object.hasOwn(old.editor,source)))return null;
   const id=`page-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
   const original = source ? old.editor[source] : undefined;
   if (original?.linked) return null;
@@ -101,7 +102,7 @@ export function revertPageDraft(id:string,source:'saved'|'published'):void {
 }
 export function changeSite(patch:Partial<SiteSettings>):void {
  updateDemo(s=>{
-  if(s.role==='Viewer')return s;
+  if(!canEditWebsiteDraft(s.role))return s;
   const draft=structuredClone({...s.site.draft,...patch});
   if (draft.pictures === undefined) delete draft.pictures;
   if(JSON.stringify(draft)===JSON.stringify(s.site.draft))return s;
@@ -110,7 +111,7 @@ export function changeSite(patch:Partial<SiteSettings>):void {
 }
 export function travelSite(direction:'undo'|'redo'):void {
  updateDemo(s=>{
-  if(s.role==='Viewer'||!['undo','redo'].includes(direction))return s;
+  if(!canEditWebsiteDraft(s.role)||!['undo','redo'].includes(direction))return s;
   const list=direction==='undo'?s.site.past:s.site.future,draft=list.at(-1);if(!draft)return s;
   return {...s,site:{...s.site,draft,past:direction==='undo'?s.site.past.slice(0,-1):[...s.site.past,s.site.draft].slice(-60),future:direction==='undo'?[...s.site.future,s.site.draft].slice(-60):s.site.future.slice(0,-1)}};
  });

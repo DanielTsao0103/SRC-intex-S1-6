@@ -1,5 +1,7 @@
 import { hostedEditor, sendPage, useWorkspace, editorMessage } from './hosted';
-import { useDraftWarning } from './useDraftWarning';
+import { goToPublishedHome, useDraftWarning } from './useDraftWarning';
+import { canEditWebsiteDraft, canPublishWebsite } from './editorAccess';
+import { PublishConfirmation } from './PublishConfirmation';
 import { useEditorDelivery } from './useEditorDelivery';
 import { AlignmentTools, type ArrangeRequest } from './AlignmentTools';
 import {
@@ -70,6 +72,21 @@ import './editor.css';
 import './studio.css';
 import './workspace.css';
 
+function PageChangeSummary({ draft, published }: { draft: PageDocument; published: PageDocument | null }) {
+  if (!published) return <p>This is the first publication of this page.</p>;
+  const changes = draft.sections.flatMap((section, index) => {
+    const before = published.sections.findIndex(item => item.id === section.id);
+    if (before < 0) return [section.name + ' added'];
+    if (JSON.stringify(section) !== JSON.stringify(published.sections[before])) return [section.name + ' updated'];
+    return before === index ? [] : [section.name + ' moved'];
+  });
+  for (const section of published.sections) {
+    if (!draft.sections.some(item => item.id === section.id)) changes.push(section.name + ' removed');
+  }
+  if (JSON.stringify(draft.meta) !== JSON.stringify(published.meta)) changes.push('Page details updated');
+  return changes.length > 0 && <ul>{changes.map((change, index) => <li key={index}>{change}</li>)}</ul>;
+}
+
 const originals = initialEditor();
 const narrowCanvas = () =>
   typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 900px)').matches;
@@ -77,16 +94,6 @@ const previewDocument = () =>
   document.querySelector<HTMLIFrameElement>('iframe[title="Website preview"]')?.contentDocument;
 
 export function VisualEditor() {
-  const state = useDemoState();
-  if (hostedEditor && state.role === 'Viewer')
-    return (
-      <>
-        <Title>Website editor</Title>
-        <p>
-          Only Admins and Editors can open private website drafts. <a href="#/">View the public website</a>
-        </p>
-      </>
-    );
   return <Workspace />;
 }
 
@@ -131,6 +138,7 @@ function EditorCanvas() {
   const [focused, setFocused] = useState(false);
   const [collapsed, setCollapsed] = useState<string | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(false);
   const [panel, setPanel] = useState('canvas');
   const [inline, setInline] = useState<InlineText | null>(null);
   const [photoId, setPhotoId] = useState<string | null>(null);
@@ -195,7 +203,10 @@ function EditorCanvas() {
   const delivery = useEditorDelivery(page.id, page.published);
   const { busy, unconfirmed, pending: progress } = delivery;
   const current = pages.find((p) => p.id === pageId) || pages[0];
-  const editable = state.role !== 'Viewer' && !busy && !uploading && !page.linked;
+  const canEdit = canEditWebsiteDraft(state.role);
+  const editable = canEdit && !busy && !uploading && !page.linked;
+  const publisher = canPublishWebsite(state.role);
+  const otherUnsaved = pages.some(option => option.id !== page.id && option.unsaved);
   const choosePage = (id: string) => {
     // Remember just this tab's selection. Reload still fetches the authorized draft from the server.
     if (hostedEditor) window.history.replaceState({ ...window.history.state, editorPage: id }, '');
@@ -301,8 +312,8 @@ function EditorCanvas() {
   const canSave = editable && !errors.length && !savedWithoutChanges;
   const saveFirst = hostedEditor && current.unsaved;
   const canPublish =
-    editable &&
-    !delivery.reloadRequired &&
+    publisher && editable &&
+    !unconfirmed &&
     (!dirty || saveFirst) &&
     !errors.length &&
     !unapproved.length &&
@@ -463,7 +474,7 @@ function EditorCanvas() {
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        if (inline) return;
+        if (inline || confirmPublish) return;
         // Number fields keep partial input until blur. Send the next render's
         // draft and validation result, never the value before the last keystroke.
         if (
@@ -487,15 +498,17 @@ function EditorCanvas() {
     };
   });
   async function persist(publish: boolean) {
+    const editorRoute = window.location.hash;
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
       await delivery.write(publish, () => sendPage(page, publish, publish && saveFirst));
-      const nextStep = unapproved.length ? 'Review photos before publishing.' :
-        hasPublicPage ? 'The live page is unchanged.' : 'Publish when ready.';
-      const message = !publish ? 'Draft saved privately. ' + nextStep : page.draft.meta?.archived
-        ? 'Archived. This page is hidden from visitors.'
-        : 'Published to the website. Live page verified.';
-      setFeedback({ saved: true, message });
+      if (publish) {
+        if (window.location.hash === editorRoute) goToPublishedHome();
+        return;
+      }
+      const nextStep = !publisher ? 'An admin can review and publish it.' :
+        unapproved.length ? 'Review photos before publishing.' : 'Review and publish when ready.';
+      setFeedback({ saved: true, message: 'Draft saved privately. ' + nextStep });
     } catch (error) {
       const saved = getDemoState().editor[page.id];
       const savedFirst = publish && saveFirst && saved && saved.version === (page.version ?? 0) + 1;
@@ -505,6 +518,10 @@ function EditorCanvas() {
   async function recheck() {
     try {
       await delivery.recheck();
+      if (unconfirmed && !current.unsaved && !otherUnsaved) {
+        goToPublishedHome();
+        return;
+      }
       setNotice(page.published.meta?.archived ? 'Verified. This page is hidden from visitors.' :
         'Verified live version ' + page.publishedRevision + '.');
     } catch (error) {
@@ -811,32 +828,43 @@ function EditorCanvas() {
             >
               Save draft
             </button>
-            <button
+            {publisher && <button
               className="editor-publish"
               disabled={!canPublish}
               aria-describedby={unapproved.length ? 'editor-photos' : undefined}
               onClick={() => {
-                if (hostedEditor) return void persist(true);
+                if (hostedEditor) { setConfirmPublish(true); return; }
                 publishPage(pageId);
                 setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
               }}
             >
-              {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
-            </button>
+              {!hostedEditor ? 'Publish (demo)' : saveFirst ? 'Save & publish' : 'Publish'}
+            </button>}
           </div>
         </div>
       </header>
+      {confirmPublish && <PublishConfirmation
+        title={page.draft.meta?.archived ? 'Archive ' + page.draft.meta.label + '?' : 'Publish ' + (page.draft.meta?.label || page.id) + '?'}
+        unsaved={saveFirst} onCancel={() => setConfirmPublish(false)} onPublish={() => {
+          setConfirmPublish(false);
+          if (canPublish) void persist(true);
+        }}>
+        <p>{page.draft.meta?.archived ? 'This page will be hidden from visitors.' :
+          'The current page, including its sections, will go live at ' + (page.draft.meta?.slug || '/') + '.'}</p>
+        <PageChangeSummary draft={page.draft} published={hasPublicPage ? page.published : null} />
+        {otherUnsaved && <p>Leaving will discard unsaved edits on other pages. Choose Back to editor to save those drafts first.</p>}
+      </PublishConfirmation>}
       {!!unapproved.length && (
         <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
           <EditorIcon name="alert" size={15} />
-          <button type="button" className="review-toggle" disabled={state.role === 'Viewer'} aria-expanded={reviewOpen}
+          <button type="button" className="review-toggle" disabled={!canEdit} aria-expanded={reviewOpen}
             onClick={() => setReviewOpen(!reviewOpen)}>
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}
             <EditorIcon name="arrow" size={14} />
           </button>
           <span>
             {unapproved.length === 1 ? '1 photo needs review' : unapproved.length + ' photos need review'}{' '}
-            before publishing
+            before publishing. Choose a reviewed photo or use approved replacements.
           </span>
           {!!replacements.length && <button type="button" disabled={!editable} onClick={replacePending}
             title="Replace only the listed photos with reviewed landscapes in this draft">
@@ -890,7 +918,7 @@ function EditorCanvas() {
       <div className="editor-panel-tabs" role="group" aria-label="Editor panels">
         {['pages', 'canvas', 'inspector'].map((tab) => (
           <button
-            disabled={busy || state.role === 'Viewer'}
+            disabled={busy || !canEdit}
             key={tab}
             aria-pressed={panel === tab}
             onClick={() => { setPanel(tab); setFocused(false); }}
@@ -1058,7 +1086,7 @@ function EditorCanvas() {
               ).map(([size, label]) => (
                 <button
                   key={size} title={label} aria-label={label}
-                  disabled={busy || state.role === 'Viewer'}
+                  disabled={busy || !canEdit}
                   aria-pressed={width === size}
                   onClick={() => {
                     setWidth(size);
@@ -1074,7 +1102,7 @@ function EditorCanvas() {
               className="preview-toggle"
               title={inspect ? 'Preview mode' : 'Back to editing'}
               aria-label={inspect ? 'Preview mode' : 'Back to editing'}
-              disabled={busy || state.role === 'Viewer'}
+              disabled={busy || !canEdit}
               aria-pressed={!inspect}
               onClick={() => { setMarquee(false); setInspect(!inspect); }}
             >
@@ -1117,7 +1145,7 @@ function EditorCanvas() {
           {!compare && (
           <>
           <PreviewFrame width={width} height={height} inspect={inspect && editable}
-            tools={state.role === 'Viewer' ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
+            tools={!canEdit ? undefined : { focused, toggleFocus: () => setFocused(!focused), marquee, setMarquee }}>
             <PreviewContext.Provider
               value={{
                 canvasOptions,
@@ -1631,7 +1659,7 @@ function EditorCanvas() {
           )}
           <p className="editor-hint editor-session-note">
             {hostedEditor
-              ? 'Save draft keeps changes private. Publish updates the live page.'
+              ? publisher ? 'Save draft keeps changes private. Publish updates the live page.' : 'Save your changes as a private draft for an admin to review.'
               : 'Session-only prototype. Reload or Reset erases edits. Publishing changes this local preview, not GitHub or the live website.'}
           </p>
         </aside>

@@ -29,7 +29,7 @@ function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; c
     <nav className="workspace-actions" aria-label="Staff shortcuts">
       <a className="pill pill-dark" href="#/admin/inquiries">Open inbox</a>
       {canManageStaff && <a className="button-secondary" href="#/admin/employees?task=add">Add staff member</a>}
-      {state.role !== 'Viewer' && <a className="button-secondary" href="#/admin/content">Open website editor</a>}
+      {(hostedEditor || state.role !== 'Viewer') && <a className="button-secondary" href="#/admin/content">Open website editor</a>}
       {(liveInquiries || state.role === 'Viewer') && <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>}
       {!(hostedEditor && liveInquiries) && <a className="button-secondary" href="#/admin/settings">Settings</a>}
     </nav>
@@ -93,7 +93,7 @@ export function Admin({ route }: { route: Route }) {
   function showTool(slug: string): boolean {
     if (!user) return true;
     if (slug === 'employees' || (hostedEditor && slug === 'consent')) return user.role === 'Admin';
-    if ((hostedEditor && slug === 'content') || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
+    if (liveInquiries && slug === 'field-review') return user.role !== 'Viewer';
     return true;
   }
 

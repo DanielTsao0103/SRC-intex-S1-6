@@ -132,7 +132,7 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     expect(brand).to_be_visible()
     brand.fill('Test staff preview')
     editor.get_by_role('button', name='Save website settings').click()
-    expect(editor.get_by_role('button', name='Publish website settings')).to_be_enabled()
+    expect(editor.get_by_role('button', name='Publish website settings')).to_have_count(0)
     editor.get_by_role('button', name='Sign out', exact=True).click()
     expect(editor).to_have_url(base + '/#/login')
     expect(editor.get_by_label('Username', exact=True)).to_be_visible()
@@ -154,7 +154,8 @@ def check_tasks(browser: Browser, base: str, username: str, password: str) -> No
     viewer.get_by_role('link', name='Settings', exact=True).click()
     expect(viewer.get_by_role('link', name='Staff directory')).to_have_count(0)
     viewer.get_by_role('link', name='Website settings').click()
-    expect(viewer.get_by_label('Website name')).to_be_disabled()
+    expect(viewer.get_by_label('Website name')).to_be_enabled()
+    expect(viewer.get_by_role('button', name='Publish website settings')).to_have_count(0)
     for path in ('employees', 'inquiries/INQ-B'):
         viewer.goto(base + '/#/admin/' + path)
         expect(viewer.locator('.admin-workspace h1')).to_be_visible()

@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Website editor publication in review.** The task branch adds admin confirmation and verified public-home navigation for the open page or website-settings target. Staff can save private drafts for an admin to review. The live release still needs the reviewed change. [Implementation and checks](ai-work-log.md#2026-12-04t00:33:48z-seth-website-editor-publish).
+
 **December 3 · [Zeffy form deployed](handoffs/2026-12-03-zeffy-guest-donations.md#aws-release-and-payment-readiness).** The link above volunteering opens the [interactive form](https://solomonriseandcare.1-06.is404.net/#/work-with-us?donate=1). Zeffy requires SR&C to link its bank before accepting payments. Recheck the suggested amounts before launch. No donation or receipt was tested.
 
 **December 3 · [Staff KPI dashboard live on AWS](https://solomonriseandcare.1-06.is404.net/#/admin/dashboard).** The live Editor view loaded the inquiry totals, status breakdown and new inquiries by type. Admins see actual funding, next month’s projection, estimated monthly net burn and runway below inquiries. Enter unrestricted cash to calculate runway when burn is positive. Estimates stay in the current view. [Release checks and limits](ai-work-log.md#2026-12-03t233147z-daniel-kpi-aws-release).

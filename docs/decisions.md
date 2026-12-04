@@ -1,5 +1,11 @@
 # Decision register
 
+## December 3, 2026 - Website editor publication
+
+**Confirmed by Seth.** All signed-in staff can edit and save private website drafts. Only Admins can publish. Confirm the scope and any unsaved edits in the open page or settings target. Redirect to the public home page after a visitor read verifies the publication. Keep the draft in the editor when publication fails. This updates the publishing-role interpretation for CMS01.
+
+**Implementation.** A page is published as its saved revision, including the sections in that page. Shared settings apply site-wide, and the logo and menu-photo controls can publish one image slot. Page publication keeps the existing media and evidence checks. [Implementation and checks](ai-work-log.md#2026-12-04t00:33:48z-seth-website-editor-publish).
+
 ## December 3, 2026 - Interactive Zeffy form during setup
 
 **Daniel requested testing and deployment.** Use the interactive campaign on Work With Us with a setup notice and a direct fallback. This supersedes the website preview-only release plan. Zeffy controls collection and SR&C remains responsible for completing its own account setup. [Release details](handoffs/2026-12-03-zeffy-guest-donations.md#interactive-website-release).
