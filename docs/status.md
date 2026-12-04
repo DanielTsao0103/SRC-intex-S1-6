@@ -1285,4 +1285,4 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## December 3 direct Field review selection
 
-**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. Review and AWS release are pending.
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. [Live verification](ai-work-log.md#2026-12-04t023900z-daniel-field-review-release) confirmed automatic opening and direct selection on AWS.
