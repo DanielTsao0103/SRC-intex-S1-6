@@ -41,7 +41,7 @@ try {
       await route(path);
       assert.equal(d.querySelectorAll('main').length, 1, `${path}: one main landmark`);
       assert.equal(d.querySelectorAll('main h1').length, 1, `${path}: one page heading`);
-      assert.ok(d.title.includes('SR&C'), `${path}: document title`);
+      assert.equal(d.title, 'Solomon Rise and Care', `${path}: document title`);
       assertReferences(path);
       for (const node of d.querySelectorAll('input:not([type="hidden"]),select,textarea,button')) assert.ok(accessibleName(node), `${path}: unnamed ${node.tagName}`);
       for (const image of d.querySelectorAll('img')) assert.ok(image.hasAttribute('alt'), `${path}: image missing alt`);

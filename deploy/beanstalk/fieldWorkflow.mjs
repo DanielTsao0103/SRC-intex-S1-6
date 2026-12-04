@@ -1,4 +1,5 @@
 import { publicHistory } from './site-numbers.mjs';
+import { withImpactSamples } from './impact-samples.mjs';
 import { randomUUID } from 'node:crypto';
 import { CaptureError, digest, inspectJpeg, insist, isId, isUuid, validateCapture } from './fieldPayload.mjs';
 
@@ -460,6 +461,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
     insist(pillars === null || (pillars.length <= 3 && pillars.every(key => ['EDU','BASIC','JOB'].includes(key))), 'invalid_filter');
     insist(province === null || ['SB-RB','SB-MK','SB-TE','SB-ML','SB-CT','SB-GU','SB-CE','SB-WE','SB-IS','SB-CH'].includes(province), 'invalid_filter');
     insist(req.query.preview === undefined || req.query.preview === '1', 'invalid_filter');
+    insist(req.query.sample === undefined || (req.query.sample === 'impact-map' && req.query.preview === '1'), 'invalid_filter');
     const filters = [pillars, province];
     const showBusinesses = type === null || type === 'business_metrics';
     const result = await database.transaction(async query => {
@@ -467,7 +469,7 @@ export function registerFieldWorkflow(router,auth,database,context) {
       // Group before paging the details so an older province remains on the map.
       const { rows: [summary] } = await query(`
         WITH reports AS (
-          SELECT * FROM ${await impactSource(query)}
+          SELECT * FROM ${req.query.sample === 'impact-map' ? withImpactSamples(await impactSource(query)) : await impactSource(query)}
           WHERE ($1::text[] IS NULL OR pillar_code=ANY($1)) AND ($2::text IS NULL OR province_code=$2)
             AND (NOT sample OR $3) AND ($4::text IS NULL OR entry_type=$4)
         ), provinces AS (

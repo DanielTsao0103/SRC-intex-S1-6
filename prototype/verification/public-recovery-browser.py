@@ -63,7 +63,7 @@ def check_page(page: Page, width: int) -> None:
     for expected in (1, 2):
         expect(heading).to_have_text('Page could not load')
         expect(heading).to_be_focused()
-        assert page.title().startswith('Page could not load')
+        assert page.title() == 'Solomon Rise and Care'
         assert heading.evaluate("""el => el.getBoundingClientRect().top >=
             document.querySelector('.public-site > header').getBoundingClientRect().bottom""")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')

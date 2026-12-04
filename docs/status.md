@@ -1,6 +1,6 @@
 # Project status
 
-**Demo autofill · December 4 UTC · in review.** “Autofill the entry” fills six inquiry types and four Field entry types. Chrome checks confirmed that nothing was sent and Field kept its normal device draft. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+**Demo autofill · December 4 UTC · deployed.** “Autofill the entry” is live for six inquiry and four Field entry types. Field autosaves locally. Submitting or queuing still creates real records. [Release verification](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
 
 **Field bandwidth · December 4 UTC.** The largest live cold transfer including offline setup was 349,225 bytes. Sign-in and public results were readable within 3.406 s. Four private screens using the local release and synthetic data took up to 4.518 s. Physical Android testing with populated records remains open. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 
@@ -1465,3 +1465,14 @@ PR118, PR125 and PR134 are merged and deployed in containing version `gh-a28eb51
 ## Website tab title
 
 **December 4 UTC · locally verified.** The website uses “Solomon Rise and Care” as its initial and rendered browser title. Production builds and existing navigation checks passed. Review/release and live verification remain pending; Trello is unsynced. [Work log](ai-work-log.md#2026-12-04t071851z-daniel-website-tab-title).
+## Impact map sample database - 2026-12-04T07:26:36Z
+
+**Confirmed Daniel request / verified local implementation.** The map has a separate database-backed fixture of 15 fictional reports across 10 locations, with varied concentration bubbles and visible sample labels. PostgreSQL checks passed with and without optional Impact tables; connected Chromium checks passed at 1440/390/320 pixels. Real publication permanently retires samples, and normal public totals remain separate. All 31 frontend verification suites passed. Review, release and live verification remain pending. [Implementation, evidence and recovery](handoffs/2026-12-04-impact-map-samples.md).
+
+
+Impact map samples are pushed for review in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not deployed. The matching Daniel-owned Trello card has a saved progress note; its move to In progress was blocked by automatic approval review and awaits explicit approval.
+
+
+## Impact map samples verified live - 2026-12-04T08:04:57Z
+
+**Verified result.** [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139) is merged and deployed as `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1`. All five release jobs and two consecutive Green/database/staff checks passed. The live API and Chrome map show 15 labeled fictional reports, 10 concentration bubbles, 1,085 service instances and 20 example employees; Honiara keyboard filtering/reset passed. Normal public totals remain separate. Daniel approved the previously blocked Trello move; In progress and the saved release note were verified. This supersedes the pending release/move entries above. [Release evidence and rollback](handoffs/2026-12-04-impact-map-samples.md). No sample-map follow-up remains; physical-device/client acceptance is separate.

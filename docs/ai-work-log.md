@@ -3365,3 +3365,42 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Confirmed request · Daniel Tsao · Codex · `codex/solomon-rise-and-care-tab-title`.** Set the website browser tab title to “Solomon Rise and Care”. Both the initial `prototype/index.html` title and the route effect in `prototype/src/app/App.tsx` now use the exact requested name, so navigation cannot replace it with a page heading. This supersedes the earlier `Page name | SR&C` browser-title choice; the displayed page headings remain available. Updated the existing title assertions in `prototype/verification/dom-checks.mjs`. [Status](status.md#website-tab-title) · [Decision](decisions.md#website-tab-title--december-4-utc).
 
 **Verified locally.** TypeScript and both production builds passed. The existing DOM suite passed initial load, 20 routes, 34 internal destinations and form/focus checks with its required demo flags; the normal production build was restored afterward. Running that demo suite against the first normal build stopped at the absent demo-reset button; rerunning with the documented flags passed. No live deployment was performed. Next: team review and an authorized release, followed by a live title check. Trello remains unsynced under the previously recorded approval restriction; pending wording: “Changed the initial and navigation browser title to Solomon Rise and Care. Production builds and route checks passed. Awaiting review/release and live verification.”
+## 2026-12-04T07:20:38Z-daniel-demo-autofill-live
+
+**Verified result · Daniel · Codex · codex/demo-entry-autofill → main.** Published the [requested form buttons](#2026-12-04t065922z-daniel-demo-entry-autofill) after all 31 local suites, the connected inquiry and Field browser regressions, and four CI checks passed. [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) merged as [aa68ac2](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/aa68ac2a63d069f60a88acef7317c893d12bb43d). [Status](status.md) · [Decision](decisions.md).
+
+**Release.** [Run 47287234410](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47287234410) deployed `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1` to Elastic Beanstalk `intex-web`, us-west-1. Two consecutive Green checks passed with database and staff setup ready. The live readiness endpoint returned ready. Public HTML, Field HTML and Field service worker matched the tested ZIP byte for byte. Live Chrome opened the donor form from Work With Us and filled all six distinct examples without checking consent or posting. Signed-out Field still required login. The four private Field flows were tested locally against that packaged build with synthetic staff responses. No live records created, physical phone run or database migration.
+
+**Rollback.** Previous version `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1`. Check for intervening releases before restoring it and repeat health and form checks if rollback is needed. No release work remains. Daniel can use the sample values for the demo and leave Submit inquiry and Save and queue untouched.
+
+
+## 2026-12-04T07:26:36Z-daniel-impact-map-samples
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; branch `daniel/impact-map-samples` from refreshed `origin/main` `52d5127`.
+- Request: put dummy data in the database so the empty Impact map demonstrates concentrations of change.
+- Classification: confirmed sample-data request; verified local implementation and tests; no verified real outcomes.
+- Changes: dedicated idempotent published CMS fixture, map-only read path, sample retirement after any real publication, relative bubble sizing, package allowlist and database integration assertions. [Handoff](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decision](decisions.md).
+- Rationale: existing restricted CMS storage avoids a separate owner migration and keeps fictional observations out of operational records and normal public totals. Existing optional owner examples remain compatible.
+- Evidence: live read returned zero reports; disposable restricted PostgreSQL workflow passed with optional Impact tables present and absent. Chromium used actual local database APIs at 1440/390/320 pixels; all counts, bubble variation, filters, keyboard reset, details and overflow/error checks passed. TypeScript, all 31 frontend verification suites and hosted builds passed. No production data write or physical phone check.
+- Remaining: review/release, hosted map/readiness verification and saved Trello update. Current local progress must not be reported as deployed. Daniel/Codex owns follow-through.
+- Follows up: [December 3 report release](handoffs/2026-12-03-report-impact.md); the present request authorizes the distinct map sample import previously excluded.
+
+
+### 2026-12-04T07:51:22Z-daniel-impact-map-review-handoff
+
+Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not merged or deployed. All 31 local frontend suites passed. Daniel’s Trello ownership and saved progress comment were verified after reload; automatic approval review blocked the move to In progress, citing missing explicit workflow-state authorization. The card remains in Sprint Backlog pending Daniel’s approval. Refreshed main `f737e6e` and retained both concurrent work-log entries; no application conflict. [Handoff](handoffs/2026-12-04-impact-map-samples.md).
+
+
+## 2026-12-04T08:04:57Z-daniel-impact-map-live
+
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex; documentation-only `daniel/impact-map-release-record` refreshed from merged main.
+- Verified release: PR #139 passed four checks and merged as `9327f60`. [Run 47292909918](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47292909918) passed five jobs and deployed `gh-9327f60d16db711a51c5c8da8a66722085614fa7-47292909918-1` to `intex-web`, us-west-1. Exact-version Green, database and staff readiness passed twice at 08:01:39/08:01:51 UTC.
+- Live checks: SQL-backed public API and Chrome agree on 15 sample reports, 10 locations, 1,085 services and 20 example employees. Western education returned 110 services. Keyboard Honiara selection showed 3/420/1/12 and reset restored 15/1085/10/20. Sample labels are visible, radii differ, ordinary totals remain without samples and readiness is ready. No direct production SQL, migration, grant, real field or finance write.
+- Confirmed approval / saved result: Daniel answered Yes to moving his card to In progress; applied and verified after the earlier rejection. Saved live-release comment verified after full reload. No blocked Trello update remains for this task.
+- Files: [handoff and rollback](handoffs/2026-12-04-impact-map-samples.md), [status](status.md), [decisions](decisions.md). Earlier pending release and movement statements are superseded by this receipt.
+- Recovery: prior application `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1`. Check newer versions before restoring. Preserve CMS revisions and operational records. Local viewport tests do not establish physical-phone/client acceptance. No release work remains for the requested sample map.
+
+
+## 2026-12-04-daniel-tab-title-release-preparation
+
+**Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.
