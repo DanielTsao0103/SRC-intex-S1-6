@@ -26,7 +26,9 @@ def verify(browser: Browser, origin: str) -> None:
     visitor.goto(origin + '/#/')
     same_browser.goto(origin + '/#/')
     other.goto(origin + '/#/about')
-    expect(visitor.locator(hero)).to_have_text(title.input_value())
+    logo = visitor.locator('.hero-logo-fly .hero-logo-word')
+    expect(logo).to_be_visible()
+    expect(logo).to_have_attribute('alt', title.input_value())
     expect(other.locator('main h1')).to_be_visible()
     other_heading = other.locator('main h1').inner_text()
     other_checks = []
@@ -59,7 +61,8 @@ def verify(browser: Browser, origin: str) -> None:
     expect(dialog).not_to_be_visible()
     editor.set_viewport_size({'width': 1440, 'height': 920})
     assert len(writes) == 1
-    expect(visitor.locator(hero)).to_have_text('Solomon Rise and Care')
+    expect(logo).to_be_visible()
+    expect(visitor.locator(hero)).to_have_count(0)
     print('PASS private save, reload and cancellation before photo replacement')
     title.fill('Published homepage')
     button('Review & publish').click()

@@ -12,6 +12,8 @@ Sign in as an Admin or Editor and open **Website editor**. Use **Page** to choos
 
 ## Change a page without publishing it
 
+On Home, the original title is logo artwork. Editing **Visible title** replaces the artwork with text. **Reset this element** brings back the original logo and its scroll animation. The logo stays still during direct editing so you can select it.
+
 1. Select a title, paragraph, link, photo or decoration. Double-click text to type directly, then choose **Apply**. Escape cancels. Use **Element text** in the inspector for longer changes or touch screens.
 2. Set type size, weight, line height, letter spacing, alignment, colors and padding where available. Check the actual background when the text sits over a photo. The contrast estimate uses solid colors only.
 3. Choose **Save draft** or press Command-S or Ctrl-S. Wait for the saved version before closing the tab. On the hosted website the server keeps the draft after reload. Visitors still see the last published page. **View public page** opens it in another tab when available.
