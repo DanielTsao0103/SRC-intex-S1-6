@@ -1450,7 +1450,7 @@ The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizont
 
 ## Prototype wording
 
-December 3 Mountain time. The web app copy and tab title use SR&C branding and describe practice limitations where applicable. The wording change is merged as `e813b13`. The release needs a small compatibility fix on the current main branch. [Release recovery](ai-work-log.md#2026-12-04t065914z-daniel-wording-release-recovery). [Change and local checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
+December 3 Mountain time. The web app copy and tab title use SR&C branding and describe practice limitations where applicable. The wording change is deployed to AWS at `83b122f`. The live Home and Staff overview titles use SR&C, and readiness checks passed. [Release verification](ai-work-log.md#2026-12-04t071357z-daniel-wording-live). [Release recovery](ai-work-log.md#2026-12-04t065914z-daniel-wording-release-recovery). [Change and local checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
 
 ## ERD second QA and cleanup - 2026-12-04T06:46:52Z
 
