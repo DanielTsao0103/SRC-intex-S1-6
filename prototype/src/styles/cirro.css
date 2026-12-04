@@ -122,9 +122,11 @@
 .accountability-section > .reveal p:not(.section-kicker) { color: #d0def0; font-size: 18px; max-width: 540px; margin: 24px auto; }
 .accountability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin-top: 200px; }
 .accountability-figure { display: flex; flex-direction: column; gap: 12px; }
-.accountability-figure dt { color: #fff; }
+.accountability-figure dt { color: #fff; text-wrap: balance; line-height: 1.4; }
 .accountability-figure dd { margin: 0; color: #e3edf9; }
-.accountability-figure .accountability-value { order: -1; font-size: 26px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.accountability-figure .accountability-value { order: -1; font-weight: 600; color: #fff; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.accountability-figure .accountability-date { color: #c9d9ee; font-size: 14px; margin-top: auto; }
+.public-site .accountability-section > .content-note { margin-inline: auto; }
 .accountability-grid p { color: #b8c9df; font-size: 15px; }
 .accountability-section .content-note { color: #b8c9df; }
 .band-involve { padding-top: 160px; }
@@ -757,8 +759,8 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .public-site:not(.public-home) .journey-hero .pill-dark span[aria-hidden] { color: #012d66 !important; }
 
 /* Accountability stats are the point of the section: make them the biggest thing on it. */
-.public-site .accountability-grid { margin-top: 120px; gap: 48px; }
-.public-site .accountability-value { font-size: clamp(60px, 7.5vw, 108px); line-height: .95; letter-spacing: -.05em; }
+.public-site .accountability-grid { margin-top: 88px; gap: 48px; }
+.public-site .accountability-value { font-size: clamp(56px, 6vw, 88px); line-height: 1.05; letter-spacing: -.05em; }
 .public-site .accountability-grid p { font-size: 28px; line-height: 1.35; color: #e3edf9; font-weight: 500; }
 @media (max-width: 760px) { .public-site .accountability-grid { margin-top: 72px; gap: 40px; } .public-site .accountability-value { font-size: 72px; } .public-site .accountability-grid p { font-size: 24px; } }
 

@@ -1316,3 +1316,5 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — Website KPI controls
 
 **Verified locally.** Admins can search 37 figures, edit individual facts and choose automatic or dated manual reporting for 10 program measures. Checked the dashboard, an open visitor tab, cross-page updates, simultaneous edits, mobile layouts and accessibility. Daniel owns review and the release decision. [Procedure, testing and limits](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.

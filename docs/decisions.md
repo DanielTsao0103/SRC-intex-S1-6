@@ -1113,3 +1113,5 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 4 UTC — Website KPI controls
 
 **Daniel request · CMS01, PUB03 and PUB04.** Staff need automatic public numbers, manual changes and simpler admin navigation. **Implementation choice for review.** Store dated staff figures in versioned website content and show the underlying KPI separately in Admin. Selecting Automatic follows the current released data again. Preserve report calculations, withdrawal rules and private planning inputs. [Procedure and evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin).
+
+**Daniel correction.** All three Home columns need prominent numbers above their captions. **Implementation choice for review.** Replace empty field messages with [corresponding dated Impact figures](handoffs/2026-12-03-report-impact.md#homepage-figures) when available. Preserve the actual measure, source, date and minimum sign. Released zeroes take priority over dated figures. A failed request cannot establish an empty count.

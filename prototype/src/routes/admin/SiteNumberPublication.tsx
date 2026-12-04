@@ -3,7 +3,7 @@ import { AuthError, requestJson } from '../../data/authApi';
 import { useTickerSnapshot } from '../../data/measurementTickers';
 import { useDraftWarning } from '../../editor/useDraftWarning';
 import {
-  historicalLabels, numberFields, numberKeys, programLabels, reportingMonth, validNumbers,
+  historicalLabels, homepageAlternative, numberFields, numberKeys, programLabels, reportingMonth, validNumbers,
   type HighlightKey, type HistoricalFigure, type HistoryKey, type NumberKey,
   type NumberPublication, type ProgramFigures, type ProgramKey,
 } from '../../data/siteNumbers';
@@ -15,8 +15,8 @@ const programs = Object.keys(programLabels) as ProgramKey[];
 const history = Object.keys(historicalLabels) as HistoryKey[];
 const destinations: Record<HighlightKey, string> = {
   educationServices: 'Home', basicNeedsServices: 'Home', paidEmployees: 'Home', totalServices: 'Home',
-  school_fees: 'Impact', wash_stations: 'Impact, Basic needs', safe_water: 'Impact, Basic needs',
-  food_support: 'Impact, Basic needs', local_employees: 'Impact, About, Job creation',
+  school_fees: 'Impact, Home when needed', wash_stations: 'Impact, Basic needs', safe_water: 'Impact, Basic needs, Home when needed',
+  food_support: 'Impact, Basic needs', local_employees: 'Impact, About, Job creation, Home when needed',
   microloans: 'Impact, Businesses, Job creation',
 };
 const factPages: Partial<Record<NumberKey, string>> = {
@@ -33,6 +33,7 @@ type Metric = {
   label: string;
   pages: string;
   automatic?: string;
+  alternative?: string;
   date?: string;
 };
 function isFact(key: Metric['key']): key is NumberKey {
@@ -56,31 +57,37 @@ function display(row: Metric, publication: NumberPublication) {
   const manual = publication.highlights?.[row.key];
   return manual ? manual.amount.toLocaleString('en') + (manual.lowerBound ? '+' : '') : row.automatic;
 }
-function usePrograms() {
+function usePrograms(publication?: NumberPublication) {
   const live = useTickerSnapshot<ProgramFigures>('/public/field/program-figures?preview=1', 30_000);
+  const dated = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 30_000);
   const rows: Metric[] = programs.map(key => {
     const amount = live.data?.[key];
+    const prior = homepageAlternative(key, live.data, dated.data, publication?.highlights);
+    if (prior) return { key, label: programLabels[key], pages: destinations[key],
+      automatic: prior.value, alternative: prior.label, date: prior.month };
     return { key, label: programLabels[key], pages: destinations[key],
       automatic: live.failed ? 'Unavailable' : !live.data ? 'Loading…' : amount == null ? 'No reports' : BigInt(amount).toLocaleString('en'),
       date: key === 'totalServices' ? live.data?.asOf ?? undefined : live.data?.[`${key}AsOf`]?.slice(0, key === 'paidEmployees' ? 7 : 10) };
   });
-  return { ...live, rows };
+  return { ...live, rows, dated };
 }
 
 /** The dashboard and public homepage read the same released counts, including real zeroes. */
 export function WebsiteKpis() {
-  const live = usePrograms();
   const numbers = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000);
+  const live = usePrograms(numbers.data ?? undefined);
   return <section className="kpi-panel website-kpis">
     <div className="workspace-heading"><h2>Homepage results</h2>
       <a href="#/admin/numbers">Manage website numbers</a></div>
     <p>{live.data?.sample ? 'Sample reports' : 'Published field reports'} · Services can include repeat visits.</p>
     <dl>{live.rows.map(row => <div key={row.key}><dt>{row.label}</dt>
-      <dd>{row.automatic}</dd>
-      {numbers.data && !isFact(row.key) && numbers.data.highlights?.[row.key] &&
-        <dd>Website shows {display(row, numbers.data)} manually</dd>}
+      <dd>{row.alternative ? 'No reports' : row.automatic}</dd>
+      {numbers.data && !isFact(row.key) && numbers.data.highlights?.[row.key]
+        ? <dd>Website shows {display(row, numbers.data)} manually</dd>
+        : row.alternative && <dd>Website shows {row.automatic} · {row.alternative}</dd>}
     </div>)}</dl>
     {live.failed && <button type="button" onClick={live.retry}>Retry loading reports</button>}
+    {live.dated.failed && <button type="button" onClick={live.dated.retry}>Retry impact reports</button>}
     {numbers.failed && <button type="button" onClick={numbers.retry}>Retry checking website values</button>}
   </section>;
 }
@@ -156,7 +163,8 @@ function EditNumber({ row, publication, onClose, onPublished, refresh, latest, o
           <button type="button" aria-pressed={manual} onClick={() => setManual(true)}>Manual</button>
         </div>}
         {!fact && <p>{manual ? 'Use an approved figure. It stays on the website until you switch back to Automatic.'
-          : 'The website follows the latest published report.'}</p>}
+          : row.alternative ? 'Until a field count is published, the homepage shows this impact report instead.'
+            : 'The website follows the latest published report.'}</p>}
         {manual && <label>New value<input name={key} type="number" required min={min} max={max}
           step={key === 'povertyLine' ? '0.01' : '1'} value={value} onChange={e => setValue(e.target.value)} /></label>}
         {!fact && manual && <>
@@ -166,8 +174,8 @@ function EditNumber({ row, publication, onClose, onPublished, refresh, latest, o
             Show as a minimum (add +)</label>
         </>}
         <div className="number-preview" aria-live="polite">
-          <div>On website<strong>{display(row, publication)}</strong>{formatDate(report?.month ?? row.date)}</div>
-          <div>After publishing<strong>{next}</strong>{formatDate(manual ? month : row.date)}</div>
+          <div>On website<strong>{display(row, publication)}</strong>{!report && row.alternative && <div>{row.alternative}</div>}{formatDate(report?.month ?? row.date)}</div>
+          <div>After publishing<strong>{next}</strong>{!manual && row.alternative && <div>{row.alternative}</div>}{formatDate(manual ? month : row.date)}</div>
         </div>
         <label>Source or approval reference<input name="source" required maxLength={200} placeholder="Report name or approval date" /></label>
         <p>Only staff can see this reference.</p>
@@ -185,14 +193,14 @@ function EditNumber({ row, publication, onClose, onPublished, refresh, latest, o
 const filters = ['All numbers', 'Automatic', 'Manual'] as const;
 export function SiteNumberPublication() {
   const numbers = useTickerSnapshot<NumberPublication>('/public/site-numbers', 30_000, true, true);
-  const live = usePrograms();
-  const dated = useTickerSnapshot<HistoricalFigure[]>('/public/field/history', 30_000);
   const [saved, setSaved] = useState<NumberPublication>();
   const [editing, setEditing] = useState<{ key: Metric['key']; publication: NumberPublication }>();
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<typeof filters[number]>('All numbers');
   const publication = saved && saved.version > (numbers.data?.version ?? 0) ? saved : numbers.data;
+  const live = usePrograms(publication ?? undefined);
+  const dated = live.dated;
   const records: Metric[] = history.map(key => {
     const item = dated.data?.find(entry => entry.metric === key);
     const label = historicalLabels[key];
@@ -216,7 +224,7 @@ export function SiteNumberPublication() {
   const query = search.trim().toLowerCase().replaceAll(',', '');
   const visible = groups.map(group => ({ ...group, rows: group.rows.filter(row =>
     (filter === 'All numbers' || mode(row) === filter) &&
-    [row.label, row.pages, group.title, publication && display(row, publication)].join(' ').toLowerCase()
+    [row.label, row.alternative, row.pages, group.title, publication && display(row, publication)].join(' ').toLowerCase()
       .replaceAll(',', '').includes(query)) }));
   return <div className="website-numbers">
     <div className="workspace-heading"><Title>Website numbers</Title>
@@ -243,11 +251,11 @@ export function SiteNumberPublication() {
       <ul>{group.rows.map(row => {
         const manual = !isFact(row.key) && publication.highlights?.[row.key];
         return <li key={row.key}>
-          <div><strong>{row.label}</strong><small>{row.pages}</small></div>
+          <div><strong>{row.label}</strong><small>{row.pages}{!manual && row.alternative && ' · Showing ' + row.alternative}</small></div>
           <div className="number-value"><strong>{display(row, publication)}</strong>
             <small>{formatDate(manual ? manual.month : row.date)}</small></div>
           <div><span className="number-source" data-auto={mode(row) === 'Automatic'}>{mode(row)}</span>
-            {manual && <small>KPI · {row.automatic}</small>}</div>
+            {manual && <small>{row.alternative ? 'No field reports' : 'KPI · ' + row.automatic}</small>}</div>
           <button type="button" className="button-secondary" aria-label={'Edit ' + row.label}
             onClick={() => { setEditing({ key: row.key, publication }); setNotice(''); }}>Edit</button>
         </li>;

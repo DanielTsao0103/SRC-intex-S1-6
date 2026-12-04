@@ -2857,3 +2857,9 @@ The merged build passed local synthetic Chrome Settings, keyboard, reflow and of
 **Verified locally.** [Procedure and test evidence](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) · [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted acceptance. Automatic approval review blocked access to the private [candidate Trello card](https://trello.com/c/HgSxLqlB). Verify ownership before posting this pending update.
 
 > Dec 3. I tested the new Website numbers page locally. Staff can find a number, preview a change and switch back to automatic updates. The same total appeared on the dashboard and Home. I checked all ten admin screens on desktop and phone sizes. Next we need team review and a check on the hosted site.
+
+## 2026-12-04T05:13:53Z-daniel-homepage-figures
+
+**Daniel Tsao / Codex · daniel/website-kpi-controls.** Daniel’s screenshot showed three captions without numbers. He requested a number above each one. The [implementation choice](decisions.md#december-4-utc--website-kpi-controls) extends the local KPI controls in `0ef901a`. Home, Cirro styles, the shared site numbers module, CMS import, Admin dashboard and Website numbers preview now pair each available value with the correct measure. [PUB03 evidence](prototype/requirements-inventory.md) and AGENTS.md capture the correction.
+
+**Verified locally.** The [handoff and browser regression](handoffs/2026-12-03-report-impact.md#homepage-figures) cover four viewport widths, two PostgreSQL fixtures, manual publication and restoration, a simulated zero and the import check. [Status](status.md#december-4-utc--website-kpi-controls). Daniel owns review, release and hosted checks. No shared data or deployment changed.

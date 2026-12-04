@@ -78,16 +78,36 @@ def check_publication(browser: Browser, base: str) -> None:
         confirm()
         visitor.reload()
         expect(visitor.locator('.accountability-figure').first).to_contain_text('1,234')
-        expect(visitor.locator('.accountability-figure').first).to_contain_text('2025-10')
+        expect(visitor.locator('.accountability-figure time').first).to_have_attribute('datetime', '2025-10')
         expect(staff.locator('.website-numbers li')).to_contain_text('Manual')
     finally:
         if staff.locator('.website-numbers li .number-source').inner_text() == 'Manual':
             result.click()
             dialog.get_by_role('button', name='Automatic', exact=True).click()
+            expect(dialog.locator('.number-preview > div').last).to_contain_text('school fees')
             confirm()
     visitor.reload()
-    expect(visitor.locator('.accountability-figure').first).to_contain_text('No released education')
-    print('PASS manual report, mobile preview, visitor read and return to automatic reports')
+    expect(staff.locator('.number-value strong')).to_have_text('977')
+    figures = visitor.locator('.accountability-figure')
+    expect(figures.locator('.accountability-value')).to_have_text(['977', '450+', '110'])
+    expect(figures.locator('dt')).to_contain_text(['school fees', 'safe water', 'Local employees'])
+    for width in (320, 390, 1440):
+        visitor.set_viewport_size({'width': width, 'height': 900})
+        assert figures.evaluate_all("""items => items.every(item => {
+            const number = item.querySelector('.accountability-value').getBoundingClientRect()
+            const caption = item.querySelector('dt').getBoundingClientRect()
+            return number.height >= 48 && number.bottom <= caption.top &&
+                number.left >= 0 && number.right <= innerWidth
+        })""")
+    # A released zero must replace the historical measure and its label together.
+    visitor.route('**/public/field/program-figures?*', lambda route: route.fulfill(json={'data': {
+        'educationServices': '0', 'basicNeedsServices': None, 'paidEmployees': '7',
+        'totalServices': '0', 'sample': False, 'asOf': '2026-11-30',
+    }}))
+    visitor.reload()
+    expect(figures.locator('.accountability-value')).to_have_text(['0', '450+', '7'])
+    expect(figures.locator('dt')).to_contain_text(['education service', 'safe water', 'Paid employees'])
+    print('PASS manual report, automatic results above captions, mixed measures and released zero')
 
 
 if __name__ == '__main__':

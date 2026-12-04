@@ -56,6 +56,32 @@ export type HistoricalFigure = Highlight & { metric: HistoryKey; source: string 
 export type ProgramFigures = Record<ProgramKey, string | null> &
   Partial<Record<`${ProgramKey}AsOf`, string | null>> & { sample: boolean; asOf: string | null };
 
+// The offline preview and the one-time CMS import share Ivy's published November cards.
+const originalAmounts: Record<HistoryKey, number> = {
+  school_fees: 977, wash_stations: 105, safe_water: 450, local_employees: 110, food_support: 65, microloans: 600,
+};
+export const originalHistory: HistoricalFigure[] = (Object.keys(originalAmounts) as HistoryKey[]).map(metric => ({
+  metric, amount: originalAmounts[metric], lowerBound: metric === 'safe_water' || metric === 'microloans',
+  month: '2026-11', source: 'SR&C program data',
+}));
+
+const homepageHistory: Partial<Record<ProgramKey, HistoryKey>> = {
+  educationServices: 'school_fees', basicNeedsServices: 'safe_water', paidEmployees: 'local_employees',
+};
+
+/** Only a confirmed missing count can use a different measure. A released zero is a result. */
+export function homepageAlternative(key: ProgramKey, counts: ProgramFigures | null,
+  history: HistoricalFigure[] | null, highlights: Highlights = {}) {
+  const metric = homepageHistory[key];
+  if (!metric || counts?.[key] !== null) return;
+  const manual = highlights[metric];
+  const row = manual ? { ...manual, source: 'SR&C staff report' } : history?.find(item => item.metric === metric);
+  if (!row) return;
+  const label = metric === 'school_fees' ? 'students supported with school fees' : historicalLabels[metric];
+  return { label: label[0].toUpperCase() + label.slice(1), month: row.month, source: row.source,
+    value: row.amount.toLocaleString('en') + (row.lowerBound ? '+' : '') };
+}
+
 export function reportingMonth() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Pacific/Guadalcanal' }).format(new Date()).slice(0, 7);
 }

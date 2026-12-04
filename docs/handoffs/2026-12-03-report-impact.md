@@ -2,11 +2,27 @@
 
 Daniel Tsao · December 3, 2026 · [Trello 54](https://trello.com/c/HgSxLqlB) · [Client brief](../sources/2026-12-01/brief.txt)
 
+## Homepage figures
+
+**Daniel request, December 3 Mountain time.** Put a number above each caption in the Home results section. The screenshot showed empty field counts in all three columns.
+
+**Implementation choice for review.** A manual Home value takes priority. In Automatic mode, a released field count, including zero, takes priority over the corresponding dated Impact figure. Until that count exists, Home uses the published Impact figure, including any staff update to that measure. The caption, date and source change with it. The [November program records](../../ops/database/migrations/107_public_impact.sql) give these starting values.
+
+| Home column | Dated Impact figure | November 2026 |
+| --- | --- | ---: |
+| Education | Students supported with school fees | 977 |
+| Basic needs | People with safe water and sanitation | 450+ |
+| Employment | Local employees | 110 |
+
+The combined service total stays independent. No dated figure enters the report calculations. Missing or unavailable evidence is never converted to zero. Hosted pages use the public APIs. The offline preview shares the initial CMS import values.
+
+**Verified locally.** Chrome showed each number above its caption at 320, 390, 1024 and 1440 CSS pixels. A second PostgreSQL fixture showed 116 education services, the dated 450+ water figure and 7 paid employees. The [browser check](../../prototype/verification/site-numbers-browser.py) tested manual publication and restoration, then simulated a released zero. A separate simulated query tested the CMS import and read path before migration 107. Hosted verification and physical phones remain open.
+
 ## Website numbers in Admin
 
 **Local candidate · December 4 UTC.** This replaces the older Manage public totals procedure below when released. Open **Website numbers** in the staff menu, KPI dashboard or Settings. Search by page, number or label. Select **Edit** to see where the number appears and compare the current and proposed values.
 
-- **Automatic** follows published reports. The four Home results use field releases and business headcounts. The six dated Impact measures use published program history. The dashboard shows the underlying Home KPIs alongside any manual selections.
+- **Automatic** follows published reports. Home uses field releases and business headcounts. When one of the three columns has no released count, it shows a dated measure from Impact with its own caption. See [Homepage figures](#homepage-figures). The dashboard keeps the underlying KPI separate from the website value.
 - **Manual** uses a separately approved number. Enter the amount and reporting month, select the minimum option for a lower bound, and record the approval reference. Choose **Publish change**. Each visitor sees the reporting month and staff attribution. Select **Automatic** and publish again to follow reports. Staff should correct field records through Field review. Map calculations always follow the released records.
 - The 27 website facts each have a manual value. Some belong to the archived Solomon Islands page. Page-specific custom prose, historical dates, citations and step numbers stay with their authors. Gift and inquiry disclosure controls affect the existing aggregate feed. The public totals box was removed in `c3cec26`. Funding scenarios, private inbox counts and individual gifts stay out of the number selector.
 

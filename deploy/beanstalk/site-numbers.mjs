@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { actorId } from './database.mjs';
 
-const { originalNumbers, validNumbers, validHighlights } = await import(existsSync(new URL('./siteNumbers.ts', import.meta.url))
+const { originalNumbers, originalHistory, validNumbers, validHighlights } = await import(existsSync(new URL('./siteNumbers.ts', import.meta.url))
   ? './siteNumbers.ts' : '../../prototype/src/data/siteNumbers.ts');
 
 // A separate policy document keeps numerical edits independent of unpublished page drafts.
@@ -34,12 +34,7 @@ export async function initializeNumbers(database) {
       SELECT person_id,'system:website-numbers','website-import@system.invalid',now(),now() FROM author
       RETURNING account_id`);
     // Preserve the source and reporting period from Ivy's cards until the owner installs 107.
-    const history = Object.entries({ school_fees:977, wash_stations:105, safe_water:450,
-      local_employees:110, food_support:65, microloans:600 }).map(([metric, amount]) => ({
-      metric, amount, lowerBound: ['safe_water','microloans'].includes(metric),
-      month:'2026-11', source:'SR&C program data',
-    }));
-    await publish(query, page.content_page_id, 1, { values: originalNumbers, history },
+    await publish(query, page.content_page_id, 1, { values: originalNumbers, history: originalHistory },
       author.account_id, 'SR&C published website and November 2026 program data');
   });
 }

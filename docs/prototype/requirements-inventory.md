@@ -212,6 +212,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - PUB02 | W·P0 | PRD §5 | One page per pillar with goals, projects, approved stories and results. Business profiles include activity, employees, start date and self-sustaining progress with a defined meaning.
 - PUB02a | W | PRD §6 | Pillar pages also include photos and success stories.
 - PUB03 | W·P0 | PRD §5 | Results are calculated from approved field data only. Pending and rejected entries do not change results. Each figure has an as-of date. Headcount snapshots are not summed as new jobs.
+  - Daniel request, December 3 Mountain time · [Show a number above each homepage caption](../handoffs/2026-12-03-report-impact.md#homepage-figures). The local implementation uses distinct dated Impact measures until a released field count exists. The displayed units change with the source. Derived field results remain independent.
 - PUB04 | W·P1 | PRD §5 | Impact map:
   - Only approved, safe data; permitted photos and details.
   - List fallback works when map resources fail.
