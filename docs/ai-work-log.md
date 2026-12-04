@@ -3215,3 +3215,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified locally.** The result was rendered over navy and over light blue and showed no white fringe. Build run before commit. Not yet checked on the live site.
 
 **Next.** Push to main. To use the exact new file in the header slot, upload it under Site settings, Header logo in the Website editor.
+
+## 2026-12-04T06:50:00Z-ivy-footer-white-logo-file
+
+**Confirmed request.** Ivy supplied the all-white Solomon Rise and Care logo on black, said the footer rendering was bad, and asked for the black removed and that exact artwork used.
+
+**Change.** `prototype/public/brand/src-footer-logo-white.png` is her artwork with the black turned into transparency (900 px wide, 67 KB). `Layout.tsx` now always shows this file in the footer instead of the uploaded footer logo, and `sitePictures.css` no longer applies the white filter. This supersedes the footer filter in [the earlier entry](#2026-12-04t060000z-ivy-logo-fill); the header fill is unchanged. The footer logo slot in Site settings no longer changes the footer.
+
+**Verified locally.** Built site rendered at 1280 px: the logo sits on the navy with no box and no black. Not yet checked on the live site.
