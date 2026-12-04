@@ -63,9 +63,24 @@ try {
   console.log('PASS same username, password and MFA on Field and admin, admin session opens Records directly');
   await page.getByText('Enable offline screen lock').click();
   await page.getByText('Screen lock is ready for offline use.').first().waitFor();
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({latitude:-9.4,longitude:159.9,accuracy:12});
+  let uploads=0;
+  page.on('request',req=>{if(req.url().endsWith('/field/records/sync'))uploads++;});
   await newEntry.click();
   const target=page.getByRole('combobox',{name:'Project or business',exact:true});
   await target.waitFor();
+  await page.getByText(/Location captured · device accuracy/).waitFor();
+  const review=page.getByRole('button',{name:'Review before sending',exact:true});
+  assert.ok(await review.isDisabled());
+  await page.getByRole('button',{name:'Save draft on this device'}).click();
+  await page.getByText(/Draft only. Not sent to staff/).waitFor();
+  await page.getByRole('link',{name:'Review & send',exact:true}).click();
+  await page.getByText('Finish in Records').click();
+  await page.getByText('Unfinished draft · not sent').waitFor();
+  await page.getByRole('button',{name:'Open saved entry'}).click();
+  await target.waitFor();
+  assert.equal(uploads,0);
   assert.deepEqual(await target.locator('option').allTextContents(),[
     'Choose a project or business','Test garden · project #12','Test garden · project #21','Test garden · business'
   ]);
@@ -77,6 +92,10 @@ try {
   console.log('PASS distinct same-name projects, shared pillars and independent business IDs');
   await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft');
   await page.getByText('Saved on this device.',{exact:true}).waitFor();
+  await review.click();
+  await page.getByRole('button',{name:'Send to staff',exact:true}).waitFor();
+  assert.equal(uploads,0,'Review is not submission');
+  console.log('PASS unfinished work stays in Records and completed review does not transmit');
   await context.setOffline(true);await page.reload();
   await page.getByRole('button',{name:/with screen lock/}).click();
   await page.getByRole('link',{name:'Records',exact:true}).click();

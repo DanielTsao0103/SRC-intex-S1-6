@@ -1,5 +1,11 @@
 # Decision register
 
+## December 4 UTC · Drafts, review and delivery
+
+**Original course.** The [Field entries table](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) marks project or business, pillar, type, date, automatic GPS, recorder and review status as required. Metrics depend on type. Consent applies to people shown in photos or stories, with guardian consent for children. Photos and notes are optional. The app supplies recorder and pending status on delivery.
+
+**Assistant implementation responding to Daniel.** Keep local draft saves available offline. Replace Save and review with Review before sending, disabled while incomplete. Only explicit sending queues a complete version. This supersedes the previous incomplete-draft review shortcut. Separate validation at the queue and server remains in place. Detailed evidence, reporting source and timing checks are application rules.
+
 ## December 4 UTC · Field project choices
 
 **Assistant implementation.** Retain each distinct project or business ID even if names match. Show a reference only when labels collide within a type. The local preview lists only its two stable synthetic examples. This is not a limit on the operational list.

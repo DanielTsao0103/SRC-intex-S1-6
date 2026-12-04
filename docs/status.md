@@ -1,5 +1,7 @@
 # Project status
 
+**December 4 UTC · Draft and review distinction in PR #96.** Unfinished drafts stay in Records. Required items are visible before review. A previous delivery remains visible if a correction is incomplete. Local browser, queue and server validation checks passed. [Evidence](ai-work-log.md#2026-12-04t014254z-daniel-field-review).
+
 **December 4 UTC · Field project list in PR #96.** Local previews reuse one sample project and one sample business. Chrome verified the two choices and separate handling of same-name records and multi-pillar projects. [Work log](ai-work-log.md#2026-12-04t014011z-daniel-field-choices).
 
 **December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.

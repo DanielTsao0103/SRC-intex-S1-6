@@ -2627,3 +2627,11 @@ Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent repl
 **Assistant implementation.** The local browser fixture reuses stable sample references and limits its list to those samples. EntryForm distinguishes same-name records by reference, preserving multiple pillars under one choice. See [status](status.md), [decision](decisions.md) and [guide](field-app-guide.md).
 
 **Verified result.** Production build, diff check, repeated fixture startup and field-login-browser passed. The new Chrome preview showed exactly two samples. Synthetic UI tests covered two identically named projects, one with two pillars, a business with an overlapping ID, shared sign-in and offline draft reload. Pending teammate review and deployment. No production database changes.
+
+## 2026-12-04T01:42:54Z-daniel-field-review
+
+**Request and finding.** Daniel asked why unfinished entries could be reviewed and which fields are mandatory. Codex checked the [original course field list](https://intex.schuetzler.net/projects/intex-f26#section-draft-database-fields) against EntryForm, model, Workspace, queue and fieldPayload. The review shortcut allowed incomplete local work through to the next screen. Delivery already checked completeness.
+
+**Assistant implementation.** On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), updated the form, model, saved cards, styles and review list to distinguish local drafts, require valid fields before review and preserve prior receipts. See [status](status.md), [decisions](decisions.md) and [guide](field-app-guide.md).
+
+**Verified result.** Build, diff check, field-login-browser and field-queue-complete passed with synthetic data. Chrome retained the unfinished draft in Records with zero uploads and allowed review of a complete visit without transmitting. Queue and server validators rejected missing mandatory data and accepted a visit without photos or note. Updated recovery navigation to use Records. Physical device and hosted checks remain pending with teammate review and release. No database or AWS changes.

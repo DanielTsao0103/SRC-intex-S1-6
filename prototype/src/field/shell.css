@@ -194,7 +194,8 @@ main button { min-height: 44px; }
 #entry-location:focus { outline: 3px solid #215db5; outline-offset: 3px; }
 #entry-location ol { padding-inline-start: 1.25rem; }
 #entry-location li + li { margin-top: .5rem; }
-.field-entry .entry-issues summary { color: #873913; }
+.field-entry .entry-issues { margin: 1rem 0; padding: .85rem 1rem; border-left: .25rem solid #a04a13; background: #fff6e9; color: #75320c; }
+.field-entry .entry-issues ul { margin: .5rem 0 0; padding-left: 1.25rem; }
 
 /* The shared employee form sits inside Field's existing access card. */
 .field-access .login-page { padding: 0; }

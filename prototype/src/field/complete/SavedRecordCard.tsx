@@ -26,7 +26,7 @@ export function SavedRecordCard({record, options, job, reviewStatus, issues = []
   const target = options?.targets.find(item => [item.kind, item.id, item.pillar].join(':') === draft.target);
   const delivery = record.archived
     ? 'In Trash · files retained'
-    : job ? deliveryLabels[job.state] : record.status === 'queued' ? 'Open Review & send to check delivery' : 'Saved on this device';
+    : job ? deliveryLabels[job.state] : record.status === 'queued' ? 'Open Review & send to check delivery' : issues.length ? 'Unfinished draft · not sent' : 'Saved on this device';
   const photoBytes = draft.photos.reduce((sum, photo) => sum + photo.blob.size, 0);
 
   return <li>

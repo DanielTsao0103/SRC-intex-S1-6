@@ -566,8 +566,8 @@ export function EntryForm({
         </details>
 
         {issues.length > 0 ? (
-          <details className="entry-issues">
-            <summary>What’s missing before sending? ({issues.length})</summary>
+          <section className="entry-issues" id="entry-requirements">
+            <strong>Before you can review and send ({issues.length})</strong>
             <ul>
               {issues.map((issue) => (
                 <li key={issue}>{issue}</li>
@@ -575,15 +575,15 @@ export function EntryForm({
             </ul>
             {draft.location.status !== 'captured' && <button type="button"
               onClick={() => document.getElementById('entry-location')?.focus()}>Go to location</button>}
-          </details>
+          </section>
         ) : (
-          <p>All required fields are complete. Save and review before sending.</p>
+          <p>Ready to review. You’ll choose when to send it to staff.</p>
         )}
         <div role="status" aria-atomic="true">
           {saveLabel === 'Saved on this device.' ? (
             <p className="field-feedback success" key={confirmedAt}>
               <strong>{saveLabel}</strong>
-              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'}
+              {confirmedAt ? 'Save confirmed at ' + new Date(confirmedAt).toLocaleTimeString() + '.' : 'Saved automatically.'} Draft only. Not sent to staff.
             </p>
           ) : (
             <p>{saveLabel}</p>
@@ -592,8 +592,9 @@ export function EntryForm({
         <button className="primary" type="button" disabled={saving || processing} onClick={onSave}>
           Save draft on this device
         </button>
-        <button type="button" disabled={saving || processing} onClick={() => void onReview()}>
-          Save and review
+        <button type="button" disabled={saving || processing || issues.length > 0}
+          aria-describedby={issues.length ? 'entry-requirements' : undefined} onClick={() => void onReview()}>
+          Review before sending
         </button>
       </fieldset>
     </form>

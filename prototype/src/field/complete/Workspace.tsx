@@ -150,6 +150,7 @@ export function FieldWorkspace(){
  useEffect(()=>{if(!vault)return;const start=()=>void drive();window.addEventListener('online',start);const timer=setInterval(start,10000);const progress=new BroadcastChannel('src-field-progress');progress.onmessage=()=>{const current=vaultRef.current;if(current)void refresh(current);};void drive();return()=>{window.removeEventListener('online',start);clearInterval(timer);progress.close();};},[vault?.staffId]);
  function startNew(){if(dirty){fail(new Error('Save the current draft before starting another entry.'));return;}const id=crypto.randomUUID();const value:FieldRecord={id,clientId:id,draft:newDraft(),savedAt:new Date().toISOString(),status:'draft',baseRevisionId:null};setEditing({id:'record:'+id,version:0,value});setDraft(value.draft);setDirty(false);setSaveLabel('Not saved yet.');navigate('new');}
  async function confirmSave(review: boolean) {
+   if (review && (!options || draftIssues(draftRef.current, options).length)) return;
    if (!await saveDraft() || dirtyRef.current) return;
    if (review) {
      setReviewSaved(true);
@@ -190,6 +191,10 @@ export function FieldWorkspace(){
    const previous = latestJobs.get(job.recordId);
    if (!previous || job.queuedAt > previous.queuedAt) latestJobs.set(job.recordId, job);
  }
+ // Keep unfinished local work in Records. Never hide an earlier delivery or its receipt.
+ const reviewRows = view === 'queue' && options ? active.filter(row =>
+   latestJobs.has(row.value.id) || !draftIssues(row.value.draft, options).length
+ ) : [];
  const pendingCount = active.filter(row => {
    const job = latestJobs.get(row.value.id);
    return job && !['delivered', 'resolved', 'cancelled'].includes(job.state);
@@ -293,7 +298,10 @@ export function FieldWorkspace(){
  <h2>Review before sending</h2>
  <p>{online ? 'Send completed entries to staff for review.' : 'Choose Send when online to save an entry for automatic delivery when you reconnect and are signed in.'}</p>
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}
- <ul className="saved-records">{active.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}>
+  {active.length > reviewRows.length && <p className="field-feedback attention">
+   {active.length - reviewRows.length === 1 ? 'One unfinished draft is' : (active.length - reviewRows.length) + ' unfinished drafts are'} saved on this device only. <a href="#/field">Finish in Records</a>
+ </p>}
+ <ul className="saved-records">{reviewRows.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}>
  {(other || row.value.conflictOf) && <p>Compare both copies in <a href="#/field">Records</a> before sending.</p>}
  {job&&<><p>Staff review: {serverStates[row.value.clientId]?.reviewStatus??'Not checked'}{serverStates[row.value.clientId]?.reason?' · '+serverStates[row.value.clientId].reason:''}</p><ul>{job.files.map(file=><li key={file.id}>Photo: {Math.min(job.progress[file.id]??0,file.blob.size)} / {file.blob.size} bytes confirmed</li>)}</ul>{job.error&&<p>{messageFor(new Error(job.error))}</p>}{job.state==='conflict'&&<><a href="#/field/review">Compare the preserved server versions</a><button disabled={busy||dirty} onClick={()=>{setBusy(true);void adoptResolution(vault,job).then(async chosen=>{await refresh(vault);setNotice('Staff selected revision '+chosen.revisionId+' ('+chosen.choose+'). Server note: '+chosen.note+'. Your local draft is retained; its next send creates a pending correction.');}).catch(fail).finally(()=>setBusy(false));}}>Use staff-selected resolution as correction base; retain both</button></>}{job.resolution&&<p>Correction base: staff-selected revision {job.resolution.revisionId}. Original conflict receipt and local draft are retained.</p>}{job.state==='blocked'&&<button disabled={busy||dirty} onClick={()=>{setBusy(true);void retireRejected(vault,job).then(async retired=>{await refresh(vault);setNotice(retired?'Unaccepted snapshot retired and retained. Correct the saved draft, then queue it again.':'The server already accepted this snapshot. Retry resumes its original receipt and files.');}).catch(fail).finally(()=>setBusy(false));}}>Check rejected snapshot so I can correct it</button>}{['failed','blocked'].includes(job.state)&&<button disabled={busy||dirty} onClick={()=>void retry(vault,job.id).then(()=>drive(true)).catch(fail)}>Retry retained snapshot</button>}</>}
  <div role="status" aria-atomic="true">

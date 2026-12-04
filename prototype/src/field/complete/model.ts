@@ -10,7 +10,18 @@ export interface CaptureReceipt {clientId:string;operationId:string;entryId:stri
 export interface QueueJob {id:string;queuedAt:string;staffId:string;recordId:string;signature:string;payload:CapturePayload;files:{id:string;blob:Blob}[];state:'queued'|'syncing'|'failed'|'blocked'|'conflict'|'delivered'|'resolved'|'cancelled';attempts:number;nextAt:number;error?:string;failureStatus?:number;resolution?:{revisionId:string;choose:string;note:string};receipt?:CaptureReceipt;delivery?:{revisionId:string;state:string;deliveredAt:string};progress:Record<string,number>}
 export function newDraft():Draft {return {target:'',entryType:'visit',date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),note:'',location:{status:'unresolved',reason:'Not captured yet.'},photos:[],photoAlts:{},people:[],noPeople:false,minutes:'',count:'',employees:'',paidMinutes:'',volunteerMinutes:'',revenue:'',donations:'',grants:'',currency:'SBD',month:'',basis:'',source:''};}
 export function newPerson():PersonGrant{return {id:crypto.randomUUID(),name:'',giver:'',date:newDraft().date,scope:'',minor:false,guardian:'',relationship:'',guardianConsent:false,consented:false,policyLabel:'',policyText:'',evidenceText:'',allowsStory:false,allowsMedia:false};}
-export function draftIssues(d:Draft,options:Options):string[]{const issues:string[]=[];const target=options.targets.find(t=>`${t.kind}:${t.id}:${t.pillar}`===d.target);if(!target)issues.push('Choose a current project or business and its associated pillar.');if(d.location.status!=='captured')issues.push('Capture GPS before queuing; you can save an unresolved draft.');if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||Number.isNaN(Date.parse(d.date))||new Date(d.date).toISOString().slice(0,10)!==d.date)issues.push('Enter a valid observation date.');
+export function draftIssues(d:Draft,options:Options):string[]{
+ const issues:string[]=[];
+ const target=options.targets.find(t=>`${t.kind}:${t.id}:${t.pillar}`===d.target);
+ if (!d.target) issues.push('Choose a project or business.');
+ else if (!target) issues.push('Choose a current project or business and its associated pillar.');
+ if (!['visit','people_served','business_metrics','story'].includes(d.entryType)) issues.push('Choose an entry type.');
+ const loc=d.location;
+ if (loc.status!=='captured' || !Number.isFinite(loc.latitude) || Math.abs(loc.latitude)>90 ||
+     !Number.isFinite(loc.longitude) || Math.abs(loc.longitude)>180 || !Number.isFinite(loc.accuracy) ||
+     loc.accuracy<0 || !Number.isFinite(Date.parse(loc.capturedAt)) || new Date(loc.capturedAt).toISOString()!==loc.capturedAt)
+   issues.push('Capture the GPS location at the visit site.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||Number.isNaN(Date.parse(d.date))||new Date(d.date).toISOString().slice(0,10)!==d.date)issues.push('Enter a valid observation date.');
  if(d.date>new Date(Date.now()+11*3600000).toISOString().slice(0,10))issues.push('The observation date cannot be in the future in Solomon Islands time.');if(d.people.length>20)issues.push('Keep at most 20 people per entry.');
  const integer=(v:string,label:string,required=true)=>{if(!v.trim()&&!required)return;if(!/^\d+$/.test(v)||!Number.isSafeInteger(Number(v))||Number(v)>2147483647)issues.push(`Enter ${label} as a nonnegative whole number.`);};
  if(d.entryType==='visit'){integer(d.minutes,'visit minutes',false);if(Number(d.minutes)>1440)issues.push('Visit duration cannot exceed 1,440 minutes.');}
