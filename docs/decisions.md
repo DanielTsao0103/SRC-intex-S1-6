@@ -1024,6 +1024,10 @@ Size only images within the editor's header logo slot. Preserve the original asp
 
 **Confirmed decision from Daniel.** Automatically acknowledge receipt and invite optional details. Triage both forms and prepare one current reply for staff to check in Email. Require separate approval, preview and Send to the original address. New answers supersede a pending approval. Preserve the privacy boundary and leave unverified details for staff. See the [workflow and release plan](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).
 
+## December 3 publish toolbar
+
+**Implementation choice for CMS01.** Give the actions their own row on tablets and split view controls from editing and publishing on narrow phones. Measure the complete button bounds because a partly hidden action can still pass a click test.
+
 ## December 3 Field review feedback
 
 **Implementation choice for FLD06.** Show a status near the refresh control while the queue loads and when it succeeds, is empty, or fails. Move focus to the selected entry heading after a successful read so staff can proceed through photos and review controls. Reopening the same revision keeps the unsaved reason. The original review, consent and publication gates still apply. [Verification and release status](ai-work-log.md#2026-12-04t012323z-daniel-field-review-feedback)
