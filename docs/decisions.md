@@ -1270,3 +1270,6 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Impact map release and card approval - 2026-12-04T08:04:57Z
 
 **Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.
+
+
+**Website title release authorization · December 4 UTC.** Daniel explicitly approved publishing the title to the existing live website. PR138 and the asynchronous-title follow-up PR140 are merged. The App effect owns the website title; Login, StaffGate and Partnership preserve that title after their delayed state changes. Standalone Field titles remain separate. Final rollout and live verification are being completed.

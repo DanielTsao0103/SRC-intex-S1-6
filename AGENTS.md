@@ -165,3 +165,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 — Daniel requested professional-role subagent reviews and per-page grades throughout admin refinement. Preserve draft text and active searches while simplifying the daily path; place the primary Save at the end of its editable form before optional tools. Keep navigation/Copy/Preview secondary and verify destructive styles against more-specific component CSS.
 - 2026-12-03 - Daniel wants ERD connectors drawn as straight horizontal/vertical segments with sharp 90-degree bends. Preserve every real relationship and route around table interiors when cleaning up diagram lines.
+
+- 2026-12-04 — Website title verification must wait for account/session and route content to settle. Login, StaffGate and Partnership previously replaced the App title after initial rendering. Keep the website title owned by App, and check the rendered title after asynchronous session checks; the standalone Field document has its own title.
