@@ -1489,3 +1489,5 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## Home hero framing
 
 **December 4 UTC · verified live.** Daniel requested lowering the group photograph to avoid clipped heads. Home CMS version 14 changes the hero focal Y from 100% to 70%, preserving X 49.93% and zoom 100%. Published through the existing editor; live desktop and phone viewport checks passed. No application-code deployment was needed. Trello note remains unsynced under the prior approval block. [Evidence and recovery](ai-work-log.md#2026-12-04t091800z-daniel-home-hero-framing).
+
+**December 4 · Impact accountability branch.** The four cards read approval-gated finance figures and downloadable annual and governance files. Disposable PostgreSQL verification passed. The public data gap remains. [API contract](backend/api-contract.md#public-accountability) · [Work log](ai-work-log.md#2026-12-04t155349z-seth-impact-accountability-cards).

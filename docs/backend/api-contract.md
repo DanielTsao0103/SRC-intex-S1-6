@@ -130,3 +130,11 @@ Merged through PR #26 at main `73561fb` and code-deployed on December 2, 2026 (A
 ### December 3 staff inquiry form save
 
 The inquiry PATCH endpoint additionally accepts `{changes: {status?, ownerStaffId?, staffResponse?, note?: {text}, contact?: {name,email,phone}}}` with the existing If-Match/CSRF/Origin protections and an Idempotency-Key. All supplied changes validate and commit atomically. Invalid fields reject the whole save; a stale version returns 412; replay of the same key and body returns the saved record without duplicate notes/contacts; reuse with a different body returns 409. Individual legacy commands remain supported during rolling releases. Archive remains a separate Admin-only DELETE with confirmation in the UI. [Verification and scope](../handoffs/2026-12-03-staff-form-save.md).
+
+## Public accountability
+
+`GET /api/v1/public/accountability` returns `{ data: { finance, annualReports, governanceDocuments } }`, or `{ data: null }` when no records are published.
+
+- `finance` contains `period`, an ISO currency code, `received` and `byPillar` entries with `name` and `amount` in the same currency units. The page sums the spending entries. Use the existing content publication workflow for approved figures under policy slug `@policy/public-accountability`, with an unset editor key and an object containing `finance` as the JSON revision body.
+- `annualReports` and `governanceDocuments` contain entries with `id` and `title` from `public_accountability_documents`. Use the existing independent accountability approval workflow for these files.
+- `GET /api/v1/public/accountability/document?id=<id>` downloads the currently approved PDF or text file. Withdrawn, archived and unpublished versions are unavailable.

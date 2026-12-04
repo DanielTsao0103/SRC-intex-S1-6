@@ -1308,3 +1308,7 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Home hero framing
 
 **Confirmed Daniel request / verified result · December 4 UTC.** Move the existing group photograph down enough to preserve headroom and publish it. Update the actual CMS photo framing rather than template CSS: its published rule has priority. Home revision 14 uses focal Y 70% (previously 100%), with X and zoom unchanged. Published through the existing editor and verified on the public page at desktop/phone widths. This changes presentation only. [Work log and rollback](ai-work-log.md#2026-12-04t091800z-daniel-home-hero-framing).
+
+## Impact accountability publication · 2026-12-04T15:53:49Z
+
+**Implementation for review.** Read approved period and pillar figures from a dedicated public content revision. Derive total spending from the published pillar amounts. Use the existing independent approval workflow for annual and governance files so publication and withdrawal apply to both the list and downloads. Production data remains pending. [Work log](ai-work-log.md#2026-12-04t155349z-seth-impact-accountability-cards).

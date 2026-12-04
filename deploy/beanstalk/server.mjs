@@ -10,6 +10,7 @@ import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
 import { protectBundledPhotos } from './photo-reviews.mjs';
 import { registerEditor } from './editor.mjs';
+import { registerPublicAccountability } from './public-accountability.mjs';
 import { registerField } from './field.mjs';
 import { initializeNumbers } from './site-numbers.mjs';
 import { initializeImpactSamples } from './impact-samples.mjs';
@@ -134,6 +135,7 @@ if (database) {
     challenge: cognito?.inApp ? createStaffChallenge({ config: cognito, query: database.query }) : null,
     registerFeatures(router, guards) {
       registerEditor(router, guards, database);
+      registerPublicAccountability(router, guards, database);
       registerField(router, guards, database);
       registerMeasurementTickers(router, guards, database);
       registerStartups(router, guards, database);
