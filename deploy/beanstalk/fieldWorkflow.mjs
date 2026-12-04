@@ -123,7 +123,26 @@ export function registerFieldWorkflow(router,auth,database,context) {
     const actorId=await who(database.query,req);
     const {rows:targets}=await database.query(`SELECT 'project' AS kind,p.project_id::text AS id,p.name,m.pillar_code AS pillar FROM src_course.project p JOIN src_course.project_pillar m USING(project_id) WHERE p.archived_at IS NULL AND p.project_ref<>$1
       UNION ALL SELECT 'business',p.business_id::text,p.name,m.pillar_code FROM src_course.business p JOIN src_course.business_pillar m USING(business_id) WHERE p.archived_at IS NULL ORDER BY name,pillar LIMIT 1000`,[projectRef]);
-    res.json({actorId,staffId:req.session.user.id,role:req.session.user.role,displayName:req.session.user.displayName||req.session.user.username,targets,refreshedAt:new Date().toISOString(),schema:2});
+    // Explain a short dropdown without disclosing archived names or training data.
+    let catalog;
+    if (req.query.catalog === 'summary' && req.session.user.role === 'Admin') {
+      const {rows} = await database.query(`WITH items AS (
+        SELECT 'project' AS kind, p.archived_at IS NOT NULL AS archived,
+          EXISTS (SELECT 1 FROM src_course.project_pillar m WHERE m.project_id=p.project_id) AS assigned
+          FROM src_course.project p WHERE p.project_ref<>$1
+        UNION ALL
+        SELECT 'business', b.archived_at IS NOT NULL,
+          EXISTS (SELECT 1 FROM src_course.business_pillar m WHERE m.business_id=b.business_id)
+          FROM src_course.business b
+      ) SELECT kind, count(*)::int AS total, count(*) FILTER (WHERE archived)::int AS archived,
+          count(*) FILTER (WHERE NOT archived AND NOT assigned)::int AS unassigned,
+          count(*) FILTER (WHERE NOT archived AND assigned)::int AS eligible
+        FROM items GROUP BY kind`, [projectRef]);
+      const empty = {total:0, archived:0, unassigned:0, eligible:0};
+      catalog = {project:empty, business:empty};
+      for (const {kind, ...counts} of rows) catalog[kind] = counts;
+    }
+    res.json({catalog,actorId,staffId:req.session.user.id,role:req.session.user.role,displayName:req.session.user.displayName||req.session.user.username,targets,refreshedAt:new Date().toISOString(),schema:2});
   }));
   router.post('/field/records/retire',writeGate,feature(async(req,res)=>{
     insist(req.body&&Object.keys(req.body).every(k=>['clientId','operationId'].includes(k))&&isUuid(req.body.clientId)&&isUuid(req.body.operationId),'invalid_operation');

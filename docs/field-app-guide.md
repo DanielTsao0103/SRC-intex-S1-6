@@ -60,3 +60,11 @@ The final field document contains its script and styles together. Offline instal
 ## Project list refresh
 
 After reconnecting with the workspace open, check **Settings → Refresh projects and businesses** to request the current list again. A successful refresh saves the list for offline use. If only one option remains after a successful refresh, ask the project owner to verify the unarchived records and pillar assignments. Keep test drafts local while checking the list. Reconnecting can deliver already queued entries.
+
+## Automatic Field updates
+
+Chrome tabs and the installed Android app share the Field service worker for the same site and browser profile. Open Field online. The new worker verifies its document and caches the required files before it takes over. It replaces only Field shell caches. Never uninstall or clear site data to get an update.
+
+A tab running an older version without the update listener may need one normal reload after download. Save drafts first. On subsequent updates, Field checks on launch, reconnect, foreground return and every 30 minutes while visible online. Finish editing, return to Records and close Settings. The app reloads there when unlocked, connected and idle. Keep the tab open if saving failed. Saved drafts, photos, delivery receipts and jobs remain in the same encrypted browser database. Device loss and clearing storage still require a backup.
+
+Admins can check Settings → Refresh projects and businesses to see available counts, archived counts and records missing a pillar. Training is excluded. A website startup profile does not create a Field business. The team must confirm each operational record and its pillar before use.

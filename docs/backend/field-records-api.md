@@ -5,7 +5,7 @@ Implemented locally; [owner activation and acceptance are pending](../handoffs/2
 | Route after `/api/v1` | Contract |
 | --- | --- |
 | GET `/field/security`, POST `/field/security/enroll`, POST `/field/security/verify` | Session-bound pending enrollment, replay-checked authenticator or single-use recovery,15-minute proof. No password-only reset of an enrolled factor. |
-| GET `/field/records/options` | Real eligible project/business/pillar references and authenticated recorder. |
+| GET `/field/records/options` | Real eligible project/business/pillar references and authenticated recorder. An Admin requesting `?catalog=summary` also receives project and business counts (total, eligible, archived, unassigned), excluding the training project. No additional names are returned. |
 | POST `/field/records/sync` | Stable client/operation UUID, base revision and strict four-type snapshot. Transactional private facts/evidence/photo reservations; identical replay returns original receipt. Stale base preserves both revisions. |
 | POST `/field/records/retire` | Idempotently retire an unaccepted operation for correction; preserve an audit/tombstone and return the original receipt if already accepted. Old retired operations return 410; corrected data keeps the client UUID with a new operation UUID. |
 | GET `/field/records/:revision/recovery` | Owner-only server-confirmed conflict resolution and chosen new base; original captures/files remain retained. |
