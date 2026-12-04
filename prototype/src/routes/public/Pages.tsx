@@ -28,15 +28,15 @@ function Lead({id,kicker,title,children}:{id:string;kicker:string;title:string;c
 }
 type FactCards = {
   title: string;
-  tint?: 'sand' | 'blue'; photo?: ReactNode;
+  tint?: 'sand' | 'blue'; photo?: ReactNode; arches?: boolean;
 } & (
   | { editId?: never; items: [heading: string, copy: string][] }
   | { editId: string; items: [heading: string, copy: string, key: string][] }
 );
 
 /** Only narrative groups opt in. Legal facts, named people and partner records stay source-owned. */
-function Facts({ title, items, tint, editId, photo }: FactCards) {
-  return <section className={`story-block${tint ? ` story-tint-${tint}` : ''}`}>
+function Facts({ title, items, tint, editId, photo, arches }: FactCards) {
+  return <section className={`story-block${tint ? ` story-tint-${tint}` : ''}${arches ? ' story-arches' : ''}`}>
     {editId ? <EditableElement id={`${editId}-heading`} as="h2">{title}</EditableElement> : <h2>{title}</h2>}{photo}
     <div className="story-card-grid">
       {items.map(([head, copy, key]) => {
@@ -65,7 +65,7 @@ export function About() {
     <Facts title="Our founders and leadership" photo={<figure className="founders-photo"><img src={`${import.meta.env.BASE_URL}images/founders.webp`} width="400" height="400" alt="The SR&C founders smiling together with the water and shoreline behind them" loading="lazy" decoding="async"/><figcaption>The founders of Solomon Rise and Care Association</figcaption></figure>} items={[['Corey Lindley, co-founder','Corey built his career scaling multiple billion-dollar businesses in the wellness industry. He was CFO of Nu Skin Enterprises (NYSE: NUS), and both CFO and CEO of doTERRA International.'],['Janis Lindley, co-founder','Janis has founded and supports several charities, including Bridle Up Hope Mapleton, an equine therapy non-profit that blends time with horses with the principles of The 7 Habits® to help girls and women.'],['Their family','Corey and Janis have 8 children and 31 grandchildren, and enjoy running, horse riding, golf and time with family.'],['How decisions are made','A committee guides decisions in consultation with donors and partners.']]}/>
     <section className="story-split"><div><EditableElement id="about-mission-kicker" as="p" className="section-kicker">Our mission</EditableElement><EditableElement id="about-principle-heading" as="h2">Serving vulnerable families,<br/>one family at a time.</EditableElement></div><div><EditableElement id="about-principle-copy" as="p">SR&amp;C supports education from nursery to Form 7, repairs and improves homes, provides clean water and sanitation, and offers humanitarian aid in partnership with The Church of Jesus Christ of Latter-day Saints and charitable donors. Our work is guided by gospel principles, humility and a commitment to sustainable change.</EditableElement><EditableElement id="about-agency-copy" as="p">Local Church leaders, Relief Society sisters and ministering visits help us find the families most in need. A local team in Honiara does the work, and active Church members are employed on our projects, so the work provides both service and a livelihood.</EditableElement></div></section>
     <div className="story-values">{[['01','Education','School fees, uniforms, books and mentoring from nursery to Form 7.'],['02','Basic human needs','Clean water, housing repair and food support for vulnerable families.'],['03','Job creation','Local employment, and new businesses that SR&C owns and staffs.']].map(([n,title,copy],i)=><section className="story-value" key={title}><span>{n} / Our pillars</span><EditableElement id={`about-value-${i}`} as="h2">{title}</EditableElement><EditableElement id={`about-value-${i}-copy`} as="p">{copy}</EditableElement><EditableElement id={`about-value-${i}-action`} as="a" className="text-link" href={`#/pillars/${pillars[i].slug}`}>Explore {pillars[i].name.toLowerCase()} <span aria-hidden="true">↗</span></EditableElement></section>)}</div>
-    <Facts tint="sand" title="Our core values" editId="about-values" items={[
+    <Facts tint="sand" arches title="Our core values" editId="about-values" items={[
       ['Faith in Action', 'Every effort is rooted in gospel-centered service.', 'faith'],
       ['Compassion', 'We listen with empathy and act with respect.', 'compassion'],
       ['Integrity', 'Honesty and accountability guide all decisions.', 'integrity'],
