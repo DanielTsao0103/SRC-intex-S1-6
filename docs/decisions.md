@@ -1,6 +1,6 @@
 # Decision register
 
-**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill).
+**Confirmed decision · Daniel · December 4 UTC.** Publish the inquiry and Field demo autofill after checks pass. Keep consent, GPS, uploads, submission and staff review under the existing controls. [Evidence](ai-work-log.md#2026-12-04t065922z-daniel-demo-entry-autofill). [Released after checks](ai-work-log.md#2026-12-04t072038z-daniel-demo-autofill-live).
 
 **Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
 

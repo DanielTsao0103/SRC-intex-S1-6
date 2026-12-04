@@ -22,7 +22,7 @@ Only the map asks for `sample=impact-map&preview=1`. Home, pillar results, progr
 
 ## Release and recovery
 
-Pending review/release. The module is included in the Beanstalk package allowlist. Deploying the reviewed app initializes the fixture through the existing database connection. No owner installation or AWS permission change is required.
+[PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), implementation commit `bd12fb1`, is pushed for review; not merged or deployed. The module is included in the Beanstalk package allowlist. Deploying the reviewed app initializes the fixture through the existing database connection. No owner installation or AWS permission change is required.
 
 After deployment, compare `/api/v1/public/field/results?preview=1&sample=impact-map` with the stored policy and verify a signed-out map. Ordinary `/api/v1/public/field/results?preview=1` and `/public/field/program-figures?preview=1` must remain without this fixture. Record the actual deployed version and readiness before calling it live.
 
@@ -30,6 +30,6 @@ To retire the fixture before real publication, archive only the exact CMS policy
 
 ## Trello
 
-Related card: https://trello.com/c/HgSxLqlB . Ownership and saved board update are not verified yet. Pending text:
+Related card: https://trello.com/c/HgSxLqlB . Daniel ownership was verified. The progress comment below, with PR #139 linked, was saved and verified after a full reload. Automatic approval review rejected moving the card from Sprint Backlog to In progress because it considered that shared workflow mutation not explicitly approved in this transcript. No workaround or move was attempted after rejection; that move needs Daniel’s approval. Saved comment:
 
 > Dec 4: Added database-backed sample reports for the impact map. It shows 15 fictional reports in 10 locations with larger bubbles where more help is shown. Phone and desktop checks and database workflow tests passed locally. Samples stay separate from real totals and retire after the first real public report. Next: review, release and verify the live map.

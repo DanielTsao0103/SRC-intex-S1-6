@@ -3359,6 +3359,14 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 
 **Rollback.** The recorded previous environment version is `gh-a28eb517b2726aad1b28172c37fae452605e56f2-47283777918-1`. No rollback was used. Recheck any intervening deployment before considering rollback. No follow-up remains for the wording release.
 
+## 2026-12-04T07:20:38Z-daniel-demo-autofill-live
+
+**Verified result · Daniel · Codex · codex/demo-entry-autofill → main.** Published the [requested form buttons](#2026-12-04t065922z-daniel-demo-entry-autofill) after all 31 local suites, the connected inquiry and Field browser regressions, and four CI checks passed. [PR #137](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/137) merged as [aa68ac2](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/aa68ac2a63d069f60a88acef7317c893d12bb43d). [Status](status.md) · [Decision](decisions.md).
+
+**Release.** [Run 47287234410](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47287234410) deployed `gh-aa68ac2a63d069f60a88acef7317c893d12bb43d-47287234410-1` to Elastic Beanstalk `intex-web`, us-west-1. Two consecutive Green checks passed with database and staff setup ready. The live readiness endpoint returned ready. Public HTML, Field HTML and Field service worker matched the tested ZIP byte for byte. Live Chrome opened the donor form from Work With Us and filled all six distinct examples without checking consent or posting. Signed-out Field still required login. The four private Field flows were tested locally against that packaged build with synthetic staff responses. No live records created, physical phone run or database migration.
+
+**Rollback.** Previous version `gh-83b122f8c16723748320bf001fd59149868aae4c-47286361328-1`. Check for intervening releases before restoring it and repeat health and form checks if rollback is needed. No release work remains. Daniel can use the sample values for the demo and leave Submit inquiry and Save and queue untouched.
+
 
 ## 2026-12-04T07:26:36Z-daniel-impact-map-samples
 
@@ -3370,3 +3378,8 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 - Evidence: live read returned zero reports; disposable restricted PostgreSQL workflow passed with optional Impact tables present and absent. Chromium used actual local database APIs at 1440/390/320 pixels; all counts, bubble variation, filters, keyboard reset, details and overflow/error checks passed. TypeScript, all 31 frontend verification suites and hosted builds passed. No production data write or physical phone check.
 - Remaining: review/release, hosted map/readiness verification and saved Trello update. Current local progress must not be reported as deployed. Daniel/Codex owns follow-through.
 - Follows up: [December 3 report release](handoffs/2026-12-03-report-impact.md); the present request authorizes the distinct map sample import previously excluded.
+
+
+### 2026-12-04T07:51:22Z-daniel-impact-map-review-handoff
+
+Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/139), not merged or deployed. All 31 local frontend suites passed. Daniel’s Trello ownership and saved progress comment were verified after reload; automatic approval review blocked the move to In progress, citing missing explicit workflow-state authorization. The card remains in Sprint Backlog pending Daniel’s approval. Refreshed main `f737e6e` and retained both concurrent work-log entries; no application conflict. [Handoff](handoffs/2026-12-04-impact-map-samples.md).
