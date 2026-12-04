@@ -16,7 +16,8 @@ export function useMarquee(editing: EditingPreview | null) {
     const section = hit.closest<HTMLElement>('[data-section-id]');
     const layer = hit.closest<HTMLElement>('[data-edit-id]');
     if (!section || hit.closest('[data-canvas-ui],.canvas-select')) return false;
-    if (!editing.marquee && (layer || hit.closest('summary,button,a,input,select,textarea,video'))) return false;
+    const onPhoto = layer?.dataset.editKind === 'image';
+    if (!editing.marquee && !onPhoto && (layer || hit.closest('summary,button,a,input,select,textarea,video'))) return false;
 
     cancel.current?.();
     const select = editing.selectMany;
@@ -35,7 +36,8 @@ export function useMarquee(editing: EditingPreview | null) {
     pointer.className = 'selection-marquee';
     pointer.setAttribute('aria-hidden', 'true');
     const additive = event.shiftKey;
-    if (editing.marquee) event.preventDefault();
+    // Block native image dragging before it can cancel the pointer. A click still opens the photo.
+    if (editing.marquee || onPhoto) event.preventDefault();
     view.frameElement?.closest<HTMLElement>('.editor-preview-host')?.focus({ preventScroll: true });
     const move = (e: PointerEvent) => {
       if (e.pointerId !== id) return;

@@ -220,7 +220,8 @@ export async function sendPage(page: EditorPage, publish: boolean, saveFirst = f
   if (publish) await confirmPublication(page.id, page.saved);
 }
 
-/** Public navigation always requests just the selected published document. */
+/** Revalidate only the open route. Its ETag covers public content, shared artwork,
+ * navigation and withdrawals, even when different servers handle the requests. */
 export function usePublication(path: string) {
   const enabled = hostedEditor && !/^\/(admin|field)(\/|$)/.test(path);
   const needsPage = enabled && !/^\/(login|inquiry|mentorship)(\/|$)/.test(path);
@@ -229,24 +230,58 @@ export function usePublication(path: string) {
   useEffect(() => {
     setResult(null);
     if (!enabled) return;
-    let generation = 0;
-    function refresh() {
-      const token = ++generation;
-      void requestJson<PublicResult>('GET', '/public/pages?slug=' + encodeURIComponent(path))
-        .then(value => { if (token === generation) setResult({ path, value }); })
-        .catch(() => {
-          // A failed background refresh should leave the last visible document intact.
-          if (token === generation) setResult(previous => previous?.path === path ? previous : { path });
+    let etag: string | null = null;
+    let request: AbortController | undefined;
+    let timer: number | undefined;
+    async function refresh() {
+      window.clearTimeout(timer);
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 15_000);
+      try {
+        const response = await fetch('/api/v1/public/pages?slug=' + encodeURIComponent(path), {
+          method: 'GET', cache: 'no-store', signal: controller.signal,
+          headers: { Accept: 'application/json', ...(etag ? { 'If-None-Match': etag, 'Cache-Control': 'max-age=0' } : {}) },
         });
+        if (response.status === 304 && etag) return;
+        if (!response.ok) throw new Error('Publication unavailable');
+        const value: PublicResult = await response.json();
+        if (!value || !Array.isArray(value.destinations) || !Array.isArray(value.hidden) || !('page' in value))
+          throw new Error('Incomplete publication');
+        if (request !== controller) return;
+        const nextTag = response.headers.get('etag');
+        if (!nextTag || nextTag !== etag) setResult({ path, value });
+        etag = nextTag;
+      } catch {
+        // Keep the visible page and retry on the next check after a network failure.
+        if (request === controller) setResult(previous => previous?.path === path ? previous : { path });
+      } finally {
+        window.clearTimeout(timeout);
+        if (request === controller && needsPage && !document.hidden) timer = window.setTimeout(refresh, 10_000);
+      }
     }
-    refresh();
-    const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(publicationChannel);
-    channel?.addEventListener('message', refresh);
+    void refresh();
+    let channel: BroadcastChannel | undefined;
+    try {
+      channel = new BroadcastChannel(publicationChannel);
+      channel.addEventListener('message', refresh);
+    } catch { /* Conditional reads also work when cross-tab messaging is unavailable. */ }
+    const resume = () => {
+      if (document.hidden) window.clearTimeout(timer);
+      else void refresh();
+    };
     const restored = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
     window.addEventListener('pageshow', restored);
     return () => {
-      generation++;
+      window.clearTimeout(timer);
+      request?.abort();
+      request = undefined;
       channel?.close();
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
       window.removeEventListener('pageshow', restored);
     };
   }, [path, enabled, attempt]);

@@ -2509,6 +2509,14 @@ Daniel asked Codex to test and complete deployment. [PR #93](https://github.com/
 
 **Verified result.** Both readiness probes, all 12 live viewport scans and five emulated mobile profiles passed. Public download codes stayed separate from the private setup screen. Pairing responses were simulated in the browser. The isolated local demo also passed enrollment, sign-out, recovery and replacement. No production account changed. The team can still check installation and camera use on physical devices.
 
+## 2026-12-04T00:26:44Z-daniel-editor-photo-selection
+
+Daniel asked Codex to fix drag selection over photos in the Website editor. On `daniel/editor-photo-selection`, [useMarquee](../prototype/src/editor/useMarquee.ts) now accepts photo starts and prevents the browser from dragging the image. The existing click and selection threshold preserve photo editing. Updated the cursor in studio.css, the VisualEditor hint, the [staff guide](../prototype/EDITOR-GUIDE.md#select-group-and-copy), [project instructions](../AGENTS.md), [decision](decisions.md#december-3-website-editor-photo-selection) and [status](status.md#december-3-website-editor-photo-selection).
+
+**Verified locally.** Reproduced the missed selection on Home. Ran the new [photo regression](../prototype/verification/hosted-editor-selection.py) against the local demo and checked both editor modes in Chromium and WebKit. A click selected the image. Dragging selected Learn more and Donate together, preserved the crop and bounds and left Undo empty. Escape, Shift-drag, moving both items, Undo and explicit Box select passed. Emulated Chromium touch checked swipe scrolling and Box select at 390 px. All 29 frontend suites passed. Daniel and the team still need review and an Elastic Beanstalk release check.
+
+**Pending [Trello #74](https://trello.com/c/Wc1jjmpm) update.** Drag from a photo to select the items above it. Click the photo to edit it. Tested locally in Chromium and WebKit. Review and a live site check are next.
+
 ## 2026-12-04T00:54:04Z-field-owner-low-bandwidth-ui-baseline
 
 The requester identified themselves as responsible for the already-built low-bandwidth field app and asked Codex to learn its requirements before targeted UI fixes. The named Trello card and specific screens/issues are still to be supplied. Reviewed the course brief, authoritative PRD §§5–6 and 14, shared context, acceptance register and current release evidence against fetched main `c3cec26`.
@@ -2519,11 +2527,21 @@ The requester identified themselves as responsible for the already-built low-ban
 
 **Changes and next owner.** Documentation only in `docs/ai-work-log.md` and [current status](status.md). The field app owner will identify the UI fixes. Use the connected workspace source from current main, including its Records cards, Entry form and Review & send screens. Preserve local-save, delivery-confirmed and staff-review distinctions. Sources include the [original course brief](https://intex.schuetzler.net/projects/intex-f26), [HTML PRD](INTEX_Team_1-06_PRD.html#requirements) and the [AWS release record](ai-work-log.md#2026-12-03t222921z-seth-drew-field-aws-release).
 
+## 2026-12-04T00:55:00Z-daniel-editor-page-publishing
+
+Daniel asked Codex for simple publication and automatic visitor refresh. He approved releasing this and [photo selection](#2026-12-04t002644z-daniel-editor-photo-selection) to Elastic Beanstalk. On `daniel/editor-photo-selection`, VisualEditor and workspace.css offer a comparison for draft-only template photos. Save and publish still use the existing revision checks and public readback. In hosted.ts and App.tsx, visible public pages check their current address about every 10 seconds, on return and after a same-browser signal. A changed document updates in place. An unchanged ETag avoids transferring it again. See [decision](decisions.md#december-3-publishing-the-active-page), [status](status.md#december-3-page-publishing-and-visitor-refresh) and [staff guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it).
+
+**Verified locally.** The [publishing regression](../prototype/verification/hosted-editor-publishing.py) used synthetic staff on disposable loopback HTTPS and PostgreSQL. Chromium checked private save and reopen, 390 px review and Escape without a write, explicit replacement, two publications, another tab and independent visitor, unchanged About responses (304), and editor and visitor reloads. All 29 frontend suites and 11 editor database tests passed. Updated the canvas and framing browser expectations. No production content, schema, access or CDN configuration changed. Codex will verify the release package and live health. Keep [Trello #74](https://trello.com/c/Wc1jjmpm) pending until a saved update is confirmed.
+
 ## 2026-12-04T01:00:53Z-daniel-inquiry-activation
 
 Daniel Tsao asked Codex to activate automatic inquiry emails. He confirmed responsibility for monitoring delivery alerts and authorized the production request. On `daniel/inquiry-email-release-receipt`, recorded the [decision](decisions.md#december-3-inquiry-delivery-monitoring), [status](status.md) and [configuration, verification and rollback](handoffs/2026-12-03-inquiry-email-plan.md#production-email-activation) for [PR #90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90).
 
 **Verified result.** SES verified the sender and granted production access. A simulated bounce reached the confirmed monitoring inbox. After a failed parameter read and rollback, scoped the two website permissions and enabled the encrypted reference and delivery flag on `intex-web` at `c3cec26`. Beanstalk returned to Ready/Green. Both readiness probes and the six email validation paths passed. One consented live test delivered exactly one confirmation with 331 ms to SES acceptance. The private form saved required and optional details, verified on staff readback. A repeat visit showed completion. The test was archived and the link closed. This run made no schema changes. Daniel monitors feedback. Delivery time across mail providers remains variable.
+
+## 2026-12-04T01:02:29Z-daniel-editor-logo-compatibility
+
+**Verified result.** During the approved editor rollout, main `d094c45` replaced the editable Home title with an animated logo. On `daniel/editor-photo-selection`, Codex preserved that default animation and restored the same title identifier for custom text, movement and publication in HeroLogo and cirro.css. The preview uses its own document. Updated [guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) and canvas and publication checks. Both browser engines passed photo selection again. Chromium passed the publishing regression with the logo as the private-draft baseline. A separate WebKit run kept the first editor open and checked the actual 304 at the local server because Playwright reported 200. Both saw two successive publications. Release verification remains with Codex under [PR #95](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/95).
 
 ## 2026-12-04T01:05:23Z-field-owner-navigation
 

@@ -93,7 +93,7 @@ def desktop(browser: Browser, origin: str) -> None:
     with page.expect_response('**/api/v1/pages/home/draft') as reply:
         y.press('Control+s')
     assert reply.value.ok
-    expect(button('Publish')).to_be_disabled()
+    expect(button('Review & publish')).to_be_enabled()
     expect(page.locator('.editor-notice')).to_contain_text('Draft saved privately')
     page.reload()
     image.click(position={'x': 20, 'y': 170})
