@@ -66,3 +66,14 @@ export async function actorId(query, user) {
   [subject, user.displayName || user.username, `staff-auth-${user.id}@system.invalid`]);
   return row.account_id;
 }
+
+export function inquiryEditorSubject(user) {
+  return user?.role === 'Editor' ? `staff_auth:${user.id}` : null;
+}
+
+// Callers supply a fixed SQL alias and a bound parameter for the authenticated Editor.
+export function inquiryEditorScope(alias, parameter) {
+  return `(${parameter}::text IS NULL OR ${alias}.owner_account_id IS NULL OR
+    EXISTS (SELECT 1 FROM src_course.account owner_scope
+      WHERE owner_scope.account_id=${alias}.owner_account_id AND owner_scope.auth_subject=${parameter}))`;
+}

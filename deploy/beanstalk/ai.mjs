@@ -1,5 +1,5 @@
 import { createHash,randomUUID } from 'node:crypto';
-import { actorId } from './database.mjs';
+import { actorId, inquiryEditorScope, inquiryEditorSubject } from './database.mjs';
 import { createAiProvider,AI_PROMPT_VERSION,inquirySignals,validateAiOutput,aiQueues } from './ai-provider.mjs';
 import { lockAiBudget,readAiBudget } from './ai-budget.mjs';
 import { createAiIntake, currentInputs, partnerColumns } from './ai-intake.mjs';
@@ -19,7 +19,7 @@ function publicOutput(text){
 const inquirySql=`SELECT q.inquiry_id,q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,r.message,${partnerColumns},
   coalesce((SELECT array_agg(pillar_code) FROM src_course.inquiry_pillar WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS pillars,
   coalesce((SELECT array_agg(support_code) FROM src_course.inquiry_support WHERE inquiry_revision_id=r.inquiry_revision_id),'{}') AS support
-  FROM src_course.inquiry q JOIN LATERAL(SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true LEFT JOIN src_course.inquiry_partnership p ON p.inquiry_id=q.inquiry_id WHERE q.inquiry_ref=$1`;
+  FROM src_course.inquiry q JOIN LATERAL(SELECT * FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true LEFT JOIN src_course.inquiry_partnership p ON p.inquiry_id=q.inquiry_id WHERE q.inquiry_ref=$1 AND ${inquiryEditorScope('q', '$2')}`;
 const figuresSql=`SELECT field_revision_id::text AS "revisionId",release_ref::text AS "releaseId",figure FROM src_course.donor_update_figures
   WHERE figure_date >= $1::date AND figure_date < ($1::date + interval '1 month') ORDER BY field_revision_id LIMIT 101`;
 
@@ -34,7 +34,7 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
     try {
       const prepared=await tx(async query=>{
         let inquiry=null,sources=[];
-        if(inquiryRef){inquiry=(await query(inquirySql,[inquiryRef])).rows[0];if(!inquiry || inquiry.archived_at)problem(404,'not_found');}
+        if(inquiryRef){inquiry=(await query(inquirySql,[inquiryRef,inquiryEditorSubject(user)])).rows[0];if(!inquiry || inquiry.archived_at)problem(404,'not_found');}
         else {sources=(await query(figuresSql,[month+'-01'])).rows;if(!sources.length)problem(422,'no_approved_figures');if(sources.length>100)problem(422,'too_many_figures');}
         const ref='AI-'+createHash('sha256').update(JSON.stringify([purpose,inquiryRef,month,requestId])).digest('hex');
         await lockAiBudget(query);
@@ -69,7 +69,10 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
   async function review(ref,body,user) {
     if(!Number.isInteger(body?.version)||!['edit','approve','reject'].includes(body.action))problem(422,'validation');
     return tx(async query=>{
-      const {rows:[row]}=await query('SELECT * FROM src_course.ai_run WHERE run_ref=$1 FOR UPDATE',[ref]);
+      const {rows:[row]}=await query(`SELECT a.* FROM src_course.ai_run a
+        LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
+        LEFT JOIN src_course.inquiry q USING(inquiry_id)
+        WHERE a.run_ref=$1 AND ${inquiryEditorScope('q', '$2')} FOR UPDATE OF a`,[ref,inquiryEditorSubject(user)]);
       if(!row)problem(404,'not_found');
       if(row.purpose==='donor_update'&&user.role!=='Admin')problem(403,'forbidden');
       if(row.row_version!==body.version || row.status!=='draft')problem(409,'stale_ai_run');
@@ -81,7 +84,8 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
       }
       if(row.inquiry_revision_id){
         const {rows:[source]}=await query(`SELECT q.archived_at,r.inquiry_revision_id::text AS latest, EXISTS(SELECT FROM src_course.inquiry_partnership WHERE inquiry_id=q.inquiry_id) AS details FROM src_course.inquiry_revision original
-          JOIN src_course.inquiry q USING(inquiry_id) JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE original.inquiry_revision_id=$1`,[row.inquiry_revision_id]);
+          JOIN src_course.inquiry q USING(inquiry_id) JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE original.inquiry_revision_id=$1 AND ${inquiryEditorScope('q', '$2')} FOR UPDATE OF q`,[row.inquiry_revision_id,inquiryEditorSubject(user)]);
+        if(!source && user.role==='Editor')problem(404,'not_found');
         if(!source||source.archived_at||source.latest!==String(row.inquiry_revision_id)||source.details!==Boolean(envelope.withDetails))problem(409,'source_changed');
       }
       if(row.purpose==='donor_update'){
@@ -107,14 +111,14 @@ export function createAiService(db,{provider=createAiProvider(),monthlyLimit=300
       return serialize(updated);
     });
   }
-  async function currentTriage(inquiryRef){
+  async function currentTriage(inquiryRef,user=null){
     const {rows:[row]}=await db.query(`SELECT r.inquiry_revision_id::text AS source_revision,a.*
       FROM src_course.inquiry q JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision
         WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true
       LEFT JOIN LATERAL(SELECT * FROM src_course.ai_run a WHERE a.inquiry_revision_id=r.inquiry_revision_id AND a.purpose='triage' AND a.status<>'rejected' AND ${currentInputs}
         ORDER BY (a.status='approved') DESC,CASE WHEN pg_input_is_valid(a.output_text,'jsonb')
           THEN a.output_text::jsonb->>'state'='ready' ELSE false END DESC,a.created_at DESC,a.ai_run_id DESC LIMIT 1)a ON true
-      WHERE q.inquiry_ref=$1 AND q.archived_at IS NULL`,[inquiryRef]);
+      WHERE q.inquiry_ref=$1 AND q.archived_at IS NULL AND ${inquiryEditorScope('q', '$2')}`,[inquiryRef,inquiryEditorSubject(user)]);
     if(!row)problem(404,'not_found');
     if(!row.run_ref)return {inquiryId:inquiryRef,sourceRevisionId:row.source_revision,state:'not_requested',requiresReview:true,result:null};
     const run=serialize(row);
@@ -155,7 +159,7 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
       JOIN src_course.inquiry_revision first ON first.inquiry_id=q.inquiry_id AND first.version_no=1
       LEFT JOIN src_course.inquiry_partnership p ON p.inquiry_id=q.inquiry_id
       WHERE a.purpose='reply_draft' AND a.status IN ('draft','approved') AND q.archived_at IS NULL
-        AND ($1::bigint IS NULL OR a.ai_run_id<$1) AND ${currentInputs}
+        AND ($1::bigint IS NULL OR a.ai_run_id<$1) AND ${currentInputs} AND ${inquiryEditorScope('q', '$2')}
         AND NOT EXISTS(SELECT FROM src_course.inquiry_revision n WHERE n.inquiry_id=q.inquiry_id AND n.version_no>r.version_no)
         AND NOT EXISTS(SELECT FROM src_course.email_outbox o WHERE o.kind='approved_reply' AND o.inquiry_id=q.inquiry_id
           AND (o.ai_run_id=a.ai_run_id OR a.run_ref LIKE 'AI-AUTO-%') AND o.status NOT IN ('suppressed','failed'))
@@ -163,7 +167,7 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
           AND c.action='grant' AND c.purpose='inquiry_followup')
         AND NOT EXISTS(SELECT FROM src_course.mail_suppression s WHERE s.recipient_email=lower(btrim(first.submitted_email)))
         AND lower(btrim(first.submitted_email))=lower(btrim(r.submitted_email))
-      ORDER BY a.ai_run_id DESC LIMIT 26`,[cursor]);
+      ORDER BY a.ai_run_id DESC LIMIT 26`,[cursor,inquiryEditorSubject(req.session.user)]);
     const items=rows.slice(0,25).map(row=>({
       inquiry:row.inquiry_ref,name:row.submitted_name,email:row.submitted_email,message:row.message,
       type:row.inquiry_type_code,triage:safeJson(row.triage)?.output??null,
@@ -174,11 +178,11 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
     res.set('Cache-Control','no-store').json({data:{items,next:rows.length>25?String(rows[24].ai_run_id):null}});
   }));
   router.get('/inquiries/:id/ai/triage',read,handle(async(req,res)=>{
-    res.set('Cache-Control','no-store').json({data:await service.currentTriage(req.params.id)});
+    res.set('Cache-Control','no-store').json({data:await service.currentTriage(req.params.id,req.session.user)});
   }));
   router.get('/inquiries/:id/ai',read,handle(async(req,res)=>{
     const {rows}=await db.query(`SELECT a.*,(${currentInputs} AND NOT EXISTS(SELECT 1 FROM src_course.inquiry_revision latest WHERE latest.inquiry_id=q.inquiry_id AND latest.version_no>r.version_no)) AS is_current FROM src_course.ai_run a JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
-      JOIN src_course.inquiry q USING(inquiry_id) WHERE q.inquiry_ref=$1 ORDER BY a.created_at DESC LIMIT 20`,[req.params.id]);
+      JOIN src_course.inquiry q USING(inquiry_id) WHERE q.inquiry_ref=$1 AND ${inquiryEditorScope('q', '$2')} ORDER BY a.created_at DESC LIMIT 20`,[req.params.id,inquiryEditorSubject(req.session.user)]);
     for(const row of rows){row.review_history=(await db.query('SELECT reason,created_at AS at FROM src_course.ai_override WHERE ai_run_id=$1 ORDER BY override_no',[row.ai_run_id])).rows;}
     res.set('Cache-Control','no-store').json({data:{items:rows.map(serialize),configured:service.configured,automaticEnabled:automatic.enabled}});
   }));
@@ -195,7 +199,10 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
   router.post('/donor-drafts',admin,handle(async(req,res)=>res.json({data:await service.generate({purpose:'donor_update',month:req.body?.month,requestId:req.body?.requestId,user:req.session.user,manual:req.body?.manual===true})})));
   router.patch('/ai-runs/:id',write,handle(async(req,res)=>res.json({data:await service.review(req.params.id,req.body,req.session.user)})));
   router.get('/ai-runs/:id/approved-copy',read,handle(async(req,res)=>{
-    const {rows:[row]}=await db.query('SELECT * FROM src_course.ai_run WHERE run_ref=$1',[req.params.id]);
+    const {rows:[row]}=await db.query(`SELECT a.* FROM src_course.ai_run a
+      LEFT JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
+      LEFT JOIN src_course.inquiry q USING(inquiry_id)
+      WHERE a.run_ref=$1 AND ${inquiryEditorScope('q', '$2')}`,[req.params.id,inquiryEditorSubject(req.session.user)]);
     if(!row||row.status!=='approved')return fail(res,409,'approval_required');
     if(row.purpose==='donor_update'){
       if(req.session.user.role!=='Admin')return fail(res,403,'forbidden');
@@ -204,7 +211,7 @@ export function registerAi(router,{requireStaff,wrap,fail},db,options={}) {
       if(!source.valid)return fail(res,409,'source_changed');
     }else{
       const {rows:[source]}=await db.query(`SELECT q.archived_at,r.inquiry_revision_id::text AS latest, EXISTS(SELECT FROM src_course.inquiry_partnership WHERE inquiry_id=q.inquiry_id) AS details FROM src_course.inquiry_revision original
-        JOIN src_course.inquiry q USING(inquiry_id) JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE original.inquiry_revision_id=$1`,[row.inquiry_revision_id]);
+        JOIN src_course.inquiry q USING(inquiry_id) JOIN LATERAL(SELECT inquiry_revision_id FROM src_course.inquiry_revision WHERE inquiry_id=q.inquiry_id ORDER BY version_no DESC LIMIT 1)r ON true WHERE original.inquiry_revision_id=$1 AND ${inquiryEditorScope('q', '$2')}`,[row.inquiry_revision_id,inquiryEditorSubject(req.session.user)]);
       if(!source||source.archived_at||source.latest!==String(row.inquiry_revision_id)||source.details!==Boolean(safeJson(row.output_text)?.withDetails))return fail(res,409,'source_changed');
     }
     res.set('Cache-Control','no-store').json({data:serialize(row)});

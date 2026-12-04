@@ -25,6 +25,14 @@ interface InboxProps {
 export function Inquiries(props: InboxProps) {
   return liveInquiries ? <LiveInbox {...props} /> : <DemoInquiries query={props.query} />;
 }
+const replyDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
+
+function Replied({ at }: { at?: string | null }) {
+  if (at === undefined) return <>Unknown</>;
+  if (at === null) return <>No</>;
+  return <>Yes <time dateTime={at}>{replyDate.format(new Date(at))}</time></>;
+}
+
 function DemoInquiries({ query }: { query: URLSearchParams }) {
   const state = useDemoState();
   const searchInput = useRef<HTMLInputElement>(null);
@@ -64,11 +72,11 @@ function DemoInquiries({ query }: { query: URLSearchParams }) {
       </div>
     </details>
     <p role="status">{rows.length} matching inquiries · demo data</p>
-    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags']}>
+    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags', ...(state.role === 'Viewer' ? [] : ['Replied'])]}>
       {rows.map(item => <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}${suffix}`} onClick={() => {
         // Preserve the queue on browser Back as well as the record's return link.
         window.history.replaceState(window.history.state, '', `#/admin/inquiries${suffix}`);
-      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td></tr>)}
+      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td>{state.role !== 'Viewer' && <td><Replied at={item.respondedAt ?? null} /></td>}</tr>)}
     </Table>{!rows.length && <p>No inquiries match these filters. Change your search or clear the filters.</p>}
     {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>Admin-only export — not in prototype; production denies and logs direct requests and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
   </>;
@@ -219,7 +227,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       {readers?.role === 'Admin' && rows.length > 0 && !failure && !pending &&
         <InquiryExport key={filterQuery.toString()} query={filterQuery.toString()} />}
     </div>
-    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received']}>
+    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received', ...(readers?.role === 'Viewer' ? [] : ['Replied'])]}>
       {rows.map((row, index) => {
         const reference = row.id.slice(0, 12);
         const viewer = readers?.role === 'Viewer';
@@ -242,9 +250,11 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
           <td>{row.status}
             {row.overdue && <div><StatusBadge>Overdue</StatusBadge></div>}
             <span className="inquiry-compact">{ownerName}</span>
+            {!viewer && <span className="inquiry-compact">Replied: <Replied at={row.responseRecordedAt} /></span>}
           </td>
           <td>{ownerName}</td>
           <td>{received}</td>
+          {!viewer && <td className="inquiry-replied"><Replied at={row.responseRecordedAt} /></td>}
         </tr>;
       })}
     </Table>}
@@ -283,6 +293,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const [busy, setBusy] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [responded, setResponded] = useState(false);
+  const [observedReply, setObservedReply] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const suffix = query.size ? '?' + query : '';
   const back = '#/admin/inquiries' + suffix;
@@ -299,11 +310,16 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
     setBusy(true);
     liveInquiryApi().get(id, controller.signal).then(next => {
       if (!controller.signal.aborted) applyRecord(next);
-    }).catch(error => { if (!controller.signal.aborted) setFailure(message(error)); })
+    }).catch(error => {
+      if (controller.signal.aborted) return;
+      if (error instanceof ApiError && error.status === 404) setRecord(null);
+      setFailure(message(error));
+    })
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [id, refresh]);
   const item = record?.data;
+  const responseRecordedAt = item?.responseRecordedAt ?? observedReply;
   const status = draftStatus ?? item?.status ?? 'New';
   const owner = draftOwner ?? (item ? selectedOwner(item) : '');
   const ownerUnavailable = Boolean(draftOwner && !item?.owners?.some(option => option.id === draftOwner));
@@ -312,7 +328,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const drafts = Object.entries({
     Status: draftStatus ?? '',
     Owner: draftOwner === null ? '' : draftOwner ? `Staff #${draftOwner}` : 'Unassigned',
-    'First response': responded && !item?.responseRecordedAt ? 'Replied outside the website' : '',
+    'First response': responded && !responseRecordedAt ? 'Replied outside the website' : '',
     Note: note,
     'Contact name': contact.name,
     'Contact email': contact.email,
@@ -320,6 +336,30 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   }).filter(([, value]) => value.trim());
   const unsaved = drafts.length > 0;
   useDraftWarning(unsaved, 'Leave and discard unsaved inquiry changes? Cancel to keep editing.');
+
+  const awaitingReply = Boolean(item?.original && !item.archived && !item.responseRecordedAt);
+  useEffect(() => {
+    if (!awaitingReply || busy) return;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const refreshReply = async () => {
+      try {
+        const next = await liveInquiryApi().get(id, controller.signal);
+        if (controller.signal.aborted || !next.data.responseRecordedAt) return;
+        if (unsaved) setObservedReply(next.data.responseRecordedAt);
+        else applyRecord(next);
+      } catch (error) {
+        if (!controller.signal.aborted && error instanceof ApiError && error.status === 404) {
+          setRecord(null);
+          setFailure(message(error));
+        }
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refreshReply, 5000);
+      }
+    };
+    timer = setTimeout(refreshReply, 5000);
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [id, awaitingReply, busy, unsaved]);
 
   function discardDrafts() {
     setDraftStatus(null);
@@ -343,6 +383,12 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         setNotice('Inquiry archived. Its submission and history are retained.');
       } else {
         const result = await liveInquiryApi().update(id, change, record.etag);
+        if (change.kind === 'owner' && !result.data.original && user?.role === 'Editor') {
+          setDraftOwner(null);
+          setRecord(null);
+          setNotice('Owner saved. Return to the inquiry list.');
+          return;
+        }
         applyRecord(result);
         if (change.kind === 'notes') { setNote(''); delete retries.current.notes; }
         if (change.kind === 'contacts') { setContact(emptyContact); delete retries.current.contacts; }
@@ -363,21 +409,38 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   if (!secureInquiries()) return <><Title>Inquiry</Title><p>Open the secure site to view this inquiry.</p></>;
   const original = item?.original;
   const canReadContact = user?.role === 'Admin' || user?.role === 'Editor';
-  const canEdit = item && !item.archived && canReadContact;
+  const canEdit = item && !item.archived && original && canReadContact;
   const gift = user?.role === 'Admin' ? item?.partnership?.gift : null;
   const related = original && canReadContact ? item?.related : undefined;
   const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
+  const pendingDrafts = (
+        <dl className="admin-details">
+          {drafts.map(([label, value]) => <div key={label}><dt>{label}</dt>
+            <dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</dd></div>)}
+        </dl>
+  );
   return <div className="live-inquiry">
     <a className="cta-link" href={back}>Back to inquiries</a>
     <Title>{heading}</Title>
     {failure && <p role="alert">{failure} <button type="button" onClick={() => setRefresh(value => value + 1)}>Reload inquiry</button></p>}
     {notice && <p role="status">{notice}</p>}
-    {!item && !failure && <p role="status">Loading inquiry…</p>}
+    {!item && !failure && !notice && <p role="status">Loading inquiry…</p>}
+    {!item && unsaved && <Panel title="Unsaved changes">
+      <p>Copy your changes before leaving this inquiry.</p>
+      {pendingDrafts}
+    </Panel>}
     {item && <>
       <p className="inquiry-summary">
         <span>{original && `${typeLabels[item.type]} · `}<strong>{item.status}</strong></span>
         <time dateTime={item.received}>{timestamp(item.received)}</time>
       </p>
+      {original ? <details className="inquiry-original" open><summary>Original submission</summary><dl className="admin-details">
+        {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
+          'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
+          'Giving preference': original.range === 'discuss' ? 'Discuss giving with SR&C' : original.range === 'receipt' ? 'Review a past gift' : original.range, 'University and program': original.university, Message: original.message,
+          'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
+          <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
+      </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}
       {original && canReadContact && item.messages?.length ? <p className="inquiry-summary">
         {item.messages.map(message => <span key={message.kind}>
           {message.kind === 'acknowledgment' ? 'Confirmation' : 'Staff alert'} · {message.status === 'captured' ? 'Local preview' :
@@ -416,12 +479,9 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       {item.archived && <StatusBadge>Archived</StatusBadge>}
       {item.archived && original && unsaved && <Panel title="Unsaved changes">
         <p role="alert">This inquiry was archived while you were editing. Copy any work you need before leaving.</p>
-        <dl className="admin-details">
-          {drafts.map(([label, value]) => <div key={label}><dt>{label}</dt>
-            <dd style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{value}</dd></div>)}
-        </dl>
+        {pendingDrafts}
       </Panel>}
-      {item.overdue && !item.archived && <StatusBadge>Overdue</StatusBadge>}
+      {item.overdue && !item.archived && !responseRecordedAt && <StatusBadge>Overdue</StatusBadge>}
       {related && related.items.length > 0 && <details className="related-inquiries" open={related.total <= 2}>
         <summary>Other inquiries from this contact ({related.total})</summary>
         {related.items.length < related.total && <p>Showing up to three earlier and three later inquiries. Open one to see more.</p>}
@@ -459,23 +519,18 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
             onClick={() => save({ kind: 'owner', ownerStaffId: owner || null })} aria-label="Update owner">Update</button>
         </div>}
       </Panel>
-      {original ? <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">
-        {Object.entries({ Name: original.name, Email: original.email, Phone: original.phone, Organization: original.organization,
-          'Country / state': original.country, Pillars: original.pillars.join(', '), Support: original.support.join(', '),
-          'Giving preference': original.range === 'discuss' ? 'Discuss giving with SR&C' : original.range === 'receipt' ? 'Review a past gift' : original.range, 'University and program': original.university, Message: original.message,
-          'Contact consent': original.consent ? 'Yes' : 'No', Source: original.source }).map(([label, value]) =>
-          <div key={label}><dt>{label}</dt><dd>{value || 'Not supplied'}</dd></div>)}
-      </dl></details> : <p>Contact and submission details are restricted for Viewers.</p>}
       {original && <Panel title="First staff response">
-        {item.responseRecordedAt ? <p>Recorded on <time dateTime={item.responseRecordedAt}>{timestamp(item.responseRecordedAt)}</time></p> :
+        {responseRecordedAt ? <p>Recorded on <time dateTime={responseRecordedAt}>{timestamp(responseRecordedAt)}</time></p> :
           canEdit ? <>
-            <p>Recording a reply clears the overdue flag and keeps the current status. This action sends no message.</p>
+            <p>Recording a reply clears the overdue flag and moves New inquiries to Contacted. This action sends no message.</p>
             <label className="check-label"><input type="checkbox" disabled={busy} checked={responded}
               onChange={e => setResponded(e.target.checked)} />I have already replied to this inquiry outside the website.</label>
             <button type="button" disabled={busy || !responded} onClick={() => save({ kind: 'response' })}>Record staff response</button>
           </> : <p>No staff response recorded.</p>}
       </Panel>}
       {item.notes && <Panel title="Dated notes">
+        {canEdit && !item.hasOwner && item.status !== 'Closed' &&
+          <p>Adding a note assigns this inquiry to you{item.status === 'New' && ' and moves it to Contacted'}.</p>}
         {item.notes.length ? item.notes.map(n => <article key={n.number}>
           <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.text}</p>
           <p>{n.actor} · <time dateTime={n.at}>{timestamp(n.at)}</time></p>
@@ -549,6 +604,7 @@ function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
   ];
   return <><a className="cta-link" href={backHref}>Back to inquiries</a><Title>Inquiry {item.id}</Title>
     <p>{submission.name} · {typeLabels[item.type]} · {item.status} · demo data</p><p ref={noticeTarget} tabIndex={-1} role="status" className="admin-notice">{notice}</p>
+    <details className="inquiry-original" open><summary>Original submission</summary><dl className="admin-details">{originalFields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
     {readonly && <p>Viewer: read-only. Contact fields are restricted; this is an illustration, not security.</p>}
     {isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}
     {isOverdue(item) && <p>This inquiry has waited more than five business days for a staff response.</p>}
@@ -558,9 +614,9 @@ function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
       <Control label="Owner"><select disabled={readonly} value={owner} onChange={e => setOwner(e.target.value)}>{owners.map(o => <option key={o}>{o}</option>)}</select></Control>
     </div>{!readonly && <button disabled={status === item.status && owner === item.owner} onClick={() => { change({ status, owner }, `Status changed from ${item.status} to ${status}; owner changed to ${owner}`); noticeTarget.current?.focus(); }}>Update status and owner</button>}<p>Unassigned inquiries stay in the intake queue.</p></Panel>
     <Panel title="Dated notes">{item.notes.length ? item.notes.map((n, i) => <article key={i}><p>{n.text}</p><p>{n.actor} · {timestamp(n.at)}</p></article>) : <p>No notes yet.</p>}
-      {!readonly && <form onSubmit={e => { e.preventDefault(); if (!note.trim()) { setNotice('Enter a nonblank note.'); return; } change({ notes: [...item.notes, { ...historyLine('Note added'), text: note.trim() }] }, 'Note added'); setNote(''); }}><Control label="New note"><textarea name="note" autoComplete="off" required maxLength={1500} value={note} onChange={e => setNote(e.target.value)} /></Control><button>Add note (demo)</button></form>}
+      {!readonly && <form onSubmit={e => { e.preventDefault(); if (!note.trim()) { setNotice('Enter a nonblank note.'); return; } const claim = item.owner === owners[0] && item.status !== 'Closed'; change({ notes: [...item.notes, { ...historyLine('Note added'), text: note.trim() }],
+        ...(claim && { owner: state.role === 'Editor' ? owners[2] : owners[1], status: item.status === 'New' ? 'Contacted' : item.status }) }, 'Note added'); setNote(''); }}><Control label="New note"><textarea name="note" autoComplete="off" required maxLength={1500} value={note} onChange={e => setNote(e.target.value)} /></Control><button>Add note (demo)</button></form>}
     </Panel>
-    <details className="inquiry-original"><summary>Original submission</summary><dl className="admin-details">{originalFields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></details>
     <Panel title="Additional contacts"><p>Demo assumption: additional contacts belong to this inquiry; production linkage needs confirmation.</p>{item.contacts.length ? <ul>{item.contacts.map((c, i) => <li key={i}>{c.name} · {readonly ? 'restricted field' : c.email || 'No email'} · {readonly ? 'restricted field' : c.phone || 'No phone'}</li>)}</ul> : <p>No additional contacts.</p>}
       {!readonly && <form onSubmit={e => { e.preventDefault(); if (!contact.name.trim()) { setNotice('Enter a nonblank contact name.'); return; } change({ contacts: [...item.contacts, contact] }, 'Additional contact added'); setContact({ name: '', email: '', phone: '' }); }}>
         {(['name', 'email', 'phone'] as const).map(key => <Control key={key} label={`Additional contact ${key}${key === 'name' ? ' (required)' : ' (optional)'}`}><input name={`contact-${key}`} autoComplete="off" spellCheck={key === 'email' ? false : undefined} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} required={key === 'name'} maxLength={200} value={contact[key]} onChange={e => setContact(old => ({ ...old, [key]: e.target.value }))} /></Control>)}<button>Add contact (demo)</button>
@@ -581,7 +637,7 @@ function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
         </form></>}
     </Panel>
     <Panel title="Demo reply draft"><p>Static editable example. No AI provider is called.</p><Control label="Reply draft"><textarea name="reply" autoComplete="off" readOnly={readonly} maxLength={3000} value={item.replyDraft} onChange={e => updateDemo(old => ({ ...old, inquiries: old.inquiries.map(row => row.id === item.id ? { ...row, replyDraft: e.target.value } : row) }))} /></Control>
-      {!readonly && <button disabled={!item.replyDraft.trim()} onClick={() => change({ respondedAt: new Date().toISOString() }, 'Staff response approved (demo only; nothing sent)')}>Approve reply (demo — nothing is sent)</button>}
+      {!readonly && <button disabled={!item.replyDraft.trim()} onClick={() => change({ respondedAt: item.respondedAt ?? new Date().toISOString(), status: !item.respondedAt && item.status === 'New' ? 'Contacted' : item.status }, 'Staff response approved (demo only; nothing sent)')}>Approve reply (demo — nothing is sent)</button>}
       {item.respondedAt && <p>Demo staff response recorded at {timestamp(item.respondedAt)}. Overdue cleared; no delivery occurred.</p>}
     </Panel><Panel title="Status and audit history"><History items={item.history} /></Panel>
   </>;

@@ -1326,3 +1326,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
 **December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production is verified through 107 and the private import matched all 14 bundled rows. The app release and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).
+
+## December 3 — Staff inquiry workflow
+
+**Verified locally, submitted for review.** [Inquiry workflow refinement](handoffs/2026-12-03-inquiry-forms-workflow.md) brings the original submission to the top, shows whether and when staff replied, and scopes Editors to the intake queue and their own assignments. Passed 25 disposable PostgreSQL tests, TypeScript and focused frontend checks. GitHub checks and team review follow on the inquiry PR. Release and hosted staff acceptance remain pending.
