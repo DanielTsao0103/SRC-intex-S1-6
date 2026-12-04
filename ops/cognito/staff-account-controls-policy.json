@@ -1,0 +1,16 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "cognito-idp:AdminGetUser",
+        "cognito-idp:AdminSetUserPassword",
+        "cognito-idp:AdminUserGlobalSignOut"
+      ],
+      "Resource": [
+        "arn:aws:cognito-idp:us-west-1:754947719325:userpool/us-west-1_L92INwxUv"
+      ]
+    }
+  ]
+}

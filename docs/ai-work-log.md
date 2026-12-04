@@ -3030,6 +3030,16 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.
 
+## 2026-12-04T05:16:34Z-daniel-mobile-homepage-qa
+
+**Requester/owner/tool.** Daniel / Codex on `daniel/mobile-homepage-qa`, based on current remote main `afc4b9d`. Daniel requested mobile public-site QA and fixes, then corrected the request to exclude deployment. Older dirty checkouts were preserved; this task uses an isolated checkout.
+
+**Verified result.** The body-portaled logo at layer 40 covered the dropdown inside header layer 20. The fix raises only the open header, uses its measured menu height and prevents shrinking menu items. The unchanged live site fails the behavioral regression on a covered Accountability link. The revised local site passed all 29 frontend suites and production builds, 16 Chromium/WebKit viewport combinations at four scroll positions, and 40 public-route/browser/width checks. No production writes. [QA, sources, commands and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Affected files and current documents.** `prototype/src/styles/cirro.css`, `prototype/verification/mobile-navigation.py`, this log, [status](status.md), [decisions](decisions.md), AGENTS lessons and the linked handoff. Evidence came from current source and read-only published AWS content. Physical phones, screen readers, full WCAG and slow-3G testing remain outside this pass. No original requirement changed.
+
+**Remaining work/owner.** Daniel/team review the PR before a separately authorized release. A merge would trigger AWS deployment, so no merge or deployment was performed. Automatic approval review blocked the private Trello board as unrelated to this QA request; ownership and save could not be verified. The exact pending update is saved in the handoff and remains unsynced.
+
 ## 2026-12-04T05:20:12Z-daniel-review-buttons-live
 
 **Confirmed decision.** Daniel requested deployment of the [Field review button changes](#2026-12-04t050420z-daniel-review-buttons). Codex merged [PR #120](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/120) as `2c5d656`. This release handoff on `codex/field-buttons-release` updates [status](status.md) and [decisions](decisions.md).
@@ -3041,3 +3051,60 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Verified result.** Daniel requested deployment of the latest Field work. Codex merged [PR #121](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/121) from codex/field-direct-name to main after four checks passed. This delivers [direct name entry](decisions.md#december-4-utc--direct-field-name-entry) without an initial saved-list step. [AWS run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47272681594) deployed gh-08b5cf5df7a6f39b34f57e68435d68e4a926ec1d-47272681594-1 to intex-web in us-west-1. Upload, stable health, database and staff setup passed. No migration. Before rollback check for subsequent releases, then redeploy gh-3f7ee983f7f442e632a421dc3461983496479cd5-47271930460-1 if appropriate and repeat readiness and offline checks.
 
 **Evidence.** The merged build passed 21 local checks across shell, login, update and queue tests. During rotation one page and worker came from different releases. After completion two clean desktop Chrome sessions passed [live checks](backend/field-acceptance.md#direct-name-release-verification) with matching hashes. [Status](status.md#field-direct-name-release) supersedes the pending release note. Daniel still needs to confirm a physical Android upgrade.
+
+## 2026-12-04T05:27:14Z-daniel-mobile-release-authorization
+
+**Confirmed decision.** Daniel explicitly authorized updating his Trello card, then merging and deploying PR #122. This supersedes the earlier QA-only release hold. On `daniel/mobile-homepage-qa`, Codex synchronized current main `43964ed`, preserving both work-log additions and all concurrent team changes.
+
+**Verified Trello update.** Daniel owns [website QA card #76](https://trello.com/c/7wWd6kNf). Saved the local verification results, PR link, release authorization and remaining physical-phone/screen-reader limits; Trello displayed Comment added successfully. Its existing Accepted by Product Owner list and membership were preserved. The previous access rejection is resolved by explicit authorization.
+
+**Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+
+## 2026-12-04T05:45:15Z-daniel-field-android-3ab
+
+**Daniel’s test report · Codex · main.** Daniel confirmed 3A passed and all 3B cases behaved as expected except the misleading whole-number message for `999999999999`. The value was rejected. No independent reproduction or maximum confirmed. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel will continue with 3C. Defer wording changes until testing finishes, then check the actual count limit before choosing the message. Documentation only, no app change. Verified the diff and links.
+
+## 2026-12-04T05:46:54Z-daniel-mobile-menu-live
+
+**Owner/request/tool/branch.** Daniel explicitly authorized updating his Trello card, then merging and deploying the mobile fix. Codex synchronized concurrent team source, resolved append-only log conflicts by retaining both records, verified the eight-line CSS delta and used `daniel/mobile-homepage-qa` for [PR #122](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/122). This documentation-only receipt is on `daniel/mobile-release-record` from current main `273d9f4`.
+
+**Verified release.** All four PR gates passed at `f902d78`; the synchronized local browser matrix passed all 16 cases. PR #122 merged as `a989ab2`. [Run 47274926421](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47274926421) passed frontend, PostgreSQL, ZIP and packaged-startup gates, then deployed `gh-a989ab26506d22f4381e681662e024ea44f933fd-47274926421-1`. Exact-version Ready/Green, database and staff readiness passed twice at 05:43:49/05:44:00 UTC; AWS plugin readback confirmed the version and health. No migration or production content writes. [Current status](status.md#mobile-menu-fix-deployed--december-3-mountain-time) · [Decision](decisions.md#mobile-menu-release-completed--december-4-utc) · [Full handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Live verification.** Normal visitor requests passed 16 Chromium/WebKit viewport combinations and 40 public-page combinations. Monitoring captured 1,476 HTTP samples and 172 browser rounds without sampled failures from 05:27:44.877 to 05:44:15.136 UTC; the own-release interval contains 633 HTTP samples and 74 browser rounds. Earlier queued releases are included only in the wider count. No continuous-availability guarantee or physical-device, screen-reader, full WCAG or slow-3G certification. Evidence files remain in Daniel's `output/mobile-homepage-release-2026-12-03/`.
+
+**Trello and recovery.** Verified Daniel owns [QA card #76](https://trello.com/c/7wWd6kNf); pre-release and final live comments saved successfully. Existing acceptance status and membership preserved. Previous access block resolved. The preflight rollback version is `gh-43964edc305620036c9a51c3d7b1a4fdaa17cd49-47273340624-1`; check for later deployments before any recovery. No rollback performed. No remaining release action; physical-device and human accessibility acceptance stay with Daniel/team.
+
+## 2026-12-04T05:50:51Z-daniel-field-android-3c
+
+**Daniel’s Android report · Codex · main.** Test 3C accepted unusual characters. Indentation looked wrong and Notes repeatedly lost focus after typing paused. Daniel had to tap again to resume. Neither issue independently reproduced. Cause unknown. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md).
+
+**Confirmed decision.** Daniel continues with 3D before any fixes. After testing, investigate focus loss and indentation separately. Documentation only. Checked diff and relative links.
+
+## 2026-12-04T05:51:56Z-daniel-field-android-3d
+
+**Daniel’s Android report · Codex · main.** 3D passed the submission-blocking check with a blank photo description. No independent reproduction or confirmation of the specific validation message. [Acceptance](backend/field-acceptance.md) · [Status](status.md). Daniel continues with 3E under the existing [testing-first decision](decisions.md). Documentation only. Checked diff and links.
+
+## 2026-12-04T05:52:55Z-seth-live-inquiry-e2e
+
+**Request and scope.** Seth authorized Codex to use one synthetic inquiry, a temporary Editor account and a test email on the live SR&C site. Seth performed the MFA setup. The scenario checks the workflow shipped in [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113).
+
+**Verified result.** In separate signed-in Editor and Admin sessions, the Editor opened the unassigned test, claimed it through an internal note, moved it to Contacted and retained access. The note left Replied at No. The reviewed test reply was accepted by the provider and the detail updated without a reload. The inbox displayed Yes with the matching date. Admin reassignment removed both Editor inbox and direct-link access. The [verification handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--live-editor-and-reply-test) and [status](status.md#december-3--staff-inquiry-workflow) record the evidence and limits. Inbox delivery was not checked. The synthetic record and Editor account remain available pending separate cleanup authorization.
+
+## 2026-12-04T05:53:50Z-daniel-field-android-3e
+
+**Daniel’s test report · Codex · main.** Android 3E draft preservation passed as reported. No independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md) · [Decision](decisions.md). Daniel requested listing automatic return to Records after successful explicit Save to edit later for after testing. No navigation change implemented. Checked documentation diff and links.
+
+## 2026-12-04T05:54:57Z-seth-live-inquiry-test-cleanup
+
+**Confirmed request and verified result.** Seth approved cleanup for the live inquiry end-to-end test. Codex used the Admin browser on `codex/inquiry-e2e-cleanup` to archive only the dummy inquiry and disable only the temporary Editor. The record disappeared from the active queue and reappeared with its reply date in the archive. The directory confirmed Disabled and sign-out. Updated the [handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#verified-test-cleanup) and [project status](status.md#december-3--staff-inquiry-workflow). The previous pending cleanup is complete.
+
+## 2026-12-04T05:55:30Z-daniel-employee-account-controls
+
+**Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel asked to finish the missing staff controls with simple UI, red Delete, smaller Disable, editable employee usernames/passwords and visible 2FA status. He excluded MFA rollout and authorized coordination with the separate RDS ERD chat for the additive owner migration. [Employee account controls](handoffs/2026-12-03-employee-account-controls.md) records the implementation, exact owner steps, generated/scoped provider policy, verification and rollback. Updated [current status](status.md#december-3--employee-account-controls), [decision](decisions.md#december-3--simple-employee-administration), API contract and project lessons. [Trello](https://trello.com/c/Hw6HX5b3) was created in In progress, assigned to Daniel, and the saved progress/remaining work was verified after reload.
+
+**Verified locally.** Existing frontend suites/builds, fresh PostgreSQL checks and native Chromium workflows cover email/2FA status, rename persistence and canonical provider lookup, temporary-password outcomes, Admin/Viewer checks, confirmation, phone layout and deletion retaining inquiry/audit references. The handoff records test-environment failures and their corrections, including test isolation and preserving SELECT-only identity mapping privileges. No real employee password or account was changed.
+
+**Pending release.** Owner migration 004 and exact scoped provider permission precede deployment; PR/CI, release and authenticated hosted read-only checks remain with Daniel/Codex. User enrollment and MFA rollout are outside scope. No Product Owner acceptance is claimed.

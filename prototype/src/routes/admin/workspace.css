@@ -147,6 +147,31 @@
 .staff-workspace-shell .account-form-field :is(input, select) { width: 100%; }
 .staff-workspace-shell .account-form-field small { color: #435b73; }
 .staff-workspace-shell .account-form { align-items: start; }
+
+/* Employee actions stay usable by touch while Disable has less visual weight. */
+.employee-directory-tools, .employee-row-actions, .employee-dialog-heading { display: flex; align-items: center; flex-wrap: wrap; gap: .65rem; }
+.employee-directory-tools { margin: 1rem 0; }
+.employee-directory-tools .directory-search { flex: 1 1 15rem; }
+.employee-row-actions { min-width: 10rem; }
+.employee-row-actions .employee-disable { border-color: transparent; background: transparent; font-size: .85rem; padding-inline: .4rem; }
+.employee-delete { border: 1px solid #a12724; background: #a12724; color: #fff; border-radius: .5rem; padding: .55rem .85rem; font: inherit; cursor: pointer; min-height: 44px; }
+.employee-delete:hover:enabled { background: #7c1b19; }
+.employee-delete:disabled { background: #f3e8e7; border-color: #d4b9b7; color: #765451; cursor: not-allowed; }
+.employee-email { overflow-wrap: anywhere; white-space: normal; max-width: 17rem; }
+.employee-mfa { display: inline-block; border-radius: 999px; padding: .25rem .6rem; background: #edf1f4; color: #31485e; font-size: .85rem; white-space: normal; }
+.employee-mfa[data-state="active"] { background: #e0f0e6; color: #195c36; }
+.employee-mfa[data-state="not_set_up"], .employee-mfa[data-state="not_linked"] { background: #fff0cf; color: #704600; }
+.employee-help { color: #435b73; font-size: .9rem; line-height: 1.5; }
+.employee-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); box-sizing: border-box; overflow-y: auto; padding: 1.5rem; border: 1px solid #b8c6d2; border-radius: 1rem; color: #17354f; background: #fff; }
+.employee-dialog::backdrop { background: #102b4673; }
+.employee-dialog-heading { justify-content: space-between; }
+.employee-dialog h2, .employee-dialog h3 { margin: 0; }
+.employee-dialog form { display: grid; gap: .8rem; }
+.employee-dialog form + form { border-top: 1px solid #d3dde5; margin-top: 1.5rem; padding-top: 1.5rem; }
+.employee-dialog input { width: 100%; box-sizing: border-box; min-height: 44px; border: 1px solid #a3b3c2; border-radius: .4rem; padding: .65rem; color: inherit; background: #fff; font: inherit; }
+.employee-dialog .account-form-field { display: grid; gap: .35rem; }
+.employee-dialog button { min-height: 44px; }
+.employee-dialog :focus-visible, .employee-directory-tools :focus-visible, .employee-row-actions :focus-visible { outline: 3px solid #1e638a; outline-offset: 3px; }
 .staff-workspace-shell .kpi-planning-inputs dd small { display: block; }
 @media (max-width: 600px) {
   .staff-site:has(.staff-workspace-shell) > main:not(:has(.admin-editor-shell)) { padding-inline: .5rem; }

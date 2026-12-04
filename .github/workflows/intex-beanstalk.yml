@@ -63,7 +63,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f ops/database/prepare-owner.psql \
             -c 'SET ROLE intex_migration_owner' -f ops/database/create.sql \
             -f ops/database/runtime-grants.sql -f ops/database/001-install-staff-auth.sql \
-            -f ops/database/002-install-staff-cognito.sql -f ops/database/003-install-staff-invitations.sql
+            -f ops/database/002-install-staff-cognito.sql -f ops/database/003-install-staff-invitations.sql \
+            -f ops/database/004-install-staff-controls.sql
           bash ops/database/verification/staff-link.test.sh
           export PGUSER=intex_app PGPASSWORD=intex_ci_only
           python3 ops/database/verify_catalog.py
@@ -75,7 +76,7 @@ jobs:
         run: |
           npm ci
           node --test --test-concurrency=1 crud.integration.test.mjs field.integration.test.mjs editor.integration.test.mjs startups.test.mjs startups.integration.test.mjs website-entry.test.mjs fieldWorkflow.integration.test.mjs staticFiles.test.mjs
-          node --test cognito-staff.test.mjs
+          node --test --test-concurrency=1 cognito-staff.test.mjs staff-accounts.test.mjs
           node --test --test-concurrency=1 ai.test.mjs ai.integration.test.mjs ai-intake.integration.test.mjs
 
   frontend:

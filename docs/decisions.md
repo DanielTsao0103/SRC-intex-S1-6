@@ -1,5 +1,23 @@
 # Decision register
 
+**Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
+
+**Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+## Mobile menu release completed · December 4 UTC
+
+**Verified result.** Daniel authorized the release after the QA-only hold. PR #122 is merged and its AWS release passed. Live Chromium/WebKit checks confirmed the dropdown clears the body-portaled logo and retains scrollable full-size items. Trello synchronization is verified; the prior block is resolved. No requirement, database or infrastructure change. [Release evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+**Confirmed decision · December 4 UTC.** Daniel requested finishing the Field test sequence before changing the People served validation message. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
+## Mobile menu release authorization
+
+**Confirmed by Daniel.** Update the matching Trello card, then merge and deploy the mobile fix. This supersedes the earlier QA-only restriction for PR #122. Preserve the existing deployment gates and verify the hosted menu after release. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
+
+## December 3 Mountain time · Mobile QA without deployment
+
+**Confirmed direction from Daniel.** QA and fix the mobile public site, especially the animated Home logo overlapping the dropdown; his correction excludes deployment. **Implementation choice:** raise the open menu's stacking context, retain closed-menu animation, and keep short-screen menu items scrollable without shrinking. Browser checks passed locally; review and release are separate. [Evidence and limits](handoffs/2026-12-03-mobile-homepage-qa.md).
+
 ## December 4 UTC · Website photo reuse
 
 **Confirmed decision.** Daniel confirmed SR&C consent for sitewide reuse of the existing supplied website photos. This supersedes draft-only treatment of those photos and the automatic landscape replacement option. New uploads retain their approval rules. A withdrawn file stays unavailable. Header controls belong to the edited page and a move between pages edits two drafts, each with its own publication. [Evidence](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
@@ -1169,3 +1187,7 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
+
+## December 3 — Simple employee administration
+
+**Confirmed by Daniel.** Add work email and actual 2FA enrollment status to Employee accounts. Let an Admin edit employee usernames and set temporary passwords. Make Disable secondary and Delete red, requiring disable first while preserving past logs and interactions. Daniel explicitly excluded MFA rollout/enrollment during implementation. Passwords remain private; employee-selected passwords follow an administrator-set temporary password. The current website login name resolves to the existing immutable Cognito identity rather than replacing that employee. Implementation, migration, tests and release limits: [Employee account controls](handoffs/2026-12-03-employee-account-controls.md).

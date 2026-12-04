@@ -7,12 +7,17 @@ type StaffSignInMethod = 'password' | 'cognito' | 'cognito-app';
 interface SessionResponse {
   authenticated: boolean;
   canInviteStaff?: boolean;
+  canManageStaff?: boolean;
   user?: StaffUser;
   csrfToken?: string;
   signInMethod?: StaffSignInMethod;
   redirectTo?: string;
 }
-export interface StaffAccount extends StaffUser { identityLinked?: boolean; active: boolean; createdAt: string; lastLoginAt: string | null }
+export interface StaffAccount extends StaffUser {
+  identityLinked?: boolean; active: boolean; createdAt: string; lastLoginAt: string | null;
+  email?: string | null; archivedAt?: string | null;
+  mfaStatus?: 'active' | 'not_set_up' | 'not_linked' | 'unknown';
+}
 
 export class AuthError extends Error {
   constructor(public readonly code: string, public readonly status: number, public readonly fields: Record<string, string> = {}) {
@@ -21,6 +26,10 @@ export class AuthError extends Error {
   }
 }
 export const authMessages: Record<string, string> = {
+  disable_first: 'Disable this employee before deleting them. Their history will be kept.',
+  confirm_delete: 'Confirm that you want to delete this employee.',
+  identity_required: 'This employee needs a verified sign-in identity before their password can be changed.',
+  password_unconfirmed: 'The password change could not be confirmed. The employee was signed out. Check with the identity administrator before trying again.',
   invalid_credentials: 'That username and password do not match. Check them and try again.',
   rate_limited: 'Too many attempts. Wait about 15 minutes, then try again.',
   unavailable: 'Login is not connected on this site yet. It will work once the server and database are running.',
@@ -44,6 +53,8 @@ export const authMessage = (error: unknown) => error instanceof AuthError ? auth
 let csrfToken: string | null = null;
 let invitations = false;
 export const staffInvitationsEnabled = () => invitations;
+let management = false;
+export const staffManagementEnabled = () => management;
 let current: StaffUser | null = null;
 let signInMethod: StaffSignInMethod | null = null;
 let pendingRefresh: Promise<StaffUser | null> | null = null;
@@ -88,7 +99,7 @@ export function staffSignInError(hash = window.location.hash): string | null {
   }
 }
 
-type StaffMethod = 'GET' | 'POST' | 'PATCH';
+type StaffMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
 /** A lost reply can follow a committed write. Preserve known client errors and never replay a write. */
 function interrupted(method: StaffMethod, path: string, status: number, reason: 'network' | 'unavailable' | 'timeout'): AuthError {
@@ -151,6 +162,7 @@ function apply(data: SessionResponse | null) {
   current = signInMethod && data?.authenticated && data.user ? data.user : null;
   csrfToken = signInMethod && data?.authenticated && data.csrfToken ? data.csrfToken : null;
   invitations = signInMethod === 'cognito-app' && current?.role === 'Admin' && data?.canInviteStaff === true;
+  management = current?.role === 'Admin' && data?.canManageStaff === true;
   emit();
   return current;
 }
@@ -185,10 +197,18 @@ export async function logout(): Promise<string> {
   apply(result);
   return result.signInMethod === 'cognito' && result.redirectTo ? result.redirectTo : '#/login';
 }
-export async function listAccounts(): Promise<StaffAccount[]> { return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts')).accounts; }
+export async function listAccounts(includeDeleted = false): Promise<StaffAccount[]> {
+  return (await call<{ accounts: StaffAccount[] }>('GET', '/staff-accounts' + (includeDeleted ? '?includeDeleted=true' : ''))).accounts;
+}
 export async function createAccount(input: { username: string; displayName: string; role: StaffRole } & ({ password: string } | { email: string })): Promise<StaffAccount> {
   return (await call<{ account: StaffAccount }>('POST', '/staff-accounts', input)).account;
 }
-export async function updateAccount(id: string, changes: { role?: StaffRole; active?: boolean; password?: string }): Promise<StaffAccount> {
+export async function updateAccount(id: string, changes: { username?: string; displayName?: string; role?: StaffRole; active?: boolean; password?: string }): Promise<StaffAccount> {
   return (await call<{ account: StaffAccount }>('PATCH', `/staff-accounts/${encodeURIComponent(id)}`, changes)).account;
+}
+export async function deleteAccount(id: string): Promise<void> {
+  await call('DELETE', `/staff-accounts/${encodeURIComponent(id)}`, { confirmDelete: true });
+}
+export async function setEmployeePassword(id: string, password: string): Promise<void> {
+  await call('POST', `/staff-accounts/${encodeURIComponent(id)}/password`, { password });
 }

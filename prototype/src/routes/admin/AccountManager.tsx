@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { useDraftWarning } from '../../editor/useDraftWarning';
-import { AuthError, authMessage, createAccount, currentUser, listAccounts, refreshSession, staffInvitationsEnabled, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
+import { AuthError, authMessage, createAccount, currentUser, deleteAccount, listAccounts, refreshSession, setEmployeePassword, staffInvitationsEnabled, staffManagementEnabled, staffSignInMethod, staffRoles, subscribeAuth, updateAccount, type StaffAccount, type StaffRole } from '../../data/authApi';
 
 const emptyForm = { username: '', displayName: '', role: 'Editor' as StaffRole, password: '', email: '' };
 const usernameHint = '3–32 characters. Use letters, numbers, dots, dashes or underscores.';
@@ -27,10 +27,83 @@ function restoreDirectoryFocus(id: string) {
   });
 }
 
+/** A focused editor keeps credentials out of the employee list and saved drafts. */
+function EmployeeEditor({ account, close, saved }: { account: StaffAccount; close: () => void; saved: (message: string) => Promise<void> }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [username, setUsername] = useState(account.username);
+  const [displayName, setDisplayName] = useState(account.displayName);
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [fields, setFields] = useState<FieldErrors>({});
+  const dirty = username !== account.username || displayName !== account.displayName || Boolean(password);
+  useDraftWarning(dirty, 'Leave and discard unsaved employee changes?');
+  useEffect(() => {
+    dialog.current?.showModal();
+    // React's autoFocus runs before a native dialog becomes focusable.
+    dialog.current?.querySelector<HTMLInputElement>('#employee-edit-username')?.focus();
+  }, []);
+  function dismiss() {
+    if (!busy && (!dirty || window.confirm('Discard unsaved employee changes?'))) close();
+  }
+  async function submit(work: () => Promise<unknown>, message: string, finish = false) {
+    setBusy(true); setError(''); setFields({}); setNotice('');
+    try {
+      await work();
+      setPassword('');
+      if (finish) { close(); await saved(message); }
+      else { setNotice(message); await refreshSession(); }
+    } catch (problem) {
+      setError(authMessage(problem));
+      if (problem instanceof AuthError) setFields(problem.fields);
+    } finally { setBusy(false); }
+  }
+  return <dialog ref={dialog} className="employee-dialog" aria-labelledby="employee-editor-title"
+    onCancel={event => { event.preventDefault(); dismiss(); }}>
+    <div className="employee-dialog-heading"><h2 id="employee-editor-title">Edit employee</h2>
+      <button type="button" className="button-secondary" disabled={busy} onClick={dismiss}>Close</button></div>
+    <p>{account.username}</p>
+    <form onSubmit={event => {
+      event.preventDefault();
+      void submit(() => updateAccount(account.id, { username: username.trim(), displayName: displayName.trim() }), 'Employee updated. A changed username signs them out.', true);
+    }}>
+      <AccountField id="employee-edit-username" label="Username" hint={usernameHint} error={fields.username}>
+        <input id="employee-edit-username" autoFocus required minLength={3} maxLength={32} pattern="[A-Za-z0-9._-]+"
+          autoComplete="off" autoCapitalize="none" spellCheck={false} disabled={busy} value={username}
+          aria-describedby="employee-edit-username-help" aria-invalid={Boolean(fields.username)} onChange={event => setUsername(event.target.value)} />
+      </AccountField>
+      <AccountField id="employee-edit-name" label="Display name" hint="Optional. Up to 80 characters." error={fields.displayName}>
+        <input id="employee-edit-name" maxLength={80} disabled={busy} value={displayName}
+          aria-describedby="employee-edit-name-help" onChange={event => setDisplayName(event.target.value)} />
+      </AccountField>
+      <p className="employee-help">Changing the username signs this employee out. Their history and authenticator stay with the same account.</p>
+      <button className="pill pill-dark" disabled={busy || (username === account.username && displayName === account.displayName)}>Save changes</button>
+    </form>
+    <form onSubmit={event => {
+      event.preventDefault();
+      void submit(() => setEmployeePassword(account.id, password), 'Temporary password set. Share it privately; the employee must choose a new password at sign-in.');
+    }}>
+      <h3>Change password</h3>
+      <p className="employee-help">Current passwords are private. Set a temporary password to sign them out and require a new one at their next sign-in.</p>
+      <AccountField id="employee-edit-password" label="New temporary password" hint="14–128 characters, with uppercase, lowercase, numbers and a symbol." error={fields.password}>
+        <input id="employee-edit-password" type="password" required minLength={14} maxLength={128} autoComplete="new-password"
+          disabled={busy || account.identityLinked === false} value={password} aria-describedby="employee-edit-password-help"
+          aria-invalid={Boolean(fields.password)} onChange={event => setPassword(event.target.value)} />
+      </AccountField>
+      {account.identityLinked === false && <p className="employee-help">A verified sign-in identity is needed before changing the password.</p>}
+      <button className="button-secondary" disabled={busy || password.length < 14 || account.identityLinked === false}>Set temporary password</button>
+    </form>
+    {error && <p role="alert" className="field-error">{error}</p>}
+    <p role="status">{busy ? 'Saving…' : notice}</p>
+  </dialog>;
+}
+
 /** Real employee accounts. Only a signed-in Admin sees the controls; the server enforces it too. */
 export function AccountManager() {
   const method = useSyncExternalStore(subscribeAuth, staffSignInMethod);
   const invitations = useSyncExternalStore(subscribeAuth, staffInvitationsEnabled);
+  const management = useSyncExternalStore(subscribeAuth, staffManagementEnabled);
   const localPasswords = method === 'password';
   const user = useSyncExternalStore(subscribeAuth, currentUser);
   const [search, setSearch] = useState('');
@@ -42,7 +115,10 @@ export function AccountManager() {
   const [roleDrafts, setRoleDrafts] = useState<Record<string, StaffRole>>({});
   const [resetFor, setResetFor] = useState<{ id: string; password: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [includeDeleted, setIncludeDeleted] = useState(false);
+  const [editFor, setEditFor] = useState<StaffAccount | null>(null);
   const resetInput = useRef<HTMLInputElement>(null);
+  const directoryRequest = useRef(0);
   const pendingAccount = (localPasswords || invitations) && Boolean(form.email.trim() || form.username.trim() || form.displayName.trim() ||
     form.password || form.role !== emptyForm.role || resetFor?.password);
   // Search can hide a row without discarding its pending role change.
@@ -51,12 +127,17 @@ export function AccountManager() {
     'Leave and discard unsaved staff changes? Cancel to keep editing.');
 
   const load = useCallback(async () => {
-    try { setAccounts(await listAccounts()); }
+    const request = ++directoryRequest.current;
+    try {
+      const result = await listAccounts(includeDeleted);
+      if (request === directoryRequest.current) setAccounts(result);
+    }
     catch (error) {
+      if (request !== directoryRequest.current) return;
       setStatus({ kind: 'error', text: authMessage(error) });
       if (error instanceof AuthError && error.status === 401) await refreshSession().catch(() => {});
     }
-  }, []);
+  }, [includeDeleted]);
   useEffect(() => { refreshSession().catch(() => {}); }, []);
   useEffect(() => { if (user?.role === 'Admin') void load(); }, [user?.role, user?.id, load]);
 
@@ -139,7 +220,7 @@ export function AccountManager() {
 
   const term = search.trim().toLowerCase();
   const matches = accounts.filter(account =>
-    [account.username, account.displayName, account.role].some(value => value?.toLowerCase().includes(term))
+    [account.username, account.displayName, account.email, account.role].some(value => value?.toLowerCase().includes(term))
   );
 
   return <section className="account-manager">
@@ -192,18 +273,25 @@ export function AccountManager() {
     <h2>Staff directory</h2>
     {accounts.some(account => account.active && account.identityLinked === false) &&
       <p>For staff marked “Needs identity link”, ask the identity administrator to verify and link their existing account before sign-in.</p>}
-    <label className="admin-control directory-search">Search staff
-      <input id="staff-directory-search" type="search" placeholder="Name, username or role" value={search} onChange={event => setSearch(event.target.value)} />
-    </label>
+    <div className="employee-directory-tools"><label className="admin-control directory-search">Search staff
+      <input id="staff-directory-search" type="search" placeholder="Name, username, email or role" value={search} onChange={event => setSearch(event.target.value)} />
+    </label><button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(async () => {}, 'Employee details refreshed.'); }}>Refresh</button>
+    {management && <label className="check-label"><input type="checkbox" checked={includeDeleted}
+      onChange={event => setIncludeDeleted(event.target.checked)} /> Show deleted employees</label>}</div>
+    {management && <p className="employee-help">2FA shows whether an authenticator is enrolled. Deleting a disabled employee removes access and keeps their past logs and interactions.</p>}
     <div className="admin-table-scroll" role="region" aria-label="Staff directory" tabIndex={0}>
     <table className="account-table">
       <caption>Employee accounts</caption>
-      <thead><tr><th scope="col">Username</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last log in</th><th scope="col">Actions</th></tr></thead>
+      <thead><tr><th scope="col">Username</th>{management && <><th scope="col">Work email</th><th scope="col">2FA</th></>}<th scope="col">Role</th><th scope="col">Status</th><th scope="col">Last log in</th><th scope="col">Actions</th></tr></thead>
       <tbody>{matches.map(account => <tr key={account.id}>
         <th scope="row">{account.username}{account.displayName ? <><br /><small>{account.displayName}</small></> : null}</th>
+        {management && <><td data-label="Work email" className="employee-email">{account.email || (account.mfaStatus === 'unknown' ? 'Unable to check' : 'Not recorded')}</td>
+          <td data-label="2FA"><span className="employee-mfa" data-state={account.mfaStatus ?? 'unknown'}>
+            {account.mfaStatus === 'active' ? 'Active' : account.mfaStatus === 'not_set_up' ? 'Not set up' : account.mfaStatus === 'not_linked' ? 'Needs sign-in setup' : 'Unable to check'}
+          </span></td></>}
         <td data-label="Role">
           <select id={`staff-account-role-${account.id}`} aria-label={`Role for ${account.username}`}
-            value={roleDrafts[account.id] ?? account.role} disabled={busy}
+            value={roleDrafts[account.id] ?? account.role} disabled={busy || Boolean(account.archivedAt)}
             onChange={event => {
               const role = event.target.value as StaffRole;
               setRoleDrafts(current => ({ ...current, [account.id]: role }));
@@ -216,10 +304,20 @@ export function AccountManager() {
               aria-describedby={`role-help-${account.id}`} onClick={() => void applyRole(account)}>Apply role</button>
           </div>}
         </td>
-        <td data-label="Status">{!account.active ? 'Disabled' : account.identityLinked === false ? 'Needs identity link' : 'Active'}</td>
+        <td data-label="Status">{account.archivedAt ? 'Deleted' : !account.active ? 'Disabled' : account.identityLinked === false ? 'Needs identity link' : 'Active'}</td>
         <td data-label="Last log in">{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : 'Never'}</td>
         <td data-label="Actions">
-          <button type="button" className="button-secondary" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>{' '}
+          {!account.archivedAt && <div className="employee-row-actions">
+          {management && <button type="button" className="button-secondary" disabled={busy} aria-label={`Edit ${account.username}`}
+            onClick={() => setEditFor(account)}>Edit</button>}
+          <button type="button" className="button-secondary employee-disable" disabled={busy} onClick={() => { void run(() => updateAccount(account.id, { active: !account.active }), `"${account.username}" ${account.active ? 'disabled and signed out' : 'enabled'}.`); }}>{account.active ? 'Disable' : 'Enable'}</button>
+          {management && <button type="button" className="employee-delete" disabled={busy || account.active}
+            aria-label={`Delete ${account.username}`} title={account.active ? 'Disable this employee first' : 'Delete employee and keep history'}
+            onClick={() => {
+              if (window.confirm(`Delete ${account.username}? They will be removed from the employee list and cannot sign in. Their past logs and interactions will be kept.`))
+                void run(() => deleteAccount(account.id), `"${account.username}" deleted. Their history was kept.`);
+            }}>Delete</button>}
+          </div>}
           {localPasswords && <button id={`staff-reset-${account.id}`} type="button" className="button-secondary"
             disabled={busy} aria-expanded={resetFor?.id === account.id} onClick={() => toggleReset(account.id)}>
             {resetFor?.id === account.id ? 'Cancel reset' : 'Reset password'}
@@ -243,5 +341,8 @@ export function AccountManager() {
       </tr>)}</tbody>
     </table></div>
     {term && !matches.length && <p role="status">No staff match your search.</p>}
+    {editFor && <EmployeeEditor key={editFor.id} account={editFor} close={() => setEditFor(null)} saved={async message => {
+      setStatus({ kind: 'ok', text: message }); await load();
+    }} />}
   </section>;
 }

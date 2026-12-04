@@ -59,7 +59,7 @@ const publicAccount = (row) => ({ id: String(row.id), username: row.username, di
   lastLoginAt: row.last_login_at instanceof Date ? row.last_login_at.toISOString() : row.last_login_at ?? null });
 
 export function createAuthRouter({ query, registerFeatures, appOrigin = process.env.APP_ORIGIN, secureCookie = process.env.SESSION_COOKIE_SECURE === 'true' ? true : process.env.SESSION_COOKIE_SECURE === 'false' ? false : undefined,
-  cognito = null, challenge = null, inviteStaff = null, fixtureLogin = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
+  cognito = null, challenge = null, inviteStaff = null, staffAccounts = null, fixtureLogin = null, idleMs = 2 * 60 * 60 * 1000, absoluteMs = 12 * 60 * 60 * 1000, now = () => Date.now() } = {}) {
   const router = express.Router();
   // Only the isolated integration-test harness supplies this adapter. It is absent from the ZIP.
   const fixture = !cognito && typeof fixtureLogin === 'function';
@@ -126,6 +126,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
   }
   const signedOut = () => ({ authenticated: false, ...(!fixture && { signInMethod: !cognito ? 'unavailable' : cognito.inApp ? 'cognito-app' : 'cognito' }) });
   const summary = (session) => ({ ...signedOut(), authenticated: true, user: session.user, csrfToken: session.csrf,
+    ...(staffAccounts && session.user.role === 'Admin' && { canManageStaff: true }),
     ...(inviteStaff && session.user.role === 'Admin' && { canInviteStaff: true }) });
   const wrap = (handler) => (req, res) => Promise.resolve(handler(req, res)).catch(() => { if (!res.headersSent) fail(res, 503, 'unavailable'); });
 
@@ -172,6 +173,7 @@ export function createAuthRouter({ query, registerFeatures, appOrigin = process.
     res.json({ ...signedOut(), redirectTo: revokeProviderSession.toString() });
   }));
 
+  staffAccounts?.register(router, { requireStaff: guardMw, wrap, fail });
   router.get('/staff-accounts', guardMw({ roles: ['Admin'] }), wrap(async (_req, res) => {
     const { rows } = await query(`SELECT a.id, a.username, a.display_name, a.role, a.active, a.created_at, a.last_login_at
       ${cognito ? ', EXISTS (SELECT FROM staff_cognito_identity i WHERE i.account_id = a.id AND i.issuer = $1) AS linked' : ''}
