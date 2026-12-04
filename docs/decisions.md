@@ -1107,3 +1107,5 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 4 UTC — Field project list freshness
 
 **Assistant implementation.** Reuse the verified project list at unlock and refresh it after reconnect or on request. Keep pillar choices tied to the selected record per the [entry contract](INTEX_Team_1-06_PRD.html#requirements). Never create synthetic live choices to fill a dropdown.
+
+**Confirmed decision, December 4 UTC.** Daniel authorized deployment of the Field project list refresh. This supersedes the local-only release state. The release preserves existing assignments. See [release status](status.md#december-4-utc--field-dropdown-release).

@@ -57,6 +57,6 @@ If storage fails, keep the tab open. Backup stops rather than excluding unsaved 
 
 The final field document contains its script and styles together. Offline installation verifies that the downloaded document matches the worker before replacing the old shell; a stale rolling-release response retries without deleting the active cache. Save and back up before closing tabs for an update. For a connected shipping build, use the Windows package script or set `VITE_REQUIRE_STAFF_LOGIN=true VITE_WEBSITE_API=true VITE_WORK_WITH_US_API=true` before building; the package now verifies these modes.
 
-## Project list refresh (local candidate)
+## Project list refresh
 
 After reconnecting with the workspace open, check **Settings → Refresh projects and businesses** to request the current list again. A successful refresh saves the list for offline use. If only one option remains after a successful refresh, ask the project owner to verify the unarchived records and pillar assignments. Keep test drafts local while checking the list. Reconnecting can deliver already queued entries.
