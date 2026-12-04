@@ -258,7 +258,8 @@
     min-height: 42px; font-size: 16px;
   }
 }
-@media (max-width:760px) {
+/* Keep the longest publication action inside the workspace on tablets. */
+@media (max-width:1200px) {
   .staff-site .visual-editor .workspace-bar {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 6px; padding: 0 8px 4px;
   }
@@ -271,6 +272,8 @@
   }
   .staff-site .workspace-bar .editor-toolbar-actions .editor-publish { padding-inline: 9px; margin-left: 2px; }
   .staff-site .workspace-bar .editor-toolbar-actions .editor-site-link { margin-right: auto; }
+}
+@media (max-width:760px) {
   .staff-site .visual-editor .editor-review { gap: 0 6px; padding: 0 10px; }
   .staff-site .visual-editor .editor-review > span,
   .staff-site .visual-editor .editor-review[data-expanded=false] button:not(.review-toggle) { display: none; }
@@ -281,12 +284,21 @@
   .staff-site .visual-editor .editor-review[data-expanded=true] button:not(.review-toggle) { min-height: 38px; }
   .staff-site .visual-editor .canvas-caption { display: none; }
 }
+@media (max-width:640px) {
+  .staff-site .workspace-bar .editor-toolbar-actions {
+    display: grid; grid-template-columns: repeat(4, auto) 1fr auto;
+  }
+  .staff-site .workspace-bar .mode-switch { grid-column: 1 / 5; justify-self: start; }
+  .staff-site .workspace-bar .mode-switch + button { grid-column: 5 / 7; justify-self: end; }
+  .staff-site .workspace-bar .editor-save { grid-column: 5; justify-self: end; }
+  .staff-site .workspace-bar .editor-publish { grid-column: 6; }
+}
 @media (max-width:500px) {
   .workspace-page,.workspace-crumb { display: none; }
   .staff-site .visual-editor .workspace-bar .editor-recovery { position: fixed; left: 8px; top: 90px; max-width: calc(100vw - 16px); }
 }
 @media (max-width:365px) {
-  .staff-site .workspace-bar .editor-toolbar-actions :is(button,summary,a) { min-width: 33px; padding-inline: 4px; }
+  .staff-site .workspace-bar .editor-toolbar-actions :is(button,summary,a) { min-width: 32px; padding-inline: 3px; font-size: 11px; }
   .staff-site .workspace-bar .editor-toolbar-actions .editor-publish { padding-inline: 6px; }
   .staff-site .visual-editor .canvas-dock button { min-width: 36px; }
   .staff-site .visual-editor .canvas-dock .canvas-percent { min-width: 40px; padding-inline: 2px; }

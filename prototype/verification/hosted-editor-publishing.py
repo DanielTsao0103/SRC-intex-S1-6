@@ -51,7 +51,13 @@ def verify(browser: Browser, origin: str) -> None:
     title = editor.get_by_label('Visible title', exact=True)
     notice = editor.locator('.editor-notice')
     expect(title).to_have_value('Private homepage draft')
-    editor.set_viewport_size({'width': 390, 'height': 844})
+    for width in [320, 365, 375, 640, 641, 760, 768, 808, 900, 1024, 1200, 1201, 1440, 390]:
+        editor.set_viewport_size({'width': width, 'height': 844})
+        # A clipped button can still pass Playwright's click and visibility checks.
+        bounds = button('Review & publish').bounding_box()
+        assert bounds and bounds['x'] + bounds['width'] <= width, (width, bounds)
+        assert editor.locator('.editor-toolbar-actions').evaluate(
+            'bar => bar.scrollWidth <= bar.clientWidth + 1'), width
     button('Review & publish').click()
     dialog = editor.get_by_role('dialog')
     expect(dialog).to_be_visible()
