@@ -143,7 +143,12 @@ export function AccountManager() {
   );
 
   return <section className="account-manager">
-    <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
+    <div className="workspace-heading">
+      <h2>{localPasswords ? 'Add staff member' : 'Staff invitations and recovery'}</h2>
+      <button type="button" className="button-secondary" onClick={() => document.getElementById('staff-directory-search')?.focus()}>
+        Find a staff member
+      </button>
+    </div>
     {invitations && <p>Use the employee’s own work email. They’ll receive a temporary password and set up an authenticator on their first sign-in. Every sign-in requires a code.</p>}
     {(localPasswords || invitations) && <form className="account-form" ref={formRef} onSubmit={create} noValidate aria-label="Create employee account">
       <AccountField id="staff-username" label="Username" hint={usernameHint} error={fields.username}>

@@ -212,6 +212,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - PUB02 | W·P0 | PRD §5 | One page per pillar with goals, projects, approved stories and results. Business profiles include activity, employees, start date and self-sustaining progress with a defined meaning.
 - PUB02a | W | PRD §6 | Pillar pages also include photos and success stories.
 - PUB03 | W·P0 | PRD §5 | Results are calculated from approved field data only. Pending and rejected entries do not change results. Each figure has an as-of date. Headcount snapshots are not summed as new jobs.
+  - Daniel request, December 3 Mountain time · [Show a number above each homepage caption](../handoffs/2026-12-03-report-impact.md#homepage-figures). The local implementation uses distinct dated Impact measures until a released field count exists. The displayed units change with the source. Derived field results remain independent.
 - PUB04 | W·P1 | PRD §5 | Impact map:
   - Only approved, safe data; permitted photos and details.
   - List fallback works when map resources fail.
@@ -299,6 +300,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
 - **Confirmed team refinement of CRM01 and CRM04, December 3.** Original submission opens first. The inbox shows Replied and the first reply date. An actual first reply advances New to Contacted. A note on unassigned open work claims it for the author and advances New to Contacted. Editors see unassigned work and their own assignments. [Decision and implementation evidence](../handoffs/2026-12-03-inquiry-forms-workflow.md).
 - ADM02 | W | PRD §5 | CRUD inventory for all business tables. Audit/version records are protected from edit/delete; document this exception to the literal "all tables" request. Foreign keys prevent broken references.
 - CMS01 | W·P0 | PRD §5 | Pages, stories and business profiles editable without code. Drafts stay private until editor/admin publishes. Prior revisions available. Derived results are corrected via reviewed source data, not headline text.
+  - Daniel request, December 3 Mountain time · [Website numbers in Admin](../handoffs/2026-12-03-report-impact.md#website-numbers-in-admin). Choose automatic KPI updates or a dated, sourced public figure for each headline. Preserve the calculated KPI, field evidence and private financial data. Local implementation verified with synthetic data.
   - Daniel/team refinement, December 3. Edit whole FAQ and social controls, constrain header placement, move links explicitly between drafts and preserve the selected photo when cropping or publishing. [Decision and local checks](../ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
 - CONS01 | W·P0 | PRD §5 | Each media/story record links each depicted person's consent: giver, date, scope. Children need guardian consent. Withdrawal unpublishes and removes access, including cached and object-storage copies.
 - ROLE-01 | W/AP | PRD §6 | Proposed matrix (Admin / Editor / Viewer):

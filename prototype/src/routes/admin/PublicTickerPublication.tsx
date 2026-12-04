@@ -1,4 +1,3 @@
-import { SiteNumberPublication } from './SiteNumberPublication';
 import { useState, type FormEvent } from 'react';
 import { AuthError, requestJson } from '../../data/authApi';
 
@@ -14,7 +13,6 @@ function publicationMessage(error: unknown) {
 }
 
 export function PublicTickerPublication() {
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState('');
 
@@ -50,13 +48,13 @@ export function PublicTickerPublication() {
       result => `Published at least ${result.lowerBound} inquiries for ${result.month}.`);
   }
 
-  return <details className="workspace-experiment" onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary>Manage public totals</summary>
-    {open && <SiteNumberPublication />}
+  return <details className="workspace-experiment">
+    <summary>Donation and inquiry totals</summary>
+    <p>These controls update the public data feed. Home and Impact currently hide this section.</p>
     <form onSubmit={saveGift}>
       <fieldset disabled={pending}>
-        <legend>Public donation inclusion</legend>
-        <p>Include verified receipts approved for public disclosure. Changes can be reflected in the public total.</p>
+        <legend>Include or remove a gift</legend>
+        <p>Use a verified receipt approved for public reporting.</p>
         <label>Gift reference <input name="gift" required maxLength={128} /></label>
         <label>Public reporting <select name="decision" required defaultValue="">
           <option value="" disabled>Choose a decision</option>
@@ -68,7 +66,7 @@ export function PublicTickerPublication() {
     </form>
     <form onSubmit={saveInquiries}>
       <fieldset disabled={pending}>
-        <legend>Public inquiry range</legend>
+        <legend>Publish a monthly inquiry count</legend>
         <p>Publish once per month, at least seven days after it closes. Include reviewed, genuine inquiries from at least 10 different submitters. Exclude spam and test entries.</p>
         <label>Reporting month <input name="month" type="month" required /></label>
         <label>Reviewed inquiry references <textarea name="inquiries" rows={5} required /></label>
