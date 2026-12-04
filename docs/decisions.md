@@ -1270,3 +1270,8 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## Impact map release and card approval - 2026-12-04T08:04:57Z
 
 **Verified result.** The requested database sample map shipped through reviewed PR #139 and the existing AWS pipeline without an owner migration or permission change. [Release receipt](handoffs/2026-12-04-impact-map-samples.md) records the live figures, sample isolation, final health and recovery version. **Confirmed Daniel approval:** move his impact-map Trello card from Sprint Backlog to In progress after automatic approval review required an explicit answer. The approved move and live-release note are saved and verified; earlier blocked status is historical.
+
+
+## Compact work queues
+
+**Confirmed Daniel request · December 4 UTC.** Replace the four large tiles and separate full-width field tile with a more compact group. **Implementation choice:** a divided strip on desktop and aligned rows on narrow containers, with shorter visible labels, preserved accessible names/filter destinations and independent refresh/error states. Local implementation awaits visual review and release. [Handoff](handoffs/2026-12-04-compact-work-queues.md).

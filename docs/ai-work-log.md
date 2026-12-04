@@ -3404,3 +3404,14 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 ## 2026-12-04-daniel-tab-title-release-preparation
 
 **Confirmed decision · Daniel · Codex · codex/solomon-rise-and-care-tab-title.** Daniel authorized deploying PR #138 to the existing live site. The initial PR checks caught an additional semantic suite that expected the old acronym. Updated that assertion and the two existing browser title checks to the exact requested title, preserving their other error/navigation assertions. Refreshed against current main to retain concurrent Field and impact-map changes. Next: pass the complete frontend and PR checks, merge, monitor the existing AWS workflow, and verify live HTML and rendered route titles. No schema or permission changes.
+
+
+## 2026-12-04T08:35:13Z — daniel — compact-work-queues
+- Requester / owner / AI tool: Daniel Tsao / Daniel / Codex.
+- Branch: `daniel/compact-work-queues`; local implementation, not pushed, merged or deployed.
+- Confirmed request: Replace four large inquiry tiles plus a full-width field tile with a more compact, cohesive layout, based on Daniel's attached screenshot.
+- Implementation choice: One divided five-column strip, switching to compact rows when the queue container is at most 720 CSS pixels. Four permitted queues fill four columns for Viewer. Short visible labels retain descriptive accessible link names and existing filter URLs. Field refresh is a labeled 44px icon button. Failed inquiry counts use an unavailable marker rather than zero.
+- Sources / affected files: `prototype/src/routes/admin/index.tsx`, `workspace.css`, `PendingFieldCount.tsx`; existing admin regression selectors updated for accessible queue names. Original PRD ADM01/CRM01 remains unchanged.
+- Verified result: Production TypeScript/public/field build passed. Chromium with synthetic API responses passed at 1557/1280/1024/768/390/320px, plus keyboard refresh, preserved filter URLs, independent refresh, failed inquiry and field requests, unlinked field account and Viewer visibility. Local screenshots and measurements: `/Users/danieltsao/Documents/ChatGPT/Intex/output/compact-work-queues/`. All 31 existing frontend verification suites passed, and the normal staff-login-enabled builds were restored; whitespace and hidden-marker checks passed.
+- Limits / next steps: Local UI verification uses synthetic API responses; no production database or deployment was changed. Daniel reviews the visual before release. Trello is unsynced: automatic approval review rejected binding the existing private board tab as outside the authorized source scope. Exact pending update is in the handoff; permission to access the board is pending.
+- Current records: [Status](status.md#compact-work-queues) / [Decision](decisions.md#compact-work-queues) / [Handoff](handoffs/2026-12-04-compact-work-queues.md).
