@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 6 passed.** Save and queue confirmed offline queueing. The count increased by one, the entry showed awaiting delivery without a sent confirmation, and other drafts stayed unchanged. This checks local queueing only. [Test log](../ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
+
 **Daniel’s Android report · Test 5 passed.** After a phone restart in airplane mode, Field reopened and the saved records, photos, GPS and notes were intact without reported loss or duplication. This updates the Android restart gap below. Storage pressure and delivery remain separate checks. [Test log](../ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
 
 **Daniel’s Android report · Test 4 passed.** Three offline entries saved for later with distinct notes reopened individually without duplication or overwriting. This check did not establish delivery or persistence across a phone restart. [Test log](../ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
