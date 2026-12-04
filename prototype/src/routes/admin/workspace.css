@@ -296,12 +296,16 @@
 
 /* Search stays left; directory filters align at the table's top right and wrap on phones. */
 .employee-directory-tools { align-items: flex-end; }
+.employee-directory-tools .admin-control { margin: 0; gap: .5rem; }
+.employee-directory-tools :is(input, select, button) { box-sizing: border-box; height: 48px; min-height: 48px; }
+.employee-directory-tools :is(input, select) { margin: 0; }
 .employee-directory-filters { display: flex; flex: 1 1 auto; justify-content: flex-end; align-items: flex-end; flex-wrap: wrap; gap: .65rem; margin-left: auto; }
 .employee-directory-filters .admin-control { margin: 0; min-width: 9rem; }
 .employee-directory-filters select { min-height: 44px; max-width: 100%; }
 @media (max-width: 600px) {
-  .employee-directory-tools > .directory-search { flex-basis: 100%; }
-  .employee-directory-filters { width: 100%; justify-content: flex-start; }
+  .employee-directory-tools > .directory-search { flex-basis: 100%; max-width: none; }
+  .employee-directory-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; justify-content: flex-start; }
+  .employee-directory-filters .admin-control:first-child { grid-column: 1 / -1; }
   .employee-directory-filters .admin-control { flex: 1 1 9rem; min-width: 0; }
   .employee-directory-filters select { width: 100%; }
 }

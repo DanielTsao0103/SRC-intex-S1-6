@@ -350,9 +350,7 @@ export function AccountManager() {
         }}>Clear filters</button>}
       </div>
     </div>
-    <p className="employee-help">Deactivated employees keep their records and can be enabled again. Last login shows completed sign-ins, not current online status.</p>
-    {!loading && !directoryError && <p role="status">Showing {matches.length} of {accounts.length} employees in this view.</p>}
-    {management && <p className="employee-help">2FA shows whether an authenticator is enrolled. Deleting a disabled employee removes access and keeps their past logs and interactions.</p>}
+    {!loading && !directoryError && <p className="visually-hidden" role="status">Showing {matches.length} of {accounts.length} employees in this view.</p>}
     <div className="admin-table-scroll" role="region" aria-label="Staff directory" aria-busy={loading} tabIndex={0}>
     <table className="account-table">
       <caption>Employee accounts</caption>

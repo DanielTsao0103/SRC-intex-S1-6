@@ -34,3 +34,10 @@ Continue to hold production: owner installer 004, the exact previously proposed 
 Automatic approval review rejected moving Daniel's card because it did not recognize authorization for shared-board changes. Daniel then explicitly selected **Leave Trello unchanged**. No board mutation occurred. Keep [the card](https://trello.com/c/Hw6HX5b3) unchanged; the following note is a local pending record only, not permission to post:
 
 > Daniel resumed employee tools: safe deletion with history, Admin editing and combined status/role/recent-login filters are implemented and tested in draft PR #129. Local frontend, API/database and Chromium checks passed. Production database installer, scoped permission approval, CI/review and hosted deployment remain pending. No production accounts or permissions changed.
+
+
+## Local toolbar cleanup
+
+Daniel requested removing the comments under the search/filters and aligning their boxes. Both explanatory paragraphs are removed; the count remains an assistive status announcement without visible text. Search, dropdowns and toolbar buttons share a 48px height, label gap and baseline. Narrow screens use full-width search/status and paired role/login. The open local copy is refreshed after building. This presentation refinement preserves filtering and employee controls. Trello and production remain unchanged.
+
+Verified at 1440px: search, Status, Role, Last login and Refresh have identical top/bottom coordinates and 48px heights. At 390px all remain 48px tall, search/Status share full width, Role/Last login align on one row, and the document has no horizontal overflow. Both helper paragraphs are absent. The browser viewport override was restored and the updated local page left open.

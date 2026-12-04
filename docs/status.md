@@ -1490,3 +1490,6 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 ## December 4 UTC — Employee directory filters
 
 **Verified locally; draft PR #129.** Daniel resumed employee account work. [Combined status, role and recent-login filters](handoffs/2026-12-04-employee-directory-filters.md) sit above the table; Admin Edit saves username, display name and role together. Delete requires deactivation and retains employee/history records. All 32 frontend suites, 61 backend checks and native Chromium desktop/phone flows passed. Production IAM stays unchanged; installer 004, release review and hosted verification remain pending. Daniel explicitly requested leaving Trello unchanged.
+
+
+**December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.

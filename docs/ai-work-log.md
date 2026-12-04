@@ -3432,3 +3432,10 @@ Implementation `bd12fb1` is pushed in [PR #139](https://github.com/DanielTsao010
 ## 2026-12-04-daniel-website-title-async-follow-up
 
 **Verified finding and corrective implementation · Daniel / Codex · codex/consistent-website-title.** During Daniel-authorized live verification of PR138, Home and About rendered the requested title, but Login reset it to “Employee log in | SR&C” after its asynchronous session check. Removed route-specific title overrides from Login, StaffGate and Partnership; App owns the website title consistently. Focus behavior is preserved. The standalone Field product and private editor iframe retain their separate document titles. The first browser check observed the title too early; the final check must wait for content and verify title stability after the session check and route navigation. Next: full frontend and PR checks, merge/deploy, final live verification.
+
+
+## 2026-12-04T09:12:03Z-daniel-employee-toolbar-cleanup
+
+**Daniel Tsao · Codex · daniel/employee-account-controls.** Daniel requested removing the comments below employee search/filters and aligning the controls. Removed both explanatory paragraphs and made the result count visually hidden while retaining its accessible status announcement. Applied consistent 48px input/select/button heights, removed the search label's extra bottom margin, and aligned label spacing. On narrow screens search/status span the row with role/login paired below. Updated project lessons and the employee handoff.
+
+**Verified locally.** Production build/TypeScript passed; the open local preview was refreshed. Browser geometry confirmed equal top, bottom and approximately 48px height for search/status/role/login/Refresh on a shared row. Follow-up narrow/wide verification is recorded in the handoff. This changes presentation only; no new account/schema/security behavior. Trello remains unchanged per Daniel's instruction, and production remains on hold.

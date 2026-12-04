@@ -1279,3 +1279,6 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 ## December 4 UTC — Employee directory history and filters
 
 **Confirmed request from Daniel, ADM01/ADM02 team addition.** Resume implementation of deletion after deactivation with history retained, Admin editing, and filters for active/deactivated/deleted employees, role and recent logins. The [implementation and checks](handoffs/2026-12-04-employee-directory-filters.md) use the same employee identity and completed website sign-ins. **Scope boundary:** supersedes the earlier source-work hold; does not authorize production IAM changes, migrations or deployment. Daniel explicitly chose to leave Trello unchanged after automatic approval review blocked a board move.
+
+
+**December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.
