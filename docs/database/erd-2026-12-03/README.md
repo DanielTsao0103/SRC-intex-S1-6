@@ -50,3 +50,12 @@ Automatic approval review rejected copying a full CloudShell home archive into t
 Daniel requested straight line segments with sharp 90-degree bends. All 235 full-diagram connectors now follow orthogonal routes around the existing table boxes. The overview and readable reference use right-angle connectors too. The table positions, schema snapshot, 132 tables, 805 columns and 235 FK relationships are unchanged. Each complete-diagram line still meets the relevant key field; the viewer and CSV retain the exact composite-key mapping. Crow-foot symbols retain their normal cardinality marks.
 
 The routing check verifies every connector spine is horizontal or vertical and that no spine crosses a table interior. The [routing receipt](review/orthogonal-routing.json) retains the vertices for every relationship. Rendered PDF and browser views were inspected. This is a diagram presentation change; no RDS connection, SQL, application deployment or production permission change was needed.
+
+
+## Second QA and line cleanup - December 3, 2026
+
+Confirmed Daniel request: another QA pass and cleaner relationship lines. The complete diagram now aligns tables in eight subject areas, uses horizontal/vertical routes around table boxes, labels exact relationships with R IDs, and uses white breaks to distinguish crossings. Crossings are not junctions. The searchable offline viewer can trace one relationship at a time, including its exact composite columns and cardinality.
+
+Verified against the same read-only catalog capture: 132 tables, 805 unchanged visible fields and 235 exact foreign-key column pairs. Geometry checks found zero table overlaps, diagonal connector segments, connector/table-interior intersections or relationship-label/table intersections. Browser checks passed at desktop and 390/320-pixel mobile widths, including search, keyboard tracing, composite-key detail, zoom and reset. The complete PDF is one vector page and contains every table name. The high-resolution PNG and SVG show the same full canvas.
+
+This supersedes the previous full-canvas table positions and connector layout, while preserving its database snapshot and coverage. The overview and 70-page reference remain supporting exports from the earlier layout. DBML, Mermaid and DOT remain semantic/earlier-layout source; the new routed-layout JSON is the exact geometry for this cleanup. Build and QA scripts are retained alongside the layout and receipts. No fresh database connection, database change, production permission change or application deployment occurred in this cleanup.

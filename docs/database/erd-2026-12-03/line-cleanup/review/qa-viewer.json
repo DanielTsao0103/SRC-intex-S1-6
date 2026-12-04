@@ -1,0 +1,19 @@
+{
+  "desktop": [
+    1440,
+    1000
+  ],
+  "mobile_widths": [
+    390,
+    320
+  ],
+  "tables": 132,
+  "relationship_options": 235,
+  "search": true,
+  "single_relation_trace": true,
+  "composite_key_detail": "R083",
+  "keyboard_trace": true,
+  "zoom_and_reset": true,
+  "export_links": true,
+  "page_errors": []
+}

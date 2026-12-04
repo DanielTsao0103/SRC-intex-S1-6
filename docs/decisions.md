@@ -1,5 +1,7 @@
 # Decision register
 
+**Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
+
 **Confirmed decision · Daniel · December 4 UTC.** Release the five tested Field fixes in [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) through the existing main-to-AWS workflow. The separate [five-minute lock proposal](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains open and this release preserves the current lock behavior. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live).
 
 **Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
@@ -1245,3 +1247,7 @@ Confirmed Daniel preference: clean ERD connectors with sharp 90-degree bends. Th
 ## Web app wording — December 3 Mountain time
 
 Confirmed Daniel direction to remove “prototype” from the browser title and app copy. The title uses SR&C, and any practice screens retain clear limitations. [Implementation and checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
+
+## ERD second-cleanup presentation - 2026-12-04T06:46:52Z
+
+Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](database/erd-2026-12-03/README.md) keeps every physical table, column and FK from the verified snapshot, organizes tables into eight subject areas, and traces exact relationships on demand. Sharp horizontal/vertical spines avoid table interiors; white breaks distinguish crossings from junctions. This supersedes the earlier full-canvas positions/routing while retaining its source capture and scope. Supporting overview/reference exports retain their previous layout. No schema or production change is authorized by this presentation decision.

@@ -1,5 +1,7 @@
 # Project status
 
+**Field bandwidth · December 4 UTC.** The largest live cold transfer including offline setup was 349,225 bytes. Sign-in and public results were readable within 3.406 s. Four private screens using the local release and synthetic data took up to 4.518 s. Physical Android testing with populated records remains open. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
+
 **Field Android follow-up · December 4 UTC · deployed.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. AWS release `9eeca6b` passed live checks. Daniel’s physical Android retest remains open. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live). [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
 **December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
@@ -1447,3 +1449,7 @@ The [live RDS ERD](database/erd-2026-12-03/README.md) now uses straight horizont
 ## Prototype wording
 
 December 3 Mountain time. The web app copy and tab title use SR&C branding and describe practice limitations where applicable. The change is on the review branch. The live title is pending release. [Change and local checks](ai-work-log.md#2026-12-04t064600z-daniel-remove-prototype-wording).
+
+## ERD second QA and cleanup - 2026-12-04T06:46:52Z
+
+Verified [complete ERD](database/erd-2026-12-03/README.md): reorganized subject-area table positions, sharp orthogonal routes, crossing halos, R IDs and exact single-relationship tracing. Same captured 132 tables, 805 fields and 235 FKs, with zero table/connector collisions. Full vector PDF, SVG, 6000px PNG and viewer saved; desktop/mobile/keyboard checks passed. [Work log](ai-work-log.md#2026-12-04t064652z-daniel-erd-second-qa) records evidence and limits. Daniel's Trello card is saved and verified in Done. Documentation only; no database, permission or app changes.
