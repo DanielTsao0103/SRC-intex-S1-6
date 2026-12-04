@@ -999,3 +999,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3, 2026 — Report-driven impact
 
 **Daniel request, PUB03/PUB04.** Back the map and current results with released field reports. **Implementation choice for review.** Keep six November facts dated in PostgreSQL. Count each service observation once, including repeat help, and use the latest reported month per business for employment. Use labeled examples only until the first public province release. Keep fictional rows out of operational reports and review history. See the [release handoff](handoffs/2026-12-03-report-impact.md).
+
+## December 3, 2026 — Accountability layout
+
+**Confirmed by Daniel.** Restore [Ivy’s December 2 design](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/4fd5ed278d49e036259567c7fae3c1ebd8ea1a36). This supersedes the map-first layout of `cdb7edb` and retains the report calculations. **Implementation choice.** The [connected dashboard](handoffs/2026-12-03-report-impact.md#accountability-layout) filters by available program and report type. Fictional project statuses stay out of public results.

@@ -217,6 +217,7 @@ Not done: the extractor did not open the sketch PNGs and did not diff the HTML P
   - List fallback works when map resources fail.
   - Precise GPS withheld unless specifically approved.
 - PUB04a | W | PRD §6 | The map specifically shows the Solomon Islands with projects and businesses, using photos and details from approved field entries.
+  - Verified local evidence, December 3, 2026 · [Accountability dashboard](../handoffs/2026-12-03-report-impact.md#accountability-layout) covers PUB03/PUB04. The connected page uses published report types and general province locations. Hosted verification remains open.
 - PUB05 | W·P0 | PRD §5 | Governance/report links open actual approved documents. Privacy policy and named contact are reachable. No fabricated annual report or allocation chart.
 - PUB05a | W | PRD §6 | Accountability explains where money goes and provides annual reports and governance docs. Unavailable documents are recorded as gaps.
 - PUB06 | W·P0 | PRD §5 | Donor, university and business paths prefill the inquiry type. Conditional fields enforced. Source page captured server-side or validated. Consent required.

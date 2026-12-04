@@ -2600,3 +2600,9 @@ Daniel Tsao asked Codex to simplify the donor journey and route gifts over US$10
 **Daniel Tsao · Codex · `daniel/report-impact`.** Daniel requested about 12 randomized example reports and database-backed totals and map updates. Commit `cdb7edb` adds migration 107, an operator import, public field queries and checks, and connected public results. [Decision](decisions.md#december-3-2026--report-driven-impact) and [API contract](backend/api-contract.md) preserve the client brief's publication gate and distinguish historical measures from repeat services.
 
 **Verified locally.** [Handoff and status](handoffs/2026-12-03-report-impact.md) record the PostgreSQL upgrade, clean install, 37 backend checks, frontend suite, Chrome map update and full-history grouping. The private AWS database needs its owner session. Daniel owns review and hosted verification. The Trello move is unsynced.
+
+## 2026-12-04T02:17:13Z-daniel-ivy-accountability
+
+**Daniel Tsao · Codex · `daniel/report-impact`.** Daniel asked to find Ivy’s earlier Accountability work in GitHub and restore her design. [Decision](decisions.md#december-3-2026--accountability-layout) and AGENTS.md record the correction. Local `88b9bc0` restores the layout from `4fd5ed2` in Pages, ReportDashboard and cirro.css. PublicResults shares the refresh logic. The field workflow and integration tests support [program and report type filters](backend/api-contract.md) because release records have no project status.
+
+**Verified locally.** Compared the rendered original, built the connected site and checked PostgreSQL, mobile and desktop layouts, filters and grouped results beyond 100 rows. [Evidence for PUB03/PUB04](handoffs/2026-12-03-report-impact.md#accountability-layout) and [status](status.md#december-3-2026--public-impact). Daniel owns review and hosted comparison after the database owner install. GitHub and Trello remain unsynced. No deployment.
