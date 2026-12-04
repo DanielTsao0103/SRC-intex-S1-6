@@ -3012,3 +3012,9 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Live checks.** Chrome at 320, 390, 768, 900, 1050, 1366 and 1440 CSS pixels showed a clear title below the navigation and no horizontal overflow. The published API returned six records at version 1. Both numbered pilots, three updates and the unconfirmed HER Project appeared. Keyboard activation of the closing link opened the business inquiry form. No inquiry was sent. Mobile Lighthouse scored 100 for accessibility with 676 KiB transferred. Physical phone, screen reader and slow 3G testing remain unverified.
 
 **Rollback.** No migration or production content change. If a rollback is needed, Daniel should check for later deployments before redeploying the previous version `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` and repeating the readiness and visitor checks.
+
+## 2026-12-04T05:10:27Z-daniel-field-direct-name
+
+**Confirmed decision.** Daniel asked Codex to remove the initial saved-list step. On codex/field-direct-name, EntryForm and model now open directly on Project name, retain existing references and show matching IDs after typing. This avoids an extra tap while preserving same-name disambiguation. [Decision](decisions.md#december-4-utc--direct-field-name-entry) · [Status](status.md#december-4-utc--direct-field-name-entry) · [Guide](field-app-guide.md#field-users) · [Acceptance](backend/field-acceptance.md).
+
+**Verified result.** TypeScript, builds, field-login-browser, field-update-browser and field-queue-complete passed locally with synthetic data before incorporating the independent #120 review styling. Updated and syntax-checked field-native-complete. No production writes. Team review, deployment and Android acceptance remain pending.

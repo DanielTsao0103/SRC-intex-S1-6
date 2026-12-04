@@ -1364,3 +1364,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 ## December 4 UTC — Field review button colors
 
 **Verified locally.** The [button styling](decisions.md#december-4-utc--field-review-button-colors) keeps primary and secondary actions distinct and pairs Previous and Next at narrow widths. [Browser results](ai-work-log.md#2026-12-04t050420z-daniel-review-buttons). Review and deployment pending.
+
+## December 4 UTC — Direct Field name entry
+
+**Verified locally.** New entries open on Project name. Record for switches to Business. All three pillars are available for typed names. Local Chrome checks covered duplicate references, offline reopening and automatic updates. [Guide](field-app-guide.md#field-users). Release and physical Android verification remain pending.
