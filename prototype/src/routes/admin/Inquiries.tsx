@@ -233,7 +233,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       <Control label="Filter by type"><select value={type} onChange={e => setFields({ ...fields, type: e.target.value })}><option value="">All types</option><option value="donor-funder">Donor and funder</option>{inquiryTypes.map(t => <option key={t} value={t}>{typeLabels[t]}</option>)}</select></Control>
       <Control label="Filter by status"><select value={status} onChange={e => setFields({ ...fields, status: e.target.value })}><option value="">All statuses</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
       <Control label="Filter by pillar"><select value={pillar} onChange={e => setFields({ ...fields, pillar: e.target.value })}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
-      <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
+      <Control label="Filter by owner"><input type="search" placeholder="Staff name" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
     </div></details>}
     {failure && !next && <p role="alert">{failure} <button type="button" ref={retry} onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
     <div className="inbox-summary">
@@ -278,7 +278,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       })}
     </Table>}
     {next && failure && <p role="alert">{failure} Your loaded inquiries are still here.</p>}
-    {next && <button type="button" disabled={pending} ref={retry} onClick={more}>
+    {next && <button type="button" className="button-secondary" disabled={pending} ref={retry} onClick={more}>
       {failure ? 'Retry loading more inquiries' : 'Load more inquiries'}
     </button>}
   </div>;
@@ -600,16 +600,16 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
           </Control>)}
         </div>}
       </Panel>}
+      {canEdit && <div className="inquiry-save-actions">
+        <p role="status">{busy ? 'Saving or loading inquiry…' : unsaved ? 'Unsaved changes' : 'All changes saved'}</p>
+        <button type="submit" disabled={busy || !unsaved || ownerUnavailable}>
+          {busy ? 'Saving…' : 'Save changes'}
+        </button>
+      </div>}
       </form>
       {canEdit && <AiInquiryPanel id={item.id} />}
       {canEdit && <ReviewedMail key={item.id} inquiry={item.id} />}
       {item.history && <Panel title="Status and audit history"><History items={item.history} /></Panel>}
-      {canEdit && <div className="inquiry-save-actions">
-        <p role="status">{busy ? 'Saving or loading inquiry…' : unsaved ? 'Unsaved changes' : 'All changes saved'}</p>
-        <button type="submit" form="inquiry-changes" disabled={busy || !unsaved || ownerUnavailable}>
-          {busy ? 'Saving…' : 'Save changes'}
-        </button>
-      </div>}
       {!item.archived && user?.role === 'Admin' && <Panel title="Archive inquiry">
         {confirmArchive ? <>
           <p>{unsaved ? 'Archiving will discard your unsaved changes. Cancel to save them first.'

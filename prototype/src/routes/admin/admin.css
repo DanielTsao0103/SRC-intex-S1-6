@@ -47,3 +47,7 @@
 /* Destructive staff actions share one treatment; ordinary saves retain the blue primary. */
 .staff-site .admin-shell button.button-danger { background: #fff; color: #a02020; border-color: #a02020; }
 .staff-site .admin-shell button.button-danger:hover:not(:disabled) { background: #fff0f0; color: #801818; border-color: #801818; }
+
+.staff-site .admin-shell .account-signout { min-height: 44px; width: fit-content; }
+
+.staff-site .workspace-heading button.pill-dark { color: white; }

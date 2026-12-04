@@ -4,7 +4,7 @@ import { AiDonorUpdates } from './AiReview';
 import { liveInquiries } from '../../data/inquiryApi';
 import { hostedEditor } from '../../editor/hosted';
 import { HostedSettings, SiteSettingsPanel } from '../../editor/SiteSettingsPanel';
-import { staffRoleLabel, staffRoles, type StaffUser } from '../../data/authApi';
+import { currentUser, staffRoleLabel, staffRoles, type StaffUser } from '../../data/authApi';
 import { AccountManager } from './AccountManager';
 import { PhotoRegister } from './PhotoRegister';
 import { MediaConsent } from './MediaConsent';
@@ -107,11 +107,11 @@ export function Email() {
   if (liveInquiries) return <>
     <Title>Email</Title>
     <InquiryDelivery />
-    <details className="workspace-experiment">
+    {currentUser()?.role === 'Admin' && <details className="workspace-experiment">
       <summary>Write or send a donor update</summary>
       <AiDonorUpdates />
       <ReviewedMail />
-    </details>
+    </details>}
   </>;
   return <><Title>Email</Title><Panel title="Acknowledgment and notification concept"><p>No email is sent by this prototype.</p><p>Production would queue one fixed acknowledgment and one staff notification per inquiry, with retry-safe processing and an intake fallback. Acknowledgment is not staff follow-up.</p><p>Delivery-failure visibility, recovery and sender configuration are production work. AI replies require human approval.</p></Panel></>;
 }

@@ -93,7 +93,7 @@ export function AiRunReview({row,onChange,onDirty}:{row:AiRun;onChange:(row:AiRu
         <button disabled={busy||dirty||unresolved} onClick={()=>review('approve')}>Approve {row.purpose==='triage'?'triage':'draft'}</button>{' '}
         <button className="button-secondary" disabled={busy||dirty} onClick={()=>review('reject')}>Reject draft</button>
       </>}
-      {!row.superseded&&row.status==='approved'&&row.purpose!=='triage'&&<button onClick={async()=>{
+      {!row.superseded&&row.status==='approved'&&row.purpose!=='triage'&&<button className="button-secondary" onClick={async()=>{
         try{
           const {data:fresh}=await api.approvedCopy(row);
           const text=[fresh.output?.subject,fresh.output?.body,...fresh.sources.map(source=>`${source.figure} [source ${source.releaseId}] ${window.location.origin}/api/v1/ai/sources/${source.releaseId}`)].filter(Boolean).join('\n\n');

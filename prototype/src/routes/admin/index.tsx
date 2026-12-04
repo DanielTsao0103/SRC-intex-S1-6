@@ -165,7 +165,7 @@ export function Admin({ route }: { route: Route }) {
       <dt>Username</dt><dd>{user.username}</dd>
       <dt>Role</dt><dd>{staffRoleLabel[user.role]}</dd>
     </dl>
-    <button type="button" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
+    <button type="button" className="button-secondary account-signout" onClick={signOut} disabled={signingOut}>Sign out of this account</button>
     {signOutError && <p role="alert">{signOutError}</p>}
   </>;
   else if (route.path === '/admin/settings' && task === 'brand' && !(hostedEditor && user?.role === 'Viewer')) page = <BrandPage />;
