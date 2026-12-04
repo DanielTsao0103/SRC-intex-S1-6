@@ -1282,3 +1282,36 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 
 
 **December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.
+
+## Compact work queues
+
+**Confirmed Daniel request · December 4 UTC.** Replace the four large tiles and separate full-width field tile with a more compact group. **Implementation choice:** a divided strip on desktop and aligned rows on narrow containers, with shorter visible labels, preserved accessible names/filter destinations and independent refresh/error states. Local implementation awaits visual review and release. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
+
+## Accurate Home partner artwork — December 4
+
+**Confirmed Daniel request.** Use accurate organization logos on Home. **Implementation choice for review.** Bundle the complete Church symbol as the default and preserve staff-published replacements. Daniel subsequently confirmed Orchard Charities has no official logo. Keep its plain written name as the final presentation; no artwork is required. Do not invent a logo or substitute another Orchard organization. The current two-partner list supersedes the older nine-organization research ribbon. No relationship copy or production publication changed. [Provenance and checks](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Supplied Church wordmark — December 4
+
+**Confirmed Daniel selection.** Replace the earlier Christus symbol with the exact wordmark image supplied in chat. Preserve the PNG bytes, dark lettering, transparency and aspect ratio; display on white for legibility. Orchard remains plain text. Staff image replacements and existing responsive motion behavior remain available. [Handoff and checks](handoffs/2026-12-04-home-partner-logos.md). Local only.
+
+
+## White Church wordmark with transparency — December 4
+
+**Confirmed Daniel correction.** The selected Church wordmark must be white text with a transparent background in the animated ribbon. Supersedes the earlier dark-on-white presentation. Preserve the supplied PNG bytes/alpha and render white through scoped CSS; remove its background box. Preserve existing desktop animation and phone/reduced-motion behavior. [Handoff and verification](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Partner size balance — December 4
+
+**Confirmed Daniel direction.** Make the Church and Orchard marks closer in size, with the Church larger. Enlarge Orchard’s existing plain text to 26px desktop / 24px phone, using a 200px slot, and enlarge the Church slot to 260px desktop / 246px phone. Keep the white transparent Church wordmark and current ribbon motion rules. [Checks](handoffs/2026-12-04-home-partner-logos.md).
+
+
+## Compact work queues release — 2026-12-04T08:54:20Z
+
+**Confirmed Daniel authorization / verified result.** Push the approved queue layout live through the existing PR/main-to-AWS workflow. PR #141 merged as `1bae5e6`; all five release jobs, stable exact-version health and authenticated live layout/count refresh passed. No schema, permission or authentication change. [Release receipt](handoffs/2026-12-04-compact-work-queues.md#verified-live-release).
+
+
+## Home logo release — December 4
+
+**Confirmed Daniel authorization / verified result.** Push the completed partner-logo design live. PR #143 merged and the existing AWS workflow deployed exact source `2385ce5` after all checks passed, with no schema, configuration or production data changes. The white transparent Church wordmark and larger Orchard text passed live viewport and artifact checks. [Release receipt and rollback](handoffs/2026-12-04-home-partner-logos.md). Earlier local-only statements are superseded; Trello posting remains unapproved and unsynced.

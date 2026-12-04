@@ -36,8 +36,10 @@ function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; c
       {(liveInquiries || state.role === 'Viewer') && <a className="button-secondary" href="#/admin/dashboard">View KPI dashboard</a>}
       {!(hostedEditor && liveInquiries) && <a className="button-secondary" href="#/admin/settings">Settings</a>}
     </nav>
-    <h2>Work queues</h2>
-    <InquiryCounts>{counts => <WorkQueues counts={counts} canReadVisits={canReadVisits} />}</InquiryCounts>
+    <section className="work-queues" aria-labelledby="work-queues-title">
+      <h2 id="work-queues-title">Work queues</h2>
+      <InquiryCounts>{counts => <WorkQueues counts={counts} canReadVisits={canReadVisits} />}</InquiryCounts>
+    </section>
     {!liveInquiries && <KpiOverview />}
   </>;
 }
@@ -45,19 +47,19 @@ function Welcome({ canManageStaff, canReadVisits }: { canManageStaff: boolean; c
 function WorkQueues({ counts, canReadVisits }: { counts?: InquirySummary; canReadVisits: boolean }) {
   const state = useDemoState();
   const metrics = [
-    ...(liveInquiries ? [{ label: 'All new inquiries', count: counts?.byStatus?.New, href: 'inquiries?status=New' }] : []),
-    { label: 'New volunteer / mentor inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
-    { label: 'New donor / funder inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
-    { label: 'Overdue inquiries', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
+    ...(liveInquiries ? [{ label: 'All new inquiries', title: 'All new inquiries', detail: 'Ready to follow up', count: counts?.byStatus?.New, href: 'inquiries?status=New' }] : []),
+    { label: 'New volunteer / mentor inquiries', title: 'Volunteers & mentors', detail: 'New inquiries', count: liveInquiries ? counts?.volunteers : state.inquiries.filter(i => i.status === 'New' && i.type === 'volunteer/mentor').length, href: 'inquiries?type=volunteer%2Fmentor&status=New' },
+    { label: 'New donor / funder inquiries', title: 'Donors & funders', detail: 'New inquiries', count: liveInquiries ? counts?.giving : state.inquiries.filter(i => i.status === 'New' && ['donor', 'funder'].includes(i.type)).length, href: 'inquiries?type=donor-funder&status=New' },
+    { label: 'Overdue inquiries', title: 'Overdue inquiries', detail: 'Awaiting a response', count: liveInquiries ? counts?.overdue : state.inquiries.filter(i => isOverdue(i)).length, href: 'inquiries?overdue=true' },
     ...(!liveInquiries || canReadVisits ? [{
-      label: 'Field entries pending review', href: 'field-review?status=pending',
+      label: 'Field entries pending review', title: 'Field review', detail: 'Pending entries', href: 'field-review?status=pending',
       count: liveInquiries ? undefined : state.fieldEntries.filter(e => e.syncStatus === 'synced' && e.reviewStatus === 'pending').length,
     }] : []),
   ];
-  return <div className="admin-metrics">{metrics.map(metric =>
+  return <div className="admin-metrics" data-queue-count={metrics.length}>{metrics.map(metric =>
     <section className="admin-panel" key={metric.label}>
-      <h2><a href={`#/admin/${metric.href}`}>{metric.label}</a></h2>
-      {metric.count !== undefined && <p className="admin-count">{metric.count}{!liveInquiries && <span> demo data</span>}</p>}
+      <h2><a href={`#/admin/${metric.href}`} aria-label={metric.label}><span className="queue-label">{metric.title}</span><span className="queue-detail">{metric.detail}</span></a></h2>
+      {!metric.href.startsWith('field-review') || !liveInquiries ? <p className="admin-count">{metric.count ?? <span className="queue-count-unavailable" aria-label="Count unavailable">—</span>}{!liveInquiries && <span> demo data</span>}</p> : null}
       {liveInquiries && metric.href.startsWith('field-review') && <PendingFieldCount />}
     </section>
   )}</div>;

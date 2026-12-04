@@ -1493,3 +1493,11 @@ Impact map samples are pushed for review in [PR #139](https://github.com/DanielT
 
 
 **December 4 employee toolbar refinement — confirmed by Daniel.** Remove the explanatory text below the employee search/filter row and align labels and 48px controls. Keep the result announcement accessible and fit the filters to narrow screens. [Current handoff](handoffs/2026-12-04-employee-directory-filters.md#local-toolbar-cleanup). Local preview/source refinement only; production and Trello unchanged.
+
+## Compact work queues
+
+**December 4 UTC · deployed and verified.** PR #141 is merged and live as `1bae5e6`. All five release jobs passed, including two exact-version Green/database/staff checks. Authenticated Chrome shows the five-item strip and both refresh controls work. All 31 frontend suites and six-width local checks passed. Trello remains unsynced under the earlier private-board access block. [Handoff](handoffs/2026-12-04-compact-work-queues.md).
+
+## Home partner artwork — December 4
+
+**Verified live via [PR #143](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/143).** The Church now uses Daniel’s supplied wordmark as its default, replacing the earlier Christus symbol, with existing staff logo overrides preserved. Daniel’s clarified presentation uses white lettering with PNG transparency directly on the navy ribbon, with horizontal proportions retained; phone/reduced-motion/editor layouts show each organization once. The two marks are closer in size: Orchard uses 26px desktop / 24px phone text and the Church remains larger. Daniel confirmed Orchard Charities has no official logo; its plain name is the intended final presentation and no artwork is outstanding. All five release jobs passed; exact-version Green/database/staff checks passed twice. Live desktop/phone/reduced-motion checks and exact release-file comparisons passed. HTTP monitoring recorded 1,389 requests with no failures; browser monitoring recorded 144 clean rounds. Deployed version `gh-2385ce5a851bf951b1135535a2c34384a0efc4d9-47300700742-1`. Trello is unsynced under the earlier approval block. [Details and exact pending update](handoffs/2026-12-04-home-partner-logos.md).
