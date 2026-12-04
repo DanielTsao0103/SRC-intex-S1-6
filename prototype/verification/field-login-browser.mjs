@@ -80,8 +80,25 @@ try {
   await newEntry.waitFor();
   assert.equal(await page.locator('input[type=password]').count(),0);
   console.log('PASS same username, password and MFA on Field and admin, admin session opens Records directly');
+  const settings=page.getByRole('button',{name:'Settings',exact:true});
+  const panel=page.getByRole('region',{name:'Settings',exact:true});
+  assert.equal(await settings.getAttribute('aria-expanded'),'false');
+  assert.equal(await page.getByRole('button',{name:/Download encrypted backup|Sign out and pause delivery/}).count(),0);
+  for(const width of [320,390,1024]){
+    await page.setViewportSize({width,height:700});
+    await settings.press('Enter');
+    await panel.waitFor();
+    assert.equal(await panel.getByRole('button',{name:'Sign out and pause delivery'}).count(),1);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await panel.getByRole('button',{name:'Download encrypted backup'}).press('Escape');
+    assert.equal(await settings.evaluate(el=>el===document.activeElement),true);
+    assert.equal(await panel.isVisible(),false);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await settings.click();
   await page.getByText('Enable offline screen lock').click();
   await page.getByText('Screen lock is ready for offline use.').first().waitFor();
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
   await context.grantPermissions(['geolocation']);
   await context.setGeolocation({latitude:-9.4,longitude:159.9,accuracy:12});
   let uploads=0;
@@ -127,6 +144,10 @@ try {
   const buttons=await page.locator('.entry-save-actions button').evaluateAll(nodes=>nodes.map(n=>[n.textContent.trim(),getComputedStyle(n).backgroundColor]));
   assert.deepEqual(buttons,[['Save and queue','rgb(23, 75, 150)'],['Save to edit later','rgb(255, 255, 255)']]);
   await context.setOffline(true);
+  await settings.click();
+  await panel.getByRole('button',{name:'Lock and pause delivery'}).waitFor();
+  await settings.click();
+  console.log('PASS Settings closed by default, online/offline actions, keyboard focus and 320/390/1024px reflow');
   await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft latest');
   await queueButton.click();
   await page.getByText('Queued offline.',{exact:true}).waitFor();

@@ -23,7 +23,7 @@ Only the three licensed images have simulated approvals. The separate practice t
 
 ## Owner rollout
 
-[PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) now appends the photo register as 107. The photo migration SQL is byte-identical to the earlier draft. The installer and catalog cover all 41 migrations. Use a refreshed private owner package for this revision. The original package’s 38/39-entry ledger check describes the earlier draft.
+[PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) now appends the photo register as 107. The photo migration SQL is byte-identical to the earlier draft. The archived photo-only installer and catalog cover 41 migrations through 107. The current repository installer also includes optional Impact migration 108. Use the archived photo-only package for its receipt and exact readback. The original package’s 38/39-entry ledger check describes the earlier draft.
 
 1. Review the branch with the database owner before deployment. Confirm that the production ledger matches all 40 migrations through `106_partner_questions.sql`, or all 41 including the exact `107_website_photo_register.sql` if it is already installed. If the ledger ends at 104 or differs in any other way, reconcile the prerequisite inquiry migrations with the owner before proceeding. Follow the [owner procedure](../../ops/database/README.md) for the correct private target, verified recovery snapshot, installer, runtime grants and catalog checks. Never skip an outstanding migration or edit a previously installed one.
 2. After 107, run Daniel’s private batch in the authorized owner session with psql error stopping enabled. It rejects changed hashes, withdrawals and conflicting entries. Reconcile any failure with Daniel. Do not force an update.
@@ -36,6 +36,8 @@ SELECT count(*) FROM src_course.website_photo_practice;
 ```
 
 A code rollback can leave the additive relations in place. Preserve all withdrawals and the migration ledger. For a bad attribution, pause reuse and correct the exact record through owner review.
+
+**Production database receipt, December 4 at 02:56 UTC.** The owner applied the exact migration 107 after verifying an available encrypted recovery snapshot. An independent `intex_app` session confirmed the 41-entry ledger, catalog, SELECT-only photo grants and the rollback probe. The private batch committed 11 rows. Final restricted readback matched all 14 bundled records, with 11 founder-approved, three licensed, and zero pending or withdrawn. Three practice records remained isolated. Application deployment and hosted acceptance are separate release steps.
 
 ## Local evidence
 

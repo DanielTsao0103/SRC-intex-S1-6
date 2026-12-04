@@ -10,6 +10,10 @@ To implement a feature, consult the [table guide](table-guide.md), [field refere
 
 Migration `104_public_measurement_tickers.sql` is prepared for owner application. It adds explicit public gift decisions and an immutable monthly inquiry range. Apply it with the restricted runtime grants before deploying an app bundle that serves the public tickers. The migration adds no sample or published data.
 
+## Optional public impact migration 108
+
+[108_public_impact.sql](migrations/108_public_impact.sql) follows the applied photo register. The earlier Impact application release used the existing production schema. Follow the [owner order and comparison query](../../docs/handoffs/2026-12-03-report-impact.md). The optional example import runs separately from installation.
+
 ## Schema changes
 
 Append forward migrations to [migrations/](migrations/). Preserve the bytes of applied files and regenerate `create.sql` with `python3 build_create.py`. Refresh the [physical catalog](verification/catalog.json) using a disposable PostgreSQL instance and adjust [runtime-grants.sql](runtime-grants.sql) as needed. The PR workflow compares schema metadata and migration digests, then tests PostgreSQL access as the restricted `intex_app` login. Use expand/contract changes to keep the running release compatible while AWS is deploying.
@@ -18,4 +22,4 @@ The authorized database operator applies approved changes separately from deploy
 
 If the ledger contains unknown or edited migration entries, preserve the database and reconcile the checkout with the operator. Keep destructive recovery, staff bootstrap, and sample-data population off the web process and deploy runner.
 
-**Prepared for owner review on December 3.** [107_website_photo_register.sql](migrations/107_website_photo_register.sql) follows the merged inquiry migrations and adds two metadata tables and the read-only website register view. The installer includes 41 migrations, 127 tables, 776 columns, 232 foreign keys and 28 views. [Owner rollout and private input](../../docs/handoffs/2026-12-03-website-photo-register.md#owner-rollout). The runtime needs SELECT only, covered by the existing grants script.
+**Applied and verified in production.** [107_website_photo_register.sql](migrations/107_website_photo_register.sql) follows the merged inquiry migrations and adds two metadata tables and the read-only website register view. The production receipt through 107 matched 41 migrations, 127 tables, 776 columns, 232 foreign keys and 28 views. The generated installer through optional 108 contains 42 migrations, 129 tables, 788 columns, 233 foreign keys and 29 views. [Owner rollout and private input](../../docs/handoffs/2026-12-03-website-photo-register.md#owner-rollout). The runtime needs SELECT only, covered by the existing grants script.

@@ -1,8 +1,10 @@
+import { registerNumbers } from './site-numbers.mjs';
 import { actorId } from './database.mjs';
 
 const validReference = value => typeof value === 'string' && value.trim() === value && value.length > 0 && value.length <= 128;
 
 export function registerMeasurementTickers(router, { requireStaff, fail, wrap }, database) {
+  registerNumbers(router, { requireStaff, fail, wrap }, database);
   router.get('/metrics/tickers', requireStaff({ roles: ['Admin'] }), wrap(async (_req, res) => {
     // Both aggregates come from the same statement snapshot. Keep numeric amounts exact.
     const { rows: [data] } = await database.query(`

@@ -1,3 +1,5 @@
+import { islandContext, useSiteNumbers } from '../../data/SiteNumbersContext';
+import { originalNumbers } from '../../data/siteNumbers';
 import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
@@ -28,10 +30,14 @@ const programFigures = [
   { key: 'basicNeedsServices', label: 'Recorded basic-needs service instances', empty: 'No released basic-needs service counts yet.' },
   { key: 'paidEmployees', label: 'Paid employees at reporting businesses', empty: 'No released paid employee counts yet.' },
 ] as const;
-type ProgramFigures = Record<(typeof programFigures)[number]['key'], string | null>;
-const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null };
-const questions = (live: boolean) => [
-  ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in 2025 by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
+type ProgramFigureKey = (typeof programFigures)[number]['key'];
+type ProgramFigures = Record<ProgramFigureKey, string | null> &
+  Partial<Record<'educationServicesAsOf' | 'basicNeedsServicesAsOf' | 'paidEmployeesAsOf', string | null>> & {
+  totalServices: string | null; sample: boolean; asOf: string | null;
+};
+const emptyProgramFigures: ProgramFigures = { educationServices: null, basicNeedsServices: null, paidEmployees: null, totalServices: null, sample: false, asOf: null };
+const questions = (live: boolean, founded: number) => [
+  ['about', 'What is SR&C?', 'Solomon Rise and Care Association (SR&C) is a non-profit charitable association in Honiara, Solomon Islands. It was founded in ' + founded + ' by Corey and Janis Lindley and works in three areas: education, basic human needs and job creation.'],
   ['involvement', 'How can I get involved?', 'Choose the path that fits you on the Work With Us page: donor or funder, university, business or NGO, or volunteer and mentor. Each path ends at an inquiry form.'],
   ['donations', 'Can I donate through this website?', live
     ? 'On Work With Us, choose “Donate with Zeffy” below the three paths. You don’t need an SR&C account. Any contribution to Zeffy is optional and separate from your gift.'
@@ -91,7 +97,7 @@ function PillarGrid() {
 function AccountabilitySection() {
   const pictureFor = useSectionPictures();
   const picture = pictureFor('accountability-background');
-  const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures', 60_000, hostedEditor);
+  const { data: snapshot, failed, retry } = useTickerSnapshot<ProgramFigures>('/public/field/program-figures?preview=1', 30_000, hostedEditor);
   const data = hostedEditor ? snapshot : emptyProgramFigures;
   return <section className="accountability-section" aria-label="Program results">
     <DeferredPhoto {...pictureProps('accountability-background', 'Accountability background', picture, 'island-coast')}
@@ -100,29 +106,38 @@ function AccountabilitySection() {
     <Reveal>
       <EditableElement id="accountability-kicker" as="p" className="section-kicker">Results and accountability</EditableElement>
       <EditableElement id="accountability-heading" as="h2">Good intentions.<br /><em>Clear evidence.</em></EditableElement>
-      <EditableElement id="accountability-overview" as="p">These figures come from reviewed and released field records.</EditableElement>
+      <EditableElement id="accountability-overview" as="p">Explore education, basic needs and employment across the Solomon Islands.</EditableElement>
       <EditableElement id="accountability-action" as="a" className="pill pill-white" href="#/impact">Impact &amp; Accountability <span aria-hidden="true">↗</span></EditableElement>
     </Reveal>
+    {data?.sample && <p className="impact-sample">Sample data · Fictional reports and counts for demonstration</p>}
+    {data?.totalServices != null && <p className="impact-total"><strong>{BigInt(data.totalServices).toLocaleString('en')}</strong> times people received help across all programs</p>}
     {failed ? <div className="accountability-grid">
       <p role="status">Program results are unavailable.</p>
       <button type="button" className="pill pill-white" onClick={retry}>Retry loading program results</button>
     </div> : !data ? <div className="accountability-grid"><p role="status">Loading program results…</p></div>
       : <dl className="accountability-grid">{programFigures.map(({ key, label, empty }) => {
-        const value = data[key];
+        const raw = data[key];
+        const value = typeof raw === 'string' && /^\d+$/.test(raw) ? raw : null;
+        const date = data[`${key}AsOf`];
         return <div key={key} className="accountability-figure">
           <dt>{label}</dt>
           <dd className={value === null ? undefined : 'accountability-value'}>
             {value === null ? empty : BigInt(value).toLocaleString('en')}
+            {value !== null && date && <small className="content-note">
+              {' '}{key === 'paidEmployees' ? 'Latest reporting month' : 'As of'}{' '}
+              <time dateTime={key === 'paidEmployees' ? date.slice(0, 7) : date}>{key === 'paidEmployees' ? date.slice(0, 7) : date}</time>
+            </small>}
           </dd>
         </div>;
       })}</dl>}
-    {data && <p className="content-note">Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
+    {data && <p className="content-note">{data.asOf && <>As of {data.asOf}. </>}Service counts can include repeat services. Employee counts use the latest released month-end report for each business.</p>}
     <p className="content-note"><a href="#/impact">See the impact map</a></p>
     {picture && <p className="content-note">{pictureCredit(picture)}</p>}
   </section>;
 }
 
 export function Home({ headline }: { headline: string }) {
+  const facts = useSiteNumbers();
   const visible = useContext(DonorPageVisible);
   const live = visible && giving?.interactive === true && !giving.setupPending;
   return <div className="cirro-home"><PageComposer page="home">
@@ -145,7 +160,7 @@ export function Home({ headline }: { headline: string }) {
       <PillarGrid />
     </section>
 
-    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body">About 61% of people in the Solomon Islands live on less than $3.65 a day. Each year about 9,000 young people enter the job market, but only about 2,100 formal jobs are created. SR&C works with the families and young people who need that start the most.</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
+    <section className="island-feature"><EditableImage fallback="education-kids" /><div className="feature-shade" /><Reveal><EditableElement id="islands-kicker" as="p" className="section-kicker">The people we serve</EditableElement><h2><EditableText field="title">Families waiting on a start.</EditableText></h2><p><EditableText field="body" original={islandContext(originalNumbers)}>{islandContext(facts)}</EditableText></p></Reveal><small><MediaCredit fallback="education-kids" /></small></section>
 
     <SupportSection />
 
@@ -153,7 +168,7 @@ export function Home({ headline }: { headline: string }) {
 
     <ServiceGallery />
 
-    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
+    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live, facts.founded).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
         ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
         : <p><Marked text={answer} />{id === 'donations' && <> <MajorGiftNotice /></>}</p>}</details>)}</div></section>
 

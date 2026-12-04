@@ -1,3 +1,4 @@
+import { SiteNumberPublication } from './SiteNumberPublication';
 import { useState, type FormEvent } from 'react';
 import { AuthError, requestJson } from '../../data/authApi';
 
@@ -13,6 +14,7 @@ function publicationMessage(error: unknown) {
 }
 
 export function PublicTickerPublication() {
+  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState('');
 
@@ -48,8 +50,9 @@ export function PublicTickerPublication() {
       result => `Published at least ${result.lowerBound} inquiries for ${result.month}.`);
   }
 
-  return <details className="workspace-experiment">
+  return <details className="workspace-experiment" onToggle={event=>setOpen(event.currentTarget.open)}>
     <summary>Manage public totals</summary>
+    {open && <SiteNumberPublication />}
     <form onSubmit={saveGift}>
       <fieldset disabled={pending}>
         <legend>Public donation inclusion</legend>

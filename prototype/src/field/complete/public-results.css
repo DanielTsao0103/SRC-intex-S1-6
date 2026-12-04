@@ -1,1 +1,28 @@
 .field-public-results{overflow-wrap:anywhere}.field-public-results figure{margin:1rem 0}.field-public-results svg{width:100%;height:auto;max-height:28rem}.field-public-results img{display:block;max-width:100%;height:auto;max-height:32rem;object-fit:contain}.field-public-results table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}.field-public-results th,.field-public-results td{padding:.5rem;text-align:left;border-bottom:1px solid currentColor}.field-public-results select{max-width:100%}.field-public-results button{min-height:44px}.field-public-results li{margin-block:1rem}
+
+.field-public-results { margin: 2rem 0; color: #102947; }
+.field-public-results select { display: block; margin: .5rem 0 1rem; padding: .65rem 1rem; border: 1px solid #617690; border-radius: .5rem; background: white; color: inherit; font: inherit; }
+.impact-sample { background: #fff1c9; color: #573c07; padding: .8rem 1rem; border-radius: .6rem; font-weight: 600; margin: 1rem auto; width: fit-content; }
+.accountability-section .impact-total { margin: 2rem auto 0; font-size: 1.25rem; color: white; }
+.accountability-section .impact-total + .accountability-grid { margin-top: 3rem; }
+.impact-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.impact-numbers div { display: flex; flex-direction: column-reverse; justify-content: end; gap: .5rem; border-top: 2px solid #1a6bd6; padding-top: 1rem; }
+.impact-numbers dt, .field-public-results figcaption { color: #455d75; font-size: .95rem; line-height: 1.45; }
+.impact-numbers dd { margin: 0; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; font-weight: 600; }
+.impact-geography { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(310px, 1fr); align-items: start; gap: 1rem; margin: 1.5rem 0; }
+.impact-geography figure { margin: 0; padding: 1rem; background: #edf6fc; border-radius: 1rem; }
+.impact-geography caption { font-weight: 600; text-align: left; margin-bottom: .5rem; }
+.impact-geography :is(th,td) { border-color: #d4dfee; font-size: .9rem; padding: .2rem .4rem; }
+.impact-geography button { text-align: left; color: #155497; background: transparent; border: 0; font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+.field-public-results .saved-records { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 260px),1fr)); gap: 1rem; padding: 0; list-style: none; }
+.field-public-results .saved-records li { margin: 0; padding: 1rem; border: 1px solid #d4dfee; border-radius: 1rem; }
+.field-public-results .saved-records h3 { font-size: 1.15rem; margin: 0 0 .5rem; }
+.field-public-results .saved-records p { margin: .4rem 0; font-size: .95rem; line-height: 1.5; }
+.program-history summary { cursor: pointer; font-size: 1.15rem; font-weight: 600; padding: .75rem 0; }
+@media (max-width: 900px) { .impact-geography { grid-template-columns: minmax(0,1fr); } }
+
+.impact-geography svg g { cursor: pointer; }
+.impact-geography svg text { font: 600 20px system-ui, sans-serif; fill: #102947; stroke: #edf6fc; stroke-width: 4px; paint-order: stroke; }
+.impact-geography svg g:is(:hover,:focus-visible) circle { fill: #08437d; stroke: #061a30; stroke-width: 4px; }
+.impact-geography figure { container-type: inline-size; }
+@container (max-width: 450px) { .impact-geography svg text { display: none; } }

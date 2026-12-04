@@ -796,7 +796,25 @@ html:has(.public-site) { scroll-padding-top: 100px; }
 .sample-size { font-weight: 700; color: #012d66; margin-top: 12px; }
 .sample-photo-frame { aspect-ratio: 4/3; display: grid; place-items: center; background: repeating-linear-gradient(45deg,#eef4fb,#eef4fb 12px,#e1ebf8 12px,#e1ebf8 24px); color: #4f80c0; font-weight: 700; border-radius: 12px; margin-bottom: 12px; }
 
-/* Impact map dashboard (sample data) */
+/* Ivy's Impact & Accountability dashboard */
+.public-site.page-impact { --hero-bg: #0f2547; --band-blue: #d3e7f7; }
+.public-site.page-impact .story-page .story-lead { padding-top: 120px; }
+.public-site.page-impact .story-lead .section-kicker { display: flex !important; }
+.page-impact .story-tint-blue .story-results > div { border-top-color: #3b9bff; }
+.page-impact .idash-kpis > div, .page-impact .idash-segment button[aria-pressed="true"] { background: #0f2547; }
+.report-dashboard :is(.idash-map, .idash-side, .idash-kpis > div) { min-width: 0; overflow-wrap: anywhere; }
+.report-dashboard :is(.idash-bar, .idash-reset, td button) { font: inherit; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; }
+.report-dashboard .idash-bar { width: 100%; min-height: 27px; }
+.report-dashboard .idash-bar:hover span, .report-dashboard .idash-reset { text-decoration: underline; }
+.report-dashboard .idash-reset { padding: 4px 0 8px; }
+.report-dashboard td button { padding: 0; }
+.report-dashboard .idash-detail img { display: block; max-width: 100%; margin-top: 10px; }
+.report-dashboard .idash-table td:first-child { overflow-wrap: anywhere; min-width: 9rem; }
+.report-dashboard .idash-table td:last-child { white-space: nowrap; }
+@media (max-width: 480px) {
+  .report-dashboard .idash-kpis > div { padding: 14px 12px; }
+  .report-dashboard .idash-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .idash { margin-top: 20px; font-size: 14px; color: #0a1c33; }
 .idash-banner { background: #f4f8fd; border: 1px solid #d4dfee; border-radius: 12px; padding: 12px 16px; margin: 0 0 20px; max-width: none !important; color: #274060; }
 .idash-banner .sample-badge { margin: 0 8px 0 0; }

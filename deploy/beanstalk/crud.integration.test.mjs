@@ -1,3 +1,4 @@
+import { initializeNumbers } from './site-numbers.mjs';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createHash, randomBytes } from 'node:crypto';
@@ -735,6 +736,7 @@ test('all inquiry paths send a matched email pair and accept a single private fo
   ];
   const invitations = new Set();
   const elapsed = [];
+  const committed = [];
   const follow = (token, answers) => request('POST', '/inquiry-partnership', {}, { token, answers });
   const suffix = randomBytes(6).toString('hex');
   const client = '192.0.2.' + (1 + randomBytes(1)[0] % 254);
@@ -756,6 +758,7 @@ test('all inquiry paths send a matched email pair and accept a single private fo
     assert.equal(res.status, 201, await res.clone().text());
     const receipt = (await res.json()).data;
     assert.deepEqual((await again.json()).data, receipt);
+    committed.push(Math.ceil(performance.now() - start));
     const count = invitations.size * 2;
     while (captures.length < count + 2 && performance.now() - start < 2000) await delay(5);
     const pair = captures.slice(count);
@@ -812,6 +815,7 @@ test('all inquiry paths send a matched email pair and accept a single private fo
     assert.ok(!restricted.partnership && !restricted.original && !restricted.messages);
     last = { token, payload, id: receipt.id };
   }
+  t.diagnostic(`Request to both intake responses, ms: ${committed.join(', ')}`);
   t.diagnostic(`Request to local confirmation capture, ms: ${elapsed.join(', ')}`);
   assert.equal((await follow('x'.repeat(43))).status, 404);
   await db.query('UPDATE src_course.inquiry SET archived_at=now() WHERE inquiry_ref=$1', [last.id]);
@@ -865,6 +869,29 @@ test('public tickers allow only selected verified gifts and an immutable delayed
     const logged = await response.json();
     sessions[role] = { cookie: response.headers.get('set-cookie').split(';')[0], 'x-csrf-token': logged.csrfToken };
   }
+
+  // Two rolling instances cannot duplicate the import or reset a later publication.
+  await Promise.all([initializeNumbers(db), initializeNumbers(db)]);
+  const readNumbers = async () => {
+    const response = await request('GET', '/public/site-numbers');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    return (await response.json()).data;
+  };
+  const baseline = await readNumbers();
+  assert.equal(baseline.values.entrants, 9000);
+  const update = { ...baseline, values: { ...baseline.values, entrants: 9100 }, source:'Synthetic QA' };
+  const publishNumbers = (headers, body = update) => request('POST','/metrics/tickers/site-numbers',headers,body);
+  assert.equal((await publishNumbers({})).status, 401);
+  assert.equal((await publishNumbers(sessions.Viewer)).status, 403);
+  assert.equal((await publishNumbers({cookie:sessions.Admin.cookie})).status, 403);
+  for (const change of [{poverty:101}, {jobs:1.5}, {volunteerMin:27}, {paidEmployees:999}, {jobs:null}]) {
+    assert.equal((await publishNumbers(sessions.Admin,{...update,values:{...update.values,...change}})).status,422);
+  }
+  const saved = await Promise.all([publishNumbers(sessions.Admin), publishNumbers(sessions.Admin)]);
+  assert.deepEqual(saved.map(response => response.status).sort(), [200,409]);
+  await initializeNumbers(db);
+  assert.deepEqual(await readNumbers(), { version:baseline.version+1, values:update.values });
 
   const readPublic = async () => {
     const response = await request('GET', '/public/tickers');

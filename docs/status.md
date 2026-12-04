@@ -1,5 +1,13 @@
 # Project status
 
+**December 4 UTC · Field Settings deployed.** PR #107 is live on intex-web. Three fresh Field loads included Settings and matched the offline worker integrity check. This supersedes the pending review note below. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
+
+**December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
+**December 3 Mountain time · [Donor receipt intake](handoffs/2026-12-03-donor-receipt-intake.md).** [PR #108](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/108) deployed to AWS at `0c4b2f2`. All six live form paths passed at 390 and 1366 px. Private submission, email and AI checks used synthetic fixtures. The private form saves one unverified gift report and refreshes triage. U.S. prompts support review. Other jurisdictions and legal issuer status require finance review. No migration or automatic tax receipt. [Work log](ai-work-log.md#2026-12-04t024925z-daniel-donor-receipt-release).
+
+**December 4 UTC · Field release.** PR #96 merged and passed all four checks. The hosted app still shows the previous offline passphrase screen. Later university copy tests blocked deployment. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
+
 **December 4 UTC · Field access check.** The live Field app accepted an existing staff session, then requested the older separate offline workspace step. The localhost preview uses synthetic accounts. PR #96 now labels that distinction and links to live Field.
 
 **December 4 UTC · [Three first-time user tests](handoffs/2026-12-03-field-novice-qa.md) in PR #96.** An AI tester and separate reviewer identified and addressed navigation, validation and delivery-state confusion. A Chrome test recovered all ten photos offline and the independent synthetic staff account found all ten entries after reconnect. Human and Android acceptance remain open.
@@ -12,7 +20,7 @@
 
 **December 4 UTC · Shared credential check in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The in-app employee form now appears directly on Field. Local tests exercised identical synthetic credentials on both screens, reuse of the admin session and Viewer restrictions. The live site still served the earlier passphrase build at inspection. Review and deployment remain pending.
 
-**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. A staff template for exhausted attempts passed local tests and awaits deployment.
+**December 3 · [Inquiry replies for staff review](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).** Live on AWS in [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100). One receipt reached Gmail. SES accepted it in 290 ms. The first AI draft appeared and later answers changed the triage. Replacement generation failed, so the previous draft remained blocked. Recovery merged in [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). The live review queue recovered a single staff template with the missing answers flagged. [PR #103](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/103) captured all six confirmations in 18–41 ms on merged main. [Final rollout](handoffs/2026-12-03-inquiry-email-plan.md#final-live-inquiry-check) passed. SES accepted the final test in 343 ms. Gmail showed one receipt for each test. A fresh AI draft using both forms is waiting for staff QA. Neither test reply was sent.
 
 **December 4 UTC · Field sign-in in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** Shared employee login returns to Records and new workspaces have no additional password. Chrome verified the flow with simulated MFA and offline device verification. See [acceptance evidence](backend/field-acceptance.md). Review, physical phone testing and AWS verification remain open.
 
@@ -1255,7 +1263,9 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Verified locally.** The [editor guide](../prototype/EDITOR-GUIDE.md#change-a-page-without-publishing-it) covers one-click publication and the photo comparison when original images need review. A PostgreSQL-backed browser test verified two successive Home publications, independent visitor updates and unchanged About responses. Daniel approved release of this and the photo-selection fix. See the [work log](ai-work-log.md#2026-12-04t005500z-daniel-editor-page-publishing) for release status.
 
-**Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The follow-up for the partially clipped publish label passed 14 local viewport widths in two browser engines.
+**Verified on Elastic Beanstalk.** [Both editor fixes reached the live site](ai-work-log.md#2026-12-04t013637z-daniel-editor-live-release). Live checks covered drag selection, photo review cancellation and background revalidation. The [toolbar fix](ai-work-log.md#2026-12-04t021254z-daniel-editor-toolbar-release) passed 14 widths locally in two browser engines and the full Review & publish button fit the live 808 px window. Staff still need to review two Home photos before publishing the private draft.
+
+**Live persistence verified.** [Two successive heading changes](ai-work-log.md#2026-12-04t022330z-daniel-editor-live-persistence) reached an open signed-out tab without a reload and survived fresh browser visits, reloads and navigation away and back. The test page is archived again. Home stayed private at v1. At 390 px the generic page heading and missing-page notice partly overlap the header.
 
 ## December 3 connected Field review feedback
 
@@ -1267,6 +1277,30 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 **Merged to main.** Daniel authorized [PR #99](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/99). Commit `66f13e0` matches the checked tree. The dedicated AWS run deferred deployment to a newer application commit. [Merge and rollout record](ai-work-log.md#2026-12-04t015711z-daniel-field-review-main)
 
+**Verified live on AWS.** The [successor release and browser check](ai-work-log.md#2026-12-04t021325z-daniel-field-review-live) confirmed that the entry picker and filter load, opening an entry focuses its details, and refreshing keeps the open review visible. Older and Newer passed the local multi-page browser test.
+
+## December 3 field requirements and failure-path QA
+
+**Implementation for review.** The [field QA handoff](handoffs/2026-12-03-daniel-field-requirements-qa.md) traces Daniel’s supplied brief through the new capture and sign-in baseline. The branch addresses stale capture callbacks, idle requests, background retry preferences, invalid backups, interrupted sign-out, cleared image descriptions and dates on approved public figures. See the [implementation decision](decisions.md#december-3-field-reliability-and-public-evidence) and [acceptance gates](backend/field-acceptance.md). The Field entry met the local slow-3G target, while four connected public or staff screens exceeded five seconds in a repeat run. Android, an independent SR&C staff walkthrough, manual accessibility and production acceptance remain open.
+
+## December 3 direct Field review selection
+
+**Verified locally.** The follow-up to the [deployed picker](#december-3-connected-field-review-feedback) opens the first result and switches directly on selection. Previous and Next step through the current page. The [browser check](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) covered delayed responses, retries and unsaved text during navigation. [Live verification](ai-work-log.md#2026-12-04t023900z-daniel-field-review-release) confirmed automatic opening and direct selection on AWS.
+
+## December 3, 2026 — Public impact
+
+**Verified locally on `daniel/report-impact`.** The map and totals refreshed in Chrome after publication. Twelve fictional examples populated ten locations in the preview. Owner installation of example data is optional.
+
+**Accountability follow-up.** Local commit `88b9bc0` restores Ivy’s five dated cards and dashboard design with PostgreSQL filters. [Chrome and database checks](handoffs/2026-12-03-report-impact.md#accountability-layout) passed. The [release evidence](handoffs/2026-12-03-report-impact.md#verified-aws-release) supersedes the local release status. Trello remains unsynced.
+
+## December 3, 2026 — Shared website numbers
+
+**Verified locally.** [Publication and dashboard checks](handoffs/2026-12-03-report-impact.md#current-rds-release) passed with the current schema. A separate visitor saw a saved number without reloading. Daniel chose the existing RDS schema for deployment. [PR #109](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/109) merged as [`e9960bf`](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/e9960bfa8a3368ddba7e9f902435b070d74f06c2). [Live verification and rollback](handoffs/2026-12-03-report-impact.md#verified-aws-release) cover the existing schema, public counts and automatic refresh.
+
+## December 3 — Lowbandwidth Field deployment
+
+**Verified result.** [Field](https://solomonriseandcare.1-06.is404.net/field/) shipped with PR #105 in [AWS release 47253114303](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47253114303). Two fresh Chrome sessions reopened the signed-out screen offline. [Verification and remaining device checks](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc).
+
 ## Website photo source tracking under review
 
 December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-photo-register.md) · [Daniel’s card](https://trello.com/c/HA0djRDu). Verified the 14 bundled files, separate private import, automatic staff-upload monitoring and retention of public credits locally. Live application requires owner installation of migration 107, private import, reviewed release and hosted readback.
@@ -1275,4 +1309,4 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **December 3 owner retry.** Seth recorded 104 in production. The corrected role still fails the installer identity check. A private owner package passed an isolated upgrade from 104, negative checks and repeat import. [Handoff and verification](handoffs/2026-12-03-website-photo-register.md#owner-retry-and-transfer). The private import, release and hosted acceptance remained open.
 
-**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production is verified through 106. Owner approval for 107, the private import, and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).
+**December 3 migration reconciliation.** [PR 90](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/90) merged inquiry migrations 105 and 106. [PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) appends the photo register as 107. PostgreSQL 18.6 upgraded from the merged 40-migration baseline, passed replay and restricted checks, and matched the 41-migration catalog. Production is verified through 107 and the private import matched all 14 bundled rows. The app release and hosted acceptance remain open. [Current owner rollout](handoffs/2026-12-03-website-photo-register.md#owner-rollout).

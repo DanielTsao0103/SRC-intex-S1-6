@@ -5,8 +5,11 @@ import {lockAiBudget,readAiBudget} from './ai-budget.mjs';
 const retryable=error=>error==='provider_or_format_failure'||error==='provider_incomplete'||error==='provider_http_429'||/^provider_http_5\d\d$/.test(error);
 // The follow-up is append-only and can be submitted once. Its presence identifies the source version.
 export const partnerColumns = `p.participant_type,p.goal,p.timing,p.details,
+  coalesce(r.giving_range='receipt',false) AS receipt_requested,
+  EXISTS(SELECT FROM src_course.inquiry_partnership_answer
+    WHERE inquiry_id=q.inquiry_id AND question_code='giftRequest') AS gift_reported,
   (SELECT jsonb_object_agg(question_code,answer) FROM src_course.inquiry_partnership_answer
-   WHERE inquiry_id=q.inquiry_id) AS answers`;
+   WHERE inquiry_id=q.inquiry_id AND question_code NOT LIKE 'gift%') AS answers`;
 // Only one partnership response can exist. A later response supersedes any earlier approval.
 export const currentInputs = `(CASE WHEN pg_input_is_valid(a.output_text,'jsonb')
     THEN coalesce(a.output_text::jsonb->>'withDetails','false') ELSE 'false' END =
@@ -27,6 +30,7 @@ function staffTemplate({ declaredType, signals, triage, partnership }) {
     other: 'working with SR&C',
   }[triage?.inquiryType ?? declaredType] ?? 'working with SR&C';
   const prompts = [
+    signals.receiptReview && 'Ask an administrator to check the gift and issuer. Do not confirm payment or deductibility.',
     signals.asksAboutRequirements && 'Explain the requirements and qualifications.',
     signals.asksAboutCosts && 'Confirm costs or fees.',
     signals.asksAboutTiming && 'Check the requested timing and explain the schedule.',

@@ -1,10 +1,10 @@
 # Application data dictionary
 
-This catalog was read from a clean database through migration 107 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
+This catalog was read from a disposable database through migration 108 (disposable database; live installation is not claimed). Fields appear in physical order. Composite constraints list columns in matching order. See the [application table guide](../table-guide.md) for the workflows that use each record.
 
 ## Views
 
-`current_approved_work`, `current_business_metrics`, `current_communication_permission`, `current_display_exchange_rate`, `current_field_releases`, `current_field_service_counts`, `current_verified_expenditure`, `current_verified_gifts`, `currently_reviewed_mail`, `deliverable_email_outbox`, `donation_event_with_currency`, `donor_update_figures`, `editor_field_source_option`, `gift_available_balance`, `gift_receipt_conflict_members`, `gift_receipt_identity_conflicts`, `mail_policy`, `media_archive_bytes`, `media_archive_source`, `project_cash_spending`, `public_accountability_documents`, `public_business_profiles`, `released_accountability`, `reviewed_gift_revisions`, `reviewed_mail_content`, `safe_public_content`, `saved_report_conversion`, `website_photo_register`.
+`current_approved_work`, `current_business_metrics`, `current_communication_permission`, `current_display_exchange_rate`, `current_field_releases`, `current_field_service_counts`, `current_verified_expenditure`, `current_verified_gifts`, `currently_reviewed_mail`, `deliverable_email_outbox`, `donation_event_with_currency`, `donor_update_figures`, `editor_field_source_option`, `gift_available_balance`, `gift_receipt_conflict_members`, `gift_receipt_identity_conflicts`, `mail_policy`, `media_archive_bytes`, `media_archive_source`, `project_cash_spending`, `public_accountability_documents`, `public_business_profiles`, `public_impact_report`, `released_accountability`, `reviewed_gift_revisions`, `reviewed_mail_content`, `safe_public_content`, `saved_report_conversion`, `website_photo_register`.
 
 ## access_role
 
@@ -1830,6 +1830,42 @@ This catalog was read from a clean database through migration 107 (disposable da
 - `provider_identity_issuer_account_id_key` uses `UNIQUE (issuer, account_id)`.
 - `provider_identity_lock_anchor_check` uses `CHECK (lock_anchor)`.
 - `provider_identity_pkey` uses `PRIMARY KEY (issuer, subject)`.
+
+## public_impact_example
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `example_id` | `smallint` | No |  |
+| `pillar_code` | `text` | No |  |
+| `province_code` | `text` | No |  |
+| `title` | `text` | No |  |
+| `occurred_on` | `date` | No |  |
+| `service_count` | `integer` | Yes |  |
+| `employee_count` | `integer` | Yes |  |
+
+- `public_impact_example_check` uses `CHECK ((num_nonnulls(service_count, employee_count) = 1))`.
+- `public_impact_example_check1` uses `CHECK (((employee_count IS NULL) OR (pillar_code = 'JOB'::text)))`.
+- `public_impact_example_employee_count_check` uses `CHECK ((employee_count >= 0))`.
+- `public_impact_example_pillar_code_fkey` uses `FOREIGN KEY (pillar_code) REFERENCES pillar(pillar_code)`.
+- `public_impact_example_pkey` uses `PRIMARY KEY (example_id)`.
+- `public_impact_example_province_code_check` uses `CHECK ((province_code = ANY (ARRAY['SB-RB'::text, 'SB-MK'::text, 'SB-TE'::text, 'SB-ML'::text, 'SB-CT'::text, 'SB-GU'::text, 'SB-CE'::text, 'SB-WE'::text, 'SB-IS'::text, 'SB-CH'::text])))`.
+- `public_impact_example_service_count_check` uses `CHECK ((service_count >= 0))`.
+- `public_impact_example_title_check` uses `CHECK (((length(btrim(title)) >= 1) AND (length(btrim(title)) <= 100)))`.
+
+## public_program_history
+
+| Column | PostgreSQL type | Nullable | Generated value or default |
+| --- | --- | --- | --- |
+| `metric` | `text` | No |  |
+| `period_month` | `date` | No |  |
+| `amount` | `integer` | No |  |
+| `lower_bound` | `boolean` | No |  |
+| `source_label` | `text` | No |  |
+
+- `public_program_history_amount_check` uses `CHECK ((amount >= 0))`.
+- `public_program_history_period_month_check` uses `CHECK ((EXTRACT(day FROM period_month) = (1)::numeric))`.
+- `public_program_history_pkey` uses `PRIMARY KEY (metric, period_month)`.
+- `public_program_history_source_label_check` uses `CHECK ((btrim(source_label) <> ''::text))`.
 
 ## public_ticker_gift
 

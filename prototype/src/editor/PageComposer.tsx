@@ -54,9 +54,9 @@ export function EditableElement({id, as='span', field, keepDisplay, children, ki
     'data-element-selected': preview?.inspect && preview.element === id && preview.selected === section?.id ? true : undefined,
   }, content);
 }
-export function EditableText({field,children}:{field:'title'|'body';children:ReactNode}) {
+export function EditableText({field,children,original}:{field:'title'|'body';children:ReactNode;original?:string}) {
  const section=useContext(SectionContext);const value=section?.[field];
- return <span className="cms-text" data-edit-id={`field-${field}`} data-edit-field={field}>{value===undefined?children:value.split('\n').map((line,index)=><Fragment key={index}>{index>0&&<><br />{' '}</>}{line}</Fragment>)}</span>;
+ return <span className="cms-text" data-edit-id={`field-${field}`} data-edit-field={field}>{value===undefined||value===original?children:value.split('\n').map((line,index)=><Fragment key={index}>{index>0&&<><br />{' '}</>}{line}</Fragment>)}</span>;
 }
 export function EditableImage({fallback,eager=false,className='',children}:{fallback:string;eager?:boolean;className?:string;children?:ReactNode}) {
  const section=useContext(SectionContext);

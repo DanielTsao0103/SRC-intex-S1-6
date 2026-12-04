@@ -10,6 +10,7 @@ import { createStaffInvitation } from './staff-invitations.mjs';
 import { createStaffChallenge } from './cognito-in-app.mjs';
 import { registerEditor } from './editor.mjs';
 import { registerField } from './field.mjs';
+import { initializeNumbers } from './site-numbers.mjs';
 import { checkStaffSetup, createDatabase } from './database.mjs';
 import { configuredMail, readyMail } from './inquiry-mail.mjs';
 import { registerInquiries } from './inquiries.mjs';
@@ -121,6 +122,7 @@ async function refreshStaffSetup() {
 if (database && cognito) void refreshStaffSetup();
 app.get('/api/v1/setup-status', (_req, res) => res.set('Cache-Control', 'no-store').json({ status: setup.state, code: setup.code }));
 if (database) {
+  await initializeNumbers(database);
   const mail = await readyMail(database.query, configuredMail());
   const auth = createAuthRouter({ query: database.query, cognito,
     inviteStaff: cognito?.inApp ? createStaffInvitation({ config: cognito, query: database.query }) : null,

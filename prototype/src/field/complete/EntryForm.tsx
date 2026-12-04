@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CaptureFields } from '../CaptureFields';
 import { captureLocation, compressPhoto, MAX_PHOTOS } from '../capture';
 import { pillarNames, draftProblems, newPerson, type Draft, type Options, type Target } from './model';
@@ -146,6 +146,7 @@ export function EntryForm({
   draft,
   options,
   onChange,
+  onPhotoProcessing,
   onSave,
   onQueue,
   saving,
@@ -156,6 +157,7 @@ export function EntryForm({
   draft: Draft;
   options: Options;
   onChange: (next: Draft, automaticLocation?: boolean) => void;
+  onPhotoProcessing: (processing: boolean) => void;
   onSave: () => void;
   onQueue: () => Promise<void>;
   saving: boolean;
@@ -169,7 +171,16 @@ export function EntryForm({
   const locationRequest = useRef<AbortController | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [locationWarning, setLocationWarning] = useState('');
+  const mounted = useRef(false);
+  const handlingPhoto = useRef(false);
   const latest = useRef(draft);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (handlingPhoto.current) onPhotoProcessing(false);
+    };
+  }, []);
   latest.current = draft;
   useEffect(() => {
     if (draft.location.status === 'unresolved' && draft.location.reason === 'Not captured yet.')
@@ -185,7 +196,7 @@ export function EntryForm({
     setRetrying(false);
     setLocationWarning('');
     const location = await captureLocation(request.signal, () => setRetrying(true));
-    if (request.signal.aborted) return;
+    if (request.signal.aborted || !mounted.current) return;
     setFinding(false);
     setRetrying(false);
     if (location.status === 'unresolved' && latest.current.location.status === 'captured') {
@@ -195,21 +206,30 @@ export function EntryForm({
     onChange({ ...latest.current, location }, automatic);
   }
   async function photos(files: File[]) {
-    if (processing || !files.length) return;
+    if (handlingPhoto.current || !files.length) return;
     if (draft.photos.length + files.length > MAX_PHOTOS) {
       setPhotoError('Keep at most four photos per entry.');
       return;
     }
+    handlingPhoto.current = true;
+    onPhotoProcessing(true);
     setProcessing(true);
     setPhotoError('');
     try {
       const values = [];
-      for (const file of files) values.push(await compressPhoto(file));
-      onChange({ ...latest.current, photos: [...latest.current.photos, ...values], noPeople: false });
+      for (const file of files) {
+        if (!mounted.current) return;
+        values.push(await compressPhoto(file));
+      }
+      if (mounted.current) onChange({ ...latest.current, photos: [...latest.current.photos, ...values], noPeople: false });
     } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : 'Photo processing failed.');
+      if (mounted.current) setPhotoError(error instanceof Error ? error.message : 'Photo processing failed.');
     } finally {
-      setProcessing(false);
+      handlingPhoto.current = false;
+      if (mounted.current) {
+        onPhotoProcessing(false);
+        setProcessing(false);
+      }
     }
   }
   const number = (

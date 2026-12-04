@@ -31,7 +31,7 @@ function validate(body) {
   if (Object.values(payload).includes(null) || !payload.name || !payload.message || !places.has(payload.country) ||
       !isInquiryEmail(payload.email) || (!body.individual && !payload.organization)) return null;
   const gift = ['donor', 'funder'].includes(body.type);
-  if ((gift && payload.range !== 'discuss') ||
+  if ((gift && !['discuss', 'receipt'].includes(payload.range)) ||
       (body.type === 'university' && !payload.university)) return null;
   const choices = (values, allowed) => Array.isArray(values) && values.length > 0 &&
     values.length <= allowed.size && new Set(values).size === values.length && values.every(v => allowed.has(v));
@@ -294,7 +294,7 @@ async function detailItem(query, row, user) {
     FROM staff_auth.staff_account WHERE active AND role IN ('Admin','Editor') ORDER BY lower(display_name),id`)).rows;
   const { rows: messages } = await query(`SELECT kind,status FROM src_course.email_outbox
     WHERE inquiry_id=$1 AND kind IN ('acknowledgment','staff_notification') ORDER BY email_outbox_id`, [row.inquiry_id]);
-  const partnership = row.has_partnership ? await partnershipDetail(query, row.inquiry_id) : null;
+  const partnership = row.has_partnership ? await partnershipDetail(query, row.inquiry_id, user.role === 'Admin') : null;
   return { ...result, related, notes, contacts, owners, partnership, messages, ownerStaffId: row.owner_staff_id,
     hasOwner: row.owner_account_id !== null, responseRecordedAt: row.recorded_at,
     history: rows.map(entry => ({ actor: entry.actor ?? (entry.action === 'Partnership details received' ? 'Submitter' : 'Staff'), at: entry.at,
@@ -386,6 +386,9 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         ON CONFLICT (bucket,period_start) DO UPDATE SET hits=src_course.intake_window.hits+1
         WHERE src_course.intake_window.hits < 20 RETURNING hits`, [bucket]);
       if (!rate.rowCount) return { limited: true };
+      // Attribution expands the editor’s full publication and media eligibility query.
+      // Keep all visibility checks but avoid compiling that plan for a single submission.
+      await query('SET LOCAL jit = off');
       // Mentorship is a separate public route outside the page editor.
       const source = payload.source === '#/mentorship' || (payload.source.startsWith('#/') &&
         await isPublishedDestination(query, payload.source.slice(1))) ? payload.source : 'Direct entry';

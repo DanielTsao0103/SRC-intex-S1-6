@@ -1,5 +1,23 @@
 # Decision register
 
+## December 4 UTC · Release Field Settings
+
+**Confirmed decision.** Daniel authorized releasing #107 through the existing main workflow. Account, backup and offline preferences now sit under Settings. The previous review hold is closed. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
+
+## December 4 UTC · Field Settings
+
+**Daniel/team idea.** Keep occasional account actions out of daily navigation. **Assistant implementation.** Replace duplicate sign-out buttons with one connection-aware action in Settings. Keep recovery controls available when locked and manual delivery checks in the queue. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
+
+## December 3 donor receipt requests
+
+**Confirmed by Daniel.** Collect structured donor reports through inquiry follow-up, use AI for triage, apply U.S. guidance first and refer other jurisdictions to staff. Leave the issuer unverified. Daniel authorized a public PR, merge after checks and AWS release after independent QA.
+
+**Implementation choice.** [Private gift reports](handoffs/2026-12-03-donor-receipt-intake.md) use existing answer rows. Limit raw answers to Admin inquiry detail. Ask for an address only for postal delivery. Preserve separate payment verification, approval and receipt issuance.
+
+## December 4 UTC · Field merge
+
+**Confirmed decision.** Daniel authorized merging the reviewed Field changes to main. This supersedes pending merge notes for #96. Keep normal AWS release checks in place. See [release evidence](ai-work-log.md#2026-12-04t021632z-daniel-field-main-release).
+
 ## December 4 UTC · Distinguish preview credentials
 
 **Assistant implementation.** Label the local password fixture as test-only and link directly to live Field. Keep staff sign-in on the hosted site. The local preview must not suggest using real credentials.
@@ -1061,3 +1079,37 @@ Daniel requested a retry and a private handoff to Seth if the installer still re
 ## December 3 reply recovery
 
 **Implementation choice from live QA.** Keep the failed generation in history. Give staff a clearly labeled, editable local template if the provider exhausts its retries. Require verified answers and a separate Send. See [test and rollback](handoffs/2026-12-03-inquiry-email-plan.md#live-review-and-recovery).
+
+## December 3 university inquiry check
+
+**Verified source change.** Main commits `194ed30` and `044bffc` label the university proposals as ideas for discussion. Test the current labels, discussion-only disclaimer, five distinct proposal titles, filters and university inquiry handoff. Keep the team’s public copy unchanged.
+
+## December 3 confirmation timing
+
+**Implementation choice.** Keep the two-second capture assertion and all mail checks. The final mail read experiment left little timing margin. Move the transaction-local PostgreSQL optimization to the intake source-page check. Keep provider acceptance and inbox time separate in [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
+
+## December 3 field reliability and public evidence
+
+**Original client requirements.** The supplied project brief and the [authoritative PRD](INTEX_Team_1-06_PRD.html#requirements) require durable offline capture, resumed photo delivery, retained conflicts, independent review, dated public results and withdrawable consent.
+
+**Implementation for review.** Keep a late GPS or image result attached to its original editor. Interrupting online sign-out after the queue has paused still locks the local view. Idle delivery checks stop before network authentication when there is no pending work, and background delivery honors the saved account preference. A portable backup is checked against its original secret before the local profile or records are installed. Staff clear a separate public photo description. The current observation date and latest included reporting month accompany their corresponding public measures. A missing measurement gets an empty state. Historical figures retain their existing values and historical labels. [QA and release limits](handoffs/2026-12-03-daniel-field-requirements-qa.md).
+
+## December 3 direct Field review selection
+
+**Confirmed decision from Daniel, FLD06.** Selecting an entry opens it immediately. This supersedes the [separate Open entry action](#december-3-field-review-queue-organization) and the [focus change on every selection](#december-3-field-review-feedback). **Implementation choice.** Show the first result automatically, keep focus on the picker for keyboard browsing, and offer Previous and Next within the page. Keep unfinished text in memory by revision while this workspace stays mounted. Review decisions and public release still require explicit actions. [Evidence](ai-work-log.md#2026-12-04t021854z-daniel-direct-field-review) · Daniel approved [deployment after preview](ai-work-log.md#2026-12-04t023900z-daniel-field-review-release).
+
+## December 3, 2026 — Report-driven impact
+
+**Daniel request, PUB03/PUB04.** Back the map and current results with released field reports. **Implementation choice for review.** Keep six November facts dated in PostgreSQL. Count each service observation once, including repeat help, and use the latest reported month per business for employment. Use labeled examples only until the first public province release. Keep fictional rows out of operational reports and review history. See the [release handoff](handoffs/2026-12-03-report-impact.md).
+
+## December 3, 2026 — Accountability layout
+
+**Confirmed by Daniel.** Restore [Ivy’s December 2 design](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/4fd5ed278d49e036259567c7fae3c1ebd8ea1a36). This supersedes the map-first layout of `cdb7edb` and retains the report calculations. **Implementation choice.** The [connected dashboard](handoffs/2026-12-03-report-impact.md#accountability-layout) filters by available program and report type. Fictional project statuses stay out of public results.
+
+## December 3, 2026 — Current RDS release
+
+**Daniel confirmed** deployment against existing RDS. This supersedes migration 107 as a prerequisite for report-driven impact. **Implementation choice.** Use a versioned PostgreSQL policy for verified editorial facts. Keep reviewed services, monthly employees, dated historical evidence and ledger amounts separate. [Field sources and rollout](handoffs/2026-12-03-report-impact.md#current-rds-release).
+
+## December 3 — Field release authorization
+
+**Confirmed decision.** Daniel authorized deploying the tested Field fixes with Settings and immediate review selection retained. [Release evidence](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) supersedes the draft hold. Physical Android acceptance remains open.

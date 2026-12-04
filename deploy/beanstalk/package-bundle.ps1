@@ -61,6 +61,8 @@ try {
     }
     # Keep the compressed copy outside the static tree. The app negotiates the representation.
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, ($releasePage + '.br'), 'website.br')
+    $numbers = Join-Path $prototype 'src/data/siteNumbers.ts'
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $numbers, 'siteNumbers.ts')
     $questions = Join-Path $prototype 'src/data/partnershipFields.ts'
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $questions, 'partnershipFields.ts')
     foreach ($name in @('model.ts', 'elementLayout.ts', 'registryData.ts')) {
@@ -72,7 +74,7 @@ try {
         $source = if ($relative -eq 'index.html') { $releasePage } else { $file.FullName }
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $source, "dist/$relative")
     }
-    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs')) {
+    foreach ($feature in @('field-training.mjs', 'measurement-tickers.mjs', 'site-numbers.mjs')) {
         $file = Join-Path $PSScriptRoot $feature
         [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $file, $feature)
     }

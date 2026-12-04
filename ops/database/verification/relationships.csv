@@ -231,3 +231,4 @@ R229,public_ticker_gift_changed_by_fkey,public_ticker_gift,changed_by,account,ac
 R230,public_ticker_gift_donation_id_fkey,public_ticker_gift,donation_id,donation,donation_id,1,0..1
 R231,public_ticker_inquiry_month_published_by_fkey,public_ticker_inquiry_month,published_by,account,account_id,1,0..many
 R232,website_photo_practice_image_key_fkey,website_photo_practice,image_key,website_photo_source,image_key,1,0..1
+R233,public_impact_example_pillar_code_fkey,public_impact_example,pillar_code,pillar,pillar_code,1,0..many
