@@ -334,11 +334,18 @@ function EditorCanvas() {
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.editor-media summary')?.focus());
   }
   function chooseItems(section: string, items: ElementSelection[], stayOnCanvas = false) {
-    const [first, ...rest] = independent(items);
+    const [picked, ...rest] = independent(items);
+    // A section photo sits in a frame that can be moved; choosing the photo selects that frame so it can be dragged,
+    // and the framing controls still open for the picture itself.
+    let first = picked;
+    if (picked?.id === 'field-image') {
+      const frame = previewDocument()?.querySelector<HTMLElement>(`[data-section-id="${section}"] [data-edit-id="field-image"]`)?.parentElement?.closest<HTMLElement>('[data-edit-id]:not([data-edit-id="field-image"])');
+      if (frame?.dataset.editId?.startsWith('auto-')) first = { ...picked, id: frame.dataset.editId, kind: 'decoration' };
+    }
     setSelectedId(section);
     setElement(first ?? null);
     setAdditional(rest.map(item => item.id));
-    setPhotoId(first?.id === 'field-image' ? section : null);
+    setPhotoId(picked?.id === 'field-image' ? section : null);
     if (first && !stayOnCanvas && narrowCanvas()) setPanel('inspector');
   }
   function selectHeader(key: HeaderKey) {

@@ -238,7 +238,13 @@ export function elementRules(selector: string, layouts: ElementLayouts, image?: 
     ? `${selector}:is(a,button){display:flex!important}${selector}:not(a,button,h1,h2,h3,h4,p,li,div){display:block!important}`
     : '';
   const wash = image ? null : washFilter(selector, layouts);
+  // Centered text inside a width-capped wrapper (the intro deck) centers the wrapper too, so it matches at every size.
+  const at = selector.lastIndexOf(' [data-edit-id');
+  const centered = at > 0 && [layouts.desktop, layouts.tablet, layouts.mobile].some(style => style?.textAlign === 1)
+    ? `${selector.slice(0, at)} .story-deck:has(>${selector.slice(at + 1)}){margin-inline:auto!important}`
+    : '';
   return (
+    centered +
     (image ? backdropRules(selector, image, layouts) : '') +
     (wash ? `${selector}{filter:url(#${wash.id})!important}` : '') +
     place +

@@ -3636,3 +3636,8 @@ Daniel confirmed: “Yes, push and deploy it so all the trackers show data on th
 - Remaining: requested tracker release complete. Older editor tabs need one refresh; physical-device/client acceptance is separate.
 - Edge to edge on a box now also stretches the photo or media inside it to the full window width (before, only the empty box widened and the photo stayed inside the page margins). Verified on About: the story landscape photo spans 0 to 1280 at a 1280 window.
 - Edge to edge photos were still hidden behind the page margins because the section and the photo's frame clipped overflow. The section no longer clips (the page does, to avoid a sideways scrollbar), and a frame holding an edge-to-edge item shows its overflow. Verified in the demo editor on About: the photo is visible across the full 1280 px window with no horizontal scroll.
+
+## 2026-12-04 photo move fix and centered intro wrapper
+- Clicking a section photo selected only the picture, which has no move handle or offsets, so it could not be dragged. It now selects the photo's frame (movable) while the framing controls still open. Photos are untouched.
+- Centered text inside the width-capped intro wrapper now centers the wrapper too, so About matches at every window size.
+Co-Authored-By: Claude Sonnet 5.5
