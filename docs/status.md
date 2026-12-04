@@ -1356,3 +1356,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **Field release controls.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) now separates the release button from inputs and suggests the public province when the recorded GPS is sufficiently clear. [Local checks](ai-work-log.md#2026-12-04t044150z-daniel-release-spacing) passed. Hosted review remains pending.
 
 **December 4 UTC · Verified result.** A signed-in desktop tab still showed the earlier Field form. One normal online reload on Records restored **Enter a new name** beneath the single saved project. [Update instructions](field-app-guide.md#automatic-field-updates). Android upgrade remains unverified.
+
+## December 4 UTC — Field review inbox live
+
+**Verified on AWS.** [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) supersedes the pending deployment notes for the four tabs, automatic advancement, GPS suggestion and release spacing. All four live queues loaded. [Health, rollback and verification limits](ai-work-log.md#2026-12-04t045845z-daniel-field-inbox-live).

@@ -2990,3 +2990,11 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T04:51:07Z-daniel-field-stale-tab
 
 **Verified result.** Daniel reported the missing project or business update. Codex checked the signed-in desktop tab against the deployed form on main at ac20630. The empty form lacked Enter a new name. Returning to Records, reloading once online and opening New entry exposed the button before Pillar. School Fee Support remained the only saved choice. No storage clearing, submission, code change or release. [Guide](field-app-guide.md#automatic-field-updates) · [Status](status.md). Daniel reported Android offline reopening and local GPS/photo draft success. Android upgrade confirmation remains with Daniel.
+
+## 2026-12-04T04:58:45Z-daniel-field-inbox-live
+
+**Confirmed decision.** Daniel requested deployment of the [inbox](#2026-12-04t043300z-daniel-field-inbox) and [release controls](#2026-12-04t044150z-daniel-release-spacing). Codex merged [PR #117](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/117) to main at `ac20630` with an identical tree to tested head `f0c2355`. Handoff on `codex/field-inbox-release` updates [status](status.md) and [decisions](decisions.md).
+
+**Verified result.** [Run 47269316197](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47269316197) passed frontend, PostgreSQL, package and startup checks and deployed `gh-ac206307a6b370937caf73ca2c76135228f3bfd8-47269316197-1` to Elastic Beanstalk intex-web. Health recovered from Red to two consecutive Green readings with database and staff ready. No migration. Prior version `gh-cd9016d74610f7477f0763d515b88056958532d1-47267859157-1` is the rollback reference. Check later releases before reverting.
+
+**Live check.** The signed-in Pending queue opened its first entry and switched directly to entry 6. Approved, Needs correction and Published returned their empty states. No production decisions or publications. The release form and write paths were tested with synthetic data. No deployment blocker remains.
