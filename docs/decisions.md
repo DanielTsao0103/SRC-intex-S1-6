@@ -983,3 +983,7 @@ Size only images within the editor's header logo slot. Preserve the original asp
 ## December 3 inquiry confirmation and staff reply
 
 **Confirmed decision from Daniel.** Automatically acknowledge receipt and invite optional details. Triage both forms and prepare one current reply for staff to check in Email. Require separate approval, preview and Send to the original address. New answers supersede a pending approval. Preserve the privacy boundary and leave unverified details for staff. See the [workflow and release plan](handoffs/2026-12-03-inquiry-email-plan.md#two-emails-for-an-inquiry).
+
+## December 3 reply recovery
+
+**Implementation choice from live QA.** Keep the failed generation in history. Give staff a clearly labeled, editable local template if the provider exhausts its retries. Require verified answers and a separate Send. See [test and rollback](handoffs/2026-12-03-inquiry-email-plan.md#live-review-and-recovery).

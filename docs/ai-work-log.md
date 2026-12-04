@@ -2572,3 +2572,9 @@ Daniel Tsao asked Codex to separate the automatic receipt from a staff-sent repl
 ## 2026-12-04T01:44:35Z-daniel-major-gift-release
 
 Daniel Tsao asked Codex to simplify the donor journey and route gifts over US$10,000 to an inquiry. On `daniel/donor-flow-release-log` updated [status](status.md) and the [release handoff](handoffs/2026-12-03-zeffy-guest-donations.md#major-gift-inquiries) after [PR #98](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/98). The [combined deployment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47244498430) passed all checks after the earlier email fixture failure. Verified live links, headings and form order, then reloaded the [saved Trello card](https://trello.com/c/kBMZim3z). SR&C owns Zeffy activation. The site explains the rule and cannot enforce a provider-side cap.
+
+## 2026-12-04T01:48:15Z-daniel-inquiry-reply-recovery
+
+Daniel Tsao requested a reviewed second email. Codex verified [PR #100](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/100) on AWS and found that exhausted retries could remove an inquiry from staff view. On `daniel/inquiry-reply-recovery` updated the automatic worker, provider prompt, staff queue and AI review display, API projection and tests. [Status](status.md), [decision](decisions.md#december-3-reply-recovery) and [release evidence](handoffs/2026-12-03-inquiry-email-plan.md#live-review-and-recovery).
+
+**Verified result.** Gmail received one confirmation, SES accepted it in 290 ms, staff saw the initial AI draft, and the additional details changed triage. The new draft failed and no staff reply was sent. Local PostgreSQL tests verified immediate and restart recovery without another provider call. Typecheck and React tests passed, including the approval block. Codex will verify recovery after release. Daniel owns the live test review.

@@ -19,6 +19,40 @@ const sourceSql=`SELECT q.archived_at,r.inquiry_revision_id,r.inquiry_type_code,
   LEFT JOIN src_course.inquiry_partnership p ON p.inquiry_id=q.inquiry_id
   WHERE original.inquiry_revision_id=$1`;
 
+// A failed provider run stays in history. This separate local draft requires staff completion.
+function staffTemplate({ declaredType, signals, triage, partnership }) {
+  const topic = {
+    donor: 'giving to SR&C', funder: 'funding a project', university: 'a university project',
+    business: 'a business partnership', 'volunteer/mentor': 'volunteering with SR&C',
+    other: 'working with SR&C',
+  }[triage?.inquiryType ?? declaredType] ?? 'working with SR&C';
+  const prompts = [
+    signals.asksAboutRequirements && 'Explain the requirements and qualifications.',
+    signals.asksAboutCosts && 'Confirm costs or fees.',
+    signals.asksAboutTiming && 'Check the requested timing and explain the schedule.',
+    signals.asksAboutProcess && 'Explain how to get started.',
+    partnership?.choices.nextStep === 'Email me to arrange a call' && 'Suggest a time and contact for a call.',
+    'Answer any other questions and give one verified next step.',
+  ].filter(Boolean).map(text => '[' + text + ']');
+  return { subject: 'Your questions about ' + topic,
+    body: ['Hello,', 'Thank you for your interest in ' + topic + '.', ...prompts, 'The SR&C team'].join('\n\n') };
+}
+
+async function addTemplate(query, row, envelope, source) {
+  if (!source || source.archived_at || String(source.inquiry_revision_id) !== String(row.inquiry_revision_id)
+    || Boolean(source.participant_type) !== Boolean(envelope.withDetails)) return;
+  const ref = 'AI-AUTO-LOCAL-' + row.inquiry_revision_id + (envelope.withDetails ? '-details' : '') + '-v1';
+  const output = staffTemplate({ ...inquirySignals(source), triage: envelope.triage });
+  const draft = { state:'ready', withDetails:Boolean(envelope.withDetails), output, sources:[], costUsd:0, template:true };
+  await query(`INSERT INTO src_course.ai_run(run_ref,inquiry_revision_id,purpose,provider,model,prompt_version,
+      input_field_allowlist,output_text,status,created_at)
+    SELECT $1,$2,'reply_draft','manual','staff-template-v1',$3,'[]',$4,'draft',now()
+    WHERE NOT EXISTS(SELECT FROM src_course.ai_run a JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
+      JOIN src_course.inquiry q USING(inquiry_id) WHERE a.inquiry_revision_id=$2 AND a.purpose='reply_draft'
+      AND a.status<>'failed' AND ${currentInputs})
+    ON CONFLICT(run_ref) DO NOTHING`, [ref,row.inquiry_revision_id,AI_PROMPT_VERSION,JSON.stringify(draft)]);
+}
+
 // The pending ai_run is the durable work record, committed with the inquiry.
 // No new tables, credentials, personal-data copies or provider calls in intake.
 export function createAiIntake(db,{provider,enabled=false,draftReplies=true,startAt=null,monthlyLimit=300,pollMs=5000,leaseMs=120000,maxAttempts=3}={}) {
@@ -36,6 +70,28 @@ export function createAiIntake(db,{provider,enabled=false,draftReplies=true,star
       VALUES($1,$2,$8,$3,$4,$5,$6,$7,'draft',now()) ON CONFLICT(run_ref) DO NOTHING`,
       [ref,inquiryRevisionId,provider.provider,provider.model,AI_PROMPT_VERSION,
         JSON.stringify(['declaredType','declaredPillars','supportTypes','signals','partnership',...(triage?['triage']:[])]),JSON.stringify(envelope),purpose]);
+  }
+  // A rolling release can leave a terminal failure on the previous worker.
+  // Recover only current, unhandled runs from the two-form workflow once at startup.
+  let checkedFailures=false;
+  async function recoverFailed() {
+    await tx(async query=>{
+      const {rows}=await query(`SELECT a.* FROM src_course.ai_run a
+        JOIN src_course.inquiry_revision r USING(inquiry_revision_id)
+        JOIN src_course.inquiry q USING(inquiry_id)
+        WHERE a.status='failed' AND a.run_ref LIKE 'AI-AUTO-%' AND a.prompt_version=$1
+          AND q.archived_at IS NULL AND ${currentInputs}
+          AND a.output_text::jsonb->>'error'<>'source_changed'
+          AND NOT EXISTS(SELECT FROM src_course.ai_run newer WHERE newer.inquiry_revision_id=a.inquiry_revision_id
+            AND newer.ai_run_id>a.ai_run_id AND newer.purpose IN ('triage','reply_draft'))
+          AND NOT EXISTS(SELECT FROM src_course.email_outbox o WHERE o.inquiry_id=q.inquiry_id AND o.kind='approved_reply')`,
+        [AI_PROMPT_VERSION]);
+      for(const row of rows) {
+        const {rows:[source]}=await query(sourceSql,[row.inquiry_revision_id]);
+        await addTemplate(query,row,JSON.parse(row.output_text),source);
+      }
+    });
+    checkedFailures=true;
   }
   async function claim() {
     return tx(async query=>{
@@ -55,6 +111,7 @@ export function createAiIntake(db,{provider,enabled=false,draftReplies=true,star
         envelope.state='failed';envelope.error=sourceChanged?'source_changed':'automatic_attempt_limit';
         job.leaseToken=null;job.leaseUntil=null;
         await query(`UPDATE src_course.ai_run SET status='failed',output_text=$2,row_version=row_version+1 WHERE ai_run_id=$1`,[row.ai_run_id,JSON.stringify(envelope)]);
+        if(!sourceChanged && draftReplies)await addTemplate(query,row,envelope,source);
         return null;
       }
       const budget=await readAiBudget(query);
@@ -74,6 +131,7 @@ export function createAiIntake(db,{provider,enabled=false,draftReplies=true,star
   }
   async function processOne() {
     if(!enabled||!provider.configured)return false;
+    if(draftReplies && !checkedFailures)await recoverFailed();
     // During a rolling release an old instance may accept a form without the
     // new hook. Recover only revisions received after the explicit cutover.
     if(cutover)await tx(async query=>{
@@ -115,6 +173,7 @@ export function createAiIntake(db,{provider,enabled=false,draftReplies=true,star
         error:changed?'source_changed':error,automation:job};
       await query(`UPDATE src_course.ai_run SET output_text=$2,status=$3,model=$4,provider=$5,row_version=row_version+1 WHERE ai_run_id=$1`,
         [current.ai_run_id,JSON.stringify(next),usable||retry?'draft':'failed',result.model??current.model,result.provider??current.provider]);
+      if(draftReplies && !changed && !usable && !retry)await addTemplate(query,current,next,source);
       // Commit the draft job with triage, never with an outbound mail job.
       if (usable && draftReplies && current.purpose==='triage') {
         const { inquiryType, pillar, likelyValue, potentialSpam } = result.output;
