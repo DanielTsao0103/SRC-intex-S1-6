@@ -22,6 +22,14 @@ The original draft appeared in Email, with approval blocked for missing facts. N
 
 **Implementation choice.** On exhausted generation, retain the failure and add a separate local template for the current inputs, using triage when available. A reviewer must replace all bracketed prompts and verify every answer. On startup recover unhandled failures from the two-form workflow only. No resending, approval or historical outreach. A closed queue refreshes while visible and an open editor keeps its edits. No additional AWS configuration or migration. For rollback to `046badb`, check failed runs in inquiry history manually. Staff retain responsibility for QA and Send.
 
+## Receipt timing check
+
+The two-second target covers handoff for a new valid inquiry. Inbox delivery also depends on the recipient’s provider. The production measurement above is one result. In a [passing PostgreSQL 18 job](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247122332), the six local capture times ranged from 1,245 to 1,439 ms. Two main jobs including [the first recovery release attempt](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47247539474/attempts/1) exceeded the deadline.
+
+**Investigation.** Disabling compilation on the final mail read alone left [hosted capture times](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248251239) at 1,898 to 1,983 ms. Removed that change. The intake path checks the published source page against the editor’s full media and visibility query before committing the inquiry.
+
+**Implementation choice.** Disable PostgreSQL just-in-time compilation in the new inquiry transaction before that lookup. Keep the full mail policy, consent, source and recipient checks and the same test deadline. Report both intake and capture times. Local PostgreSQL 16 has no compiler, so use the hosted test to evaluate the change. No schema migration or change to the database server. Revert the transaction setting independently if needed.
+
 ## Production email activation
 
 **December 3 Mountain time, December 4 UTC.** Daniel authorized production access and agreed to monitor bounce and complaint alerts. This supersedes the pending verification and sandbox status below. SES in us-west-1 reported successful domain signing, granted transactional production access and enabled sending. The service accepted a simulator delivery and a separate direct delivery test. Gmail showed the direct message in the inbox with SPF and DKIM passing. The direct SES API call took 606 ms. This measures only the API call.
@@ -192,3 +200,7 @@ Daniel and SR&C need to confirm a domain they control, the monitored reply addre
 At the published base rate of $0.10 per 1,000 outbound messages, 1,000 inquiries with two messages each cost about **$0.20** for sending before credits, attachments, other services or optional features. Resend is a fallback if SES approval delays launch. Its free tier allows 100 emails per day, or 50 inquiry pairs if nothing else uses the allowance. [SES pricing](https://aws.amazon.com/ses/pricing/) · [Resend pricing](https://resend.com/pricing)
 
 **Acceptance check.** Submit synthetic examples for every type, retry a dropped response and send two distinct inquiries from the same address. Verify one email pair per inquiry, a working reply address, accessible mobile form, correct staff history and no cross-linking. Check expired and reused links, an offline mail provider, suppressed delivery and disabled AI. Verify actual receipt separately from provider acceptance before launch.
+
+### Hosted timing comparison
+
+**Verified result.** On the [revised PostgreSQL 18 run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248966613), the six requests completed in 17–37 ms and confirmation capture took 24–54 ms after moving the transaction-local setting to intake. These are synthetic measurements without SES transit. The two-second test remained unchanged.

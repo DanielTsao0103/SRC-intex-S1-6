@@ -2688,8 +2688,18 @@ The [merge run](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47
 
 **Verified results.** Build and diff checks, employee browser flow, queue, GPS, staff session, native ten-photo and quality tests passed. Simulated slow 3G Field load was 142,451 bytes and 2.376 seconds to the username field. Six Lighthouse accessibility scores were 100. Native Chrome reloaded ten photos offline and the separate reviewer found all ten delivered IDs despite interrupted responses. The admin test used a synthetic provider label after fixture MFA. The ten-photo run preceded final feedback wording and warning cleanup, which passed repeat browser and quality tests. Human, physical Android, browser restart, manual accessibility and hosted acceptance remain with the team. No AWS deployment or database migration.
 
+## 2026-12-04T02:00:39Z-daniel-inquiry-mail-latency
+
+Daniel requested immediate confirmation. Codex investigated two slow main checks on `daniel/inquiry-mail-latency` after [PR #102](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/102). Changed only the last eligibility transaction in `deploy/beanstalk/inquiry-mail.mjs` to skip query compilation. [Decision](decisions.md#december-3-confirmation-timing), [status](status.md) and [timing evidence](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
+
+**Verified locally.** Restricted PostgreSQL CRUD, all six inquiry paths and 15 AI tests passed. The fixture lacks JIT. Codex will compare the hosted checks and verify the live release. No change to test limits, permissions, approved text or schema.
+
 ## 2026-12-04T02:04:05Z-daniel-field-preview-access
 
 **Verified result.** Daniel asked why admin credentials failed on Field. Codex confirmed the localhost preview uses fixture-login and the hosted site uses Cognito. Live Field verified the existing browser staff session, then requested opening or creating an offline workspace. No password was entered or changed and no workspace was created.
 
 **Assistant implementation.** On `codex/field-navigation`, [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96), SecurityPanel now labels local test-only sign-in and links to live Field. Build, field-login-browser and field-staff-session-checks passed. [Status](status.md) and [decision](decisions.md). Release remains pending review. No AWS changes.
+
+## 2026-12-04T02:05:42Z-daniel-inquiry-intake-timing
+
+**Verified investigation.** On `daniel/inquiry-mail-latency` Codex measured 1,898–1,983 ms on the [first hosted experiment](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47248251239). Restored the original mail policy read. In `inquiries.mjs` apply the setting before the full editor publication lookup. In `crud.integration.test.mjs` log intake and capture timings separately. Recheck all six against Daniel’s unchanged two-second target. [Decision](decisions.md#december-3-confirmation-timing) and [handoff](handoffs/2026-12-03-inquiry-email-plan.md#receipt-timing-check).
