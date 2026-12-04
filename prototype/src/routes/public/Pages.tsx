@@ -96,8 +96,8 @@ export function StaticPage({ path }: { path: string }) {
   if (pillar) return <PillarPage slug={pillar.slug} name={pillar.name}/>;
   // Solomon Islands page is hidden for now (archived); route falls through to not found.
   if (path === '/university-project-board') return <article className="story-page">
-    <Lead id="university-heading" kicker="For universities" title="How would your team solve this?">
-      <EditableElement id="university-intro" as="p">Explore five fictional problems inspired by the kinds of questions SR&amp;C works on. We’re collecting ideas from university teams. These examples are for discussion only.</EditableElement>
+    <Lead id="university-heading" kicker="For universities" title="What would you propose?">
+      <EditableElement id="university-intro" as="p">Here are five starting points for proposals, inspired by the kinds of work SR&amp;C does. Use them to spark an idea of your own. These examples are for discussion only.</EditableElement>
     </Lead>
     <UniversityBoard />
     <Facts tint="blue" title="What would you try first?" editId="university-expectations" items={[
