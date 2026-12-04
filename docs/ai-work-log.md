@@ -3525,6 +3525,15 @@ Verification/publication follow-up: all31 frontend suites, connected shipping bu
 
 CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deployment skipped for the PR. Preserved the later main27b235a section-blue editor swatch. This dated record is inserted before existing undated editor-tail sections so subsequent teammate append-only notes do not conflict. Removing this task block exactly recovers the latest main work log, byte-for-byte. Application release evidence follows here.
 
+
+## 2026-12-04T17:05:53Z-drew-iphone-photo-release-blocker
+
+**Requester/owner:** Drew; **tool:** Codex; source PR145/merged333ed20, context receipt on refreshed main a5a183e. **Verified source result:** all four final PR and merged-source CI jobs passed; local31 frontend suites, native WebKit/Chromium JPEG validation/pixel preservation, queue/vault, shipping assembly and499,421-byte worker checks pass. Source fix strips encoder-added forbidden metadata before save/hash/queue; no server/privacy/queue/admin/schema change.
+
+**Verified release limitation:** merged run47382100660 is green but freshness skipped all AWS upload/verification steps after newer photo-library commit a5a183e. Superseding run47382275245 fails two editor photo-permission/inventory assertions (shipped inventory mismatch;52 vs20 register count). Public readiness200 and live Field HTML hash/436,312bytes prove the old code is still served; no sanitization signature. [Full receipt and exact jobs](handoffs/2026-12-04-drew-iphone-photo-metadata.md#final-source-and-live-release-receipt--december4170553-utc), [JSON](verification/2026-12-04-field/iphone-photo-release.json), [status](status.md), [decision](decisions.md).
+
+No failing check waived, permission invented, teammate source reverted, freshness guard bypassed, live SQL/data/config changed or rollback performed. Old blocked snapshots/storage remain intact. This is a context-only release finding after implementation merged; publish on main via the shared-brain fast path. Next owner: photo-library change owner/release operator fixes registration/provenance/fixture checks and reruns deployment; Drew then tests a fresh fictional photo on iPhone and Admin readback. Fix is merged/pushed, not deployed or physically accepted. Earlier CloudShell repair stays paused.
+
 ## ivy-editor-shape-fit-wash
 - Added Shape presets (Square, Rounded, Arch, Pill, Circle, Original), Fit (In the page / Edge to edge) and a transparent color wash for photos to the website editor. Available for any element, and for hand-registered photos next to the framing panel. Photos use object-fit cover so they no longer stretch. Deleted auto elements now fully disappear in the editor.
 - Verified in the demo editor on About: arch card to Square and back, hero photo edge to edge (full viewport width) with a navy wash. Not verified on the hosted editor or real devices.
@@ -3538,6 +3547,8 @@ CI receipt: source1701c7f passed all four GitHub jobs in run47380993759; deploym
 ## ivy-editor-all-sr-c-photos
 - Added the remaining 32 photos from "Solomon Rises materials to share with students" to the editor image library (credit "Photo courtesy of SR&C", resized WebP in prototype/public/images). Their hashes were added to the blanket-permission list in deploy/beanstalk/photo-reviews.mjs, the same way as the earlier SR&C photos, per Ivy's statement that all of these are approved. Nine photos already in the library were skipped.
 - Verified in the demo editor: 47 photos in the Add picker, none broken. Not verified against the real database or hosted editor.
+- Fix for the failed deploy of ivy-editor-all-sr-c-photos: the repo's photo register and integration test only knew the original photos. Added migration 109_additional_sr_c_photos.sql (32 rows, basis pending, same as the earlier ZIP photos), regenerated create.sql, listed the new files in credits.txt under the SR&C heading, and updated the test counts (11 to 43 pending, 20 to 52 in the queue). The production database operator applies migration 109 separately. Hosted editor availability uses the code's file-hash list, not these rows.
+
 
 
 ## 2026-12-04T16:56:00Z-daniel-mobile-static-hero-logo

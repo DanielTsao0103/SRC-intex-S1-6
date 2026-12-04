@@ -1321,6 +1321,10 @@ Confirmed Daniel request: another QA pass and cleaner lines. The [complete ERD](
 
 **Confirmed request — Drew:** fix failing iPhone photo delivery without disrupting existing logic. **Verified result:** screenshot150,043/150,043 uploaded bytes + `photo_metadata_not_allowed`; real WebKit encoder reproduces EXIF rejected by the existing server, while Chrome's comparable output passes. **Implementation choice:** strip the three already-forbidden metadata segment types from newly encoded client JPEGs before save/hash/queue; preserve compressed scan/color data,250KB/1280px bounds, immutable deliveries, server privacy enforcement and Admin review. No schema/dependency/queue change or extra conversion service. Existing rejected snapshots remain unchanged and need separate recovery/new test attachment after release. [Evidence/runbook](handoffs/2026-12-04-drew-iphone-photo-metadata.md). Local code preparation does not resume the earlier paused AWS actions or establish physical-iPhone/live acceptance.
 
+## December4 — Do not equate the green photo-fix workflow with deployment
+
+**Verified result:** PR145 merged333ed20 and its four merged-source test jobs passed, but the deployment job's freshness guard skipped AWS steps after newer photo-library source superseded it. That source a5a183e fails two required editor photo-permission/inventory tests, and public readback confirms the live field HTML still lacks the fix. Retain all guards, original queued evidence and teammate work; library owner/release operator resolves the separate issue and reruns the normal pipeline. No approval/provenance or stale-release bypass. [Exact receipts/blocker](handoffs/2026-12-04-drew-iphone-photo-metadata.md#final-source-and-live-release-receipt--december4170553-utc). No actual deployment/rollback of the fix is claimed.
+
 
 ## Mobile static Home logo
 
