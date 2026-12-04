@@ -3060,3 +3060,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 
 **Next.** Run PR gates on the synchronized source, merge the reviewed fix, follow the existing serialized AWS workflow, verify the live regression in Chromium/WebKit and record deployment and rollback labels. No deployment success is claimed by this authorization entry. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
 
+
+
+## 2026-12-04T05:48:00Z-daniel-kpi-sample-charts
+
+**Daniel Tsao · OpenAI Codex · daniel/kpi-sample-charts.** Confirmed request: dummy database figures for populated KPI charts, actual/projected funding as a line chart, dollar net burn, runway in months and removal of estimate-entry fields. Started from fresh main `a989ab2`; the prior staff-save branch and PR remain separate.
+
+**Implemented locally.** Private unpublished PostgreSQL sample document, idempotent startup initializer, protected sample endpoint, populated sample inquiry charts without operational drill links, responsive funding line chart with keyboard/table access, and derived burn/runway without manual inputs. Updated KPI and inquiry browser checks and added a persistent-source PostgreSQL regression. [Status](status.md), [decision](decisions.md#december-3--database-backed-kpi-demonstration), [contract](backend/api-contract.md#december-3-kpi-demonstration-snapshot) and [handoff](handoffs/2026-12-03-kpi-sample-charts.md).
+
+**Verified results.** TypeScript, 31 frontend suites on the final patch, all 13 CRUD checks on a fresh disposable PostgreSQL 18 database, and Chromium at 1440/390/320 CSS pixels. The database test changed a saved amount and read it back through the API, verified repeated initialization preserved it and checked that sample storage changed no operational financial/inquiry counts or publications. Final responsive frontend/browser rerun passed. No schema migration, production data access, outgoing message or AWS operation.
+
+**Remaining.** Review and deployment plus hosted/human acceptance. The earlier private-card approval block still prevents Trello sync; no retry or mutation, exact pending update in the handoff. Daniel/team owns review and live acceptance.

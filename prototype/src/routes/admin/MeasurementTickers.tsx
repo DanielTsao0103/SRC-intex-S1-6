@@ -1,160 +1,122 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTickerSnapshot } from '../../data/measurementTickers';
+import type { InquirySummary } from '../../data/inquiryApi';
+import { InquiryCharts } from './InquiryCharts';
 import { PublicTickerPublication } from './PublicTickerPublication';
 
-type MonthlyReceipt = { currency: string; month: string; grossAmount: string };
-type TickerData = {
-  asOf: string;
-  donations: { currency: string; grossAmount: string; adjustedAmount: string }[];
-  monthly?: MonthlyReceipt[];
-  planning?: { currency: string; projectedFunding: string | null; monthlyCosts: string | null }[];
+export type MonthlyFunding = { currency: string; month: string; grossAmount: string; projectedAmount: string };
+export type KpiSnapshot = {
+  asOf: string; sample: true; inquirySummary: InquirySummary;
+  monthly: MonthlyFunding[];
+  planning: { currency: string; projectedFunding: string; monthlyCosts: string; reliableIncome: string; unrestrictedCash: string }[];
 };
 
-const fields = {
-  forecast: 'Next month’s funding',
-  costs: 'Monthly expenses',
-  income: 'Reliable monthly income',
-  cash: 'Unrestricted cash on hand',
-};
-type Scenario = Partial<Record<keyof typeof fields, string>>;
-
-// Keep exact decimal strings for actuals. Do scenario arithmetic in integer cents.
-function amount(value: string) {
-  const [whole, fraction = '00'] = value.split('.');
-  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${fraction.padEnd(2, '0')}`;
-}
-
-function cents(value?: string | null) {
+/** Calculate display totals in cents so decimal dollars do not accumulate rounding errors. */
+function cents(value?: string | null): number | null {
   if (!value || !/^\d+(?:\.\d{0,2})?$/.test(value)) return null;
   const [whole, fraction = ''] = value.split('.');
   const result = Number(whole + fraction.padEnd(2, '0'));
   return Number.isSafeInteger(result) ? result : null;
 }
-
-function decimal(value: number) {
-  return Math.floor(value / 100) + '.' + String(value % 100).padStart(2, '0');
-}
-
 const monthLabel = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const reportingDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Pacific/Guadalcanal' });
+const money = (value: number | null, currency: string) => value === null ? '—' :
+  new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value / 100);
 
-function FundingHistory({ months, currency, next, forecast }: {
-  months: MonthlyReceipt[]; currency: string; next: string; forecast: number | null;
-}) {
-  const bars = months.map(item => ({
-    label: monthLabel.format(new Date(item.month + '-01T00:00:00Z')),
-    value: item.grossAmount, projected: false,
-  }));
-  if (forecast !== null) bars.push({ label: next, value: decimal(forecast), projected: true });
-  const peak = Math.max(0, ...bars.map(item => Number(item.value)));
-  return <figure>
-    <figcaption>Monthly gross funding ({currency}){forecast !== null && ' · striped bar shows the projection'}</figcaption>
-    <ol>
-      {bars.map(item => <li key={item.label} className={item.projected ? 'kpi-projected' : undefined}>
-        <span>{item.label}{item.projected && <span className="visually-hidden"> projected</span>}</span>
-        <i aria-hidden="true"><i style={{ '--amount': peak ? `${Number(item.value) / peak * 100}%` : '0%' } as CSSProperties} /></i>
-        <strong>{amount(item.value)}</strong>
-      </li>)}
-    </ol>
+/** Compare actual and projected funding over identical database reporting months. */
+function FundingHistory({ months, currency }: { months: MonthlyFunding[]; currency: string }) {
+  const id = useId();
+  const figure = useRef<HTMLElement>(null);
+  const [width,setWidth] = useState(740);
+  useEffect(()=>{
+    if (!figure.current || typeof ResizeObserver==='undefined') return;
+    const observer=new ResizeObserver(([entry])=>setWidth(Math.max(260,Math.round(entry.contentRect.width))));
+    observer.observe(figure.current);
+    return ()=>observer.disconnect();
+  },[months.length]);
+  const [focused, setFocused] = useState<number | null>(null);
+  if (!months.length) return <p>Funding history is unavailable.</p>;
+  const actual = months.map(item => cents(item.grossAmount));
+  const projected = months.map(item => cents(item.projectedAmount));
+  const valid = [...actual, ...projected].every(value => value !== null);
+  if (!valid) return <p role="status">Funding history is unavailable. Retry loading the database figures.</p>;
+  const maximum = Math.max(100, ...[...actual, ...projected].map(value => value ?? 0));
+  const ceiling = Math.ceil(maximum / 400_000) * 400_000;
+  const x = (index: number) => 64 + index * (width-116) / Math.max(1, months.length - 1);
+  const y = (value: number | null) => 210 - (value ?? 0) / ceiling * 180;
+  const path = (values: (number | null)[]) => values.map((value,index) => `${index ? 'L' : 'M'}${x(index)} ${y(value)}`).join(' ');
+  const labels = months.map(item => monthLabel.format(new Date(item.month + '-01T00:00:00Z')));
+  const selected = focused ?? months.length - 1;
+  return <figure ref={figure} className="kpi-funding-history" aria-labelledby={`${id}-title`}>
+    <figcaption id={`${id}-title`}>Actual and projected funding <span>({currency})</span></figcaption>
+    <div className="kpi-funding-values">
+      <div><span><i className="kpi-key-actual" />Actual funding</span><strong>{money(actual[selected],currency)}</strong></div>
+      <div><span><i className="kpi-key-forecast" />Projected funding</span><strong>{money(projected[selected],currency)}</strong></div>
+      <p>{labels[selected]}</p>
+    </div>
+    <svg className="kpi-funding-line-chart" viewBox={`0 0 ${width} 255`} role="img" aria-labelledby={`${id}-title ${id}-description`}>
+      <desc id={`${id}-description`}>Fictional monthly funding in {currency}. Blue is actual funding and the dashed green line is projected funding. The data table lists every amount.</desc>
+      {[0,1,2,3,4].map(tick => <g key={tick}>
+        <line x1="64" x2={width-40} y1={y(ceiling * tick / 4)} y2={y(ceiling * tick / 4)} className="kpi-grid-line" />
+        <text x="54" y={y(ceiling * tick / 4)+5} textAnchor="end" className="kpi-axis-text">{money(ceiling * tick / 4,currency)}</text>
+      </g>)}
+      <path d={path(actual)} className="kpi-actual-line" />
+      <path d={path(projected)} className="kpi-projection-line" />
+      {months.map((item,index) => <g key={item.month}>
+        <circle cx={x(index)} cy={y(actual[index])} r={selected===index ? 5 : 3} fill="#285dc7" />
+        <circle cx={x(index)} cy={y(projected[index])} r={selected===index ? 5 : 3} fill="#087970" />
+        <text x={x(index)} y="242" textAnchor="middle" className="kpi-axis-text">{labels[index].split(' ')[0]}</text>
+      </g>)}
+    </svg>
+    <div className="kpi-funding-months" role="group" aria-label="Inspect monthly funding">
+      {months.map((item,index) => <button type="button" key={item.month} aria-label={labels[index]}
+        aria-pressed={selected===index} onClick={()=>setFocused(index)}>{labels[index].split(' ')[0]}</button>)}
+    </div>
+    <p className="kpi-funding-reading" aria-live="polite">{labels[selected]} · actual {money(actual[selected],currency)} · projected {money(projected[selected],currency)}</p>
+    <details className="kpi-data-table"><summary>View funding data table</summary><div className="kpi-table-scroll"><table>
+      <caption>Sample monthly funding in {currency}</caption><thead><tr><th scope="col">Month</th><th scope="col">Actual funding</th><th scope="col">Projected funding</th></tr></thead>
+      <tbody>{months.map((item,index)=><tr key={item.month}><th scope="row">{labels[index]}</th><td>{money(actual[index],currency)}</td><td>{money(projected[index],currency)}</td></tr>)}</tbody>
+    </table></div></details>
   </figure>;
 }
 
-/** Scenario inputs stay in memory and never alter verified totals or public figures. */
-export function FinancialOverview({ data, demo = false }: { data?: TickerData; demo?: boolean }) {
-  const [selected, setSelected] = useState('');
-  const [scenarios, setScenarios] = useState<Record<string, Scenario>>({});
-  const currencies = [...new Set([
-    ...(data?.donations ?? []).map(item => item.currency),
-    ...(data?.planning ?? []).map(item => item.currency), 'USD', 'SBD',
-  ])];
-  const currency = selected || currencies[0];
-  const scenario = scenarios[currency] ?? {};
-  const row = data?.donations.find(item => item.currency === currency);
-  const baseline = data?.planning?.find(item => item.currency === currency);
-  const months = data?.monthly?.filter(item => item.currency === currency) ?? [];
-  const [year, month] = reportingDate.format(data ? new Date(data.asOf) : new Date()).split('-').map(Number);
-  const current = new Date(Date.UTC(year, month - 1, 1));
-  const next = monthLabel.format(new Date(Date.UTC(year, month, 1)));
-  const actual = months.find(item => item.month === current.toISOString().slice(0, 7));
-  const defaults = {
-    forecast: baseline?.projectedFunding ?? '', costs: baseline?.monthlyCosts ?? '',
-    income: '0', cash: '',
-  };
-  const forecast = cents(scenario.forecast || defaults.forecast);
-  const costs = cents(scenario.costs || defaults.costs);
-  // Gross donations can be restricted or one-time. Only count dependable net support here.
-  const income = cents(scenario.income || defaults.income);
-  const cash = cents(scenario.cash);
-  const burn = costs !== null && income !== null ? costs - income : null;
-  const runway = burn === null ? '—' : burn <= 0 ? 'No net burn' : cash === null ? '—'
-    : cash > 0 && cash / burn < 0.1 ? '< 0.1 months' : `${(cash / burn).toLocaleString('en-US', { maximumFractionDigits: 1 })} months`;
-  const money = (value: number | null) => value === null ? '—' : `${currency} ${amount(decimal(value))}`;
-  const metrics = [
-    { label: 'Actual funding', value: actual ? `${currency} ${amount(actual.grossAmount)}` : '—',
-      note: actual ? `${monthLabel.format(current)} to date · verified gross` : !data ? 'No live data' : row ? 'Monthly history unavailable' : 'No verified receipts' },
-    { label: 'Projected funding', value: money(forecast),
-      note: forecast === null ? 'Enter next month’s estimate' : `${next} · ${scenario.forecast ? 'your estimate' : '3-month average'}` },
-    { label: 'Estimated net burn', value: money(burn === null ? null : Math.max(0, burn)),
-      note: burn === null ? 'Enter monthly expenses' : burn < 0 ? `${money(-burn)} monthly surplus` : 'Monthly expenses less reliable income' },
-    { label: 'Estimated runway', value: runway,
-      note: burn === null ? 'Needs a burn estimate' : burn <= 0 ? 'Income covers monthly expenses' : cash === null ? 'Enter unrestricted cash' : 'At the estimated monthly burn' },
-  ];
-
+/** All inputs come from the saved database snapshot; there are no editable estimates. */
+export function FinancialOverview({ data, demo = false }: { data?: KpiSnapshot; demo?: boolean }) {
+  const [selected,setSelected] = useState('');
+  const currencies = [...new Set(data?.planning.map(item=>item.currency) ?? [])];
+  const currency = currencies.includes(selected) ? selected : currencies[0] ?? 'USD';
+  const baseline = data?.planning.find(item=>item.currency===currency);
+  const months = data?.monthly.filter(item=>item.currency===currency).sort((a,b)=>a.month.localeCompare(b.month)) ?? [];
+  const costs = cents(baseline?.monthlyCosts), income = cents(baseline?.reliableIncome), cash = cents(baseline?.unrestrictedCash);
+  const burn = costs !== null && income !== null ? costs-income : null;
+  const runway = burn === null || cash === null ? '—' : burn <= 0 ? 'No net burn' :
+    `${(cash/burn).toLocaleString('en-US',{maximumFractionDigits:1})} months`;
   return <>
     <h2 id="measurement-tickers-title">Funding &amp; runway</h2>
-    <div className="kpi-currencies" role="group" aria-label="Donation currency">
-      {currencies.map(code => <button type="button" key={code}
-        aria-pressed={code === currency} onClick={() => setSelected(code)}>{code}</button>)}
-    </div>
-    {demo && <p>Practice mode · no live financial records.</p>}
-    <dl className="kpi-financials" aria-live="polite">
-      {metrics.map(metric => <div key={metric.label}>
-        <dt>{metric.label}</dt><dd>{metric.value}</dd><dd>{metric.note}</dd>
-      </div>)}
-    </dl>
-    {row && <div className="kpi-receipts">
-      <dl>
-        <dt>Gross receipts · all time</dt>
-        <dd>{currency} {amount(row.grossAmount)}</dd>
-        <dt>After fees and adjustments · all time</dt>
-        <dd>{currency} {amount(row.adjustedAmount)}</dd>
-      </dl>
-      {months.length > 0 && <FundingHistory months={months} currency={currency} forecast={forecast} next={next} />}
+    {currencies.length > 1 && <div className="kpi-currencies" role="group" aria-label="Funding currency">
+      {currencies.map(code=><button key={code} type="button" aria-pressed={code===currency} onClick={()=>setSelected(code)}>{code}</button>)}
     </div>}
-    <section className="kpi-assumptions" aria-label="Planning assumptions">
-      <div>
-        <h3>Estimate inputs ({currency})</h3>
-        <button className="button-secondary" type="button" disabled={!Object.values(scenario).some(Boolean)}
-          onClick={() => setScenarios({ ...scenarios, [currency]: {} })}>Reset estimates</button>
-      </div>
-      <p>Funding and expenses default to the last three full months’ average when available. Changes apply only to this view.</p>
-      <div className="kpi-inputs">
-        {(Object.keys(fields) as (keyof Scenario)[]).map(key => {
-          const value = scenario[key] ?? '';
-          const invalid = value !== '' && cents(value) === null;
-          return <label key={key}>{fields[key]}
-            <input type="text" inputMode="decimal" autoComplete="off" maxLength={18}
-              placeholder={defaults[key] ? amount(defaults[key]) : 'Enter amount'} value={value}
-              aria-invalid={invalid} onChange={event => setScenarios({ ...scenarios,
-                [currency]: { ...scenario, [key]: event.target.value } })} />
-            {invalid && <small>Use a nonnegative amount with up to two decimal places and no commas.</small>}
-          </label>;
-        })}
-      </div>
-      <p>Runway uses unrestricted cash divided by monthly net burn. Only include dependable, unrestricted income after fees. It defaults to zero. Projected gifts never count as cash on hand.</p>
-    </section>
+    {demo && <p>Connect the staff database to view the saved sample charts.</p>}
+    <div className="kpi-funding-layout">
+      <FundingHistory key={currency} months={months} currency={currency} />
+      <dl className="kpi-financials" aria-live="polite">
+        <div><dt>Estimated net burn</dt><dd>{money(burn===null ? null : Math.max(0,burn),currency)}</dd>
+          <dd>{burn!==null && burn<0 ? `${money(-burn,currency)} monthly surplus` : 'Monthly expenses less reliable income'}</dd></div>
+        <div><dt>Estimated runway</dt><dd>{runway}</dd><dd>{burn!==null && burn<=0 ? 'Income covers monthly expenses' : 'Unrestricted cash at the monthly net burn'}</dd></div>
+      </dl>
+    </div>
   </>;
 }
 
 export function MeasurementTickers() {
-  const { data, failed, retry } = useTickerSnapshot<TickerData>('/metrics/tickers', 30_000);
-  return <section className="kpi-panel kpi-donations" aria-labelledby="measurement-tickers-title">
-    <FinancialOverview data={data ?? undefined} />
-    {failed ? <>
-      <p role="status">Live totals are unavailable. Estimates use your inputs only.</p>
-      <button type="button" className="button-secondary" onClick={retry}>Retry loading totals</button>
-    </> : !data ? <p role="status">Loading live totals…</p>
-      : <p>Updated <time dateTime={data.asOf}>{new Date(data.asOf).toLocaleString()}</time></p>}
-    <PublicTickerPublication />
-  </section>;
+  const {data,failed,retry}=useTickerSnapshot<KpiSnapshot>('/metrics/kpi-sample',30_000);
+  if (failed) return <div className="kpi-data-status" role="status"><p>Sample data is unavailable.</p><button type="button" onClick={retry}>Retry loading KPI data</button></div>;
+  if (!data) return <p className="kpi-data-status" role="status">Loading sample charts…</p>;
+  return <>
+    <p className="kpi-sample-notice">Sample data · fictional figures for demonstration.</p>
+    <InquiryCharts counts={data.inquirySummary} sample />
+    <section className="kpi-panel kpi-donations" aria-labelledby="measurement-tickers-title"><FinancialOverview data={data} />
+      <p>Sample snapshot saved <time dateTime={data.asOf}>{new Date(data.asOf).toLocaleString()}</time></p>
+      <PublicTickerPublication />
+    </section>
+  </>;
 }

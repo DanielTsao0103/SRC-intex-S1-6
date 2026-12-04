@@ -19,7 +19,7 @@ function sampleCounts(rows: DemoInquiry[]): InquirySummary {
   };
 }
 
-function NewInquiryMix({ counts }: { counts?: InquirySummary }) {
+function NewInquiryMix({ counts, sample = false }: { counts?: InquirySummary; sample?: boolean }) {
   const total = counts?.byStatus?.New;
   const giving = counts?.giving;
   const volunteers = counts?.volunteers;
@@ -44,7 +44,7 @@ function NewInquiryMix({ counts }: { counts?: InquirySummary }) {
       {groups.map(group => {
         const row = <><i aria-hidden="true" style={{ background: group.color }} />{group.label}
           <strong>{format(group.count !== undefined && group.count >= 0 ? group.count : undefined)}</strong></>;
-        return <li key={group.label}>{group.filter
+        return <li key={group.label}>{group.filter && !sample
           ? <a href={`${statusHref('New')}&type=${group.filter}`}>{row}</a>
           : <div>{row}</div>}</li>;
       })}
@@ -52,9 +52,11 @@ function NewInquiryMix({ counts }: { counts?: InquirySummary }) {
   </section>;
 }
 
-export function InquiryCharts({ counts }: { counts?: InquirySummary }) {
+export function InquiryCharts({ counts, sample: sampleData = false }: { counts?: InquirySummary; sample?: boolean }) {
   const sample = useDemoState();
-  const summary = liveInquiries ? counts : sampleCounts(sample.inquiries);
+  const Metric = sampleData ? 'div' : 'a';
+  const StatusList = sampleData ? 'div' : 'nav';
+  const summary = liveInquiries || sampleData ? counts : sampleCounts(sample.inquiries);
   const byStatus = summary?.byStatus;
   const total = byStatus && statuses.reduce((sum, status) => sum + byStatus[status], 0);
   const metrics = [
@@ -67,29 +69,29 @@ export function InquiryCharts({ counts }: { counts?: InquirySummary }) {
   ];
   return <>
     <div className="kpi-totals">
-      {metrics.map(metric => <a key={metric.label} href={metric.href}>
+      {metrics.map(metric => <Metric className="kpi-total" key={metric.label} {...(sampleData ? {} : {href:metric.href})}>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d={metric.path}/></svg>
         <span>{metric.label}</span><strong>{format(metric.value)}</strong>
-      </a>)}
+      </Metric>)}
     </div>
     <div className="kpi-visuals">
       <section className="kpi-panel kpi-status">
         <h2>Inquiries by status</h2>
-        <nav aria-label="Inquiry queues">
+        <StatusList className="kpi-status-list" role={sampleData ? "group" : undefined} aria-label={sampleData ? "Sample inquiry statuses" : "Inquiry queues"}>
           {statuses.map(status => {
             const count = byStatus?.[status];
             const share = total && count !== undefined ? count / total * 100 : 0;
-            return <a key={status} href={statusHref(status)}>
+            return <Metric className="kpi-status-row" key={status} {...(sampleData ? {} : {href:statusHref(status)})}>
               <span>{status}</span>
               <strong>{format(count)}</strong>
               <small>{total ? `${Number(share.toFixed(1))}%` : '—'}</small>
               <i aria-hidden="true"><i style={{ width: `${share}%` }} /></i>
-            </a>;
+            </Metric>;
           })}
-        </nav>
+        </StatusList>
         <p>Overdue replies can appear in any status.</p>
       </section>
-      <NewInquiryMix counts={summary} />
+      <NewInquiryMix counts={summary} sample={sampleData} />
     </div>
   </>;
 }

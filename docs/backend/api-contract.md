@@ -118,3 +118,8 @@ Local development should proxy `/api` from Vite to the future local API for same
 ## Initial field implementation — 2026-12-03T02:22:17Z
 
 Merged through PR #26 at main `73561fb` and code-deployed on December 2, 2026 (America/Denver), the field routes now implement **text-only visits** behind disabled-by-default configuration. Bootstrap returns real target memberships and the explicitly linked recorder; sync accepts a strict visit DTO and returns durable revision/idempotency receipts. Admin queue/review use persisted records and require an independent linked staff actor, CSRF/Origin and expected staff ID. Photos, other observation types, public projections and full server-conflict resolution remain unimplemented. No schema/grant change or production activation is included. [Exact routes, DTO scope, configuration and tests](../handoffs/2026-12-02-drew-field-database-connection.md). This does not supersede or waive the broader proposed API contract.
+
+
+### December 3 KPI demonstration snapshot
+
+`GET /api/v1/metrics/kpi-sample` is Admin-only and returns a no-store private snapshot with `sample: true`, `asOf`, `inquirySummary`, six `monthly` funding pairs and `planning` amounts for monthly costs, reliable income and unrestricted cash. It reads the latest unpublished `@staff/kpi-sample-v1` document revision from PostgreSQL. Anonymous callers receive 401; Editor/Viewer receive 403; an absent sample receives 503. Startup seeds the document once using existing CMS grants. It inserts no operational inquiry, donation, expenditure or publication. The existing `/metrics/tickers`, public tickers and real inquiry summary contracts remain unchanged. [Evidence](../handoffs/2026-12-03-kpi-sample-charts.md).

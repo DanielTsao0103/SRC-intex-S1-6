@@ -1177,3 +1177,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Confirmed decision from Daniel.** Supersedes the saved-list-first layout in [Typed Field names](#typed-field-names). New entry opens the Project or Business name form immediately. Project is the initial kind. Preserve linked IDs and show matching references inline when available. No schema or server behavior changes.
 
 **December 4 UTC — Confirmed release.** Daniel approved deploying the [Field review button colors](#december-4-utc--field-review-button-colors). [Release evidence](ai-work-log.md#2026-12-04t052012z-daniel-review-buttons-live) records the successor version and verification scope.
+
+
+## December 3 — Database-backed KPI demonstration
+
+**Confirmed decision, Daniel; ADM02 and team financial dashboard.** Show dummy KPI data from the database. Actual/projected funding share a line chart; net burn is a dollar total; runway uses months. Remove editable estimate inputs. This supersedes the manual scenario inputs on the KPI page. **Implementation choice.** Use one explicitly fictional, private and unpublished PostgreSQL CMS document, read by an Admin-only endpoint and seeded once at startup. Preserve real operational and public totals. No migration or grant change. [Data, calculations, tests and release limits](handoffs/2026-12-03-kpi-sample-charts.md).

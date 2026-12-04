@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 Mountain time · KPI sample charts (pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
+
 ## Mobile menu release authorized
 
 Daniel authorized merge/deployment of PR #122 after the local QA pass. His website QA Trello card #76 is now updated and its existing status preserved. PR checks on current main and live release verification are next. [Handoff](handoffs/2026-12-03-mobile-homepage-qa.md).
