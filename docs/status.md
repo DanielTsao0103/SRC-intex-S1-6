@@ -1,5 +1,7 @@
 # Project status
 
+**Field Android · Test 7 passed.** Daniel confirmed the pending queue survived closing and reopening offline. Reconnect delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).
+
 **Field Android · Test 6 passed.** Daniel confirmed one entry queued offline while the other drafts stayed unchanged. Delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
 
 **Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).

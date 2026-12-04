@@ -3146,3 +3146,7 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 ## 2026-12-04T06:05:07Z-daniel-field-android-6
 
 **Daniel’s report · Codex · main.** Android Test 6 passed. One completed test entry queued offline without affecting other drafts. [Acceptance](backend/field-acceptance.md) · [Status](status.md). User-reported, no independent rerun or delivery claim. **Assistant proposal.** Daniel to compare the pending count and entry after closing and reopening offline, without queueing again. Documentation only. Checked diff and links.
+
+## 2026-12-04T06:06:09Z-daniel-field-android-7
+
+**Daniel’s report · Codex · main.** Android Test 7 passed. Offline queue persistence confirmed by Daniel, no independent rerun. [Acceptance](backend/field-acceptance.md) · [Status](status.md). **Assistant proposal.** Daniel to check automatic delivery and receipt on reconnect only with approved test data. No sync performed by Codex. Documentation only. Checked diff and links.
