@@ -1,6 +1,6 @@
 # Project status
 
-**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+**Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
 
 **Field Android · 3E passed.** Daniel reported the incomplete draft saved and reopened as expected. Follow-up after testing: return to Records on successful Save to edit later. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
@@ -1340,6 +1340,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — SR&C Startups integration
 
 [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Live on [Startups](https://solomonriseandcare.1-06.is404.net/#/startups) and [Admin](https://solomonriseandcare.1-06.is404.net/#/admin/startups). Codex published the original six entries through Daniel’s Admin session. Reload and anonymous readback confirmed version 1. See the [release and rollback](ai-work-log.md#2026-12-04t034543z-daniel-ivy-startups-release) and [staff workflow](handoffs/2026-12-03-sr-c-startups.md).
+
+## Image consent review and uploads
+
+**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
 
 ## Website photo source tracking under review
 

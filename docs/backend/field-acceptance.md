@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 4 passed.** Three offline entries saved for later with distinct notes reopened individually without duplication or overwriting. This check did not establish delivery or persistence across a phone restart. [Test log](../ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
+
 **Daniel’s Android report · 3E passed.** Daniel confirmed the incomplete draft saved and reopened as expected, including the photo, note and entered fields. This does not settle the earlier indentation and focus issues. [Test log](../ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Daniel’s Android report · Test 3D.** Submission was blocked with the photo description blank. Specific error wording and whether this was the only blocker remain unconfirmed. Draft persistence is covered in 3E. [Test log](../ai-work-log.md#2026-12-04t055156z-daniel-field-android-3d).
