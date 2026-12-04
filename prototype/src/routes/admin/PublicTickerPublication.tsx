@@ -63,7 +63,7 @@ export function PublicTickerPublication() {
           <option value="include">Include in public totals</option>
           <option value="exclude">Remove from public totals</option>
         </select></label>
-        <button type="submit" className="button-secondary">Save donation decision</button>
+        <button type="submit">Save donation decision</button>
       </fieldset>
     </form>
     <form onSubmit={saveInquiries}>

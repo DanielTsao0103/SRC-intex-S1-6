@@ -118,3 +118,8 @@ Local development should proxy `/api` from Vite to the future local API for same
 ## Initial field implementation — 2026-12-03T02:22:17Z
 
 Merged through PR #26 at main `73561fb` and code-deployed on December 2, 2026 (America/Denver), the field routes now implement **text-only visits** behind disabled-by-default configuration. Bootstrap returns real target memberships and the explicitly linked recorder; sync accepts a strict visit DTO and returns durable revision/idempotency receipts. Admin queue/review use persisted records and require an independent linked staff actor, CSRF/Origin and expected staff ID. Photos, other observation types, public projections and full server-conflict resolution remain unimplemented. No schema/grant change or production activation is included. [Exact routes, DTO scope, configuration and tests](../handoffs/2026-12-02-drew-field-database-connection.md). This does not supersede or waive the broader proposed API contract.
+
+
+### December 3 staff inquiry form save
+
+The inquiry PATCH endpoint additionally accepts `{changes: {status?, ownerStaffId?, staffResponse?, note?: {text}, contact?: {name,email,phone}}}` with the existing If-Match/CSRF/Origin protections and an Idempotency-Key. All supplied changes validate and commit atomically. Invalid fields reject the whole save; a stale version returns 412; replay of the same key and body returns the saved record without duplicate notes/contacts; reuse with a different body returns 409. Individual legacy commands remain supported during rolling releases. Archive remains a separate Admin-only DELETE with confirmation in the UI. [Verification and scope](../handoffs/2026-12-03-staff-form-save.md).

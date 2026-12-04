@@ -152,3 +152,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 - 2026-12-03 — Daniel authorized the report dashboard and live website numbers release against the current RDS schema. Keep figures shared across pages and verify that an already open visitor tab changes after publication. This deployment excludes an owner migration and sample import.
 
 - 2026-12-03 - Daniel confirmed sitewide reuse of the existing SR&C website photos. Preserve the selected file and crop at publication. Keep withdrawal checks and permissions for new uploads. For direct editing, select the entire FAQ row or action without triggering its visitor behavior, constrain header drags and make cross-page moves explicit.
+
+- 2026-12-03 — Daniel wants one blue Save changes button at the bottom of an inquiry form, saving every pending field together. Archive actions must be red and visually secondary. Apply this hierarchy to related staff forms.

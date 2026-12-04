@@ -48,6 +48,23 @@ function commandFor(kind, body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const keys = Object.keys(body);
   const validText = (value, max) => typeof value === 'string' && value.length <= max && !value.includes('\0');
+  // A form save validates every field before applying any changes in one transaction.
+  if (kind === 'update' && keys.length === 1 && Object.hasOwn(body, 'changes')) {
+    const changes = body.changes;
+    if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return null;
+    const commands = [];
+    for (const [field, value] of Object.entries(changes)) {
+      const command = field === 'note' ? commandFor('note', value) :
+        field === 'contact' ? commandFor('contact', value) :
+        ['status', 'ownerStaffId', 'staffResponse'].includes(field) ? commandFor('update', { [field]: value }) : null;
+      if (!command) return null;
+      commands.push(command);
+    }
+    // Explicit owner/status choices take precedence over a note's automatic claim.
+    const order = { note: 0, contact: 1, assign: 2, status: 3, response: 4 };
+    commands.sort((a, b) => order[a.kind] - order[b.kind]);
+    return commands.length ? { kind: 'form', commands } : null;
+  }
   if (kind === 'update' && keys.length === 1) {
     if (body.staffResponse === true) return { kind: 'response' };
     if (statuses.has(body.status)) return { kind: 'status', status: statuses.get(body.status) };
@@ -496,7 +513,7 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
     const command = commandFor(kind, req.body);
     if (!command) return fail(res, 422, 'validation');
     if (kind === 'contactState') command.contactId = req.params.contactId;
-    const append = kind === 'note' || kind === 'contact';
+    const append = kind === 'note' || kind === 'contact' || command.kind === 'form';
     const key = req.get('idempotency-key') ?? '';
     if (append && !/^[A-Za-z0-9_-]{16,128}$/.test(key)) return fail(res, 422, 'validation');
     const user = req.session.user;
@@ -517,8 +534,19 @@ export function registerInquiries(router, { requireStaff, originOk, fail, wrap }
         }
       }
       if (etag(current) !== version) return { error: 412 };
-      const outcome = await applyCommand(query, current, user, command);
-      if (outcome.error) return outcome;
+      // Re-read within the lock so later commands preserve the status and owner
+      // saved by earlier commands. Roll back the whole form on a rejected owner.
+      await query('SAVEPOINT inquiry_form');
+      let latest = current;
+      for (const entry of command.kind === 'form' ? command.commands : [command]) {
+        const outcome = await applyCommand(query, latest, user, entry);
+        if (outcome.error) {
+          await query('ROLLBACK TO SAVEPOINT inquiry_form');
+          return outcome;
+        }
+        latest = (await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id])).rows[0];
+      }
+      await query('RELEASE SAVEPOINT inquiry_form');
       if (append) await query(`INSERT INTO src_course.request_receipt(scope,request_key,fingerprint,result)
         VALUES ('inquiry-follow-up',$1,$2,'{}')`, [requestKey, fingerprint]);
       const { rows: [row] } = await query(readRows + ' WHERE q.inquiry_ref=$1', [req.params.id]);

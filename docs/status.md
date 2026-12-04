@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 Mountain time · Staff form save (local, pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
+
 ## December 4 UTC · Website editor controls
 
 **Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. [Released to intex-web](ai-work-log.md#2026-12-04t032754z-daniel-editor-controls-release) via PR #111. Public checks passed in Chromium and WebKit at desktop and phone widths. Staff edits were tested with a disposable database.

@@ -53,8 +53,8 @@ def check_drafts(browser: Browser, base: str) -> None:
     expect(note).to_have_value('')
 
     note.fill('Saved follow-up')
-    staff.get_by_role('button', name='Add note').click()
-    expect(staff.get_by_text('Note added.', exact=True)).to_be_visible()
+    staff.get_by_role('button', name='Save changes').click()
+    expect(staff.get_by_text('All inquiry changes saved.', exact=True)).to_be_visible()
     leave = False
     back.click()
     expect(staff.locator('.live-inbox')).to_be_visible()
@@ -93,10 +93,10 @@ def check_drafts(browser: Browser, base: str) -> None:
     expect(staff.locator('.live-inbox')).to_be_visible()
     assert len(messages) == 3, 'An explicit discard should clear the exit warning'
 
-    second.get_by_role('button', name='Add note').click()
+    second.get_by_role('button', name='Save changes').click()
     second.get_by_role('button', name='Reload inquiry').click()
     expect(second.get_by_text('Copy before leaving', exact=True)).to_be_visible()
-    expect(second.get_by_role('button', name='Add note')).to_have_count(0)
+    expect(second.get_by_role('button', name='Save changes')).to_have_count(0)
     assert second.evaluate('document.documentElement.scrollWidth <= innerWidth')
     second.close()
     staff.close()

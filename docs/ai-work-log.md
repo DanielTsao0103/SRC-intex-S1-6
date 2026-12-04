@@ -2941,3 +2941,14 @@ After Seth signed in, Codex verified the production Admin UI on `codex/photo-reg
 **Confirmed request.** Seth asked Codex on `codex/inquiry-release-receipt` to merge [PR #113](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/113), verify AWS and check the live staff inquiry changes. The reviewed PR merged as `ed26d6b`. Its own run skipped a superseded ZIP. The immediately following Startups style commit retained every inquiry change and [deployed successfully](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47265869378).
 
 **Verified result.** The [release handoff](handoffs/2026-12-03-inquiry-forms-workflow.md#december-4-utc--verified-aws-release) records the exact Beanstalk and rollback versions, two healthy AWS checks, three matching public responses, anonymous access denial and live Admin readback for Original submission and reply dates. Updated [status](status.md#december-3--staff-inquiry-workflow) and the [decision](decisions.md#december-3--staff-inquiry-workflow). Note and reply mutations and Editor access were covered by clean-runner fixtures. No production record was modified during the live check. No release blocker remains.
+
+
+## 2026-12-04T04:41:30Z-daniel-staff-form-save
+
+**Daniel Tsao · OpenAI Codex · daniel/staff-form-save.** Confirmed request: replace field-by-field inquiry updates with one bottom blue Save changes button, make Archive red and apply the pattern to related pages. Based on fresh origin/main `04f330e`; other local checkouts were read only and not changed.
+
+**Implemented locally.** Inquiry UI/API and transactional endpoint, shared destructive styles, related employee/startup/page actions and primary donation save. Added full-form PostgreSQL regression and loopback browser check; updated existing inquiry browser selectors. [Decision](decisions.md#december-3--staff-form-save-hierarchy), [API contract](backend/api-contract.md#december-3-staff-inquiry-form-save), [current status](status.md) and [handoff](handoffs/2026-12-03-staff-form-save.md).
+
+**Verified.** TypeScript, all 30 frontend suites on the final patch, 13 PostgreSQL tests on a fresh temporary database including atomic rollback/idempotency and explicit unassignment, and Chromium at 1280/320 pixels including HTTP 503 recovery and persisted fields. The final frontend rerun passed all 30 suites. Reusing the already populated disposable database first caused expected fixture-baseline failures; reinstalling only that disposable database restored a clean 13/13 pass. No real data or live writes.
+
+**Remaining.** Implementation pending review/deployment; no AWS or migration change. Automatic approval review rejected reading the private Trello card because trusted request scope did not explicitly include it; no board mutation. Exact pending update and ownership recheck are in the handoff. Daniel/team owns review and hosted acceptance.

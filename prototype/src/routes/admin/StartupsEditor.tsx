@@ -178,11 +178,11 @@ function StartupForm({ initial, onSaved, cancel }: {
       <div className="admin-actions">
         <button type="submit" disabled={uploading || confirmDelete}>{draft.published ? 'Save and publish' : initial.published ? 'Save and unpublish' : 'Save privately'}</button>
         <button type="button" className="button-secondary" disabled={uploading} onClick={cancel}>Cancel</button>
-        {initial.id && !confirmDelete && <button type="button" className="button-secondary" disabled={uploading} onClick={() => setConfirmDelete(true)}>Delete startup</button>}
+        {initial.id && !confirmDelete && <button type="button" className="button-danger" disabled={uploading} onClick={() => setConfirmDelete(true)}>Delete startup</button>}
       </div>
       {confirmDelete && <div role="alert">
         <p>Remove {initial.name} from the staff list and website? The database will keep its history.</p>
-        <div className="admin-actions"><button type="button" disabled={uploading} onClick={() => void save(true)}>Confirm deletion</button>
+        <div className="admin-actions"><button type="button" className="button-danger" disabled={uploading} onClick={() => void save(true)}>Confirm deletion</button>
           <button type="button" className="button-secondary" onClick={() => setConfirmDelete(false)}>Keep startup</button></div>
       </div>}
     </fieldset>

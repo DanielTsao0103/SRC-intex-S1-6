@@ -1145,3 +1145,8 @@ Daniel requested independent controls for a startup’s stage and operating stat
 ### Typed Field names
 
 **Daniel/team idea.** Daniel suggested typing the project name and choosing Education, Basic human needs or Job creation. **Assistant implementation.** Keep the original dropdown and add a named project or business path. Create a missing active project or business on authenticated sync only. The UI discloses shared creation. Keep existing identities distinct and reject uncertain matches. No public release or assumed business metrics.
+
+
+## December 3 — Staff form save hierarchy
+
+**Confirmed decision, Daniel; CRM01/CRM02/CRM04.** Use one blue Save changes button at the bottom of the inquiry form. Save all pending fields together and use red outlined destructive actions across related staff screens. Keep archive confirmation, separate AI approval/sending, ownership rules and audit history. **Implementation choice.** Extend PATCH additively with a `changes` object, a whole-form idempotency receipt and atomic rollback. Explicit owner/status choices win over implicit note claiming. No schema migration. [Evidence and release limits](handoffs/2026-12-03-staff-form-save.md).
