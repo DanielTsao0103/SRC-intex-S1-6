@@ -7,7 +7,7 @@ import {ReviewWorkspace} from './ReviewWorkspace';
 import {SavedRecordCard} from './SavedRecordCard';
 import {SecurityPanel} from './SecurityPanel';
 import {draftIssues,newDraft,type Draft,type FieldRecord,type Options,type QueueJob} from './model';
-import {QueueError,activate,backgroundPreference,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFor,pause,restoreQueue,retry,runQueue,session,request,switchAccount,adoptResolution,retireRejected} from './queue';
+import {QueueError,activate,backgroundPreference,blockRecord,disableBackground,enqueue,jobsFor,makeJob,messageFor,pause,restoreQueue,retry,runQueue,session,request,setBackgroundPreference,switchAccount,adoptResolution,retireRejected} from './queue';
 import {staffVault,linkExisting,backupCode,offlineProfiles,screenUnlock,enableScreenLock,decrypt,encrypt,exportVault,importVault,loadItems,readStore,saveItem,type Profile,type Stored,type Vault} from './vault';
 type View='records'|'new'|'queue'|'review'|'results';
 const viewForHash=():View=>location.hash.includes('/new')?'new':location.hash.includes('/queue')?'queue':location.hash.includes('/review')?'review':location.hash.includes('/results')?'results':'records';
@@ -457,7 +457,7 @@ export function FieldWorkspace(){
    <p role="status">{serverLabel}</p>
    <details>
      <summary>Background delivery settings</summary>
-     <label className="check"><input type="checkbox" checked={background} onChange={event=>{const enabled=event.target.checked;setBackground(enabled);void activate(vault,true,enabled).catch(failure=>{setBackground(!enabled);fail(failure);});}}/>Retry in the background while signed in, if supported</label>
+     <label className="check"><input type="checkbox" checked={background} onChange={event=>{const enabled=event.target.checked;setBackground(enabled);void setBackgroundPreference(vault.staffId,enabled).catch(failure=>{setBackground(!enabled);fail(failure);});}}/>Retry in the background while signed in, if supported</label>
      <p>Some browsers pause uploads when closed. Reopen this app to resume. Locking or signing out pauses delivery and keeps your drafts.</p>
    </details>
  </section></>}

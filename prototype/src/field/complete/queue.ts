@@ -27,7 +27,7 @@ export async function backgroundPreference(staffId:string):Promise<boolean>{
  const active=rows.find(row=>row.id==='active'&&row.staffId===staffId);
  return saved?.background??active?.background??true;
 }
-export async function activate(vault:Vault,enabled=true,background?:boolean){
+export async function activate(vault:Vault){
  const key=await backgroundKey(vault);
  const db=await database();
  try{
@@ -35,19 +35,34 @@ export async function activate(vault:Vault,enabled=true,background?:boolean){
      const tx=db.transaction('control','readwrite'),store=tx.objectStore('control');
      const active=store.get('active'),saved=store.get(preferenceId(vault.staffId));
      saved.onsuccess=()=>{
-       const allow=background??saved.result?.background??
+       const allow=saved.result?.background??
          (active.result?.staffId===vault.staffId?active.result.background:true)??true;
-       if(background!==undefined||!saved.result){
+       if(!saved.result){
          store.put({id:preferenceId(vault.staffId),background:allow});
        }
-       store.put({id:'active',staffId:vault.staffId,enabled,background:allow});
+       store.put({id:'active',staffId:vault.staffId,enabled:true,background:allow});
      };
      tx.oncomplete=()=>resolve();
      tx.onabort=tx.onerror=()=>reject(tx.error);
    });
  }finally{db.close();}
- if(background===true)await registerBackground();
  return key;
+}
+export async function setBackgroundPreference(staffId:string,background:boolean){
+ const db=await database();
+ try{
+   await new Promise<void>((resolve,reject)=>{
+     const tx=db.transaction('control','readwrite'),store=tx.objectStore('control');
+     const active=store.get('active');
+     active.onsuccess=()=>{
+       store.put({id:preferenceId(staffId),background});
+       if(active.result?.staffId===staffId)store.put({...active.result,background});
+     };
+     tx.oncomplete=()=>resolve();
+     tx.onabort=tx.onerror=()=>reject(tx.error);
+   });
+ }finally{db.close();}
+ if(background)await registerBackground();
 }
 export async function pause(vault:Vault){await disableBackground(vault.staffId);const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(['jobs','keys'],'readwrite');const jobs=tx.objectStore('jobs'),request=jobs.getAll();request.onsuccess=()=>{for(const row of request.result)if(row.staffId===vault.staffId)jobs.delete(row.id);};tx.objectStore('keys').delete(vault.staffId);tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}const channel=new BroadcastChannel('src-field-account');channel.postMessage({lock:true,staffId:vault.staffId});channel.close();}
 export async function switchAccount(staffId:string){await disableBackground();const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction(['jobs','keys'],'readwrite');for(const store of ['jobs','keys']){const items=tx.objectStore(store),request=items.getAll();request.onsuccess=()=>{for(const row of request.result)if((store==='keys'?row.id:row.staffId)!==staffId)items.delete(row.id);};}tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
@@ -56,7 +71,7 @@ export async function enqueue(vault:Vault,job:QueueJob){if(job.staffId!==vault.s
 export async function jobsFor(vault:Vault):Promise<QueueJob[]>{const primary=await loadItems<QueueJob>(vault,'delivery:');const key=(await readStore<KeyRow>('keys')).find(row=>row.id===vault.staffId)?.key;const result=new Map(primary.map(row=>[row.value.id,row.value]));if(key)for(const box of (await readStore<JobBox>('jobs')).filter(row=>row.staffId===vault.staffId)){const job=await decrypt<QueueJob>(key,box,'field-job:'+box.id);if(box.progressBox){const current=await decrypt<{receipt?:CaptureReceipt;progress:Record<string,number>}>(key,box.progressBox,'field-progress:'+box.id);job.receipt=current.receipt??job.receipt;job.progress=current.progress;}if(box.lease&&(box.leaseUntil??0)>Date.now())job.state='syncing';const old=primary.find(row=>row.value.id===job.id);if(old&&['delivered','resolved','cancelled'].includes(old.value.state)&&job.state!==old.value.state)continue;result.set(job.id,job);if(old&&JSON.stringify({...old.value,files:[]})!==JSON.stringify({...job,files:[]})){try{await saveItem(vault,old.id,job,old.version);}catch{/* Another tab can persist the same immutable job first. */}}}return [...result.values()];}
 export async function restoreQueue(vault:Vault){await activate(vault);for(const job of await jobsFor(vault))await enqueue(vault,job);}
 export async function blockRecord(vault:Vault,recordId:string){for(const job of await jobsFor(vault)){if(job.recordId!==recordId||['delivered','resolved','cancelled'].includes(job.state))continue;const key=(await readStore<KeyRow>('keys')).find(row=>row.id===vault.staffId)?.key;const old=(await loadItems<QueueJob>(vault,'delivery:')).find(row=>row.value.id===job.id);job.state='blocked';job.error='local_trashed';if(old)await saveItem(vault,old.id,job,old.version);if(key){const box=(await readStore<JobBox>('jobs')).find(row=>row.id===job.id);if(box)await writeStore('jobs',{...box,...await encrypt(key,job,'field-job:'+job.id),state:'blocked',version:box.version+1,lease:undefined,leaseUntil:0},box.version);}}}
-export async function retry(vault:Vault,id:string){const box=(await readStore<JobBox>('jobs')).find(item=>item.id===id&&item.staffId===vault.staffId);if(!box)return;const key=(await readStore<KeyRow>('keys')).find(row=>row.id===vault.staffId)!.key;const job=await decrypt<QueueJob>(key,box,'field-job:'+id);if(['delivered','conflict','resolved','cancelled'].includes(job.state))return;job.state='queued';job.nextAt=0;job.error=undefined;await writeStore('jobs',{...box,...await encrypt(key,job,'field-job:'+id),state:job.state,version:box.version+1,lease:undefined,leaseUntil:0},box.version);await activate(vault);await registerBackground();}
+export async function retry(vault:Vault,id:string){const box=(await readStore<JobBox>('jobs')).find(item=>item.id===id&&item.staffId===vault.staffId);if(!box)return;const key=(await readStore<KeyRow>('keys')).find(row=>row.id===vault.staffId)?.key;if(!key)return;const job=await decrypt<QueueJob>(key,box,'field-job:'+id);if(['delivered','conflict','resolved','cancelled'].includes(job.state))return;job.state='queued';job.nextAt=0;job.error=undefined;await writeStore('jobs',{...box,...await encrypt(key,job,'field-job:'+id),state:job.state,version:box.version+1,lease:undefined,leaseUntil:0},box.version);await registerBackground();}
 async function control(){return (await readStore<Control>('control')).find(item=>item.id==='active');}
 async function claim(id:string,staffId:string):Promise<JobBox|undefined>{const db=await database();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(['jobs','control'],'readwrite');let result:JobBox|undefined;const active=tx.objectStore('control').get('active');active.onsuccess=()=>{if(!active.result?.enabled||active.result.staffId!==staffId)return;const items=tx.objectStore('jobs'),get=items.get(id);get.onsuccess=()=>{const row=get.result as JobBox|undefined;if(!row||row.staffId!==staffId||['delivered','conflict','resolved','cancelled'].includes(row.state)||(row.leaseUntil??0)>Date.now())return;result={...row,state:'syncing',lease:crypto.randomUUID(),leaseUntil:Date.now()+120000};items.put(result);};};tx.oncomplete=()=>resolve(result);tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
 async function saveClaim(box:JobBox,key:CryptoKey,job:QueueJob){const sealed=await encrypt(key,job,'field-job:'+job.id);const db=await database();try{await new Promise<void>((resolve,reject)=>{const tx=db.transaction('jobs','readwrite'),items=tx.objectStore('jobs'),get=items.get(box.id);get.onsuccess=()=>{const current=get.result as JobBox;if(current?.lease===box.lease&&current.version===box.version)items.put({...box,...sealed,state:job.state,version:box.version+1,lease:undefined,leaseUntil:0,progressBox:undefined});};tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(tx.error);});}finally{db.close();}}
