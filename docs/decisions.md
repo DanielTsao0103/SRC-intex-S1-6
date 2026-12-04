@@ -1,5 +1,7 @@
 # Decision register
 
+**Verified result · December 4 UTC.** The existing Field bandwidth targets passed on representative screens. The test counts background offline installation in live transfer totals and separates synthetic private screens from production measurements. No change to requirements or app behavior. [Measurements](handoffs/field-size-2026-12-04/README.md) · [Log](ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
+
 **Confirmed decision · Daniel · December 4 UTC.** Release the five tested Field fixes in [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) through the existing main-to-AWS workflow. The separate [five-minute lock proposal](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains open and this release preserves the current lock behavior. [Release evidence](ai-work-log.md#2026-12-04t063907z-daniel-field-android-live).
 
 **Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).

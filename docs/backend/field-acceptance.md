@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Verified result · December 4 UTC · First load.** Six live cold runs on login and public results received 315,500–349,225 bytes including offline setup. Main content appeared in 3.139–3.406 seconds. The release ZIP with local synthetic responses showed Records, New entry, Review & send and Staff review in 4.351–4.518 seconds. Physical Android and populated production data remain unverified. [Measurements](../handoffs/field-size-2026-12-04/README.md) · [Log](../ai-work-log.md#2026-12-04t064605z-daniel-field-size-check).
+
 **Verified result · December 4 UTC · Android feedback follow-up.** Synthetic desktop Chrome passed two autosave pauses with caret retention, multiline and indented note round-trip, invalid and boundary counts, successful and failed explicit saves, confirmed receipt grouping and newer unsent edits. Ten offline photos decoded after restart. Lost acknowledgments still resulted in exactly ten entries, revisions and photos. Scoped cold Field measurement at 500 kbit/s and 400 ms latency was 164,553 bytes and 2.763 s. Eight Lighthouse accessibility snapshots scored 98–100. Repeat on physical Android after release. [Evidence](../ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
 **Daniel’s Android report · Test 9.** Daniel saw the submissions in Admin. Arrival confirmed. No separate confirmation yet of exact counts, duplicates, per-field fidelity, photo completeness or draft exclusion. [Test log](../ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
