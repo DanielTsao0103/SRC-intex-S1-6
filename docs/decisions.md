@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 Mountain time · Recommend a named inquiry owner
+
+**Confirmed request from Daniel.** Suggest a specific eligible staff member, run the deployed triage prompt on 30 realistic cases and test outage fallback. **Implementation for review.** Retain an eligible current owner, or suggest the active Admin or Editor with the fewest open inquiries. Staff confirm any assignment. Keep the directory server-side and the original Briefing wording. **Verified result.** The v3 benchmark supersedes the missing-current-evaluation finding above, while likely-value accuracy remains weak. [Evidence, costs and rollout limits](handoffs/2026-12-03-ai-triage-briefing-verification.md).
+
 **Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
 ## December 3 Mountain time · Live inquiry triage acceptance
