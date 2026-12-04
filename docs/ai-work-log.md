@@ -3365,3 +3365,10 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 **Confirmed request · Daniel Tsao · Codex · `codex/home-organization-logos`.** Use accurate logos for the organizations on Home. Current main lists the Church and Orchard Charities. Added the complete Church symbol as a default, retained published editor overrides, adjusted portrait sizing and original colors, and removed visible repeated marks in phone/reduced-motion/editor layouts. Orchard remains text pending verified artwork. [Source provenance, checks and pending Trello note](handoffs/2026-12-04-home-partner-logos.md).
 
 **Verified locally.** Production build and 31 existing suites passed; final Chromium desktop/phone/reduced-motion checks passed. No live changes. The source file is unchanged from its documented mirror, attributed there to Church Newsroom. Publication rights are not established by source verification. Automatic approval review blocked the Trello update after Daniel ownership was verified; the exact pending note is saved in the handoff. Next: Daniel supplies Orchard artwork and approves any Trello posting; team reviews the local code before release.
+
+
+## 2026-12-04T08:23:18Z-daniel-orchard-text-only
+
+**Confirmed correction · Daniel Tsao · Codex · `codex/home-organization-logos`.** Orchard Charities has no official logo. Its existing plain name is the intended final presentation; no artwork upload is needed. Supersedes the missing-Orchard-artwork dependency in the preceding Home logo entry. Updated source metadata, handoff, status, decisions and AGENTS lessons. The pending Trello note now reflects this clarification and the previously completed checks; no external posting was attempted.
+
+**Verification and release boundary.** JSON parsed and diff checked; this correction changes documentation/metadata only, so the prior application checks apply and no new browser run is needed. Implementation remains local at `a7b04ab`, without a push, merge or deployment. [Handoff](handoffs/2026-12-04-home-partner-logos.md). Next: team review and separately authorized release; Trello posting still awaits approval.

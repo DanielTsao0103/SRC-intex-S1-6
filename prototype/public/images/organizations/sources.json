@@ -27,7 +27,7 @@
     "orchard": {
       "name": "Orchard Charities",
       "file": null,
-      "status": "No official logo verified. Preserve the plain name and existing staff upload slot until SR&C supplies the artwork."
+      "status": "Daniel confirmed on December 4, 2026 that Orchard Charities has no official logo. Display its plain written name; no artwork is required."
     }
   },
   "historical_verification": "All eight recorded official asset endpoints returned HTTP 200. Seven image files match byte-for-byte; TalentStorehouse SVG path data matches its official bundled logo. BYU remains the unmodified standard BYU wordmark. Church entry is a plain written name, not a reproduced official symbol."
