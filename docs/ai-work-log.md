@@ -3288,3 +3288,11 @@ The application change remains 20 CSS lines. Current-main menu source and role c
 - Shared records: this log, status, decisions, AGENTS correction and Daniel-owned Trello card tKwvE2Ai (saved, reloaded and verified in Done).
 - Limits: line crossings are not junctions; database capture time and prior scope exclusions are unchanged. No deployment, permissions, migration or record values changed.
 - Next: use the revised PDF/viewer; no diagram work remains for this request.
+
+## 2026-12-04T06:39:07Z-daniel-field-android-live
+
+**Confirmed decision · Daniel · Codex · codex/field-android-polish → main.** Deploy the [five Android follow-ups](#2026-12-04t061721z-daniel-field-android-polish) via the existing release workflow. [PR #132](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/132) merged as [9eeca6b](https://github.com/DanielTsao0103/SRC-intex-S1-6/commit/9eeca6badc817926830bdc0d85e35278d3f0f6f1). The Field editor, validation, review styles and Records changes ship together. [PR #128](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/128) remains separate to keep lock behavior unchanged. [Status](status.md) · [Decisions](decisions.md) · [Guide](field-app-guide.md).
+
+**Verified result.** [Run 47281375620](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47281375620) passed frontend, database, packaging and packaged startup checks. AWS Elastic Beanstalk `intex-web` in `us-west-1` deployed `gh-9eeca6badc817926830bdc0d85e35278d3f0f6f1-47281375620-1`. No Field migration. The workflow confirmed Green health, database readiness and staff setup twice consecutively. After rotation, three fresh [Field](https://solomonriseandcare.1-06.is404.net/field/) and service worker pairs matched the release ZIP byte for byte (434,636 and 25,825 bytes). The worker referenced the HTML digest and the readiness endpoint returned ready.
+
+**Rollback and limits.** The preceding Beanstalk version was `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1`. For a regression check intervening releases before restoring a compatible version, then repeat readiness and Field checks. No production submissions or physical Android rerun. Daniel owns the phone retest, including focus after autosave and offline delivery.
