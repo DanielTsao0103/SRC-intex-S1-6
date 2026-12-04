@@ -163,21 +163,33 @@ export function EntryForm({
   const [finding, setFinding] = useState(false),
     [processing, setProcessing] = useState(false),
     [photoError, setPhotoError] = useState('');
+  const locationRequest = useRef<AbortController | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [locationWarning, setLocationWarning] = useState('');
   const latest = useRef(draft);
   latest.current = draft;
   useEffect(() => {
     if (draft.location.status === 'unresolved' && draft.location.reason === 'Not captured yet.')
       void locate();
+    return () => locationRequest.current?.abort();
   }, []);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => onChange({ ...draft, [key]: value });
   async function locate() {
+    locationRequest.current?.abort();
+    const request = new AbortController();
+    locationRequest.current = request;
     setFinding(true);
-    try {
-      const location = await captureLocation();
-      onChange({ ...latest.current, location });
-    } finally {
-      setFinding(false);
+    setRetrying(false);
+    setLocationWarning('');
+    const location = await captureLocation(request.signal, () => setRetrying(true));
+    if (request.signal.aborted) return;
+    setFinding(false);
+    setRetrying(false);
+    if (location.status === 'unresolved' && latest.current.location.status === 'captured') {
+      setLocationWarning(location.reason + ' Kept the previous location. Check that it matches this visit.');
+      return;
     }
+    onChange({ ...latest.current, location });
   }
   async function photos(files: File[]) {
     if (processing || !files.length) return;
@@ -234,7 +246,11 @@ export function EntryForm({
     >
       <fieldset disabled={saving || processing}>
         <legend>Visit or result</legend>
-        <p>Fields marked * are required before sending. You can save an unfinished draft offline.</p>
+        <p>Complete the starred fields to send. You can save a draft at any time.</p>
+        <button type="button" className="location-shortcut"
+          onClick={() => document.getElementById('entry-location')?.focus()}>
+          {finding ? 'Finding location…' : draft.location.status === 'captured' ? 'View captured location' : 'Location needed'} ↓
+        </button>
         <ProjectFields options={options} value={draft.target} onChange={(value) => set('target', value)} />
         <label>
           Entry type
@@ -337,6 +353,8 @@ export function EntryForm({
         <CaptureFields
           location={draft.location}
           locating={finding}
+          retrying={retrying}
+          locationWarning={locationWarning}
           onLocate={() => void locate()}
           photos={draft.photos}
           processing={processing}
@@ -540,16 +558,19 @@ export function EntryForm({
           </p>
         </details>
 
-        {issues.length > 0 && (
-          <details>
-            <summary>Before this can be queued ({issues.length})</summary>
+        {issues.length > 0 ? (
+          <details className="entry-issues">
+            <summary>What’s missing before sending? ({issues.length})</summary>
             <ul>
               {issues.map((issue) => (
                 <li key={issue}>{issue}</li>
               ))}
             </ul>
-            <p>Unfinished work can still be saved as a draft.</p>
+            {draft.location.status !== 'captured' && <button type="button"
+              onClick={() => document.getElementById('entry-location')?.focus()}>Go to location</button>}
           </details>
+        ) : (
+          <p>All required fields are complete. Save and review before sending.</p>
         )}
         <div role="status" aria-atomic="true">
           {saveLabel === 'Saved on this device.' ? (

@@ -188,3 +188,10 @@ main button { min-height: 44px; }
   .field-feedback.success { animation: field-confirm .65s ease-out; }
   @keyframes field-confirm { from { background: #ace6c9; } }
 }
+
+.records .location-shortcut { margin: 0; padding: .5rem 0; background: transparent; border: 0; text-decoration: underline; text-underline-offset: .2em; }
+#entry-location { scroll-margin-block: 1rem; }
+#entry-location:focus { outline: 3px solid #215db5; outline-offset: 3px; }
+#entry-location ol { padding-inline-start: 1.25rem; }
+#entry-location li + li { margin-top: .5rem; }
+.field-entry .entry-issues summary { color: #873913; }

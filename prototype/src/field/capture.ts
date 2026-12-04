@@ -28,22 +28,58 @@ export function consentIssues(people: { id: string; person: string; consent: boo
   return issues;
 }
 
-export function captureLocation(): Promise<CapturedLocation> {
+export function captureLocation(signal?: AbortSignal, onRetry?: () => void): Promise<CapturedLocation> {
   return new Promise(resolve => {
-    if (!navigator.geolocation) {
-      resolve({ status: 'unresolved', reason: 'Location is unavailable in this browser. Use HTTPS and retry on your phone.' }); return;
+    let finished = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const denied = 'Location permission was denied. Allow location for this site and your browser in device settings, then retry.';
+    const timeout = 'Location timed out. Check the permission prompt or move outdoors and retry.';
+    function finish(result: CapturedLocation) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
+      resolve(result);
     }
-    navigator.geolocation.getCurrentPosition(position => {
+    function unavailable(reason: string) {
+      finish({ status: 'unresolved', reason });
+    }
+    function cancel() { unavailable('Location request cancelled.'); }
+    function received(position: GeolocationPosition) {
       const { latitude, longitude, accuracy } = position.coords;
-      if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) || Math.abs(longitude) > 180 || !Number.isFinite(accuracy) || accuracy < 0 || !Number.isFinite(new Date(position.timestamp).getTime())) {
-        resolve({ status: 'unresolved', reason: 'The device returned an invalid location. Retry outdoors.' }); return;
+      if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 || !Number.isFinite(longitude) ||
+          Math.abs(longitude) > 180 || !Number.isFinite(accuracy) || accuracy < 0 ||
+          !Number.isFinite(position.timestamp) || !Number.isFinite(new Date(position.timestamp).getTime())) {
+        unavailable('The device returned an invalid location. Retry outdoors.');
+        return;
       }
-      resolve({ status: 'captured', latitude, longitude, accuracy, capturedAt: new Date(position.timestamp).toISOString() });
-    }, error => resolve({ status: 'unresolved', reason: error.code === 1
-      ? 'Location permission was denied. Allow location in browser settings, then retry.'
-      : error.code === 3 ? 'Location timed out. Move outdoors and retry; your draft can still be saved.'
-      : 'Your phone could not find its location. Retry outdoors; your draft can still be saved.' }),
-    { enableHighAccuracy: true, timeout: 15_000, maximumAge: 0 });
+      finish({ status: 'captured', latitude, longitude, accuracy, capturedAt: new Date(position.timestamp).toISOString() });
+    }
+    function request(highAccuracy: boolean) {
+      try {
+        if (!navigator.geolocation) {
+          unavailable('Location is unavailable in this browser. Open the secure HTTPS site on your phone.');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(received, error => {
+          if (finished) return;
+          if (error.code === 1) return unavailable(denied);
+          if (highAccuracy && (error.code === 2 || error.code === 3)) {
+            onRetry?.();
+            request(false);
+            return;
+          }
+          unavailable(error.code === 3 ? timeout : 'Your device could not find its location. Turn on Location Services and retry outdoors.');
+        }, { enableHighAccuracy: highAccuracy, timeout: highAccuracy ? 15000 : 10000, maximumAge: 0 });
+      } catch {
+        unavailable('Location is blocked. Check browser and device permissions, then retry.');
+      }
+    }
+    if (signal?.aborted) return cancel();
+    signal?.addEventListener('abort', cancel, { once: true });
+    // The browser's acquisition timeout can exclude time spent waiting for permission.
+    timer = setTimeout(() => unavailable(timeout), 35000);
+    request(true);
   });
 }
 

@@ -197,10 +197,10 @@ export function FieldWorkspace(){
  {view==='new'&&options&&(editing?<EntryForm key={editing.value.id} reviewStatus={serverStates[editing.value.clientId]?.reviewStatus ?? latestJobs.get(editing.value.id)?.receipt?.reviewStatus} draft={draft} options={options} onChange={change} confirmedAt={confirmedAt} onSave={()=>void confirmSave(false)} onReview={()=>confirmSave(true)} saving={saving||busy} saveLabel={saveLabel}/>:<button onClick={startNew}>Start a new entry</button>)}
  {view==='queue'&&options&&<>
  <div role="status" aria-atomic="true">
-   {reviewSaved && <p className="field-feedback success"><strong>Saved on this device.</strong> Review the entry below and queue it when ready.</p>}
+   {reviewSaved && <p className="field-feedback success"><strong>Saved on this device.</strong> Check the details below before sending.</p>}
  </div>
  <h2>Review before sending</h2>
- <p>Queue each entry when it’s ready. It will send automatically when you’re signed in and online.</p>
+ <p>{online ? 'Send completed entries to staff for review.' : 'Choose Send when online to save an entry for automatic delivery when you reconnect and are signed in.'}</p>
  {!active.length && <p>No entries yet. <a href="#/field">Go to Records to create one.</a></p>}
  <ul className="saved-records">{active.map(row=>{const job=latestJobs.get(row.value.id),issues=draftIssues(row.value.draft,options),other=active.some(item=>item.value.conflictOf===row.value.id);return <SavedRecordCard key={row.id} record={row.value} options={options} job={job} issues={issues}>
  {(other || row.value.conflictOf) && <p>Compare both copies in <a href="#/field">Records</a> before sending.</p>}
@@ -209,7 +209,24 @@ export function FieldWorkspace(){
    {job && row.value.status === 'queued' && <DeliveryFeedback job={job} online={online}
      repeated={repeatedJob === job.id}/>}
  </div>
- <button className="primary" disabled={busy||dirty||issues.length>0||Boolean(row.value.conflictOf)||other||Boolean(job&&!['delivered','resolved','cancelled'].includes(job.state))} onClick={()=>void queue(row)}>Queue this saved version</button><button disabled={busy||dirty} onClick={()=>{setEditing(row);setDraft(row.value.draft);setDirty(false);setSaveLabel('Saved draft loaded.');navigate('new');}}>Edit saved entry</button></SavedRecordCard>;})}</ul>
+ {row.value.draft.location.status !== 'captured' && <p className="field-feedback attention">
+   Location needed. Edit this entry at the visit site and retry location before sending.
+ </p>}
+ {(!job || ['delivered', 'resolved', 'cancelled'].includes(job.state)) &&
+   !(job?.state === 'delivered' && row.value.status === 'queued') && (
+   <button className="primary"
+     disabled={busy || dirty || issues.length > 0 || Boolean(row.value.conflictOf) || other}
+     onClick={() => void queue(row)}>
+     {online ? 'Send to staff' : 'Send when online'}
+   </button>
+ )}
+ <button className={issues.length ? 'primary' : undefined} disabled={busy || dirty} onClick={() => {
+   setEditing(row);
+   setDraft(row.value.draft);
+   setDirty(false);
+   setSaveLabel('Saved draft loaded.');
+   navigate('new');
+ }}>Edit saved entry</button></SavedRecordCard>;})}</ul>
  <section className="delivery-options"><h2>Delivery &amp; staff decisions</h2><button disabled={busy||!online} onClick={()=>void refreshDecisions()}>Refresh staff decisions</button><p role="status">{serverLabel}</p><p>A delivery receipt confirms the upload. Staff approve or reject the entry separately.</p><label className="check"><input type="checkbox" checked={background} onChange={event=>{setBackground(event.target.checked);void activate(vault,true,event.target.checked);}}/>Allow supported background retries while this account remains signed in</label><p>Browsers may suspend work, especially after force-stop. Opening this workspace resumes from the server-confirmed bytes. Locking or signing out stops this device’s future attempts and retains encrypted drafts.</p><button disabled={queueBusy||busy||dirty} onClick={()=>void drive(true)}>Check delivery now</button>
 </section></>}
  {view==='review'&&options&&<ReviewWorkspace connection={options}/>}

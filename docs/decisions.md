@@ -1,5 +1,9 @@
 # Decision register
 
+## December 3 · Location capture and sending
+
+**Field owner request.** Troubleshoot unreliable location and simplify navigation. **Implementation choice.** Request a fresh high-accuracy reading first. On timeout or unavailability, try standard accuracy once and show reported precision. Keep a prior reading if refresh fails and ask the recorder to verify the visit location. Preserve draft saving and required GPS before sending. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
+
 ## December 3 · Confirm field saves and sends
 
 **Field owner request.** Make Save and submit visibly acknowledge each action. **Implementation choice.** Confirm device storage separately from queuing. Show Sent to staff only after the completed delivery receipt. Approval remains a separate staff decision. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).

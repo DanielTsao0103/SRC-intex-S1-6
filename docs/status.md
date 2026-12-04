@@ -1,5 +1,7 @@
 # Project status
 
+**December 3 · Field location recovery in PR #96.** The connected entry screen now retries a slow location fix, keeps a valid reading on failed refresh and ignores late results from a previous form. Real device accuracy and hosted acceptance remain open. [Checks](ai-work-log.md#2026-12-04t012229z-field-owner-location-recovery).
+
 **December 3 · Field save and delivery feedback in PR #96.** Explicit saves now show a confirmation time. Each queued entry shows offline, waiting, interrupted or receipt-confirmed status beside its actions. [Evidence](ai-work-log.md#2026-12-04t011844z-field-owner-save-send-feedback).
 
 **December 3 · Field entry requirements checked in [PR #96](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/96).** The form now has distinct project and pillar dropdowns, hours and extra minutes, required indicators and read-only review information. [Local checks and limits](ai-work-log.md#2026-12-04t011226z-field-owner-entry-inputs).
