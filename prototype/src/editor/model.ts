@@ -36,7 +36,7 @@ export interface SiteEditorState {
   past: SiteSettings[]; future: SiteSettings[];
   deletedPages: { page: EditorPage; deletedAt: string }[];
 }
-export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
+export function initialSite(): SiteEditorState { const value:SiteSettings={brand:'SR&C',tagline:'Rising Together, Caring Forever',footer:'Education. Basic human needs. Job creation.',actionLabel:'Get involved',actionHref:'#/work-with-us',navigation:[['Home','#/'],['About','#/about'],['Our work','#/our-work'],['Universities','#/university-project-board'],['SR&C Startups','#/startups'],['Volunteer','#/volunteer'],['Accountability','#/impact'],['Work With Us','#/work-with-us']].map(([label,href])=>({label,href})),footerLinks:[['Contact','#/contact'],['Privacy','#/privacy'],['Businesses','#/businesses']].map(([label,href])=>({label,href}))};return {draft:value,saved:value,published:value,past:[],future:[],deletedPages:[]}; }
 export type SectionKind = 'builtin' | 'text' | 'photo' | 'cta' | 'split' | 'cards' | 'faq' | 'quote';
 /** Kinds an editor can add. Each one stores its words as ordinary titles, body text and element text. */
 export const addableKinds = ['text', 'photo', 'split', 'cards', 'faq', 'quote', 'cta'] as const;
@@ -177,7 +177,7 @@ export const safeIdentifier = (value:unknown):value is string => typeof value===
 export const builtinSlots:Record<string,readonly string[]> = {
   home:['hero','intro','collaborators','pillars','islands','support','accountability','gallery','faq','social','closing'],
   donor:['hero','priorities','mission','evidence','connect'],volunteer:['hero','options','programs','gallery','connect'],
-  ...Object.fromEntries(['about','education','needs','jobs','businesses','university','impact','solomon-islands','mission-video','privacy','contact'].map(template=>[template,['hero']])),
+  ...Object.fromEntries(['about','education','needs','jobs','businesses','startups','university','impact','solomon-islands','mission-video','privacy','contact'].map(template=>[template,['hero']])),
 };
 export function safeHref(value:unknown):value is string {
   if(typeof value!=='string'||value.length>500||/[\u0000-\u0020\u007f<>"\\]/.test(value))return false;

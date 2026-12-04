@@ -7,7 +7,7 @@ import { registerMediaConsent } from './consents.mjs';
 
 // The release ZIP carries the same TypeScript document rules used by the canvas.
 const source = existsSync(new URL('./editor/model.ts', import.meta.url)) ? './editor/' : '../../prototype/src/editor/';
-const { blankSection, templatePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
+const { media, blankSection, templatePictures, imageReferences, initialEditor, initialSite, isUploadId, logos, menuPhotos,
   safeIdentifier, validatePage, validateSite, unavailableLinks, withSitePicture } = await import(source + 'model.ts');
 const { staticEditorPages } = await import(source + 'registryData.ts');
 const builtins = { ...initialEditor(), ...staticEditorPages() };
@@ -30,6 +30,12 @@ const approvedImages = `SELECT image_key FROM editor_library_image WHERE withdra
 async function availableImages(query) {
   const result = await query(approvedImages);
   return result.rows.map(row => row.image_key);
+}
+
+/** Use the same current withdrawal decisions as the website editor. */
+export async function approvedSitePhotos(query) {
+  const keys = await availableImages(query);
+  return media.filter(item => keys.includes(item.id));
 }
 
 async function validateImages(query, document, images) {

@@ -1312,3 +1312,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 4 UTC — Field dropdown release
 
 **Verified result.** [PR #110](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/110) shipped in [AWS run 47257109084](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47257109084). Two fresh desktop Chrome sessions verified the updated offline app. [Refresh instructions](field-app-guide.md#project-list-refresh). The authenticated list on Daniel’s phone still needs confirmation.
+
+## December 4 UTC — SR&C Startups integration
+
+[PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) combines Ivy’s Startups page with Daniel’s profile manager and PostgreSQL publication flow. Local API and Chrome checks passed. [Handoff and remaining checks](handoffs/2026-12-03-sr-c-startups.md). Hosted release and live first publication require separate verification.
