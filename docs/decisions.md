@@ -1,8 +1,18 @@
 # Decision register
 
+## December 3 Mountain time · Live inquiry triage acceptance
+
+**Verified result.** The deployed staff app reports a configured provider with automatic processing enabled. Stored provider-backed initial and follow-up runs supersede the earlier activation blockers as runtime evidence. **Open interpretation.** The Briefing asks for a suggested owner. The implementation maps the category to a queue and leaves the named assignee to staff. Daniel and the team still need to decide whether to accept queue routing. The earlier direction to review accuracy, privacy terms, account ownership and budget remains open. [Audit and source](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
+
+**Daniel/team idea · deferred, not approved for implementation.** Reduce clutter in Records after sending. **Assistant proposal.** Keep drafts, queued or sending entries, failures, conflicts and newer local edits visible. Only when staff delivery is confirmed for the current version, move it to a collapsed **Sent (count)** section with a receipt and details. Show a clear confirmation with a link to the sent entry. Resurface entries needing corrections when staff feedback arrives. Preserve history and offline access. Delivery is separate from approval. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
+
 **Confirmed decision · Daniel.** Defer automatic return to Records after **Save to edit later** until testing finishes. Only navigate after a successful explicit save. Keep the entry open on failure. Autosave should stay in place. [Test log](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e).
 
 **Confirmed decision · December 4 UTC.** Daniel extended the testing-first decision to Notes. Defer indentation and focus fixes until the test sequence is complete. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
+
+## Employee roles and invitation release
+
+**Confirmed direction from Seth.** Ship the employee roles, invitation layout and password controls using the existing website styles. Preserve stored role IDs and access outside inquiries. Editors can claim an unassigned inquiry through the existing note workflow or the Claim inquiry action. Admin controls reassignment. Staff-Viewer can see submitter name, receipt date and confirmation status, and reply status and date. [Work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles).
 
 ## Mobile menu release completed · December 4 UTC
 
@@ -1207,3 +1217,14 @@ Daniel requested independent controls for a startup’s stage and operating stat
 **Daniel correction.** All three Home columns need prominent numbers above their captions. **Implementation choice for review.** Replace empty field messages with [corresponding dated Impact figures](handoffs/2026-12-03-report-impact.md#homepage-figures) when available. Preserve the actual measure, source, date and minimum sign. Released zeroes take priority over dated figures. A failed request cannot establish an empty count.
 
 **Confirmed decision.** Daniel authorized merging the controls and three homepage numbers into main and deploying to the existing AWS environment. Keep the current schema and verify the live page and Admin workflow.
+
+**Verified result.** [Website numbers](handoffs/2026-12-03-report-impact.md#website-numbers-in-admin) replaces the old Manage public totals workflow for these figures. [Release verification](handoffs/2026-12-03-report-impact.md#homepage-numbers-release) supersedes the local-only status.
+
+## White admin sidebar — December 3 Mountain time
+
+**Confirmed decision from Daniel.** Transfer only the solid white sidebar presentation from the older local workspace. Keep all current live menu labels, destinations, grouping and role visibility. Other local admin improvements are outside this release. [Implementation and verification](handoffs/2026-12-03-white-admin-sidebar.md).
+
+
+## Current-schema ERD scope - 2026-12-04T06:13:27Z
+
+Confirmed Daniel direction: produce an accurate diagram of the installed RDS schema and keep production permissions unchanged. Migration 004 is stopped for this ERD task; proposed PR 129 tables are excluded. The [live RDS ERD](database/erd-2026-12-03/README.md) is a verified catalog snapshot, not authorization for DDL, IAM changes, deployment or employee actions.

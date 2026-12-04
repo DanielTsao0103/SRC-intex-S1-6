@@ -1,0 +1,1863 @@
+// SR&C verified live RDS schema; captured 2026-12-04T05:57:13Z.
+Table src_course.ai_override {
+  ai_override_id "bigint" [not null, pk]
+  ai_run_id "bigint" [not null]
+  override_no "integer" [not null]
+  field_name "text" [not null]
+  old_value "text" [null]
+  new_value "text" [not null]
+  reason "text" [not null]
+  actor_account_id "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (ai_run_id, override_no) [unique]
+  }
+}
+Table src_course.ai_public_source {
+  ai_run_id "bigint" [not null]
+  field_revision_id "bigint" [not null]
+  release_ref "uuid" [not null]
+  figure "text" [not null]
+  indexes {
+    (ai_run_id, field_revision_id) [pk]
+  }
+}
+Table src_course.ai_run {
+  ai_run_id "bigint" [not null, pk]
+  run_ref "text" [not null]
+  inquiry_revision_id "bigint" [null]
+  purpose "text" [not null]
+  provider "text" [not null]
+  model "text" [not null]
+  prompt_version "text" [not null]
+  input_field_allowlist "text" [not null]
+  output_text "text" [not null]
+  status "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  reviewed_by "bigint" [null]
+  reviewed_at "timestamp with time zone" [null]
+  row_version "integer" [not null]
+  period_month "date" [null]
+  created_by "bigint" [null]
+  indexes {
+    (run_ref) [unique]
+  }
+}
+Table src_course.ai_source {
+  ai_run_id "bigint" [not null]
+  field_revision_id "bigint" [not null]
+  indexes {
+    (ai_run_id, field_revision_id) [pk]
+  }
+}
+Table src_course.communication_preference_event {
+  communication_preference_event_id "bigint" [not null, pk]
+  request_ref "text" [not null]
+  recipient_email "text" [not null]
+  purpose "text" [not null]
+  action "text" [not null]
+  previous_event_id "bigint" [null]
+  occurred_at "timestamp with time zone" [not null]
+  received_at "timestamp with time zone" [not null]
+  source "text" [not null]
+  evidence_version_id "bigint" [null]
+  recorded_by "bigint" [null]
+  indexes {
+    (previous_event_id) [unique]
+    (request_ref) [unique]
+  }
+}
+// Conditional unique index on src_course.communication_preference_event (recipient_email, purpose) WHERE (previous_event_id IS NULL). Enforced in PostgreSQL SQL artifact.
+Table src_course.email_outbox {
+  email_outbox_id "bigint" [not null, pk]
+  idempotency_key "text" [not null]
+  inquiry_id "bigint" [null]
+  ai_run_id "bigint" [null]
+  kind "text" [not null]
+  recipient_email "text" [not null]
+  subject "text" [not null]
+  body_snapshot "text" [not null]
+  status "text" [not null]
+  attempt_count "integer" [not null]
+  created_at "timestamp with time zone" [not null]
+  sent_at "timestamp with time zone" [null]
+  dispatch_version "integer" [not null]
+  current_attempt "uuid" [null]
+  receipt_at "timestamp with time zone" [null]
+  indexes {
+    (idempotency_key) [unique]
+  }
+}
+Table src_course.inquiry {
+  inquiry_id "bigint" [not null, pk]
+  inquiry_ref "text" [not null]
+  submitter_person_id "bigint" [not null]
+  acting_organization_id "bigint" [null]
+  owner_account_id "bigint" [null]
+  created_at "timestamp with time zone" [not null]
+  archived_at "timestamp with time zone" [null]
+  row_version "integer" [not null]
+  indexes {
+    (inquiry_ref) [unique]
+  }
+}
+Table src_course.inquiry_calendar {
+  singleton "boolean" [not null, pk]
+  timezone "text" [not null]
+  holidays "date[]" [not null]
+  backup_account_id "bigint" [null]
+  version "integer" [not null]
+}
+Table src_course.inquiry_contact {
+  inquiry_id "bigint" [not null]
+  person_id "bigint" [not null]
+  contact_role "text" [not null]
+  archived_at "timestamp with time zone" [null]
+  indexes {
+    (inquiry_id, person_id) [pk]
+  }
+}
+Table src_course.inquiry_note {
+  inquiry_note_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  note_no "integer" [not null]
+  author_account_id "bigint" [not null]
+  body "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (inquiry_id, note_no) [unique]
+  }
+}
+Table src_course.inquiry_partnership {
+  inquiry_id "bigint" [not null, pk]
+  participant_type "text" [not null]
+  organization_name "text" [null]
+  contact_role "text" [null]
+  goal "text" [not null]
+  timing "text" [not null]
+  details "text" [null]
+  submitted_at "timestamp with time zone" [not null]
+  use_original_organization "boolean" [not null]
+}
+Table src_course.inquiry_partnership_answer {
+  inquiry_id "bigint" [not null]
+  question_code "text" [not null]
+  question_label "text" [not null]
+  answer "text" [not null]
+  indexes {
+    (inquiry_id, question_code) [pk]
+  }
+}
+Table src_course.inquiry_pillar {
+  inquiry_revision_id "bigint" [not null]
+  pillar_code "text" [not null]
+  indexes {
+    (inquiry_revision_id, pillar_code) [pk]
+  }
+}
+Table src_course.inquiry_revision {
+  inquiry_revision_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  version_no "integer" [not null]
+  inquiry_type_code "text" [not null]
+  submitted_name "text" [not null]
+  submitted_email "text" [not null]
+  submitted_phone "text" [null]
+  submitted_organization "text" [null]
+  submitted_position "text" [null]
+  country_code "text" [not null]
+  region "text" [not null]
+  giving_range "text" [null]
+  university_name "text" [null]
+  university_program "text" [null]
+  message "text" [not null]
+  source_page "text" [not null]
+  contact_consent_at "timestamp with time zone" [not null]
+  newsletter_opt_in_at "timestamp with time zone" [null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (inquiry_id, version_no) [unique]
+  }
+}
+Table src_course.inquiry_routing {
+  inquiry_type_code "text" [not null, pk]
+  owner_account_id "bigint" [null]
+}
+Table src_course.inquiry_status_event {
+  inquiry_status_event_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  event_no "integer" [not null]
+  to_status "text" [not null]
+  actor_account_id "bigint" [not null]
+  changed_at "timestamp with time zone" [not null]
+  staff_response "boolean" [not null]
+  indexes {
+    (inquiry_id, event_no) [unique]
+  }
+}
+Table src_course.inquiry_support {
+  inquiry_revision_id "bigint" [not null]
+  support_code "text" [not null]
+  indexes {
+    (inquiry_revision_id, support_code) [pk]
+  }
+}
+Table src_course.intake_window {
+  bucket "text" [not null]
+  period_start "timestamp with time zone" [not null]
+  hits "integer" [not null]
+  indexes {
+    (bucket, period_start) [pk]
+  }
+}
+Table src_course.local_mail_delivery {
+  email_outbox_id "bigint" [not null, pk]
+  delivered_at "timestamp with time zone" [not null]
+}
+Table src_course.mail_attempt {
+  attempt_ref "uuid" [not null, pk]
+  email_outbox_id "bigint" [not null]
+  number "integer" [not null]
+  approved_by "bigint" [null]
+  lease_until "timestamp with time zone" [not null]
+  created_at "timestamp with time zone" [not null]
+  provider_message_id "text" [null]
+  indexes {
+    (email_outbox_id, attempt_ref) [unique]
+    (email_outbox_id, number) [unique]
+    (provider_message_id) [unique]
+  }
+}
+Table src_course.mail_dispatch_event {
+  event_id "bigint" [not null, pk]
+  email_outbox_id "bigint" [not null]
+  attempt_ref "uuid" [null]
+  state "text" [not null]
+  reason "text" [not null]
+  actor_account_id "bigint" [null]
+  occurred_at "timestamp with time zone" [not null]
+}
+Table src_course.mail_preference_link {
+  token_hash "text" [not null, pk]
+  recipient_email "text" [not null]
+  created_at "timestamp with time zone" [not null]
+}
+Table src_course.mail_suppression {
+  recipient_email "text" [not null, pk]
+  reason "text" [not null]
+  recorded_at "timestamp with time zone" [not null]
+}
+Table src_course.mentorship_interest {
+  inquiry_id "bigint" [not null, pk]
+  interest_kind "text" [not null]
+}
+Table src_course.mentorship_setting {
+  singleton "boolean" [not null, pk]
+  enabled "boolean" [not null]
+  version "integer" [not null]
+}
+Table src_course.request_receipt {
+  scope "text" [not null]
+  request_key "text" [not null]
+  fingerprint "text" [not null]
+  result "jsonb" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (scope, request_key) [pk]
+  }
+}
+Table src_course.reviewed_mail_link {
+  email_outbox_id "bigint" [not null, pk]
+  preference_token "text" [not null]
+  app_origin "text" [not null]
+  indexes {
+    (preference_token) [unique]
+  }
+}
+Table src_course.donation {
+  donation_id "bigint" [not null, pk]
+  donation_ref "text" [not null]
+  provider "text" [not null]
+  provider_account_ref "text" [not null]
+  external_transaction_ref "text" [not null]
+  recipient_organization_id "bigint" [not null]
+  donor_person_id "bigint" [null]
+  donor_organization_id "bigint" [null]
+  acting_person_id "bigint" [null]
+  created_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (donation_ref) [unique]
+    (provider, provider_account_ref, external_transaction_ref) [unique]
+  }
+}
+Table src_course.donation_allocation {
+  donation_allocation_id "bigint" [not null, pk]
+  donation_revision_id "bigint" [not null]
+  allocation_no "integer" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [null]
+  amount "numeric(14,2)" [not null]
+  indexes {
+    (donation_revision_id, allocation_no) [unique]
+  }
+}
+// Conditional unique index on src_course.donation_allocation (donation_revision_id, business_id) WHERE (business_id IS NOT NULL). Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on src_course.donation_allocation (donation_revision_id, pillar_code) WHERE (pillar_code IS NOT NULL). Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on src_course.donation_allocation (donation_revision_id, project_id) WHERE (project_id IS NOT NULL). Enforced in PostgreSQL SQL artifact.
+Table src_course.donation_event {
+  donation_event_id "bigint" [not null, pk]
+  donation_id "bigint" [not null]
+  external_event_ref "text" [not null]
+  event_type "text" [not null]
+  amount "numeric(14,2)" [not null]
+  effective_on "date" [not null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  indexes {
+    (donation_id, external_event_ref) [unique]
+  }
+}
+Table src_course.donation_receipt_key {
+  receipt_key_id "bigint" [not null, pk]
+  provider_name "text" [not null]
+  provider_account_ref "text" [not null]
+  external_transaction_ref "text" [not null]
+  legacy_conflict "boolean" [not null]
+  indexes {
+    (provider_name, provider_account_ref, external_transaction_ref) [unique]
+  }
+}
+Table src_course.donation_review {
+  donation_review_id "bigint" [not null, pk]
+  donation_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  reason "text" [null]
+  indexes {
+    (donation_revision_id) [unique]
+  }
+}
+Table src_course.donation_revision {
+  donation_revision_id "bigint" [not null, pk]
+  donation_id "bigint" [not null]
+  version_no "integer" [not null]
+  received_on "date" [not null]
+  currency_code "text" [not null]
+  gross_amount "numeric(14,2)" [not null]
+  fee_amount "numeric(14,2)" [not null]
+  restriction_text "text" [null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (donation_id, version_no) [unique]
+  }
+}
+Table src_course.gift_account_claim {
+  claim_id "bigint" [not null, pk]
+  donation_id "bigint" [not null]
+  verified_revision_id "bigint" [not null]
+  account_id "bigint" [not null]
+  affiliation_id "bigint" [null]
+  token_hash "text" [not null]
+  verification_source "text" [not null]
+  issued_by "bigint" [not null]
+  issued_at "timestamp with time zone" [not null]
+  expires_at "timestamp with time zone" [not null]
+  claimed_at "timestamp with time zone" [null]
+  revoked_at "timestamp with time zone" [null]
+  revoked_by "bigint" [null]
+  indexes {
+    (token_hash) [unique]
+  }
+}
+// Conditional unique index on src_course.gift_account_claim (donation_id, account_id) WHERE (revoked_at IS NULL). Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on src_course.gift_account_claim (donation_id) WHERE ((affiliation_id IS NULL) AND (revoked_at IS NULL)). Enforced in PostgreSQL SQL artifact.
+Table src_course.gift_receipt_reconciliation {
+  receipt_key_id "bigint" [not null]
+  version_no "integer" [not null]
+  selected_donation_id "bigint" [null]
+  evidence_version_id "bigint" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  indexes {
+    (receipt_key_id, version_no) [pk]
+  }
+}
+Table src_course.consent {
+  consent_id "bigint" [not null, pk]
+  consent_ref "text" [not null]
+  subject_person_id "bigint" [not null]
+  given_by_person_id "bigint" [not null]
+  subject_was_minor "boolean" [not null]
+  guardian_relationship "text" [null]
+  scope "text" [not null]
+  granted_at "timestamp with time zone" [not null]
+  withdrawn_at "timestamp with time zone" [null]
+  indexes {
+    (consent_ref) [unique]
+  }
+}
+Table src_course.consent_evidence {
+  consent_id "bigint" [not null, pk]
+  policy_version_id "bigint" [not null]
+  evidence_version_id "bigint" [not null]
+  allows_story "boolean" [not null]
+  allows_media "boolean" [not null]
+  recorded_by "bigint" [not null]
+  verified_by "bigint" [not null]
+  verified_at "timestamp with time zone" [not null]
+}
+Table src_course.document {
+  document_id "bigint" [not null, pk]
+  document_ref "text" [not null]
+  title "text" [not null]
+  access_class "text" [not null]
+  archived_at "timestamp with time zone" [null]
+  indexes {
+    (document_ref) [unique]
+  }
+}
+Table src_course.document_text_evidence {
+  document_version_id "bigint" [not null, pk]
+  excerpt "text" [not null]
+}
+Table src_course.document_version {
+  document_version_id "bigint" [not null, pk]
+  document_id "bigint" [not null]
+  version_no "integer" [not null]
+  object_key "text" [not null]
+  sha256 "text" [not null]
+  mime_type "text" [not null]
+  uploaded_by "bigint" [not null]
+  uploaded_at "timestamp with time zone" [not null]
+  correction_note "text" [null]
+  indexes {
+    (document_id, version_no) [unique]
+    (object_key) [unique]
+  }
+}
+Table src_course.field_consent {
+  field_revision_id "bigint" [not null]
+  consent_id "bigint" [not null]
+  indexes {
+    (field_revision_id, consent_id) [pk]
+  }
+}
+Table src_course.field_consent_decision {
+  consent_id "bigint" [not null]
+  version_no "integer" [not null]
+  decision "text" [not null]
+  reviewer "bigint" [not null]
+  checked_at "timestamp with time zone" [not null]
+  reason "text" [not null]
+  indexes {
+    (consent_id, version_no) [pk]
+  }
+}
+Table src_course.field_consent_submission {
+  consent_id "bigint" [not null]
+  version_no "integer" [not null]
+  recorded_by "bigint" [not null]
+  recorded_at "timestamp with time zone" [not null]
+  granted_on "date" [not null]
+  policy_label "text" [not null]
+  policy_version_id "bigint" [not null]
+  evidence_version_id "bigint" [not null]
+  allows_story "boolean" [not null]
+  allows_media "boolean" [not null]
+  indexes {
+    (consent_id, version_no) [pk]
+  }
+}
+Table src_course.field_count_context {
+  field_revision_id "bigint" [not null, pk]
+  metric_definition_id "bigint" [not null]
+  source_reference "text" [not null]
+  evidence_version_id "bigint" [null]
+}
+Table src_course.field_entry {
+  field_entry_id "bigint" [not null, pk]
+  client_uuid "uuid" [not null]
+  entry_ref "text" [not null]
+  entry_type "text" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [not null]
+  recorded_by "bigint" [not null]
+  captured_at "timestamp with time zone" [not null]
+  synced_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (client_uuid) [unique]
+    (entry_ref) [unique]
+  }
+}
+Table src_course.field_media {
+  field_revision_id "bigint" [not null]
+  media_asset_id "bigint" [not null]
+  caption "text" [null]
+  indexes {
+    (field_revision_id, media_asset_id) [pk]
+  }
+}
+Table src_course.field_photo_chunk {
+  media_asset_id "bigint" [not null]
+  start_offset "integer" [not null]
+  bytes "bytea" [not null]
+  indexes {
+    (media_asset_id, start_offset) [pk]
+  }
+}
+Table src_course.field_photo_transfer {
+  media_asset_id "bigint" [not null, pk]
+  next_offset "integer" [not null]
+  complete "boolean" [not null]
+  no_people_declared "boolean" [not null]
+}
+Table src_course.field_public_release {
+  field_public_release_id "bigint" [not null, pk]
+  release_ref "uuid" [not null]
+  field_revision_id "bigint" [not null]
+  version_no "integer" [not null]
+  actor_account_id "bigint" [not null]
+  released_at "timestamp with time zone" [not null]
+  province_code "text" [null]
+  public_title "text" [null]
+  public_summary "text" [null]
+  media_asset_id "bigint" [null]
+  photo_description "text" [null]
+  report_revision_id "bigint" [null]
+  indexes {
+    (field_revision_id, version_no) [unique]
+    (release_ref) [unique]
+  }
+}
+Table src_course.field_review {
+  field_review_id "bigint" [not null, pk]
+  field_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  reason "text" [null]
+  indexes {
+    (field_revision_id) [unique]
+  }
+}
+Table src_course.field_revision {
+  field_revision_id "bigint" [not null, pk]
+  field_entry_id "bigint" [not null]
+  version_no "integer" [not null]
+  base_revision_id "bigint" [null]
+  client_operation_uuid "uuid" [not null]
+  occurred_on "date" [not null]
+  latitude "numeric(10,7)" [null]
+  longitude "numeric(10,7)" [null]
+  location_status "text" [not null]
+  people_served_count "integer" [null]
+  story_text "text" [null]
+  note "text" [null]
+  created_by "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (client_operation_uuid) [unique]
+    (field_entry_id, version_no) [unique]
+  }
+}
+Table src_course.field_visit_duration {
+  field_revision_id "bigint" [not null, pk]
+  minutes "integer" [not null]
+}
+Table src_course.media_archive_manifest {
+  destination_hash "text" [not null]
+  kind "text" [not null]
+  source_id "bigint" [not null]
+  version_no "integer" [not null]
+  object_key "text" [not null]
+  object_version "text" [not null]
+  byte_size "integer" [not null]
+  sha256 "text" [not null]
+  verified_at "timestamp with time zone" [not null]
+  indexes {
+    (destination_hash, kind, source_id) [pk]
+    (destination_hash, object_key) [unique]
+  }
+}
+Table src_course.media_archive_namespace {
+  singleton "boolean" [not null, pk]
+  namespace_id "uuid" [not null]
+  indexes {
+    (namespace_id) [unique]
+  }
+}
+Table src_course.media_asset {
+  media_asset_id "bigint" [not null, pk]
+  media_ref "text" [not null]
+  object_key "text" [not null]
+  sha256 "text" [not null]
+  mime_type "text" [not null]
+  byte_size "bigint" [not null]
+  alt_text "text" [not null]
+  uploaded_by "bigint" [not null]
+  uploaded_at "timestamp with time zone" [not null]
+  withdrawn_at "timestamp with time zone" [null]
+  indexes {
+    (media_ref) [unique]
+    (object_key) [unique]
+  }
+}
+Table src_course.media_consent {
+  media_asset_id "bigint" [not null]
+  consent_id "bigint" [not null]
+  indexes {
+    (media_asset_id, consent_id) [pk]
+  }
+}
+Table src_course.access_role {
+  role_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table src_course.account {
+  account_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  auth_subject "text" [not null]
+  login_email "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  disabled_at "timestamp with time zone" [null]
+  field_only "boolean" [not null]
+  staff_version "integer" [not null]
+  staff_enrollment "text" [not null]
+  indexes {
+    (auth_subject) [unique]
+    (login_email) [unique]
+    (person_id) [unique]
+  }
+}
+Table src_course.account_access_role {
+  account_id "bigint" [not null]
+  role_code "text" [not null]
+  granted_at "timestamp with time zone" [not null]
+  indexes {
+    (account_id, role_code) [pk]
+  }
+}
+Table src_course.affiliation {
+  affiliation_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  organization_id "bigint" [not null]
+  position_title "text" [not null]
+  started_on "date" [not null]
+  ended_on "date" [null]
+  verification_state "text" [not null]
+  row_version "integer" [not null]
+  reviewed_by "bigint" [null]
+  verification_source "text" [null]
+  reviewed_at "timestamp with time zone" [null]
+  indexes {
+    (person_id, organization_id, position_title, started_on) [unique]
+  }
+}
+Table src_course.android_pairing {
+  verifier_hash "text" [not null, pk]
+  code_hash "text" [not null]
+  approved_session "text" [null]
+  expires_at "timestamp with time zone" [not null]
+  indexes {
+    (code_hash) [unique]
+  }
+}
+Table src_course.currency {
+  currency_code "text" [not null, pk]
+  label "text" [not null]
+  decimal_places "integer" [not null]
+}
+Table src_course.inquiry_affiliation_context {
+  inquiry_id "bigint" [not null, pk]
+  affiliation_id "bigint" [not null]
+  organization_id "bigint" [not null]
+  account_id "bigint" [not null]
+  recorded_at "timestamp with time zone" [not null]
+}
+Table src_course.inquiry_authentication {
+  inquiry_id "bigint" [not null, pk]
+  account_id "bigint" [not null]
+}
+Table src_course.inquiry_type {
+  inquiry_type_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table src_course.local_credential {
+  account_id "bigint" [not null, pk]
+  salt "text" [not null]
+  password_hash "text" [not null]
+  lock_anchor "boolean" [not null]
+}
+Table src_course.local_mfa {
+  account_id "bigint" [not null, pk]
+  sealed_secret "text" [not null]
+  enrolled_at "timestamp with time zone" [null]
+  last_counter "bigint" [null]
+  pending_session "text" [null]
+  pending_until "timestamp with time zone" [null]
+}
+Table src_course.local_mfa_recovery {
+  account_id "bigint" [not null]
+  code_hash "text" [not null]
+  indexes {
+    (account_id, code_hash) [pk]
+  }
+}
+Table src_course.local_signup {
+  token_hash "text" [not null, pk]
+  email "text" [not null]
+  name "text" [not null]
+  salt "text" [not null]
+  password_hash "text" [not null]
+  expires_at "timestamp with time zone" [not null]
+}
+Table src_course.oidc_attempt {
+  state_hash "text" [not null, pk]
+  browser_hash "text" [not null]
+  audience "text" [not null]
+  pkce_verifier "text" [not null]
+  nonce "text" [not null]
+  previous_session_hash "text" [null]
+  return_path "text" [not null]
+  expires_at "timestamp with time zone" [not null]
+}
+Table src_course.organization {
+  organization_id "bigint" [not null, pk]
+  organization_ref "text" [not null]
+  name "text" [not null]
+  country_code "text" [null]
+  website "text" [null]
+  archived_at "timestamp with time zone" [null]
+  indexes {
+    (organization_ref) [unique]
+  }
+}
+Table src_course.person {
+  person_id "bigint" [not null, pk]
+  person_ref "text" [not null]
+  full_name "text" [not null]
+  email "text" [null]
+  phone "text" [null]
+  country_code "text" [null]
+  region "text" [null]
+  is_minor "boolean" [null]
+  created_at "timestamp with time zone" [not null]
+  profile_version "integer" [not null]
+  indexes {
+    (person_ref) [unique]
+  }
+}
+Table src_course.person_role {
+  person_id "bigint" [not null]
+  role_code "text" [not null]
+  since_on "date" [not null]
+  indexes {
+    (person_id, role_code) [pk]
+  }
+}
+Table src_course.pillar {
+  pillar_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table src_course.provider_identity {
+  issuer "text" [not null]
+  subject "text" [not null]
+  account_id "bigint" [not null]
+  native_mfa_verified_at "timestamp with time zone" [null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (issuer, subject) [pk]
+    (issuer, account_id) [unique]
+  }
+}
+Table src_course.session {
+  session_id "bigint" [not null, pk]
+  session_hash "text" [not null]
+  account_id "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  expires_at "timestamp with time zone" [not null]
+  revoked_at "timestamp with time zone" [null]
+  authentication_method "text" [not null]
+  android_field_only "boolean" [not null]
+  indexes {
+    (session_hash) [unique]
+  }
+}
+Table src_course.support_type {
+  support_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table staff_auth.staff_account {
+  id "bigint" [not null, pk]
+  username "text" [not null]
+  display_name "text" [not null]
+  role "text" [not null]
+  password_hash "text" [not null]
+  active "boolean" [not null]
+  created_at "timestamp with time zone" [not null]
+  created_by "bigint" [null]
+  last_login_at "timestamp with time zone" [null]
+}
+Table staff_auth.staff_cognito_flow {
+  state_hash "text" [not null, pk]
+  browser_hash "text" [not null]
+  nonce "text" [not null]
+  verifier "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  expires_at "timestamp with time zone" [not null]
+}
+Table staff_auth.staff_cognito_identity {
+  issuer "text" [not null]
+  subject "text" [not null]
+  account_id "bigint" [not null]
+  indexes {
+    (issuer, subject) [pk]
+    (issuer, account_id) [unique]
+  }
+}
+Table staff_auth.staff_session {
+  token_hash "text" [not null, pk]
+  account_id "bigint" [not null]
+  csrf_token "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  last_seen_at "timestamp with time zone" [not null]
+  expires_at "timestamp with time zone" [not null]
+  cognito_subject "text" [null]
+  cognito_issuer "text" [null]
+}
+Table public.src_migration {
+  name "text" [not null, pk]
+  checksum "text" [not null]
+  applied_at "timestamp with time zone" [not null]
+}
+Table src_course.expenditure_decision {
+  proposal_id "bigint" [not null, pk]
+  decision "text" [not null]
+  reason "text" [not null]
+  reviewer "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  verified_id "bigint" [null]
+  indexes {
+    (verified_id) [unique]
+  }
+}
+Table src_course.expenditure_proposal {
+  proposal_id "bigint" [not null, pk]
+  source_system "text" [not null]
+  source_transaction_ref "text" [not null]
+  replaces_id "bigint" [null]
+  project_id "bigint" [not null]
+  paid_on "date" [not null]
+  currency_code "text" [not null]
+  amount "numeric(14,2)" [not null]
+  payee "text" [not null]
+  category "text" [not null]
+  description "text" [not null]
+  record_state "text" [not null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  recorded_at "timestamp with time zone" [not null]
+}
+Table src_course.expenditure_record {
+  expenditure_record_id "bigint" [not null, pk]
+  source_system "text" [not null]
+  source_transaction_ref "text" [not null]
+  revision_no "integer" [not null]
+  replaces_id "bigint" [null]
+  project_id "bigint" [not null]
+  paid_on "date" [not null]
+  currency_code "text" [not null]
+  amount "numeric(14,2)" [not null]
+  description "text" [not null]
+  record_state "text" [not null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  verified_by "bigint" [not null]
+  verified_at "timestamp with time zone" [not null]
+  indexes {
+    (replaces_id) [unique]
+    (source_system, source_transaction_ref, revision_no) [unique]
+  }
+}
+// Conditional unique index on src_course.expenditure_record (source_system, source_transaction_ref) WHERE (replaces_id IS NULL). Enforced in PostgreSQL SQL artifact.
+Table src_course.field_mfa_enrollment {
+  account_id "bigint" [not null, pk]
+  sealed_secret "text" [not null]
+  enrolled_at "timestamp with time zone" [null]
+  last_counter "bigint" [null]
+  pending_session "text" [null]
+  pending_until "timestamp with time zone" [null]
+}
+Table src_course.field_mfa_proof {
+  session_hash "text" [not null]
+  account_id "bigint" [not null]
+  verified_at "timestamp with time zone" [not null]
+  expires_at "timestamp with time zone" [not null]
+  indexes {
+    (session_hash, account_id) [pk]
+  }
+}
+Table src_course.field_mfa_recovery {
+  account_id "bigint" [not null]
+  code_hash "text" [not null]
+  indexes {
+    (account_id, code_hash) [pk]
+  }
+}
+Table src_course.payroll_export_batch {
+  payroll_export_batch_id "bigint" [not null, pk]
+  batch_ref "text" [not null]
+  payroll_provider_id "bigint" [not null]
+  period_start "date" [not null]
+  period_end "date" [not null]
+  created_by "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  status "text" [not null]
+  replaces_batch_id "bigint" [null]
+  indexes {
+    (batch_ref) [unique]
+    (replaces_batch_id) [unique]
+  }
+}
+Table src_course.payroll_export_item {
+  payroll_export_batch_id "bigint" [not null]
+  work_revision_id "bigint" [not null]
+  external_employee_ref "text" [not null]
+  earning_code "text" [null]
+  indexes {
+    (payroll_export_batch_id, work_revision_id) [pk]
+  }
+}
+Table src_course.payroll_mapping {
+  payroll_mapping_id "bigint" [not null, pk]
+  employee_profile_id "bigint" [not null]
+  payroll_provider_id "bigint" [not null]
+  external_employee_ref "text" [not null]
+  indexes {
+    (employee_profile_id, payroll_provider_id) [unique]
+    (payroll_provider_id, external_employee_ref) [unique]
+  }
+}
+Table src_course.payroll_provider {
+  payroll_provider_id "bigint" [not null, pk]
+  provider_ref "text" [not null]
+  name "text" [not null]
+  template_version "text" [null]
+  mapping_verified_at "timestamp with time zone" [null]
+  indexes {
+    (provider_ref) [unique]
+  }
+}
+Table src_course.public_ticker_gift {
+  donation_id "bigint" [not null, pk]
+  included "boolean" [not null]
+  changed_by "bigint" [not null]
+  changed_at "timestamp with time zone" [not null]
+}
+Table src_course.public_ticker_inquiry_month {
+  reporting_month "date" [not null, pk]
+  lower_bound "integer" [not null]
+  published_by "bigint" [not null]
+  published_at "timestamp with time zone" [not null]
+}
+Table src_course.work_allocation {
+  work_allocation_id "bigint" [not null, pk]
+  work_revision_id "bigint" [not null]
+  allocation_no "integer" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [not null]
+  minutes "integer" [not null]
+  indexes {
+    (work_revision_id, allocation_no) [unique]
+  }
+}
+// Conditional unique index on src_course.work_allocation (work_revision_id, business_id, pillar_code) WHERE (business_id IS NOT NULL). Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on src_course.work_allocation (work_revision_id, project_id, pillar_code) WHERE (project_id IS NOT NULL). Enforced in PostgreSQL SQL artifact.
+Table src_course.work_log {
+  work_log_id "bigint" [not null, pk]
+  work_ref "text" [not null]
+  worker_person_id "bigint" [not null]
+  sponsoring_organization_id "bigint" [null]
+  created_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (work_ref) [unique]
+  }
+}
+Table src_course.work_review {
+  work_review_id "bigint" [not null, pk]
+  work_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  reason "text" [null]
+  indexes {
+    (work_revision_id) [unique]
+  }
+}
+Table src_course.work_revision {
+  work_revision_id "bigint" [not null, pk]
+  work_log_id "bigint" [not null]
+  version_no "integer" [not null]
+  client_operation_uuid "uuid" [not null]
+  work_date "date" [not null]
+  work_class "text" [not null]
+  actual_minutes "integer" [not null]
+  description "text" [not null]
+  recorded_by "bigint" [not null]
+  submitted_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (client_operation_uuid) [unique]
+    (work_log_id, version_no) [unique]
+  }
+}
+Table src_course.business {
+  business_id "bigint" [not null, pk]
+  business_ref "text" [not null]
+  name "text" [not null]
+  activity "text" [not null]
+  started_on "date" [null]
+  public_location "text" [null]
+  self_sustaining_note "text" [null]
+  ownership_state "text" [not null]
+  archived_at "timestamp with time zone" [null]
+  row_version "integer" [not null]
+  indexes {
+    (business_ref) [unique]
+  }
+}
+Table src_course.business_pillar {
+  business_id "bigint" [not null]
+  pillar_code "text" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (business_id, pillar_code) [pk]
+  }
+}
+Table src_course.business_project {
+  business_project_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  project_id "bigint" [not null]
+  indexes {
+    (business_id, project_id) [unique]
+  }
+}
+Table src_course.business_report {
+  business_report_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  report_month "date" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (business_id, report_month) [unique]
+  }
+}
+Table src_course.employee_profile {
+  employee_profile_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  employee_ref "text" [not null]
+  pay_basis "text" [not null]
+  active_from "date" [not null]
+  inactive_on "date" [null]
+  indexes {
+    (employee_ref) [unique]
+    (person_id) [unique]
+  }
+}
+Table src_course.participation_period {
+  participation_period_id "bigint" [not null, pk]
+  business_project_id "bigint" [not null]
+  started_on "date" [not null]
+  ended_on "date" [null]
+  indexes {
+    (business_project_id, started_on) [unique]
+  }
+}
+Table src_course.project {
+  project_id "bigint" [not null, pk]
+  project_ref "text" [not null]
+  name "text" [not null]
+  description "text" [not null]
+  public_location "text" [null]
+  status "text" [not null]
+  archived_at "timestamp with time zone" [null]
+  row_version "integer" [not null]
+  indexes {
+    (project_ref) [unique]
+  }
+}
+Table src_course.project_pillar {
+  project_id "bigint" [not null]
+  pillar_code "text" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (project_id, pillar_code) [pk]
+  }
+}
+Table src_course.accountability_decision {
+  material_id "bigint" [not null]
+  revision_id "bigint" [not null]
+  event_no "integer" [not null]
+  action "text" [not null]
+  reviewer "bigint" [not null]
+  reason "text" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  indexes {
+    (material_id, event_no) [pk]
+  }
+}
+// Conditional unique index on src_course.accountability_decision (revision_id) WHERE (action = ANY (ARRAY['publish'::text, 'reject'::text])). Enforced in PostgreSQL SQL artifact.
+Table src_course.accountability_file {
+  document_version_id "bigint" [not null, pk]
+  file_bytes "bytea" [not null]
+}
+Table src_course.accountability_material {
+  material_id "bigint" [not null, pk]
+  kind "text" [not null]
+  category "text" [null]
+  document_id "bigint" [null]
+  business_id "bigint" [null]
+  indexes {
+    (business_id) [unique]
+    (document_id) [unique]
+  }
+}
+Table src_course.accountability_revision {
+  revision_id "bigint" [not null, pk]
+  material_id "bigint" [not null]
+  version_no "integer" [not null]
+  title "text" [not null]
+  created_by "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  document_version_id "bigint" [null]
+  report_revision_id "bigint" [null]
+  activity "text" [null]
+  started_on "date" [null]
+  progress_definition "text" [null]
+  progress "text" [null]
+  evidence_version_id "bigint" [null]
+  indexes {
+    (document_version_id) [unique]
+    (material_id, revision_id) [unique]
+    (material_id, version_no) [unique]
+  }
+}
+Table src_course.audit_event {
+  audit_event_id "bigint" [not null, pk]
+  event_ref "text" [not null]
+  actor_account_id "bigint" [null]
+  action "text" [not null]
+  object_type "text" [not null]
+  object_ref "text" [not null]
+  occurred_at "timestamp with time zone" [not null]
+  summary "text" [not null]
+  indexes {
+    (event_ref) [unique]
+  }
+}
+Table src_course.content_field_release {
+  content_revision_id "bigint" [not null]
+  release_ref "uuid" [not null]
+  source_kind "text" [not null]
+  indexes {
+    (content_revision_id, release_ref, source_kind) [pk]
+  }
+}
+Table src_course.content_media {
+  content_revision_id "bigint" [not null]
+  media_asset_id "bigint" [not null]
+  indexes {
+    (content_revision_id, media_asset_id) [pk]
+  }
+}
+Table src_course.content_page {
+  content_page_id "bigint" [not null, pk]
+  slug "text" [not null]
+  page_kind "text" [not null]
+  created_at "timestamp with time zone" [not null]
+  archived_at "timestamp with time zone" [null]
+  editor_key "text" [null]
+  editor_version "integer" [not null]
+  editor_custom "boolean" [not null]
+  indexes {
+    (editor_key) [unique]
+    (slug) [unique]
+  }
+}
+Table src_course.content_revision {
+  content_revision_id "bigint" [not null, pk]
+  content_page_id "bigint" [not null]
+  version_no "integer" [not null]
+  title "text" [not null]
+  body "text" [not null]
+  author_account_id "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (content_page_id, version_no) [unique]
+  }
+}
+Table src_course.content_source {
+  content_revision_id "bigint" [not null]
+  field_revision_id "bigint" [not null]
+  indexes {
+    (content_revision_id, field_revision_id) [pk]
+  }
+}
+Table src_course.editor_address {
+  address "text" [not null, pk]
+  content_page_id "bigint" [not null]
+  was_published "boolean" [not null]
+}
+Table src_course.editor_library_image {
+  image_key "text" [not null, pk]
+  withdrawn_at "timestamp with time zone" [null]
+}
+Table src_course.publication {
+  publication_id "bigint" [not null, pk]
+  content_revision_id "bigint" [not null]
+  event_no "integer" [not null]
+  action "text" [not null]
+  actor_account_id "bigint" [not null]
+  occurred_at "timestamp with time zone" [not null]
+  indexes {
+    (content_revision_id, event_no) [unique]
+  }
+}
+Table src_course.website_photo_practice {
+  image_key "text" [not null, pk]
+  practice_ref "text" [not null]
+  simulated_status "text" [not null]
+  indexes {
+    (practice_ref) [unique]
+  }
+}
+Table src_course.website_photo_source {
+  image_key "text" [not null, pk]
+  sha256 "text" [not null]
+  git_commit "text" [not null]
+  imported_by "text" [not null]
+  source_name "text" [not null]
+  rights_basis "text" [not null]
+  reported_by "text" [null]
+  reported_on "date" [null]
+  photographer "text" [null]
+  license_name "text" [null]
+  source_url "text" [null]
+  withdrawn_at "timestamp with time zone" [null]
+}
+Table src_course.annual_issue {
+  annual_issue_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  period_start "date" [not null]
+  period_end "date" [not null]
+  issue_no "integer" [not null]
+  issued_at "timestamp with time zone" [not null]
+  issued_by "bigint" [not null]
+  supersedes_id "bigint" [null]
+  document_version_id "bigint" [not null]
+  issue_note "text" [null]
+  snapshot_sha256 "text" [null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (business_id, period_start, period_end, issue_no) [unique]
+  }
+}
+Table src_course.annual_issue_month {
+  annual_issue_id "bigint" [not null]
+  report_revision_id "bigint" [not null]
+  indexes {
+    (annual_issue_id, report_revision_id) [pk]
+  }
+}
+Table src_course.exchange_rate {
+  exchange_rate_id "bigint" [not null, pk]
+  from_currency "text" [not null]
+  to_currency "text" [not null]
+  effective_at "timestamp with time zone" [not null]
+  source "text" [not null]
+  rate_type "text" [not null]
+  rate "numeric(20,10)" [not null]
+  version_no "integer" [not null]
+  previous_rate_id "bigint" [null]
+  recorded_by "bigint" [null]
+  recorded_at "timestamp with time zone" [null]
+  source_note "text" [null]
+  indexes {
+    (from_currency, to_currency, effective_at, source, rate_type, version_no) [unique]
+    (previous_rate_id) [unique]
+  }
+}
+Table src_course.exchange_rate_display_event {
+  display_event_id "bigint" [not null, pk]
+  exchange_rate_id "bigint" [not null]
+  action "text" [not null]
+  published_source "text" [not null]
+  recorded_by "bigint" [not null]
+  recorded_at "timestamp with time zone" [not null]
+}
+Table src_course.metric_definition {
+  metric_definition_id "bigint" [not null, pk]
+  metric_code "text" [not null]
+  version_no "integer" [not null]
+  definition_text "text" [not null]
+  indexes {
+    (metric_code, version_no) [unique]
+  }
+}
+Table src_course.metric_type {
+  metric_code "text" [not null, pk]
+  unit "text" [not null]
+  aggregation_rule "text" [not null]
+}
+Table src_course.report_conversion {
+  report_conversion_id "bigint" [not null, pk]
+  output_document_version_id "bigint" [not null]
+  report_revision_id "bigint" [not null]
+  exchange_rate_id "bigint" [not null]
+  rounding_places "integer" [not null]
+  created_by "bigint" [not null]
+  created_at "timestamp with time zone" [not null]
+  indexes {
+    (output_document_version_id, report_revision_id) [unique]
+  }
+}
+Table src_course.report_evidence {
+  report_revision_id "bigint" [not null]
+  document_version_id "bigint" [not null]
+  indexes {
+    (report_revision_id, document_version_id) [pk]
+  }
+}
+Table src_course.report_headcount_context {
+  report_revision_id "bigint" [not null, pk]
+  metric_definition_id "bigint" [not null]
+  source_reference "text" [not null]
+  evidence_version_id "bigint" [null]
+}
+Table src_course.report_review {
+  report_review_id "bigint" [not null, pk]
+  report_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamp with time zone" [not null]
+  reason "text" [null]
+  indexes {
+    (report_revision_id) [unique]
+  }
+}
+Table src_course.report_revision {
+  report_revision_id "bigint" [not null, pk]
+  business_report_id "bigint" [not null]
+  version_no "integer" [not null]
+  field_revision_id "bigint" [null]
+  currency_code "text" [not null]
+  sales_amount "numeric(14,2)" [null]
+  donation_amount "numeric(14,2)" [null]
+  grant_amount "numeric(14,2)" [null]
+  paid_minutes "integer" [null]
+  volunteer_minutes "integer" [null]
+  employee_headcount "integer" [null]
+  hours_source "text" [not null]
+  source_reference "text" [null]
+  revenue_basis "text" [not null]
+  submitted_by "bigint" [not null]
+  submitted_at "timestamp with time zone" [null]
+  created_at "timestamp with time zone" [not null]
+  lock_anchor "boolean" [not null]
+  indexes {
+    (business_report_id, version_no) [unique]
+    (field_revision_id) [unique]
+  }
+}
+Ref: src_course.ai_override.(ai_run_id) > src_course.ai_run.(ai_run_id)
+// R001: children per parent 0..many; parents per child 1
+Ref: src_course.ai_override.(actor_account_id) > src_course.account.(account_id)
+// R002: children per parent 0..many; parents per child 1
+Ref: src_course.ai_source.(ai_run_id, field_revision_id) - src_course.ai_public_source.(ai_run_id, field_revision_id)
+// R003: children per parent 0..1; parents per child 1
+Ref: src_course.ai_public_source.(release_ref) > src_course.field_public_release.(release_ref)
+// R004: children per parent 0..many; parents per child 1
+Ref: src_course.ai_run.(created_by) > src_course.account.(account_id)
+// R005: children per parent 0..many; parents per child 0..1
+Ref: src_course.ai_run.(inquiry_revision_id) > src_course.inquiry_revision.(inquiry_revision_id)
+// R006: children per parent 0..many; parents per child 0..1
+Ref: src_course.ai_run.(reviewed_by) > src_course.account.(account_id)
+// R007: children per parent 0..many; parents per child 0..1
+Ref: src_course.ai_source.(ai_run_id) > src_course.ai_run.(ai_run_id)
+// R008: children per parent 0..many; parents per child 1
+Ref: src_course.ai_source.(field_revision_id) > src_course.field_revision.(field_revision_id)
+// R009: children per parent 0..many; parents per child 1
+Ref: src_course.communication_preference_event.(communication_preference_event_id) - src_course.communication_preference_event.(previous_event_id)
+// R010: children per parent 0..1; parents per child 0..1
+Ref: src_course.communication_preference_event.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R011: children per parent 0..many; parents per child 0..1
+Ref: src_course.communication_preference_event.(recorded_by) > src_course.account.(account_id)
+// R012: children per parent 0..many; parents per child 0..1
+Ref: src_course.mail_attempt.(email_outbox_id, attempt_ref) - src_course.email_outbox.(email_outbox_id, current_attempt)
+// R013: children per parent 0..1; parents per child 0..1
+Ref: src_course.email_outbox.(inquiry_id) > src_course.inquiry.(inquiry_id)
+// R014: children per parent 0..many; parents per child 0..1
+Ref: src_course.email_outbox.(ai_run_id) > src_course.ai_run.(ai_run_id)
+// R015: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry.(submitter_person_id) > src_course.person.(person_id)
+// R016: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry.(acting_organization_id) > src_course.organization.(organization_id)
+// R017: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry.(owner_account_id) > src_course.account.(account_id)
+// R018: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry_calendar.(backup_account_id) > src_course.account.(account_id)
+// R019: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry_contact.(inquiry_id) > src_course.inquiry.(inquiry_id)
+// R020: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_contact.(person_id) > src_course.person.(person_id)
+// R021: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_note.(inquiry_id) > src_course.inquiry.(inquiry_id)
+// R022: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_note.(author_account_id) > src_course.account.(account_id)
+// R023: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry.(inquiry_id) - src_course.inquiry_partnership.(inquiry_id)
+// R024: children per parent 0..1; parents per child 1
+Ref: src_course.inquiry_partnership_answer.(inquiry_id) > src_course.inquiry_partnership.(inquiry_id)
+// R025: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_pillar.(inquiry_revision_id) > src_course.inquiry_revision.(inquiry_revision_id)
+// R026: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_pillar.(pillar_code) > src_course.pillar.(pillar_code)
+// R027: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_revision.(inquiry_id) > src_course.inquiry.(inquiry_id)
+// R028: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_revision.(inquiry_type_code) > src_course.inquiry_type.(inquiry_type_code)
+// R029: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_type.(inquiry_type_code) - src_course.inquiry_routing.(inquiry_type_code)
+// R030: children per parent 0..1; parents per child 1
+Ref: src_course.inquiry_routing.(owner_account_id) > src_course.account.(account_id)
+// R031: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry_status_event.(inquiry_id) > src_course.inquiry.(inquiry_id)
+// R032: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_status_event.(actor_account_id) > src_course.account.(account_id)
+// R033: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_support.(inquiry_revision_id) > src_course.inquiry_revision.(inquiry_revision_id)
+// R034: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_support.(support_code) > src_course.support_type.(support_code)
+// R035: children per parent 0..many; parents per child 1
+Ref: src_course.email_outbox.(email_outbox_id) - src_course.local_mail_delivery.(email_outbox_id)
+// R036: children per parent 0..1; parents per child 1
+Ref: src_course.mail_attempt.(approved_by) > src_course.account.(account_id)
+// R037: children per parent 0..many; parents per child 0..1
+Ref: src_course.mail_attempt.(email_outbox_id) > src_course.email_outbox.(email_outbox_id)
+// R038: children per parent 0..many; parents per child 1
+Ref: src_course.mail_dispatch_event.(actor_account_id) > src_course.account.(account_id)
+// R039: children per parent 0..many; parents per child 0..1
+Ref: src_course.mail_dispatch_event.(email_outbox_id, attempt_ref) > src_course.mail_attempt.(email_outbox_id, attempt_ref)
+// R040: children per parent 0..many; parents per child 0..1
+Ref: src_course.mail_dispatch_event.(email_outbox_id) > src_course.email_outbox.(email_outbox_id)
+// R041: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry.(inquiry_id) - src_course.mentorship_interest.(inquiry_id)
+// R042: children per parent 0..1; parents per child 1
+Ref: src_course.email_outbox.(email_outbox_id) - src_course.reviewed_mail_link.(email_outbox_id)
+// R043: children per parent 0..1; parents per child 1
+Ref: src_course.donation.(recipient_organization_id) > src_course.organization.(organization_id)
+// R044: children per parent 0..many; parents per child 1
+Ref: src_course.donation.(donor_person_id) > src_course.person.(person_id)
+// R045: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation.(donor_organization_id) > src_course.organization.(organization_id)
+// R046: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation.(acting_person_id) > src_course.person.(person_id)
+// R047: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation_allocation.(donation_revision_id) > src_course.donation_revision.(donation_revision_id)
+// R048: children per parent 0..many; parents per child 1
+Ref: src_course.donation_allocation.(project_id) > src_course.project.(project_id)
+// R049: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation_allocation.(business_id) > src_course.business.(business_id)
+// R050: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation_allocation.(pillar_code) > src_course.pillar.(pillar_code)
+// R051: children per parent 0..many; parents per child 0..1
+Ref: src_course.donation_event.(donation_id) > src_course.donation.(donation_id)
+// R052: children per parent 0..many; parents per child 1
+Ref: src_course.donation_event.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R053: children per parent 0..many; parents per child 1
+Ref: src_course.donation_event.(recorded_by) > src_course.account.(account_id)
+// R054: children per parent 0..many; parents per child 1
+Ref: src_course.donation_revision.(donation_revision_id) - src_course.donation_review.(donation_revision_id)
+// R055: children per parent 0..1; parents per child 1
+Ref: src_course.donation_review.(reviewed_by) > src_course.account.(account_id)
+// R056: children per parent 0..many; parents per child 1
+Ref: src_course.donation_revision.(donation_id) > src_course.donation.(donation_id)
+// R057: children per parent 0..many; parents per child 1
+Ref: src_course.donation_revision.(currency_code) > src_course.currency.(currency_code)
+// R058: children per parent 0..many; parents per child 1
+Ref: src_course.donation_revision.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R059: children per parent 0..many; parents per child 1
+Ref: src_course.donation_revision.(recorded_by) > src_course.account.(account_id)
+// R060: children per parent 0..many; parents per child 1
+Ref: src_course.gift_account_claim.(account_id) > src_course.account.(account_id)
+// R061: children per parent 0..many; parents per child 1
+Ref: src_course.gift_account_claim.(affiliation_id) > src_course.affiliation.(affiliation_id)
+// R062: children per parent 0..many; parents per child 0..1
+Ref: src_course.gift_account_claim.(donation_id) > src_course.donation.(donation_id)
+// R063: children per parent 0..many; parents per child 1
+Ref: src_course.gift_account_claim.(issued_by) > src_course.account.(account_id)
+// R064: children per parent 0..many; parents per child 1
+Ref: src_course.gift_account_claim.(revoked_by) > src_course.account.(account_id)
+// R065: children per parent 0..many; parents per child 0..1
+Ref: src_course.gift_account_claim.(verified_revision_id) > src_course.donation_revision.(donation_revision_id)
+// R066: children per parent 0..many; parents per child 1
+Ref: src_course.gift_receipt_reconciliation.(evidence_version_id) > src_course.document_text_evidence.(document_version_id)
+// R067: children per parent 0..many; parents per child 1
+Ref: src_course.gift_receipt_reconciliation.(receipt_key_id) > src_course.donation_receipt_key.(receipt_key_id)
+// R068: children per parent 0..many; parents per child 1
+Ref: src_course.gift_receipt_reconciliation.(reviewed_by) > src_course.account.(account_id)
+// R069: children per parent 0..many; parents per child 1
+Ref: src_course.gift_receipt_reconciliation.(selected_donation_id) > src_course.donation.(donation_id)
+// R070: children per parent 0..many; parents per child 0..1
+Ref: src_course.consent.(subject_person_id) > src_course.person.(person_id)
+// R071: children per parent 0..many; parents per child 1
+Ref: src_course.consent.(given_by_person_id) > src_course.person.(person_id)
+// R072: children per parent 0..many; parents per child 1
+Ref: src_course.consent.(consent_id) - src_course.consent_evidence.(consent_id)
+// R073: children per parent 0..1; parents per child 1
+Ref: src_course.consent_evidence.(policy_version_id) > src_course.document_version.(document_version_id)
+// R074: children per parent 0..many; parents per child 1
+Ref: src_course.consent_evidence.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R075: children per parent 0..many; parents per child 1
+Ref: src_course.consent_evidence.(recorded_by) > src_course.account.(account_id)
+// R076: children per parent 0..many; parents per child 1
+Ref: src_course.consent_evidence.(verified_by) > src_course.account.(account_id)
+// R077: children per parent 0..many; parents per child 1
+Ref: src_course.document_version.(document_version_id) - src_course.document_text_evidence.(document_version_id)
+// R078: children per parent 0..1; parents per child 1
+Ref: src_course.document_version.(document_id) > src_course.document.(document_id)
+// R079: children per parent 0..many; parents per child 1
+Ref: src_course.document_version.(uploaded_by) > src_course.account.(account_id)
+// R080: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent.(field_revision_id) > src_course.field_revision.(field_revision_id)
+// R081: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent.(consent_id) > src_course.consent.(consent_id)
+// R082: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent_submission.(consent_id, version_no) - src_course.field_consent_decision.(consent_id, version_no)
+// R083: children per parent 0..1; parents per child 1
+Ref: src_course.field_consent_decision.(reviewer) > src_course.account.(account_id)
+// R084: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent_submission.(consent_id) > src_course.consent.(consent_id)
+// R085: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent_submission.(evidence_version_id) > src_course.document_text_evidence.(document_version_id)
+// R086: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent_submission.(policy_version_id) > src_course.document_text_evidence.(document_version_id)
+// R087: children per parent 0..many; parents per child 1
+Ref: src_course.field_consent_submission.(recorded_by) > src_course.account.(account_id)
+// R088: children per parent 0..many; parents per child 1
+Ref: src_course.field_revision.(field_revision_id) - src_course.field_count_context.(field_revision_id)
+// R089: children per parent 0..1; parents per child 1
+Ref: src_course.field_count_context.(metric_definition_id) > src_course.metric_definition.(metric_definition_id)
+// R090: children per parent 0..many; parents per child 1
+Ref: src_course.field_count_context.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R091: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_entry.(project_id) > src_course.project.(project_id)
+// R092: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_entry.(business_id) > src_course.business.(business_id)
+// R093: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_entry.(pillar_code) > src_course.pillar.(pillar_code)
+// R094: children per parent 0..many; parents per child 1
+Ref: src_course.field_entry.(recorded_by) > src_course.account.(account_id)
+// R095: children per parent 0..many; parents per child 1
+Ref: src_course.field_entry.(project_id, pillar_code) > src_course.project_pillar.(project_id, pillar_code)
+// R096: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_entry.(business_id, pillar_code) > src_course.business_pillar.(business_id, pillar_code)
+// R097: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_media.(field_revision_id) > src_course.field_revision.(field_revision_id)
+// R098: children per parent 0..many; parents per child 1
+Ref: src_course.field_media.(media_asset_id) > src_course.media_asset.(media_asset_id)
+// R099: children per parent 0..many; parents per child 1
+Ref: src_course.field_photo_chunk.(media_asset_id) > src_course.field_photo_transfer.(media_asset_id)
+// R100: children per parent 0..many; parents per child 1
+Ref: src_course.media_asset.(media_asset_id) - src_course.field_photo_transfer.(media_asset_id)
+// R101: children per parent 0..1; parents per child 1
+Ref: src_course.field_public_release.(actor_account_id) > src_course.account.(account_id)
+// R102: children per parent 0..many; parents per child 1
+Ref: src_course.field_public_release.(field_revision_id) > src_course.field_revision.(field_revision_id)
+// R103: children per parent 0..many; parents per child 1
+Ref: src_course.field_public_release.(media_asset_id) > src_course.media_asset.(media_asset_id)
+// R104: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_public_release.(report_revision_id) > src_course.report_revision.(report_revision_id)
+// R105: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_revision.(field_revision_id) - src_course.field_review.(field_revision_id)
+// R106: children per parent 0..1; parents per child 1
+Ref: src_course.field_review.(reviewed_by) > src_course.account.(account_id)
+// R107: children per parent 0..many; parents per child 1
+Ref: src_course.field_revision.(field_entry_id) > src_course.field_entry.(field_entry_id)
+// R108: children per parent 0..many; parents per child 1
+Ref: src_course.field_revision.(base_revision_id) > src_course.field_revision.(field_revision_id)
+// R109: children per parent 0..many; parents per child 0..1
+Ref: src_course.field_revision.(created_by) > src_course.account.(account_id)
+// R110: children per parent 0..many; parents per child 1
+Ref: src_course.field_revision.(field_revision_id) - src_course.field_visit_duration.(field_revision_id)
+// R111: children per parent 0..1; parents per child 1
+Ref: src_course.media_asset.(uploaded_by) > src_course.account.(account_id)
+// R112: children per parent 0..many; parents per child 1
+Ref: src_course.media_consent.(media_asset_id) > src_course.media_asset.(media_asset_id)
+// R113: children per parent 0..many; parents per child 1
+Ref: src_course.media_consent.(consent_id) > src_course.consent.(consent_id)
+// R114: children per parent 0..many; parents per child 1
+Ref: src_course.person.(person_id) - src_course.account.(person_id)
+// R115: children per parent 0..1; parents per child 1
+Ref: src_course.account_access_role.(account_id) > src_course.account.(account_id)
+// R116: children per parent 0..many; parents per child 1
+Ref: src_course.account_access_role.(role_code) > src_course.access_role.(role_code)
+// R117: children per parent 0..many; parents per child 1
+Ref: src_course.affiliation.(person_id) > src_course.person.(person_id)
+// R118: children per parent 0..many; parents per child 1
+Ref: src_course.affiliation.(organization_id) > src_course.organization.(organization_id)
+// R119: children per parent 0..many; parents per child 1
+Ref: src_course.affiliation.(reviewed_by) > src_course.account.(account_id)
+// R120: children per parent 0..many; parents per child 0..1
+Ref: src_course.android_pairing.(approved_session) > src_course.session.(session_hash)
+// R121: children per parent 0..many; parents per child 0..1
+Ref: src_course.inquiry_affiliation_context.(account_id) > src_course.account.(account_id)
+// R122: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry_affiliation_context.(affiliation_id) > src_course.affiliation.(affiliation_id)
+// R123: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry.(inquiry_id) - src_course.inquiry_affiliation_context.(inquiry_id)
+// R124: children per parent 0..1; parents per child 1
+Ref: src_course.inquiry_affiliation_context.(organization_id) > src_course.organization.(organization_id)
+// R125: children per parent 0..many; parents per child 1
+Ref: src_course.inquiry.(inquiry_id) - src_course.inquiry_authentication.(inquiry_id)
+// R126: children per parent 0..1; parents per child 1
+Ref: src_course.inquiry_authentication.(account_id) > src_course.account.(account_id)
+// R127: children per parent 0..many; parents per child 1
+Ref: src_course.account.(account_id) - src_course.local_credential.(account_id)
+// R128: children per parent 0..1; parents per child 1
+Ref: src_course.local_credential.(account_id) - src_course.local_mfa.(account_id)
+// R129: children per parent 0..1; parents per child 1
+Ref: src_course.local_mfa_recovery.(account_id) > src_course.local_mfa.(account_id)
+// R130: children per parent 0..many; parents per child 1
+Ref: src_course.person_role.(person_id) > src_course.person.(person_id)
+// R131: children per parent 0..many; parents per child 1
+Ref: src_course.provider_identity.(account_id) > src_course.account.(account_id)
+// R132: children per parent 0..many; parents per child 1
+Ref: src_course.session.(account_id) > src_course.account.(account_id)
+// R133: children per parent 0..many; parents per child 1
+Ref: staff_auth.staff_account.(created_by) > staff_auth.staff_account.(id)
+// R134: children per parent 0..many; parents per child 0..1
+Ref: staff_auth.staff_cognito_identity.(account_id) > staff_auth.staff_account.(id)
+// R135: children per parent 0..many; parents per child 1
+Ref: staff_auth.staff_session.(account_id) > staff_auth.staff_account.(id)
+// R136: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_proposal.(proposal_id) - src_course.expenditure_decision.(proposal_id)
+// R137: children per parent 0..1; parents per child 1
+Ref: src_course.expenditure_decision.(reviewer) > src_course.account.(account_id)
+// R138: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_record.(expenditure_record_id) - src_course.expenditure_decision.(verified_id)
+// R139: children per parent 0..1; parents per child 0..1
+Ref: src_course.expenditure_proposal.(currency_code) > src_course.currency.(currency_code)
+// R140: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_proposal.(evidence_version_id) > src_course.document_text_evidence.(document_version_id)
+// R141: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_proposal.(project_id) > src_course.project.(project_id)
+// R142: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_proposal.(recorded_by) > src_course.account.(account_id)
+// R143: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_proposal.(replaces_id) > src_course.expenditure_record.(expenditure_record_id)
+// R144: children per parent 0..many; parents per child 0..1
+Ref: src_course.expenditure_record.(expenditure_record_id) - src_course.expenditure_record.(replaces_id)
+// R145: children per parent 0..1; parents per child 0..1
+Ref: src_course.expenditure_record.(project_id) > src_course.project.(project_id)
+// R146: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_record.(currency_code) > src_course.currency.(currency_code)
+// R147: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_record.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R148: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_record.(recorded_by) > src_course.account.(account_id)
+// R149: children per parent 0..many; parents per child 1
+Ref: src_course.expenditure_record.(verified_by) > src_course.account.(account_id)
+// R150: children per parent 0..many; parents per child 1
+Ref: src_course.account.(account_id) - src_course.field_mfa_enrollment.(account_id)
+// R151: children per parent 0..1; parents per child 1
+Ref: src_course.field_mfa_proof.(account_id) > src_course.field_mfa_enrollment.(account_id)
+// R152: children per parent 0..many; parents per child 1
+Ref: src_course.field_mfa_recovery.(account_id) > src_course.field_mfa_enrollment.(account_id)
+// R153: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_export_batch.(payroll_provider_id) > src_course.payroll_provider.(payroll_provider_id)
+// R154: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_export_batch.(created_by) > src_course.account.(account_id)
+// R155: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_export_batch.(payroll_export_batch_id) - src_course.payroll_export_batch.(replaces_batch_id)
+// R156: children per parent 0..1; parents per child 0..1
+Ref: src_course.payroll_export_item.(payroll_export_batch_id) > src_course.payroll_export_batch.(payroll_export_batch_id)
+// R157: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_export_item.(work_revision_id) > src_course.work_revision.(work_revision_id)
+// R158: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_mapping.(employee_profile_id) > src_course.employee_profile.(employee_profile_id)
+// R159: children per parent 0..many; parents per child 1
+Ref: src_course.payroll_mapping.(payroll_provider_id) > src_course.payroll_provider.(payroll_provider_id)
+// R160: children per parent 0..many; parents per child 1
+Ref: src_course.public_ticker_gift.(changed_by) > src_course.account.(account_id)
+// R161: children per parent 0..many; parents per child 1
+Ref: src_course.donation.(donation_id) - src_course.public_ticker_gift.(donation_id)
+// R162: children per parent 0..1; parents per child 1
+Ref: src_course.public_ticker_inquiry_month.(published_by) > src_course.account.(account_id)
+// R163: children per parent 0..many; parents per child 1
+Ref: src_course.work_allocation.(work_revision_id) > src_course.work_revision.(work_revision_id)
+// R164: children per parent 0..many; parents per child 1
+Ref: src_course.work_allocation.(project_id) > src_course.project.(project_id)
+// R165: children per parent 0..many; parents per child 0..1
+Ref: src_course.work_allocation.(business_id) > src_course.business.(business_id)
+// R166: children per parent 0..many; parents per child 0..1
+Ref: src_course.work_allocation.(pillar_code) > src_course.pillar.(pillar_code)
+// R167: children per parent 0..many; parents per child 1
+Ref: src_course.work_allocation.(project_id, pillar_code) > src_course.project_pillar.(project_id, pillar_code)
+// R168: children per parent 0..many; parents per child 0..1
+Ref: src_course.work_allocation.(business_id, pillar_code) > src_course.business_pillar.(business_id, pillar_code)
+// R169: children per parent 0..many; parents per child 0..1
+Ref: src_course.work_log.(worker_person_id) > src_course.person.(person_id)
+// R170: children per parent 0..many; parents per child 1
+Ref: src_course.work_log.(sponsoring_organization_id) > src_course.organization.(organization_id)
+// R171: children per parent 0..many; parents per child 0..1
+Ref: src_course.work_revision.(work_revision_id) - src_course.work_review.(work_revision_id)
+// R172: children per parent 0..1; parents per child 1
+Ref: src_course.work_review.(reviewed_by) > src_course.account.(account_id)
+// R173: children per parent 0..many; parents per child 1
+Ref: src_course.work_revision.(work_log_id) > src_course.work_log.(work_log_id)
+// R174: children per parent 0..many; parents per child 1
+Ref: src_course.work_revision.(recorded_by) > src_course.account.(account_id)
+// R175: children per parent 0..many; parents per child 1
+Ref: src_course.business_pillar.(business_id) > src_course.business.(business_id)
+// R176: children per parent 0..many; parents per child 1
+Ref: src_course.business_pillar.(pillar_code) > src_course.pillar.(pillar_code)
+// R177: children per parent 0..many; parents per child 1
+Ref: src_course.business_project.(business_id) > src_course.business.(business_id)
+// R178: children per parent 0..many; parents per child 1
+Ref: src_course.business_project.(project_id) > src_course.project.(project_id)
+// R179: children per parent 0..many; parents per child 1
+Ref: src_course.business_report.(business_id) > src_course.business.(business_id)
+// R180: children per parent 0..many; parents per child 1
+Ref: src_course.person.(person_id) - src_course.employee_profile.(person_id)
+// R181: children per parent 0..1; parents per child 1
+Ref: src_course.participation_period.(business_project_id) > src_course.business_project.(business_project_id)
+// R182: children per parent 0..many; parents per child 1
+Ref: src_course.project_pillar.(project_id) > src_course.project.(project_id)
+// R183: children per parent 0..many; parents per child 1
+Ref: src_course.project_pillar.(pillar_code) > src_course.pillar.(pillar_code)
+// R184: children per parent 0..many; parents per child 1
+Ref: src_course.accountability_decision.(material_id, revision_id) > src_course.accountability_revision.(material_id, revision_id)
+// R185: children per parent 0..many; parents per child 1
+Ref: src_course.accountability_decision.(reviewer) > src_course.account.(account_id)
+// R186: children per parent 0..many; parents per child 1
+Ref: src_course.document_version.(document_version_id) - src_course.accountability_file.(document_version_id)
+// R187: children per parent 0..1; parents per child 1
+Ref: src_course.business.(business_id) - src_course.accountability_material.(business_id)
+// R188: children per parent 0..1; parents per child 0..1
+Ref: src_course.document.(document_id) - src_course.accountability_material.(document_id)
+// R189: children per parent 0..1; parents per child 0..1
+Ref: src_course.accountability_revision.(created_by) > src_course.account.(account_id)
+// R190: children per parent 0..many; parents per child 1
+Ref: src_course.accountability_file.(document_version_id) - src_course.accountability_revision.(document_version_id)
+// R191: children per parent 0..1; parents per child 0..1
+Ref: src_course.accountability_revision.(evidence_version_id) > src_course.document_text_evidence.(document_version_id)
+// R192: children per parent 0..many; parents per child 0..1
+Ref: src_course.accountability_revision.(material_id) > src_course.accountability_material.(material_id)
+// R193: children per parent 0..many; parents per child 1
+Ref: src_course.accountability_revision.(report_revision_id) > src_course.report_revision.(report_revision_id)
+// R194: children per parent 0..many; parents per child 0..1
+Ref: src_course.audit_event.(actor_account_id) > src_course.account.(account_id)
+// R195: children per parent 0..many; parents per child 0..1
+Ref: src_course.content_field_release.(content_revision_id) > src_course.content_revision.(content_revision_id)
+// R196: children per parent 0..many; parents per child 1
+Ref: src_course.content_field_release.(release_ref) > src_course.field_public_release.(release_ref)
+// R197: children per parent 0..many; parents per child 1
+Ref: src_course.content_media.(content_revision_id) > src_course.content_revision.(content_revision_id)
+// R198: children per parent 0..many; parents per child 1
+Ref: src_course.content_media.(media_asset_id) > src_course.media_asset.(media_asset_id)
+// R199: children per parent 0..many; parents per child 1
+Ref: src_course.content_revision.(content_page_id) > src_course.content_page.(content_page_id)
+// R200: children per parent 0..many; parents per child 1
+Ref: src_course.content_revision.(author_account_id) > src_course.account.(account_id)
+// R201: children per parent 0..many; parents per child 1
+Ref: src_course.content_source.(content_revision_id) > src_course.content_revision.(content_revision_id)
+// R202: children per parent 0..many; parents per child 1
+Ref: src_course.content_source.(field_revision_id) > src_course.field_revision.(field_revision_id)
+// R203: children per parent 0..many; parents per child 1
+Ref: src_course.editor_address.(content_page_id) > src_course.content_page.(content_page_id)
+// R204: children per parent 0..many; parents per child 1
+Ref: src_course.publication.(content_revision_id) > src_course.content_revision.(content_revision_id)
+// R205: children per parent 0..many; parents per child 1
+Ref: src_course.publication.(actor_account_id) > src_course.account.(account_id)
+// R206: children per parent 0..many; parents per child 1
+Ref: src_course.website_photo_source.(image_key) - src_course.website_photo_practice.(image_key)
+// R207: children per parent 0..1; parents per child 1
+Ref: src_course.annual_issue.(business_id) > src_course.business.(business_id)
+// R208: children per parent 0..many; parents per child 1
+Ref: src_course.annual_issue.(issued_by) > src_course.account.(account_id)
+// R209: children per parent 0..many; parents per child 1
+Ref: src_course.annual_issue.(supersedes_id) > src_course.annual_issue.(annual_issue_id)
+// R210: children per parent 0..many; parents per child 0..1
+Ref: src_course.annual_issue.(document_version_id) > src_course.document_version.(document_version_id)
+// R211: children per parent 0..many; parents per child 1
+Ref: src_course.annual_issue_month.(annual_issue_id) > src_course.annual_issue.(annual_issue_id)
+// R212: children per parent 0..many; parents per child 1
+Ref: src_course.annual_issue_month.(report_revision_id) > src_course.report_revision.(report_revision_id)
+// R213: children per parent 0..many; parents per child 1
+Ref: src_course.exchange_rate.(from_currency) > src_course.currency.(currency_code)
+// R214: children per parent 0..many; parents per child 1
+Ref: src_course.exchange_rate.(to_currency) > src_course.currency.(currency_code)
+// R215: children per parent 0..many; parents per child 1
+Ref: src_course.exchange_rate.(exchange_rate_id) - src_course.exchange_rate.(previous_rate_id)
+// R216: children per parent 0..1; parents per child 0..1
+Ref: src_course.exchange_rate.(recorded_by) > src_course.account.(account_id)
+// R217: children per parent 0..many; parents per child 0..1
+Ref: src_course.exchange_rate_display_event.(exchange_rate_id) > src_course.exchange_rate.(exchange_rate_id)
+// R218: children per parent 0..many; parents per child 1
+Ref: src_course.exchange_rate_display_event.(recorded_by) > src_course.account.(account_id)
+// R219: children per parent 0..many; parents per child 1
+Ref: src_course.metric_definition.(metric_code) > src_course.metric_type.(metric_code)
+// R220: children per parent 0..many; parents per child 1
+Ref: src_course.report_conversion.(output_document_version_id) > src_course.document_version.(document_version_id)
+// R221: children per parent 0..many; parents per child 1
+Ref: src_course.report_conversion.(report_revision_id) > src_course.report_revision.(report_revision_id)
+// R222: children per parent 0..many; parents per child 1
+Ref: src_course.report_conversion.(exchange_rate_id) > src_course.exchange_rate.(exchange_rate_id)
+// R223: children per parent 0..many; parents per child 1
+Ref: src_course.report_conversion.(created_by) > src_course.account.(account_id)
+// R224: children per parent 0..many; parents per child 1
+Ref: src_course.report_evidence.(report_revision_id) > src_course.report_revision.(report_revision_id)
+// R225: children per parent 0..many; parents per child 1
+Ref: src_course.report_evidence.(document_version_id) > src_course.document_version.(document_version_id)
+// R226: children per parent 0..many; parents per child 1
+Ref: src_course.report_revision.(report_revision_id) - src_course.report_headcount_context.(report_revision_id)
+// R227: children per parent 0..1; parents per child 1
+Ref: src_course.report_headcount_context.(metric_definition_id) > src_course.metric_definition.(metric_definition_id)
+// R228: children per parent 0..many; parents per child 1
+Ref: src_course.report_headcount_context.(evidence_version_id) > src_course.document_version.(document_version_id)
+// R229: children per parent 0..many; parents per child 0..1
+Ref: src_course.report_revision.(report_revision_id) - src_course.report_review.(report_revision_id)
+// R230: children per parent 0..1; parents per child 1
+Ref: src_course.report_review.(reviewed_by) > src_course.account.(account_id)
+// R231: children per parent 0..many; parents per child 1
+Ref: src_course.report_revision.(business_report_id) > src_course.business_report.(business_report_id)
+// R232: children per parent 0..many; parents per child 1
+Ref: src_course.field_revision.(field_revision_id) - src_course.report_revision.(field_revision_id)
+// R233: children per parent 0..1; parents per child 0..1
+Ref: src_course.report_revision.(currency_code) > src_course.currency.(currency_code)
+// R234: children per parent 0..many; parents per child 1
+Ref: src_course.report_revision.(submitted_by) > src_course.account.(account_id)
+// R235: children per parent 0..many; parents per child 1

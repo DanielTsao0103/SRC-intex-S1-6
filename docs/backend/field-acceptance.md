@@ -1,5 +1,7 @@
 # Field app acceptance register
 
+**Daniel’s Android report · Test 9.** Daniel saw the submissions in Admin. Arrival confirmed. No separate confirmation yet of exact counts, duplicates, per-field fidelity, photo completeness or draft exclusion. [Test log](../ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
+
 **Daniel’s Android report · Test 8.** All entries queued offline sent when connectivity returned. Exact count, receipts, draft isolation and the absence of duplicate staff records were not independently verified. [Test log](../ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).
 
 **Daniel’s Android report · Test 7 passed.** After closing and reopening Field offline, the queue count stayed the same. The pending entry retained its details and photos without visible duplication. Server delivery is a separate check. [Test log](../ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).

@@ -3,6 +3,11 @@
 **December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
 
 ## Mobile menu release authorized
+**December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
+**December 3 Mountain time · Live inquiry triage works, with acceptance gaps.** The AWS staff API confirmed automatic processing on an existing synthetic inquiry before and after its follow-up form. A fresh OpenRouter/Google Claude Haiku 5.5 run saved all editable triage fields, a reported USD 0.0002352 cost and an internal approval. Its correction and reason survived reload. Queue routing still needs a person to pick the actual owner. The recorded 21/30 full matches are from prompt v1 and exclude likely value from scoring. Current prompt v3 accuracy, a named owner suggestion or an accepted queue alternative, and monthly operating cost remain open. [Audit](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
+
+**Field Android · Test 9.** Daniel confirmed arrival in Admin. Deferred idea for after testing: collapse confirmed deliveries under Sent in Records, keeping unfinished work visible. [Test log](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9).
+
 **Field Android · Test 8 passed for automatic sending.** Daniel reported that all entries queued offline sent on reconnect. Staff-side reconciliation remains open. [Test log](ai-work-log.md#2026-12-04t060831z-daniel-field-android-8).
 
 **Field Android · Test 7 passed.** Daniel confirmed the pending queue survived closing and reopening offline. Reconnect delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060609z-daniel-field-android-7).
@@ -21,6 +26,10 @@
 **Field Android · Test 3C · December 4 UTC.** Daniel reported that Notes accepted the test characters but indentation was off and typing pauses repeatedly caused focus loss. Next is 3D. [Test log](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c).
 
 **Field Android testing · December 4 UTC.** Daniel reported 3A passed and 3B rejected invalid counts but gave misleading feedback for a large integer. Continue with 3C. [Test log](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab).
+
+## Employee roles and invitation release
+
+The employee release integrates the remaining features with the deployed [inquiry workflow](handoffs/2026-12-03-inquiry-forms-workflow.md). See the [work log](ai-work-log.md#2026-12-04t060648z-seth-release-employee-roles) for scope and verification.
 
 ## Mobile menu fix deployed · December 3 Mountain time
 
@@ -1415,4 +1424,13 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 **Homepage follow-up, local only.** Each of the three Home columns now puts the number above the caption. Verified [dated results, mixed reports, manual restoration and a released zero](handoffs/2026-12-03-report-impact.md#homepage-figures). Daniel owns review and hosted acceptance.
 
-**Release authorized.** Daniel requested main and AWS deployment. [Preflight](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release) found all three dated measures in the live API. Deployment and browser verification are pending.
+**Verified release.** Following [Daniel’s authorization](ai-work-log.md#2026-12-04t055458z-daniel-homepage-numbers-release), [PR #126](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/126) shipped to AWS. Live Home and Admin showed 977, 450+ and 110. All three previews worked. Publication and restoration used a disposable database. See the [release checks, two timeouts and rollback record](handoffs/2026-12-03-report-impact.md#homepage-numbers-release).
+
+## White admin sidebar — December 3 Mountain time
+
+Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. Local frontend suites and desktop/phone viewport checks passed; PR checks and deployment are pending. [Evidence and release record](handoffs/2026-12-03-white-admin-sidebar.md).
+
+
+## Live RDS ERD - 2026-12-04T06:13:27Z
+
+Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 columns and 235 foreign keys from a fresh read-only TLS catalog capture at 2026-12-04T05:57:13.414287Z. All schemas are included. Complete/vector/readable/editable exports and coverage checks are saved. No database or production permission changed. Unapplied PR 129 staff-control tables and optional 108 are excluded. [Daniel's completed follow-up](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) is verified in Done.

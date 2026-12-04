@@ -160,3 +160,5 @@ Daniel corrected the drift from required business-hour reporting into employee c
 
 - 2026-12-03 — Daniel wants database-backed dummy KPI figures for demonstration: actual/projected funding as a line chart, net burn as dollars, runway in months, and no manually entered estimate fields. Clearly label samples and keep them separate from operational receipts, inquiries and public impact.
 - 2026-12-03 - Daniel wants a visible number above each of the three homepage impact captions. Check the row even when no field reports have been released. Keep each number paired with its own measure and reporting date.
+
+- 2026-12-03 — Daniel selected only the solid white sidebar from the older local admin workspace. Preserve the current live navigation options and permissions; do not transfer the older workspace tools or other improvements with this style change.

@@ -15,6 +15,15 @@ import { ApiError, type ApiResponse } from '../../data/http';
 import { InquiryExport } from './InquiryExport';
 import './inquiries.css';
 
+function confirmationLabel(status: string | null | undefined) {
+  if (status === 'delivered') return 'Delivered';
+  if (status === 'accepted' || status === 'sent') return 'Accepted by email provider';
+  if (status === 'captured') return 'Local preview';
+  if (status === 'queued' || status === 'dispatching') return 'Pending';
+  if (status === 'failed' || status === 'unknown' || status === 'suppressed') return 'Delivery needs attention';
+  return 'No confirmation recorded';
+}
+
 export interface InboxPosition { id: string; index: number; pages: number; query: string }
 interface InboxProps {
   query: URLSearchParams;
@@ -54,6 +63,13 @@ function DemoInquiries({ query }: { query: URLSearchParams }) {
     searchInput.current?.focus();
   }
   const rows = state.inquiries.filter(item => (!term || item.original.name.toLowerCase().includes(term) || item.id.toLowerCase().includes(term)) && (!type || (type === 'donor-funder' ? ['donor', 'funder'].includes(item.type) : item.type === type)) && (!status || item.status === status) && (!pillar || item.pillars.includes(pillar)) && (!owner || item.owner === owner) && (!overdue || isOverdue(item)));
+  if (state.role === 'Viewer') return <><Title>Inquiries (Forms)</Title>
+    <Control label="Search inquiries"><input type="search" value={search} onChange={event => setSearch(event.target.value)} /></Control>
+    <Table caption="Inquiry queue · demo data" headings={['Inquiry', 'Received', 'Staff reply']}>
+      {state.inquiries.filter(item => !term || item.original.name.toLowerCase().includes(term) || item.id.toLowerCase().includes(term)).map(item =>
+        <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}`}>{item.original.name}</a></th>
+          <td>{timestamp(item.received)}</td><td>{item.respondedAt ? timestamp(item.respondedAt) : 'No reply recorded'}</td></tr>)}
+    </Table></>;
   return <><Title>Inquiries (Forms)</Title><p>Synthetic submissions and demo inputs from this session. No message is sent or durably saved.</p>
     <div className="inbox-filters">
       <label className="admin-control inbox-search">Search inquiries
@@ -72,11 +88,11 @@ function DemoInquiries({ query }: { query: URLSearchParams }) {
       </div>
     </details>
     <p role="status">{rows.length} matching inquiries · demo data</p>
-    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags', ...(state.role === 'Viewer' ? [] : ['Replied'])]}>
+    <Table caption="Inquiry queue · demo data" headings={['ID', 'Name', 'Type', 'Status', 'Owner', 'Received', 'Flags', 'Replied']}>
       {rows.map(item => <tr key={item.id}><th scope="row"><a href={`#/admin/inquiries/${item.id}${suffix}`} onClick={() => {
         // Preserve the queue on browser Back as well as the record's return link.
         window.history.replaceState(window.history.state, '', `#/admin/inquiries${suffix}`);
-      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td>{state.role !== 'Viewer' && <td><Replied at={item.respondedAt ?? null} /></td>}</tr>)}
+      }}>{item.id}</a></th><td>{item.original.name}</td><td>{typeLabels[item.type]}</td><td>{item.status}</td><td>{item.owner}</td><td>{timestamp(item.received)}</td><td>{isOverdue(item) && <StatusBadge>Overdue</StatusBadge>}{item.spam && <StatusBadge>Possible spam</StatusBadge>}{!isOverdue(item) && !item.spam && 'None'}</td><td><Replied at={item.respondedAt ?? null} /></td></tr>)}
     </Table>{!rows.length && <p>No inquiries match these filters. Change your search or clear the filters.</p>}
     {state.role === 'Admin' ? <><button disabled>Export CSV</button><p>Admin-only export — not in prototype; production denies and logs direct requests and neutralizes spreadsheet formulas.</p></> : <p>CSV export is Admin-only. {state.role} cannot export; server enforcement is production work.</p>}
   </>;
@@ -111,7 +127,10 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
   // Clear updates history in place. Revisiting the same bookmarked query can
   // therefore supply a new route without changing React's workspace key.
   useEffect(() => { setFields(inboxFields(query)); }, [query]);
-  const { archived, search, type, status, pillar, owner, overdue } = fields;
+  const readers = useSyncExternalStore(subscribeAuth, currentUser);
+  const viewer = readers?.role === 'Viewer';
+  const { archived, search, type, status, pillar, owner, overdue } = viewer
+    ? { ...fields, type: '', status: '', pillar: '', owner: '', overdue: false } : fields;
   const [rows, setRows] = useState<StaffInquiry[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [pending, setPending] = useState(true);
@@ -133,7 +152,6 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
     window.history.replaceState(window.history.state, '', '#/admin/inquiries' + (archived ? '?archived=true' : ''));
     searchInput.current?.focus();
   }
-  const readers = useSyncExternalStore(subscribeAuth, currentUser);
 
   // Replay only the pages staff had loaded, using fresh cursors and no cached records.
   // Commit each page separately so a failed restoration resumes at the failed cursor.
@@ -202,21 +220,21 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
   if (!secureInquiries()) return <><Title>Inquiries (Forms)</Title><p>Open the secure site to access the live inquiry inbox.</p></>;
   return <div ref={inbox} className="live-inbox"><Title>Inquiries (Forms)</Title>
     <div className="inbox-filters">
-      <Control label="Search inquiries"><input ref={searchInput} type="search" maxLength={100} placeholder={readers?.role === 'Viewer' ? 'Inquiry ID' : 'Name or inquiry ID'} value={search} onChange={e => setFields({ ...fields, search: e.target.value })} /></Control>
+      <Control label="Search inquiries"><input ref={searchInput} type="search" maxLength={100} placeholder="Name or inquiry ID" value={search} onChange={e => setFields({ ...fields, search: e.target.value })} /></Control>
       <label className="check-label"><input type="checkbox" aria-label="Archived inquiries" checked={archived} onChange={e => {
         setFields({ ...fields, archived: e.target.checked, overdue: false });
       }} />Archived</label>
-      {!archived && <label className="check-label"><input type="checkbox" aria-label="Overdue only" checked={overdue} onChange={e => setFields({ ...fields, overdue: e.target.checked })} />Overdue</label>}
+      {!archived && !viewer && <label className="check-label"><input type="checkbox" aria-label="Overdue only" checked={overdue} onChange={e => setFields({ ...fields, overdue: e.target.checked })} />Overdue</label>}
       {hasFilters && <button type="button" className="button-secondary" onClick={clearFilters}>Clear filters</button>}
     </div>
-    <details className="inbox-advanced" open={['type', 'status', 'pillar', 'owner'].some(key => Boolean(query.get(key)))}>
+    {!viewer && <details className="inbox-advanced" open={['type', 'status', 'pillar', 'owner'].some(key => Boolean(query.get(key)))}>
       <summary>More filters{advancedCount > 0 ? ` (${advancedCount})` : ''}</summary>
       <div className="admin-filters">
       <Control label="Filter by type"><select value={type} onChange={e => setFields({ ...fields, type: e.target.value })}><option value="">All types</option><option value="donor-funder">Donor and funder</option>{inquiryTypes.map(t => <option key={t} value={t}>{typeLabels[t]}</option>)}</select></Control>
       <Control label="Filter by status"><select value={status} onChange={e => setFields({ ...fields, status: e.target.value })}><option value="">All statuses</option>{statuses.map(s => <option key={s}>{s}</option>)}</select></Control>
       <Control label="Filter by pillar"><select value={pillar} onChange={e => setFields({ ...fields, pillar: e.target.value })}><option value="">All pillars</option>{pillars.map(p => <option key={p.slug}>{p.name}</option>)}</select></Control>
       <Control label="Filter by owner"><input type="search" maxLength={100} value={owner} onChange={e => setFields({ ...fields, owner: e.target.value })} /></Control>
-    </div></details>
+    </div></details>}
     {failure && !next && <p role="alert">{failure} <button type="button" ref={retry} onClick={() => setRefresh(value => value + 1)}>Retry</button></p>}
     <div className="inbox-summary">
       <p role="status">{pending ? 'Loading inquiries…' : failure ? '' :
@@ -227,10 +245,9 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
       {readers?.role === 'Admin' && rows.length > 0 && !failure && !pending &&
         <InquiryExport key={filterQuery.toString()} query={filterQuery.toString()} />}
     </div>
-    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={['Inquiry', 'Status', 'Owner', 'Received', ...(readers?.role === 'Viewer' ? [] : ['Replied'])]}>
+    {rows.length > 0 && <Table caption={archived ? 'Archived inquiries' : 'Inquiry queue'} headings={viewer ? ['Inquiry', 'Confirmation', 'Received', 'Replied'] : ['Inquiry', 'Status', 'Owner', 'Received', 'Replied']}>
       {rows.map((row, index) => {
         const reference = row.id.slice(0, 12);
-        const viewer = readers?.role === 'Viewer';
         const ownerName = row.owner === 'Unassigned intake queue' ? 'Unassigned' : row.owner;
         const received = <time dateTime={row.received}>{timestamp(row.received)}</time>;
         const suffix = filterQuery.size ? '?' + filterQuery : '';
@@ -241,12 +258,14 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
               onOpen({ id: row.id, index, pages: pages.current, query: filterQuery.toString() });
               window.history.replaceState(window.history.state, '', '#/admin/inquiries' + suffix);
             }}>
-              <span className="inquiry-name">{viewer ? reference : row.name}</span>
-              <span className="inquiry-meta">{typeLabels[row.type]}{!viewer && ` · ${reference}`}</span>
+              <span className="inquiry-name">{viewer && !row.limited ? reference : row.name}</span>
+              {!viewer && <span className="inquiry-meta">{typeLabels[row.type]}{!viewer && ` · ${reference}`}</span>}
             </a>
             {row.hasPartnership && !viewer && <StatusBadge>Partnership details</StatusBadge>}
             <span className="inquiry-compact">{received}</span>
           </th>
+          {viewer ? <><td>{confirmationLabel(row.confirmationStatus)}<span className="inquiry-compact">Replied: <Replied at={row.responseRecordedAt} /></span></td>
+            <td>{received}</td><td className="inquiry-replied"><Replied at={row.responseRecordedAt} /></td></> : <>
           <td>{row.status}
             {row.overdue && <div><StatusBadge>Overdue</StatusBadge></div>}
             <span className="inquiry-compact">{ownerName}</span>
@@ -254,7 +273,7 @@ function LiveInbox({ query, position, onOpen }: InboxProps) {
           </td>
           <td>{ownerName}</td>
           <td>{received}</td>
-          {!viewer && <td className="inquiry-replied"><Replied at={row.responseRecordedAt} /></td>}
+          <td className="inquiry-replied"><Replied at={row.responseRecordedAt} /></td></>}
         </tr>;
       })}
     </Table>}
@@ -324,7 +343,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const responseRecordedAt = item?.responseRecordedAt ?? observedReply;
   const status = draftStatus ?? item?.status ?? 'New';
   const owner = draftOwner ?? (item ? selectedOwner(item) : '');
-  const ownerUnavailable = Boolean(draftOwner && !item?.owners?.some(option => option.id === draftOwner));
+  const ownerUnavailable = Boolean(draftOwner && user?.role === 'Admin' && !item?.owners?.some(option => option.id === draftOwner));
   // Keep pending work in this tab only. A second staff member may archive the
   // record while we are editing, so preserve the text even if edits become read-only.
   const drafts = Object.entries({
@@ -415,7 +434,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
   const canEdit = item && !item.archived && original && canReadContact;
   const gift = user?.role === 'Admin' ? item?.partnership?.gift : null;
   const related = original && canReadContact ? item?.related : undefined;
-  const heading = original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
+  const heading = user?.role === 'Viewer' && item?.limited ? item.name : original?.name ?? (item ? `${typeLabels[item.type]} inquiry` : 'Inquiry');
   const pendingDrafts = (
         <dl className="admin-details">
           {drafts.map(([label, value]) => <div key={label}><dt>{label}</dt>
@@ -432,7 +451,14 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
       <p>Copy your changes before leaving this inquiry.</p>
       {pendingDrafts}
     </Panel>}
-    {item && <>
+    {item && user?.role === 'Viewer' && <Panel title="Receipt and reply">
+      <dl className="admin-details">
+        <div><dt>Received</dt><dd><time dateTime={item.received}>{timestamp(item.received)}</time></dd></div>
+        <div><dt>Confirmation</dt><dd>{confirmationLabel(item.confirmationStatus)}</dd></div>
+        <div><dt>Staff reply</dt><dd><Replied at={item.responseRecordedAt} /></dd></div>
+      </dl>
+    </Panel>}
+    {item && user?.role !== 'Viewer' && <>
       <p className="inquiry-summary">
         <span>{original && `${typeLabels[item.type]} · `}<strong>{item.status}</strong></span>
         <time dateTime={item.received}>{timestamp(item.received)}</time>
@@ -508,7 +534,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
         if (Object.keys(body).length) void save({ kind: 'form', body, key: retryKey('form', body) });
       }}>
       <Panel title="Status and owner">
-        {(!canEdit || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
+        {(!canEdit || user?.role !== 'Admin' || draftOwner !== null) && <p>Current owner: {item.owner}</p>}
         {canEdit && <div className="inquiry-updates">
           {refresh > 0 && !failure && !busy && (draftStatus !== null || draftOwner !== null) &&
             <p role="status">Review your unsaved choices against the latest status and owner before updating.</p>}
@@ -520,7 +546,7 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
               {statuses.map(s => <option key={s}>{s}</option>)}
             </select>
           </Control>
-          <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
+          {user?.role === 'Admin' && <Control label="Owner"><select value={owner} disabled={busy} onChange={e => {
             setDraftOwner(e.target.value === selectedOwner(item) ? null : e.target.value);
           }}>
             <option value="">Unassigned</option>
@@ -529,6 +555,11 @@ function LiveDetail({ id, query }: { id: string; query: URLSearchParams }) {
               <option disabled value={selectedOwner(item)}>{item.owner} (current owner)</option>}
             {item.owners?.map(o => <option key={o.id} value={o.id}>{o.name} · Staff #{o.id}</option>)}
           </select></Control>
+          }
+          {user?.role === 'Editor' && item.hasOwner === false && <label className="check-label">
+            <input type="checkbox" disabled={busy} checked={draftOwner === user.id}
+              onChange={e => setDraftOwner(e.target.checked ? user.id : null)} />Assign this inquiry to me when saving
+          </label>}
         </div>}
       </Panel>
       {original && <Panel title="First staff response">
@@ -607,6 +638,12 @@ function Detail({ item, backHref }: { item: DemoInquiry; backHref: string }) {
   }
   const repeat = state.inquiries.filter(other => other.id !== item.id && normalizedEmail(other.original.email) === normalizedEmail(item.original.email));
   const submission = item.original;
+  if (state.role === 'Viewer') return <><a className="cta-link" href={backHref}>Back to inquiries</a><Title>{submission.name}</Title>
+    <Panel title="Receipt and reply"><dl className="admin-details">
+      <div><dt>Received</dt><dd>{timestamp(item.received)}</dd></div>
+      <div><dt>Confirmation</dt><dd>Demo only</dd></div>
+      <div><dt>Staff reply</dt><dd>{item.respondedAt ? timestamp(item.respondedAt) : 'No reply recorded'}</dd></div>
+    </dl></Panel></>;
   const originalFields: [string, string][] = [
     ['Inquiry type', typeLabels[submission.type]], ['Name', submission.name], ['Email', readonly ? 'restricted field' : submission.email], ['Phone', readonly ? 'restricted field' : submission.phone || 'Not supplied'],
     ['Individual', submission.individual ? 'Yes' : 'No'], ['Organization and role', submission.organization || 'Not applicable'], ['Country / state', submission.country], ['Pillars of interest', submission.pillars.join(', ')], ['Support types', submission.support.join(', ')], ['Giving range', submission.range || 'Not applicable'], ['University and program', submission.university || 'Not applicable'], ['Message', submission.message], ['Newsletter opt-in', submission.newsletter ? 'Yes' : 'No'], ['Contact consent', submission.consent ? 'Yes' : 'No'], ['Source page', submission.source],
