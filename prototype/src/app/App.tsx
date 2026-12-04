@@ -93,7 +93,7 @@ export function App() {
   }
 
   return <ImageLibraryProvider uploads={publication.uploads}><Layout path={route.path} hiddenPages={publication.hidden} publishedSite={publication.site}
-    publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
+    pageHeader={page?.published.header} publishedTemplate={page?.published.template} destinations={publication.destinations} onReset={reset}>
     <p className="reset-notice" role="status">{resetNotice}</p>
     {renderRoute()}
   </Layout></ImageLibraryProvider>;

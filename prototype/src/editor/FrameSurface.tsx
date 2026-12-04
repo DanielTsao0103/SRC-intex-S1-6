@@ -8,8 +8,17 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import type { useMarquee } from './useMarquee';
+import { startHeaderDrag, headerKey } from './HeaderActions';
 import type { EditingPreview } from './PageComposer';
 import { readElement, type useCanvasTransform } from './CanvasTransform';
+
+export function editableTarget(node?: Element | null) {
+  const action = node?.closest<HTMLElement>('[data-select-action]');
+  const direct = node?.closest<HTMLElement>('[data-edit-id]');
+  if (!action || (direct && action.contains(direct))) return direct;
+  const section = action.closest('[data-section-id]');
+  return section?.querySelector<HTMLElement>(`[data-edit-id="${action.dataset.selectAction}"]`) ?? direct;
+}
 
 export const FrameContext = createContext<HTMLIFrameElement | null>(null);
 
@@ -42,6 +51,7 @@ type Transform = ReturnType<typeof useCanvasTransform>;
 
 export function FrameSurface({ editing, transform, marquee }: { editing: EditingPreview; transform: Transform; marquee: ReturnType<typeof useMarquee> }) {
   const frame = useContext(FrameContext);
+  const headerPress = useRef(false);
   const area = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const doc = frame?.contentDocument,
@@ -78,6 +88,9 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
   function down(event: PointerEvent) {
     if (!editing.inspect) return;
     const node = hit(event);
+    const key = headerKey(node);
+    headerPress.current = !!key;
+    if (key && editing.headerTools) return startHeaderDrag(event, key, editing.headerTools, scale());
     if (marquee.start(event, node) || event.shiftKey || event.pointerType === 'touch') return;
     const handle = node?.closest<HTMLElement>('.canvas-transform button');
     if (handle && editing.element) {
@@ -95,13 +108,20 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
     if (el && section && el.dataset.editKind !== 'image') transform.begin(event, section, el, 'move');
   }
   function choose(event: MouseEvent) {
+    // A header drag already selected the source. The release point may now be
+    // above another button or a completely different section in the iframe.
+    if (headerPress.current) { headerPress.current = false; return; }
     if (marquee.consumeClick() || transform.consumeClick()) return;
     const node = hit(event);
+    const key = headerKey(node);
+    if (editing.inspect && key) return editing.headerTools?.select(key);
+    if (editing.inspect && node?.closest('.menu-toggle, .site-footer a:not([data-site-picture]), .site-footer button'))
+      return editing.headerTools?.select('work');
     if (editing.inspect && openSharedPicture(node ?? null)) return;
     const section = node?.closest<HTMLElement>('[data-section-id]')?.dataset.sectionId;
-    const element = node?.closest<HTMLElement>('[data-edit-id]');
+    const element = editableTarget(node);
     const details = node?.closest('summary')?.closest('details');
-    if (details && (!editing.inspect || !element)) {
+    if (details && !editing.inspect) {
       details.open = !details.open;
       return;
     }
@@ -113,7 +133,7 @@ export function FrameSurface({ editing, transform, marquee }: { editing: Editing
     const value = readElement(element);
     if (event.shiftKey) editing.toggleElement?.(section, value);
     else if (event.type === 'dblclick') editing.editText?.(section, value);
-    else editing.selectElement?.(section, value);
+    else (editing.activateElement ?? editing.selectElement)?.(section, value);
   }
   return createPortal(
     <div

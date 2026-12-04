@@ -40,7 +40,7 @@ function OverviewPlayer() {
               <svg viewBox="0 0 24 24" width="26" height="26"><path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5Z" fill="currentColor" /></svg>
             </span>
             <span className="visually-hidden">Play </span>
-            <span className="mission-label"><span>Our mission</span>{' '}<span>0:20</span></span>
+            <span className="mission-label"><EditableElement id="mission-play-label" as="span" keepDisplay>Our mission</EditableElement>{' '}<span>0:20</span></span>
             <span className="visually-hidden"> silent overview</span>
           </button>
         )}
@@ -50,7 +50,7 @@ function OverviewPlayer() {
       {failed && <p role="status">The video couldn’t play. Try again or read the transcript below.</p>}
       <figcaption>
         <details>
-          <summary>Transcript and credits</summary>
+          <summary><EditableElement as="span" id="mission-transcript" keepDisplay>Transcript and credits</EditableElement></summary>
           {poster && <p>Video poster · {pictureCredit(poster)}</p>}
           <p>Over photos of the Solomon Islands and the SR&amp;C team, the following words appear. There is no audio.</p>
           <p>Rising Together, Caring Forever.</p>

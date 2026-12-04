@@ -3,7 +3,8 @@ import { originalNumbers } from '../../data/siteNumbers';
 import { MissionOverview } from './MissionOverview';
 import { SocialPresence } from '../../components/SocialPresence';
 import { ProspectiveCollaborators } from '../../components/ProspectiveCollaborators';
-import { PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
+import { safeHref } from '../../editor/model';
+import { ActionCard, EditableQuestion, SectionContext, PageComposer, EditableText, EditableImage, MediaCredit, EditableElement } from '../../editor/PageComposer';
 import { hostedEditor } from '../../editor/hosted';
 import { ServiceGallery } from './Journeys';
 import { useContext, useId, useState } from 'react';
@@ -52,7 +53,9 @@ function SupportSection() {
   const path = paths[selected];
   return (
     <section className="support-section section-space"><Reveal><div className="section-heading centered"><EditableElement id="support-kicker" as="p" className="section-kicker">Find your place</EditableElement><EditableElement id="support-heading" as="h2">There’s more than one way<br /><em>to make a difference.</em></EditableElement><EditableElement id="support-description" as="p">Bring your care, your ideas or your experience.</EditableElement></div></Reveal>
-      <div className="support-picker"><div className="support-options" aria-label="Ways to support">{paths.map((item, index) => <button key={item.name} type="button" aria-pressed={selected === index} aria-controls={panelId} onClick={() => setSelected(index)}><span className="support-icon" aria-hidden="true">{["♡", "⌘", "◇", "✧"][index]}</span><span><strong>{item.name}</strong><small>{item.detail}</small></span></button>)}</div>
+      <div className="support-picker"><div className="support-options" aria-label="Ways to support">{paths.map((item, index) => <ActionCard key={item.id} id={`support-${item.id}-choice-action`} label={item.name} detail={item.detail}
+        pressed={selected === index} controls={panelId} onClick={() => setSelected(index)}
+        icon={<span className="support-icon" aria-hidden="true">{["♡", "⌘", "◇", "✧"][index]}</span>} />)}</div>
         <div className="support-stage"><div className="stage-cloud cloud-one" aria-hidden="true" /><div className="stage-cloud cloud-two" aria-hidden="true" /><div id={panelId} className="support-detail" aria-live="polite"><div className="detail-label"><span className="status-dot" /> A place for {path.name.toLowerCase()}</div><div className="support-copy" key={path.name}><EditableElement id={`support-${path.id}-title`} as="h3">{path.title}</EditableElement><EditableElement id={`support-${path.id}-description`} as="p">{path.description}</EditableElement><ul>{path.items.map(item => <li key={item}><span aria-hidden="true">↗</span>{item}</li>)}</ul><EditableElement id={`support-${path.id}-action`} as="a" className="pill pill-dark" href={`#/inquiry?type=${encodeURIComponent(path.type)}`}>Send an inquiry <span aria-hidden="true">→</span></EditableElement></div></div></div>
       </div>
     </section>
@@ -62,12 +65,18 @@ function SupportSection() {
 /** Keep the original homepage action, with an inquiry fallback for an unpublished page. */
 function HomeGivingAction({ visible }: { visible: boolean }) {
   const style = 'pill pill-glass pill-donate';
-  if (!visible) return <a className={style} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></a>;
+  if (!visible) return <EditableElement as="a" id="donate-action" className={style} href="#/inquiry?type=donor">Ask about giving <span aria-hidden="true">→</span></EditableElement>;
   return <EditableElement id="donate-action" as="a" className={style} href="#/work-with-us">Donate <span aria-hidden="true">→</span></EditableElement>;
 }
 
 function PillarGrid() {
   const pictureFor = useSectionPictures();
+  const section = useContext(SectionContext);
+  function pillarLink(slot: string, slug: string) {
+    const item = section?.elements?.[slot + '-action'];
+    if (item?.hidden) return undefined;
+    return safeHref(item?.href) ? item.href : '#/pillars/' + slug;
+  }
   const cards = pillars.map(pillar => ({
     ...pillar, slot: `pillar-${pillar.slug}`, picture: pictureFor(`pillar-${pillar.slug}`),
   }));
@@ -75,10 +84,10 @@ function PillarGrid() {
     <div className="pillar-grid">{cards.map(({ slug, name, slot, picture }, index) =>
       <Reveal key={slug} className="pillar-reveal">
         <article className="pillar-card">
-          <a className="pillar-photo" href={`#/pillars/${slug}`} aria-label={`Explore ${name.toLowerCase()}`}>
+          <a className="pillar-photo" href={pillarLink(slot, slug)} aria-label={`Explore ${name.toLowerCase()}`}>
             <DeferredPhoto {...pictureProps(slot, `${name} pillar photo`, picture, photos[index])}
               className="landscape" width={1000} height={slug === 'education' ? 750 : 1333} decoding="async" />
-            <span className="round-arrow" aria-hidden="true">↗</span>
+            <span className="round-arrow" data-select-action={slot + "-action"} aria-hidden="true">↗</span>
           </a>
           <div className="pillar-number">0{index + 1}</div>
           <div className="pillar-caption">
@@ -149,7 +158,7 @@ export function Home({ headline }: { headline: string }) {
         <div className="hero-title visually-hidden"><h1 tabIndex={-1}><EditableText field="title">{headline}</EditableText></h1></div>
         <div className="hero-description"><p className="visually-hidden"><EditableText field="body">Education. Basic human needs. Job creation.</EditableText></p><div className="action-row"><EditableElement id="learn-more-action" as="a" className="pill pill-glass" href="#/about">Learn more <span aria-hidden="true">→</span></EditableElement><HomeGivingAction visible={visible} /></div></div>
       </div>
-      <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><a href="#/about" aria-label="Discover SR&C">↓</a></div>
+      <div className="hero-bottom"><span aria-hidden="true">{headline}</span><span><MediaCredit fallback="group-house" /></span><EditableElement id="discover-action" as="a" href="#/about" aria-label="Discover SR&C">↓</EditableElement></div>
     </section>
 
     <MissionOverview />
@@ -168,9 +177,10 @@ export function Home({ headline }: { headline: string }) {
 
     <ServiceGallery />
 
-    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live, facts.founded).map(([id, question, answer]) => <details key={question}><summary><EditableElement id={`faq-${id}-question`} as="span">{question}</EditableElement><span aria-hidden="true">+</span></summary>{id === 'about' || id === 'involvement'
-        ? <EditableElement id={`faq-${id}-answer`} as="p">{answer}</EditableElement>
-        : <p><Marked text={answer} />{id === 'donations' && <> <MajorGiftNotice /></>}</p>}</details>)}</div></section>
+    <section className="faq-section section-space"><Reveal><div><EditableElement id="faq-kicker" as="p" className="section-kicker">A little more clarity</EditableElement><EditableElement id="faq-heading" as="h2">Questions,<br /><em>answered.</em></EditableElement><EditableElement id="faq-description" as="p">Get to know the work and how to take part.</EditableElement><EditableElement id="faq-contact-action" as="a" className="text-link" href="#/contact">Talk to us <span aria-hidden="true">↗</span></EditableElement></div></Reveal><div className="faq-list">{questions(live, facts.founded).map(([id, question, answer]) => <EditableQuestion key={id} id={`faq-${id}`} question={question}
+        answer={id === 'about' || id === 'involvement' ? answer : undefined}>
+        <p><Marked text={answer} />{id === 'donations' && <> <MajorGiftNotice /></>}</p>
+      </EditableQuestion>)}</div></section>
 
     <SocialPresence />
 

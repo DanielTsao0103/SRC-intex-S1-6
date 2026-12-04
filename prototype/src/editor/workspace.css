@@ -226,7 +226,7 @@
 @container stage (max-width: 425px) {
   .staff-site .visual-editor .canvas-options > summary span:not(.visually-hidden),
   .staff-site .visual-editor .canvas-toolbar .preview-toggle span { display: none; }
-  .staff-site .visual-editor .canvas-toolbar { padding-block: 9px; }
+  .staff-site .visual-editor .canvas-toolbar { padding-block: 5px; }
 }
 @media (min-width:901px) {
   .staff-site .admin-editor-shell .visual-editor[data-focused=true] .editor-layout { grid-template-columns: minmax(0,1fr); }
@@ -305,6 +305,6 @@
 }
 @media (max-height:740px) {
   .staff-site .visual-editor .canvas-caption { display: none; }
-  .staff-site .visual-editor .canvas-toolbar { padding-block: 8px; }
+  .staff-site .visual-editor .canvas-toolbar { padding-block: 5px; }
   .staff-site .visual-editor .canvas-dock { margin-block: 8px; }
 }

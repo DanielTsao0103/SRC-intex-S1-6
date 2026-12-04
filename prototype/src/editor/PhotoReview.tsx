@@ -4,13 +4,12 @@ import { type SectionData } from './model';
 interface Props {
   section: SectionData;
   images?: string[];
-  canKeep: boolean;
   disabled: boolean;
   apply: (image?: string) => void;
 }
 
 /** Keep the photographer and location attached to each choice, including on mobile. */
-export function PhotoReview({ section, images, disabled, apply, canKeep }: Props) {
+export function PhotoReview({ section, images, disabled, apply }: Props) {
   const { resolve } = useMediaLibrary();
   const framed = Object.values(section.elements?.['field-image']?.layout ?? {}).some(
     (style) => style.focalX !== undefined,
@@ -25,9 +24,7 @@ export function PhotoReview({ section, images, disabled, apply, canKeep }: Props
       )}
       {!!images && !!current && !images.includes(current.id) && (
         <p className="photo-warning">
-          {canKeep
-            ? 'Keep this photo in a private draft or choose a reviewed replacement to publish.'
-            : 'Choose a reviewed replacement before saving.'}
+          Choose a reviewed replacement before saving.
         </p>
       )}
       {framed && <p>Changing the photo resets framing for all sizes. Undo restores both.</p>}

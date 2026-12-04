@@ -1,5 +1,9 @@
 # Decision register
 
+## December 4 UTC · Website photo reuse
+
+**Confirmed decision.** Daniel confirmed SR&C consent for sitewide reuse of the existing supplied website photos. This supersedes draft-only treatment of those photos and the automatic landscape replacement option. New uploads retain their approval rules. A withdrawn file stays unavailable. Header controls belong to the edited page and a move between pages edits two drafts, each with its own publication. [Evidence](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls).
+
 ## December 4 UTC · Release Field Settings
 
 **Confirmed decision.** Daniel authorized releasing #107 through the existing main workflow. Account, backup and offline preferences now sit under Settings. The previous review hold is closed. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
@@ -1113,3 +1117,7 @@ Daniel requested a retry and a private handoff to Seth if the installer still re
 ## December 3 — Field release authorization
 
 **Confirmed decision.** Daniel authorized deploying the tested Field fixes with Settings and immediate review selection retained. [Release evidence](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc) supersedes the draft hold. Physical Android acceptance remains open.
+
+## December 4 UTC — Field project list freshness
+
+**Assistant implementation.** Reuse the verified project list at unlock and refresh it after reconnect or on request. Keep pillar choices tied to the selected record per the [entry contract](INTEX_Team_1-06_PRD.html#requirements). Never create synthetic live choices to fill a dropdown.

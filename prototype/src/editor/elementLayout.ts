@@ -25,6 +25,7 @@ export interface ElementLayout {
   font?: number;
   focalX?: number;
   focalY?: number;
+  zoom?: number;
 }
 export type ElementLayouts = Partial<Record<Breakpoint, ElementLayout>>;
 export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]> = {
@@ -49,6 +50,7 @@ export const layoutBounds: Record<keyof ElementLayout, readonly [number, number]
   font: [0, 3],
   focalX: [0, 100],
   focalY: [0, 100],
+  zoom: [100, 300],
 };
 // Colors are packed RGB integers. Documents contain no raw CSS declarations.
 const integers = new Set(['layer', 'color', 'fill', 'weight', 'textAlign', 'blockAlign', 'font']);
@@ -73,7 +75,7 @@ export function bounded(key: keyof ElementLayout, value: number): number {
   const n = Math.max(layoutBounds[key][0], Math.min(layoutBounds[key][1], value));
   return integers.has(key) ? Math.round(n) : Math.round(n * 100) / 100;
 }
-export function validElementLayouts(value: unknown, elementId?: string): boolean {
+export function validElementLayouts(value: unknown, elementId?: string, picture = false): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   return Object.entries(value).every(
     ([breakpoint, style]) =>
@@ -83,7 +85,8 @@ export function validElementLayouts(value: unknown, elementId?: string): boolean
       !Array.isArray(style) &&
       // A point is one override. Never mix axes from different viewports.
       (Object.hasOwn(style, 'focalX') === Object.hasOwn(style, 'focalY')) &&
-      (!Object.hasOwn(style, 'focalX') || elementId === 'field-image') &&
+      (!Object.hasOwn(style, 'zoom') || Object.hasOwn(style, 'focalX')) &&
+      (!Object.hasOwn(style, 'focalX') || elementId === 'field-image' || picture) &&
       Object.entries(style).every(
         ([key, n]) =>
           Object.hasOwn(layoutBounds, key) &&
@@ -107,6 +110,15 @@ export function elementDeclarations(style: ElementLayout): Record<string, string
     if (style[key] !== undefined)
       result[{ width: 'width', height: 'height', fontSize: 'font-size', radius: 'border-radius' }[key]] =
         `${style[key]}px`;
+  // Scale around the focus, then clip back to the original rectangle. This
+  // keeps the frame stationary even when its parent also contains text.
+  if (style.zoom && style.focalX !== undefined && style.focalY !== undefined) {
+    const k = 1 - 100 / style.zoom;
+    const x = style.focalX, y = style.focalY;
+    result.scale = String(style.zoom / 100);
+    result['transform-origin'] = x + '% ' + y + '%';
+    result['clip-path'] = 'inset(' + [y, 100-x, 100-y, x].map(n => k*n + '%').join(' ') + ')';
+  }
   if (style.focalX !== undefined && style.focalY !== undefined)
     result['object-position'] = `${style.focalX}% ${style.focalY}%`;
   if (style.rotate !== undefined) result.rotate = `${style.rotate}deg`;

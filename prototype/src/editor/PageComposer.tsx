@@ -4,17 +4,19 @@ import { CopiedElements } from './CopiedElements';
 import { useElementMotion } from './elementMotion';
 import { observeElements } from './observeElements';
 import type { FramedPhoto } from './photoFrame';
-import { FrameSurface } from './FrameSurface';
+import { FrameSurface, editableTarget } from './FrameSurface';
 import type { CanvasOptions } from './alignment';
 import { useCanvasTransform, readElement } from './CanvasTransform';
 import { elementRules, type ElementLayout } from './elementLayout';
 import { Children, Fragment, isValidElement, createContext, createElement, useContext, useEffect, useRef, type ReactNode, type HTMLAttributes } from 'react';
 import { useDemoState } from '../demo/state';
-import { displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
+import { safeHref, displayedSection, type PageDocument, type PageId, type SectionData, type ResponsiveStyle, type Breakpoint } from './model';
 import { Reveal } from '../components/Reveal';
 
-export interface ElementSelection { id:string; text:string; parents?:string[]; control?:boolean; screenReaderOnly?:boolean; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; photo?: FramedPhoto }
+export interface ElementSelection { id:string; text:string; parents?:string[]; control?:boolean; screenReaderOnly?:boolean; href?:string; kind?:'text'|'decoration'|'image'; field?:'title'|'body'|'button'; label?:string; width?:number;height?:number;fontSize?:number; lineHeight?:number; tracking?:number; color?:number; fill?:number; weight?:number; detail?: string; photoKey?: string; photo?: FramedPhoto }
 export interface EditingPreview {
+  headerTools?: import('./HeaderActions').HeaderTools;
+  activateElement?: (section: string, item: ElementSelection) => void;
   marquee?: boolean;
   selectionIds?: string[];
   selectMany?: (section: string, items: ElementSelection[], additive: boolean) => void;
@@ -31,10 +33,25 @@ type EditableProps = HTMLAttributes<HTMLElement> & {
   field?: 'title'|'body'|'button'; kind?: 'text'|'decoration';
 };
 
+// A card has one public link and independently editable text inside it.
+// The visible action label owns the destination, even when the card is clicked.
+const CardContext = createContext<{ id: string; href: string } | null>(null);
+export function LinkedCard({ id, href, children, ...props }: {
+  id: string; href: string; children: ReactNode; className?: string; target?: string; rel?: string;
+}) {
+  const value = useContext(SectionContext)?.elements?.[id];
+  const destination = safeHref(value?.href) ? value.href : href;
+  return <CardContext.Provider value={{ id, href: destination }}>
+    <a {...props} data-select-action={id} href={value?.hidden ? undefined : destination}>{children}</a>
+  </CardContext.Provider>;
+}
+
 export function EditableElement({id, as='span', field, keepDisplay, children, kind='text', ...props}: EditableProps) {
   const section = useContext(SectionContext);
   const preview = useContext(PreviewContext);
   const value = section?.elements?.[id];
+  const card = useContext(CardContext);
+  if (value?.hidden) return null;
   const text = field ? section?.[field] : value?.text;
   let content = children;
   if (text !== undefined) {
@@ -47,13 +64,52 @@ export function EditableElement({id, as='span', field, keepDisplay, children, ki
     const space = typeof prefix === 'string' && prefix.endsWith(' ') ? ' ' : '';
     content = typeof suffix === 'string' && !text.trimEnd().endsWith(suffix) ? <>{text}{space}{arrow}</> : text;
   }
-  return createElement(as, {
-    ...props, ...(as === 'a' && !field && value?.href !== undefined ? {href: value.href} : {}),
+  const redirect = as === 'button' && safeHref(value?.href);
+  return createElement(redirect ? 'a' : as, {
+    'data-edit-href': as === 'button' ? value?.href ?? '' : card?.id === id ? card.href : undefined,
+    ...props, ...(as === 'a' && !field && safeHref(value?.href) ? {href: value.href} : {}),
+    ...(redirect ? { href: value?.href, type: undefined, onClick: undefined } : {}),
     'data-edit-id': section ? id : undefined, 'data-edit-kind': kind, 'data-edit-field': field,
     style: {...(as === 'span' && !keepDisplay ? {display:'inline-block'} : {}), ...(text?.includes('\n') && as!=='a' && as!=='button' ? {whiteSpace:'pre-line'} : {}), ...props.style},
     'data-element-selected': preview?.inspect && preview.element === id && preview.selected === section?.id ? true : undefined,
   }, content);
 }
+// One selection owns the surface, icon and text. Only preview and public
+// views run the underlying interaction. A detail field edits the second line.
+export function ActionCard({ id, label, detail, icon, onClick, className, pressed, controls, dialog }: {
+  id: string; label: string; detail: string; icon: ReactNode; onClick: () => void;
+  className?: string; pressed?: boolean; controls?: string; dialog?: boolean;
+}) {
+  const section = useContext(SectionContext);
+  const item = section?.elements?.[id];
+  if (item?.hidden) return null;
+  const name = item?.text ?? label;
+  const description = section?.elements?.[id + '-detail']?.text ?? detail;
+  const attributes = { className, 'data-edit-id': section ? id : undefined, 'data-edit-kind': 'text',
+    'data-edit-label': name, 'data-edit-detail': description, 'data-edit-href': item?.href ?? '' };
+  const contents = dialog
+    ? <><span><h3>{name}</h3><p>{description}</p></span>{icon}</>
+    : <>{icon}<span><strong>{name}</strong><small>{description}</small></span></>;
+  return safeHref(item?.href) ? <a {...attributes} href={item.href}>{contents}</a>
+    : <button {...attributes} type="button" aria-haspopup={dialog ? 'dialog' : undefined}
+        aria-pressed={pressed} aria-controls={controls} onClick={onClick}>{contents}</button>;
+}
+
+export function EditableQuestion({ id, question, answer, children, expanded }: {
+  id: string; question: string; answer?: string; children?: ReactNode; expanded?: boolean;
+}) {
+  const section = useContext(SectionContext);
+  const preview = useContext(PreviewContext);
+  const label = section?.elements?.[id + '-question']?.text ?? question;
+  const detail = answer === undefined ? undefined : section?.elements?.[id + '-answer']?.text ?? answer;
+  return <details className={expanded ? 'cms-faq-item' : undefined}
+    open={expanded && !preview?.inspect} key={preview?.inspect ? 'editing' : 'reading'}
+    data-edit-id={id + '-question'} data-edit-kind="text" data-edit-label={label} data-edit-detail={detail}>
+    <summary><span>{label}</span>{!expanded && <span aria-hidden="true">+</span>}</summary>
+    {detail === undefined ? children : <p>{detail}</p>}
+  </details>;
+}
+
 export function EditableText({field,children,original}:{field:'title'|'body';children:ReactNode;original?:string}) {
  const section=useContext(SectionContext);const value=section?.[field];
  return <span className="cms-text" data-edit-id={`field-${field}`} data-edit-field={field}>{value===undefined||value===original?children:value.split('\n').map((line,index)=><Fragment key={index}>{index>0&&<><br />{' '}</>}{line}</Fragment>)}</span>;
@@ -85,7 +141,7 @@ function AddedSection({section}:{section:SectionData}) {
    {kind==='photo'&&picture}
    {kind==='quote'?<blockquote className="cms-quote"><EditableElement as="p" id="quote-text" className="cms-quote-text">{section.body}</EditableElement><EditableElement as="p" id="quote-by" className="cms-quote-by">Name, role</EditableElement></blockquote>:body}
    {kind==='cards'&&<div className="cms-cards">{cardDefaults.map(([t,b],n)=><article key={n} className="cms-card"><ItemText as="h3" id={`card-${n+1}-title`}>{t}</ItemText><ItemText as="p" id={`card-${n+1}-body`}>{b}</ItemText></article>)}</div>}
-   {kind==='faq'&&<div className="cms-faq">{faqDefaults.map(([q,a],n)=><details key={n} className="cms-faq-item" open><summary><EditableElement as="span" keepDisplay id={`faq-${n+1}-question`}>{q}</EditableElement></summary><ItemText as="p" id={`faq-${n+1}-answer`}>{a}</ItemText></details>)}</div>}
+   {kind==='faq'&&<div className="cms-faq">{faqDefaults.map(([q,a],n)=><EditableQuestion key={n} id={`faq-${n+1}`} question={q} answer={a} expanded />)}</div>}
    {kind==='cta'&&<EditableElement as="a" id="field-button" field="button" className="pill pill-dark" href={section.href}>{section.button}<span aria-hidden="true">↗</span></EditableElement>}
   </>}
  </Reveal></section>;
@@ -132,9 +188,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
      if (target.closest('a')) event.preventDefault();
      return;
    }
-   const element = target.closest<HTMLElement>('[data-edit-id]');
-   // Keep the FAQ disclosure control usable so an editor can reach the answer.
-   if (!element && target.closest('summary')) return;
+   const element = editableTarget(target);
    event.preventDefault();
    event.stopPropagation();
    if (marquee.consumeClick() || transform.consumeClick()) return;
@@ -142,7 +196,7 @@ export function PageComposer({page,children}:{page:PageId;children?:ReactNode}) 
      editing.toggleElement(section.id, readElement(element));
      return;
    }
-   if (element && editing.selectElement) editing.selectElement(section.id, readElement(element));
+   if (element && editing.selectElement) (editing.activateElement ?? editing.selectElement)(section.id, readElement(element));
    else editing.select(section.id);
  } : undefined}>
  <style>{(style?rules(selector,style.desktop||{},staticPage)+`@media(max-width:1024px){${rules(selector,style.tablet||{},staticPage)}}@media(max-width:600px){${rules(selector,style.mobile||{},staticPage)}}`:'')+Object.entries(section.elements||{}).map(([id,v])=>v.layout?elementRules(`${selector} [data-edit-id="${id}"]`,v.layout):'').join('')}</style>

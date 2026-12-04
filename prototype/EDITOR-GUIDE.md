@@ -17,8 +17,16 @@ On Home, the original title is logo artwork. Editing **Visible title** replaces 
 1. Select a title, paragraph, link, photo or decoration. Double-click text to type directly, then choose **Apply**. Escape cancels. Use **Element text** in the inspector for longer changes or touch screens.
 2. Set type size, weight, line height, letter spacing, alignment, colors and padding where available. Check the actual background when the text sits over a photo. The contrast estimate uses solid colors only.
 3. Choose **Save draft** or press Command-S or Ctrl-S. Wait for the saved version before closing the tab. On the hosted website the server keeps the draft after reload. Visitors still see the last published page. **View public page** opens it in another tab when available.
-4. Review each screen size, photo and link. Publish only after approval. If an original photo has draft-only permission, choose **Review & publish** to compare each suggested replacement. **Replace photos & publish** resets those crops and publishes the page. Cancel or press Escape to keep editing and pick your own photos. A withdrawn photo can also block saving. Preserve attribution and confirm that all images are still appropriate.
+4. Review each screen size, photo and link. **Save & publish** keeps the files currently on the page. If a photo is unavailable, choose a replacement in its section before publishing. The editor never chooses substitutes for you.
 5. Open the published address in a fresh browser to verify the result. **Navigation and footer** has a separate draft. Publish a page before adding its link to a live menu.
+
+## Arrange the header and edit buttons
+
+Select **Edit header** or tap a header button. Drag left or right to put the buttons side by side, or up and down to stack them. The same choices are available under **Arrangement** for each screen size. Header changes belong to the current page. Shared navigation and footer settings have their own publish action.
+
+Tap a button or the plus sign on a question to edit the whole item. **Element text** changes its label. When available, **Answer text** or **Description** edits the second line. Shift-click several rows or use **Box select** to move them together. Test disclosures in **Preview**. Reporting, consent, sign-in and payment operations retain their application behavior.
+
+Use **Link destination** to select a page or type a full HTTPS address. A social preview or local button keeps its original action until you set a link. To move a link, choose **Move to another page**, pick the page and section, then **Move button**. The link appears at the end of that section. Both drafts change locally. Save both and publish the destination first. Undo each page separately to reverse the move.
 
 ## Verify a save or publication
 
@@ -33,7 +41,7 @@ On Home, the original title is logo artwork. Editing **Visible title** replaces 
 
 1. Open **Logos and menu photos** for header, footer, partner or menu artwork. You can also select a logo in the preview. For a page photo, click it on the canvas or select it from **Elements**. If another item covers the image, select the section first.
 2. Choose a reviewed image or select **Upload logo** or **Upload photo**. Use a PNG, JPEG or WebP up to 12 MB. Enter a short name, meaningful alt text, credit or owner, and the photo location. Use a verified Solomon Islands location and include source and license information with the credit. Only use permitted artwork and photos without identifiable people. Choose **Upload and use**. The file stays in the staff library even if you later undo the change.
-3. On a phone, expand the photo review count first. If the editor lists photos needing review, replace each one or choose **Use approved replacements** to preview landscapes in those positions. **Undo** restores the previous choices. Check the crop, credits and contrast at desktop and phone sizes.
+3. The existing SR&C photos are cleared for this website. Check the crop, attribution and contrast at desktop and phone sizes. A withdrawn file cannot be reused. Pick another file yourself if an image becomes unavailable.
 4. To keep a choice private, use **Save draft** for a page or **Save website settings** for shared artwork. Reload to check the saved choice.
 5. To publish just one shared image, choose the button beside the picker, such as **Publish only header logo**. If the button says **Save & publish only header logo**, it saves any other settings edits privately first. Those edits can still appear as **Ready to publish**. Use **Publish website settings** only when all shared changes should go live. For a page photo, **Save & publish** publishes the entire page.
 6. Wait for live verification, then open the public page to check the image. To remove a shared mark, choose **Restore original** and use the same single-image button. If the result is uncertain, follow the recovery instructions above before publishing again.
@@ -94,7 +102,7 @@ Photos keep their own framing controls. Media, interactive controls, protected r
 
 ## Frame a photo
 
-Select a supported photo whose frame crops part of the original. Under **Photo framing**, tap or drag the point on the full image. The outline shows what fits. You can also use arrow keys, press Enter to center, or enter exact X and Y percentages. The picker stays hidden while the image loads and when the entire picture already fits. This keeps the original image file intact.
+Select a page photo, including any of the three Home pillar cards. **Photo framing** shows the file already on the page. Drag the point to choose what stays in frame or enter X and Y percentages. The outline shows the visible crop. **Zoom** in to create space to pan when the entire photo fits. Use arrow keys or Enter to center the point. The original file stays intact. Open **Change photo** or **Image library** only when you want to replace it.
 
 A phone can have a different focus from a desktop. **Use desktop**, **Use tablet** or **Reset framing** removes the override for that size. Replacing the picture clears all of its old focal points. **Undo** restores both the picture and its framing.
 

@@ -1,5 +1,9 @@
 # Project status
 
+## December 4 UTC · Website editor controls
+
+**Verified locally.** The [editor tests](ai-work-log.md#2026-12-04t030627z-daniel-editor-controls) cover header arrangement, explicit moves between drafts, whole FAQ rows, social links, and cropping all three original Home pillar photos. The editor preserves approved files when publishing. This supersedes earlier instructions to replace the two original Home photos. Release evidence follows separately.
+
 **December 4 UTC · Field Settings deployed.** PR #107 is live on intex-web. Three fresh Field loads included Settings and matched the offline worker integrity check. This supersedes the pending review note below. [Release evidence](ai-work-log.md#2026-12-04t023909z-daniel-field-settings-live).
 
 **December 4 UTC · Field Settings (pending review).** Account, offline access, encrypted backup and background delivery preferences are collapsed beside the title. Records and Review & send remain visible. [Evidence](ai-work-log.md#2026-12-04t022513z-daniel-field-settings).
@@ -1300,6 +1304,10 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 ## December 3 — Lowbandwidth Field deployment
 
 **Verified result.** [Field](https://solomonriseandcare.1-06.is404.net/field/) shipped with PR #105 in [AWS release 47253114303](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47253114303). Two fresh Chrome sessions reopened the signed-out screen offline. [Verification and remaining device checks](handoffs/2026-12-03-daniel-field-requirements-qa.md#production-verification-on-december-4-utc).
+
+## December 4 UTC — Field dropdown refresh
+
+**Verified locally.** The [Field guide](field-app-guide.md#project-list-refresh-local-candidate) describes the candidate fix for stale offline project lists. The Android user saw one choice. The live catalog count remains unverified. No database or production change.
 
 ## Website photo source tracking under review
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ActionCard, EditableElement } from '../editor/PageComposer';
 import '../styles/social.css';
 import '../styles/socialPreview.css';
 
@@ -62,19 +63,15 @@ export function SocialPresence() {
   return (
     <section className="social-presence" aria-labelledby="social-heading">
       <div className="social-intro">
-        <h2 id="social-heading">Follow along</h2>
-        <p>Tap a platform to preview what our profile could look like.</p>
+        <div id="social-heading"><EditableElement as="h2" id="social-heading">Follow along</EditableElement></div>
+        <EditableElement as="p" id="social-intro">Tap a platform to preview what our profile could look like.</EditableElement>
         <span className="social-status">Preview only, demo data</span>
       </div>
       <div className="social-platforms">
         {socialPlatforms.map((p) => (
-          <button type="button" key={p.name} className="social-platform" onClick={() => setOpen(p)} aria-haspopup="dialog">
-            <span>
-              <h3>{p.name}</h3>
-              <p>{p.detail}</p>
-            </span>
-            <span className="social-arrow" aria-hidden="true">+</span>
-          </button>
+          <ActionCard key={p.icon} id={`social-${p.icon}-action`} className="social-platform" dialog
+            label={p.name} detail={p.detail} onClick={() => setOpen(p)}
+            icon={<span className="social-arrow" aria-hidden="true">+</span>} />
         ))}
       </div>
       <PreviewDialog platform={open} onClose={() => setOpen(null)} />

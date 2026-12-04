@@ -31,7 +31,7 @@ def check(browser: Browser, origin: str) -> None:
     replacement = 'Local studio check'
     save = page.get_by_role('button', name='Save draft', exact=True)
     publish = page.get_by_role('button', name='Publish', exact=True)
-    review = page.get_by_role('button', name='Review & publish', exact=True)
+    save_publish = page.get_by_role('button', name='Save & publish', exact=True)
     notice = page.locator('.editor-notice')
     text = page.get_by_label('Element text', exact=True)
     undo = page.get_by_role('button', name='Undo', exact=True)
@@ -90,6 +90,7 @@ def check(browser: Browser, origin: str) -> None:
     expect(mast).to_have_text(replacement)
 
     # Both keyboard and native spin buttons must start from the rendered title size.
+    page.get_by_role('button', name='Advanced', exact=True).click()
     size = page.get_by_label('Element text size', exact=True)
     before = mast.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize)')
     assert abs(float(size.input_value()) - before) < 0.01
@@ -110,11 +111,11 @@ def check(browser: Browser, origin: str) -> None:
     expect(mast).to_have_css('font-size', size.input_value() + 'px')
     undo.click()
     expect(size).to_have_attribute('data-inherited', 'true')
-    align = page.get_by_role('group', name='Text alignment')
+    align = page.get_by_role('group', name='Position on every screen size')
     align.get_by_role('button', name='Right', exact=True).click()
     expect(mast).to_have_css('text-align', 'right')
-    align.get_by_role('button', name='Inherit').click()
-    expect(align.get_by_role('button', name='Inherit')).to_have_attribute('aria-pressed', 'true')
+    align.get_by_role('button', name='Original').click()
+    expect(align.get_by_role('button', name='Original')).to_be_disabled()
     print('PASS measured size step, focus without edits, undo and one-click text alignment')
 
     # Changing a heading's color does not remove its responsive line-wrap constraints.
@@ -139,13 +140,15 @@ def check(browser: Browser, origin: str) -> None:
         size.press('Control+s')
     assert response.value.ok
     expect(notice).to_contain_text('Draft saved privately')
-    expect(review).to_be_enabled()
+    expect(publish).to_be_enabled()
     expect(save).to_be_disabled()
     visitor = browser.new_page(ignore_https_errors=True, viewport={'width': 1280, 'height': 900})
     visitor.goto(origin + '/#/')
     public = visitor.locator('[data-edit-id="hero-wordmark"]')
     expect(visitor.locator('.hero-logo-fly .hero-logo-word')).to_have_attribute('alt', original)
     page.reload()
+    page.goto(origin + '/#/login')
+    page.get_by_role('link', name='Open website editor', exact=True).click()
     expect(mast).to_have_text(replacement)
     expect(mast).to_have_css('font-size', '56px')
     expect(mast).to_have_css('letter-spacing', '1.5px')
@@ -175,7 +178,7 @@ def check(browser: Browser, origin: str) -> None:
     expect(menu).to_be_focused()
     expect(mast.locator('img')).to_have_attribute('alt', original)
     expect(save).to_be_enabled()
-    expect(review).to_be_enabled()
+    expect(save_publish).to_be_enabled()
     undo.click()
     expect(mast).to_have_text(replacement)
     expect(mast).to_have_css('font-size', '56px')
@@ -183,10 +186,10 @@ def check(browser: Browser, origin: str) -> None:
     assert not writes, 'Restoring and undoing must stay in the draft until an explicit save'
     print('PASS original template recovery after first save, cancel, keyboard focus and Undo without a write')
 
-    # Focus review on each affected section. No automatic replacement.
+    # Deliberately change both photos. The publisher never substitutes a different file.
     for section, photo in [('Welcome hero', 'Uepi aerial'), ('The people we serve', 'Nggatokae shoreline')]:
-        page.locator('.editor-review').get_by_role('button', name=section, exact=True).click()
-        expect(page.locator('.editor-media summary')).to_be_focused()
+        page.locator('.section-outline').get_by_text(section, exact=True).click()
+        page.get_by_label('Elements', exact=True).select_option('field-image')
         page.get_by_role('button', name='Use ' + photo, exact=True).click()
     expect(page.locator('.editor-review')).to_have_count(0)
     # Once all reviews pass, staff can publish the edited draft in one step or keep it private.
@@ -205,12 +208,12 @@ def check(browser: Browser, origin: str) -> None:
     expect(public).to_have_text(replacement)
     expect(public).to_have_css('font-size', '56px')
     expect(visitor.locator('.hero-landscape')).to_have_attribute('src', './images/island-coast.webp')
-    print('PASS publication held for both photos, explicit swaps and fresh independent visitor readback')
+    print('PASS explicit manual photo selection and fresh independent visitor readback')
 
     page.locator('.editor-history summary').click()
     page.get_by_role('button', name='Restore revision 1 to draft').click()
-    expect(page.locator('.editor-review')).to_be_visible()
-    expect(review).to_be_enabled()
+    expect(page.locator('.editor-review')).to_have_count(0)
+    expect(save_publish).to_be_enabled()
     undo.click()
     expect(page.locator('.editor-review')).to_have_count(0)
     expect(save).to_be_disabled()
@@ -226,14 +229,14 @@ def check(browser: Browser, origin: str) -> None:
     expect(notice).to_contain_text('add a visible label')
     expect(save).to_be_disabled()
     undo.click()
-    destination = page.get_by_role('textbox', name='Link destination', exact=False)
+    destination = page.get_by_role('combobox', name='Link destination', exact=False)
     destination.fill('example')
     expect(destination).to_have_attribute('aria-invalid', 'true')
     expect(notice).to_contain_text('use a page address')
     expect(save).to_be_disabled()
     undo.click()
     text.fill('Local link')
-    link = page.get_by_role('textbox', name='Link destination', exact=False)
+    link = page.get_by_role('combobox', name='Link destination', exact=False)
     link.fill('#/contact')
     mast.click()
     action.click()

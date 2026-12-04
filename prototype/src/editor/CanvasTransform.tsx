@@ -29,13 +29,14 @@ export function readElement(element:HTMLElement):ElementSelection {
    if (parent.dataset.editId) parents.push(parent.dataset.editId);
  }
  return {
-   parents, control: element.matches('button, input, select, textarea, summary') || !!element.closest('summary'),
+   parents, control: element.matches('button, input, select, textarea, summary, details') || !!element.closest('summary'),
    screenReaderOnly: !!element.closest('.visually-hidden'),
+   detail: element.dataset.editDetail, photoKey: element.dataset.photoKey,
    photo: isImage ? measurePhoto(element as HTMLImageElement, style) : undefined,
-   id: element.dataset.editId!, text: element.dataset.imageLabel || text, href: element.dataset.editField === 'button' ? undefined : element.getAttribute('href') || undefined,
+   id: element.dataset.editId!, text: element.dataset.editLabel ?? element.dataset.imageLabel ?? text, href: element.dataset.editHref ?? element.getAttribute('href') ?? undefined,
    field: element.dataset.editField as ElementSelection['field'],
    kind: isImage ? 'image' : element.dataset.editKind === 'decoration' ? 'decoration' : 'text',
-   label: element.dataset.imageLabel || element.getAttribute('aria-label') || element.getAttribute('alt') || text.slice(0,60) || (isImage ? 'Section photo' : element.dataset.editId!),
+   label: element.dataset.editLabel || element.dataset.imageLabel || element.getAttribute('aria-label') || element.getAttribute('alt') || text.slice(0,60) || (isImage ? 'Section photo' : element.dataset.editId!),
    width: element.offsetWidth || parseFloat(style.width), height: element.offsetHeight || parseFloat(style.height),
    fontSize,
    lineHeight: Number.isFinite(lineHeight) ? lineHeight : undefined,
@@ -129,7 +130,7 @@ export function useCanvasTransform(editing:EditingPreview|null,nodes:Map<string,
     setTarget(element);
   }
   measure(element);
-  if (editing.selected !== sectionId || (editing.element !== selection.id && group.length === 1)) return;
+  if (!element.matches('details, a, button') && (editing.selected !== sectionId || (editing.element !== selection.id && group.length === 1))) return;
   // Capturing on the section retargets clicks and breaks double-click editing.
   // A resize or move handle keeps its own capture outside the page content.
   const origin = event.currentTarget as HTMLElement;
