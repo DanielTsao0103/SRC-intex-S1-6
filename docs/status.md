@@ -1,8 +1,7 @@
 # Project status
 
-**December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).
+**Field Android follow-up · December 4 UTC · pending review.** Implemented the five changes from Tests 3–9. The editor keeps focus during autosave, preserves indentation and explains count limits. Explicit saves return to Records. Confirmed deliveries collapse into Sent. Android confirmation and deployment remain open. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
 
-## Mobile menu release authorized
 **December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
 **December 3 Mountain time · Live inquiry triage works, with acceptance gaps.** The AWS staff API confirmed automatic processing on an existing synthetic inquiry before and after its follow-up form. A fresh OpenRouter/Google Claude Haiku 5.5 run saved all editable triage fields, a reported USD 0.0002352 cost and an internal approval. Its correction and reason survived reload. Queue routing still needs a person to pick the actual owner. The recorded 21/30 full matches are from prompt v1 and exclude likely value from scoring. Current prompt v3 accuracy, a named owner suggestion or an accepted queue alternative, and monthly operating cost remain open. [Audit](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
 
@@ -14,7 +13,6 @@
 
 **Field Android · Test 6 passed.** Daniel confirmed one entry queued offline while the other drafts stayed unchanged. Delivery remains unverified. [Test log](ai-work-log.md#2026-12-04t060507z-daniel-field-android-6).
 
-**December 3 Mountain time · Staff form save ([PR #118](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/118), pending review).** One bottom blue Save changes button saves the inquiry fields together; Archive and related destructive staff actions are red. PostgreSQL rollback/retry checks and phone/desktop Chromium checks passed. Trello sync is blocked by automatic approval review. [Evidence and pending update](handoffs/2026-12-03-staff-form-save.md).
 **Field Android · Test 5 passed.** Daniel confirmed offline reopening and saved record retention after a phone restart. This closes the restart check left open in Test 4. [Test log](ai-work-log.md#2026-12-04t060130z-daniel-field-android-5).
 
 **Field Android · Test 4 passed.** Daniel confirmed three distinct offline drafts reopened with their own information. A full offline restart with all three drafts remains to be checked. [Test log](ai-work-log.md#2026-12-04t055924z-daniel-field-android-4).
@@ -1364,7 +1362,7 @@ The employee sign-in form was reachable and synthetic checks passed on the relea
 
 ## Image consent review and uploads
 
-**Image consent · Release in progress.** The gallery and individual permissions now share the existing source register. PostgreSQL checks passed on current main plus the feature. AWS publication and signed-in persistence verification are pending. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+**Image consent · Live and verified.** [PR 127](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/127) is deployed. The Admin gallery, group example, private upload, held review, fresh read and guardian reference search passed on AWS. The test remains private. [Release log](ai-work-log.md#2026-12-04t062638z-daniel-image-consent-live) · [live verification](handoffs/2026-12-04-photo-screening.md#live-verification).
 
 ## Website photo source tracking under review
 
@@ -1428,9 +1426,12 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 
 ## White admin sidebar — December 3 Mountain time
 
-Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. Local frontend suites and desktop/phone viewport checks passed; PR checks and deployment are pending. [Evidence and release record](handoffs/2026-12-03-white-admin-sidebar.md).
+Daniel selected only the white sidebar style from the older local workspace. The current live menu and role controls are preserved. All 31 local frontend suites, production builds and four PR gates passed. PR #130 deployed as `e85b520`; the AWS workflow confirmed Ready/Green, database and staff readiness twice at 06:25:32/06:25:44 UTC. The signed-in live menu and released sidebar CSS were verified. Trello QA note remains unsynced after automatic approval review rejected the external post. [Evidence, limits and rollback](handoffs/2026-12-03-white-admin-sidebar.md).
 
 
 ## Live RDS ERD - 2026-12-04T06:13:27Z
 
 Verified [live RDS ERD](database/erd-2026-12-03/README.md): 132 tables, 805 columns and 235 foreign keys from a fresh read-only TLS catalog capture at 2026-12-04T05:57:13.414287Z. All schemas are included. Complete/vector/readable/editable exports and coverage checks are saved. No database or production permission changed. Unapplied PR 129 staff-control tables and optional 108 are excluded. [Daniel's completed follow-up](https://trello.com/c/tKwvE2Ai/84-update-the-erd-from-the-live-rds-database) is verified in Done.
+
+
+**December 3 Mountain time · KPI sample charts ([PR #125](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/125), pending review).** The Admin KPI page reads a private PostgreSQL sample dataset: populated inquiry charts, an actual/projected funding line chart, dollar net burn and runway in months. Manual estimate inputs are removed. Operational and public totals stay separate. [Implementation and local checks](handoffs/2026-12-03-kpi-sample-charts.md).

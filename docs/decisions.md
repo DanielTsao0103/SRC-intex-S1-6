@@ -1,5 +1,7 @@
 # Decision register
 
+**Confirmed decision · Daniel · December 4 UTC.** Implement the five deferred Field refinements now. This supersedes the deferrals for [validation](ai-work-log.md#2026-12-04t054515z-daniel-field-android-3ab), [Notes](ai-work-log.md#2026-12-04t055051z-daniel-field-android-3c), [draft navigation](ai-work-log.md#2026-12-04t055350z-daniel-field-android-3e) and [Sent](ai-work-log.md#2026-12-04t061004z-daniel-field-android-9). Only the current confirmed version belongs in Sent. Keep work needing attention visible and preserve Review & send. [Evidence](ai-work-log.md#2026-12-04t061721z-daniel-field-android-polish).
+
 ## December 3 Mountain time · Live inquiry triage acceptance
 
 **Verified result.** The deployed staff app reports a configured provider with automatic processing enabled. Stored provider-backed initial and follow-up runs supersede the earlier activation blockers as runtime evidence. **Open interpretation.** The Briefing asks for a suggested owner. The implementation maps the category to a queue and leaves the named assignee to staff. Daniel and the team still need to decide whether to accept queue routing. The earlier direction to review accuracy, privacy terms, account ownership and budget remains open. [Audit and source](ai-work-log.md#2026-12-04t062158z-daniel-live-ai-triage-audit).
@@ -30,7 +32,7 @@
 
 ## December 4 UTC · Image consent release
 
-**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release).
+**Confirmed decision · Daniel.** Deploy the per-person Image consent workflow using the installed photo register. Preserve blanket site permission for original files. Require individual adult consent, or each child’s assent and guardian permission, before approving new photos. Fictional examples confer no rights. Use one private synthetic record for the hosted check. [Release log](ai-work-log.md#2026-12-04t055759z-daniel-image-consent-release). [Deployment and verification](ai-work-log.md#2026-12-04t062638z-daniel-image-consent-live) completed with the synthetic upload on hold.
 
 ## December 4 UTC · Website photo reuse
 

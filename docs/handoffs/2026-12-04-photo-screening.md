@@ -1,6 +1,6 @@
 # Reviewing a photo in Image consent
 
-**Local implementation for CONS01 · Dec 3 in Utah.** Daniel requested one place to upload, vet and record permission for each person, with fictional examples on every photo for the presentation. [Trello 80](https://trello.com/c/HA0djRDu) tracks the work.
+**Implementation for CONS01 · Dec 3 in Utah.** Daniel requested one place to upload, vet and record permission for each person, with fictional examples on every photo for the presentation. [Trello 80](https://trello.com/c/HA0djRDu) tracks the work.
 
 ## Walkthrough
 
@@ -18,7 +18,7 @@
 - The release branch builds on merged [register PR 85](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/85) and its installed migration 107. Verify the owner's ledger and SELECT grants before release. This feature adds no DDL beyond that prerequisite. Admin-only immutable revisions under `@photo-review/<id>` store the actor, timestamp, status, evidence and version in PostgreSQL. They have no public page key. Source withdrawal overrides reviews. An expiry is inclusive through the displayed UTC date.
 - The connected server checks review status for editor use, publication and file requests. Purge previous CDN and other copies separately. Static hosts, local demos and previously downloaded files cannot enforce a live withdrawal. Keep the checks in any rollback or take affected assets offline first. Never revert the migration ledger or reintroduce withdrawn media.
 - Local PostgreSQL 16 passed 38 backend checks. TypeScript, both builds and 30 frontend suites passed. Chromium opened all 20 fictional examples. A two-minor upload stayed pending until the second guardian agreed, survived reload and passed approval. Checked 320, 390 and 1440 pixel viewports. A separate editor test verified private drafts, publication and replacement in fresh visitor sessions. A local owner withdrawal blocked public and Admin preview requests. No hosted write, physical device, production access, cache purge or legal review was performed.
-- Daniel and the team still need to review and release the branch, verify the hosted save and readback with synthetic data, and test field access and takedown across delivery services.
+- The live verification below supersedes the local release status. Full Field decisions and removal across external delivery services were outside the hosted test.
 
 ## Pending Trello update
 
@@ -29,3 +29,12 @@ Automatic approval review blocked the shared card edit for lack of explicit post
 ## Packaged release check
 
 The [first CI package](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47277776741) hit the four-second PostgreSQL statement timeout for the public homepage on the disposable runner. Keep the same timeout and all authorization checks. Reuse the image and page decisions within that statement and disable JIT only in editor transactions, consistent with inquiry attribution. All 42 local backend checks passed after the change. The release requires a successful new package run.
+
+## Live verification
+
+On December 4 UTC, [PR 127](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/127) merged as `8d4037e41c91ec0b92896b8f51e7fafd73f80006`. GitHub skipped superseded packages. The later [AWS run 47279617277](https://github.com/DanielTsao0103/SRC-intex-S1-6/actions/runs/47279617277) included the same consent implementation alongside logo and sidebar changes. The actual Beanstalk version was `gh-e85b5207aa7fecd2b15c0cedf4c87a74bd2aaf59-47279617277-1` in `intex-web`, us-west-1. No schema change, permission change or private import was needed.
+
+- **Release checks.** The updated local branch passed 42 PostgreSQL feature checks and 31 frontend suites. A separate local SQL connection read both fixture versions. GitHub passed the database, frontend, ZIP and packaged runtime checks. The AWS rollout and two consecutive stable health, database and staff checks succeeded. Beanstalk returned Ready and Green after temporary post-rotation warnings. The public monitor recorded two timeouts in 1,635 requests, both during the preceding release, and zero HTTP 502s. Another 279 checks after rotation passed through 06:26 UTC.
+- **Live Admin test.** [Image consent](https://solomonriseandcare.1-06.is404.net/#/admin/consent) listed website assets, a previous upload and Field photos. The Village group preview loaded with a separate fictional example. A new one-pixel fixture named QA 127 was saved on hold with two synthetic child and guardian records. Approval stayed disabled. After reload and **Refresh photos**, searching the second guardian evidence reference found one match among 27. The private preview, two different guardian answers, child responses, IDs, evidence, restrictions, notes, reviewer, timestamp and version 1 persisted. No original record was edited. The synthetic record remains on hold for audit. All 14 published page responses and the Startups feed excluded it.
+- **Persistence evidence.** The [server](../../deploy/beanstalk/photo-reviews.mjs) stores the consent revision inside a [committed transaction](../../deploy/beanstalk/database.mjs) and reads it from PostgreSQL on a separate register request. The production test used that authenticated path without direct access to private RDS or its credentials.
+- **Recovery.** The prior version was `gh-c2383d3dfc84b7215c8bdf4a97ea563189b0cb3b-47277867063-1`. It predates these review checks. Prefer a forward fix. Before rollback, isolate affected uploads and preserve all holds, withdrawals and revision history. Avoid serving older unguarded copies.

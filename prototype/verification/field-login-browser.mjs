@@ -159,7 +159,7 @@ try {
   assert.ok(await queueButton.isDisabled());
   await page.getByRole('button',{name:'Save to edit later'}).click();
   await page.getByText(/This draft stays on this device/).waitFor();
-  await page.locator('.field-feedback').getByRole('link',{name:'Back to Records'}).click();
+  await page.getByRole('heading',{name:'Drafts (1)',exact:true}).waitFor();
   await page.getByRole('link',{name:'Review & send',exact:true}).click();
   await page.getByText('Finish in Records').click();
   await page.getByText('Unfinished draft · not sent').waitFor();
@@ -179,10 +179,32 @@ try {
   await match(21).click();
   assert.equal(await pillar.inputValue(),'BASIC');
   console.log('PASS distinct same-name projects, shared pillars and independent business IDs');
-  await page.getByRole('textbox',{name:/^Note \(optional\)/}).fill('Synthetic draft');
+  const note=page.locator('#entry-note');
+  const formatted='  Synthetic draft\n    Next line 🌴\n\t日本語';
+  await note.fill(formatted);
+  await note.evaluate(input=>input.setSelectionRange(2,2));
+  await page.getByText('Saved automatically.',{exact:false}).waitFor();
+  assert.ok(await note.evaluate(input=>document.activeElement===input && input.selectionStart===2));
+  await page.keyboard.type('A ');
+  await page.getByText('Saved automatically.',{exact:false}).waitFor();
+  assert.ok(await note.evaluate(input=>document.activeElement===input && input.selectionStart===4));
+  const edited=formatted.replace('Synthetic','A Synthetic');
+  assert.equal(await note.inputValue(),edited);
+  console.log('PASS Notes stays focused at the caret through two autosaves');
   await page.getByRole('button',{name:'Save to edit later'}).click();
   await page.getByText(/Save confirmed at/).waitFor();
   assert.equal(uploads,0);
+  await page.getByRole('heading',{name:'Drafts (1)',exact:true}).waitFor();
+  const saved=page.locator('.record-group .saved-records > li');
+  await saved.getByText('Review entry details').click();
+  for(const selector of ['.field-note','.note-preview']){
+    const displayed=saved.locator(selector);
+    assert.equal(await displayed.textContent(),edited);
+    assert.equal(await displayed.evaluate(el=>getComputedStyle(el).whiteSpace),'pre-wrap');
+  }
+  await saved.getByRole('button',{name:'Open saved entry'}).click();
+  assert.equal(await note.inputValue(),edited);
+  console.log('PASS Save to edit later returns to Records with indentation and no upload');
   await page.setViewportSize({width:320,height:700});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.mouse.move(0,0); // Sample resting colors, outside the button hover area.
@@ -201,6 +223,7 @@ try {
   await page.reload();
   await page.getByRole('button',{name:/with screen lock/}).click();
   await page.getByRole('link',{name:'Records',exact:true}).click();
+  await page.getByRole('heading',{name:'Awaiting delivery (1)'}).waitFor();
   await page.getByText('Synthetic draft',{exact:false}).first().waitFor();
   await page.getByRole('link',{name:'Review & send',exact:true}).click();
   await context.setOffline(false);
@@ -218,7 +241,19 @@ try {
   const issues=page.locator('#entry-requirements');
   await issues.getByRole('button',{name:/People served/i}).click();
   assert.ok(await page.locator('input[name=count]').evaluate(node=>node===document.activeElement));
-  await page.keyboard.type('7');
+  const count=page.locator('input[name=count]');
+  for (const value of ['999999999999','999999999999999999999','2147483648']){
+    await count.fill(value);
+    await issues.getByText('People served cannot exceed 2,147,483,647.',{exact:true}).waitFor();
+    assert.ok(await queueButton.isDisabled());
+  }
+  for (const value of ['-10','2.5']){
+    await count.fill(value);
+    await issues.getByText('People served needs a whole number of zero or more.',{exact:true}).waitFor();
+  }
+  await count.fill('2147483647');
+  assert.equal(await issues.getByText(/People served/).count(),0);
+  await count.fill('7');
   await issues.getByRole('button',{name:/Source and measurement scope/i}).click();
   assert.ok(await page.locator('#entry-source').evaluate(node=>node===document.activeElement));
   await page.keyboard.type('Synthetic visit log');
@@ -233,12 +268,28 @@ try {
   }
   console.log('PASS validation links focus count/source and saved details show the submitted values');
   assert.deepEqual(synced.map(entry=>entry.note),['Synthetic draft latest','Online entry']);
+  const recordsLink=page.getByRole('link',{name:'Records',exact:true});
+  await recordsLink.click();
+  const sent=page.locator('details.sent-records');
+  await sent.getByText('Sent (2)',{exact:true}).waitFor();
+  assert.equal(await sent.evaluate(el=>el.open),false);
+  assert.equal(await card.isVisible(),false);
+  await sent.getByText('Sent (2)',{exact:true}).click();
+  await card.getByText('Review entry details',{exact:true}).click();
+  await card.getByText('Last delivery receipt').waitFor();
+  await page.getByRole('link',{name:'Review & send',exact:true}).click();
+  await card.getByRole('link',{name:'View in Records'}).click();
+  await card.waitFor();
+  assert.ok(await sent.evaluate(el=>el.open));
+  await page.getByRole('link',{name:'Review & send',exact:true}).click();
+  console.log('PASS confirmed deliveries collapse under Sent, receipts remain accessible by link');
   await card.getByRole('button',{name:'Edit saved entry'}).click();
   await page.getByLabel('People served',{exact:true}).fill('8');
   await page.getByRole('button',{name:'Save to edit later'}).click();
-  await page.locator('.field-feedback').getByRole('link',{name:'Back to Records'}).click();
+  await page.getByRole('heading',{name:'Drafts (1)',exact:true}).waitFor();
   await card.getByText(/Earlier version sent to staff/i).first().waitFor();
   await card.getByText(/These edits are only on this device/i).first().waitFor();
+  await sent.getByText('Sent (1)',{exact:true}).waitFor();
   assert.equal(synced.length,2);
   assert.equal(synced[1].metrics.count,7);
   console.log('PASS earlier submitted count stays separate from newer local edits');
