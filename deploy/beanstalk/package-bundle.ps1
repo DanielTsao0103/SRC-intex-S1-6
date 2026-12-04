@@ -61,6 +61,8 @@ try {
     }
     # Keep the compressed copy outside the static tree. The app negotiates the representation.
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, ($releasePage + '.br'), 'website.br')
+    $startups = Join-Path $prototype 'src/data/startups.ts'
+    [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $startups, 'startups.ts')
     $numbers = Join-Path $prototype 'src/data/siteNumbers.ts'
     [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($bundle, $numbers, 'siteNumbers.ts')
     $questions = Join-Path $prototype 'src/data/partnershipFields.ts'

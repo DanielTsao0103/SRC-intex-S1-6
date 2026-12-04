@@ -1,4 +1,20 @@
-# SR&C Startups page handoff
+# Integrated SR&C Startups handoff
+
+## December 4 UTC update for PR 112
+
+Daniel asked for a working startup manager and live release of Ivy’s page. This section supersedes the proposal below. See [PR 112](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/112) and the related [business profiles card](https://trello.com/c/0MRaGMvw). The new management card is still unsynced.
+
+**Staff workflow.** At `#/admin/startups`, Admin and Editor can create a private record, select the public section, record operations, assign up to eight photos and change the cover. The Jobs and Employees counts are separate. Both use a date and staff-only source before publication. A blank count means unknown. The numbers describe this listing only and do not alter approved impact totals. Reordering operates within each section. Saving with visibility unchecked takes the listing off the site. Delete requires confirmation and retains immutable history. Viewer access is denied.
+
+**Public workflow.** The main menu leads to `#/startups`. The hosted Businesses page points to the same directory to avoid publishing a second, stale list. Ivy’s initial six entries appear at version zero. The two planned pilots use In progress. Establishing a startup moves it to Established, independently of the running flag. Work updates and possible projects keep their own sections. Open tabs refresh every 20 seconds and on return. An outage or removal of every entry cannot restore the original list. The possible partnership remains unconfirmed.
+
+**Storage.** The shared PostgreSQL pool writes two CMS revisions atomically. The staff copy at `@policy/startups-staff` has no publication event. Only the released subset is published at `@policy/startups`. Photo reads recheck availability. Original media stays in the shared library. No schema, permission or infrastructure change. The anonymous GET retains the version-zero response below. The protected GET supplies records, library and version. POST accepts a version and one operation, either initialize, profile with id (null to create), move with id and direction -1 or 1, or remove with id. A stale list returns 409. The original whole-list POST proposal below was superseded so staff can update one entry without publishing another private record.
+
+**Checks and release.** Local PostgreSQL 16 passed 41 tests including both startup suites. Chrome with synthetic data and independent staff and visitor contexts verified private save, cover ordering, dated counts, the mobile layout, a stage change without reload, and removal. The server test covers uploaded bytes, stale edits, Editor reordering, blocked Viewer access, missing CSRF, bidirectional moves, first publication and an empty list. Follow the GitHub checks and the main Elastic Beanstalk release, verify readiness and the menu in a fresh browser, then confirm first publication if an authorized session is available. Never overwrite an existing list to test. Roll back by redeploying the previous healthy AWS version recorded by the workflow. Leave database history intact. No migration is required. The slide photo still needs documented permission. Ivy or Corey should review the work update wording.
+
+---
+
+## Original proposal from Ivy and Claude
 
 Requested by Ivy on 2026-12-03 (Assistant proposal for the storage design, Confirmed decision for the page content, which came from her slide 7, "What's next: SR&C-owned businesses"). Prepared by Claude Sonnet 5.5 for review and release by the teammate who has database access. **Nothing in this change has been deployed or run against a database.**
 

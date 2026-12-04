@@ -92,9 +92,10 @@ export function Admin({ route }: { route: Route }) {
   }, [signedInRole, state.role]);
 
   function showTool(slug: string): boolean {
+    if (slug === 'startups') return user?.role === 'Admin' || user?.role === 'Editor';
     if (!user) return true;
     if (slug === 'employees' || (hostedEditor && slug === 'consent')) return user.role === 'Admin';
-    if ((hostedEditor && (slug === 'content' || slug === 'startups')) || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
+    if ((hostedEditor && slug === 'content') || (liveInquiries && slug === 'field-review')) return user.role !== 'Viewer';
     return true;
   }
 
@@ -147,7 +148,7 @@ export function Admin({ route }: { route: Route }) {
   else if (/^\/admin\/inquiries\/[^/]+$/.test(route.path)) page = <InquiryDetail id={route.path.split('/')[3]} query={route.query} />;
   else if (route.path === '/admin/field-review') page = <FieldReview pendingOnly={route.query.get('status') === 'pending'} />;
   else if (route.path === '/admin/content') page = <Content />;
-  else if (route.path === '/admin/startups') page = <><Title>SR&amp;C Startups</Title><StartupsEditor /></>;
+  else if (route.path === '/admin/startups' && user && showTool('startups')) page = <StartupsEditor />;
   else if (route.path === '/admin/consent') page = <Consent />;
   else if (route.path === '/admin/email') page = <Email />;
   else if (route.path === '/admin/employees') page = <Employees />;

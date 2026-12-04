@@ -1,92 +1,190 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthError, requestJson } from '../../data/authApi';
-import { defaultStartups, sectionLabels, validStartups, type Startup, type StartupSection, type StartupsPublication } from '../../data/startups';
+import { photoUrl, stages, type Stage, type Startup } from '../../data/startups';
+import { ImageLibraryProvider, ImagePicker, useMediaLibrary } from '../../editor/ImageLibrary';
+import type { ImageMetadata } from '../../editor/model';
+import { Title } from './shared';
+import './startups.css';
 
-const sectionKeys = Object.keys(sectionLabels) as StartupSection[];
+type Workspace = { version: number; images: string[]; startups: Startup[]; uploads: ImageMetadata[] };
+const empty: Startup = {
+  id: null, version: 0, name: '', partner: '', status: '', description: '', location: '', startedOn: '', jobs: null, employees: null, progress: '', asOf: '',
+  stage: 'in-progress', running: false, photos: [], published: false, source: '',
+};
 
-/** Staff list, add, edit, reorder and publish. A stale version is refused so nobody overwrites a teammate. */
 export function StartupsEditor() {
-const [version, setVersion] = useState<number>();
-const [items, setItems] = useState<Startup[]>([]);
-const [pending, setPending] = useState(false);
-const [status, setStatus] = useState('');
-const [reload, setReload] = useState(0);
+  const [workspace, setWorkspace] = useState<Workspace>();
+  const [reload, setReload] = useState(0);
+  const [error, setError] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [editing, setEditing] = useState<Startup>();
+  const [filter, setFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    setError(false);
+    void requestJson<Workspace>('GET', '/startups', undefined, controller.signal)
+      .then(data => { if (!controller.signal.aborted) setWorkspace(data); })
+      .catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [reload]);
+  function refresh(message: string) {
+    setNotice(message);
+    setEditing(undefined);
+    setWorkspace(undefined);
+    setReload(value => value + 1);
+    setFilter('all');
+    setQuery('');
+  }
+  const [moving, setMoving] = useState(false);
+  async function updateList(action: { id: string | null; move: number } | { initialize: true }) {
+    if (!workspace || moving) return;
+    setMoving(true);
+    try {
+      await requestJson('POST', '/startups', { version: workspace.version, ...action });
+      refresh('Published the updated list.');
+    } catch {
+      setNotice('Update unconfirmed. Reload the latest list before trying again.');
+    } finally { setMoving(false); }
+  }
+  const rows = workspace?.startups ?? [];
+  const companies = rows.filter(item => item.stage === 'established' || item.stage === 'in-progress');
+  const results = rows.filter(item => (filter === 'all' || filter === item.stage ||
+    (filter === 'running' && item.running) || (filter === 'private' && !item.published)) &&
+    (item.name + ' ' + item.location).toLowerCase().includes(query.trim().toLowerCase()));
+  return <div className="startup-manager">
+    <Title>SR&amp;C Startups</Title>
+    <p role="status">{notice}</p>
+    {error ? <div role="alert">Couldn’t load startups. <button onClick={() => refresh('')}>Try again</button></div>
+      : !workspace ? <p>Loading startups…</p>
+      : <ImageLibraryProvider workspace={workspace}>
+        {editing ? <StartupForm initial={editing} onSaved={refresh} cancel={() => setEditing(undefined)} /> : <>
+          <div className="startup-line">
+            <p>{companies.length} startups · {companies.filter(item => item.running).length} running · {companies.filter(item => item.published).length} public</p>
+            <button type="button" disabled={moving} onClick={() => { setNotice(''); setEditing({ ...empty, version: workspace.version }); }}>Add startup</button>
+          </div>
+          {workspace.version === 0 && <p>The website is using the original text from slide 7. <button type="button"
+            disabled={moving} className="button-secondary" onClick={() => void updateList({ initialize: true })}>Publish original entries</button></p>}
+          {rows.length > 0 && <div className="startup-fields">
+            <label>Search startups<input type="search" value={query} placeholder="Name or location" onChange={e => setQuery(e.target.value)} /></label>
+            <label>Show<select value={filter} onChange={e => setFilter(e.target.value)}>
+              <option value="all">All startups</option><option value="running">Currently running</option>
+              <option value="in-progress">In progress</option><option value="established">Established</option>
+              <option value="working">What we are working on</option><option value="possible">Possible pilots</option>
+              <option value="private">Private</option>
+            </select></label>
+          </div>}
+          {!rows.length && <p>Add a startup to track its progress, jobs and photos.</p>}
+          {!!rows.length && !results.length && <p>No matching startups.</p>}
+          {results.map(item => <article className="startup-line startup-row" key={item.id}>
+            {item.photos[0] && <img src={photoUrl(item.photos[0], true)} loading="lazy" alt="" />}
+            <div><h2>{item.name}</h2><p>{[item.location, stages[item.stage], item.running ? 'Running' : item.status,
+              item.jobs === null ? '' : item.jobs + (item.jobs === 1 ? ' job' : ' jobs'), item.published ? 'Public' : 'Private'].filter(Boolean).join(' · ')}</p></div>
+            {[-1, 1].map(move => {
+              const group = rows.filter(row => row.stage === item.stage);
+              const direction = move === -1 ? 'up' : 'down';
+              return group.length > 1 && <button key={move} type="button" className="button-secondary"
+                disabled={moving || !group[group.indexOf(item) + move]} aria-label={'Move ' + item.name + ' ' + direction}
+                onClick={() => void updateList({ id: item.id, move })}>Move {direction}</button>;
+            })}
+            <button type="button" disabled={moving} className="button-secondary" aria-label={'Edit ' + item.name}
+              onClick={() => { setNotice(''); setEditing(item); }}>Edit</button>
+          </article>)}
+        </>}
+      </ImageLibraryProvider>}
+  </div>;
+}
 
-useEffect(() => {
-const controller = new AbortController();
-void requestJson<{ data: StartupsPublication }>('GET', '/public/startups', undefined, controller.signal)
-.then(({ data }) => {
-if (controller.signal.aborted) return;
-setVersion(data.version);
-// Before the first save, start from what the public page already shows.
-setItems(data.startups && validStartups(data.startups) ? data.startups : defaultStartups);
-setStatus('');
-})
-.catch(() => { if (!controller.signal.aborted) setStatus('Unable to load the published startups.'); });
-return () => controller.abort();
-}, [reload]);
+function StartupForm({ initial, onSaved, cancel }: {
+  initial: Startup; onSaved: (message: string) => void; cancel: () => void;
+}) {
+  const [draft, setDraft] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const { resolve, uploading } = useMediaLibrary();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  const change = (patch: Partial<Startup>) => { setDraft(old => ({ ...old, ...patch })); setError(''); };
+  const needsEvidence = draft.published && (draft.jobs !== null || draft.employees !== null);
+  const today = new Date().toISOString().slice(0, 10);
 
-function change(index: number, patch: Partial<Startup>) {
-setItems(list => list.map((item, i) => i === index ? { ...item, ...patch } : item));
-}
-function move(index: number, by: number) {
-setItems(list => {
-const next = [...list];
-const target = index + by;
-if (target < 0 || target >= next.length) return list;
-[next[index], next[target]] = [next[target], next[index]];
-return next;
-});
-}
-function add() {
-setItems(list => list.length >= 12 ? list : [...list, { id: `startup-${Date.now().toString(36)}`, section: 'pilot', name: '', status: 'Planned', summary: '' }]);
-}
-
-async function save(event: FormEvent<HTMLFormElement>) {
-event.preventDefault();
-if (version === undefined || pending) return;
-const source = String(new FormData(event.currentTarget).get('source') ?? '').trim();
-const clean = items.map(({ partner, ...rest }) => partner?.trim() ? { ...rest, partner: partner.trim() } : rest);
-if (!validStartups(clean)) return setStatus('Give every entry a name, status and summary. Use up to 12 entries.');
-setPending(true);
-try {
-const { data } = await requestJson<{ data: StartupsPublication }>('POST', '/startups', { version, startups: clean, source });
-setVersion(data.version);
-if (data.startups) setItems(data.startups);
-setStatus('Published. Open pages refresh within a minute.');
-} catch (error) {
-setStatus(error instanceof AuthError && error.status === 409
-? 'Someone published a newer version. Copy your edits before reloading the current list.'
-: 'Publication could not be confirmed. Reload the published list to check.');
-} finally {
-setPending(false);
-}
-}
-
-return <section>
-<p>These entries fill the public SR&amp;C Startups page. Pilots and what we are working on appear as cards. A possible pilot gets its own section below them.</p>
-{version !== undefined && <form onSubmit={save}>
-<fieldset disabled={pending}>
-<legend>Startups and projects</legend>
-{items.map((item, index) => <fieldset key={item.id}>
-<legend>{item.name || 'New entry'}</legend>
-<label>Section<select value={item.section} onChange={event => change(index, { section: event.target.value as StartupSection })}>
-{sectionKeys.map(key => <option key={key} value={key}>{sectionLabels[key]}</option>)}
-</select></label>
-<label>Name<input required maxLength={100} value={item.name} onChange={event => change(index, { name: event.target.value })} /></label>
-<label>Partner (optional)<input maxLength={100} value={item.partner ?? ''} onChange={event => change(index, { partner: event.target.value })} /></label>
-<label>Status<input required maxLength={60} value={item.status} onChange={event => change(index, { status: event.target.value })} /></label>
-<label>Summary<textarea required maxLength={600} rows={3} value={item.summary} onChange={event => change(index, { summary: event.target.value })} /></label>
-<button type="button" className="button-secondary" disabled={index === 0} onClick={() => move(index, -1)}>Move up</button>
-<button type="button" className="button-secondary" disabled={index === items.length - 1} onClick={() => move(index, 1)}>Move down</button>
-<button type="button" className="button-secondary" disabled={items.length === 1} onClick={() => setItems(list => list.filter((_, i) => i !== index))}>Remove</button>
-</fieldset>)}
-<button type="button" className="button-secondary" disabled={items.length >= 12} onClick={add}>Add an entry</button>
-<label>Source or approval reference<input required name="source" maxLength={200} /></label>
-<button type="submit" className="button-secondary">Publish startups</button>
-</fieldset>
-</form>}
-<p role="status">{status}</p>
-{status && <button disabled={pending} type="button" onClick={() => { setVersion(undefined); setReload(value => value + 1); }}>Reload published startups</button>}
-</section>;
+  async function save(remove: boolean) {
+    if (busy || uploading) return;
+    const { id, version, ...profile } = draft;
+    setBusy(true);
+    setError('');
+    try {
+      await requestJson('POST', '/startups', remove ? { id, version, remove: true } : { id, version, profile });
+      onSaved(remove ? 'Startup removed. Its history is preserved.' : draft.published
+        ? 'Published under ' + stages[draft.stage] + '. Open pages refresh within 30 seconds.'
+        : 'Saved privately. This startup is off the website.');
+    } catch (reason) {
+      setError(reason instanceof AuthError && reason.status === 409
+        ? 'This record changed. Copy your edits and reload before saving again.'
+        : reason instanceof AuthError && reason.status === 422
+          ? 'Check the name, description, dates, jobs and photo permissions.'
+          : 'Save unconfirmed. Reload the list to check before trying again.');
+    } finally { setBusy(false); }
+  }
+  function submit(event: FormEvent) { event.preventDefault(); if (!confirmDelete) void save(false); }
+  return <form onSubmit={submit}>
+    <h2 tabIndex={-1} ref={heading}>{initial.id ? 'Edit startup' : 'New startup'}</h2>
+    <fieldset disabled={busy}>
+      <div className="startup-fields">
+        <label>Startup name<input required maxLength={120} value={draft.name} onChange={e => change({ name: e.target.value })} /></label>
+        <label>Public location<input maxLength={120} value={draft.location} onChange={e => change({ location: e.target.value })} /></label>
+        <label>Website section<select value={draft.stage} onChange={e => change({ stage: e.target.value as Stage, status: '' })}>
+          {Object.entries(stages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select></label>
+        <label>Partner (optional)<input maxLength={100} value={draft.partner} onChange={e => change({ partner: e.target.value })} /></label>
+        <label>Status note<input maxLength={60} value={draft.status} onChange={e => change({ status: e.target.value })} /></label>
+        <label>Start date<input type="date" max={today} value={draft.startedOn} onChange={e => change({ startedOn: e.target.value })} /></label>
+      </div>
+      <label className="startup-check"><input type="checkbox" checked={draft.running} onChange={e => change({ running: e.target.checked })} />Currently running</label>
+      <label>Description<textarea required maxLength={1500} rows={4} value={draft.description} onChange={e => change({ description: e.target.value })} /></label>
+      <label>Progress toward covering operating costs<textarea rows={2} maxLength={600} value={draft.progress}
+        onChange={e => change({ progress: e.target.value })} /></label>
+      <h3>Employment</h3>
+      <p>Count new paid positions separately from people currently employed. Leave unknown counts blank. Published counts need a date and source.</p>
+      <div className="startup-fields">
+        <label>Number of jobs<input type="number" min="0" max="2147483647" step="1" value={draft.jobs ?? ''}
+          onChange={e => change({ jobs: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+        <label>Current employees<input type="number" min="0" max="2147483647" step="1" value={draft.employees ?? ''}
+          onChange={e => change({ employees: e.target.value === '' ? null : Number(e.target.value) })} /></label>
+        <label>Count as of<input type="date" max={today} required={needsEvidence} value={draft.asOf} onChange={e => change({ asOf: e.target.value })} /></label>
+      </div>
+      <label>Source or approval reference (staff only)<input maxLength={200} required={needsEvidence} value={draft.source} onChange={e => change({ source: e.target.value })} /></label>
+      <h3>Startup photos</h3>
+      <p>The first photo is the cover. Choose up to eight photos showing this startup.</p>
+      {draft.photos.map((id, index) => <div key={id} className="startup-line startup-row">
+        <img src={photoUrl(id, true)} alt={resolve(id)?.alt ?? ''} />
+        <span>{index === 0 ? 'Cover · ' : ''}{resolve(id)?.name ?? 'Unavailable photo'}</span>
+        {index > 0 && <button type="button" className="button-secondary" onClick={() =>
+          change({ photos: [id, ...draft.photos.filter(item => item !== id)] })}>Make cover</button>}
+        <button type="button" className="button-secondary" onClick={() => change({ photos: draft.photos.filter(item => item !== id) })}>Remove photo</button>
+      </div>)}
+      {draft.photos.length < 8 && <details><summary>Add a photo</summary>
+        <ImagePicker key={draft.photos.join()} kind="photo" label="Startup photos" inline disabled={busy || uploading} onChange={id => {
+          if (!id) return;
+          if (draft.photos.includes(id)) setError('That photo is already attached to this startup.');
+          else change({ photos: [...draft.photos, id] });
+        }} />
+      </details>}
+      <label className="startup-check"><input type="checkbox" checked={draft.published}
+        onChange={e => change({ published: e.target.checked })} />Show this reviewed startup on the website</label>
+      {initial.published && !draft.published && <p>Saving will remove this listing and its photos from the public directory.</p>}
+      {error && <p role="alert">{error}</p>}
+      <div className="admin-actions">
+        <button type="submit" disabled={uploading || confirmDelete}>{draft.published ? 'Save and publish' : initial.published ? 'Save and unpublish' : 'Save privately'}</button>
+        <button type="button" className="button-secondary" disabled={uploading} onClick={cancel}>Cancel</button>
+        {initial.id && !confirmDelete && <button type="button" className="button-secondary" disabled={uploading} onClick={() => setConfirmDelete(true)}>Delete startup</button>}
+      </div>
+      {confirmDelete && <div role="alert">
+        <p>Remove {initial.name} from the staff list and website? The database will keep its history.</p>
+        <div className="admin-actions"><button type="button" disabled={uploading} onClick={() => void save(true)}>Confirm deletion</button>
+          <button type="button" className="button-secondary" onClick={() => setConfirmDelete(false)}>Keep startup</button></div>
+      </div>}
+    </fieldset>
+  </form>;
 }
