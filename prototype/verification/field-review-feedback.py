@@ -1,4 +1,4 @@
-"""Exercise the connected staff route in Chromium with synthetic, read-only responses."""
+"""Exercise the connected staff route in Chromium with synthetic responses and isolated review decisions."""
 import os
 from urllib.parse import parse_qs, urlsplit
 
@@ -38,10 +38,21 @@ def check_feedback(browser, width):
     delay_next = False
     fail_next = False
 
+    decisions = {}
+    reject_save = False
+
     def respond(route):
         if route.request.method != 'GET':
-            writes.append(route.request.method)
-            route.abort()
+            path = urlsplit(route.request.url).path
+            payload = route.request.post_data_json
+            writes.append((path, payload))
+            if reject_save:
+                route.fulfill(status=409, json={'code': 'revision_conflict'})
+                return
+            revision = path.split('/')[-2]
+            decisions[revision] = dict(payload, actor='Test reviewer', at='2026-12-03T12:00:00Z')
+            reply['entries'] = [row for row in reply['entries'] if row['revisionId'] != revision]
+            route.fulfill(json={'revisionId': revision, 'reviewStatus': payload['decision']})
             return
         url = urlsplit(route.request.url)
         path = url.path.removeprefix('/api/v1')
@@ -55,7 +66,10 @@ def check_feedback(browser, width):
             if query.get('before') == ['16']:
                 queue_reply = {'entries': [older], 'next': None}
             elif query.get('review') != ['pending']:
-                queue_reply = {'entries': [approved], 'next': None}
+                status_filter = query['review'][0]
+                reviewed = [dict(row, reviewStatus=status_filter) for row in rows
+                            if decisions.get(row['revisionId'], {}).get('decision') == status_filter]
+                queue_reply = {'entries': reviewed or ([approved] if status_filter == 'approved' else []), 'next': None}
         if path == '/field/records/16/photos/42/bytes':
             route.fulfill(content_type='image/svg+xml', body=(
                 '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360">'
@@ -66,7 +80,8 @@ def check_feedback(browser, width):
         if path.startswith('/field/records/') and revision.isdigit():
             detail_reads.append(path)
             capture = {**record['capture'], 'entryId': str(int(revision) - 10), 'revisionId': revision}
-            response = {**record, 'capture': capture}
+            response = {**record, 'capture': capture,
+                        'reviews': [decisions[revision]] if revision in decisions else []}
             if delay_next:
                 held.append((route, response))
                 return
@@ -76,7 +91,7 @@ def check_feedback(browser, width):
             route.fulfill(json=response)
             return
         data = {
-            '/session': {'authenticated': True, 'signInMethod': 'cognito-app', 'user': staff},
+            '/session': {'authenticated': True, 'csrfToken': 'synthetic', 'signInMethod': 'cognito-app', 'user': staff},
             '/field/records/options': {'staffId': staff['id'], 'role': staff['role']},
             '/field/records': queue_reply,
         }
@@ -88,13 +103,14 @@ def check_feedback(browser, width):
     status = workspace.get_by_role('status').first
     refresh = workspace.get_by_role('button', name='Refresh database entries')
     picker = workspace.get_by_role('combobox', name='Field entry')
-    filter_status = workspace.get_by_role('combobox', name='Review status')
+    def tab(name):
+        return workspace.get_by_role('button', name=name, exact=True)
     open_entry = workspace.get_by_role('button', name='Open entry', exact=True)
     heading = workspace.get_by_role('heading', name='Entry 6, revision 1')
     newer = workspace.get_by_role('button', name='Newer entries')
     older_button = workspace.get_by_role('button', name='Older entries')
     expect(status).to_have_text('Page 1 · 20 entries loaded.')
-    expect(filter_status).to_have_value('pending')
+    expect(tab('Pending')).to_have_attribute('aria-pressed', 'true')
     expect(newer).to_be_disabled()
     expect(picker.get_by_role('option')).to_have_count(20)
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
@@ -111,10 +127,10 @@ def check_feedback(browser, width):
     expect(workspace.get_by_role('heading', name='Entry 25, revision 1')).to_be_visible()
     expect(open_entry).to_have_count(0)
 
-    filter_status.select_option('all')
-    expect(picker.get_by_role('option', name='5 · 2026-12-03 · Test project · visit · approved')).to_have_count(1)
-    assert reads[-1] == {}
-    filter_status.select_option('pending')
+    tab('Approved').click()
+    expect(picker.get_by_role('option', name='5 · 2026-12-03 · Test project · visit · Approved')).to_have_count(1)
+    assert reads[-1] == {'review': ['approved']}
+    tab('Pending').click()
     expect(status).to_have_text('Page 1 · 20 entries loaded.')
     refresh.press('Enter')
     expect(status).to_have_text('Page 1 · 20 entries loaded.')
@@ -177,10 +193,45 @@ def check_feedback(browser, width):
     expect(picker).to_have_value('16')
     reply = {'entries': [], 'next': None}
     refresh.click()
-    expect(status).to_have_text('No matching entries.')
+    expect(status).to_have_text('All caught up. No pending entries.')
     expect(picker).to_be_disabled()
     expect(reason).to_have_count(0)
     assert not writes, 'Opening and refreshing the queue must remain read-only.'
+    reply = {'entries': rows[:2], 'next': None}
+    refresh.click()
+    approve = tab('Approve entry')
+    reject = tab('Reject entry for correction')
+    approve.click()
+    expect(reason).to_be_focused()
+    assert not writes
+    reason.fill('Verified evidence')
+    reject_save = True
+    approve.click()
+    expect(workspace.get_by_role('alert')).to_contain_text('newer version')
+    expect(reason).to_have_value('Verified evidence')
+    expect(picker).to_have_value('35')
+    reject_save = False
+    approve.click()
+    expect(workspace.get_by_text('Entry 25 approved.', exact=False)).to_be_in_viewport()
+    expect(workspace.get_by_role('heading', name='Entry 24, revision 1')).to_be_visible()
+    expect(reason).to_have_value('')
+    reason.fill('Please correct the date')
+    reject.click()
+    expect(workspace.get_by_text('Entry 24 rejected.', exact=False)).to_be_in_viewport()
+    expect(picker).to_be_disabled()
+    expect(workspace.get_by_text('All caught up.', exact=False)).to_be_visible()
+    assert writes[1:] == [
+        ('/api/v1/field/records/35/review', {'decision':'approved','reason':'Verified evidence'}),
+        ('/api/v1/field/records/34/review', {'decision':'rejected','reason':'Please correct the date'})]
+    tab('Needs correction').click()
+    expect(workspace.get_by_text('Please correct the date', exact=False)).to_be_visible()
+    expect(reject).to_have_count(0)
+    tab('Approved').click()
+    expect(workspace.get_by_text('Verified evidence', exact=False)).to_be_visible()
+    expect(approve).to_have_count(0)
+    tab('Published').click()
+    expect(workspace.get_by_text('No entries in Published.')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.close()
 
 

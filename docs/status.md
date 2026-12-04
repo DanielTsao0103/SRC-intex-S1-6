@@ -1342,3 +1342,7 @@ December 3, 2026 · [Register and owner checks](handoffs/2026-12-03-website-phot
 **Verified result.** The authenticated production list returned only School Fee Support under Education. [Activation history](ai-work-log.md#2026-12-03t202246z-seth-field-sync-activation) records its creation. The offline worker previously waited for every old client to close. The [new update flow](field-app-guide.md#automatic-field-updates) passed Chrome release switching with a draft, photo and queued operation. Live counts and physical Android update acceptance remain pending.
 
 **Typed names.** [PR #115](https://github.com/DanielTsao0103/SRC-intex-S1-6/pull/115) also retains the dropdown and adds offline project or business names with all three pillars. [Guide](field-app-guide.md#field-users). Clean PostgreSQL and browser checks passed locally. No production sample insertion.
+
+## December 3 Field review inbox
+
+**Verified locally.** The [four-tab review workflow](decisions.md#december-3-field-review-inbox) passed approval, rejection, automatic advancement and after-reload checks against disposable PostgreSQL. [Evidence and limits](ai-work-log.md#2026-12-04t043300z-daniel-field-inbox). Branch review and AWS deployment remain pending.
