@@ -3520,3 +3520,4 @@ The encrypted snapshot `intex-before-labeled-accountability-20261204` was availa
 - Full-width bands (hero, tinted sections) are drawn with a huge box-shadow and clip-path, so fills and photos could not reach them. They are now tagged as bands: a fill recolors the whole band, a Background photo (approved library) with an optional color wash fills the band edge to edge, and clicking the band's colored strip selects it.
 - Verified in the demo editor on About: hero band with Uepi aerial photo and navy wash. Not verified on the hosted editor.
 - Follow-up: "Edge to edge" on a band no longer widens or shifts its text. Only the color or photo reaches the screen edges. Verified on About hero in the demo editor.
+- Added the site's section blue (#D3E3F7) to the editor color swatches so recolored bands can match the existing ones.

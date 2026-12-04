@@ -12,6 +12,7 @@ export const brandPalette = [
   { name: 'White', value: 0xffffff },
   { name: 'Light blue', value: 0x59aeea },
   { name: 'Pale blue', value: 0xe4f0ff },
+  { name: 'Section blue (matches the site bands)', value: 0xd3e3f7 },
   { name: 'Sand', value: 0xfbf0dd },
   { name: 'Black', value: 0x000000 },
 ] as const;
