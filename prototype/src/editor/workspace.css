@@ -58,6 +58,25 @@
 }
 .staff-site .visual-editor .editor-review .review-toggle { display: none; }
 .staff-site .visual-editor .editor-review button { font-weight: 550; }
+.staff-site .publish-review {
+  margin: auto; padding: 22px; width: min(460px, 94vw); max-height: 92dvh; overflow: auto;
+  border: 1px solid var(--edge); border-radius: 16px; color: var(--ink); background: white;
+  box-shadow: 0 18px 70px #0a1c3340;
+}
+.publish-review::backdrop { background: #0a1c335c; }
+.staff-site .publish-review h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; }
+.staff-site .publish-review p { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 0; }
+.publish-photo {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center; gap: 8px 12px; margin-top: 16px; font-size: 14px;
+}
+.publish-photo strong { grid-column: 1 / -1; }
+.publish-photo figure { margin: 0; align-self: start; }
+.publish-photo img { width: 100%; aspect-ratio: 2; object-fit: cover; border-radius: 8px; }
+.staff-site .publish-photo figcaption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.publish-review-actions { display: flex; justify-content: flex-end; flex-wrap: wrap-reverse; gap: 8px; margin-top: 22px; }
+.staff-site .publish-review-actions button { min-height: 40px; padding: 8px 12px; font-size: 14px; border-radius: 8px; }
+.staff-site .publish-review-actions .button-primary { background: var(--blue); color: white; }
 .staff-site .admin-editor-shell .visual-editor .editor-layout {
   grid-template-columns: clamp(198px,16.5vw,270px) minmax(0,1fr) clamp(270px,21.5vw,344px);
 }

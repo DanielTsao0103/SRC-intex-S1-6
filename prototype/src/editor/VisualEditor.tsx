@@ -116,8 +116,9 @@ function Workspace() {
 }
 
 function EditorCanvas() {
-  const { images, uploading } = useMediaLibrary();
+  const { images, uploading, resolve } = useMediaLibrary();
   const saveButton = useRef<HTMLButtonElement>(null);
+  const publishReview = useRef<HTMLDialogElement>(null);
   const restoreMenu = useRef<HTMLElement>(null);
   const state = useDemoState();
   const [pageId, setPageId] = useState<PageId>(() => {
@@ -300,13 +301,16 @@ function EditorCanvas() {
     errors.push('Replace unavailable photos before saving this draft.');
   const canSave = editable && !errors.length && !savedWithoutChanges;
   const saveFirst = hostedEditor && current.unsaved;
-  const canPublish =
+  const readyForReview =
     editable &&
     !delivery.reloadRequired &&
     (!dirty || saveFirst) &&
     !errors.length &&
-    !unapproved.length &&
     (!hostedEditor || saveFirst || (!!page.version && !latestPublished));
+  const canPublish = readyForReview && !unapproved.length;
+  // The shortcut only covers original template slots with a reviewed replacement.
+  // Withdrawn media and other invalid edits still require individual changes.
+  const reviewBeforePublish = readyForReview && pending.length > 0 && replacements.length > 0;
   function selectLayer(item: ElementSelection) {
     // A layer may be below the fold or beyond the edge of a magnified canvas.
     selectMany(selected.id, [item], false, !item.screenReaderOnly);
@@ -463,7 +467,7 @@ function EditorCanvas() {
     function shortcut(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && !e.altKey && !e.shiftKey) {
         e.preventDefault();
-        if (inline) return;
+        if (inline || publishReview.current?.open) return;
         // Number fields keep partial input until blur. Send the next render's
         // draft and validation result, never the value before the last keystroke.
         if (
@@ -486,10 +490,11 @@ function EditorCanvas() {
       frame?.removeEventListener('keydown', shortcut);
     };
   });
-  async function persist(publish: boolean) {
+  async function persist(publish: boolean, target = page) {
+    const needsSave = publish && (saveFirst || target !== page);
     setNotice(publish ? 'Publishing…' : 'Saving draft…');
     try {
-      await delivery.write(publish, () => sendPage(page, publish, publish && saveFirst));
+      await delivery.write(publish, () => sendPage(target, publish, needsSave));
       const nextStep = unapproved.length ? 'Review photos before publishing.' :
         hasPublicPage ? 'The live page is unchanged.' : 'Publish when ready.';
       const message = !publish ? 'Draft saved privately. ' + nextStep : page.draft.meta?.archived
@@ -498,7 +503,7 @@ function EditorCanvas() {
       setFeedback({ saved: true, message });
     } catch (error) {
       const saved = getDemoState().editor[page.id];
-      const savedFirst = publish && saveFirst && saved && saved.version === (page.version ?? 0) + 1;
+      const savedFirst = needsSave && saved && saved.version === (page.version ?? 0) + 1;
       setNotice((savedFirst ? 'Draft saved. ' : '') + editorMessage(error));
     }
   }
@@ -813,19 +818,46 @@ function EditorCanvas() {
             </button>
             <button
               className="editor-publish"
-              disabled={!canPublish}
+              disabled={!canPublish && !reviewBeforePublish}
               aria-describedby={unapproved.length ? 'editor-photos' : undefined}
               onClick={() => {
+                if (reviewBeforePublish) return publishReview.current?.showModal();
                 if (hostedEditor) return void persist(true);
                 publishPage(pageId);
                 setNotice('Saved revision published to the local demo. Nothing deployed or saved to a server.');
               }}
             >
-              {!hostedEditor ? 'Publish (demo)' : saveFirst && canPublish ? 'Save & publish' : 'Publish'}
+              {!hostedEditor ? 'Publish (demo)' : reviewBeforePublish ? 'Review & publish' :
+                saveFirst && canPublish ? 'Save & publish' : 'Publish'}
             </button>
           </div>
         </div>
       </header>
+      {reviewBeforePublish && (
+        <dialog ref={publishReview} className="publish-review" aria-labelledby="publish-review-title">
+          <h2 id="publish-review-title">Publish {page.draft.meta?.label} with approved photos?</h2>
+          <p>These photos are limited to drafts. Publishing will replace them as shown and reset their cropping.</p>
+          {pending.map((section, i) => {
+            const before = resolve(section.image);
+            const after = resolve(replacements[i % replacements.length]);
+            return <div className="publish-photo" key={section.id}>
+              <strong>{section.name}</strong>
+              <figure><img src={before?.src} alt={before?.alt} /><figcaption>{before?.name}</figcaption></figure>
+              <span aria-hidden="true">→</span>
+              <figure><img src={after?.src} alt={after?.alt} /><figcaption>{after?.name}</figcaption></figure>
+            </div>;
+          })}
+          <div className="publish-review-actions">
+            <button className="button-secondary" onClick={() => publishReview.current?.close()}>Cancel</button>
+            <button className="button-primary" onClick={() => {
+              publishReview.current?.close();
+              replacePending();
+              // Read the draft with the exact replacements the editor just approved.
+              void persist(true, getDemoState().editor[page.id]);
+            }}>Replace photos &amp; publish</button>
+          </div>
+        </dialog>
+      )}
       {!!unapproved.length && (
         <div className="editor-review" id="editor-photos" data-expanded={reviewOpen}>
           <EditorIcon name="alert" size={15} />
@@ -1173,7 +1205,7 @@ function EditorCanvas() {
                   ? 'Drag to move together. Shift-click to change the selection. Ctrl or ⌘ + G groups it.'
                   : element && element.kind !== 'image'
                 ? `Arrows move 1 px. Shift + arrows move 10 px. ${element.kind === 'text' && !protectedText(selected) ? 'Enter edits text. ' : ''}Esc selects the section.`
-                : 'Double-click text to edit. Shift-click or drag a box to select several items.'}
+                : 'Double-click text to edit. Click a photo to edit it. Drag across it or Shift-click to select items.'}
           </p>
         </section>
         <aside className="editor-inspector" aria-label="Section inspector">
