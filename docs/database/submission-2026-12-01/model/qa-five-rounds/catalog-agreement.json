@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "column_type_nullability_matches": 408,
+  "key_constraint_matches": 252,
+  "foreign_key_matches": 125,
+  "tables": 67
+}

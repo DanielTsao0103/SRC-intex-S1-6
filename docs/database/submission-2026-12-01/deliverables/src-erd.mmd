@@ -1,0 +1,668 @@
+erDiagram
+  person {
+    bigint person_id PK "bigint; NOT NULL"
+    text person_ref "text; NOT NULL"
+    text full_name "text; NOT NULL"
+    text email "text; NULL"
+    text phone "text; NULL"
+    text country_code "text; NULL"
+    text region "text; NULL"
+    boolean is_minor "boolean; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  account {
+    bigint account_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    text auth_subject "text; NOT NULL"
+    text login_email "text; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    timestamptz disabled_at "timestamptz; NULL"
+  }
+  session {
+    bigint session_id PK "bigint; NOT NULL"
+    text session_hash "text; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    timestamptz expires_at "timestamptz; NOT NULL"
+    timestamptz revoked_at "timestamptz; NULL"
+  }
+  access_role {
+    text role_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  account_access_role {
+    bigint account_id PK,FK "bigint; NOT NULL"
+    text role_code PK,FK "text; NOT NULL"
+    timestamptz granted_at "timestamptz; NOT NULL"
+  }
+  person_role {
+    bigint person_id PK,FK "bigint; NOT NULL"
+    text role_code PK "text; NOT NULL"
+    date since_on "date; NOT NULL"
+  }
+  organization {
+    bigint organization_id PK "bigint; NOT NULL"
+    text organization_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text country_code "text; NULL"
+    text website "text; NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  affiliation {
+    bigint affiliation_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    bigint organization_id FK "bigint; NOT NULL"
+    text position_title "text; NOT NULL"
+    date started_on "date; NOT NULL"
+    date ended_on "date; NULL"
+    text verification_state "text; NOT NULL"
+  }
+  currency {
+    text currency_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+    integer decimal_places "integer; NOT NULL"
+  }
+  exchange_rate {
+    bigint exchange_rate_id PK "bigint; NOT NULL"
+    text from_currency FK "text; NOT NULL"
+    text to_currency FK "text; NOT NULL"
+    timestamptz effective_at "timestamptz; NOT NULL"
+    text source "text; NOT NULL"
+    text rate_type "text; NOT NULL"
+    numeric_20_10_ rate "numeric(20,10); NOT NULL"
+  }
+  pillar {
+    text pillar_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  support_type {
+    text support_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  inquiry_type {
+    text inquiry_type_code PK "text; NOT NULL"
+    text label "text; NOT NULL"
+  }
+  inquiry {
+    bigint inquiry_id PK "bigint; NOT NULL"
+    text inquiry_ref "text; NOT NULL"
+    bigint submitter_person_id FK "bigint; NOT NULL"
+    bigint acting_organization_id FK "bigint; NULL"
+    bigint owner_account_id FK "bigint; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  inquiry_authentication {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    bigint account_id FK "bigint; NOT NULL"
+  }
+  inquiry_revision {
+    bigint inquiry_revision_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text inquiry_type_code FK "text; NOT NULL"
+    text submitted_name "text; NOT NULL"
+    text submitted_email "text; NOT NULL"
+    text submitted_phone "text; NULL"
+    text submitted_organization "text; NULL"
+    text submitted_position "text; NULL"
+    text country_code "text; NOT NULL"
+    text region "text; NOT NULL"
+    text giving_range "text; NULL"
+    text university_name "text; NULL"
+    text university_program "text; NULL"
+    text message "text; NOT NULL"
+    text source_page "text; NOT NULL"
+    timestamptz contact_consent_at "timestamptz; NOT NULL"
+    timestamptz newsletter_opt_in_at "timestamptz; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  inquiry_pillar {
+    bigint inquiry_revision_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+  }
+  inquiry_support {
+    bigint inquiry_revision_id PK,FK "bigint; NOT NULL"
+    text support_code PK,FK "text; NOT NULL"
+  }
+  inquiry_contact {
+    bigint inquiry_id PK,FK "bigint; NOT NULL"
+    bigint person_id PK,FK "bigint; NOT NULL"
+    text contact_role "text; NOT NULL"
+  }
+  inquiry_note {
+    bigint inquiry_note_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer note_no "integer; NOT NULL"
+    bigint author_account_id FK "bigint; NOT NULL"
+    text body "text; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  inquiry_status_event {
+    bigint inquiry_status_event_id PK "bigint; NOT NULL"
+    bigint inquiry_id FK "bigint; NOT NULL"
+    integer event_no "integer; NOT NULL"
+    text to_status "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamptz changed_at "timestamptz; NOT NULL"
+    boolean staff_response "boolean; NOT NULL"
+  }
+  project {
+    bigint project_id PK "bigint; NOT NULL"
+    text project_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text description "text; NOT NULL"
+    text public_location "text; NULL"
+    text status "text; NOT NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  business {
+    bigint business_id PK "bigint; NOT NULL"
+    text business_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text activity "text; NOT NULL"
+    date started_on "date; NULL"
+    text public_location "text; NULL"
+    text self_sustaining_note "text; NULL"
+    text ownership_state "text; NOT NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  project_pillar {
+    bigint project_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+  }
+  business_pillar {
+    bigint business_id PK,FK "bigint; NOT NULL"
+    text pillar_code PK,FK "text; NOT NULL"
+  }
+  business_project {
+    bigint business_project_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    bigint project_id FK "bigint; NOT NULL"
+  }
+  participation_period {
+    bigint participation_period_id PK "bigint; NOT NULL"
+    bigint business_project_id FK "bigint; NOT NULL"
+    date started_on "date; NOT NULL"
+    date ended_on "date; NULL"
+  }
+  field_entry {
+    bigint field_entry_id PK "bigint; NOT NULL"
+    uuid client_uuid "uuid; NOT NULL"
+    text entry_ref "text; NOT NULL"
+    text entry_type "text; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamptz captured_at "timestamptz; NOT NULL"
+    timestamptz synced_at "timestamptz; NOT NULL"
+  }
+  field_revision {
+    bigint field_revision_id PK "bigint; NOT NULL"
+    bigint field_entry_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint base_revision_id FK "bigint; NULL"
+    uuid client_operation_uuid "uuid; NOT NULL"
+    date occurred_on "date; NOT NULL"
+    numeric_10_7_ latitude "numeric(10,7); NULL"
+    numeric_10_7_ longitude "numeric(10,7); NULL"
+    text location_status "text; NOT NULL"
+    integer people_served_count "integer; NULL"
+    text story_text "text; NULL"
+    text note "text; NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  field_review {
+    bigint field_review_id PK "bigint; NOT NULL"
+    bigint field_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamptz reviewed_at "timestamptz; NOT NULL"
+    text reason "text; NULL"
+  }
+  media_asset {
+    bigint media_asset_id PK "bigint; NOT NULL"
+    text media_ref "text; NOT NULL"
+    text object_key "text; NOT NULL"
+    text sha256 "text; NOT NULL"
+    text mime_type "text; NOT NULL"
+    bigint byte_size "bigint; NOT NULL"
+    text alt_text "text; NOT NULL"
+    bigint uploaded_by FK "bigint; NOT NULL"
+    timestamptz uploaded_at "timestamptz; NOT NULL"
+    timestamptz withdrawn_at "timestamptz; NULL"
+  }
+  consent {
+    bigint consent_id PK "bigint; NOT NULL"
+    text consent_ref "text; NOT NULL"
+    bigint subject_person_id FK "bigint; NOT NULL"
+    bigint given_by_person_id FK "bigint; NOT NULL"
+    boolean subject_was_minor "boolean; NOT NULL"
+    text guardian_relationship "text; NULL"
+    text scope "text; NOT NULL"
+    timestamptz granted_at "timestamptz; NOT NULL"
+    timestamptz withdrawn_at "timestamptz; NULL"
+  }
+  media_consent {
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    bigint consent_id PK,FK "bigint; NOT NULL"
+  }
+  field_media {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+    text caption "text; NULL"
+  }
+  field_consent {
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+    bigint consent_id PK,FK "bigint; NOT NULL"
+  }
+  document {
+    bigint document_id PK "bigint; NOT NULL"
+    text document_ref "text; NOT NULL"
+    text title "text; NOT NULL"
+    text access_class "text; NOT NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  document_version {
+    bigint document_version_id PK "bigint; NOT NULL"
+    bigint document_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text object_key "text; NOT NULL"
+    text sha256 "text; NOT NULL"
+    text mime_type "text; NOT NULL"
+    bigint uploaded_by FK "bigint; NOT NULL"
+    timestamptz uploaded_at "timestamptz; NOT NULL"
+    text correction_note "text; NULL"
+  }
+  business_report {
+    bigint business_report_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    date report_month "date; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  report_revision {
+    bigint report_revision_id PK "bigint; NOT NULL"
+    bigint business_report_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    bigint field_revision_id FK "bigint; NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ sales_amount "numeric(14,2); NULL"
+    numeric_14_2_ donation_amount "numeric(14,2); NULL"
+    numeric_14_2_ grant_amount "numeric(14,2); NULL"
+    integer paid_minutes "integer; NULL"
+    integer volunteer_minutes "integer; NULL"
+    integer employee_headcount "integer; NULL"
+    text hours_source "text; NOT NULL"
+    text source_reference "text; NULL"
+    text revenue_basis "text; NOT NULL"
+    bigint submitted_by FK "bigint; NOT NULL"
+    timestamptz submitted_at "timestamptz; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  report_review {
+    bigint report_review_id PK "bigint; NOT NULL"
+    bigint report_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamptz reviewed_at "timestamptz; NOT NULL"
+    text reason "text; NULL"
+  }
+  report_evidence {
+    bigint report_revision_id PK,FK "bigint; NOT NULL"
+    bigint document_version_id PK,FK "bigint; NOT NULL"
+  }
+  annual_issue {
+    bigint annual_issue_id PK "bigint; NOT NULL"
+    bigint business_id FK "bigint; NOT NULL"
+    date period_start "date; NOT NULL"
+    date period_end "date; NOT NULL"
+    integer issue_no "integer; NOT NULL"
+    timestamptz issued_at "timestamptz; NOT NULL"
+    bigint issued_by FK "bigint; NOT NULL"
+    bigint supersedes_id FK "bigint; NULL"
+    bigint document_version_id FK "bigint; NOT NULL"
+  }
+  annual_issue_month {
+    bigint annual_issue_id PK,FK "bigint; NOT NULL"
+    bigint report_revision_id PK,FK "bigint; NOT NULL"
+  }
+  donation {
+    bigint donation_id PK "bigint; NOT NULL"
+    text donation_ref "text; NOT NULL"
+    text provider "text; NOT NULL"
+    text provider_account_ref "text; NOT NULL"
+    text external_transaction_ref "text; NOT NULL"
+    bigint recipient_organization_id FK "bigint; NOT NULL"
+    bigint donor_person_id FK "bigint; NULL"
+    bigint donor_organization_id FK "bigint; NULL"
+    bigint acting_person_id FK "bigint; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  donation_revision {
+    bigint donation_revision_id PK "bigint; NOT NULL"
+    bigint donation_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    date received_on "date; NOT NULL"
+    text currency_code FK "text; NOT NULL"
+    numeric_14_2_ gross_amount "numeric(14,2); NOT NULL"
+    numeric_14_2_ fee_amount "numeric(14,2); NOT NULL"
+    text restriction_text "text; NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  donation_review {
+    bigint donation_review_id PK "bigint; NOT NULL"
+    bigint donation_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamptz reviewed_at "timestamptz; NOT NULL"
+    text reason "text; NULL"
+  }
+  donation_allocation {
+    bigint donation_allocation_id PK "bigint; NOT NULL"
+    bigint donation_revision_id FK "bigint; NOT NULL"
+    integer allocation_no "integer; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+  }
+  donation_event {
+    bigint donation_event_id PK "bigint; NOT NULL"
+    bigint donation_id FK "bigint; NOT NULL"
+    text external_event_ref "text; NOT NULL"
+    text event_type "text; NOT NULL"
+    numeric_14_2_ amount "numeric(14,2); NOT NULL"
+    text currency_code FK "text; NOT NULL"
+    date effective_on "date; NOT NULL"
+    bigint evidence_version_id FK "bigint; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+  }
+  work_log {
+    bigint work_log_id PK "bigint; NOT NULL"
+    text work_ref "text; NOT NULL"
+    bigint worker_person_id FK "bigint; NOT NULL"
+    bigint sponsoring_organization_id FK "bigint; NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  work_revision {
+    bigint work_revision_id PK "bigint; NOT NULL"
+    bigint work_log_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    uuid client_operation_uuid "uuid; NOT NULL"
+    date work_date "date; NOT NULL"
+    text work_class "text; NOT NULL"
+    integer actual_minutes "integer; NOT NULL"
+    text description "text; NOT NULL"
+    bigint recorded_by FK "bigint; NOT NULL"
+    timestamptz submitted_at "timestamptz; NOT NULL"
+  }
+  work_review {
+    bigint work_review_id PK "bigint; NOT NULL"
+    bigint work_revision_id FK "bigint; NOT NULL"
+    text decision "text; NOT NULL"
+    bigint reviewed_by FK "bigint; NOT NULL"
+    timestamptz reviewed_at "timestamptz; NOT NULL"
+    text reason "text; NULL"
+  }
+  work_allocation {
+    bigint work_allocation_id PK "bigint; NOT NULL"
+    bigint work_revision_id FK "bigint; NOT NULL"
+    integer allocation_no "integer; NOT NULL"
+    bigint project_id FK "bigint; NULL"
+    bigint business_id FK "bigint; NULL"
+    text pillar_code FK "text; NOT NULL"
+    integer minutes "integer; NOT NULL"
+  }
+  employee_profile {
+    bigint employee_profile_id PK "bigint; NOT NULL"
+    bigint person_id FK "bigint; NOT NULL"
+    text employee_ref "text; NOT NULL"
+    text pay_basis "text; NOT NULL"
+    date active_from "date; NOT NULL"
+    date inactive_on "date; NULL"
+  }
+  payroll_provider {
+    bigint payroll_provider_id PK "bigint; NOT NULL"
+    text provider_ref "text; NOT NULL"
+    text name "text; NOT NULL"
+    text template_version "text; NULL"
+    timestamptz mapping_verified_at "timestamptz; NULL"
+  }
+  payroll_mapping {
+    bigint payroll_mapping_id PK "bigint; NOT NULL"
+    bigint employee_profile_id FK "bigint; NOT NULL"
+    bigint payroll_provider_id FK "bigint; NOT NULL"
+    text external_employee_ref "text; NOT NULL"
+  }
+  payroll_export_batch {
+    bigint payroll_export_batch_id PK "bigint; NOT NULL"
+    text batch_ref "text; NOT NULL"
+    bigint payroll_provider_id FK "bigint; NOT NULL"
+    date period_start "date; NOT NULL"
+    date period_end "date; NOT NULL"
+    bigint created_by FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    text status "text; NOT NULL"
+    bigint replaces_batch_id FK "bigint; NULL"
+  }
+  payroll_export_item {
+    bigint payroll_export_batch_id PK,FK "bigint; NOT NULL"
+    bigint work_revision_id PK,FK "bigint; NOT NULL"
+    text external_employee_ref "text; NOT NULL"
+    text earning_code "text; NULL"
+  }
+  content_page {
+    bigint content_page_id PK "bigint; NOT NULL"
+    text slug "text; NOT NULL"
+    text page_kind "text; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    timestamptz archived_at "timestamptz; NULL"
+  }
+  content_revision {
+    bigint content_revision_id PK "bigint; NOT NULL"
+    bigint content_page_id FK "bigint; NOT NULL"
+    integer version_no "integer; NOT NULL"
+    text title "text; NOT NULL"
+    text body "text; NOT NULL"
+    bigint author_account_id FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  publication {
+    bigint publication_id PK "bigint; NOT NULL"
+    bigint content_revision_id FK "bigint; NOT NULL"
+    integer event_no "integer; NOT NULL"
+    text action "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamptz occurred_at "timestamptz; NOT NULL"
+  }
+  content_media {
+    bigint content_revision_id PK,FK "bigint; NOT NULL"
+    bigint media_asset_id PK,FK "bigint; NOT NULL"
+  }
+  content_source {
+    bigint content_revision_id PK,FK "bigint; NOT NULL"
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+  }
+  ai_run {
+    bigint ai_run_id PK "bigint; NOT NULL"
+    text run_ref "text; NOT NULL"
+    bigint inquiry_revision_id FK "bigint; NULL"
+    text purpose "text; NOT NULL"
+    text provider "text; NOT NULL"
+    text model "text; NOT NULL"
+    text prompt_version "text; NOT NULL"
+    text input_field_allowlist "text; NOT NULL"
+    text output_text "text; NOT NULL"
+    text status "text; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    bigint reviewed_by FK "bigint; NULL"
+    timestamptz reviewed_at "timestamptz; NULL"
+  }
+  ai_source {
+    bigint ai_run_id PK,FK "bigint; NOT NULL"
+    bigint field_revision_id PK,FK "bigint; NOT NULL"
+  }
+  ai_override {
+    bigint ai_override_id PK "bigint; NOT NULL"
+    bigint ai_run_id FK "bigint; NOT NULL"
+    integer override_no "integer; NOT NULL"
+    text field_name "text; NOT NULL"
+    text old_value "text; NULL"
+    text new_value "text; NOT NULL"
+    text reason "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+  }
+  email_outbox {
+    bigint email_outbox_id PK "bigint; NOT NULL"
+    text idempotency_key "text; NOT NULL"
+    bigint inquiry_id FK "bigint; NULL"
+    bigint ai_run_id FK "bigint; NULL"
+    text kind "text; NOT NULL"
+    text recipient_email "text; NOT NULL"
+    text subject "text; NOT NULL"
+    text body_snapshot "text; NOT NULL"
+    text status "text; NOT NULL"
+    integer attempt_count "integer; NOT NULL"
+    timestamptz created_at "timestamptz; NOT NULL"
+    timestamptz sent_at "timestamptz; NULL"
+  }
+  audit_event {
+    bigint audit_event_id PK "bigint; NOT NULL"
+    text event_ref "text; NOT NULL"
+    bigint actor_account_id FK "bigint; NULL"
+    text action "text; NOT NULL"
+    text object_type "text; NOT NULL"
+    text object_ref "text; NOT NULL"
+    timestamptz occurred_at "timestamptz; NOT NULL"
+    text summary "text; NOT NULL"
+  }
+  person ||--o| account : "R001 person_id"
+  account ||--o{ session : "R002 account_id"
+  account ||--o{ account_access_role : "R003 account_id"
+  access_role ||--o{ account_access_role : "R004 role_code"
+  person ||--o{ person_role : "R005 person_id"
+  person ||--o{ affiliation : "R006 person_id"
+  organization ||--o{ affiliation : "R007 organization_id"
+  currency ||--o{ exchange_rate : "R008 from_currency"
+  currency ||--o{ exchange_rate : "R009 to_currency"
+  person ||--o{ inquiry : "R010 submitter_person_id"
+  organization o|--o{ inquiry : "R011 acting_organization_id"
+  account o|--o{ inquiry : "R012 owner_account_id"
+  inquiry ||--o| inquiry_authentication : "R013 inquiry_id"
+  account ||--o{ inquiry_authentication : "R014 account_id"
+  inquiry ||--o{ inquiry_revision : "R015 inquiry_id"
+  inquiry_type ||--o{ inquiry_revision : "R016 inquiry_type_code"
+  inquiry_revision ||--|{ inquiry_pillar : "R017 inquiry_revision_id"
+  pillar ||--o{ inquiry_pillar : "R018 pillar_code"
+  inquiry_revision ||--|{ inquiry_support : "R019 inquiry_revision_id"
+  support_type ||--o{ inquiry_support : "R020 support_code"
+  inquiry ||--o{ inquiry_contact : "R021 inquiry_id"
+  person ||--o{ inquiry_contact : "R022 person_id"
+  inquiry ||--o{ inquiry_note : "R023 inquiry_id"
+  account ||--o{ inquiry_note : "R024 author_account_id"
+  inquiry ||--o{ inquiry_status_event : "R025 inquiry_id"
+  account ||--o{ inquiry_status_event : "R026 actor_account_id"
+  project ||--o{ project_pillar : "R027 project_id"
+  pillar ||--o{ project_pillar : "R028 pillar_code"
+  business ||--o{ business_pillar : "R029 business_id"
+  pillar ||--o{ business_pillar : "R030 pillar_code"
+  business ||--o{ business_project : "R031 business_id"
+  project ||--o{ business_project : "R032 project_id"
+  business_project ||--o{ participation_period : "R033 business_project_id"
+  project o|--o{ field_entry : "R034 project_id"
+  business o|--o{ field_entry : "R035 business_id"
+  pillar ||--o{ field_entry : "R036 pillar_code"
+  account ||--o{ field_entry : "R037 recorded_by"
+  project_pillar o|--o{ field_entry : "R038 project_id, pillar_code"
+  business_pillar o|--o{ field_entry : "R039 business_id, pillar_code"
+  field_entry ||--o{ field_revision : "R040 field_entry_id"
+  field_revision o|--o{ field_revision : "R041 base_revision_id"
+  account ||--o{ field_revision : "R042 created_by"
+  field_revision ||--o| field_review : "R043 field_revision_id"
+  account ||--o{ field_review : "R044 reviewed_by"
+  account ||--o{ media_asset : "R045 uploaded_by"
+  person ||--o{ consent : "R046 subject_person_id"
+  person ||--o{ consent : "R047 given_by_person_id"
+  media_asset ||--o{ media_consent : "R048 media_asset_id"
+  consent ||--o{ media_consent : "R049 consent_id"
+  field_revision ||--o{ field_media : "R050 field_revision_id"
+  media_asset ||--o{ field_media : "R051 media_asset_id"
+  field_revision ||--o{ field_consent : "R052 field_revision_id"
+  consent ||--o{ field_consent : "R053 consent_id"
+  document ||--o{ document_version : "R054 document_id"
+  account ||--o{ document_version : "R055 uploaded_by"
+  business ||--o{ business_report : "R056 business_id"
+  business_report ||--o{ report_revision : "R057 business_report_id"
+  field_revision o|--o| report_revision : "R058 field_revision_id"
+  currency ||--o{ report_revision : "R059 currency_code"
+  account ||--o{ report_revision : "R060 submitted_by"
+  report_revision ||--o| report_review : "R061 report_revision_id"
+  account ||--o{ report_review : "R062 reviewed_by"
+  report_revision ||--o{ report_evidence : "R063 report_revision_id"
+  document_version ||--o{ report_evidence : "R064 document_version_id"
+  business ||--o{ annual_issue : "R065 business_id"
+  account ||--o{ annual_issue : "R066 issued_by"
+  annual_issue o|--o{ annual_issue : "R067 supersedes_id"
+  document_version ||--o{ annual_issue : "R068 document_version_id"
+  annual_issue ||--|{ annual_issue_month : "R069 annual_issue_id"
+  report_revision ||--o{ annual_issue_month : "R070 report_revision_id"
+  organization ||--o{ donation : "R071 recipient_organization_id"
+  person o|--o{ donation : "R072 donor_person_id"
+  organization o|--o{ donation : "R073 donor_organization_id"
+  person o|--o{ donation : "R074 acting_person_id"
+  donation ||--o{ donation_revision : "R075 donation_id"
+  currency ||--o{ donation_revision : "R076 currency_code"
+  document_version ||--o{ donation_revision : "R077 evidence_version_id"
+  account ||--o{ donation_revision : "R078 recorded_by"
+  donation_revision ||--o| donation_review : "R079 donation_revision_id"
+  account ||--o{ donation_review : "R080 reviewed_by"
+  donation_revision ||--o{ donation_allocation : "R081 donation_revision_id"
+  project o|--o{ donation_allocation : "R082 project_id"
+  business o|--o{ donation_allocation : "R083 business_id"
+  pillar o|--o{ donation_allocation : "R084 pillar_code"
+  donation ||--o{ donation_event : "R085 donation_id"
+  currency ||--o{ donation_event : "R086 currency_code"
+  document_version ||--o{ donation_event : "R087 evidence_version_id"
+  account ||--o{ donation_event : "R088 recorded_by"
+  person ||--o{ work_log : "R089 worker_person_id"
+  organization o|--o{ work_log : "R090 sponsoring_organization_id"
+  work_log ||--o{ work_revision : "R091 work_log_id"
+  account ||--o{ work_revision : "R092 recorded_by"
+  work_revision ||--o| work_review : "R093 work_revision_id"
+  account ||--o{ work_review : "R094 reviewed_by"
+  work_revision ||--o{ work_allocation : "R095 work_revision_id"
+  project o|--o{ work_allocation : "R096 project_id"
+  business o|--o{ work_allocation : "R097 business_id"
+  pillar ||--o{ work_allocation : "R098 pillar_code"
+  project_pillar o|--o{ work_allocation : "R099 project_id, pillar_code"
+  business_pillar o|--o{ work_allocation : "R100 business_id, pillar_code"
+  person ||--o| employee_profile : "R101 person_id"
+  employee_profile ||--o{ payroll_mapping : "R102 employee_profile_id"
+  payroll_provider ||--o{ payroll_mapping : "R103 payroll_provider_id"
+  payroll_provider ||--o{ payroll_export_batch : "R104 payroll_provider_id"
+  account ||--o{ payroll_export_batch : "R105 created_by"
+  payroll_export_batch o|--o{ payroll_export_batch : "R106 replaces_batch_id"
+  payroll_export_batch ||--o{ payroll_export_item : "R107 payroll_export_batch_id"
+  work_revision ||--o{ payroll_export_item : "R108 work_revision_id"
+  content_page ||--o{ content_revision : "R109 content_page_id"
+  account ||--o{ content_revision : "R110 author_account_id"
+  content_revision ||--o{ publication : "R111 content_revision_id"
+  account ||--o{ publication : "R112 actor_account_id"
+  content_revision ||--o{ content_media : "R113 content_revision_id"
+  media_asset ||--o{ content_media : "R114 media_asset_id"
+  content_revision ||--o{ content_source : "R115 content_revision_id"
+  field_revision ||--o{ content_source : "R116 field_revision_id"
+  inquiry_revision o|--o{ ai_run : "R117 inquiry_revision_id"
+  account o|--o{ ai_run : "R118 reviewed_by"
+  ai_run ||--o{ ai_source : "R119 ai_run_id"
+  field_revision ||--o{ ai_source : "R120 field_revision_id"
+  ai_run ||--o{ ai_override : "R121 ai_run_id"
+  account ||--o{ ai_override : "R122 actor_account_id"
+  inquiry o|--o{ email_outbox : "R123 inquiry_id"
+  ai_run o|--o{ email_outbox : "R124 ai_run_id"
+  account o|--o{ audit_event : "R125 actor_account_id"

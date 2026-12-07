@@ -1,0 +1,22 @@
+BEGIN
+SET
+  step  | business_ref |     name     
+--------+--------------+--------------
+ before | B01          | Example Farm
+(1 row)
+
+UPDATE 1
+ step  | business_ref |           name           
+-------+--------------+--------------------------
+ after | B01          | Example Farm - corrected
+(1 row)
+
+DO
+ROLLBACK
+   step   | business_ref |     name     
+----------+--------------+--------------
+ restored | B01          | Example Farm
+(1 row)
+
+
+PASS: actual PostgreSQL read/update/reread; test edit rolled back.

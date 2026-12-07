@@ -1,0 +1,3 @@
+PASS: approval waited 2.00s for allocation edit, then rejected100minutes against60actual; no approval persisted.
+PASS: child edit waited 2.01s for approval commit, then rejected; approved total remains60minutes.
+Two actual concurrent-session cases passed. This is not throughput, deadlock or production isolation testing.

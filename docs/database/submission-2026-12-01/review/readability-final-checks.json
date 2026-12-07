@@ -1,0 +1,47 @@
+{
+  "sheet_order_unchanged": true,
+  "numeric_and_formula_invariance": {
+    "Read me": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "Original": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "1NF": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "2NF": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "3NF": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "Surrogate keys": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "Field dictionary": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "Decisions": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    },
+    "Checks": {
+      "numbers_unchanged": true,
+      "formulas_unchanged": true
+    }
+  },
+  "hashes": {
+    "src-normalization.xlsx": "aaad78f2b06951ee2cb87b6f20040543808448e26adebdf21bb63a73e1cc10b6",
+    "src-erd.pdf": "02940f4962ca2f341843c6d24f7e221cba57563bd4a4923d461525d4bfad70c1",
+    "src-ai-disclosure.pdf": "b3cc60275ca4795ee575a6fd85a31e2f8eb19e6564b243542eb4ebcb1b0f3d4e",
+    "schema.json": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb"
+  }
+}

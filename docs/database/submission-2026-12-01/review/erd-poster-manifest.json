@@ -1,0 +1,4548 @@
+{
+  "tables": [
+    {
+      "name": "person",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "person_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Person ref"
+        },
+        {
+          "name": "full_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Full name"
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "nullable": true,
+          "description": "Email"
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "nullable": true,
+          "description": "Phone"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Country code"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": true,
+          "description": "Region"
+        },
+        {
+          "name": "is_minor",
+          "type": "boolean",
+          "nullable": true,
+          "description": "Is minor"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "account",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "auth_subject",
+          "type": "text",
+          "nullable": false,
+          "description": "Auth subject"
+        },
+        {
+          "name": "login_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Login email"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "disabled_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Disabled at"
+        }
+      ]
+    },
+    {
+      "name": "session",
+      "columns": [
+        {
+          "name": "session_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Session id"
+        },
+        {
+          "name": "session_hash",
+          "type": "text",
+          "nullable": false,
+          "description": "Session hash"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Expires at"
+        },
+        {
+          "name": "revoked_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Revoked at"
+        }
+      ]
+    },
+    {
+      "name": "access_role",
+      "columns": [
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ]
+    },
+    {
+      "name": "account_access_role",
+      "columns": [
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Granted at"
+        }
+      ]
+    },
+    {
+      "name": "person_role",
+      "columns": [
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "role_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Role code"
+        },
+        {
+          "name": "since_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Since on"
+        }
+      ]
+    },
+    {
+      "name": "organization",
+      "columns": [
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Organization id"
+        },
+        {
+          "name": "organization_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Organization ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Country code"
+        },
+        {
+          "name": "website",
+          "type": "text",
+          "nullable": true,
+          "description": "Website"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "affiliation",
+      "columns": [
+        {
+          "name": "affiliation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Affiliation id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Organization id"
+        },
+        {
+          "name": "position_title",
+          "type": "text",
+          "nullable": false,
+          "description": "Position title"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Started on"
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Ended on"
+        },
+        {
+          "name": "verification_state",
+          "type": "text",
+          "nullable": false,
+          "description": "Verification state"
+        }
+      ]
+    },
+    {
+      "name": "currency",
+      "columns": [
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        },
+        {
+          "name": "decimal_places",
+          "type": "integer",
+          "nullable": false,
+          "description": "Decimal places"
+        }
+      ]
+    },
+    {
+      "name": "exchange_rate",
+      "columns": [
+        {
+          "name": "exchange_rate_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Exchange rate id"
+        },
+        {
+          "name": "from_currency",
+          "type": "text",
+          "nullable": false,
+          "description": "From currency"
+        },
+        {
+          "name": "to_currency",
+          "type": "text",
+          "nullable": false,
+          "description": "To currency"
+        },
+        {
+          "name": "effective_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Effective at"
+        },
+        {
+          "name": "source",
+          "type": "text",
+          "nullable": false,
+          "description": "Source"
+        },
+        {
+          "name": "rate_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Rate type"
+        },
+        {
+          "name": "rate",
+          "type": "numeric(20,10)",
+          "nullable": false,
+          "description": "Rate"
+        }
+      ]
+    },
+    {
+      "name": "pillar",
+      "columns": [
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ]
+    },
+    {
+      "name": "support_type",
+      "columns": [
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Support code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_type",
+      "columns": [
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry type code"
+        },
+        {
+          "name": "label",
+          "type": "text",
+          "nullable": false,
+          "description": "Label"
+        }
+      ]
+    },
+    {
+      "name": "inquiry",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "inquiry_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry ref"
+        },
+        {
+          "name": "submitter_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Submitter person id"
+        },
+        {
+          "name": "acting_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Acting organization id"
+        },
+        {
+          "name": "owner_account_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Owner account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_authentication",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Account id"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_revision",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "inquiry_type_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Inquiry type code"
+        },
+        {
+          "name": "submitted_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Submitted name"
+        },
+        {
+          "name": "submitted_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Submitted email"
+        },
+        {
+          "name": "submitted_phone",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted phone"
+        },
+        {
+          "name": "submitted_organization",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted organization"
+        },
+        {
+          "name": "submitted_position",
+          "type": "text",
+          "nullable": true,
+          "description": "Submitted position"
+        },
+        {
+          "name": "country_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Country code"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": false,
+          "description": "Region"
+        },
+        {
+          "name": "giving_range",
+          "type": "text",
+          "nullable": true,
+          "description": "Giving range"
+        },
+        {
+          "name": "university_name",
+          "type": "text",
+          "nullable": true,
+          "description": "University name"
+        },
+        {
+          "name": "university_program",
+          "type": "text",
+          "nullable": true,
+          "description": "University program"
+        },
+        {
+          "name": "message",
+          "type": "text",
+          "nullable": false,
+          "description": "Message"
+        },
+        {
+          "name": "source_page",
+          "type": "text",
+          "nullable": false,
+          "description": "Source page"
+        },
+        {
+          "name": "contact_consent_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Contact consent at"
+        },
+        {
+          "name": "newsletter_opt_in_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Newsletter opt in at"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_pillar",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_support",
+      "columns": [
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "support_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Support code"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_contact",
+      "columns": [
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "contact_role",
+          "type": "text",
+          "nullable": false,
+          "description": "Contact role"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_note",
+      "columns": [
+        {
+          "name": "inquiry_note_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry note id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "note_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Note no"
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Author account id"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "description": "Body"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "inquiry_status_event",
+      "columns": [
+        {
+          "name": "inquiry_status_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry status event id"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Event no"
+        },
+        {
+          "name": "to_status",
+          "type": "text",
+          "nullable": false,
+          "description": "To status"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "changed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Changed at"
+        },
+        {
+          "name": "staff_response",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Staff response"
+        }
+      ]
+    },
+    {
+      "name": "project",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        },
+        {
+          "name": "project_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Project ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "description": "Description"
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true,
+          "description": "Public location"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "business",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "business_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Business ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "activity",
+          "type": "text",
+          "nullable": false,
+          "description": "Activity"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Started on"
+        },
+        {
+          "name": "public_location",
+          "type": "text",
+          "nullable": true,
+          "description": "Public location"
+        },
+        {
+          "name": "self_sustaining_note",
+          "type": "text",
+          "nullable": true,
+          "description": "Self sustaining note"
+        },
+        {
+          "name": "ownership_state",
+          "type": "text",
+          "nullable": false,
+          "description": "Ownership state"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "project_pillar",
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ]
+    },
+    {
+      "name": "business_pillar",
+      "columns": [
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        }
+      ]
+    },
+    {
+      "name": "business_project",
+      "columns": [
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Project id"
+        }
+      ]
+    },
+    {
+      "name": "participation_period",
+      "columns": [
+        {
+          "name": "participation_period_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Participation period id"
+        },
+        {
+          "name": "business_project_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business project id"
+        },
+        {
+          "name": "started_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Started on"
+        },
+        {
+          "name": "ended_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Ended on"
+        }
+      ]
+    },
+    {
+      "name": "field_entry",
+      "columns": [
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field entry id"
+        },
+        {
+          "name": "client_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client uuid"
+        },
+        {
+          "name": "entry_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Entry ref"
+        },
+        {
+          "name": "entry_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Entry type"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "captured_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Captured at"
+        },
+        {
+          "name": "synced_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Synced at"
+        }
+      ]
+    },
+    {
+      "name": "field_revision",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "field_entry_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field entry id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "base_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Base revision id"
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client operation uuid"
+        },
+        {
+          "name": "occurred_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Occurred on"
+        },
+        {
+          "name": "latitude",
+          "type": "numeric(10,7)",
+          "nullable": true,
+          "description": "Latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "numeric(10,7)",
+          "nullable": true,
+          "description": "Longitude"
+        },
+        {
+          "name": "location_status",
+          "type": "text",
+          "nullable": false,
+          "description": "Location status"
+        },
+        {
+          "name": "people_served_count",
+          "type": "integer",
+          "nullable": true,
+          "description": "People served count"
+        },
+        {
+          "name": "story_text",
+          "type": "text",
+          "nullable": true,
+          "description": "Story text"
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": true,
+          "description": "Note"
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Created by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "field_review",
+      "columns": [
+        {
+          "name": "field_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field review id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ]
+    },
+    {
+      "name": "media_asset",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "media_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Media ref"
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Object key"
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false,
+          "description": "Sha256"
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Mime type"
+        },
+        {
+          "name": "byte_size",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Byte size"
+        },
+        {
+          "name": "alt_text",
+          "type": "text",
+          "nullable": false,
+          "description": "Alt text"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Uploaded by"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Uploaded at"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Withdrawn at"
+        }
+      ]
+    },
+    {
+      "name": "consent",
+      "columns": [
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        },
+        {
+          "name": "consent_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Consent ref"
+        },
+        {
+          "name": "subject_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Subject person id"
+        },
+        {
+          "name": "given_by_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Given by person id"
+        },
+        {
+          "name": "subject_was_minor",
+          "type": "boolean",
+          "nullable": false,
+          "description": "Subject was minor"
+        },
+        {
+          "name": "guardian_relationship",
+          "type": "text",
+          "nullable": true,
+          "description": "Guardian relationship"
+        },
+        {
+          "name": "scope",
+          "type": "text",
+          "nullable": false,
+          "description": "Scope"
+        },
+        {
+          "name": "granted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Granted at"
+        },
+        {
+          "name": "withdrawn_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Withdrawn at"
+        }
+      ]
+    },
+    {
+      "name": "media_consent",
+      "columns": [
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        }
+      ]
+    },
+    {
+      "name": "field_media",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        },
+        {
+          "name": "caption",
+          "type": "text",
+          "nullable": true,
+          "description": "Caption"
+        }
+      ]
+    },
+    {
+      "name": "field_consent",
+      "columns": [
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        },
+        {
+          "name": "consent_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Consent id"
+        }
+      ]
+    },
+    {
+      "name": "document",
+      "columns": [
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document id"
+        },
+        {
+          "name": "document_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Document ref"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "description": "Title"
+        },
+        {
+          "name": "access_class",
+          "type": "text",
+          "nullable": false,
+          "description": "Access class"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "document_version",
+      "columns": [
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        },
+        {
+          "name": "document_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "object_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Object key"
+        },
+        {
+          "name": "sha256",
+          "type": "text",
+          "nullable": false,
+          "description": "Sha256"
+        },
+        {
+          "name": "mime_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Mime type"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Uploaded by"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Uploaded at"
+        },
+        {
+          "name": "correction_note",
+          "type": "text",
+          "nullable": true,
+          "description": "Correction note"
+        }
+      ]
+    },
+    {
+      "name": "business_report",
+      "columns": [
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business report id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "report_month",
+          "type": "date",
+          "nullable": false,
+          "description": "First day of the month being reported, independent of the date staff submitted the report."
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "report_revision",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "business_report_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business report id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Field revision id"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Original currency shared by this revision’s sales, donation and grant amounts; not a display conversion."
+        },
+        {
+          "name": "sales_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Sales amount"
+        },
+        {
+          "name": "donation_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Donation amount"
+        },
+        {
+          "name": "grant_amount",
+          "type": "numeric(14,2)",
+          "nullable": true,
+          "description": "Grant amount"
+        },
+        {
+          "name": "paid_minutes",
+          "type": "integer",
+          "nullable": true,
+          "description": "Paid employee work minutes for this business-month from the declared hours source; never added again to the same underlying logs."
+        },
+        {
+          "name": "volunteer_minutes",
+          "type": "integer",
+          "nullable": true,
+          "description": "Unpaid volunteer minutes for this business-month, kept separate from paid work."
+        },
+        {
+          "name": "employee_headcount",
+          "type": "integer",
+          "nullable": true,
+          "description": "Paid employee headcount at the end of this reporting month; not volunteers, hires during the month, or a yearly sum."
+        },
+        {
+          "name": "hours_source",
+          "type": "text",
+          "nullable": false,
+          "description": "Hours source"
+        },
+        {
+          "name": "source_reference",
+          "type": "text",
+          "nullable": true,
+          "description": "Source reference"
+        },
+        {
+          "name": "revenue_basis",
+          "type": "text",
+          "nullable": false,
+          "description": "Revenue basis"
+        },
+        {
+          "name": "submitted_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Submitted by"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Submitted at"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "report_review",
+      "columns": [
+        {
+          "name": "report_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report review id"
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ]
+    },
+    {
+      "name": "report_evidence",
+      "columns": [
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        }
+      ]
+    },
+    {
+      "name": "annual_issue",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Annual issue id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Business id"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "Period start"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Period end"
+        },
+        {
+          "name": "issue_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Issue no"
+        },
+        {
+          "name": "issued_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Issued at"
+        },
+        {
+          "name": "issued_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Issued by"
+        },
+        {
+          "name": "supersedes_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Supersedes id"
+        },
+        {
+          "name": "document_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Document version id"
+        }
+      ]
+    },
+    {
+      "name": "annual_issue_month",
+      "columns": [
+        {
+          "name": "annual_issue_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Annual issue id"
+        },
+        {
+          "name": "report_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Report revision id"
+        }
+      ]
+    },
+    {
+      "name": "donation",
+      "columns": [
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "donation_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Donation ref"
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider"
+        },
+        {
+          "name": "provider_account_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider account ref"
+        },
+        {
+          "name": "external_transaction_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External transaction ref"
+        },
+        {
+          "name": "recipient_organization_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recipient organization id"
+        },
+        {
+          "name": "donor_person_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Donor person id"
+        },
+        {
+          "name": "donor_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Donor organization id"
+        },
+        {
+          "name": "acting_person_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Acting person id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "donation_revision",
+      "columns": [
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "received_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Received on"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "gross_amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Gross amount"
+        },
+        {
+          "name": "fee_amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Fee amount"
+        },
+        {
+          "name": "restriction_text",
+          "type": "text",
+          "nullable": true,
+          "description": "Restriction text"
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Evidence version id"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "donation_review",
+      "columns": [
+        {
+          "name": "donation_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation review id"
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ]
+    },
+    {
+      "name": "donation_allocation",
+      "columns": [
+        {
+          "name": "donation_allocation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation allocation id"
+        },
+        {
+          "name": "donation_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation revision id"
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Allocation no"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Pillar code"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Amount"
+        }
+      ]
+    },
+    {
+      "name": "donation_event",
+      "columns": [
+        {
+          "name": "donation_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation event id"
+        },
+        {
+          "name": "donation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Donation id"
+        },
+        {
+          "name": "external_event_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External event ref"
+        },
+        {
+          "name": "event_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Event type"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(14,2)",
+          "nullable": false,
+          "description": "Amount"
+        },
+        {
+          "name": "currency_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Currency code"
+        },
+        {
+          "name": "effective_on",
+          "type": "date",
+          "nullable": false,
+          "description": "Effective on"
+        },
+        {
+          "name": "evidence_version_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Evidence version id"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        }
+      ]
+    },
+    {
+      "name": "work_log",
+      "columns": [
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work log id"
+        },
+        {
+          "name": "work_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Work ref"
+        },
+        {
+          "name": "worker_person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Worker person id"
+        },
+        {
+          "name": "sponsoring_organization_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Sponsoring organization id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "work_revision",
+      "columns": [
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "work_log_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work log id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "client_operation_uuid",
+          "type": "uuid",
+          "nullable": false,
+          "description": "Client operation uuid"
+        },
+        {
+          "name": "work_date",
+          "type": "date",
+          "nullable": false,
+          "description": "Work date"
+        },
+        {
+          "name": "work_class",
+          "type": "text",
+          "nullable": false,
+          "description": "Work class"
+        },
+        {
+          "name": "actual_minutes",
+          "type": "integer",
+          "nullable": false,
+          "description": "Actual duration of this one work session before splitting its minutes among project/business allocations."
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "nullable": false,
+          "description": "Description"
+        },
+        {
+          "name": "recorded_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Recorded by"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Submitted at"
+        }
+      ]
+    },
+    {
+      "name": "work_review",
+      "columns": [
+        {
+          "name": "work_review_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work review id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "decision",
+          "type": "text",
+          "nullable": false,
+          "description": "Decision"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Reviewed at"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": true,
+          "description": "Reason"
+        }
+      ]
+    },
+    {
+      "name": "work_allocation",
+      "columns": [
+        {
+          "name": "work_allocation_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work allocation id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "allocation_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Allocation no"
+        },
+        {
+          "name": "project_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Project id"
+        },
+        {
+          "name": "business_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Business id"
+        },
+        {
+          "name": "pillar_code",
+          "type": "text",
+          "nullable": false,
+          "description": "Pillar code"
+        },
+        {
+          "name": "minutes",
+          "type": "integer",
+          "nullable": false,
+          "description": "Minutes"
+        }
+      ]
+    },
+    {
+      "name": "employee_profile",
+      "columns": [
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Employee profile id"
+        },
+        {
+          "name": "person_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Person id"
+        },
+        {
+          "name": "employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Employee ref"
+        },
+        {
+          "name": "pay_basis",
+          "type": "text",
+          "nullable": false,
+          "description": "Pay basis"
+        },
+        {
+          "name": "active_from",
+          "type": "date",
+          "nullable": false,
+          "description": "Active from"
+        },
+        {
+          "name": "inactive_on",
+          "type": "date",
+          "nullable": true,
+          "description": "Inactive on"
+        }
+      ]
+    },
+    {
+      "name": "payroll_provider",
+      "columns": [
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "provider_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider ref"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "description": "Name"
+        },
+        {
+          "name": "template_version",
+          "type": "text",
+          "nullable": true,
+          "description": "Template version"
+        },
+        {
+          "name": "mapping_verified_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Mapping verified at"
+        }
+      ]
+    },
+    {
+      "name": "payroll_mapping",
+      "columns": [
+        {
+          "name": "payroll_mapping_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll mapping id"
+        },
+        {
+          "name": "employee_profile_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Employee profile id"
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External employee ref"
+        }
+      ]
+    },
+    {
+      "name": "payroll_export_batch",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll export batch id"
+        },
+        {
+          "name": "batch_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Batch ref"
+        },
+        {
+          "name": "payroll_provider_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll provider id"
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "nullable": false,
+          "description": "Period start"
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "nullable": false,
+          "description": "Period end"
+        },
+        {
+          "name": "created_by",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Created by"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "replaces_batch_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Replaces batch id"
+        }
+      ]
+    },
+    {
+      "name": "payroll_export_item",
+      "columns": [
+        {
+          "name": "payroll_export_batch_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Payroll export batch id"
+        },
+        {
+          "name": "work_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Work revision id"
+        },
+        {
+          "name": "external_employee_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "External employee ref"
+        },
+        {
+          "name": "earning_code",
+          "type": "text",
+          "nullable": true,
+          "description": "Earning code"
+        }
+      ]
+    },
+    {
+      "name": "content_page",
+      "columns": [
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content page id"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "nullable": false,
+          "description": "Slug"
+        },
+        {
+          "name": "page_kind",
+          "type": "text",
+          "nullable": false,
+          "description": "Page kind"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "archived_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Archived at"
+        }
+      ]
+    },
+    {
+      "name": "content_revision",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "content_page_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content page id"
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Version no"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": false,
+          "description": "Title"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": false,
+          "description": "Body"
+        },
+        {
+          "name": "author_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Author account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "publication",
+      "columns": [
+        {
+          "name": "publication_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Publication id"
+        },
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "event_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Event no"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "description": "Action"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Occurred at"
+        }
+      ]
+    },
+    {
+      "name": "content_media",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "media_asset_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Media asset id"
+        }
+      ]
+    },
+    {
+      "name": "content_source",
+      "columns": [
+        {
+          "name": "content_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Content revision id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        }
+      ]
+    },
+    {
+      "name": "ai_run",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "run_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Run ref"
+        },
+        {
+          "name": "inquiry_revision_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Inquiry revision id"
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "nullable": false,
+          "description": "Purpose"
+        },
+        {
+          "name": "provider",
+          "type": "text",
+          "nullable": false,
+          "description": "Provider"
+        },
+        {
+          "name": "model",
+          "type": "text",
+          "nullable": false,
+          "description": "Model"
+        },
+        {
+          "name": "prompt_version",
+          "type": "text",
+          "nullable": false,
+          "description": "Prompt version"
+        },
+        {
+          "name": "input_field_allowlist",
+          "type": "text",
+          "nullable": false,
+          "description": "Input field allowlist"
+        },
+        {
+          "name": "output_text",
+          "type": "text",
+          "nullable": false,
+          "description": "Output text"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Reviewed by"
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Reviewed at"
+        }
+      ]
+    },
+    {
+      "name": "ai_source",
+      "columns": [
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "field_revision_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Field revision id"
+        }
+      ]
+    },
+    {
+      "name": "ai_override",
+      "columns": [
+        {
+          "name": "ai_override_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai override id"
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Ai run id"
+        },
+        {
+          "name": "override_no",
+          "type": "integer",
+          "nullable": false,
+          "description": "Override no"
+        },
+        {
+          "name": "field_name",
+          "type": "text",
+          "nullable": false,
+          "description": "Field name"
+        },
+        {
+          "name": "old_value",
+          "type": "text",
+          "nullable": true,
+          "description": "Old value"
+        },
+        {
+          "name": "new_value",
+          "type": "text",
+          "nullable": false,
+          "description": "New value"
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "nullable": false,
+          "description": "Reason"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Actor account id"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        }
+      ]
+    },
+    {
+      "name": "email_outbox",
+      "columns": [
+        {
+          "name": "email_outbox_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Email outbox id"
+        },
+        {
+          "name": "idempotency_key",
+          "type": "text",
+          "nullable": false,
+          "description": "Idempotency key"
+        },
+        {
+          "name": "inquiry_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Inquiry id"
+        },
+        {
+          "name": "ai_run_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Ai run id"
+        },
+        {
+          "name": "kind",
+          "type": "text",
+          "nullable": false,
+          "description": "Kind"
+        },
+        {
+          "name": "recipient_email",
+          "type": "text",
+          "nullable": false,
+          "description": "Recipient email"
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "nullable": false,
+          "description": "Subject"
+        },
+        {
+          "name": "body_snapshot",
+          "type": "text",
+          "nullable": false,
+          "description": "Body snapshot"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "description": "Status"
+        },
+        {
+          "name": "attempt_count",
+          "type": "integer",
+          "nullable": false,
+          "description": "Attempt count"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Created at"
+        },
+        {
+          "name": "sent_at",
+          "type": "timestamptz",
+          "nullable": true,
+          "description": "Sent at"
+        }
+      ]
+    },
+    {
+      "name": "audit_event",
+      "columns": [
+        {
+          "name": "audit_event_id",
+          "type": "bigint",
+          "nullable": false,
+          "description": "Audit event id"
+        },
+        {
+          "name": "event_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Event ref"
+        },
+        {
+          "name": "actor_account_id",
+          "type": "bigint",
+          "nullable": true,
+          "description": "Actor account id"
+        },
+        {
+          "name": "action",
+          "type": "text",
+          "nullable": false,
+          "description": "Action"
+        },
+        {
+          "name": "object_type",
+          "type": "text",
+          "nullable": false,
+          "description": "Object type"
+        },
+        {
+          "name": "object_ref",
+          "type": "text",
+          "nullable": false,
+          "description": "Object ref"
+        },
+        {
+          "name": "occurred_at",
+          "type": "timestamptz",
+          "nullable": false,
+          "description": "Occurred at"
+        },
+        {
+          "name": "summary",
+          "type": "text",
+          "nullable": false,
+          "description": "Summary"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "R001",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "account",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R002",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "session",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R003",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "account_access_role",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R004",
+      "parent": "access_role",
+      "parent_columns": [
+        "role_code"
+      ],
+      "child": "account_access_role",
+      "child_columns": [
+        "role_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R005",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "person_role",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R006",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "affiliation",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R007",
+      "parent": "organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "affiliation",
+      "child_columns": [
+        "organization_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R008",
+      "parent": "currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "exchange_rate",
+      "child_columns": [
+        "from_currency"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R009",
+      "parent": "currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "exchange_rate",
+      "child_columns": [
+        "to_currency"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R010",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "inquiry",
+      "child_columns": [
+        "submitter_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R011",
+      "parent": "organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "inquiry",
+      "child_columns": [
+        "acting_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R012",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "inquiry",
+      "child_columns": [
+        "owner_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R013",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "inquiry_authentication",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R014",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "inquiry_authentication",
+      "child_columns": [
+        "account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R015",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "inquiry_revision",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R016",
+      "parent": "inquiry_type",
+      "parent_columns": [
+        "inquiry_type_code"
+      ],
+      "child": "inquiry_revision",
+      "child_columns": [
+        "inquiry_type_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R017",
+      "parent": "inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "inquiry_pillar",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 1,
+      "child_max": "many"
+    },
+    {
+      "id": "R018",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "inquiry_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R019",
+      "parent": "inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "inquiry_support",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 1,
+      "child_max": "many"
+    },
+    {
+      "id": "R020",
+      "parent": "support_type",
+      "parent_columns": [
+        "support_code"
+      ],
+      "child": "inquiry_support",
+      "child_columns": [
+        "support_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R021",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "inquiry_contact",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R022",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "inquiry_contact",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R023",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "inquiry_note",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R024",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "inquiry_note",
+      "child_columns": [
+        "author_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R025",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "inquiry_status_event",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R026",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "inquiry_status_event",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R027",
+      "parent": "project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "project_pillar",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R028",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "project_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R029",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "business_pillar",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R030",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "business_pillar",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R031",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "business_project",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R032",
+      "parent": "project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "business_project",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R033",
+      "parent": "business_project",
+      "parent_columns": [
+        "business_project_id"
+      ],
+      "child": "participation_period",
+      "child_columns": [
+        "business_project_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R034",
+      "parent": "project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R035",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R036",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R037",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R038",
+      "parent": "project_pillar",
+      "parent_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R039",
+      "parent": "business_pillar",
+      "parent_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "child": "field_entry",
+      "child_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R040",
+      "parent": "field_entry",
+      "parent_columns": [
+        "field_entry_id"
+      ],
+      "child": "field_revision",
+      "child_columns": [
+        "field_entry_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R041",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "field_revision",
+      "child_columns": [
+        "base_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R042",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "field_revision",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R043",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "field_review",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R044",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "field_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R045",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "media_asset",
+      "child_columns": [
+        "uploaded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R046",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "consent",
+      "child_columns": [
+        "subject_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R047",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "consent",
+      "child_columns": [
+        "given_by_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R048",
+      "parent": "media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "media_consent",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R049",
+      "parent": "consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "media_consent",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R050",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "field_media",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R051",
+      "parent": "media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "field_media",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R052",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "field_consent",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R053",
+      "parent": "consent",
+      "parent_columns": [
+        "consent_id"
+      ],
+      "child": "field_consent",
+      "child_columns": [
+        "consent_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R054",
+      "parent": "document",
+      "parent_columns": [
+        "document_id"
+      ],
+      "child": "document_version",
+      "child_columns": [
+        "document_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R055",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "document_version",
+      "child_columns": [
+        "uploaded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R056",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "business_report",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R057",
+      "parent": "business_report",
+      "parent_columns": [
+        "business_report_id"
+      ],
+      "child": "report_revision",
+      "child_columns": [
+        "business_report_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R058",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "report_revision",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R059",
+      "parent": "currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "report_revision",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R060",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "report_revision",
+      "child_columns": [
+        "submitted_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R061",
+      "parent": "report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "report_review",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R062",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "report_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R063",
+      "parent": "report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "report_evidence",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R064",
+      "parent": "document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "report_evidence",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R065",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "annual_issue",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R066",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "annual_issue",
+      "child_columns": [
+        "issued_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R067",
+      "parent": "annual_issue",
+      "parent_columns": [
+        "annual_issue_id"
+      ],
+      "child": "annual_issue",
+      "child_columns": [
+        "supersedes_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R068",
+      "parent": "document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "annual_issue",
+      "child_columns": [
+        "document_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R069",
+      "parent": "annual_issue",
+      "parent_columns": [
+        "annual_issue_id"
+      ],
+      "child": "annual_issue_month",
+      "child_columns": [
+        "annual_issue_id"
+      ],
+      "parent_min": 1,
+      "child_min": 1,
+      "child_max": "many"
+    },
+    {
+      "id": "R070",
+      "parent": "report_revision",
+      "parent_columns": [
+        "report_revision_id"
+      ],
+      "child": "annual_issue_month",
+      "child_columns": [
+        "report_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R071",
+      "parent": "organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "donation",
+      "child_columns": [
+        "recipient_organization_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R072",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "donation",
+      "child_columns": [
+        "donor_person_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R073",
+      "parent": "organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "donation",
+      "child_columns": [
+        "donor_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R074",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "donation",
+      "child_columns": [
+        "acting_person_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R075",
+      "parent": "donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "donation_revision",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R076",
+      "parent": "currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "donation_revision",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R077",
+      "parent": "document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "donation_revision",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R078",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "donation_revision",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R079",
+      "parent": "donation_revision",
+      "parent_columns": [
+        "donation_revision_id"
+      ],
+      "child": "donation_review",
+      "child_columns": [
+        "donation_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R080",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "donation_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R081",
+      "parent": "donation_revision",
+      "parent_columns": [
+        "donation_revision_id"
+      ],
+      "child": "donation_allocation",
+      "child_columns": [
+        "donation_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R082",
+      "parent": "project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "donation_allocation",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R083",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "donation_allocation",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R084",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "donation_allocation",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R085",
+      "parent": "donation",
+      "parent_columns": [
+        "donation_id"
+      ],
+      "child": "donation_event",
+      "child_columns": [
+        "donation_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R086",
+      "parent": "currency",
+      "parent_columns": [
+        "currency_code"
+      ],
+      "child": "donation_event",
+      "child_columns": [
+        "currency_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R087",
+      "parent": "document_version",
+      "parent_columns": [
+        "document_version_id"
+      ],
+      "child": "donation_event",
+      "child_columns": [
+        "evidence_version_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R088",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "donation_event",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R089",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "work_log",
+      "child_columns": [
+        "worker_person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R090",
+      "parent": "organization",
+      "parent_columns": [
+        "organization_id"
+      ],
+      "child": "work_log",
+      "child_columns": [
+        "sponsoring_organization_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R091",
+      "parent": "work_log",
+      "parent_columns": [
+        "work_log_id"
+      ],
+      "child": "work_revision",
+      "child_columns": [
+        "work_log_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R092",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "work_revision",
+      "child_columns": [
+        "recorded_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R093",
+      "parent": "work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "work_review",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R094",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "work_review",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R095",
+      "parent": "work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R096",
+      "parent": "project",
+      "parent_columns": [
+        "project_id"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "project_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R097",
+      "parent": "business",
+      "parent_columns": [
+        "business_id"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "business_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R098",
+      "parent": "pillar",
+      "parent_columns": [
+        "pillar_code"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "pillar_code"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R099",
+      "parent": "project_pillar",
+      "parent_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "project_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R100",
+      "parent": "business_pillar",
+      "parent_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "child": "work_allocation",
+      "child_columns": [
+        "business_id",
+        "pillar_code"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R101",
+      "parent": "person",
+      "parent_columns": [
+        "person_id"
+      ],
+      "child": "employee_profile",
+      "child_columns": [
+        "person_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": 1
+    },
+    {
+      "id": "R102",
+      "parent": "employee_profile",
+      "parent_columns": [
+        "employee_profile_id"
+      ],
+      "child": "payroll_mapping",
+      "child_columns": [
+        "employee_profile_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R103",
+      "parent": "payroll_provider",
+      "parent_columns": [
+        "payroll_provider_id"
+      ],
+      "child": "payroll_mapping",
+      "child_columns": [
+        "payroll_provider_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R104",
+      "parent": "payroll_provider",
+      "parent_columns": [
+        "payroll_provider_id"
+      ],
+      "child": "payroll_export_batch",
+      "child_columns": [
+        "payroll_provider_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R105",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "payroll_export_batch",
+      "child_columns": [
+        "created_by"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R106",
+      "parent": "payroll_export_batch",
+      "parent_columns": [
+        "payroll_export_batch_id"
+      ],
+      "child": "payroll_export_batch",
+      "child_columns": [
+        "replaces_batch_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R107",
+      "parent": "payroll_export_batch",
+      "parent_columns": [
+        "payroll_export_batch_id"
+      ],
+      "child": "payroll_export_item",
+      "child_columns": [
+        "payroll_export_batch_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R108",
+      "parent": "work_revision",
+      "parent_columns": [
+        "work_revision_id"
+      ],
+      "child": "payroll_export_item",
+      "child_columns": [
+        "work_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R109",
+      "parent": "content_page",
+      "parent_columns": [
+        "content_page_id"
+      ],
+      "child": "content_revision",
+      "child_columns": [
+        "content_page_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R110",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "content_revision",
+      "child_columns": [
+        "author_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R111",
+      "parent": "content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "publication",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R112",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "publication",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R113",
+      "parent": "content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "content_media",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R114",
+      "parent": "media_asset",
+      "parent_columns": [
+        "media_asset_id"
+      ],
+      "child": "content_media",
+      "child_columns": [
+        "media_asset_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R115",
+      "parent": "content_revision",
+      "parent_columns": [
+        "content_revision_id"
+      ],
+      "child": "content_source",
+      "child_columns": [
+        "content_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R116",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "content_source",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R117",
+      "parent": "inquiry_revision",
+      "parent_columns": [
+        "inquiry_revision_id"
+      ],
+      "child": "ai_run",
+      "child_columns": [
+        "inquiry_revision_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R118",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "ai_run",
+      "child_columns": [
+        "reviewed_by"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R119",
+      "parent": "ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "ai_source",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R120",
+      "parent": "field_revision",
+      "parent_columns": [
+        "field_revision_id"
+      ],
+      "child": "ai_source",
+      "child_columns": [
+        "field_revision_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R121",
+      "parent": "ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "ai_override",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R122",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "ai_override",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 1,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R123",
+      "parent": "inquiry",
+      "parent_columns": [
+        "inquiry_id"
+      ],
+      "child": "email_outbox",
+      "child_columns": [
+        "inquiry_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R124",
+      "parent": "ai_run",
+      "parent_columns": [
+        "ai_run_id"
+      ],
+      "child": "email_outbox",
+      "child_columns": [
+        "ai_run_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    },
+    {
+      "id": "R125",
+      "parent": "account",
+      "parent_columns": [
+        "account_id"
+      ],
+      "child": "audit_event",
+      "child_columns": [
+        "actor_account_id"
+      ],
+      "parent_min": 0,
+      "child_min": 0,
+      "child_max": "many"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,4060 @@
+{
+  "scope": "Saved workbook field/type/nullability and pre-surrogate attribute registers; not a claim of full dependency proof.",
+  "schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb",
+  "workbook_sha256": "aaad78f2b06951ee2cb87b6f20040543808448e26adebdf21bb63a73e1cc10b6",
+  "checks_passed": 1013,
+  "checks": [
+    {
+      "check": "dictionary has one section: person",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.person_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.full_name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.email",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.phone",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.country_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.region",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.is_minor",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: account",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.auth_subject",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.login_email",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account.disabled_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: session",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.session_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.session_hash",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.expires_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: session.revoked_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: access_role",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: access_role.role_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: access_role.label",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account_access_role.account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account_access_role.role_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: account_access_role.granted_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: person_role",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person_role.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person_role.role_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: person_role.since_on",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: organization",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.organization_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.country_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.website",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: organization.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: affiliation",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.affiliation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.position_title",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.started_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.ended_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: affiliation.verification_state",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: currency",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: currency.currency_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: currency.label",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: currency.decimal_places",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.exchange_rate_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.from_currency",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.to_currency",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.effective_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.source",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.rate_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: exchange_rate.rate",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: pillar",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: pillar.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: pillar.label",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: support_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: support_type.support_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: support_type.label",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_type.inquiry_type_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_type.label",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.inquiry_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.submitter_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.acting_organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.owner_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_authentication.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_authentication.account_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.inquiry_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.inquiry_type_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.submitted_name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.submitted_email",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.submitted_phone",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.submitted_organization",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.submitted_position",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.country_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.region",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.giving_range",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.university_name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.university_program",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.message",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.source_page",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.contact_consent_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.newsletter_opt_in_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_revision.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_pillar.inquiry_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_pillar.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_support.inquiry_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_support.support_code",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_contact.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_contact.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_contact.contact_role",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.inquiry_note_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.note_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.author_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.body",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_note.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.inquiry_status_event_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.event_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.to_status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.actor_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.changed_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: inquiry_status_event.staff_response",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: project",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.project_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.description",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.public_location",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: business",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.business_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.activity",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.started_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.public_location",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.self_sustaining_note",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.ownership_state",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project_pillar.project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: project_pillar.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_pillar.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_pillar.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: business_project",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_project.business_project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_project.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_project.project_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: participation_period",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: participation_period.participation_period_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: participation_period.business_project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: participation_period.started_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: participation_period.ended_on",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: field_entry",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.field_entry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.client_uuid",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.entry_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.entry_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.recorded_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.captured_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_entry.synced_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: field_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.field_entry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.base_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.client_operation_uuid",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.occurred_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.latitude",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.longitude",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.location_status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.people_served_count",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.story_text",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.note",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.created_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_revision.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: field_review",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.field_review_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.decision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.reviewed_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.reviewed_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_review.reason",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: media_asset",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.media_asset_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.media_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.object_key",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.sha256",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.mime_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.byte_size",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.alt_text",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.uploaded_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.uploaded_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_asset.withdrawn_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: consent",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.consent_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.consent_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.subject_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.given_by_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.subject_was_minor",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.guardian_relationship",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.scope",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.granted_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: consent.withdrawn_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: media_consent",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_consent.media_asset_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: media_consent.consent_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: field_media",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_media.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_media.media_asset_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_media.caption",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: field_consent",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_consent.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: field_consent.consent_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: document",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document.document_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document.document_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document.title",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document.access_class",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: document_version",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.document_version_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.document_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.object_key",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.sha256",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.mime_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.uploaded_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.uploaded_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: document_version.correction_note",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: business_report",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_report.business_report_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_report.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_report.report_month",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: business_report.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: report_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.report_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.business_report_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.currency_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.sales_amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.donation_amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.grant_amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.paid_minutes",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.volunteer_minutes",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.employee_headcount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.hours_source",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.source_reference",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.revenue_basis",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.submitted_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.submitted_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_revision.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: report_review",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.report_review_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.report_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.decision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.reviewed_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.reviewed_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_review.reason",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_evidence.report_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: report_evidence.document_version_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.annual_issue_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.period_start",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.period_end",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.issue_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.issued_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.issued_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.supersedes_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue.document_version_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue_month.annual_issue_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: annual_issue_month.report_revision_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: donation",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.donation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.donation_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.provider",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.provider_account_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.external_transaction_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.recipient_organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.donor_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.donor_organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.acting_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.donation_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.donation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.received_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.currency_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.gross_amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.fee_amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.restriction_text",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.evidence_version_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.recorded_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_revision.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: donation_review",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.donation_review_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.donation_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.decision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.reviewed_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.reviewed_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_review.reason",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.donation_allocation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.donation_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.allocation_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_allocation.amount",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: donation_event",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.donation_event_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.donation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.external_event_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.event_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.amount",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.currency_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.effective_on",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.evidence_version_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: donation_event.recorded_by",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: work_log",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_log.work_log_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_log.work_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_log.worker_person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_log.sponsoring_organization_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_log.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: work_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.work_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.work_log_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.client_operation_uuid",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.work_date",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.work_class",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.actual_minutes",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.description",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.recorded_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_revision.submitted_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: work_review",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.work_review_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.work_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.decision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.reviewed_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.reviewed_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_review.reason",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.work_allocation_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.work_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.allocation_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.project_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.business_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.pillar_code",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: work_allocation.minutes",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.employee_profile_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.person_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.employee_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.pay_basis",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.active_from",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: employee_profile.inactive_on",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_provider.payroll_provider_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_provider.provider_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_provider.name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_provider.template_version",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_provider.mapping_verified_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_mapping.payroll_mapping_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_mapping.employee_profile_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_mapping.payroll_provider_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_mapping.external_employee_ref",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.payroll_export_batch_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.batch_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.payroll_provider_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.period_start",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.period_end",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.created_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_batch.replaces_batch_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_item.payroll_export_batch_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_item.work_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_item.external_employee_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: payroll_export_item.earning_code",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: content_page",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_page.content_page_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_page.slug",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_page.page_kind",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_page.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_page.archived_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: content_revision",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.content_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.content_page_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.version_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.title",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.body",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.author_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_revision.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: publication",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.publication_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.content_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.event_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.action",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.actor_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: publication.occurred_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: content_media",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_media.content_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_media.media_asset_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: content_source",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_source.content_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: content_source.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: ai_run",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.ai_run_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.run_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.inquiry_revision_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.purpose",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.provider",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.model",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.prompt_version",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.input_field_allowlist",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.output_text",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.reviewed_by",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_run.reviewed_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: ai_source",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_source.ai_run_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_source.field_revision_id",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: ai_override",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.ai_override_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.ai_run_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.override_no",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.field_name",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.old_value",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.new_value",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.reason",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.actor_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: ai_override.created_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.email_outbox_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.idempotency_key",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.inquiry_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.ai_run_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.kind",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.recipient_email",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.subject",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.body_snapshot",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.status",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.attempt_count",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.created_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: email_outbox.sent_at",
+      "pass": true
+    },
+    {
+      "check": "dictionary has one section: audit_event",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.audit_event_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.event_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.actor_account_id",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.action",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.object_type",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.object_ref",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.occurred_at",
+      "pass": true
+    },
+    {
+      "check": "column/type/nullability: audit_event.summary",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: person",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: person",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: account",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: account",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: session",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: session",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: access_role",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: access_role",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: person_role",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: person_role",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: organization",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: organization",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: affiliation",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: affiliation",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: currency",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: currency",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: pillar",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: pillar",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: support_type",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: support_type",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: project",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: project",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: business",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: business",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: business_project",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: business_project",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: participation_period",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: participation_period",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: field_entry",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: field_entry",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: field_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: field_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: field_review",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: field_review",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: media_asset",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: media_asset",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: consent",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: consent",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: media_consent",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: media_consent",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: field_media",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: field_media",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: field_consent",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: field_consent",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: document",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: document",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: document_version",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: document_version",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: business_report",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: business_report",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: report_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: report_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: report_review",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: report_review",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: donation",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: donation",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: donation_review",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: donation_review",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: donation_event",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: donation_event",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: work_log",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: work_log",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: work_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: work_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: work_review",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: work_review",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: content_page",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: content_page",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: content_revision",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: content_revision",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: publication",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: publication",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: content_media",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: content_media",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: content_source",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: content_source",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: ai_run",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: ai_run",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: ai_source",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: ai_source",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: ai_override",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: ai_override",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "Original full lineage: audit_event",
+      "pass": true
+    },
+    {
+      "check": "Original attributes complete: audit_event",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: person",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: person",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: account",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: account",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: session",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: session",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: access_role",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: access_role",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: person_role",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: person_role",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: organization",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: organization",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: affiliation",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: affiliation",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: currency",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: currency",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: support_type",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: support_type",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: project",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: project",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: business",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: business",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: business_project",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: business_project",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: participation_period",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: participation_period",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: field_entry",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: field_entry",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: field_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: field_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: field_review",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: field_review",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: media_asset",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: media_asset",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: consent",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: consent",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: media_consent",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: media_consent",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: field_media",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: field_media",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: field_consent",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: field_consent",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: document",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: document",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: document_version",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: document_version",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: business_report",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: business_report",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: report_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: report_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: report_review",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: report_review",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: donation",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: donation",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: donation_review",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: donation_review",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: donation_event",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: donation_event",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: work_log",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: work_log",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: work_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: work_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: work_review",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: work_review",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: content_page",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: content_page",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: content_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: content_revision",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: publication",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: publication",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: content_media",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: content_media",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: content_source",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: content_source",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: ai_run",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: ai_run",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: ai_source",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: ai_source",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: ai_override",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: ai_override",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "1NF full lineage: audit_event",
+      "pass": true
+    },
+    {
+      "check": "1NF attributes complete: audit_event",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: person",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: person",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: account",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: account",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: session",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: session",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: access_role",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: access_role",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: person_role",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: person_role",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: organization",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: organization",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: affiliation",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: affiliation",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: currency",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: currency",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: support_type",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: support_type",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: project",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: project",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: business",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: business",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: business_project",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: business_project",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: participation_period",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: participation_period",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: field_entry",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: field_entry",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: field_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: field_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: field_review",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: field_review",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: media_asset",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: media_asset",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: consent",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: consent",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: media_consent",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: media_consent",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: field_media",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: field_media",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: field_consent",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: field_consent",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: document",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: document",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: document_version",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: document_version",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: business_report",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: business_report",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: report_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: report_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: report_review",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: report_review",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: donation",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: donation",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: donation_review",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: donation_review",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: donation_event",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: donation_event",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: work_log",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: work_log",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: work_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: work_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: work_review",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: work_review",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: content_page",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: content_page",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: content_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: content_revision",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: publication",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: publication",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: content_media",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: content_media",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: content_source",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: content_source",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: ai_run",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: ai_run",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: ai_source",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: ai_source",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: ai_override",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: ai_override",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "2NF full lineage: audit_event",
+      "pass": true
+    },
+    {
+      "check": "2NF attributes complete: audit_event",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: person",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: person",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: account",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: account",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: session",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: session",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: access_role",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: access_role",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: account_access_role",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: person_role",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: person_role",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: organization",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: organization",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: affiliation",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: affiliation",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: currency",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: currency",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: exchange_rate",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: support_type",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: support_type",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_type",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_authentication",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_support",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_contact",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_note",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: inquiry_status_event",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: project",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: project",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: business",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: business",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: project_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: business_pillar",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: business_project",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: business_project",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: participation_period",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: participation_period",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: field_entry",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: field_entry",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: field_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: field_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: field_review",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: field_review",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: media_asset",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: media_asset",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: consent",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: consent",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: media_consent",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: media_consent",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: field_media",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: field_media",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: field_consent",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: field_consent",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: document",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: document",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: document_version",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: document_version",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: business_report",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: business_report",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: report_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: report_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: report_review",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: report_review",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: report_evidence",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: annual_issue",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: annual_issue_month",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: donation",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: donation",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: donation_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: donation_review",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: donation_review",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: donation_allocation",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: donation_event",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: donation_event",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: work_log",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: work_log",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: work_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: work_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: work_review",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: work_review",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: work_allocation",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: employee_profile",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: payroll_provider",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: payroll_mapping",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: payroll_export_batch",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: payroll_export_item",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: content_page",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: content_page",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: content_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: content_revision",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: publication",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: publication",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: content_media",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: content_media",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: content_source",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: content_source",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: ai_run",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: ai_run",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: ai_source",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: ai_source",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: ai_override",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: ai_override",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: email_outbox",
+      "pass": true
+    },
+    {
+      "check": "3NF full lineage: audit_event",
+      "pass": true
+    },
+    {
+      "check": "3NF attributes complete: audit_event",
+      "pass": true
+    },
+    {
+      "check": "no saved error cells",
+      "pass": true
+    },
+    {
+      "check": "all row heights fit Excel limit",
+      "pass": true
+    }
+  ]
+}

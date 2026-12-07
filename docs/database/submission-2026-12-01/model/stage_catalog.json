@@ -1,0 +1,2220 @@
+{
+  "relations": [
+    {
+      "physical_table": "person",
+      "family": "F01",
+      "natural_relation": "person_NK",
+      "columns": [
+        "person_ref",
+        "full_name",
+        "email",
+        "phone",
+        "country_code",
+        "region",
+        "is_minor",
+        "created_at"
+      ],
+      "candidate_key": [
+        "person_ref"
+      ],
+      "physical_key": [
+        "person_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "person_ref"
+        ]
+      ],
+      "normalization_notes": "Names, email and phone are not universally unique; person_ref is a pre-existing source reference in the synthetic source. Shared email is allowed. Do not merge identities on email alone. Unknown age is NULL, not assumed adult.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "account",
+      "family": "F09",
+      "natural_relation": "account_NK",
+      "columns": [
+        "person__person_ref",
+        "auth_subject",
+        "login_email",
+        "created_at",
+        "disabled_at"
+      ],
+      "candidate_key": [
+        "auth_subject"
+      ],
+      "physical_key": [
+        "account_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "person_id"
+        ],
+        [
+          "auth_subject"
+        ],
+        [
+          "login_email"
+        ]
+      ],
+      "normalization_notes": "One verified login per person. auth_subject, person_id and normalized login_email are separately enforced candidate keys; each determines the login creation/disable facts. Person names and contact details remain in person. The one-to-one mapping makes the identity references keys rather than a nonkey-to-nonkey chain. auth_subject is an external authentication identifier, not an intrinsic personal identifier.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "session",
+      "family": "F01",
+      "natural_relation": "session_NK",
+      "columns": [
+        "session_hash",
+        "account__auth_subject",
+        "created_at",
+        "expires_at",
+        "revoked_at"
+      ],
+      "candidate_key": [
+        "session_hash"
+      ],
+      "physical_key": [
+        "session_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "session_hash"
+        ]
+      ],
+      "normalization_notes": "One issued session token reference. session_hash determines its account, creation, expiry and revocation times; one account may have many sessions, so account alone does not determine these times. No account email, name or role label is copied here. The hash is an operational identifier, not a natural fact about a person; plaintext tokens are not stored.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "access_role",
+      "family": "F01",
+      "natural_relation": "access_role_NK",
+      "columns": [
+        "role_code",
+        "label"
+      ],
+      "candidate_key": [
+        "role_code"
+      ],
+      "physical_key": [
+        "role_code"
+      ],
+      "physical_unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "normalization_notes": "One authorization category. role_code determines label; the current model also enforces label uniqueness. Role labels are held once rather than repeated on every account-role grant. Both values are atomic; no separate nonkey descriptive determinant remains.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "account_access_role",
+      "family": "F01",
+      "natural_relation": "account_access_role_NK",
+      "columns": [
+        "account__auth_subject",
+        "role_code__role_code",
+        "granted_at"
+      ],
+      "candidate_key": [
+        "account__auth_subject",
+        "role_code__role_code"
+      ],
+      "physical_key": [
+        "account_id",
+        "role_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One grant of one role to one account. The full (account_id, role_code) pair determines granted_at; neither account nor role alone identifies when this particular grant occurred. Account details and role label stay in their parents. This model records the current grant, not repeated revoke/regrant episodes.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "person_role",
+      "family": "F01",
+      "natural_relation": "person_role_NK",
+      "columns": [
+        "person__person_ref",
+        "role_code",
+        "since_on"
+      ],
+      "candidate_key": [
+        "person__person_ref",
+        "role_code"
+      ],
+      "physical_key": [
+        "person_id",
+        "role_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Role code is a controlled atomic category, not a mutually exclusive person subtype. Delegated proposal permits employee and volunteer roles for one person; each work log is classified once.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "organization",
+      "family": "F01",
+      "natural_relation": "organization_NK",
+      "columns": [
+        "organization_ref",
+        "name",
+        "country_code",
+        "website",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "organization_ref"
+      ],
+      "physical_key": [
+        "organization_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "organization_ref"
+        ]
+      ],
+      "normalization_notes": "One organization master record. The assumed capture reference organization_ref determines current name, country, website and archive state. Names and websites are not asserted unique, and country does not determine the organization. This source-contract identifier permits organizations to exist before any representative or inquiry; generated organization_id is introduced later for references.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "affiliation",
+      "family": "F01",
+      "natural_relation": "affiliation_NK",
+      "columns": [
+        "person__person_ref",
+        "organization__organization_ref",
+        "position_title",
+        "started_on",
+        "ended_on",
+        "verification_state"
+      ],
+      "candidate_key": [
+        "person__person_ref",
+        "organization__organization_ref",
+        "position_title",
+        "started_on"
+      ],
+      "physical_key": [
+        "affiliation_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "person_id",
+          "organization_id",
+          "position_title",
+          "started_on"
+        ]
+      ],
+      "normalization_notes": "One person holding one named position in one organization from a start date. The full (person_id, organization_id, position_title, started_on) key determines ended_on and verification_state. A person or organization alone cannot determine the other membership facts; multiple positions and episodes are allowed. Their descriptive attributes stay in person/organization.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "currency",
+      "family": "F02",
+      "natural_relation": "currency_NK",
+      "columns": [
+        "currency_code",
+        "label",
+        "decimal_places"
+      ],
+      "candidate_key": [
+        "currency_code"
+      ],
+      "physical_key": [
+        "currency_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One supported currency code. currency_code determines the display label and decimal_places for this catalog. Transaction amounts and exchange rates do not belong to this relation; many currencies can share the same decimal precision, so precision is not a determinant of the code or label.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "exchange_rate",
+      "family": "F02",
+      "natural_relation": "exchange_rate_NK",
+      "columns": [
+        "from_currency__currency_code",
+        "to_currency__currency_code",
+        "effective_at",
+        "source",
+        "rate_type",
+        "rate"
+      ],
+      "candidate_key": [
+        "from_currency__currency_code",
+        "to_currency__currency_code",
+        "effective_at",
+        "source",
+        "rate_type"
+      ],
+      "physical_key": [
+        "exchange_rate_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "from_currency",
+          "to_currency",
+          "effective_at",
+          "source",
+          "rate_type"
+        ]
+      ],
+      "normalization_notes": "Rate is target units per one source unit. Historical displays reference a fixed row. Display conversion is not payment execution or an accounting-policy election.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "pillar",
+      "family": "F03",
+      "natural_relation": "pillar_NK",
+      "columns": [
+        "pillar_code",
+        "label"
+      ],
+      "candidate_key": [
+        "pillar_code"
+      ],
+      "physical_key": [
+        "pillar_code"
+      ],
+      "physical_unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "normalization_notes": "One program category. pillar_code determines its unique label. Project/business membership is many-to-many and therefore stored in separate bridge tables, not as repeating project columns or a list inside this lookup.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "support_type",
+      "family": "F01",
+      "natural_relation": "support_type_NK",
+      "columns": [
+        "support_code",
+        "label"
+      ],
+      "candidate_key": [
+        "support_code"
+      ],
+      "physical_key": [
+        "support_code"
+      ],
+      "physical_unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "normalization_notes": "One offered-support category. support_code determines its unique label. Inquiry choices are stored separately because many inquiries can choose the same category and each inquiry can choose several categories; no inquiry-dependent fact belongs in this lookup.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_type",
+      "family": "F01",
+      "natural_relation": "inquiry_type_NK",
+      "columns": [
+        "inquiry_type_code",
+        "label"
+      ],
+      "candidate_key": [
+        "inquiry_type_code"
+      ],
+      "physical_key": [
+        "inquiry_type_code"
+      ],
+      "physical_unique_keys": [
+        [
+          "label"
+        ]
+      ],
+      "normalization_notes": "One inquiry classification. inquiry_type_code determines its unique label. The classification does not determine a particular submitter, message or owner, so those facts remain on inquiries/revisions rather than this lookup.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry",
+      "family": "F09",
+      "natural_relation": "inquiry_NK",
+      "columns": [
+        "inquiry_ref",
+        "submitter_person__person_ref",
+        "acting_organization__organization_ref",
+        "owner_account__auth_subject",
+        "created_at",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "inquiry_ref"
+      ],
+      "physical_key": [
+        "inquiry_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "inquiry_ref"
+        ]
+      ],
+      "normalization_notes": "Guest submission allowed. Identity must be verified before linking an account. Owner assignment is current workflow state; original submitted organization/name snapshots live in revisions.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_authentication",
+      "family": "F09",
+      "natural_relation": "inquiry_authentication_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "account__auth_subject"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref"
+      ],
+      "physical_key": [
+        "inquiry_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Authentication provenance exists only for signed-in submissions; guests have no row. Account determines its person in account, while inquiry records the actual submitter. Cross-table identity consistency is enforced without storing both determinants in the same relation.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_revision",
+      "family": "F01",
+      "natural_relation": "inquiry_revision_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "version_no",
+        "inquiry_type_code__inquiry_type_code",
+        "submitted_name",
+        "submitted_email",
+        "submitted_phone",
+        "submitted_organization",
+        "submitted_position",
+        "country_code",
+        "region",
+        "giving_range",
+        "university_name",
+        "university_program",
+        "message",
+        "source_page",
+        "contact_consent_at",
+        "newsletter_opt_in_at",
+        "created_at"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref",
+        "version_no"
+      ],
+      "physical_key": [
+        "inquiry_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "inquiry_id",
+          "version_no"
+        ]
+      ],
+      "normalization_notes": "Submitted values are historical facts of the revision, not duplicate mutable current person/organization fields. Contact consent and newsletter opt-in are independent facts.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_pillar",
+      "family": "F01",
+      "natural_relation": "inquiry_pillar_NK",
+      "columns": [
+        "inquiry_revision__inquiry__inquiry_ref",
+        "inquiry_revision__version_no",
+        "pillar_code__pillar_code"
+      ],
+      "candidate_key": [
+        "inquiry_revision__inquiry__inquiry_ref",
+        "inquiry_revision__version_no",
+        "pillar_code__pillar_code"
+      ],
+      "physical_key": [
+        "inquiry_revision_id",
+        "pillar_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Independent multivalued list; no artificial pairing with support choices.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_support",
+      "family": "F01",
+      "natural_relation": "inquiry_support_NK",
+      "columns": [
+        "inquiry_revision__inquiry__inquiry_ref",
+        "inquiry_revision__version_no",
+        "support_code__support_code"
+      ],
+      "candidate_key": [
+        "inquiry_revision__inquiry__inquiry_ref",
+        "inquiry_revision__version_no",
+        "support_code__support_code"
+      ],
+      "physical_key": [
+        "inquiry_revision_id",
+        "support_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One support choice on one exact inquiry revision. The complete (inquiry_revision_id, support_code) pair is the key and there are no nonkey attributes. Support labels stay in support_type; submitted inquiry facts stay in inquiry_revision. This independent set has no invented pairing with inquiry_pillar.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_contact",
+      "family": "F01",
+      "natural_relation": "inquiry_contact_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "person__person_ref",
+        "contact_role"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref",
+        "person__person_ref"
+      ],
+      "physical_key": [
+        "inquiry_id",
+        "person_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One additional person associated with one inquiry. The (inquiry_id, person_id) pair determines contact_role for that association; a person can have different roles on different inquiries. Person name/email remain in person. Multiple concurrent roles for the same pair would require a revised key and are not assumed in this model.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_note",
+      "family": "F01",
+      "natural_relation": "inquiry_note_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "note_no",
+        "author_account__auth_subject",
+        "body",
+        "created_at"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref",
+        "note_no"
+      ],
+      "physical_key": [
+        "inquiry_note_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "inquiry_id",
+          "note_no"
+        ]
+      ],
+      "normalization_notes": "One sequenced staff note within an inquiry. (inquiry_id, note_no) determines author, note body and creation time; note_no alone repeats across inquiries. Author identity is referenced without duplicating current author details. The body is one authored note, not a serialized collection of contacts or business facts.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "inquiry_status_event",
+      "family": "F01",
+      "natural_relation": "inquiry_status_event_NK",
+      "columns": [
+        "inquiry__inquiry_ref",
+        "event_no",
+        "to_status",
+        "actor_account__auth_subject",
+        "changed_at",
+        "staff_response"
+      ],
+      "candidate_key": [
+        "inquiry__inquiry_ref",
+        "event_no"
+      ],
+      "physical_key": [
+        "inquiry_status_event_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "inquiry_id",
+          "event_no"
+        ]
+      ],
+      "normalization_notes": "Current status is derived from latest event_no; no independently editable current_status duplicate. Auto acknowledgment is not a staff response.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "project",
+      "family": "F03",
+      "natural_relation": "project_NK",
+      "columns": [
+        "project_ref",
+        "name",
+        "description",
+        "public_location",
+        "status",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "project_ref"
+      ],
+      "physical_key": [
+        "project_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "project_ref"
+        ]
+      ],
+      "normalization_notes": "One project master record. The assumed capture identifier project_ref determines current name, description, public location, status and archive time. Project name is not a candidate key. Pillars, participating businesses and dated participation episodes are separate relations because each is independently multivalued.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "business",
+      "family": "F03",
+      "natural_relation": "business_NK",
+      "columns": [
+        "business_ref",
+        "name",
+        "activity",
+        "started_on",
+        "public_location",
+        "self_sustaining_note",
+        "ownership_state",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "business_ref"
+      ],
+      "physical_key": [
+        "business_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_ref"
+        ]
+      ],
+      "normalization_notes": "Business display names may repeat. Ownership remains unknown unless the client confirms it; supported-business sales are not automatically SR&C consolidated revenue.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "project_pillar",
+      "family": "F03",
+      "natural_relation": "project_pillar_NK",
+      "columns": [
+        "project__project_ref",
+        "pillar_code__pillar_code"
+      ],
+      "candidate_key": [
+        "project__project_ref",
+        "pillar_code__pillar_code"
+      ],
+      "physical_key": [
+        "project_id",
+        "pillar_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One project-to-pillar membership. The complete (project_id, pillar_code) pair is the key; there are no nonkey fields and thus no partial or transitive descriptive dependency inside this bridge. Project and pillar labels remain in their parents. Composite references preserve memberships already used by field/work records.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "business_pillar",
+      "family": "F03",
+      "natural_relation": "business_pillar_NK",
+      "columns": [
+        "business__business_ref",
+        "pillar_code__pillar_code"
+      ],
+      "candidate_key": [
+        "business__business_ref",
+        "pillar_code__pillar_code"
+      ],
+      "physical_key": [
+        "business_id",
+        "pillar_code"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One business-to-pillar membership. The complete (business_id, pillar_code) pair is the key and has no nonkey fields. Business metrics and names do not repeat on each pillar link; they stay at business or business-month grain. A business may exist before memberships are added.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "business_project",
+      "family": "F03",
+      "natural_relation": "business_project_NK",
+      "columns": [
+        "business__business_ref",
+        "project__project_ref"
+      ],
+      "candidate_key": [
+        "business__business_ref",
+        "project__project_ref"
+      ],
+      "physical_key": [
+        "business_project_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_id",
+          "project_id"
+        ]
+      ],
+      "normalization_notes": "Each parent may have zero or many links. Each link requires exactly one of each parent. Revenue/headcount are not attributes of the association.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "participation_period",
+      "family": "F03",
+      "natural_relation": "participation_period_NK",
+      "columns": [
+        "business_project__business__business_ref",
+        "business_project__project__project_ref",
+        "started_on",
+        "ended_on"
+      ],
+      "candidate_key": [
+        "business_project__business__business_ref",
+        "business_project__project__project_ref",
+        "started_on"
+      ],
+      "physical_key": [
+        "participation_period_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_project_id",
+          "started_on"
+        ]
+      ],
+      "normalization_notes": "Delegated convention: [start,end), end exclusive. Database exclusion prevents overlapping periods within a relationship; rejoining adds a new episode.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "field_entry",
+      "family": "F04",
+      "natural_relation": "field_entry_NK",
+      "columns": [
+        "client_uuid",
+        "entry_ref",
+        "entry_type",
+        "project__project_ref",
+        "business__business_ref",
+        "pillar_code__pillar_code",
+        "recorded_by__auth_subject",
+        "captured_at",
+        "synced_at"
+      ],
+      "candidate_key": [
+        "client_uuid"
+      ],
+      "physical_key": [
+        "field_entry_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "client_uuid"
+        ],
+        [
+          "entry_ref"
+        ]
+      ],
+      "normalization_notes": "One stable offline submission identity. client_uuid and the assumed capture entry_ref are alternative unique identifiers determining entry type, target, pillar, recorder and capture/sync times. Neither target nor pillar alone determines an entry. Version-specific observations stay in field_revision; project/business descriptions stay in their parents.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "field_revision",
+      "family": "F04",
+      "natural_relation": "field_revision_NK",
+      "columns": [
+        "field_entry__client_uuid",
+        "version_no",
+        "base_revision__version_no",
+        "client_operation_uuid",
+        "occurred_on",
+        "latitude",
+        "longitude",
+        "location_status",
+        "people_served_count",
+        "story_text",
+        "note",
+        "created_by__auth_subject",
+        "created_at"
+      ],
+      "candidate_key": [
+        "field_entry__client_uuid",
+        "version_no"
+      ],
+      "physical_key": [
+        "field_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "field_entry_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "normalization_notes": "base_revision_id preserves competing edits; parent-entry match enforced by trigger. Pending revisions do not replace previously approved observations. Count is service instances unless identity-based deduplication is proved. Base revision refers to this same entry; only base version is required in the source-key form.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "field_review",
+      "family": "F04",
+      "natural_relation": "field_review_NK",
+      "columns": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "decision",
+        "reviewed_by__auth_subject",
+        "reviewed_at",
+        "reason"
+      ],
+      "candidate_key": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no"
+      ],
+      "physical_key": [
+        "field_review_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "field_revision_id"
+        ]
+      ],
+      "normalization_notes": "A revision without a review is pending; decision is stored once, not duplicated on parent. Re-review requires a corrected revision.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "media_asset",
+      "family": "F04",
+      "natural_relation": "media_asset_NK",
+      "columns": [
+        "media_ref",
+        "object_key",
+        "sha256",
+        "mime_type",
+        "byte_size",
+        "alt_text",
+        "uploaded_by__auth_subject",
+        "uploaded_at",
+        "withdrawn_at"
+      ],
+      "candidate_key": [
+        "media_ref"
+      ],
+      "physical_key": [
+        "media_asset_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "media_ref"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "normalization_notes": "One stored media object. Assumed media_ref and unique object_key are candidate references for the object metadata, uploader/time, alt text and withdrawal state. The digest records content evidence, not a claimed unique person/asset identity. People/consent and use by stories/pages are separate multivalued links rather than names packed into metadata.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "consent",
+      "family": "F04",
+      "natural_relation": "consent_NK",
+      "columns": [
+        "consent_ref",
+        "subject_person__person_ref",
+        "given_by_person__person_ref",
+        "subject_was_minor",
+        "guardian_relationship",
+        "scope",
+        "granted_at",
+        "withdrawn_at"
+      ],
+      "candidate_key": [
+        "consent_ref"
+      ],
+      "physical_key": [
+        "consent_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "consent_ref"
+        ]
+      ],
+      "normalization_notes": "One consent grant event identified by assumed consent_ref. It determines subject, giver, scope, grant time, withdrawal and the minor/guardian facts recorded for that grant. subject_was_minor is a grant-time fact, not duplicate current person age. A subject can have many differently scoped grants; person names and mutable profile facts stay in person.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "media_consent",
+      "family": "F04",
+      "natural_relation": "media_consent_NK",
+      "columns": [
+        "media_asset__media_ref",
+        "consent__consent_ref"
+      ],
+      "candidate_key": [
+        "media_asset__media_ref",
+        "consent__consent_ref"
+      ],
+      "physical_key": [
+        "media_asset_id",
+        "consent_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One consent grant linked to one media asset. (media_asset_id, consent_id) is the full key; this bridge has no nonkey fields. Multiple depicted people/grants require multiple rows. Giver, subject, scope and dates remain in consent, avoiding their repetition on each media use.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "field_media",
+      "family": "F04",
+      "natural_relation": "field_media_NK",
+      "columns": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "media_asset__media_ref",
+        "caption"
+      ],
+      "candidate_key": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "media_asset__media_ref"
+      ],
+      "physical_key": [
+        "field_revision_id",
+        "media_asset_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One media asset used as evidence for one exact field revision. The full (field_revision_id, media_asset_id) pair determines caption; a reused asset can have a different caption in another revision. File metadata stays in media_asset and the revision observation stays in field_revision.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "field_consent",
+      "family": "F04",
+      "natural_relation": "field_consent_NK",
+      "columns": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "consent__consent_ref"
+      ],
+      "candidate_key": [
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "consent__consent_ref"
+      ],
+      "physical_key": [
+        "field_revision_id",
+        "consent_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Consent applies to story subjects even when no photo exists. Linking every depicted/named subject remains a capture and review obligation.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "document",
+      "family": "F02",
+      "natural_relation": "document_NK",
+      "columns": [
+        "document_ref",
+        "title",
+        "access_class",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "document_ref"
+      ],
+      "physical_key": [
+        "document_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "document_ref"
+        ]
+      ],
+      "normalization_notes": "One logical supporting document. Assumed document_ref determines title, access_class and archive state. Physical file attributes belong to document_version because corrections create different files for the same logical document. Report associations are independent multivalued links and are not stored as a list here.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "document_version",
+      "family": "F02",
+      "natural_relation": "document_version_NK",
+      "columns": [
+        "document__document_ref",
+        "version_no",
+        "object_key",
+        "sha256",
+        "mime_type",
+        "uploaded_by__auth_subject",
+        "uploaded_at",
+        "correction_note"
+      ],
+      "candidate_key": [
+        "document__document_ref",
+        "version_no"
+      ],
+      "physical_key": [
+        "document_version_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "document_id",
+          "version_no"
+        ],
+        [
+          "object_key"
+        ]
+      ],
+      "normalization_notes": "One immutable version of a logical document. (document_id, version_no), or unique object_key, determines file digest/type, uploader/time and correction note. version_no alone is not unique across documents. Logical title/access belong to document; exact file versions remain reproducible when a later version is uploaded.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "business_report",
+      "family": "F02",
+      "natural_relation": "business_report_NK",
+      "columns": [
+        "business__business_ref",
+        "report_month",
+        "created_at"
+      ],
+      "candidate_key": [
+        "business__business_ref",
+        "report_month"
+      ],
+      "physical_key": [
+        "business_report_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_id",
+          "report_month"
+        ]
+      ],
+      "normalization_notes": "Key is business+report month, independent of when submitted. January\u2013December is a provisional annual grouping, pending client confirmation.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "report_revision",
+      "family": "F02",
+      "natural_relation": "report_revision_NK",
+      "columns": [
+        "business_report__business__business_ref",
+        "business_report__report_month",
+        "version_no",
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no",
+        "currency_code__currency_code",
+        "sales_amount",
+        "donation_amount",
+        "grant_amount",
+        "paid_minutes",
+        "volunteer_minutes",
+        "employee_headcount",
+        "hours_source",
+        "source_reference",
+        "revenue_basis",
+        "submitted_by__auth_subject",
+        "submitted_at",
+        "created_at"
+      ],
+      "candidate_key": [
+        "business_report__business__business_ref",
+        "business_report__report_month",
+        "version_no"
+      ],
+      "physical_key": [
+        "report_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_report_id",
+          "version_no"
+        ],
+        [
+          "field_revision_id"
+        ]
+      ],
+      "normalization_notes": "Fixed separate measures depend on business-month revision, not partial keys; separate tables are not needed just because there are several metrics. NULL is unknown draft data; zero is true zero. Approved-log mode is a reconciled snapshot, not a second source added to logs. Headcount means paid employees at month end.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "report_review",
+      "family": "F02",
+      "natural_relation": "report_review_NK",
+      "columns": [
+        "report_revision__business_report__business__business_ref",
+        "report_revision__business_report__report_month",
+        "report_revision__version_no",
+        "decision",
+        "reviewed_by__auth_subject",
+        "reviewed_at",
+        "reason"
+      ],
+      "candidate_key": [
+        "report_revision__business_report__business__business_ref",
+        "report_revision__business_report__report_month",
+        "report_revision__version_no"
+      ],
+      "physical_key": [
+        "report_review_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "report_revision_id"
+        ]
+      ],
+      "normalization_notes": "One decision on one exact monthly-report revision. Unique report_revision_id determines decision, reviewer, review time and reason. A reviewer can decide many reports and a report business can have many revisions, so neither determines this decision. Metrics remain in report_revision; changing a decision requires the documented new-revision workflow.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "report_evidence",
+      "family": "F02",
+      "natural_relation": "report_evidence_NK",
+      "columns": [
+        "report_revision__business_report__business__business_ref",
+        "report_revision__business_report__report_month",
+        "report_revision__version_no",
+        "document_version__document__document_ref",
+        "document_version__version_no"
+      ],
+      "candidate_key": [
+        "report_revision__business_report__business__business_ref",
+        "report_revision__business_report__report_month",
+        "report_revision__version_no",
+        "document_version__document__document_ref",
+        "document_version__version_no"
+      ],
+      "physical_key": [
+        "report_revision_id",
+        "document_version_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Shared files are not duplicated. Existing report revisions point to exact evidence versions. Multiple versions may be linked only deliberately as distinct evidence; UI normally selects one.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "annual_issue",
+      "family": "F02",
+      "natural_relation": "annual_issue_NK",
+      "columns": [
+        "business__business_ref",
+        "period_start",
+        "period_end",
+        "issue_no",
+        "issued_at",
+        "issued_by__auth_subject",
+        "supersedes__business__business_ref",
+        "supersedes__period_start",
+        "supersedes__period_end",
+        "supersedes__issue_no",
+        "document_version__document__document_ref",
+        "document_version__version_no"
+      ],
+      "candidate_key": [
+        "business__business_ref",
+        "period_start",
+        "period_end",
+        "issue_no"
+      ],
+      "physical_key": [
+        "annual_issue_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "business_id",
+          "period_start",
+          "period_end",
+          "issue_no"
+        ]
+      ],
+      "normalization_notes": "Period end is exclusive. Issued documents retain exact input revisions; live annual views are derived separately. Publication is not accounting-compliance certification.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "annual_issue_month",
+      "family": "F02",
+      "natural_relation": "annual_issue_month_NK",
+      "columns": [
+        "business_ref",
+        "period_start",
+        "period_end",
+        "issue_no",
+        "report_month",
+        "report_version_no"
+      ],
+      "candidate_key": [
+        "business_ref",
+        "period_start",
+        "period_end",
+        "issue_no",
+        "report_month"
+      ],
+      "physical_key": [
+        "annual_issue_id",
+        "report_revision_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One exact monthly revision included in one annual issuance. The physical pair (annual_issue_id, report_revision_id) has no nonkey fields. The logical source map uses (business_ref, period_start, period_end, issue_no, report_month) to determine the pinned version, because only one revision per month may enter an issue. Shared business components are represented once, and amounts remain in the monthly revision. Canonicalized shared business key; one month per issue determines the pinned monthly version. SQL trigger enforces this alternate key across references.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "donation",
+      "family": "F05",
+      "natural_relation": "donation_NK",
+      "columns": [
+        "donation_ref",
+        "provider",
+        "provider_account_ref",
+        "external_transaction_ref",
+        "recipient_organization__organization_ref",
+        "donor_person__person_ref",
+        "donor_organization__organization_ref",
+        "acting_person__person_ref",
+        "created_at"
+      ],
+      "candidate_key": [
+        "donation_ref"
+      ],
+      "physical_key": [
+        "donation_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "donation_ref"
+        ],
+        [
+          "provider",
+          "provider_account_ref",
+          "external_transaction_ref"
+        ]
+      ],
+      "normalization_notes": "Guest giver has a person/organization identity but no required login. Legal giver differs from acting representative and recipient. Recipient identity reference does not assert tax eligibility. Provider+receiving-account+transaction scopes import uniqueness. No card/bank credentials stored.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "donation_revision",
+      "family": "F05",
+      "natural_relation": "donation_revision_NK",
+      "columns": [
+        "donation__donation_ref",
+        "version_no",
+        "received_on",
+        "currency_code__currency_code",
+        "gross_amount",
+        "fee_amount",
+        "restriction_text",
+        "evidence_version__document__document_ref",
+        "evidence_version__version_no",
+        "recorded_by__auth_subject",
+        "created_at"
+      ],
+      "candidate_key": [
+        "donation__donation_ref",
+        "version_no"
+      ],
+      "physical_key": [
+        "donation_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "donation_id",
+          "version_no"
+        ]
+      ],
+      "normalization_notes": "Amount is original currency; fees are not another gift. Unallocated does not mean unrestricted. Recipient eligibility and tax issuance are separate proposed extension work, not a tax-deduction claim.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "donation_review",
+      "family": "F05",
+      "natural_relation": "donation_review_NK",
+      "columns": [
+        "donation_revision__donation__donation_ref",
+        "donation_revision__version_no",
+        "decision",
+        "reviewed_by__auth_subject",
+        "reviewed_at",
+        "reason"
+      ],
+      "candidate_key": [
+        "donation_revision__donation__donation_ref",
+        "donation_revision__version_no"
+      ],
+      "physical_key": [
+        "donation_review_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "donation_revision_id"
+        ]
+      ],
+      "normalization_notes": "One verification decision on one exact gift revision. Unique donation_revision_id determines reviewer, decision, time and reason. Donor identity and money amounts stay on donation/donation_revision, so no donor or currency description repeats with every review. Later corrected gift facts require their own revision and decision.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "donation_allocation",
+      "family": "F05",
+      "natural_relation": "donation_allocation_NK",
+      "columns": [
+        "donation_revision__donation__donation_ref",
+        "donation_revision__version_no",
+        "allocation_no",
+        "project__project_ref",
+        "business__business_ref",
+        "pillar_code__pillar_code",
+        "amount"
+      ],
+      "candidate_key": [
+        "donation_revision__donation__donation_ref",
+        "donation_revision__version_no",
+        "allocation_no"
+      ],
+      "physical_key": [
+        "donation_allocation_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "donation_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "normalization_notes": "Exactly one project/business/pillar destination. Allocation currency is inherited from parent. Approval validation caps allocations at net gift. Zero allocations is valid; restrictions require finance review.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "donation_event",
+      "family": "F05",
+      "natural_relation": "donation_event_NK",
+      "columns": [
+        "donation__donation_ref",
+        "external_event_ref",
+        "event_type",
+        "amount",
+        "currency_code__currency_code",
+        "effective_on",
+        "evidence_version__document__document_ref",
+        "evidence_version__version_no",
+        "recorded_by__auth_subject"
+      ],
+      "candidate_key": [
+        "donation__donation_ref",
+        "external_event_ref"
+      ],
+      "physical_key": [
+        "donation_event_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "donation_id",
+          "external_event_ref"
+        ]
+      ],
+      "normalization_notes": "Original receipt is never overwritten by a refund. Event currency must match verified gift; reports subtract verified adjustment evidence. Refund approval workflow remains a release gate outside sample payment execution.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "work_log",
+      "family": "F06",
+      "natural_relation": "work_log_NK",
+      "columns": [
+        "work_ref",
+        "worker_person__person_ref",
+        "sponsoring_organization__organization_ref",
+        "created_at"
+      ],
+      "candidate_key": [
+        "work_ref"
+      ],
+      "physical_key": [
+        "work_log_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "work_ref"
+        ]
+      ],
+      "normalization_notes": "One actual work-session identity. Assumed work_ref determines worker, optional sponsoring organization and creation time. A worker can have many sessions, so worker identity is not a session key. Date, classification and minutes are revision facts; project splits are allocation rows rather than repeating fields on this header.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "work_revision",
+      "family": "F06",
+      "natural_relation": "work_revision_NK",
+      "columns": [
+        "work_log__work_ref",
+        "version_no",
+        "client_operation_uuid",
+        "work_date",
+        "work_class",
+        "actual_minutes",
+        "description",
+        "recorded_by__auth_subject",
+        "submitted_at"
+      ],
+      "candidate_key": [
+        "work_log__work_ref",
+        "version_no"
+      ],
+      "physical_key": [
+        "work_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "work_log_id",
+          "version_no"
+        ],
+        [
+          "client_operation_uuid"
+        ]
+      ],
+      "normalization_notes": "One person may have both roles but one session is classified once. Date-only records cannot prove non-overlap of all work sessions. No wages or tax value inferred from volunteer hours.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "work_review",
+      "family": "F06",
+      "natural_relation": "work_review_NK",
+      "columns": [
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no",
+        "decision",
+        "reviewed_by__auth_subject",
+        "reviewed_at",
+        "reason"
+      ],
+      "candidate_key": [
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no"
+      ],
+      "physical_key": [
+        "work_review_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "work_revision_id"
+        ]
+      ],
+      "normalization_notes": "One staff decision on one exact work revision. Unique work_revision_id determines decision, reviewer, time and reason. Worker identity, session duration and allocations are referenced through the reviewed revision, not duplicated in the decision. The approval-time sum rule is an integrity condition across rows, not a reason to store a second total here.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "work_allocation",
+      "family": "F06",
+      "natural_relation": "work_allocation_NK",
+      "columns": [
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no",
+        "allocation_no",
+        "project__project_ref",
+        "business__business_ref",
+        "pillar_code__pillar_code",
+        "minutes"
+      ],
+      "candidate_key": [
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no",
+        "allocation_no"
+      ],
+      "physical_key": [
+        "work_allocation_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "work_revision_id",
+          "allocation_no"
+        ]
+      ],
+      "normalization_notes": "One target per allocation; totals must equal actual session minutes at approval. Partial unique indexes prevent duplicate same-target/pillar rows. No assignment of full duration to every project.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "employee_profile",
+      "family": "F07",
+      "natural_relation": "employee_profile_NK",
+      "columns": [
+        "person__person_ref",
+        "employee_ref",
+        "pay_basis",
+        "active_from",
+        "inactive_on"
+      ],
+      "candidate_key": [
+        "person__person_ref"
+      ],
+      "physical_key": [
+        "employee_profile_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "person_id"
+        ],
+        [
+          "employee_ref"
+        ]
+      ],
+      "normalization_notes": "One current employee profile per person is a scoped assumption; contracts and compensation history stay in external HR. Historic work rows retain paid classification.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "payroll_provider",
+      "family": "F07",
+      "natural_relation": "payroll_provider_NK",
+      "columns": [
+        "provider_ref",
+        "name",
+        "template_version",
+        "mapping_verified_at"
+      ],
+      "candidate_key": [
+        "provider_ref"
+      ],
+      "physical_key": [
+        "payroll_provider_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "provider_ref"
+        ]
+      ],
+      "normalization_notes": "No provider chosen; sample name is synthetic. Mapping verification is separate from planning an export.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "payroll_mapping",
+      "family": "F07",
+      "natural_relation": "payroll_mapping_NK",
+      "columns": [
+        "employee_profile__person__person_ref",
+        "payroll_provider__provider_ref",
+        "external_employee_ref"
+      ],
+      "candidate_key": [
+        "employee_profile__person__person_ref",
+        "payroll_provider__provider_ref"
+      ],
+      "physical_key": [
+        "payroll_mapping_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "employee_profile_id",
+          "payroll_provider_id"
+        ],
+        [
+          "payroll_provider_id",
+          "external_employee_ref"
+        ]
+      ],
+      "normalization_notes": "One employee identity in one external provider. (employee_profile_id, payroll_provider_id) determines external_employee_ref; (payroll_provider_id, external_employee_ref) is an alternative key. An external reference alone can repeat between providers. Employee/profile and provider descriptions stay in their parents; an export stores its historical external reference separately.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "payroll_export_batch",
+      "family": "F07",
+      "natural_relation": "payroll_export_batch_NK",
+      "columns": [
+        "batch_ref",
+        "payroll_provider__provider_ref",
+        "period_start",
+        "period_end",
+        "created_by__auth_subject",
+        "created_at",
+        "status",
+        "replaces_batch__batch_ref"
+      ],
+      "candidate_key": [
+        "batch_ref"
+      ],
+      "physical_key": [
+        "payroll_export_batch_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "batch_ref"
+        ]
+      ],
+      "normalization_notes": "End-exclusive period. Downloading a batch again is not a new export. CSV alone cannot prevent double import; staff reconciles receiving-system acceptance.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "payroll_export_item",
+      "family": "F07",
+      "natural_relation": "payroll_export_item_NK",
+      "columns": [
+        "payroll_export_batch__batch_ref",
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no",
+        "external_employee_ref",
+        "earning_code"
+      ],
+      "candidate_key": [
+        "payroll_export_batch__batch_ref",
+        "work_revision__work_log__work_ref",
+        "work_revision__version_no"
+      ],
+      "physical_key": [
+        "payroll_export_batch_id",
+        "work_revision_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "Exported external employee reference is an immutable historical instruction snapshot, validated against current provider mapping at insertion. Paid classification and approval checked at insertion. No bank details, wage rates, deductions or payroll execution.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "content_page",
+      "family": "F08",
+      "natural_relation": "content_page_NK",
+      "columns": [
+        "slug",
+        "page_kind",
+        "created_at",
+        "archived_at"
+      ],
+      "candidate_key": [
+        "slug"
+      ],
+      "physical_key": [
+        "content_page_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "slug"
+        ]
+      ],
+      "normalization_notes": "One public page identity. Unique slug determines page_kind, creation time and archive state in this scoped model. Titles and bodies vary by revision and therefore do not sit on the page header. The slug is an assigned routing key, not an intrinsic natural identifier.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "content_revision",
+      "family": "F08",
+      "natural_relation": "content_revision_NK",
+      "columns": [
+        "content_page__slug",
+        "version_no",
+        "title",
+        "body",
+        "author_account__auth_subject",
+        "created_at"
+      ],
+      "candidate_key": [
+        "content_page__slug",
+        "version_no"
+      ],
+      "physical_key": [
+        "content_revision_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "content_page_id",
+          "version_no"
+        ]
+      ],
+      "normalization_notes": "One authored version of one page. (content_page_id, version_no) determines title, body, author and creation time. Neither page alone nor a revision number alone determines those version-specific facts. Body is an atomic authored document; media/source references and publication events are separate relations with explicit keys.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "publication",
+      "family": "F08",
+      "natural_relation": "publication_NK",
+      "columns": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "event_no",
+        "action",
+        "actor_account__auth_subject",
+        "occurred_at"
+      ],
+      "candidate_key": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "event_no"
+      ],
+      "physical_key": [
+        "publication_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "content_revision_id",
+          "event_no"
+        ]
+      ],
+      "normalization_notes": "Restore is a new event, never erasure of old revisions. Public media still requires consent checks. Content bodies are atomic authored documents, not containers for relational business facts.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "content_media",
+      "family": "F08",
+      "natural_relation": "content_media_NK",
+      "columns": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "media_asset__media_ref"
+      ],
+      "candidate_key": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "media_asset__media_ref"
+      ],
+      "physical_key": [
+        "content_revision_id",
+        "media_asset_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One media asset referenced by one exact content revision. The complete (content_revision_id, media_asset_id) pair is the key and there are no nonkey attributes. Asset identity/consent and page prose are not repeated in this bridge. Multiple uses are a set of references, not a text list embedded as the only provenance.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "content_source",
+      "family": "F08",
+      "natural_relation": "content_source_NK",
+      "columns": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no"
+      ],
+      "candidate_key": [
+        "content_revision__content_page__slug",
+        "content_revision__version_no",
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no"
+      ],
+      "physical_key": [
+        "content_revision_id",
+        "field_revision_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One field revision cited by one exact content revision. The pair (content_revision_id, field_revision_id) has no nonkey attributes. Source measurements and review decisions remain in the field/report relations. An approved citation is not a duplicated stored public total.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "ai_run",
+      "family": "F08",
+      "natural_relation": "ai_run_NK",
+      "columns": [
+        "run_ref",
+        "inquiry_revision__inquiry__inquiry_ref",
+        "inquiry_revision__version_no",
+        "purpose",
+        "provider",
+        "model",
+        "prompt_version",
+        "input_field_allowlist",
+        "output_text",
+        "status",
+        "created_at",
+        "reviewed_by__auth_subject",
+        "reviewed_at"
+      ],
+      "candidate_key": [
+        "run_ref"
+      ],
+      "physical_key": [
+        "ai_run_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "run_ref"
+        ]
+      ],
+      "normalization_notes": "The allowlist is a serialized policy document, not arbitrary beneficiary data. No automated external sending; approval is separate from generation.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "ai_source",
+      "family": "F08",
+      "natural_relation": "ai_source_NK",
+      "columns": [
+        "ai_run__run_ref",
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no"
+      ],
+      "candidate_key": [
+        "ai_run__run_ref",
+        "field_revision__field_entry__client_uuid",
+        "field_revision__version_no"
+      ],
+      "physical_key": [
+        "ai_run_id",
+        "field_revision_id"
+      ],
+      "physical_unique_keys": [],
+      "normalization_notes": "One field revision cited by one AI run. (ai_run_id, field_revision_id) is the full key and no nonkey attributes are stored. Field measurements and financial report facts stay at their own grain; the link pins provenance without repeating the data or implying every run shares the same source set.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "ai_override",
+      "family": "F08",
+      "natural_relation": "ai_override_NK",
+      "columns": [
+        "ai_run__run_ref",
+        "override_no",
+        "field_name",
+        "old_value",
+        "new_value",
+        "reason",
+        "actor_account__auth_subject",
+        "created_at"
+      ],
+      "candidate_key": [
+        "ai_run__run_ref",
+        "override_no"
+      ],
+      "physical_key": [
+        "ai_override_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "ai_run_id",
+          "override_no"
+        ]
+      ],
+      "normalization_notes": "One sequenced human override within one AI run. (ai_run_id, override_no) determines field_name, old/new values, reason, actor and time. Values are historical before/after facts of the override event, not mutable copies of current inquiry/profile facts. Different runs reuse sequence numbers; actor details remain in account/person.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "email_outbox",
+      "family": "F08",
+      "natural_relation": "email_outbox_NK",
+      "columns": [
+        "idempotency_key",
+        "inquiry__inquiry_ref",
+        "ai_run__run_ref",
+        "kind",
+        "recipient_email",
+        "subject",
+        "body_snapshot",
+        "status",
+        "attempt_count",
+        "created_at",
+        "sent_at"
+      ],
+      "candidate_key": [
+        "idempotency_key"
+      ],
+      "physical_key": [
+        "email_outbox_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "idempotency_key"
+        ]
+      ],
+      "normalization_notes": "Recipient/body capture the intended delivery snapshot. Unique idempotency key avoids duplicate acknowledgments on retry. AI-linked messages require approved output in the trigger; protection of sent text and authenticated final-text approval remain application release gates.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    },
+    {
+      "physical_table": "audit_event",
+      "family": "F08",
+      "natural_relation": "audit_event_NK",
+      "columns": [
+        "event_ref",
+        "actor_account__auth_subject",
+        "action",
+        "object_type",
+        "object_ref",
+        "occurred_at",
+        "summary"
+      ],
+      "candidate_key": [
+        "event_ref"
+      ],
+      "physical_key": [
+        "audit_event_id"
+      ],
+      "physical_unique_keys": [
+        [
+          "event_ref"
+        ]
+      ],
+      "normalization_notes": "Polymorphic object reference is diagnostic metadata only, never a replacement for domain FKs. Keep sensitive field values out of summary.",
+      "lineage": "Representative family decomposition plus complete natural-key extension; supporting rows not repeated in the worked sample are atomic input relations already in 3NF under listed dependencies. No additional split asserted.",
+      "stage_status": {
+        "1NF": "Atomic source/supporting relation; see family wide-table examples for repeating groups and dependency defects.",
+        "2NF": "Partial dependencies removed in family examples; supporting relation unchanged when no partial dependency exists.",
+        "3NF": "Current descriptive facts in parent tables; revision snapshots are intentional facts. Complete natural-key schema shown here.",
+        "Surrogate": "Generated primary IDs replace long reference keys where useful; natural/source uniqueness retained."
+      }
+    }
+  ]
+}

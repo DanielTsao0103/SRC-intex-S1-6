@@ -1,0 +1,1004 @@
+// SR&C canonical database design. Refer to the PDF for conditional constraints.
+Table person {
+  person_id "bigint" [not null, pk]
+  person_ref "text" [not null]
+  full_name "text" [not null]
+  email "text" [null]
+  phone "text" [null]
+  country_code "text" [null]
+  region "text" [null]
+  is_minor "boolean" [null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (person_ref) [unique]
+  }
+}
+Table account {
+  account_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  auth_subject "text" [not null]
+  login_email "text" [not null]
+  created_at "timestamptz" [not null]
+  disabled_at "timestamptz" [null]
+  indexes {
+    (person_id) [unique]
+    (auth_subject) [unique]
+    (login_email) [unique]
+  }
+}
+Table session {
+  session_id "bigint" [not null, pk]
+  session_hash "text" [not null]
+  account_id "bigint" [not null]
+  created_at "timestamptz" [not null]
+  expires_at "timestamptz" [not null]
+  revoked_at "timestamptz" [null]
+  indexes {
+    (session_hash) [unique]
+  }
+}
+Table access_role {
+  role_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table account_access_role {
+  account_id "bigint" [not null]
+  role_code "text" [not null]
+  granted_at "timestamptz" [not null]
+  indexes {
+    (account_id, role_code) [pk]
+  }
+}
+Table person_role {
+  person_id "bigint" [not null]
+  role_code "text" [not null]
+  since_on "date" [not null]
+  indexes {
+    (person_id, role_code) [pk]
+  }
+}
+Table organization {
+  organization_id "bigint" [not null, pk]
+  organization_ref "text" [not null]
+  name "text" [not null]
+  country_code "text" [null]
+  website "text" [null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (organization_ref) [unique]
+  }
+}
+Table affiliation {
+  affiliation_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  organization_id "bigint" [not null]
+  position_title "text" [not null]
+  started_on "date" [not null]
+  ended_on "date" [null]
+  verification_state "text" [not null]
+  indexes {
+    (person_id, organization_id, position_title, started_on) [unique]
+  }
+}
+Table currency {
+  currency_code "text" [not null, pk]
+  label "text" [not null]
+  decimal_places "integer" [not null]
+}
+Table exchange_rate {
+  exchange_rate_id "bigint" [not null, pk]
+  from_currency "text" [not null]
+  to_currency "text" [not null]
+  effective_at "timestamptz" [not null]
+  source "text" [not null]
+  rate_type "text" [not null]
+  rate "numeric(20,10)" [not null]
+  indexes {
+    (from_currency, to_currency, effective_at, source, rate_type) [unique]
+  }
+}
+Table pillar {
+  pillar_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table support_type {
+  support_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table inquiry_type {
+  inquiry_type_code "text" [not null, pk]
+  label "text" [not null]
+  indexes {
+    (label) [unique]
+  }
+}
+Table inquiry {
+  inquiry_id "bigint" [not null, pk]
+  inquiry_ref "text" [not null]
+  submitter_person_id "bigint" [not null]
+  acting_organization_id "bigint" [null]
+  owner_account_id "bigint" [null]
+  created_at "timestamptz" [not null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (inquiry_ref) [unique]
+  }
+}
+Table inquiry_authentication {
+  inquiry_id "bigint" [not null, pk]
+  account_id "bigint" [not null]
+}
+Table inquiry_revision {
+  inquiry_revision_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  version_no "integer" [not null]
+  inquiry_type_code "text" [not null]
+  submitted_name "text" [not null]
+  submitted_email "text" [not null]
+  submitted_phone "text" [null]
+  submitted_organization "text" [null]
+  submitted_position "text" [null]
+  country_code "text" [not null]
+  region "text" [not null]
+  giving_range "text" [null]
+  university_name "text" [null]
+  university_program "text" [null]
+  message "text" [not null]
+  source_page "text" [not null]
+  contact_consent_at "timestamptz" [not null]
+  newsletter_opt_in_at "timestamptz" [null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (inquiry_id, version_no) [unique]
+  }
+}
+Table inquiry_pillar {
+  inquiry_revision_id "bigint" [not null]
+  pillar_code "text" [not null]
+  indexes {
+    (inquiry_revision_id, pillar_code) [pk]
+  }
+}
+Table inquiry_support {
+  inquiry_revision_id "bigint" [not null]
+  support_code "text" [not null]
+  indexes {
+    (inquiry_revision_id, support_code) [pk]
+  }
+}
+Table inquiry_contact {
+  inquiry_id "bigint" [not null]
+  person_id "bigint" [not null]
+  contact_role "text" [not null]
+  indexes {
+    (inquiry_id, person_id) [pk]
+  }
+}
+Table inquiry_note {
+  inquiry_note_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  note_no "integer" [not null]
+  author_account_id "bigint" [not null]
+  body "text" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (inquiry_id, note_no) [unique]
+  }
+}
+Table inquiry_status_event {
+  inquiry_status_event_id "bigint" [not null, pk]
+  inquiry_id "bigint" [not null]
+  event_no "integer" [not null]
+  to_status "text" [not null]
+  actor_account_id "bigint" [not null]
+  changed_at "timestamptz" [not null]
+  staff_response "boolean" [not null]
+  indexes {
+    (inquiry_id, event_no) [unique]
+  }
+}
+Table project {
+  project_id "bigint" [not null, pk]
+  project_ref "text" [not null]
+  name "text" [not null]
+  description "text" [not null]
+  public_location "text" [null]
+  status "text" [not null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (project_ref) [unique]
+  }
+}
+Table business {
+  business_id "bigint" [not null, pk]
+  business_ref "text" [not null]
+  name "text" [not null]
+  activity "text" [not null]
+  started_on "date" [null]
+  public_location "text" [null]
+  self_sustaining_note "text" [null]
+  ownership_state "text" [not null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (business_ref) [unique]
+  }
+}
+Table project_pillar {
+  project_id "bigint" [not null]
+  pillar_code "text" [not null]
+  indexes {
+    (project_id, pillar_code) [pk]
+  }
+}
+Table business_pillar {
+  business_id "bigint" [not null]
+  pillar_code "text" [not null]
+  indexes {
+    (business_id, pillar_code) [pk]
+  }
+}
+Table business_project {
+  business_project_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  project_id "bigint" [not null]
+  indexes {
+    (business_id, project_id) [unique]
+  }
+}
+Table participation_period {
+  participation_period_id "bigint" [not null, pk]
+  business_project_id "bigint" [not null]
+  started_on "date" [not null]
+  ended_on "date" [null]
+  indexes {
+    (business_project_id, started_on) [unique]
+  }
+}
+Table field_entry {
+  field_entry_id "bigint" [not null, pk]
+  client_uuid "uuid" [not null]
+  entry_ref "text" [not null]
+  entry_type "text" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [not null]
+  recorded_by "bigint" [not null]
+  captured_at "timestamptz" [not null]
+  synced_at "timestamptz" [not null]
+  indexes {
+    (client_uuid) [unique]
+    (entry_ref) [unique]
+  }
+}
+Table field_revision {
+  field_revision_id "bigint" [not null, pk]
+  field_entry_id "bigint" [not null]
+  version_no "integer" [not null]
+  base_revision_id "bigint" [null]
+  client_operation_uuid "uuid" [not null]
+  occurred_on "date" [not null]
+  latitude "numeric(10,7)" [null]
+  longitude "numeric(10,7)" [null]
+  location_status "text" [not null]
+  people_served_count "integer" [null]
+  story_text "text" [null]
+  note "text" [null]
+  created_by "bigint" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (field_entry_id, version_no) [unique]
+    (client_operation_uuid) [unique]
+  }
+}
+Table field_review {
+  field_review_id "bigint" [not null, pk]
+  field_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamptz" [not null]
+  reason "text" [null]
+  indexes {
+    (field_revision_id) [unique]
+  }
+}
+Table media_asset {
+  media_asset_id "bigint" [not null, pk]
+  media_ref "text" [not null]
+  object_key "text" [not null]
+  sha256 "text" [not null]
+  mime_type "text" [not null]
+  byte_size "bigint" [not null]
+  alt_text "text" [not null]
+  uploaded_by "bigint" [not null]
+  uploaded_at "timestamptz" [not null]
+  withdrawn_at "timestamptz" [null]
+  indexes {
+    (media_ref) [unique]
+    (object_key) [unique]
+  }
+}
+Table consent {
+  consent_id "bigint" [not null, pk]
+  consent_ref "text" [not null]
+  subject_person_id "bigint" [not null]
+  given_by_person_id "bigint" [not null]
+  subject_was_minor "boolean" [not null]
+  guardian_relationship "text" [null]
+  scope "text" [not null]
+  granted_at "timestamptz" [not null]
+  withdrawn_at "timestamptz" [null]
+  indexes {
+    (consent_ref) [unique]
+  }
+}
+Table media_consent {
+  media_asset_id "bigint" [not null]
+  consent_id "bigint" [not null]
+  indexes {
+    (media_asset_id, consent_id) [pk]
+  }
+}
+Table field_media {
+  field_revision_id "bigint" [not null]
+  media_asset_id "bigint" [not null]
+  caption "text" [null]
+  indexes {
+    (field_revision_id, media_asset_id) [pk]
+  }
+}
+Table field_consent {
+  field_revision_id "bigint" [not null]
+  consent_id "bigint" [not null]
+  indexes {
+    (field_revision_id, consent_id) [pk]
+  }
+}
+Table document {
+  document_id "bigint" [not null, pk]
+  document_ref "text" [not null]
+  title "text" [not null]
+  access_class "text" [not null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (document_ref) [unique]
+  }
+}
+Table document_version {
+  document_version_id "bigint" [not null, pk]
+  document_id "bigint" [not null]
+  version_no "integer" [not null]
+  object_key "text" [not null]
+  sha256 "text" [not null]
+  mime_type "text" [not null]
+  uploaded_by "bigint" [not null]
+  uploaded_at "timestamptz" [not null]
+  correction_note "text" [null]
+  indexes {
+    (document_id, version_no) [unique]
+    (object_key) [unique]
+  }
+}
+Table business_report {
+  business_report_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  report_month "date" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (business_id, report_month) [unique]
+  }
+}
+Table report_revision {
+  report_revision_id "bigint" [not null, pk]
+  business_report_id "bigint" [not null]
+  version_no "integer" [not null]
+  field_revision_id "bigint" [null]
+  currency_code "text" [not null]
+  sales_amount "numeric(14,2)" [null]
+  donation_amount "numeric(14,2)" [null]
+  grant_amount "numeric(14,2)" [null]
+  paid_minutes "integer" [null]
+  volunteer_minutes "integer" [null]
+  employee_headcount "integer" [null]
+  hours_source "text" [not null]
+  source_reference "text" [null]
+  revenue_basis "text" [not null]
+  submitted_by "bigint" [not null]
+  submitted_at "timestamptz" [null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (business_report_id, version_no) [unique]
+    (field_revision_id) [unique]
+  }
+}
+Table report_review {
+  report_review_id "bigint" [not null, pk]
+  report_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamptz" [not null]
+  reason "text" [null]
+  indexes {
+    (report_revision_id) [unique]
+  }
+}
+Table report_evidence {
+  report_revision_id "bigint" [not null]
+  document_version_id "bigint" [not null]
+  indexes {
+    (report_revision_id, document_version_id) [pk]
+  }
+}
+Table annual_issue {
+  annual_issue_id "bigint" [not null, pk]
+  business_id "bigint" [not null]
+  period_start "date" [not null]
+  period_end "date" [not null]
+  issue_no "integer" [not null]
+  issued_at "timestamptz" [not null]
+  issued_by "bigint" [not null]
+  supersedes_id "bigint" [null]
+  document_version_id "bigint" [not null]
+  indexes {
+    (business_id, period_start, period_end, issue_no) [unique]
+  }
+}
+Table annual_issue_month {
+  annual_issue_id "bigint" [not null]
+  report_revision_id "bigint" [not null]
+  indexes {
+    (annual_issue_id, report_revision_id) [pk]
+  }
+}
+Table donation {
+  donation_id "bigint" [not null, pk]
+  donation_ref "text" [not null]
+  provider "text" [not null]
+  provider_account_ref "text" [not null]
+  external_transaction_ref "text" [not null]
+  recipient_organization_id "bigint" [not null]
+  donor_person_id "bigint" [null]
+  donor_organization_id "bigint" [null]
+  acting_person_id "bigint" [null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (donation_ref) [unique]
+    (provider, provider_account_ref, external_transaction_ref) [unique]
+  }
+}
+Table donation_revision {
+  donation_revision_id "bigint" [not null, pk]
+  donation_id "bigint" [not null]
+  version_no "integer" [not null]
+  received_on "date" [not null]
+  currency_code "text" [not null]
+  gross_amount "numeric(14,2)" [not null]
+  fee_amount "numeric(14,2)" [not null]
+  restriction_text "text" [null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (donation_id, version_no) [unique]
+  }
+}
+Table donation_review {
+  donation_review_id "bigint" [not null, pk]
+  donation_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamptz" [not null]
+  reason "text" [null]
+  indexes {
+    (donation_revision_id) [unique]
+  }
+}
+Table donation_allocation {
+  donation_allocation_id "bigint" [not null, pk]
+  donation_revision_id "bigint" [not null]
+  allocation_no "integer" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [null]
+  amount "numeric(14,2)" [not null]
+  indexes {
+    (donation_revision_id, allocation_no) [unique]
+  }
+}
+// Conditional unique index on donation_allocation (donation_revision_id, project_id) WHERE project_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on donation_allocation (donation_revision_id, business_id) WHERE business_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on donation_allocation (donation_revision_id, pillar_code) WHERE pillar_code IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+Table donation_event {
+  donation_event_id "bigint" [not null, pk]
+  donation_id "bigint" [not null]
+  external_event_ref "text" [not null]
+  event_type "text" [not null]
+  amount "numeric(14,2)" [not null]
+  currency_code "text" [not null]
+  effective_on "date" [not null]
+  evidence_version_id "bigint" [not null]
+  recorded_by "bigint" [not null]
+  indexes {
+    (donation_id, external_event_ref) [unique]
+  }
+}
+Table work_log {
+  work_log_id "bigint" [not null, pk]
+  work_ref "text" [not null]
+  worker_person_id "bigint" [not null]
+  sponsoring_organization_id "bigint" [null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (work_ref) [unique]
+  }
+}
+Table work_revision {
+  work_revision_id "bigint" [not null, pk]
+  work_log_id "bigint" [not null]
+  version_no "integer" [not null]
+  client_operation_uuid "uuid" [not null]
+  work_date "date" [not null]
+  work_class "text" [not null]
+  actual_minutes "integer" [not null]
+  description "text" [not null]
+  recorded_by "bigint" [not null]
+  submitted_at "timestamptz" [not null]
+  indexes {
+    (work_log_id, version_no) [unique]
+    (client_operation_uuid) [unique]
+  }
+}
+Table work_review {
+  work_review_id "bigint" [not null, pk]
+  work_revision_id "bigint" [not null]
+  decision "text" [not null]
+  reviewed_by "bigint" [not null]
+  reviewed_at "timestamptz" [not null]
+  reason "text" [null]
+  indexes {
+    (work_revision_id) [unique]
+  }
+}
+Table work_allocation {
+  work_allocation_id "bigint" [not null, pk]
+  work_revision_id "bigint" [not null]
+  allocation_no "integer" [not null]
+  project_id "bigint" [null]
+  business_id "bigint" [null]
+  pillar_code "text" [not null]
+  minutes "integer" [not null]
+  indexes {
+    (work_revision_id, allocation_no) [unique]
+  }
+}
+// Conditional unique index on work_allocation (work_revision_id, project_id, pillar_code) WHERE project_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+// Conditional unique index on work_allocation (work_revision_id, business_id, pillar_code) WHERE business_id IS NOT NULL. Enforced in PostgreSQL SQL artifact.
+Table employee_profile {
+  employee_profile_id "bigint" [not null, pk]
+  person_id "bigint" [not null]
+  employee_ref "text" [not null]
+  pay_basis "text" [not null]
+  active_from "date" [not null]
+  inactive_on "date" [null]
+  indexes {
+    (person_id) [unique]
+    (employee_ref) [unique]
+  }
+}
+Table payroll_provider {
+  payroll_provider_id "bigint" [not null, pk]
+  provider_ref "text" [not null]
+  name "text" [not null]
+  template_version "text" [null]
+  mapping_verified_at "timestamptz" [null]
+  indexes {
+    (provider_ref) [unique]
+  }
+}
+Table payroll_mapping {
+  payroll_mapping_id "bigint" [not null, pk]
+  employee_profile_id "bigint" [not null]
+  payroll_provider_id "bigint" [not null]
+  external_employee_ref "text" [not null]
+  indexes {
+    (employee_profile_id, payroll_provider_id) [unique]
+    (payroll_provider_id, external_employee_ref) [unique]
+  }
+}
+Table payroll_export_batch {
+  payroll_export_batch_id "bigint" [not null, pk]
+  batch_ref "text" [not null]
+  payroll_provider_id "bigint" [not null]
+  period_start "date" [not null]
+  period_end "date" [not null]
+  created_by "bigint" [not null]
+  created_at "timestamptz" [not null]
+  status "text" [not null]
+  replaces_batch_id "bigint" [null]
+  indexes {
+    (batch_ref) [unique]
+  }
+}
+Table payroll_export_item {
+  payroll_export_batch_id "bigint" [not null]
+  work_revision_id "bigint" [not null]
+  external_employee_ref "text" [not null]
+  earning_code "text" [null]
+  indexes {
+    (payroll_export_batch_id, work_revision_id) [pk]
+  }
+}
+Table content_page {
+  content_page_id "bigint" [not null, pk]
+  slug "text" [not null]
+  page_kind "text" [not null]
+  created_at "timestamptz" [not null]
+  archived_at "timestamptz" [null]
+  indexes {
+    (slug) [unique]
+  }
+}
+Table content_revision {
+  content_revision_id "bigint" [not null, pk]
+  content_page_id "bigint" [not null]
+  version_no "integer" [not null]
+  title "text" [not null]
+  body "text" [not null]
+  author_account_id "bigint" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (content_page_id, version_no) [unique]
+  }
+}
+Table publication {
+  publication_id "bigint" [not null, pk]
+  content_revision_id "bigint" [not null]
+  event_no "integer" [not null]
+  action "text" [not null]
+  actor_account_id "bigint" [not null]
+  occurred_at "timestamptz" [not null]
+  indexes {
+    (content_revision_id, event_no) [unique]
+  }
+}
+Table content_media {
+  content_revision_id "bigint" [not null]
+  media_asset_id "bigint" [not null]
+  indexes {
+    (content_revision_id, media_asset_id) [pk]
+  }
+}
+Table content_source {
+  content_revision_id "bigint" [not null]
+  field_revision_id "bigint" [not null]
+  indexes {
+    (content_revision_id, field_revision_id) [pk]
+  }
+}
+Table ai_run {
+  ai_run_id "bigint" [not null, pk]
+  run_ref "text" [not null]
+  inquiry_revision_id "bigint" [null]
+  purpose "text" [not null]
+  provider "text" [not null]
+  model "text" [not null]
+  prompt_version "text" [not null]
+  input_field_allowlist "text" [not null]
+  output_text "text" [not null]
+  status "text" [not null]
+  created_at "timestamptz" [not null]
+  reviewed_by "bigint" [null]
+  reviewed_at "timestamptz" [null]
+  indexes {
+    (run_ref) [unique]
+  }
+}
+Table ai_source {
+  ai_run_id "bigint" [not null]
+  field_revision_id "bigint" [not null]
+  indexes {
+    (ai_run_id, field_revision_id) [pk]
+  }
+}
+Table ai_override {
+  ai_override_id "bigint" [not null, pk]
+  ai_run_id "bigint" [not null]
+  override_no "integer" [not null]
+  field_name "text" [not null]
+  old_value "text" [null]
+  new_value "text" [not null]
+  reason "text" [not null]
+  actor_account_id "bigint" [not null]
+  created_at "timestamptz" [not null]
+  indexes {
+    (ai_run_id, override_no) [unique]
+  }
+}
+Table email_outbox {
+  email_outbox_id "bigint" [not null, pk]
+  idempotency_key "text" [not null]
+  inquiry_id "bigint" [null]
+  ai_run_id "bigint" [null]
+  kind "text" [not null]
+  recipient_email "text" [not null]
+  subject "text" [not null]
+  body_snapshot "text" [not null]
+  status "text" [not null]
+  attempt_count "integer" [not null]
+  created_at "timestamptz" [not null]
+  sent_at "timestamptz" [null]
+  indexes {
+    (idempotency_key) [unique]
+  }
+}
+Table audit_event {
+  audit_event_id "bigint" [not null, pk]
+  event_ref "text" [not null]
+  actor_account_id "bigint" [null]
+  action "text" [not null]
+  object_type "text" [not null]
+  object_ref "text" [not null]
+  occurred_at "timestamptz" [not null]
+  summary "text" [not null]
+  indexes {
+    (event_ref) [unique]
+  }
+}
+Ref: person.(person_id) - account.(person_id)
+// R001: children per parent 0..1; parents per child 1
+Ref: session.(account_id) > account.(account_id)
+// R002: children per parent 0..many; parents per child 1
+Ref: account_access_role.(account_id) > account.(account_id)
+// R003: children per parent 0..many; parents per child 1
+Ref: account_access_role.(role_code) > access_role.(role_code)
+// R004: children per parent 0..many; parents per child 1
+Ref: person_role.(person_id) > person.(person_id)
+// R005: children per parent 0..many; parents per child 1
+Ref: affiliation.(person_id) > person.(person_id)
+// R006: children per parent 0..many; parents per child 1
+Ref: affiliation.(organization_id) > organization.(organization_id)
+// R007: children per parent 0..many; parents per child 1
+Ref: exchange_rate.(from_currency) > currency.(currency_code)
+// R008: children per parent 0..many; parents per child 1
+Ref: exchange_rate.(to_currency) > currency.(currency_code)
+// R009: children per parent 0..many; parents per child 1
+Ref: inquiry.(submitter_person_id) > person.(person_id)
+// R010: children per parent 0..many; parents per child 1
+Ref: inquiry.(acting_organization_id) > organization.(organization_id)
+// R011: children per parent 0..many; parents per child 0..1
+Ref: inquiry.(owner_account_id) > account.(account_id)
+// R012: children per parent 0..many; parents per child 0..1
+Ref: inquiry.(inquiry_id) - inquiry_authentication.(inquiry_id)
+// R013: children per parent 0..1; parents per child 1
+Ref: inquiry_authentication.(account_id) > account.(account_id)
+// R014: children per parent 0..many; parents per child 1
+Ref: inquiry_revision.(inquiry_id) > inquiry.(inquiry_id)
+// R015: children per parent 0..many; parents per child 1
+Ref: inquiry_revision.(inquiry_type_code) > inquiry_type.(inquiry_type_code)
+// R016: children per parent 0..many; parents per child 1
+Ref: inquiry_pillar.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R017: children per parent 1..many; parents per child 1
+Ref: inquiry_pillar.(pillar_code) > pillar.(pillar_code)
+// R018: children per parent 0..many; parents per child 1
+Ref: inquiry_support.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R019: children per parent 1..many; parents per child 1
+Ref: inquiry_support.(support_code) > support_type.(support_code)
+// R020: children per parent 0..many; parents per child 1
+Ref: inquiry_contact.(inquiry_id) > inquiry.(inquiry_id)
+// R021: children per parent 0..many; parents per child 1
+Ref: inquiry_contact.(person_id) > person.(person_id)
+// R022: children per parent 0..many; parents per child 1
+Ref: inquiry_note.(inquiry_id) > inquiry.(inquiry_id)
+// R023: children per parent 0..many; parents per child 1
+Ref: inquiry_note.(author_account_id) > account.(account_id)
+// R024: children per parent 0..many; parents per child 1
+Ref: inquiry_status_event.(inquiry_id) > inquiry.(inquiry_id)
+// R025: children per parent 0..many; parents per child 1
+Ref: inquiry_status_event.(actor_account_id) > account.(account_id)
+// R026: children per parent 0..many; parents per child 1
+Ref: project_pillar.(project_id) > project.(project_id)
+// R027: children per parent 0..many; parents per child 1
+Ref: project_pillar.(pillar_code) > pillar.(pillar_code)
+// R028: children per parent 0..many; parents per child 1
+Ref: business_pillar.(business_id) > business.(business_id)
+// R029: children per parent 0..many; parents per child 1
+Ref: business_pillar.(pillar_code) > pillar.(pillar_code)
+// R030: children per parent 0..many; parents per child 1
+Ref: business_project.(business_id) > business.(business_id)
+// R031: children per parent 0..many; parents per child 1
+Ref: business_project.(project_id) > project.(project_id)
+// R032: children per parent 0..many; parents per child 1
+Ref: participation_period.(business_project_id) > business_project.(business_project_id)
+// R033: children per parent 0..many; parents per child 1
+Ref: field_entry.(project_id) > project.(project_id)
+// R034: children per parent 0..many; parents per child 0..1
+Ref: field_entry.(business_id) > business.(business_id)
+// R035: children per parent 0..many; parents per child 0..1
+Ref: field_entry.(pillar_code) > pillar.(pillar_code)
+// R036: children per parent 0..many; parents per child 1
+Ref: field_entry.(recorded_by) > account.(account_id)
+// R037: children per parent 0..many; parents per child 1
+Ref: field_entry.(project_id, pillar_code) > project_pillar.(project_id, pillar_code)
+// R038: children per parent 0..many; parents per child 0..1
+Ref: field_entry.(business_id, pillar_code) > business_pillar.(business_id, pillar_code)
+// R039: children per parent 0..many; parents per child 0..1
+Ref: field_revision.(field_entry_id) > field_entry.(field_entry_id)
+// R040: children per parent 0..many; parents per child 1
+Ref: field_revision.(base_revision_id) > field_revision.(field_revision_id)
+// R041: children per parent 0..many; parents per child 0..1
+Ref: field_revision.(created_by) > account.(account_id)
+// R042: children per parent 0..many; parents per child 1
+Ref: field_revision.(field_revision_id) - field_review.(field_revision_id)
+// R043: children per parent 0..1; parents per child 1
+Ref: field_review.(reviewed_by) > account.(account_id)
+// R044: children per parent 0..many; parents per child 1
+Ref: media_asset.(uploaded_by) > account.(account_id)
+// R045: children per parent 0..many; parents per child 1
+Ref: consent.(subject_person_id) > person.(person_id)
+// R046: children per parent 0..many; parents per child 1
+Ref: consent.(given_by_person_id) > person.(person_id)
+// R047: children per parent 0..many; parents per child 1
+Ref: media_consent.(media_asset_id) > media_asset.(media_asset_id)
+// R048: children per parent 0..many; parents per child 1
+Ref: media_consent.(consent_id) > consent.(consent_id)
+// R049: children per parent 0..many; parents per child 1
+Ref: field_media.(field_revision_id) > field_revision.(field_revision_id)
+// R050: children per parent 0..many; parents per child 1
+Ref: field_media.(media_asset_id) > media_asset.(media_asset_id)
+// R051: children per parent 0..many; parents per child 1
+Ref: field_consent.(field_revision_id) > field_revision.(field_revision_id)
+// R052: children per parent 0..many; parents per child 1
+Ref: field_consent.(consent_id) > consent.(consent_id)
+// R053: children per parent 0..many; parents per child 1
+Ref: document_version.(document_id) > document.(document_id)
+// R054: children per parent 0..many; parents per child 1
+Ref: document_version.(uploaded_by) > account.(account_id)
+// R055: children per parent 0..many; parents per child 1
+Ref: business_report.(business_id) > business.(business_id)
+// R056: children per parent 0..many; parents per child 1
+Ref: report_revision.(business_report_id) > business_report.(business_report_id)
+// R057: children per parent 0..many; parents per child 1
+Ref: field_revision.(field_revision_id) - report_revision.(field_revision_id)
+// R058: children per parent 0..1; parents per child 0..1
+Ref: report_revision.(currency_code) > currency.(currency_code)
+// R059: children per parent 0..many; parents per child 1
+Ref: report_revision.(submitted_by) > account.(account_id)
+// R060: children per parent 0..many; parents per child 1
+Ref: report_revision.(report_revision_id) - report_review.(report_revision_id)
+// R061: children per parent 0..1; parents per child 1
+Ref: report_review.(reviewed_by) > account.(account_id)
+// R062: children per parent 0..many; parents per child 1
+Ref: report_evidence.(report_revision_id) > report_revision.(report_revision_id)
+// R063: children per parent 0..many; parents per child 1
+Ref: report_evidence.(document_version_id) > document_version.(document_version_id)
+// R064: children per parent 0..many; parents per child 1
+Ref: annual_issue.(business_id) > business.(business_id)
+// R065: children per parent 0..many; parents per child 1
+Ref: annual_issue.(issued_by) > account.(account_id)
+// R066: children per parent 0..many; parents per child 1
+Ref: annual_issue.(supersedes_id) > annual_issue.(annual_issue_id)
+// R067: children per parent 0..many; parents per child 0..1
+Ref: annual_issue.(document_version_id) > document_version.(document_version_id)
+// R068: children per parent 0..many; parents per child 1
+Ref: annual_issue_month.(annual_issue_id) > annual_issue.(annual_issue_id)
+// R069: children per parent 1..many; parents per child 1
+Ref: annual_issue_month.(report_revision_id) > report_revision.(report_revision_id)
+// R070: children per parent 0..many; parents per child 1
+Ref: donation.(recipient_organization_id) > organization.(organization_id)
+// R071: children per parent 0..many; parents per child 1
+Ref: donation.(donor_person_id) > person.(person_id)
+// R072: children per parent 0..many; parents per child 0..1
+Ref: donation.(donor_organization_id) > organization.(organization_id)
+// R073: children per parent 0..many; parents per child 0..1
+Ref: donation.(acting_person_id) > person.(person_id)
+// R074: children per parent 0..many; parents per child 0..1
+Ref: donation_revision.(donation_id) > donation.(donation_id)
+// R075: children per parent 0..many; parents per child 1
+Ref: donation_revision.(currency_code) > currency.(currency_code)
+// R076: children per parent 0..many; parents per child 1
+Ref: donation_revision.(evidence_version_id) > document_version.(document_version_id)
+// R077: children per parent 0..many; parents per child 1
+Ref: donation_revision.(recorded_by) > account.(account_id)
+// R078: children per parent 0..many; parents per child 1
+Ref: donation_revision.(donation_revision_id) - donation_review.(donation_revision_id)
+// R079: children per parent 0..1; parents per child 1
+Ref: donation_review.(reviewed_by) > account.(account_id)
+// R080: children per parent 0..many; parents per child 1
+Ref: donation_allocation.(donation_revision_id) > donation_revision.(donation_revision_id)
+// R081: children per parent 0..many; parents per child 1
+Ref: donation_allocation.(project_id) > project.(project_id)
+// R082: children per parent 0..many; parents per child 0..1
+Ref: donation_allocation.(business_id) > business.(business_id)
+// R083: children per parent 0..many; parents per child 0..1
+Ref: donation_allocation.(pillar_code) > pillar.(pillar_code)
+// R084: children per parent 0..many; parents per child 0..1
+Ref: donation_event.(donation_id) > donation.(donation_id)
+// R085: children per parent 0..many; parents per child 1
+Ref: donation_event.(currency_code) > currency.(currency_code)
+// R086: children per parent 0..many; parents per child 1
+Ref: donation_event.(evidence_version_id) > document_version.(document_version_id)
+// R087: children per parent 0..many; parents per child 1
+Ref: donation_event.(recorded_by) > account.(account_id)
+// R088: children per parent 0..many; parents per child 1
+Ref: work_log.(worker_person_id) > person.(person_id)
+// R089: children per parent 0..many; parents per child 1
+Ref: work_log.(sponsoring_organization_id) > organization.(organization_id)
+// R090: children per parent 0..many; parents per child 0..1
+Ref: work_revision.(work_log_id) > work_log.(work_log_id)
+// R091: children per parent 0..many; parents per child 1
+Ref: work_revision.(recorded_by) > account.(account_id)
+// R092: children per parent 0..many; parents per child 1
+Ref: work_revision.(work_revision_id) - work_review.(work_revision_id)
+// R093: children per parent 0..1; parents per child 1
+Ref: work_review.(reviewed_by) > account.(account_id)
+// R094: children per parent 0..many; parents per child 1
+Ref: work_allocation.(work_revision_id) > work_revision.(work_revision_id)
+// R095: children per parent 0..many; parents per child 1
+Ref: work_allocation.(project_id) > project.(project_id)
+// R096: children per parent 0..many; parents per child 0..1
+Ref: work_allocation.(business_id) > business.(business_id)
+// R097: children per parent 0..many; parents per child 0..1
+Ref: work_allocation.(pillar_code) > pillar.(pillar_code)
+// R098: children per parent 0..many; parents per child 1
+Ref: work_allocation.(project_id, pillar_code) > project_pillar.(project_id, pillar_code)
+// R099: children per parent 0..many; parents per child 0..1
+Ref: work_allocation.(business_id, pillar_code) > business_pillar.(business_id, pillar_code)
+// R100: children per parent 0..many; parents per child 0..1
+Ref: person.(person_id) - employee_profile.(person_id)
+// R101: children per parent 0..1; parents per child 1
+Ref: payroll_mapping.(employee_profile_id) > employee_profile.(employee_profile_id)
+// R102: children per parent 0..many; parents per child 1
+Ref: payroll_mapping.(payroll_provider_id) > payroll_provider.(payroll_provider_id)
+// R103: children per parent 0..many; parents per child 1
+Ref: payroll_export_batch.(payroll_provider_id) > payroll_provider.(payroll_provider_id)
+// R104: children per parent 0..many; parents per child 1
+Ref: payroll_export_batch.(created_by) > account.(account_id)
+// R105: children per parent 0..many; parents per child 1
+Ref: payroll_export_batch.(replaces_batch_id) > payroll_export_batch.(payroll_export_batch_id)
+// R106: children per parent 0..many; parents per child 0..1
+Ref: payroll_export_item.(payroll_export_batch_id) > payroll_export_batch.(payroll_export_batch_id)
+// R107: children per parent 0..many; parents per child 1
+Ref: payroll_export_item.(work_revision_id) > work_revision.(work_revision_id)
+// R108: children per parent 0..many; parents per child 1
+Ref: content_revision.(content_page_id) > content_page.(content_page_id)
+// R109: children per parent 0..many; parents per child 1
+Ref: content_revision.(author_account_id) > account.(account_id)
+// R110: children per parent 0..many; parents per child 1
+Ref: publication.(content_revision_id) > content_revision.(content_revision_id)
+// R111: children per parent 0..many; parents per child 1
+Ref: publication.(actor_account_id) > account.(account_id)
+// R112: children per parent 0..many; parents per child 1
+Ref: content_media.(content_revision_id) > content_revision.(content_revision_id)
+// R113: children per parent 0..many; parents per child 1
+Ref: content_media.(media_asset_id) > media_asset.(media_asset_id)
+// R114: children per parent 0..many; parents per child 1
+Ref: content_source.(content_revision_id) > content_revision.(content_revision_id)
+// R115: children per parent 0..many; parents per child 1
+Ref: content_source.(field_revision_id) > field_revision.(field_revision_id)
+// R116: children per parent 0..many; parents per child 1
+Ref: ai_run.(inquiry_revision_id) > inquiry_revision.(inquiry_revision_id)
+// R117: children per parent 0..many; parents per child 0..1
+Ref: ai_run.(reviewed_by) > account.(account_id)
+// R118: children per parent 0..many; parents per child 0..1
+Ref: ai_source.(ai_run_id) > ai_run.(ai_run_id)
+// R119: children per parent 0..many; parents per child 1
+Ref: ai_source.(field_revision_id) > field_revision.(field_revision_id)
+// R120: children per parent 0..many; parents per child 1
+Ref: ai_override.(ai_run_id) > ai_run.(ai_run_id)
+// R121: children per parent 0..many; parents per child 1
+Ref: ai_override.(actor_account_id) > account.(account_id)
+// R122: children per parent 0..many; parents per child 1
+Ref: email_outbox.(inquiry_id) > inquiry.(inquiry_id)
+// R123: children per parent 0..many; parents per child 0..1
+Ref: email_outbox.(ai_run_id) > ai_run.(ai_run_id)
+// R124: children per parent 0..many; parents per child 0..1
+Ref: audit_event.(actor_account_id) > account.(account_id)
+// R125: children per parent 0..many; parents per child 0..1

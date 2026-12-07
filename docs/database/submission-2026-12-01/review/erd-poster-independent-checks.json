@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "tables": 67,
+  "fields": 408,
+  "connectors": 125,
+  "pdf_pages": 1,
+  "png_size": [
+    10000,
+    5213
+  ],
+  "node_overlaps": [],
+  "composite_relationships": [
+    "R038",
+    "R039",
+    "R099",
+    "R100"
+  ],
+  "checks": "Every canonical row field/type/nullability/PK/FK; every connector endpoint tuple, optionality/minimum/max and crow-foot symbol; all composite field labels; actual SVG nodes/edges; saved PDF names and page count; bounding-box node overlap.",
+  "hashes": {
+    "src-erd.svg": "a5fe7b9f4d07cca66d19a124385b8630ca66af3e2a625b1ab5ac479f14da6a21",
+    "src-erd.pdf": "4351d4343bc4e2990bafd813044e8241cfba12f4aaf60ffac5c39d6e661a32fb",
+    "src-erd.png": "07eb87c74f1cf75cf80e0f6e9e9e1b19eebdd40dfab5e366aa74568ac8d6f369"
+  }
+}

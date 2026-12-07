@@ -1,0 +1,389 @@
+{
+  "schema_sha256": "4186e7891bc448a2fdc58bf7ce31f376579202e97b5a204aaa9e574d6b3fb9cb",
+  "tables": 67,
+  "fields": 408,
+  "relationships": 125,
+  "pages": 36,
+  "placements": [
+    {
+      "table": "person",
+      "page": 2,
+      "bottom": 459.8897637795277
+    },
+    {
+      "table": "account",
+      "page": 2,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "session",
+      "page": 3,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "access_role",
+      "page": 3,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "account_access_role",
+      "page": 4,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "person_role",
+      "page": 4,
+      "bottom": 555.8897637795277
+    },
+    {
+      "table": "organization",
+      "page": 5,
+      "bottom": 522.8897637795277
+    },
+    {
+      "table": "affiliation",
+      "page": 5,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "currency",
+      "page": 6,
+      "bottom": 570.8897637795277
+    },
+    {
+      "table": "exchange_rate",
+      "page": 6,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "document",
+      "page": 7,
+      "bottom": 523.8897637795277
+    },
+    {
+      "table": "document_version",
+      "page": 7,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "business_report",
+      "page": 8,
+      "bottom": 524.8897637795277
+    },
+    {
+      "table": "report_revision",
+      "page": 8,
+      "bottom": 223.8897637795277
+    },
+    {
+      "table": "report_review",
+      "page": 9,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "report_evidence",
+      "page": 9,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "annual_issue",
+      "page": 10,
+      "bottom": 362.8897637795277
+    },
+    {
+      "table": "annual_issue_month",
+      "page": 10,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "pillar",
+      "page": 11,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "project",
+      "page": 11,
+      "bottom": 491.8897637795277
+    },
+    {
+      "table": "business",
+      "page": 12,
+      "bottom": 459.8897637795277
+    },
+    {
+      "table": "project_pillar",
+      "page": 12,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "business_pillar",
+      "page": 13,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "business_project",
+      "page": 13,
+      "bottom": 519.8897637795277
+    },
+    {
+      "table": "participation_period",
+      "page": 14,
+      "bottom": 524.8897637795277
+    },
+    {
+      "table": "support_type",
+      "page": 15,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "inquiry_type",
+      "page": 15,
+      "bottom": 586.8897637795277
+    },
+    {
+      "table": "inquiry",
+      "page": 16,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "inquiry_authentication",
+      "page": 16,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_revision",
+      "page": 17,
+      "bottom": 232.8897637795277
+    },
+    {
+      "table": "inquiry_pillar",
+      "page": 17,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_support",
+      "page": 18,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_contact",
+      "page": 18,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "inquiry_note",
+      "page": 19,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "inquiry_status_event",
+      "page": 19,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "field_entry",
+      "page": 20,
+      "bottom": 224.8897637795277
+    },
+    {
+      "table": "field_revision",
+      "page": 20,
+      "bottom": 286.8897637795277
+    },
+    {
+      "table": "field_review",
+      "page": 21,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "media_asset",
+      "page": 21,
+      "bottom": 428.8897637795277
+    },
+    {
+      "table": "consent",
+      "page": 22,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "media_consent",
+      "page": 22,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "field_media",
+      "page": 23,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "field_consent",
+      "page": 23,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "donation",
+      "page": 24,
+      "bottom": 357.8897637795277
+    },
+    {
+      "table": "donation_revision",
+      "page": 24,
+      "bottom": 352.8897637795277
+    },
+    {
+      "table": "donation_review",
+      "page": 25,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "donation_allocation",
+      "page": 25,
+      "bottom": 317.8897637795277
+    },
+    {
+      "table": "donation_event",
+      "page": 26,
+      "bottom": 388.8897637795277
+    },
+    {
+      "table": "work_log",
+      "page": 26,
+      "bottom": 508.8897637795277
+    },
+    {
+      "table": "work_revision",
+      "page": 27,
+      "bottom": 387.8897637795277
+    },
+    {
+      "table": "work_review",
+      "page": 27,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "work_allocation",
+      "page": 28,
+      "bottom": 194.8897637795277
+    },
+    {
+      "table": "employee_profile",
+      "page": 28,
+      "bottom": 492.8897637795277
+    },
+    {
+      "table": "payroll_provider",
+      "page": 29,
+      "bottom": 538.8897637795277
+    },
+    {
+      "table": "payroll_mapping",
+      "page": 29,
+      "bottom": 519.8897637795277
+    },
+    {
+      "table": "payroll_export_batch",
+      "page": 30,
+      "bottom": 414.8897637795277
+    },
+    {
+      "table": "payroll_export_item",
+      "page": 30,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "content_page",
+      "page": 31,
+      "bottom": 523.8897637795277
+    },
+    {
+      "table": "content_revision",
+      "page": 31,
+      "bottom": 461.8897637795277
+    },
+    {
+      "table": "publication",
+      "page": 32,
+      "bottom": 477.8897637795277
+    },
+    {
+      "table": "content_media",
+      "page": 32,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "content_source",
+      "page": 33,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "ai_run",
+      "page": 34,
+      "bottom": 354.8897637795277
+    },
+    {
+      "table": "ai_source",
+      "page": 34,
+      "bottom": 534.8897637795277
+    },
+    {
+      "table": "ai_override",
+      "page": 35,
+      "bottom": 429.8897637795277
+    },
+    {
+      "table": "email_outbox",
+      "page": 35,
+      "bottom": 381.8897637795277
+    },
+    {
+      "table": "audit_event",
+      "page": 36,
+      "bottom": 475.8897637795277
+    }
+  ],
+  "checks": [
+    "Every canonical field rendered once in its owning table",
+    "Every canonical FK has a diagram edge and exact cardinality statement",
+    "Every page layout above footer",
+    "Every table name present in saved PDF text"
+  ],
+  "visual_review": "All 36 pages rerendered after prose-only metadata changes. All page pixels match the previously visually inspected ERD page renders exactly; PDF page text also unchanged.",
+  "pixel_identical_pages": [
+    "page-01.png",
+    "page-02.png",
+    "page-03.png",
+    "page-04.png",
+    "page-05.png",
+    "page-06.png",
+    "page-07.png",
+    "page-08.png",
+    "page-09.png",
+    "page-10.png",
+    "page-11.png",
+    "page-12.png",
+    "page-13.png",
+    "page-14.png",
+    "page-15.png",
+    "page-16.png",
+    "page-17.png",
+    "page-18.png",
+    "page-19.png",
+    "page-20.png",
+    "page-21.png",
+    "page-22.png",
+    "page-23.png",
+    "page-24.png",
+    "page-25.png",
+    "page-26.png",
+    "page-27.png",
+    "page-28.png",
+    "page-29.png",
+    "page-30.png",
+    "page-31.png",
+    "page-32.png",
+    "page-33.png",
+    "page-34.png",
+    "page-35.png",
+    "page-36.png"
+  ]
+}
