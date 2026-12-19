@@ -3641,3 +3641,11 @@ Daniel confirmed: “Yes, push and deploy it so all the trackers show data on th
 - Clicking a section photo selected only the picture, which has no move handle or offsets, so it could not be dragged. It now selects the photo's frame (movable) while the framing controls still open. Photos are untouched.
 - Centered text inside the width-capped intro wrapper now centers the wrapper too, so About matches at every window size.
 Co-Authored-By: Claude Sonnet 5.5
+
+## 2026-12-19t144252z-seth-intex-retirement
+
+**Verified retirement · Seth Sherman · Codex · 2026-12-19T14:42:52Z.** Seth requested a backup and cost review before retiring INTEX. The production, staging and rehearsal databases were already gone. CloudTrail deletion events named the three final snapshots, all available and encrypted under an enabled RDS key. AWS metadata was checked without creating a restore instance. Source history, the exact final production ZIP, and the legacy pipeline definition were verified and archived outside the repository.
+
+Seth approved pruning eight older production snapshots and removing the orphaned Beanstalk environment and legacy pipeline. All eight snapshot deletions were verified, Beanstalk reported Terminated, the stack was gone, and the pipeline list was empty. Automatic production deployment was disabled and no active INTEX instances, load balancers, or provisioned databases were found in the project region.
+
+Seth limited further artifact removal to artifacts with a GitHub copy and a current charge. Recent estimates showed about USD 0.015 in gross S3 storage offset by credits, with no cent of net S3 storage and no ECR storage charge shown. Storage artifacts, the two Cognito pools, credentials, migration files, and the three recovery snapshots were retained. Retained snapshots and other storage can still incur future charges.
