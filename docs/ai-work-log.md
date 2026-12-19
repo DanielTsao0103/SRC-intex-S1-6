@@ -3649,3 +3649,9 @@ Co-Authored-By: Claude Sonnet 5.5
 Seth approved pruning eight older production snapshots and removing the orphaned Beanstalk environment and legacy pipeline. All eight snapshot deletions were verified, Beanstalk reported Terminated, the stack was gone, and the pipeline list was empty. Automatic production deployment was disabled and no active INTEX instances, load balancers, or provisioned databases were found in the project region.
 
 Seth limited further artifact removal to artifacts with a GitHub copy and a current charge. Recent estimates showed about USD 0.015 in gross S3 storage offset by credits, with no cent of net S3 storage and no ECR storage charge shown. Storage artifacts, the two Cognito pools, credentials, migration files, and the three recovery snapshots were retained. Retained snapshots and other storage can still incur future charges.
+
+## 2026-12-19t151605z-seth-is404-local-db-backups
+
+**Verified backup and retirement · Seth Sherman · Codex · 2026-12-19T15:16:05Z.** Seth authorized replacing the final AWS database snapshots with independently tested local PostgreSQL backups. The production, staging, and rehearsal INTEX snapshots yielded eight databases. The CougarCalc Aurora snapshot yielded two. All ten databases passed a standalone PostgreSQL restore with exact per-table count and extension comparisons, followed by a separate replay from the encrypted files. AWS-specific grantor and tablespace placement were adapted only for the local restore. Original password-free PostgreSQL global role definitions were preserved. Recovery files and receipts are held on the requesting operator's Windows machine.
+
+After all four receipts and their file hashes passed, the three original INTEX manual snapshots and the CougarCalc final Aurora snapshot were deleted. AWS returned empty manual RDS and Aurora snapshot inventories in the project region. This supersedes the earlier retirement entry's manual snapshot retention statement.
